@@ -63,5 +63,8 @@
   "create_sticky.dimension.overworld": "the Overworld",
   "create_sticky.dimension.the_nether": "the Nether",
   "create_sticky.dimension.the_end": "the End",
-  "create_sticky.hive_link.locked": "This hive's network is locked by its owner"
+  "create_sticky.hive_link.locked": "This hive's network is locked by its owner",
+  "create_sticky.hive_link.unlink_hint": "Right click: unlink",
+  "create_sticky.goggles.closed": "Closed: redstone power keeps packages out",
+  "create_sticky.flight.turned_back": "Your %s couldn't follow you there and took the package back home"
 }

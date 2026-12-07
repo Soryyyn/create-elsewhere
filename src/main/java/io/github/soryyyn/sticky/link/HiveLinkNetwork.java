@@ -1,5 +1,12 @@
 package io.github.soryyyn.sticky.link;
 
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.logistics.BigItemStack;
 import com.zurrtum.create.content.logistics.packager.InventorySummary;
@@ -37,6 +44,12 @@ import net.minecraft.world.item.ItemStack;
 public final class HiveLinkNetwork {
     /** Most stock entries sent at once. */
     private static final int MAX_STOCK = 2000;
+    /**
+     * Keeps the linked hive and the blocks on its network loaded while its screen is open, and a minute after: an
+     * unloaded Stock Link is off the network, so far away the screen would show nothing and nothing would be packed.
+     */
+    public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
+        CreateSticky.asResource("hive_link"), new TicketType(1200, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
 
     private HiveLinkNetwork() {
     }
@@ -85,6 +98,17 @@ public final class HiveLinkNetwork {
         }
     }
 
+    public record Unlink(GlobalPos hive) implements CustomPacketPayload {
+        public static final Type<Unlink> TYPE = new Type<>(CreateSticky.asResource("hive_link_unlink"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Unlink> CODEC =
+            StreamCodec.composite(GlobalPos.STREAM_CODEC, Unlink::hive, Unlink::new);
+
+        @Override
+        public Type<Unlink> type() {
+            return TYPE;
+        }
+    }
+
     public record Order(GlobalPos hive, List<BigItemStack> items) implements CustomPacketPayload {
         public static final Type<Order> TYPE = new Type<>(CreateSticky.asResource("hive_link_order"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Order> CODEC = StreamCodec.composite(
@@ -102,6 +126,9 @@ public final class HiveLinkNetwork {
         PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Refresh.TYPE, Refresh.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Order.TYPE, Order.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Unlink.TYPE, Unlink.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Unlink.TYPE, (unlink, context) -> unlink(context.player(),
+            unlink.hive()));
         ServerPlayNetworking.registerGlobalReceiver(Refresh.TYPE, (refresh, context) -> {
             LinkedHive link = heldLink(context.player(), refresh.hive());
             if (link != null)
@@ -116,11 +143,32 @@ public final class HiveLinkNetwork {
 
     /** Opens the order screen of the hive {@code link} links to. */
     public static void open(ServerPlayer player, LinkedHive link) {
-        if (HiveDirectory.get(player.level().getServer()).get(link.pos()).isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.gone").withStyle(ChatFormatting.RED));
+        send(player, link, true);
+    }
+
+    /** Takes the hive off the Hive Link in the player's hand. */
+    private static void unlink(ServerPlayer player, GlobalPos hive) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            List<LinkedHive> hives = new ArrayList<>(HiveLinkItem.hives(stack));
+            if (!hives.removeIf(link -> link.pos().equals(hive)))
+                continue;
+            if (hives.isEmpty())
+                stack.remove(StickyDataComponents.LINKED_HIVES);
+            else
+                stack.set(StickyDataComponents.LINKED_HIVES, List.copyOf(hives));
             return;
         }
-        send(player, link, true);
+    }
+
+    private static void keepLoaded(MinecraftServer server, HiveDirectory.Entry hive) {
+        List<GlobalPos> places = new ArrayList<>(hive.links());
+        places.add(hive.pos());
+        for (GlobalPos pos : places) {
+            ServerLevel level = server.getLevel(pos.dimension());
+            if (level != null)
+                level.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
+        }
     }
 
     /** The Hive Link the player holds for {@code hive}, if any: the screen only works with one in hand. */
@@ -135,9 +183,14 @@ public final class HiveLinkNetwork {
 
     private static void send(ServerPlayer player, LinkedHive link, boolean open) {
         Optional<HiveDirectory.Entry> found = HiveDirectory.get(player.level().getServer()).get(link.pos());
-        if (found.isEmpty())
+        if (found.isEmpty()) {
+            // the hive is gone: say so on its tab
+            ServerPlayNetworking.send(player, new State(link.pos(), link.name(), open, false, List.of(), List.of(), 0,
+                0, 0, 0, 0, HiveEta.Problem.NO_HIVE, BeeVariant.COMMON));
             return;
+        }
         HiveDirectory.Entry hive = found.get();
+        keepLoaded(player.level().getServer(), hive);
         List<BigItemStack> stock = new ArrayList<>();
         if (hive.network().isPresent() && mayUse(player, hive.network().get()))
             for (BigItemStack entry : summary(hive.network().get()).getStacksByCount()) {

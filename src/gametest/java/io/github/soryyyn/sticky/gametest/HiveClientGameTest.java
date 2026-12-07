@@ -371,6 +371,16 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 && screen.state() != null ? screen.state().name() + " network " + screen.state().hasNetwork() : "none");
             check(other.equals("Storage network false"), "second tab shows the other hive: " + other);
             context.takeScreenshot("hive_link_tab");
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() instanceof HiveLinkScreen screen)
+                    screen.unlink(GlobalPos.of(Level.OVERWORLD, STORAGE));
+            });
+            context.waitTicks(10);
+            server.runOnServer(s -> check(HiveLinkItem.hives(player(s).getMainHandItem()).size() == 1,
+                "right click on a tab unlinks that hive: " + HiveLinkItem.hives(player(s).getMainHandItem())));
+            boolean back = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
+                && screen.hive().pos().equals(SHOP_HIVE));
+            check(back, "screen moves back to the Shop hive");
             context.runOnClient(mc -> mc.gui.setScreen(null));
 
             // worker bees on a schedule: a redstone requester sends a fixed order to a hive on each pulse
@@ -389,6 +399,43 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> packages(hive(s, STORAGE)) > before[0], 300,
                 "redstone requester's order flies to the Storage hive");
+
+            // stock at a packager no hive is next to: a bee flies there to pick it up, then on to the player
+            BlockPos farChest = new BlockPos(2, Y1, 18);
+            BlockPos farPackager = farChest.east();
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                level.setBlockAndUpdate(farChest, Blocks.CHEST.defaultBlockState());
+                if (level.getBlockEntity(farChest) instanceof ChestBlockEntity chest)
+                    chest.setItem(0, new ItemStack(Items.DIAMOND, 8));
+                level.setBlockAndUpdate(farPackager, block("create:packager").defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST));
+                level.setBlockAndUpdate(farPackager.above(), block("create:stock_link").defaultBlockState()
+                    .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+            });
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                ((PackagerLinkBlockEntity) s.overworld().getBlockEntity(farPackager.above())).behaviour.freqId = network;
+                player(s).getInventory().clearContent();
+            });
+            context.waitTicks(30);
+            server.runOnServer(s -> LogisticsManager.broadcastPackageRequest(network,
+                LogisticallyLinkedBehaviour.RequestType.PLAYER,
+                PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.DIAMOND), 4))), null,
+                "@" + player(s).getGameProfile().name()));
+            waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)), 60,
+                "a bee flies to the far packager to pick up");
+            context.takeScreenshot("pickup");
+            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 400,
+                "the picked up package reaches the player");
+
+            // redstone power closes a hive to packages coming in
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(STORAGE.east(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
+            waitUntil(context, server, s -> HiveDirectory.get(s).find("Storage", hive(s, MAIN).globalPos()).isEmpty(), 60,
+                "a powered hive takes no packages");
+            server.runOnServer(s -> s.overworld().removeBlock(STORAGE.east(), false));
+            waitUntil(context, server, s -> HiveDirectory.get(s).find("Storage", hive(s, MAIN).globalPos()).isPresent(), 60,
+                "unpowered, it takes them again");
 
             // goggles on the main hive: bees, honey
             List<String> goggles = context.computeOnClient(mc -> {

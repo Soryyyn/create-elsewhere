@@ -29,17 +29,27 @@ public final class BeeFlight {
         Vec3.CODEC.fieldOf("from").forGetter(f -> f.from),
         Codec.BOOL.fieldOf("returning").forGetter(f -> f.returning),
         Codec.LONG.fieldOf("start").forGetter(f -> f.start),
-        Codec.LONG.fieldOf("end").forGetter(f -> f.end)
-    ).apply(i, (id, variant, cargo, home, hive, player, fromDimension, from, returning, start, end) ->
-        new BeeFlight(id, variant, cargo, home, hive.orElse(null), player.orElse(null), fromDimension, from,
-            returning, start, end)));
+        Codec.LONG.fieldOf("end").forGetter(f -> f.end),
+        GlobalPos.CODEC.optionalFieldOf("pickup").forGetter(f -> Optional.ofNullable(f.pickup)),
+        Codec.BOOL.optionalFieldOf("fetched", false).forGetter(f -> f.fetched)
+    ).apply(i, (id, variant, cargo, home, hive, player, fromDimension, from, returning, start, end, pickup, fetched) -> {
+        BeeFlight flight = new BeeFlight(id, variant, cargo, home, hive.orElse(null), player.orElse(null),
+            fromDimension, from, returning, start, end);
+        flight.pickup = pickup.orElse(null);
+        flight.fetched = fetched;
+        return flight;
+    }));
 
     final UUID id;
     final BeeVariant variant;
     ItemStack cargo;
     final GlobalPos home;
-    final @Nullable GlobalPos targetHive;
-    final @Nullable UUID targetPlayer;
+    @Nullable GlobalPos targetHive;
+    @Nullable UUID targetPlayer;
+    /** A packager away from any hive the bee flies to first, to pick up a package there; null once picked up. */
+    @Nullable GlobalPos pickup;
+    /** The cargo was picked up to be sent from the bee's own hive (not undelivered). */
+    boolean fetched;
     ResourceKey<Level> fromDimension;
     Vec3 from;
     boolean returning;
@@ -89,5 +99,9 @@ public final class BeeFlight {
 
     public @Nullable UUID targetPlayer() {
         return targetPlayer;
+    }
+
+    public @Nullable GlobalPos pickup() {
+        return pickup;
     }
 }

@@ -119,7 +119,8 @@ public class HiveLinkScreen extends Screen {
             onClose();
             return;
         }
-        if (++ticks % REFRESH_EVERY == 0)
+        // soon after opening too: the hive's network may have only just been loaded
+        if (++ticks % REFRESH_EVERY == 0 || ticks == 10)
             ClientPlayNetworking.send(new HiveLinkNetwork.Refresh(hive));
     }
 
@@ -152,6 +153,20 @@ public class HiveLinkScreen extends Screen {
         order.clear();
         scroll = 0;
         ClientPlayNetworking.send(new HiveLinkNetwork.Refresh(pos));
+    }
+
+    /** Takes {@code pos} off the Hive Link; the screen moves to another hive, or closes without one. */
+    public void unlink(GlobalPos pos) {
+        ClientPlayNetworking.send(new HiveLinkNetwork.Unlink(pos));
+        states.remove(pos);
+        if (!pos.equals(hive))
+            return;
+        links().stream().map(LinkedHive::pos).filter(other -> !other.equals(pos)).findFirst()
+            .ifPresentOrElse(this::select, this::onClose);
+    }
+
+    private boolean gone(HiveLinkNetwork.@Nullable State state) {
+        return state != null && state.problem() == HiveEta.Problem.NO_HIVE;
     }
 
     /** The network stock matching the search. */
@@ -248,7 +263,10 @@ public class HiveLinkScreen extends Screen {
         List<LinkedHive> links = links();
         for (int i = 0; i < links.size(); i++)
             if (in(mx, my, tabX(i), top - TABS - 1, 22, 21)) {
-                select(links.get(i).pos());
+                if (event.button() == 1)
+                    unlink(links.get(i).pos());
+                else
+                    select(links.get(i).pos());
                 return true;
             }
         BigItemStack stock = stockAt(mx, my);
@@ -366,8 +384,8 @@ public class HiveLinkScreen extends Screen {
                     graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
             }
         if (shown.isEmpty()) {
-            Component empty = Component.translatable(state.hasNetwork() ? "create_sticky.hive_link.nothing"
-                : "create_sticky.hive_link.no_network_short");
+            Component empty = Component.translatable(gone(state) ? "create_sticky.hive_link.gone"
+                : state.hasNetwork() ? "create_sticky.hive_link.nothing" : "create_sticky.hive_link.no_network_short");
             graphics.text(font, empty.getVisualOrderText(), left + 128 - font.width(empty) / 2, top + 72, 0xFFD8C8B0, false);
         }
 
@@ -407,6 +425,9 @@ public class HiveLinkScreen extends Screen {
         int x = tabX(index), y = top - TABS - (open ? 1 : 0);
         sprite(graphics, x, y, open ? 22 : 0, 200, 22, 21);
         graphics.item(new ItemStack(StickyItems.MECHANICAL_HIVE), x + 3, y + 3);
+        List<LinkedHive> links = links();
+        if (index < links.size() && gone(states.get(links.get(index).pos())))
+            graphics.fill(x + 3, y + 3, x + 19, y + 19, 0xAA2A1A1A);
     }
 
     private void tooltips(GuiGraphicsExtractor graphics, HiveLinkNetwork.State state, List<LinkedHive> links,
@@ -421,6 +442,9 @@ public class HiveLinkScreen extends Screen {
                 BlockPos pos = link.pos().pos();
                 lines.add(Component.translatable("create_sticky.hive_link.where", pos.getX(), pos.getY(), pos.getZ(),
                     dimension(link.pos())).withStyle(ChatFormatting.GRAY));
+                if (gone(known))
+                    lines.add(Component.translatable("create_sticky.hive_link.gone").withStyle(ChatFormatting.RED));
+                lines.add(Component.translatable("create_sticky.hive_link.unlink_hint").withStyle(ChatFormatting.DARK_GRAY));
                 tooltip(graphics, lines, mx, my);
                 return;
             }

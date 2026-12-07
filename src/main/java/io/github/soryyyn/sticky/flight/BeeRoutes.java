@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.flight;
 
+import net.minecraft.server.MinecraftServer;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
@@ -42,16 +43,24 @@ public final class BeeRoutes {
     }
 
     public static @Nullable Route resolve(ServerLevel level, MechanicalHiveBlockEntity from, ItemStack box) {
+        return resolve(level.getServer(), from.globalPos(), from, box);
+    }
+
+    /**
+     * Where a bee takes {@code box} from {@code from}: the player it's addressed to, or the hive with its address,
+     * preferring one {@code sender}'s bees can fly to (any, without a sender).
+     */
+    public static @Nullable Route resolve(MinecraftServer server, GlobalPos from,
+        @Nullable MechanicalHiveBlockEntity sender, ItemStack box) {
         String address = PackageItem.getAddress(box);
         String name = playerName(address);
         if (name != null) {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayerByName(name);
+            ServerPlayer player = server.getPlayerList().getPlayerByName(name);
             if (player == null || player.isSpectator())
                 return null;
             return new Route(player.level().dimension(), player.position(), null, player.getUUID());
         }
-        GlobalPos self = from.globalPos();
-        return HiveDirectory.get(level.getServer()).find(address, self)
+        return HiveDirectory.get(server).find(address, from, sender == null ? hive -> true : hive -> sender.canFly(from, hive))
             .map(hive -> new Route(hive.dimension(), Vec3.atCenterOf(hive.pos()), hive, null))
             .orElse(null);
     }

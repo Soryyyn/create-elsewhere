@@ -1,5 +1,10 @@
 package io.github.soryyyn.sticky.flight;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import io.github.soryyyn.sticky.StickyConfig;
+import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.mojang.serialization.Codec;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
@@ -79,6 +84,34 @@ public class BeeFlights extends SavedData {
         setDirty();
     }
 
+    /**
+     * Sends a bee from {@code hive} to the packager at {@code packager}, away from any hive, to pick up a package for
+     * {@code route} there.
+     */
+    public void launchFetch(ServerLevel level, MechanicalHiveBlockEntity hive, BeeVariant variant, GlobalPos packager,
+        BeeRoutes.Route route, int ticks) {
+        long now = now(level.getServer());
+        BeeFlight flight = new BeeFlight(UUID.randomUUID(), variant, ItemStack.EMPTY, hive.globalPos(), route.hive(),
+            route.player(), level.dimension(), hive.launchPoint(), false, now, now + ticks);
+        flight.pickup = packager;
+        flights.put(flight.id, flight);
+        level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
+        setDirty();
+    }
+
+    /** Whether a bee is on its way to pick up at the packager at {@code packager}. */
+    public boolean fetching(GlobalPos packager) {
+        for (BeeFlight flight : flights.values())
+            if (packager.equals(flight.pickup))
+                return true;
+        return false;
+    }
+
+    /** Where a bee lands to pick up at a packager: on top of it. */
+    public static Vec3 pickupPoint(BlockPos packager) {
+        return Vec3.atBottomCenterOf(packager).add(0, 1.1, 0);
+    }
+
     /** The flights of bees living in the hive at {@code home}. */
     public List<BeeFlight> from(GlobalPos home) {
         List<BeeFlight> found = new ArrayList<>();
@@ -131,6 +164,10 @@ public class BeeFlights extends SavedData {
     private @Nullable Destination destination(MinecraftServer server, BeeFlight flight) {
         if (flight.returning)
             return hive(server, flight.home);
+        if (flight.pickup != null) {
+            ServerLevel level = server.getLevel(flight.pickup.dimension());
+            return level == null ? null : new Destination(level, pickupPoint(flight.pickup.pos()), null);
+        }
         if (flight.targetHive != null)
             return hive(server, flight.targetHive);
         ServerPlayer player = flight.targetPlayer == null ? null : server.getPlayerList().getPlayer(flight.targetPlayer);
@@ -235,7 +272,13 @@ public class BeeFlights extends SavedData {
             setDirty();
             return;
         }
+        if (flight.pickup != null) {
+            pickUp(server, flight, now);
+            return;
+        }
         Destination destination = destination(server, flight);
+        if (destination == null)
+            turnedBack(server, flight);
         boolean delivered = destination != null && deliver(flight, destination);
         if (delivered)
             flight.cargo = ItemStack.EMPTY;
@@ -245,8 +288,69 @@ public class BeeFlights extends SavedData {
         Vec3 herePos = destination == null ? flight.from : destination.pos;
         if (destination == null || destination.player == null)
             hide(server, flight);
-        else if (destination.level.getEntity(flight.visual == null ? new UUID(0, 0) : flight.visual) instanceof CourierBee bee)
-            bee.setCargo(ItemStack.EMPTY);
+        else
+            showCargo(destination.level, flight);
+        flyHome(server, flight, here, herePos, now);
+    }
+
+    /**
+     * At a packager away from any hive: takes the package waiting there. Small enough for one bee and to a place this
+     * bee may fly, it goes on straight there; else the bee takes it home and the hive sends it on (splitting it).
+     */
+    private void pickUp(MinecraftServer server, BeeFlight flight, long now) {
+        GlobalPos at = flight.pickup;
+        flight.pickup = null;
+        ServerLevel level = server.getLevel(at.dimension());
+        Vec3 top = pickupPoint(at.pos());
+        if (level == null) {
+            flyHome(server, flight, flight.fromDimension, flight.from, now);
+            return;
+        }
+        level.getChunk(at.pos());
+        ItemStack box = level.getBlockEntity(at.pos()) instanceof PackagerBlockEntity packager
+            ? packager.inventory.extract(stack -> PackageItem.isPackage(stack)
+                && BeeRoutes.resolve(server, at, null, stack) != null)
+            : ItemStack.EMPTY;
+        if (box.isEmpty()) {
+            flyHome(server, flight, at.dimension(), top, now);
+            return;
+        }
+        level.playSound(null, at.pos(), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 0.8f, 1.2f);
+        flight.cargo = box;
+        showCargo(level, flight);
+        BeeRoutes.Route route = BeeRoutes.resolve(server, at, null, box);
+        FlightTimes.Trip on = route == null ? null
+            : FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
+        if (route == null || on == null || !on.bees().contains(flight.variant)
+            || MechanicalHiveBlockEntity.stackCount(box) > StickyConfig.STACKS_PER_BEE) {
+            flight.fetched = true;
+            flyHome(server, flight, at.dimension(), top, now);
+            return;
+        }
+        flight.targetHive = route.hive();
+        flight.targetPlayer = route.player();
+        flight.fromDimension = at.dimension();
+        flight.from = top;
+        flight.heading = null;
+        flight.start = now;
+        flight.end = now + on.ticks();
+        setDirty();
+    }
+
+    private void showCargo(ServerLevel level, BeeFlight flight) {
+        if (flight.visual != null && level.getEntity(flight.visual) instanceof CourierBee bee)
+            bee.setCargo(flight.cargo);
+    }
+
+    /** Tells the player a bee could not follow them (they went where it can't fly, or out of the game). */
+    private static void turnedBack(MinecraftServer server, BeeFlight flight) {
+        ServerPlayer player = flight.targetPlayer == null ? null : server.getPlayerList().getPlayer(flight.targetPlayer);
+        if (player != null && !flight.cargo.isEmpty())
+            player.sendSystemMessage(Component.translatable("create_sticky.flight.turned_back",
+                flight.variant.displayName()).withStyle(ChatFormatting.GOLD));
+    }
+
+    private void flyHome(MinecraftServer server, BeeFlight flight, ResourceKey<Level> here, Vec3 herePos, long now) {
         Destination home = hive(server, flight.home);
         Vec3 homePos = home == null ? Vec3.atCenterOf(flight.home.pos()) : home.pos;
         FlightTimes.Trip back = FlightTimes.plan(here, herePos, flight.home.dimension(), homePos);
@@ -297,6 +401,8 @@ public class BeeFlights extends SavedData {
         else
             Bees.release(level, Vec3.atCenterOf(pos).add(0, 1, 0), flight.variant);
         if (flight.cargo.isEmpty())
+            return;
+        if (hive != null && flight.fetched && hive.receive(flight.cargo, true))
             return;
         if (hive != null)
             hive.takeBack(flight.cargo);

@@ -17,15 +17,20 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - Feed a bee crimson or warped fungus and it becomes a Nether bee. Chorus fruit makes an End bee.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
 - **Sending.** Like a frogport, the hive takes packages from packagers next to it. It also takes packages from
-  funnels. Each package goes out with a bee once one is home and there's honey for the trip.
-  - Address a package to another hive's address (`*` wildcards work as in Create).
+  funnels. Create packs an order at every packager that holds part of it: for a package waiting at a packager on
+  the hive's network that no hive is next to, the hive sends a bee there to pick it up. A package of at most 4
+  stacks goes straight on from there; a bigger one goes to the hive first, which splits it. Each package goes out with a bee once one is home and there's honey for the trip.
+  - Address a package to another hive's address (`*` wildcards work as in Create). If several hives match, it
+    goes to one the sending hive has a bee for, then the nearest in the same dimension.
   - Address it to `@PlayerName` to send it to a player. Hives only send to players, never take from them.
   - A package with more than 4 stacks is split, one bee per 4 stacks.
 - **Receiving.** Packages addressed to a hive go to the packager next to it, which unpacks them, or into any
-  inventory next to it.
+  inventory next to it. Redstone power closes a hive: it takes no packages while powered.
 - **Hive Link.** A handheld remote (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to 8
-  hives; sneak-use to unlink. Use it anywhere to open its order screen, from any distance and dimension: a tab per
-  linked hive, that hive's network stock, the order, its honey and bees, and Send to me with the flight time.
+  hives; sneak-use a hive or right-click its tab to unlink it. Use it anywhere to open its order screen, from any
+  distance and dimension: a tab per linked hive, that hive's network stock, the order, its honey and bees, and Send
+  to me with the flight time. While the screen is open, and a minute after, the hive and the blocks on its network
+  stay loaded, so ordering works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
@@ -42,8 +47,9 @@ delivers: the hive's chunk is loaded for a moment.
 | Into, out of or within the Nether | 15 s | 250 mB | Nether bees |
 | Into, out of or within the End | 20 s | 250 mB | End bees |
 
-After delivering, the bee flies home the same way. If it can't deliver, because the player went offline or the hive
-is full or gone, it brings the package back. The hive then waits 10 s before sending again.
+After delivering, the bee flies home the same way. If it can't deliver, because the player went offline or somewhere
+the bee can't fly, or the hive is full, closed or gone, it brings the package back (and tells the player). The hive
+then waits 10 s before sending again. A pickup at another packager costs the honey of both legs.
 
 The numbers are in `StickyConfig`.
 

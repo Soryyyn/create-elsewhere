@@ -1,5 +1,7 @@
 package io.github.soryyyn.sticky.hive;
 
+import io.github.soryyyn.sticky.flight.BeeFlight;
+import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
@@ -119,6 +121,14 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         super.lazyTick();
         if (!(level instanceof ServerLevel server) || !isController())
             return;
+        // redstone power closes the hive to packages coming in
+        boolean powered = false;
+        for (MechanicalHiveBlockEntity part : parts())
+            powered |= server.hasNeighborSignal(part.getBlockPos());
+        if (acceptsPackages == powered) {
+            acceptsPackages = !powered;
+            notifyUpdate();
+        }
         HiveDirectory.get(server.getServer()).update(this);
         int out = BeeFlights.get(server.getServer()).from(globalPos()).size();
         if (out != beesOut) {
@@ -127,8 +137,10 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         }
         pushReceived(server);
         pullFromPackagers(server);
-        if (server.getGameTime() >= retryAt)
+        if (server.getGameTime() >= retryAt) {
             dispatch(server);
+            fetchFromNetwork(server);
+        }
     }
 
     @Override
@@ -289,6 +301,68 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
                 receive(box, true);
             }
         }
+    }
+
+    /**
+     * Sends bees to pick up packages for bees waiting at packagers on the hive's network that no hive is next to
+     * (Create packs an order at every packager holding some of it). One bee per packager at a time.
+     */
+    private void fetchFromNetwork(ServerLevel level) {
+        UUID network = network();
+        if (network == null || bees(null) == 0)
+            return;
+        BeeFlights flights = BeeFlights.get(level.getServer());
+        Vec3 launch = launchPoint();
+        for (LogisticallyLinkedBehaviour link : LogisticallyLinkedBehaviour.getAllPresent(network, false)) {
+            if (!(link.blockEntity instanceof PackagerLinkBlockEntity stockLink))
+                continue;
+            PackagerBlockEntity packager = stockLink.getPackager();
+            if (packager == null || !(packager.getLevel() instanceof ServerLevel there)
+                || !PackageItem.isPackage(packager.heldBox) || nextToHive(there, packager.getBlockPos()))
+                continue;
+            GlobalPos at = GlobalPos.of(there.dimension(), packager.getBlockPos());
+            if (flights.fetching(at))
+                continue;
+            BeeRoutes.Route route = BeeRoutes.resolve(level.getServer(), at, this, packager.heldBox);
+            if (route == null)
+                continue;
+            Vec3 top = BeeFlights.pickupPoint(at.pos());
+            FlightTimes.Trip out = FlightTimes.plan(level.dimension(), launch, at.dimension(), top);
+            FlightTimes.Trip on = FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
+            BeeVariant bee = on.bees().stream().filter(out.bees()::contains).filter(variant -> bees(variant) > 0)
+                .findFirst().orElse(null);
+            int honey = out.honeyMb() + on.honeyMb();
+            if (bee == null || honey().millibuckets() < honey)
+                continue;
+            honey().drain(honey);
+            takeBee(bee);
+            flights.launchFetch(level, this, bee, at, route, out.ticks());
+            notifyUpdate();
+        }
+    }
+
+    private static boolean nextToHive(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.values())
+            if (level.getBlockEntity(pos.relative(side)) instanceof MechanicalHiveBlockEntity)
+                return true;
+        return false;
+    }
+
+    /** Whether a bee of this hive (at home or out) can fly from {@code from} to {@code to}. */
+    public boolean canFly(GlobalPos from, GlobalPos to) {
+        FlightTimes.Trip trip = FlightTimes.plan(from.dimension(), Vec3.atCenterOf(from.pos()), to.dimension(),
+            Vec3.atCenterOf(to.pos()));
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        List<BeeFlight> out = hive.level instanceof ServerLevel server
+            ? BeeFlights.get(server.getServer()).from(hive.globalPos()) : List.of();
+        return trip.bees().stream().anyMatch(variant -> hive.bees(variant) > 0
+            || out.stream().anyMatch(flight -> flight.variant() == variant));
+    }
+
+    /** How many stacks a package holds. */
+    public static int stackCount(ItemStack box) {
+        return (int) box.getOrDefault(AllDataComponents.PACKAGE_CONTENTS, ItemContainerContents.EMPTY)
+            .nonEmptyItemCopyStream().count();
     }
 
     private void dispatch(ServerLevel level) {
