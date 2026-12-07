@@ -42,7 +42,8 @@ import tschipp.carryon.common.config.ListHandler;
  * With Carry On (runClientGameTest -Pcarryon), through its own pickup and placing code: a hive of one block is
  * carried with its address, bees and honey, while one block of a bigger hive and courier bees can't be picked up.
  * While the hive is carried its bee out flying waits for it; put down somewhere else, the bee comes home there, the
- * directory and an old Hive Link find it there. Without Carry On there is nothing to test.
+ * directory and an old Hive Link find it there. Carried on into the Nether, both old spots lead to it. Without Carry
+ * On there is nothing to test.
  */
 public class CarryOnClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,6 +52,7 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
     private static final BlockPos LONE = new BlockPos(0, Y1, 0);
     private static final BlockPos TALL = new BlockPos(6, Y1, 0);
     private static final BlockPos PUT_DOWN = new BlockPos(0, Y1, 6);
+    private static final BlockPos IN_NETHER = new BlockPos(0, 101, 3);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -150,6 +152,34 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> hive(s, PUT_DOWN) != null && hive(s, PUT_DOWN).bees(null) == 2
                 && BeeFlights.get(s).size() == 0, 200, "the bee lands in the hive at its new spot");
+
+            // carried on into the Nether: still the same hive, and its first spot leads all the way there
+            server.runCommand("execute in minecraft:the_nether run fill -3 100 -3 3 100 6 minecraft:netherrack");
+            server.runCommand("execute in minecraft:the_nether run fill -3 101 -3 3 104 6 minecraft:air");
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                player.teleportTo(PUT_DOWN.getX() + 0.5, Y1, PUT_DOWN.getZ() - 0.6);
+                keyPressed(player);
+                check(PickupHandler.tryPickUpBlock(player, PUT_DOWN, s.overworld(), null), "picked up again");
+            });
+            server.runCommand("execute in minecraft:the_nether run tp @a 0.5 101 0.5");
+            context.waitTicks(20);
+            server.runOnServer(s -> check(PlacementHandler.tryPlaceBlock(player(s), IN_NETHER, Direction.UP, null),
+                "put down in the Nether"));
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                GlobalPos nether = GlobalPos.of(Level.NETHER, IN_NETHER);
+                MechanicalHiveBlockEntity hive = s.getLevel(Level.NETHER).getBlockEntity(IN_NETHER)
+                    instanceof MechanicalHiveBlockEntity h ? h : null;
+                check(hive != null && hive.ownAddress().equals("Alpha") && hive.bees(null) == 2,
+                    "the hive in the Nether kept its address and bees");
+                HiveDirectory directory = HiveDirectory.get(s);
+                check(directory.get(nether).isPresent(), "the directory has it in the Nether");
+                check(directory.current(global(s, LONE)).equals(nether)
+                    && directory.current(global(s, PUT_DOWN)).equals(nether),
+                    "both its old spots lead to the Nether: " + directory.current(global(s, LONE)));
+                check(directory.carriedSince(global(s, LONE)).isEmpty(), "it's not carried any more");
+            });
         }
         if (!failures.isEmpty())
             throw new AssertionError("Carry On test failed: " + failures);
