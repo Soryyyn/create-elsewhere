@@ -79,6 +79,8 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
     private long retryAt;
     /** Bees of this hive out flying (controller only; counted on the server, synced for goggles). */
     private int beesOut;
+    /** Where this hive was picked up (with Carry On) until it's put down again and has told the directory. */
+    private @Nullable GlobalPos carriedFrom;
 
     public MechanicalHiveBlockEntity(BlockPos pos, BlockState state) {
         super(StickyBlockEntityTypes.MECHANICAL_HIVE, pos, state);
@@ -90,6 +92,8 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
     @Override
     public void tick() {
         super.tick();
+        if (carriedFrom != null && level instanceof ServerLevel server)
+            putDown(server);
         if (lastKnownPos == null)
             lastKnownPos = worldPosition;
         else if (!lastKnownPos.equals(worldPosition)) {
@@ -155,6 +159,36 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         super.filterChanged();
         if (level instanceof ServerLevel server && isController())
             HiveDirectory.get(server.getServer()).update(this);
+    }
+
+    // ---- carried (Carry On) ----
+
+    /** Only a hive of one block can be picked up: carrying one block of a bigger hive would tear it apart. */
+    public boolean carriable() {
+        return isController() && width == 1 && height == 1;
+    }
+
+    /**
+     * Picked up: called just before the hive is saved into the player's arms. The directory forgets it, so packages
+     * aren't sent here, and its bees out flying wait at this spot until it's put down.
+     */
+    public void carriedAway() {
+        if (!(level instanceof ServerLevel server))
+            return;
+        carriedFrom = globalPos();
+        HiveDirectory.get(server.getServer()).carried(carriedFrom, BeeFlights.now(server.getServer()));
+    }
+
+    /** Put down (maybe somewhere else): bees out flying and Hive Links follow it here. */
+    private void putDown(ServerLevel server) {
+        GlobalPos from = carriedFrom;
+        carriedFrom = null;
+        GlobalPos to = globalPos();
+        HiveDirectory.get(server.getServer()).moved(from, to, BeeFlights.now(server.getServer()));
+        if (!from.equals(to))
+            BeeFlights.get(server.getServer()).moved(server.getServer(), from, to);
+        updateDirectory();
+        setChanged();
     }
 
     /** Records this hive in the directory now (on the server, for its controller). */
@@ -760,6 +794,8 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         honey.write(view.child("Honey"));
         view.store("Bees", BeeVariant.CODEC.listOf(), List.copyOf(bees));
         view.putLong("RetryAt", retryAt);
+        if (carriedFrom != null && !clientPacket)
+            view.store("CarriedFrom", GlobalPos.CODEC, carriedFrom);
         if (clientPacket)
             view.putInt("BeesOut", beesOut);
     }
@@ -779,6 +815,8 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         bees.clear();
         view.read("Bees", BeeVariant.CODEC.listOf()).ifPresent(bees::addAll);
         retryAt = view.getLongOr("RetryAt", 0);
+        if (!clientPacket)
+            carriedFrom = view.read("CarriedFrom", GlobalPos.CODEC).orElse(null);
         if (clientPacket) {
             beesOut = view.getIntOr("BeesOut", 0);
             invalidateRenderBoundingBox();

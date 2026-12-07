@@ -165,8 +165,13 @@ public class HiveLinkScreen extends Screen {
             .ifPresentOrElse(this::select, this::onClose);
     }
 
+    /** The hive is gone, or carried (Carry On): no stock, a dark tab. */
     private boolean gone(HiveLinkNetwork.@Nullable State state) {
-        return state != null && state.problem() == HiveEta.Problem.NO_HIVE;
+        return state != null && (state.problem() == HiveEta.Problem.NO_HIVE || state.problem() == HiveEta.Problem.CARRIED);
+    }
+
+    private static String goneKey(HiveLinkNetwork.State state) {
+        return state.problem() == HiveEta.Problem.CARRIED ? "create_sticky.hive_link.carried" : "create_sticky.hive_link.gone";
     }
 
     /** The network stock matching the search. */
@@ -222,7 +227,7 @@ public class HiveLinkScreen extends Screen {
             return Component.translatable("create_sticky.hive_link.loading");
         if (!state.hasNetwork())
             return Component.translatable("create_sticky.hive_link.no_network");
-        if (state.problem() == HiveEta.Problem.NO_BEE || state.problem() == HiveEta.Problem.NO_HIVE)
+        if (state.problem() == HiveEta.Problem.NO_BEE || gone(state))
             return eta(state);
         if (order.isEmpty())
             return Component.translatable("create_sticky.hive_link.empty_order");
@@ -384,7 +389,7 @@ public class HiveLinkScreen extends Screen {
                     graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
             }
         if (shown.isEmpty()) {
-            Component empty = Component.translatable(gone(state) ? "create_sticky.hive_link.gone"
+            Component empty = Component.translatable(gone(state) ? goneKey(state)
                 : state.hasNetwork() ? "create_sticky.hive_link.nothing" : "create_sticky.hive_link.no_network_short");
             graphics.text(font, empty.getVisualOrderText(), left + 128 - font.width(empty) / 2, top + 72, 0xFFD8C8B0, false);
         }
@@ -443,7 +448,7 @@ public class HiveLinkScreen extends Screen {
                 lines.add(Component.translatable("create_sticky.hive_link.where", pos.getX(), pos.getY(), pos.getZ(),
                     dimension(link.pos())).withStyle(ChatFormatting.GRAY));
                 if (gone(known))
-                    lines.add(Component.translatable("create_sticky.hive_link.gone").withStyle(ChatFormatting.RED));
+                    lines.add(Component.translatable(goneKey(known)).withStyle(ChatFormatting.RED));
                 lines.add(Component.translatable("create_sticky.hive_link.unlink_hint").withStyle(ChatFormatting.DARK_GRAY));
                 tooltip(graphics, lines, mx, my);
                 return;

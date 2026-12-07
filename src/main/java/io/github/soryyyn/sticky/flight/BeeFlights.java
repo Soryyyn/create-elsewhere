@@ -16,6 +16,7 @@ import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -45,6 +46,10 @@ import org.jspecify.annotations.Nullable;
 public class BeeFlights extends SavedData {
     public static final int TAKEOFF_TICKS = 20;
     public static final int LANDING_TICKS = 20;
+    /** How long bees wait for their carried hive to be put down before they give up on it (10 minutes). */
+    private static final int CARRIED_WAIT_TICKS = 12000;
+    /** How often a bee waiting for its carried hive looks again. */
+    private static final int CARRIED_RETRY_TICKS = 80;
     private static final double CLIMB = 14;
     private static final double REACH = 8;
 
@@ -113,6 +118,33 @@ public class BeeFlights extends SavedData {
     }
 
     /** The flights of bees living in the hive at {@code home}. */
+    /**
+     * The hive at {@code from} was carried to {@code to}: its bees out come home there, and bees on their way to it fly
+     * on to its new place (the leg in the air is planned again, from where it started).
+     */
+    public void moved(MinecraftServer server, GlobalPos from, GlobalPos to) {
+        for (BeeFlight flight : flights.values()) {
+            boolean home = flight.home.equals(from);
+            boolean target = from.equals(flight.targetHive);
+            if (home)
+                flight.home = to;
+            if (target)
+                flight.targetHive = to;
+            if ((home && flight.returning) || (target && !flight.returning && flight.pickup == null))
+                replan(server, flight);
+        }
+        setDirty();
+    }
+
+    private void replan(MinecraftServer server, BeeFlight flight) {
+        Destination destination = destination(server, flight);
+        if (destination == null)
+            return;
+        flight.heading = null;
+        flight.end = flight.start + FlightTimes.plan(flight.fromDimension, flight.from, destination.level.dimension(),
+            destination.pos).ticks();
+    }
+
     public List<BeeFlight> from(GlobalPos home) {
         List<BeeFlight> found = new ArrayList<>();
         for (BeeFlight flight : flights.values())
@@ -265,6 +297,8 @@ public class BeeFlights extends SavedData {
     // ---- arriving ----
 
     private void arrive(MinecraftServer server, BeeFlight flight, long now) {
+        if (flight.returning && waitForCarriedHome(server, flight, now))
+            return;
         if (flight.returning) {
             hide(server, flight);
             flights.remove(flight.id);
@@ -291,6 +325,25 @@ public class BeeFlights extends SavedData {
         else
             showCargo(destination.level, flight);
         flyHome(server, flight, here, herePos, now);
+    }
+
+    /**
+     * Home is being carried (Carry On): the bee waits around its old spot until it's put down, for up to
+     * {@link #CARRIED_WAIT_TICKS}, and then gives up as if the hive were gone.
+     */
+    private boolean waitForCarriedHome(MinecraftServer server, BeeFlight flight, long now) {
+        Optional<Long> since = HiveDirectory.get(server).carriedSince(flight.home);
+        if (since.isEmpty() || now - since.get() > CARRIED_WAIT_TICKS)
+            return false;
+        // hovering over the empty spot: each wait is a new leg from there, so when the hive is put down the bee flies
+        // on from here
+        flight.fromDimension = flight.home.dimension();
+        flight.from = Vec3.atBottomCenterOf(flight.home.pos()).add(0, 1.1, 0);
+        flight.heading = null;
+        flight.start = now;
+        flight.end = now + LANDING_TICKS + CARRIED_RETRY_TICKS;
+        setDirty();
+        return true;
     }
 
     /**

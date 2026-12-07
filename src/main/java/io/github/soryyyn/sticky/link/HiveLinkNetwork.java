@@ -181,12 +181,21 @@ public final class HiveLinkNetwork {
         return null;
     }
 
+    /** The directory entry of the linked hive, wherever it was carried to since it was linked. */
+    private static Optional<HiveDirectory.Entry> find(MinecraftServer server, LinkedHive link) {
+        HiveDirectory directory = HiveDirectory.get(server);
+        return directory.get(directory.current(link.pos()));
+    }
+
     private static void send(ServerPlayer player, LinkedHive link, boolean open) {
-        Optional<HiveDirectory.Entry> found = HiveDirectory.get(player.level().getServer()).get(link.pos());
+        MinecraftServer server = player.level().getServer();
+        Optional<HiveDirectory.Entry> found = find(server, link);
         if (found.isEmpty()) {
-            // the hive is gone: say so on its tab
+            // the hive is gone, or in someone's arms (Carry On): say so on its tab
+            HiveEta.Problem problem = HiveDirectory.get(server).carriedSince(link.pos()).isPresent()
+                ? HiveEta.Problem.CARRIED : HiveEta.Problem.NO_HIVE;
             ServerPlayNetworking.send(player, new State(link.pos(), link.name(), open, false, List.of(), List.of(), 0,
-                0, 0, 0, 0, HiveEta.Problem.NO_HIVE, BeeVariant.COMMON));
+                0, 0, 0, 0, problem, BeeVariant.COMMON));
             return;
         }
         HiveDirectory.Entry hive = found.get();
@@ -200,7 +209,8 @@ public final class HiveLinkNetwork {
                     stock.add(new BigItemStack(entry.stack.copyWithCount(1), entry.count));
             }
         HiveEta.Estimate eta = HiveEta.estimate(hive, player);
-        ServerPlayNetworking.send(player, new State(hive.pos(), hive.address().isBlank() ? link.name() : hive.address(),
+        // the client knows the hive by where it was linked, even if it was carried somewhere else since
+        ServerPlayNetworking.send(player, new State(link.pos(), hive.address().isBlank() ? link.name() : hive.address(),
             open, hive.network().isPresent(), stock, hive.bees(), BeeFlights.get(player.level().getServer())
             .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), eta.seconds(), eta.problem(), eta.needed()));
     }
@@ -216,8 +226,7 @@ public final class HiveLinkNetwork {
 
     /** Orders what the network has of {@code wanted} (at most its stock of each), addressed to the player. */
     private static void order(ServerPlayer player, LinkedHive link, List<BigItemStack> wanted) {
-        Optional<UUID> network = HiveDirectory.get(player.level().getServer()).get(link.pos())
-            .flatMap(HiveDirectory.Entry::network);
+        Optional<UUID> network = find(player.level().getServer(), link).flatMap(HiveDirectory.Entry::network);
         if (network.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.no_network")
                 .withStyle(ChatFormatting.RED));

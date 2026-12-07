@@ -33,6 +33,11 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   stay loaded, so ordering works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
+- **Carry On.** Pick up a hive of one block with Carry On and it keeps its address, bees, honey and packages.
+  Bees out flying wait at the old spot until it's put down (up to 10 minutes), then fly home to the new spot; Hive
+  Links find it there, and show "being carried" meanwhile. One block of a bigger hive can't be picked up (use a
+  wrench), and courier bees can't be grabbed out of the air. If Carry On's own config lists
+  `create_sticky:mechanical_hive` or `create_sticky:*`, hives stay where they are.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -72,4 +77,5 @@ The numbers are in `StickyConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
+bash gradlew runClientGameTest -PhiddenTests -Pcarryon   # also with Carry On (CarryOnClientGameTest)
 ```

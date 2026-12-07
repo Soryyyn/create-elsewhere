@@ -1,6 +1,8 @@
 package io.github.soryyyn.sticky.link;
 
 import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import net.minecraft.core.GlobalPos;
+import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,10 +49,15 @@ public class HiveLinkItem extends Item {
             ItemStack stack = context.getItemInHand();
             List<LinkedHive> hives = new ArrayList<>(hives(stack));
             LinkedHive link = new LinkedHive(hive.globalPos(), hive.ownAddress());
+            // a hive carried here since it was linked (Carry On) is the same hive: its link moves along
+            HiveDirectory directory = context.getLevel().getServer() == null ? null
+                : HiveDirectory.get(context.getLevel().getServer());
             int index = -1;
-            for (int i = 0; i < hives.size(); i++)
-                if (hives.get(i).pos().equals(link.pos()))
+            for (int i = 0; i < hives.size(); i++) {
+                GlobalPos linked = hives.get(i).pos();
+                if (linked.equals(link.pos()) || (directory != null && directory.current(linked).equals(link.pos())))
                     index = i;
+            }
             Component message;
             if (context.isSecondaryUseActive()) {
                 if (index >= 0)

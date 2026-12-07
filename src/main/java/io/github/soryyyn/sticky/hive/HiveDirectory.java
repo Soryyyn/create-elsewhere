@@ -27,7 +27,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
  * Every hive controller in every dimension with its address, so bees find hives that aren't loaded. Hives keep their
- * own entry up to date while loaded and take it out when they're broken or merged into another hive.
+ * own entry up to date while loaded and take it out when they're broken or merged into another hive. Hives carried
+ * away (with Carry On) leave a {@link Moved} note behind.
  */
 public class HiveDirectory extends SavedData {
     /**
@@ -85,20 +86,43 @@ public class HiveDirectory extends SavedData {
         }
     }
 
-    private static final Codec<HiveDirectory> CODEC =
-        Entry.CODEC.listOf().xmap(HiveDirectory::new, directory -> List.copyOf(directory.entries.values()));
+    /**
+     * A hive picked up and carried away (by Carry On): {@code to} is where it was put down again, empty while it is
+     * still carried. Kept so bees out flying and Hive Links find it at its new place.
+     */
+    public record Moved(GlobalPos from, Optional<GlobalPos> to, long since) {
+        static final Codec<Moved> CODEC = RecordCodecBuilder.create(i -> i.group(
+            GlobalPos.CODEC.fieldOf("from").forGetter(Moved::from),
+            GlobalPos.CODEC.optionalFieldOf("to").forGetter(Moved::to),
+            Codec.LONG.fieldOf("since").forGetter(Moved::since)
+        ).apply(i, Moved::new));
+    }
+
+    private static final Codec<HiveDirectory> CODEC = Codec.withAlternative(
+        RecordCodecBuilder.create(i -> i.group(
+            Entry.CODEC.listOf().fieldOf("hives").forGetter(d -> List.copyOf(d.entries.values())),
+            Moved.CODEC.listOf().optionalFieldOf("moved", List.of()).forGetter(d -> List.copyOf(d.moved.values()))
+        ).apply(i, HiveDirectory::new)),
+        // saved by 0.3.0 and before: just the hives
+        Entry.CODEC.listOf().xmap(entries -> new HiveDirectory(entries, List.of()), d -> List.copyOf(d.entries.values())));
     private static final SavedDataType<HiveDirectory> TYPE =
         new SavedDataType<>(CreateSticky.asResource("hives"), HiveDirectory::new, CODEC, null);
 
     private static final int MAX_LINKS = 64;
+    /** How many moved hives are remembered; the oldest are forgotten first. */
+    private static final int MAX_MOVED = 256;
+    /** How many moves in a row are followed (a hive carried on and on). */
+    private static final int MAX_HOPS = 16;
 
     private final Map<GlobalPos, Entry> entries = new LinkedHashMap<>();
+    private final Map<GlobalPos, Moved> moved = new LinkedHashMap<>();
 
     public HiveDirectory() {
     }
 
-    private HiveDirectory(List<Entry> entries) {
+    private HiveDirectory(List<Entry> entries, List<Moved> moved) {
         entries.forEach(entry -> this.entries.put(entry.pos(), entry));
+        moved.forEach(m -> this.moved.put(m.from(), m));
     }
 
     public static HiveDirectory get(MinecraftServer server) {
@@ -119,6 +143,52 @@ public class HiveDirectory extends SavedData {
 
     public Optional<Entry> get(GlobalPos pos) {
         return Optional.ofNullable(entries.get(pos));
+    }
+
+    /** The hive at {@code from} was picked up and is carried: out of the directory until it's put down. */
+    public void carried(GlobalPos from, long now) {
+        entries.remove(from);
+        remember(new Moved(from, Optional.empty(), now));
+    }
+
+    /** The hive carried from {@code from} was put down at {@code to}. */
+    public void moved(GlobalPos from, GlobalPos to, long now) {
+        moved.remove(to);
+        if (from.equals(to)) {
+            moved.remove(from);
+            setDirty();
+            return;
+        }
+        // hives moved to `from` before (a hive carried twice) now lead straight to `to`
+        moved.replaceAll((key, m) -> m.to().filter(from::equals).isPresent() ? new Moved(key, Optional.of(to), m.since()) : m);
+        remember(new Moved(from, Optional.of(to), now));
+    }
+
+    private void remember(Moved m) {
+        moved.remove(m.from());
+        moved.put(m.from(), m);
+        while (moved.size() > MAX_MOVED)
+            moved.remove(moved.keySet().iterator().next());
+        setDirty();
+    }
+
+    /** Where the hive last seen at {@code pos} is now: {@code pos} if it wasn't moved. */
+    public GlobalPos current(GlobalPos pos) {
+        GlobalPos at = pos;
+        for (int hop = 0; hop < MAX_HOPS; hop++) {
+            Moved m = moved.get(at);
+            if (m == null || m.to().isEmpty() || entries.containsKey(at))
+                return at;
+            at = m.to().get();
+        }
+        return at;
+    }
+
+    /** When the hive last seen at {@code pos} was picked up, if it is carried right now. */
+    public Optional<Long> carriedSince(GlobalPos pos) {
+        GlobalPos at = current(pos);
+        Moved m = moved.get(at);
+        return m != null && m.to().isEmpty() && !entries.containsKey(at) ? Optional.of(m.since()) : Optional.empty();
     }
 
     /**

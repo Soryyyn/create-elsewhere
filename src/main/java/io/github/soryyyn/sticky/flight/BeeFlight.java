@@ -43,7 +43,7 @@ public final class BeeFlight {
     final UUID id;
     final BeeVariant variant;
     ItemStack cargo;
-    final GlobalPos home;
+    GlobalPos home;
     @Nullable GlobalPos targetHive;
     @Nullable UUID targetPlayer;
     /** A packager away from any hive the bee flies to first, to pick up a package there; null once picked up. */

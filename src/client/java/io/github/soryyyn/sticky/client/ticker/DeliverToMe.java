@@ -91,6 +91,7 @@ public final class DeliverToMe {
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey_short");
             case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee_short", reply.needed().displayName());
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive_short");
+            case CARRIED -> Component.translatable("create_sticky.ticker.carried_short");
         };
     }
 
@@ -100,6 +101,7 @@ public final class DeliverToMe {
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey");
             case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee", reply.needed().displayName());
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive");
+            case CARRIED -> Component.translatable("create_sticky.ticker.carried");
         };
     }
 }

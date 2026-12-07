@@ -27,7 +27,9 @@ public final class HiveEta {
 
     /** What stops the quickest hive, in order from worst to best. */
     public enum Problem {
-        NO_HIVE, NO_BEE, NO_HONEY, NONE
+        NO_HIVE, NO_BEE, NO_HONEY, NONE,
+        /** Picked up with Carry On (only on the Hive Link screen). */
+        CARRIED
     }
 
     /** @param needed the bee the trip needs (for NO_BEE) */
