@@ -8,7 +8,8 @@
     "fabric-client-gametest": [
       "io.github.soryyyn.sticky.gametest.HiveClientGameTest",
       "io.github.soryyyn.sticky.gametest.CarryOnClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest"
+      "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
+      "io.github.soryyyn.sticky.gametest.HiveLookClientGameTest"
     ]
   },
   "mixins": [

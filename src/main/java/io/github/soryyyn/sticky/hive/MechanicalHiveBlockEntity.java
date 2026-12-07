@@ -802,6 +802,8 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
+        BlockPos controllerBefore = controller;
+        int widthBefore = width, heightBefore = height;
         super.read(view, clientPacket);
         updateConnectivity = view.getBooleanOr("Uninitialized", false);
         lastKnownPos = view.read("LastKnownPos", BlockPos.CODEC).orElse(null);
@@ -820,6 +822,10 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         if (clientPacket) {
             beesOut = view.getIntOr("BeesOut", 0);
             invalidateRenderBoundingBox();
+            // joined into or split from a bigger hive: draw the block again, its connected textures changed
+            if (hasLevel() && (!java.util.Objects.equals(controllerBefore, controller) || widthBefore != width
+                || heightBefore != height))
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 16);
         }
     }
 }

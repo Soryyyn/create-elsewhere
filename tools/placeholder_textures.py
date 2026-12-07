@@ -29,35 +29,49 @@ CLEAR = (0, 0, 0, 0)
 
 
 def comb(x, y):
-    # rows of little hexagon-ish cells
-    cx = (x + (2 if (y // 3) % 2 else 0)) % 4
-    cy = y % 3
+    # rows of little hexagon-ish cells; the pattern repeats every 8 pixels so joined tiles run on without a seam
+    cx = (x + (2 if (y // 4) % 2 else 0)) % 4
+    cy = y % 4
     if cy == 0 or cx == 0:
         return HONEY_DARK
     return HONEY_LIGHT if (cx == 1 and cy == 1) else HONEY
 
 
-def hive_side():
+# connected texture bits, as Create's rectangle CT types use them: which way the face joins its neighbours
+UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8
+# tile n of a connected texture folder -> joined directions (RectangleCTType / RectangleWithoutSingleCTType)
+RECTANGLE = [2, 10, 14, 6, 3, 11, 15, 7, 1, 9, 13, 5, 8, 12, 4]
+RECTANGLE_WITHOUT_SINGLE = [10, 14, 6, 11, 15, 7, 9, 13, 5]
+
+
+def hive_face(joined=0):
+    """A casing frame along every edge that does not join another block of the same hive, comb inside."""
+    def frame(x, y):
+        edges = []
+        if not joined & UP:
+            edges.append(y)
+        if not joined & DOWN:
+            edges.append(15 - y)
+        if not joined & LEFT:
+            edges.append(x)
+        if not joined & RIGHT:
+            edges.append(15 - x)
+        return min(edges, default=16)
+
     rows = []
     for y in range(16):
         row = []
         for x in range(16):
-            if x in (0, 15) or y in (0, 15):
-                row.append(CASING_DARK)
-            elif x in (1, 14) or y in (1, 14):
-                row.append(CASING)
-            else:
-                row.append(comb(x, y))
+            d = frame(x, y)
+            row.append(CASING_DARK if d == 0 else CASING if d == 1 else comb(x, y))
         rows.append(row)
     return rows
 
 
-def hive_top(hole):
-    rows = hive_side()
-    if hole:
-        for y in range(5, 11):
-            for x in range(5, 11):
-                rows[y][x] = hexc(0x3A2508) if 6 <= x <= 9 and 6 <= y <= 9 else HONEY_DARK
+def entrance(rows):
+    for y in range(5, 11):
+        for x in range(5, 11):
+            rows[y][x] = hexc(0x3A2508) if 6 <= x <= 9 and 6 <= y <= 9 else HONEY_DARK
     return rows
 
 
@@ -89,9 +103,17 @@ def bottled_bee(body):
     return rows
 
 
-png(os.path.join(ROOT, 'block', 'mechanical_hive_side.png'), hive_side())
-png(os.path.join(ROOT, 'block', 'mechanical_hive_top.png'), hive_top(True))
-png(os.path.join(ROOT, 'block', 'mechanical_hive_bottom.png'), hive_top(False))
+png(os.path.join(ROOT, 'block', 'mechanical_hive_side.png'), hive_face())
+png(os.path.join(ROOT, 'block', 'mechanical_hive_top.png'), entrance(hive_face()))
+png(os.path.join(ROOT, 'block', 'mechanical_hive_bottom.png'), hive_face())
+# joined hives (client/hive/HiveCTBehaviour): sides join any way, top and bottom as a square; the top's middle keeps the entrance
+for n, joined in enumerate(RECTANGLE, 1):
+    png(os.path.join(ROOT, 'block', 'mechanical_hive_side_connected', f'{n}.png'), hive_face(joined))
+for n, joined in enumerate(RECTANGLE_WITHOUT_SINGLE, 1):
+    top = hive_face(joined)
+    png(os.path.join(ROOT, 'block', 'mechanical_hive_top_connected', f'{n}.png'),
+        entrance(top) if joined == UP | DOWN | LEFT | RIGHT else top)
+    png(os.path.join(ROOT, 'block', 'mechanical_hive_bottom_connected', f'{n}.png'), hive_face(joined))
 png(os.path.join(ROOT, 'item', 'bottled_bee.png'), bottled_bee(hexc(0xF2C232)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_nether.png'), bottled_bee(hexc(0xE0442C)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_end.png'), bottled_bee(hexc(0xA866F0)))

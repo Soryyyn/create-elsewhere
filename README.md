@@ -8,7 +8,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 ## How it works
 
 - **Mechanical Hive.** Hive blocks placed next to each other join into one hive, like Create's fluid tanks: up to
-  3x3 wide and 8 high. Every block houses 3 bees and 2000 mB of honey, so a bigger hive sends more bees at once.
+  3x3 wide and 8 high, and look like one big hive (connected textures). Every block houses 3 bees and 2000 mB of
+  honey, so a bigger hive sends more bees at once.
   The hive has no screen. Name it with a name tag (or place a hive item renamed in an anvil) to give it its address.
   Its network is the one of the Stock Link on the packager next to it. Goggles show both.
 - **Bees.**
@@ -61,6 +62,12 @@ The numbers are in `StickyConfig`.
 ## Replacing the placeholder art
 
 - Hive: `assets/create_sticky/models/block/mechanical_hive.json` and `textures/block/mechanical_hive_*.png`.
+  Joined hives use connected textures, one 16x16 tile per way a face joins its neighbours, like Create's fluid tank:
+  `mechanical_hive_side_connected/1..15.png` and `mechanical_hive_{top,bottom}_connected/1..9.png`. A lone hive
+  uses the plain `mechanical_hive_{side,top,bottom}.png`. Side tiles: 1 is the top of a one-block-wide column and
+  2-4 the top-left corner, top edge and top-right corner of a wider face; 5-8 the same for the middle rows, 9-12 for
+  the bottom row; 13-15 a one-block-tall row (left end, middle, right end). Top and bottom tiles are the 3x3 of a
+  square face, 1 top-left to 9 bottom-right; the top's middle tile 5 has the entrance.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
