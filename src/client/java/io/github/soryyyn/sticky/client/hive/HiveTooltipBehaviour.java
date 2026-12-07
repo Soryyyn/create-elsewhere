@@ -30,6 +30,10 @@ public class HiveTooltipBehaviour extends TooltipBehaviour<MechanicalHiveBlockEn
         String address = hive.ownAddress();
         if (!address.isEmpty())
             lang().translate("goggles.address", address).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+        else
+            lang().translate("goggles.no_address").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
+        lang().translate(hive.network() != null ? "goggles.network" : "goggles.no_network")
+            .style(hive.network() != null ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
         lang().translate("goggles.bees", hive.bees(null), hive.beeCapacity()).style(ChatFormatting.GRAY)
             .forGoggles(tooltip, 1);
         Map<BeeVariant, Integer> counts = hive.beeCounts();

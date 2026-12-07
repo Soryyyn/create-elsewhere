@@ -1,5 +1,12 @@
 package io.github.soryyyn.sticky.gametest;
 
+import com.zurrtum.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
+import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
+import io.github.soryyyn.sticky.link.LinkedHive;
+import io.github.soryyyn.sticky.link.HiveLinkItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.zurrtum.create.content.logistics.BigItemStack;
@@ -214,7 +221,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 if (far != null) {
                     far.addressFilter = "Fortress";
                     far.filterChanged();
-                    HiveDirectory.get(s).put(GlobalPos.of(Level.NETHER, NETHER), "Fortress", true);
+                    HiveDirectory.get(s).update(far);
                 }
                 hive(s, MAIN).receive(box(List.of(new ItemStack(Items.GOLD_INGOT, 5)), "Fortress"), true);
             });
@@ -316,14 +323,81 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "@" + player(s).getGameProfile().name()));
             waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 200, "ordered emeralds arrive by bee");
 
+            // the hive has no screen: a name tag names it, a Hive Link links it (and another) and orders from it
+            server.runOnServer(s -> {
+                ServerPlayer p = player(s);
+                p.getInventory().clearContent();
+                ItemStack tag = new ItemStack(Items.NAME_TAG);
+                tag.set(DataComponents.CUSTOM_NAME, Component.literal("Shop"));
+                p.setItemInHand(InteractionHand.MAIN_HAND, tag);
+                hive(s, SHOP_HIVE).useItem(p, InteractionHand.MAIN_HAND, tag);
+                check("Shop".equals(hive(s, SHOP_HIVE).ownAddress()), "name tag names the hive: "
+                    + hive(s, SHOP_HIVE).ownAddress());
+                ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
+                p.setItemInHand(InteractionHand.MAIN_HAND, link);
+                for (BlockPos pos : List.of(SHOP_HIVE, STORAGE, SHOP_HIVE))
+                    StickyItems.HIVE_LINK.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+                List<LinkedHive> hives = HiveLinkItem.hives(p.getMainHandItem());
+                check(hives.size() == 2 && hives.getFirst().pos().pos().equals(SHOP_HIVE),
+                    "Hive Link links two hives, once each: " + hives);
+                check(hive(s, SHOP_HIVE).network() != null, "hive finds its network from the stock link");
+                check(hive(s, STORAGE).network() == null, "lone hive has no network");
+                p.getMainHandItem().use(s.overworld(), p, InteractionHand.MAIN_HAND);
+            });
+            context.waitTicks(20);
+            String[] link = context.computeOnClient(mc -> {
+                if (!(mc.gui.screen() instanceof HiveLinkScreen screen) || screen.state() == null)
+                    return new String[] {"no screen", "", ""};
+                var state = screen.state();
+                screen.changeOrder(new ItemStack(Items.EMERALD), 3);
+                return new String[] {state.name(), state.stock().toString() + " tabs " + screen.links().size(),
+                    screen.etaText()};
+            });
+            check("Shop".equals(link[0]), "Hive Link screen opens on the Shop hive: " + link[0]);
+            check(link[1].contains("emerald") && link[1].endsWith("tabs 2"), "it lists the network stock: " + link[1]);
+            check(link[2].contains("arrives"), "it shows when the bee arrives: " + link[2]);
+            context.takeScreenshot("hive_link");
+            boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
+                && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
+            check(sent, "order of 3 emeralds sent from the screen");
+            waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 200, "Hive Link order arrives by bee");
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() instanceof HiveLinkScreen screen)
+                    screen.select(GlobalPos.of(Level.OVERWORLD, STORAGE));
+            });
+            context.waitTicks(20);
+            String other = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
+                && screen.state() != null ? screen.state().name() + " network " + screen.state().hasNetwork() : "none");
+            check(other.equals("Storage network false"), "second tab shows the other hive: " + other);
+            context.takeScreenshot("hive_link_tab");
+            context.runOnClient(mc -> mc.gui.setScreen(null));
+
+            // worker bees on a schedule: a redstone requester sends a fixed order to a hive on each pulse
+            int[] before = new int[1];
+            server.runOnServer(s -> {
+                before[0] = packages(hive(s, STORAGE));
+                ServerLevel level = s.overworld();
+                BlockPos requester = TICKER.south(2);
+                level.setBlockAndUpdate(requester, block("create:redstone_requester").defaultBlockState());
+                if (level.getBlockEntity(requester) instanceof RedstoneRequesterBlockEntity r) {
+                    r.getBehaviour(LogisticallyLinkedBehaviour.TYPE).freqId = network;
+                    r.encodedRequest = PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.EMERALD), 2)));
+                    r.encodedTargetAdress = "Storage";
+                }
+                level.setBlockAndUpdate(requester.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            });
+            waitUntil(context, server, s -> packages(hive(s, STORAGE)) > before[0], 300,
+                "redstone requester's order flies to the Storage hive");
+
             // goggles on the main hive: bees, honey
             List<String> goggles = context.computeOnClient(mc -> {
-                List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+                List<Component> lines = new java.util.ArrayList<>();
                 if (com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, MAIN,
                     com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE)
                     instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation info)
                     info.addToGoggleTooltip(lines, false);
-                return lines.stream().map(net.minecraft.network.chat.Component::getString).toList();
+                return lines.stream().map(Component::getString).toList();
             });
             check(goggles.stream().anyMatch(l -> l.contains("Bees home:"))
                 && goggles.stream().anyMatch(l -> l.contains("Honey:")), "goggles on the hive " + goggles);

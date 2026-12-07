@@ -8,6 +8,7 @@ import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.flight.BeeFlight;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.FlightTimes;
+import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,15 +74,22 @@ public final class HiveEta {
     }
 
     public static Estimate estimate(MechanicalHiveBlockEntity hive, ServerPlayer player) {
-        FlightTimes.Trip trip = FlightTimes.plan(hive.getLevel().dimension(), hive.launchPoint(),
+        hive.updateDirectory();
+        return HiveDirectory.get(player.level().getServer()).get(hive.globalPos())
+            .map(entry -> estimate(entry, player)).orElse(Estimate.NO_HIVE);
+    }
+
+    /** From what is known of the hive, also while it is unloaded. */
+    public static Estimate estimate(HiveDirectory.Entry hive, ServerPlayer player) {
+        FlightTimes.Trip trip = FlightTimes.plan(hive.pos().dimension(), hive.launchPoint(),
             player.level().dimension(), player.position());
         BeeVariant needed = trip.bees().getFirst();
-        List<BeeFlight> out = BeeFlights.get(player.level().getServer()).from(hive.globalPos());
+        List<BeeFlight> out = BeeFlights.get(player.level().getServer()).from(hive.pos());
         boolean bee = trip.bees().stream().anyMatch(variant -> hive.bees(variant) > 0
             || out.stream().anyMatch(flight -> flight.variant() == variant));
         if (!bee)
             return new Estimate(trip.seconds(), Problem.NO_BEE, needed);
-        if (hive.honey().millibuckets() < trip.honeyMb())
+        if (hive.honeyMb() < trip.honeyMb())
             return new Estimate(trip.seconds(), Problem.NO_HONEY, needed);
         return new Estimate(trip.seconds(), Problem.NONE, needed);
     }

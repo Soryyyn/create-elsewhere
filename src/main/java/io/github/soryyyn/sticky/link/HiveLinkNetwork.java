@@ -1,0 +1,205 @@
+package io.github.soryyyn.sticky.link;
+
+import com.zurrtum.create.Create;
+import com.zurrtum.create.content.logistics.BigItemStack;
+import com.zurrtum.create.content.logistics.packager.InventorySummary;
+import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
+import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
+import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
+import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.bee.BeeVariant;
+import io.github.soryyyn.sticky.flight.BeeFlights;
+import io.github.soryyyn.sticky.flight.BeeRoutes;
+import io.github.soryyyn.sticky.hive.HiveDirectory;
+import io.github.soryyyn.sticky.ticker.HiveEta;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The Hive Link's order screen: the server sends what the linked hive's network has in stock and how the hive is doing
+ * ({@link State}, opening the screen or refreshing it), the screen asks again now and then ({@link Refresh}) and sends
+ * the order ({@link Order}), which goes to the network addressed to the player, so that hive's bee brings it.
+ */
+public final class HiveLinkNetwork {
+    /** Most stock entries sent at once. */
+    private static final int MAX_STOCK = 2000;
+
+    private HiveLinkNetwork() {
+    }
+
+    public record State(GlobalPos hive, String name, boolean open, boolean hasNetwork, List<BigItemStack> stock,
+                        List<Integer> bees, int out, int waiting, int honeyMb, int capacityMb, int seconds,
+                        HiveEta.Problem problem, BeeVariant needed) implements CustomPacketPayload {
+        public static final Type<State> TYPE = new Type<>(CreateSticky.asResource("hive_link_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
+            GlobalPos.STREAM_CODEC.encode(buf, s.hive);
+            buf.writeUtf(s.name);
+            buf.writeBoolean(s.open);
+            buf.writeBoolean(s.hasNetwork);
+            BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, s.stock);
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).encode(buf, s.bees);
+            buf.writeVarInt(s.out);
+            buf.writeVarInt(s.waiting);
+            buf.writeVarInt(s.honeyMb);
+            buf.writeVarInt(s.capacityMb);
+            buf.writeVarInt(s.seconds);
+            buf.writeEnum(s.problem);
+            BeeVariant.STREAM_CODEC.encode(buf, s.needed);
+        }, buf -> new State(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readBoolean(), buf.readBoolean(),
+            BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(), buf.readVarInt(),
+            buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readEnum(HiveEta.Problem.class), BeeVariant.STREAM_CODEC.decode(buf)));
+
+        public int bees(BeeVariant variant) {
+            return variant.ordinal() < bees.size() ? bees.get(variant.ordinal()) : 0;
+        }
+
+        @Override
+        public Type<State> type() {
+            return TYPE;
+        }
+    }
+
+    public record Refresh(GlobalPos hive) implements CustomPacketPayload {
+        public static final Type<Refresh> TYPE = new Type<>(CreateSticky.asResource("hive_link_refresh"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Refresh> CODEC =
+            StreamCodec.composite(GlobalPos.STREAM_CODEC, Refresh::hive, Refresh::new);
+
+        @Override
+        public Type<Refresh> type() {
+            return TYPE;
+        }
+    }
+
+    public record Order(GlobalPos hive, List<BigItemStack> items) implements CustomPacketPayload {
+        public static final Type<Order> TYPE = new Type<>(CreateSticky.asResource("hive_link_order"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Order> CODEC = StreamCodec.composite(
+            GlobalPos.STREAM_CODEC, Order::hive,
+            BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(64)), Order::items,
+            Order::new);
+
+        @Override
+        public Type<Order> type() {
+            return TYPE;
+        }
+    }
+
+    public static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Refresh.TYPE, Refresh.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Order.TYPE, Order.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Refresh.TYPE, (refresh, context) -> {
+            LinkedHive link = heldLink(context.player(), refresh.hive());
+            if (link != null)
+                send(context.player(), link, false);
+        });
+        ServerPlayNetworking.registerGlobalReceiver(Order.TYPE, (order, context) -> {
+            LinkedHive link = heldLink(context.player(), order.hive());
+            if (link != null)
+                order(context.player(), link, order.items());
+        });
+    }
+
+    /** Opens the order screen of the hive {@code link} links to. */
+    public static void open(ServerPlayer player, LinkedHive link) {
+        if (HiveDirectory.get(player.level().getServer()).get(link.pos()).isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.gone").withStyle(ChatFormatting.RED));
+            return;
+        }
+        send(player, link, true);
+    }
+
+    /** The Hive Link the player holds for {@code hive}, if any: the screen only works with one in hand. */
+    private static LinkedHive heldLink(ServerPlayer player, GlobalPos hive) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            for (LinkedHive link : HiveLinkItem.hives(player.getItemInHand(hand)))
+                if (link.pos().equals(hive))
+                    return link;
+        }
+        return null;
+    }
+
+    private static void send(ServerPlayer player, LinkedHive link, boolean open) {
+        Optional<HiveDirectory.Entry> found = HiveDirectory.get(player.level().getServer()).get(link.pos());
+        if (found.isEmpty())
+            return;
+        HiveDirectory.Entry hive = found.get();
+        List<BigItemStack> stock = new ArrayList<>();
+        if (hive.network().isPresent() && mayUse(player, hive.network().get()))
+            for (BigItemStack entry : summary(hive.network().get()).getStacksByCount()) {
+                if (stock.size() >= MAX_STOCK)
+                    break;
+                if (!entry.stack.isEmpty() && entry.count > 0)
+                    stock.add(new BigItemStack(entry.stack.copyWithCount(1), entry.count));
+            }
+        HiveEta.Estimate eta = HiveEta.estimate(hive, player);
+        ServerPlayNetworking.send(player, new State(hive.pos(), hive.address().isBlank() ? link.name() : hive.address(),
+            open, hive.network().isPresent(), stock, hive.bees(), BeeFlights.get(player.level().getServer())
+            .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), eta.seconds(), eta.problem(), eta.needed()));
+    }
+
+    /** A network locked by its owner (Create's lock on a Stock Link) stays theirs, from afar too. */
+    private static boolean mayUse(ServerPlayer player, UUID network) {
+        return Create.LOGISTICS.mayInteract(network, player);
+    }
+
+    private static InventorySummary summary(UUID network) {
+        return LogisticsManager.getSummaryOfNetwork(network, true);
+    }
+
+    /** Orders what the network has of {@code wanted} (at most its stock of each), addressed to the player. */
+    private static void order(ServerPlayer player, LinkedHive link, List<BigItemStack> wanted) {
+        Optional<UUID> network = HiveDirectory.get(player.level().getServer()).get(link.pos())
+            .flatMap(HiveDirectory.Entry::network);
+        if (network.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.no_network")
+                .withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (!mayUse(player, network.get())) {
+            player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.locked")
+                .withStyle(ChatFormatting.RED));
+            return;
+        }
+        InventorySummary stock = summary(network.get());
+        List<BigItemStack> order = new ArrayList<>();
+        for (BigItemStack want : wanted) {
+            if (want.stack.isEmpty() || want.count <= 0)
+                continue;
+            // the network's own stack (not the one the client sent), at most what there is
+            for (BigItemStack have : stock.getStacks())
+                if (ItemStack.isSameItemSameComponents(have.stack, want.stack)) {
+                    int count = Math.min(want.count, have.count);
+                    if (count > 0)
+                        order.add(new BigItemStack(have.stack.copyWithCount(1), count));
+                    break;
+                }
+        }
+        if (order.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.out_of_stock")
+                .withStyle(ChatFormatting.RED));
+            return;
+        }
+        boolean sent = LogisticsManager.broadcastPackageRequest(network.get(),
+            LogisticallyLinkedBehaviour.RequestType.PLAYER, PackageOrderWithCrafts.simple(order), null,
+            BeeRoutes.playerAddress(player.getGameProfile().name()));
+        player.sendOverlayMessage(sent
+            ? Component.translatable("create_sticky.hive_link.ordered")
+            : Component.translatable("create_sticky.hive_link.not_ordered").withStyle(ChatFormatting.RED));
+        send(player, link, false);
+    }
+}

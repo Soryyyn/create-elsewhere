@@ -10,7 +10,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import io.github.soryyyn.sticky.bee.BeeVariant;
+import java.util.UUID;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -20,12 +24,36 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * own entry up to date while loaded and take it out when they're broken or merged into another hive.
  */
 public class HiveDirectory extends SavedData {
-    public record Entry(GlobalPos pos, String address, boolean accepts) {
+    /**
+     * What is known of a hive, kept while it is unloaded too: where it is, its address, the logistics network of the
+     * packager next to it, and its bees at home (by {@link BeeVariant} ordinal) and honey when it last ticked.
+     */
+    public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, List<Integer> bees,
+                        int honeyMb, int capacityMb, Vec3 launchPoint, int waiting) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             Codec.STRING.fieldOf("address").forGetter(Entry::address),
-            Codec.BOOL.fieldOf("accepts").forGetter(Entry::accepts)
+            Codec.BOOL.fieldOf("accepts").forGetter(Entry::accepts),
+            UUIDUtil.CODEC.optionalFieldOf("network").forGetter(Entry::network),
+            Codec.INT.listOf().optionalFieldOf("bees", List.of()).forGetter(Entry::bees),
+            Codec.INT.optionalFieldOf("honey", 0).forGetter(Entry::honeyMb),
+            Codec.INT.optionalFieldOf("capacity", 0).forGetter(Entry::capacityMb),
+            Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
+            Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting)
         ).apply(i, Entry::new));
+
+        public int bees(BeeVariant variant) {
+            return variant.ordinal() < bees.size() ? bees.get(variant.ordinal()) : 0;
+        }
+
+        static Entry of(MechanicalHiveBlockEntity hive) {
+            List<Integer> bees = new ArrayList<>();
+            for (BeeVariant variant : BeeVariant.values())
+                bees.add(hive.bees(variant));
+            return new Entry(hive.globalPos(), hive.ownAddress(), hive.acceptsPackages(),
+                Optional.ofNullable(hive.network()), List.copyOf(bees), hive.honey().millibuckets(),
+                hive.honey().capacityMillibuckets(), hive.launchPoint(), hive.packagesWaiting());
+        }
     }
 
     private static final Codec<HiveDirectory> CODEC =
@@ -46,9 +74,10 @@ public class HiveDirectory extends SavedData {
         return server.getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public void put(GlobalPos pos, String address, boolean accepts) {
-        Entry entry = new Entry(pos, address == null ? "" : address, accepts);
-        if (!entry.equals(entries.put(pos, entry)))
+    /** Records the hive (a controller) as it is now. */
+    public void update(MechanicalHiveBlockEntity hive) {
+        Entry entry = Entry.of(hive);
+        if (!entry.equals(entries.put(entry.pos(), entry)))
             setDirty();
     }
 

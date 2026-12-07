@@ -10,6 +10,7 @@ import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
+import io.github.soryyyn.sticky.link.HiveLinkNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -37,5 +38,6 @@ public class CreateSticky implements ModInitializer {
         BeeInteractions.register();
         BeeFlights.register();
         StickyPackets.register();
+        HiveLinkNetwork.register();
     }
 }

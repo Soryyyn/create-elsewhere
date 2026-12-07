@@ -9,21 +9,27 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 - **Mechanical Hive.** Hive blocks placed next to each other join into one hive, like Create's fluid tanks: up to
   3x3 wide and 8 high. Every block houses 3 bees and 2000 mB of honey, so a bigger hive sends more bees at once.
-  Right-click opens the same menu as a frogport: the hive's address and 18 package slots.
+  The hive has no screen. Name it with a name tag (or place a hive item renamed in an anvil) to give it its address.
+  Its network is the one of the Stock Link on the packager next to it. Goggles show both.
 - **Bees.**
   - Catch a bee with a glass bottle and use the Bottled Bee on the hive to move it in.
   - A glass bottle on the hive takes one back out.
   - Feed a bee crimson or warped fungus and it becomes a Nether bee. Chorus fruit makes an End bee.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
 - **Sending.** Like a frogport, the hive takes packages from packagers next to it. It also takes packages from
-  funnels, or put in by hand. Each package goes out with a bee once one is home and there's honey for the trip.
+  funnels. Each package goes out with a bee once one is home and there's honey for the trip.
   - Address a package to another hive's address (`*` wildcards work as in Create).
   - Address it to `@PlayerName` to send it to a player. Hives only send to players, never take from them.
   - A package with more than 4 stacks is split, one bee per 4 stacks.
 - **Receiving.** Packages addressed to a hive go to the packager next to it, which unpacks them, or into any
   inventory next to it.
+- **Hive Link.** A handheld remote (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to 8
+  hives; sneak-use to unlink. Use it anywhere to open its order screen, from any distance and dimension: a tab per
+  linked hive, that hive's network stock, the order, its honey and bees, and Send to me with the flight time.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
+- **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
+  it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
 ## Flight times
 
@@ -45,6 +51,10 @@ The numbers are in `StickyConfig`.
 
 - Hive: `assets/create_sticky/models/block/mechanical_hive.json` and `textures/block/mechanical_hive_*.png`.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
+- Hive Link: `textures/item/hive_link.png`.
+- Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
+  (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
+  at the top of `HiveLinkScreen`.
 - Nether and End bees: put textures at `assets/create_sticky/textures/entity/bee/<nether|end>/<vanilla name>.png`,
   for example `nether/bee.png`, `nether/bee_angry_nectar.png`, `end/bee_baby.png`. Until then, the vanilla bee is
   recolored red or purple at runtime.

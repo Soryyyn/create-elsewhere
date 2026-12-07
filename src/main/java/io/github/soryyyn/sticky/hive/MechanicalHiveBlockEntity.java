@@ -1,5 +1,9 @@
 package io.github.soryyyn.sticky.hive;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
+import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import java.util.UUID;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -115,7 +119,7 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         super.lazyTick();
         if (!(level instanceof ServerLevel server) || !isController())
             return;
-        HiveDirectory.get(server.getServer()).put(globalPos(), ownAddress(), acceptsPackages);
+        HiveDirectory.get(server.getServer()).update(this);
         int out = BeeFlights.get(server.getServer()).from(globalPos()).size();
         if (out != beesOut) {
             beesOut = out;
@@ -138,7 +142,56 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
     public void filterChanged() {
         super.filterChanged();
         if (level instanceof ServerLevel server && isController())
-            HiveDirectory.get(server.getServer()).put(globalPos(), ownAddress(), acceptsPackages);
+            HiveDirectory.get(server.getServer()).update(this);
+    }
+
+    /** Records this hive in the directory now (on the server, for its controller). */
+    public void updateDirectory() {
+        MechanicalHiveBlockEntity hive = getControllerBE();
+        if (hive != null && hive.level instanceof ServerLevel server)
+            HiveDirectory.get(server.getServer()).update(hive);
+    }
+
+    /** Packages in the hive waiting for a bee (not the ones addressed here). */
+    public int packagesWaiting() {
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        int count = 0;
+        for (int slot = 0; slot < hive.inventory.getContainerSize(); slot++) {
+            ItemStack box = hive.inventory.getItem(slot);
+            if (PackageItem.isPackage(box) && !hive.addressedHere(box))
+                count++;
+        }
+        return count;
+    }
+
+    public boolean acceptsPackages() {
+        return acceptsPackages;
+    }
+
+    /** Names the hive (its address, for packages sent hive to hive). */
+    public void setAddress(String address) {
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        hive.addressFilter = address == null ? "" : address.trim();
+        hive.filterChanged();
+        hive.notifyUpdate();
+    }
+
+    /**
+     * The logistics network of a packager next to the hive: the one of the stock link on it. Null without one. Its
+     * orders come out of that packager and are what the hive's bees fly.
+     */
+    public @Nullable UUID network() {
+        if (level == null)
+            return null;
+        for (MechanicalHiveBlockEntity part : parts())
+            for (Direction side : Direction.values())
+                if (level.getBlockEntity(part.getBlockPos().relative(side)) instanceof PackagerBlockEntity packager)
+                    for (Direction linkSide : Direction.values())
+                        if (level.getBlockEntity(packager.getBlockPos().relative(linkSide))
+                            instanceof PackagerLinkBlockEntity link && link.getPackager() == packager
+                            && link.behaviour != null && link.behaviour.freqId != null)
+                            return link.behaviour.freqId;
+        return null;
     }
 
     public GlobalPos globalPos() {
@@ -403,11 +456,17 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
             }
             return InteractionResult.SUCCESS;
         }
-        // blocks go on the hive (to make it bigger), and the clipboard copies its address
-        if (held.getItem() instanceof BlockItem && !held.is(AllItems.CLIPBOARD))
-            return InteractionResult.PASS;
-        MechanicalHiveBlockEntity c = getControllerBE();
-        return c == null ? InteractionResult.PASS : c.use(player);
+        if (held.is(Items.NAME_TAG) && held.has(DataComponents.CUSTOM_NAME)) {
+            if (!level.isClientSide()) {
+                String name = held.getHoverName().getString();
+                setAddress(name);
+                level.playSound(null, worldPosition, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 0.6f, 1.2f);
+                player.sendOverlayMessage(Component.translatable("create_sticky.hive.named", name));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        // the hive has no screen: blocks go on it (to make it bigger), a Hive Link links itself to it
+        return InteractionResult.PASS;
     }
 
     // ---- honey ----

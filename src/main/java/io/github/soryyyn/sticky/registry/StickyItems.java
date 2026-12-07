@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import io.github.soryyyn.sticky.link.HiveLinkItem;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 public final class StickyItems {
     public static final BlockItem MECHANICAL_HIVE = registerBlock("mechanical_hive", StickyBlocks.MECHANICAL_HIVE);
     public static final BottledBeeItem BOTTLED_BEE = register("bottled_bee", BottledBeeItem::new);
+    public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
 
     private StickyItems() {
     }

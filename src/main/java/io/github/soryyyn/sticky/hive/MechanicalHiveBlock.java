@@ -1,5 +1,7 @@
 package io.github.soryyyn.sticky.hive;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.LivingEntity;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
@@ -26,6 +28,15 @@ public class MechanicalHiveBlock extends Block implements IBE<MechanicalHiveBloc
 
     public MechanicalHiveBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+                            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        // a hive item renamed in an anvil names the hive
+        if (!level.isClientSide() && stack.has(DataComponents.CUSTOM_NAME))
+            withBlockEntityDo(level, pos, hive -> hive.setAddress(stack.getHoverName().getString()));
     }
 
     @Override

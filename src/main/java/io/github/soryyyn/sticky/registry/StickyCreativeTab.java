@@ -25,6 +25,7 @@ public final class StickyCreativeTab {
             .icon(() -> new ItemStack(StickyItems.MECHANICAL_HIVE))
             .displayItems((parameters, output) -> {
                 output.accept(StickyItems.MECHANICAL_HIVE);
+                output.accept(StickyItems.HIVE_LINK);
                 for (BeeVariant variant : BeeVariant.values())
                     output.accept(BottledBeeItem.of(variant));
             })
