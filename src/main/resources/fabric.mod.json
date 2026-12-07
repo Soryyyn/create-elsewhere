@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "create_sticky",
+  "version": "${version}",
+  "name": "Create: Sticky Situation",
+  "description": "Bees that fly your Create packages: a Mechanical Hive fed with honey sends them to other hives and to players, even into the Nether and the End.",
+  "authors": [
+    "Soryyyn"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.soryyyn.sticky.CreateSticky"
+    ],
+    "client": [
+      "io.github.soryyyn.sticky.client.CreateStickyClient"
+    ]
+  },
+  "mixins": [
+    "create_sticky.mixins.json",
+    {
+      "config": "create_sticky.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": ">=26.3- <26.4-",
+    "java": ">=25",
+    "create": ">=6.0.9-"
+  }
+}

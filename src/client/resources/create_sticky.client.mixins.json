@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "io.github.soryyyn.sticky.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BeeRenderStateMixin",
+    "BeeRendererMixin",
+    "StockKeeperRequestScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "create_sticky:bee_variant",
+    "cases": [
+      {
+        "when": "nether",
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_sticky:item/bottled_bee_nether"
+        }
+      },
+      {
+        "when": "end",
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_sticky:item/bottled_bee_end"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "create_sticky:item/bottled_bee"
+    }
+  }
+}

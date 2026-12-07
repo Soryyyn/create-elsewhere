@@ -1,0 +1,67 @@
+package io.github.soryyyn.sticky.hive;
+
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.infrastructure.fluids.FluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
+import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
+import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
+
+public class MechanicalHiveBlock extends Block implements IBE<MechanicalHiveBlockEntity>, IWrenchable,
+    ItemInventoryProvider<MechanicalHiveBlockEntity>, FluidInventoryProvider<MechanicalHiveBlockEntity> {
+
+    public MechanicalHiveBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (oldState.getBlock() == state.getBlock() || movedByPiston)
+            return;
+        withBlockEntityDo(level, pos, MechanicalHiveBlockEntity::queueConnectivityUpdate);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+        InteractionHand hand, BlockHitResult hit) {
+        return onBlockEntityUseItemOn(level, pos, hive -> hive.useItem(player, hand, stack));
+    }
+
+    @Override
+    public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state,
+        MechanicalHiveBlockEntity hive, @Nullable Direction side) {
+        MechanicalHiveBlockEntity controller = hive.getControllerBE();
+        return controller == null ? null : controller.inventory;
+    }
+
+    @Override
+    public @Nullable FluidInventory getFluidInventory(LevelAccessor level, BlockPos pos, BlockState state,
+        MechanicalHiveBlockEntity hive, @Nullable Direction side) {
+        MechanicalHiveBlockEntity controller = hive.getControllerBE();
+        return controller == null ? null : controller.honey();
+    }
+
+    @Override
+    public Class<MechanicalHiveBlockEntity> getBlockEntityClass() {
+        return MechanicalHiveBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends MechanicalHiveBlockEntity> getBlockEntityType() {
+        return StickyBlockEntityTypes.MECHANICAL_HIVE;
+    }
+}

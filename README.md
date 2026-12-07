@@ -1,0 +1,59 @@
+# Create: Sticky Situation
+
+A Create addon for Fabric 26.3 (Create Fly): bees fly your packages. A **Mechanical Hive** next to a packager sends
+packages to other hives and to players, even into the Nether and the End.
+
+Private, All Rights Reserved. The models and textures in here are placeholders.
+
+## How it works
+
+- **Mechanical Hive.** Hive blocks placed next to each other join into one hive, like Create's fluid tanks: up to
+  3x3 wide and 8 high. Every block houses 3 bees and 2000 mB of honey, so a bigger hive sends more bees at once.
+  Right-click opens the same menu as a frogport: the hive's address and 18 package slots.
+- **Bees.**
+  - Catch a bee with a glass bottle and use the Bottled Bee on the hive to move it in.
+  - A glass bottle on the hive takes one back out.
+  - Feed a bee crimson or warped fungus and it becomes a Nether bee. Chorus fruit makes an End bee.
+- **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
+- **Sending.** Like a frogport, the hive takes packages from packagers next to it. It also takes packages from
+  funnels, or put in by hand. Each package goes out with a bee once one is home and there's honey for the trip.
+  - Address a package to another hive's address (`*` wildcards work as in Create).
+  - Address it to `@PlayerName` to send it to a player. Hives only send to players, never take from them.
+  - A package with more than 4 stacks is split, one bee per 4 stacks.
+- **Receiving.** Packages addressed to a hive go to the packager next to it, which unpacks them, or into any
+  inventory next to it.
+- **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
+  addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
+
+## Flight times
+
+A flight is a visible takeoff, a timer, and a visible landing. A bee arriving at a hive nobody is near still
+delivers: the hive's chunk is loaded for a moment.
+
+| Trip | Time | Honey | Bees |
+|---|---|---|---|
+| Within the Overworld | 2 s + 1 s per 200 blocks, at most 10 s | 50 mB | any |
+| Into, out of or within the Nether | 15 s | 250 mB | Nether bees |
+| Into, out of or within the End | 20 s | 250 mB | End bees |
+
+After delivering, the bee flies home the same way. If it can't deliver, because the player went offline or the hive
+is full or gone, it brings the package back. The hive then waits 10 s before sending again.
+
+The numbers are in `StickyConfig`.
+
+## Replacing the placeholder art
+
+- Hive: `assets/create_sticky/models/block/mechanical_hive.json` and `textures/block/mechanical_hive_*.png`.
+- Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
+- Nether and End bees: put textures at `assets/create_sticky/textures/entity/bee/<nether|end>/<vanilla name>.png`,
+  for example `nether/bee.png`, `nether/bee_angry_nectar.png`, `end/bee_baby.png`. Until then, the vanilla bee is
+  recolored red or purple at runtime.
+- `tools/placeholder_textures.py` writes the current placeholder textures.
+
+## Development
+
+```bash
+bash gradlew build                                   # jar in build/libs
+bash gradlew runClient                               # play
+bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
+```

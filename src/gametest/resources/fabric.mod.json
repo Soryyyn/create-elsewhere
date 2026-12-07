@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "create_sticky_test",
+  "version": "1.0.0",
+  "name": "Create: Sticky Situation visual tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "io.github.soryyyn.sticky.gametest.HiveClientGameTest"
+    ]
+  },
+  "mixins": [
+    "create_sticky_test.mixins.json"
+  ],
+  "depends": {
+    "create_sticky": "*"
+  }
+}

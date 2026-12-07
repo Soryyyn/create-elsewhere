@@ -1,0 +1,33 @@
+package io.github.soryyyn.sticky.registry;
+
+import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.bee.BeeVariant;
+import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+
+public final class StickyCreativeTab {
+    public static final ResourceKey<CreativeModeTab> MAIN =
+        ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateSticky.asResource("create_sticky"));
+
+    private StickyCreativeTab() {
+    }
+
+    public static void register() {
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.create_sticky"))
+            .icon(() -> new ItemStack(StickyItems.MECHANICAL_HIVE))
+            .displayItems((parameters, output) -> {
+                output.accept(StickyItems.MECHANICAL_HIVE);
+                for (BeeVariant variant : BeeVariant.values())
+                    output.accept(BottledBeeItem.of(variant));
+            })
+            .build());
+    }
+}

@@ -1,0 +1,83 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "${loom_version}"
+}
+
+repositories {
+    def addGroup = { String url, String... groups ->
+        exclusiveContent {
+            forRepository { maven { it.url = url } }
+            filter { groups.each { includeGroup it } }
+        }
+    }
+    addGroup("https://api.modrinth.com/maven", "maven.modrinth")
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "$project.archives_base_name-$project.minecraft_version"
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        create_sticky {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+// Client game tests (src/gametest): scripted scenes that check the bees and save screenshots.
+// Run with: bash gradlew runClientGameTest   (screenshots land in build/run/clientGameTest/screenshots)
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "create_sticky_test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+        username = "Tester"
+    }
+}
+
+// The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
+// the Dock and from taking focus. -PonlyTest=<class> runs one test class.
+tasks.named("runClientGameTest") {
+    if (project.hasProperty("onlyTest")) {
+        jvmArgs "-Dcreate_sticky.onlyTest=${project.onlyTest}"
+    }
+    if (project.hasProperty("hiddenTests")) {
+        environment "SDL_MAC_BACKGROUND_APP", "1"
+        jvmArgs "-Dcreate_sticky.hiddenTests=true"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "maven.modrinth:create-fly:${project.create_fly_version}"
+}
+
+processResources {
+    def version = project.version
+    inputs.property "version", version
+    filesMatching("fabric.mod.json") {
+        expand "version": version
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
