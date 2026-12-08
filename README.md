@@ -145,9 +145,12 @@ The numbers are in `StickyConfig`.
   (honey) and `royal_jelly.png` (jelly), made by `tools/jelly_palette.py`: edit the jelly palette to change the look.
   To draw your own instead, point the models (`models/block/royal_jelly_block.json`, `royal_jelly.json`,
   `models/item/royal_jelly_bucket.json`) and the fluid model in `CreateStickyClient` at your textures.
-- Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
-  (linked hive tab and open tab, Send to me hovered, the bee icons for plain, Nether and End bees, the network lights, the Sculk bee icon). Their positions are
-  at the top of `HiveLinkScreen`.
+- Hive Link screen: `textures/gui/hive_link.png`, 256x256, written by `tools/hive_link_gui.py` (a hive box: wooden
+  frame with brass corners, honey-glazed wax banner, the dark hive with a faint honeycomb for the stock, a wax shelf
+  for the order, wax cells for the bees, a honey Send button, the entrance at the bottom). The screen is the top
+  256x196; below it are the sprites (linked hive tab and open tab, Send to me hovered, the bee icons for plain,
+  Nether and End bees, the network lights, the Sculk bee icon), listed at the top of the tool, used by
+  `HiveLinkScreen`. The honey in the tank, its bubbles and the drop running down the frame are drawn by the screen.
 - Bee variants (warm, cold, cherry, swamp, lush, crimson, warped, End, Sculk) are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
   bee colour (`textures/palettes/bee_key.png`) becomes the variant's (`textures/palettes/bee_<variant>.png`, row 0),
   and what glows in the dark is row 1. The palettes come from `tools/bee_palette.py` (one hue-shifted ramp per part:

@@ -356,7 +356,8 @@ public class HiveLinkScreen extends Screen {
         Component title = state == null || state.name().isBlank()
             ? Component.translatable("block.create_sticky.apiary")
             : Component.literal(state.name());
-        graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 4, TITLE, false);
+        graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 6, TITLE, false);
+        honeyDrop(graphics, ticks + delta);
 
         super.extractRenderState(graphics, mx, my, delta);
         if (state == null)
@@ -370,10 +371,7 @@ public class HiveLinkScreen extends Screen {
         // honey
         int tank = TANK_BOTTOM - TANK_TOP;
         int filled = state.capacityMb() <= 0 ? 0 : Math.round(tank * Math.min(1f, state.honeyMb() / (float) state.capacityMb()));
-        if (filled > 0)
-            graphics.fill(left + TANK_X, top + TANK_BOTTOM - filled, left + TANK_X + TANK_W, top + TANK_BOTTOM, 0xFFEBA523);
-        for (int y = TANK_TOP + 8; y < TANK_BOTTOM; y += 12)
-            graphics.fill(left + TANK_X, top + y, left + TANK_X + 3, top + y + 1, 0x99FFFFFF);
+        tank(graphics, filled, state.royal(), ticks + delta);
 
         // stock
         List<BigItemStack> shown = shown();
@@ -410,8 +408,8 @@ public class HiveLinkScreen extends Screen {
         // bees at home, by kind (crimson and warped bees both count as Nether bees)
         for (BeeVariant.Kind kind : BeeVariant.Kind.values()) {
             int k = kind.ordinal(), x = left + BEES_X + BEES_STEP * k, y = top + 156;
-            sprite(graphics, x + 2, y + 3, BEE_ICONS[k], 200, 12, 12);
-            graphics.text(font, String.valueOf(bees(state, kind)), x + 16, y + 5, DARK_TEXT, false);
+            sprite(graphics, x + 4, y + 3, BEE_ICONS[k], 200, 12, 12);
+            graphics.text(font, String.valueOf(bees(state, kind)), x + 18, y + 5, DARK_TEXT, false);
         }
 
         // send
@@ -427,6 +425,51 @@ public class HiveLinkScreen extends Screen {
             state.problem() == HiveEta.Problem.NONE ? 0xFF2F5E1F : 0xFF9C3324, false);
 
         tooltips(graphics, state, links, blocked, mx, my);
+    }
+
+    /**
+     * The honey in the tank, {@code filled} pixels high: lit on the left, shaded on the right, a bright surface,
+     * bubbles rising through it; Royal Jelly is pale pink. Then the tank's marks over it.
+     */
+    private void tank(GuiGraphicsExtractor graphics, int filled, boolean royal, float time) {
+        int x0 = left + TANK_X, x1 = x0 + TANK_W, bottom = top + TANK_BOTTOM, surface = bottom - filled;
+        if (filled > 0) {
+            int body = royal ? 0xFFF1D3DF : 0xFFF2A51F, light = royal ? 0xFFFFF1F5 : 0xFFFFD45C;
+            int shade = royal ? 0xFFD3A0BF : 0xFFC9700F, deep = royal ? 0xFFB97FA6 : 0xFFA24F0B;
+            graphics.fill(x0, surface, x1, bottom, body);
+            graphics.fill(x0, surface, x0 + 2, bottom, light);
+            graphics.fill(x1 - 3, surface, x1, bottom, shade);
+            graphics.fill(x0, Math.max(surface, bottom - 3), x1, bottom, deep);
+            graphics.fill(x0, surface, x1, surface + 1, light);
+            // bubbles rise slowly, each its own way up and pace
+            int[][] bubbles = {{4, 37, 0}, {8, 53, 11}, {11, 29, 23}, {6, 61, 37}};
+            for (int[] bubble : bubbles) {
+                float rise = ((time + bubble[2] * 7) % bubble[1]) / bubble[1];
+                int y = bottom - 3 - Math.round(rise * (filled - 4));
+                int x = x0 + bubble[0] + (int) Math.round(Math.sin((time + bubble[2]) * 0.15));
+                if (filled > 6 && y > surface + 1)
+                    graphics.fill(x, y, x + 1 + (bubble[2] % 2), y + 1 + (bubble[2] % 2), royal ? 0xCCFFFFFF : 0xCCFFE89A);
+            }
+        }
+        for (int y = TANK_TOP + 8; y < TANK_BOTTOM; y += 12)
+            graphics.fill(x1 - 3, top + y, x1, top + y + 1, 0x66FFFFFF);
+    }
+
+    /** Now and then a drop of honey swells at the tip of the long drip on the left and runs down the frame. */
+    private void honeyDrop(GuiGraphicsExtractor graphics, float time) {
+        float round = (time % 140) / 140;
+        int x = left + 26, tip = top + 29;
+        if (round < 0.6F) {
+            int size = 1 + Math.round(round / 0.6F * 2);
+            graphics.fill(x + 1 - size / 2, tip, x + 2 + size / 2, tip + size, 0xFFF2A51F);
+            graphics.fill(x + 1 - size / 2, tip, x + 1 - size / 2 + 1, tip + 1, 0xFFFFD45C);
+        } else if (round < 0.8F) {
+            float fall = (round - 0.6F) / 0.2F;
+            int y = tip + Math.round(fall * fall * 84);
+            graphics.fill(x, y, x + 3, y + 3, 0xFFF2A51F);
+            graphics.fill(x, y, x + 1, y + 2, 0xFFFFD45C);
+            graphics.fill(x + 2, y + 1, x + 3, y + 3, 0xFFC9700F);
+        }
     }
 
     private void tab(GuiGraphicsExtractor graphics, int index, boolean open) {
