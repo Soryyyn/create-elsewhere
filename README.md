@@ -60,10 +60,19 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Links find it there, and show "being carried" meanwhile. One block of a bigger hive can't be picked up (use a
   wrench), and courier bees can't be grabbed out of the air. If Carry On's own config lists
   `create_sticky:apiary` or `create_sticky:*`, hives stay where they are.
-- **Ponder.** Hold W over the Apiary, Hive Link, Pollen Duster, Bee Cage, Pollen, Honey Grease, Grease Tube, a
-  Honeycomb Block or an Encased Fan for scenes on building a hive, sending packages, the Hive Link, the Pollen
-  Duster, bulk waxing and Honey Grease. The Apiary and Hive Link are in Create's High Logistics tag, the Pollen
-  Duster in Kinetic Appliances.
+- **Slime Rebounder.** A slime pad on an andesite casing (a slime block over an andesite casing) that throws on what
+  a Weighted Ejector throws at it, so throws can go further than an ejector's 32 blocks or around corners. Aim it like
+  an ejector: hold it, sneak-click the target, then place it (each throw is at most 32 blocks, on a straight line).
+  It needs no rotation.
+  - Items an ejector (or another rebounder) throws at it fly on to its target. Belts, funnels and chutes can't feed
+    it: it only throws on what is thrown at it.
+  - Players and mobs an ejector throws at it bounce on too. Anything else that falls on it only lands softly, without
+    fall damage, and walking over it does nothing.
+  - To aim it elsewhere, break it and place it again (Create's wrench re-aiming is for ejectors only).
+- **Ponder.** Hold W over the Apiary, Hive Link, Pollen Duster, Bee Cage, Pollen, Honey Grease, Grease Tube, Slime
+  Rebounder, a Honeycomb Block or an Encased Fan for scenes on building a hive, sending packages, the Hive Link, the
+  Pollen Duster, bulk waxing, Honey Grease and the rebounder. The Apiary and Hive Link are in Create's High Logistics
+  tag, the Pollen Duster in Kinetic Appliances, the Slime Rebounder in Item Transportation.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -146,6 +155,9 @@ The numbers are in `StickyConfig`.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.
+- Slime Rebounder: `models/block/slime_rebounder.json`, built from Create's andesite casing and the vanilla slime
+  block textures (by reference, nothing copied): a casing base, a backboard on the side opposite the throw and a
+  slime cube with an inner core like the slime block's. Facing north it throws north, so the backboard is south.
 - Royal Jelly (fluid, bucket and block) has no textures of its own: it is the honey's (Create's honey fluid and
   bucket, the vanilla honey block) recoloured as the game loads, by vanilla's `paletted_permutations` atlas source
   (`assets/minecraft/atlases/blocks.json` and `items.json`). The colours are `textures/palettes/honey_key.png`

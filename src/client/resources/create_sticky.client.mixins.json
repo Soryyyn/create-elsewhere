@@ -9,7 +9,8 @@
     "KineticTooltipGreaseMixin",
     "PalettedSpriteAnimationMixin",
     "LazyLoadedImageAccessor",
-    "SpecialModelRenderersMixin"
+    "SpecialModelRenderersMixin",
+    "EjectorTargetHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "create_sticky:block/slime_rebounder",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "create_sticky:block/slime_rebounder"
+    },
+    "facing=south": {
+      "model": "create_sticky:block/slime_rebounder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_sticky:block/slime_rebounder",
+      "y": 270
+    }
+  }
+}

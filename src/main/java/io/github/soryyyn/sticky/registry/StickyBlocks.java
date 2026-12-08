@@ -4,6 +4,7 @@ import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.duster.PollenDusterBlock;
 import io.github.soryyyn.sticky.hive.ApiaryBlock;
 import io.github.soryyyn.sticky.honey.RoyalJellyBlock;
+import io.github.soryyyn.sticky.rebound.SlimeRebounderBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +35,14 @@ public final class StickyBlocks {
             .mapColor(MapColor.COLOR_YELLOW)
             .sound(SoundType.METAL)
             .strength(2.0F)
+            .noOcclusion());
+
+    /** Throws on what an ejector throws at it. */
+    public static final SlimeRebounderBlock SLIME_REBOUNDER = register("slime_rebounder", SlimeRebounderBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GRASS)
+            .sound(SoundType.SLIME_BLOCK)
+            .strength(1.5F)
             .noOcclusion());
 
     private StickyBlocks() {

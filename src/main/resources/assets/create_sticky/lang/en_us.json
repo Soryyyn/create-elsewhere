@@ -93,6 +93,8 @@
   "create_sticky.goggles.not_greased": "Not greased",
   "block.create_sticky.royal_jelly_block": "Royal Jelly Block",
   "block.create_sticky.pollen_duster": "Pollen Duster",
+  "block.create_sticky.slime_rebounder": "Slime Rebounder",
+  "block.create_sticky.slime_rebounder.tooltip": "Sneak-click a block to aim it, like a Weighted Ejector, then place it: throws on what ejectors throw at it",
   "create_sticky.goggles.duster": "Pollen Duster:",
   "create_sticky.goggles.duster.pollen": "%s pollen",
   "create_sticky.goggles.duster.rate": "Dusts a crop every %s s",
@@ -143,5 +145,12 @@
   "create_sticky.ponder.honey_grease.text_2": "It needs a quarter less stress until it has turned 10,000 times, and drips honey meanwhile",
   "create_sticky.ponder.honey_grease.text_3": "A tube holds 5 coats. A machine takes a new coat once less than a quarter is left; goggles show how much",
   "create_sticky.ponder.honey_grease.text_4": "Fill an empty tube with 250 mB of honey in a spout, or craft it with a honey bottle",
-  "create_sticky.ponder.honey_grease.text_5": "A Mechanical Arm greases too: give it the tube from a chest and the machines as its outputs"
+  "create_sticky.ponder.honey_grease.text_5": "A Mechanical Arm greases too: give it the tube from a chest and the machines as its outputs",
+  "create_sticky.ponder.slime_rebounder.header": "Bouncing items with a Slime Rebounder",
+  "create_sticky.ponder.slime_rebounder.text_1": "Sneak and use a Slime Rebounder on a block to aim it there, like a Weighted Ejector",
+  "create_sticky.ponder.slime_rebounder.text_2": "Placed, it throws on what lands on it, toward that target. It needs no rotation",
+  "create_sticky.ponder.slime_rebounder.text_3": "A Weighted Ejector aimed at the rebounder throws items to it",
+  "create_sticky.ponder.slime_rebounder.text_4": "They bounce off it and fly on, as far as an ejector throws (32 blocks). Rebounders can bounce to each other",
+  "create_sticky.ponder.slime_rebounder.text_5": "Players and mobs an ejector throws at it bounce on too. Anything else just lands softly on it",
+  "create_sticky.ponder.slime_rebounder.text_6": "Belts, funnels and chutes can't feed it: it only throws on what is thrown at it"
 }
