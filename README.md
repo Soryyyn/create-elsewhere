@@ -83,8 +83,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
   bees fly 1.5 times as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
   arrival time show it.
-- **Royal Jelly Block.** A honey block made of jelly: slows you, you slide down its sides, and a piston drags blocks
-  stuck to it (but not slime). Compact 1000 mB of Royal Jelly into one; heated mixing melts it back.
+- **Royal Jelly Block.** A honey block made of jelly, a little denser so the pale jelly hides what's behind it as
+  well as honey does: slows you, you slide down its sides, sounds like honey, and a piston drags blocks stuck to it
+  (but not slime). Compact 1000 mB of Royal Jelly into one; heated mixing melts it back.
 - **Pollen Duster.** Built like an encased fan (an encased fan, two honeycomb and two pollen), driven by a shaft at its
   back. Hang it above a field facing down (look down as you place it): it covers the 5x5x5 blocks in front of it and
   grows one crop there that can still grow, like bone meal, with a golden sparkle, while a cloud of pollen drifts down

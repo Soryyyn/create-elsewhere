@@ -66,6 +66,10 @@ public class JellyLookClientGameTest implements FabricClientGameTest {
                     honey.honey().fill(honey.honey().capacityMillibuckets() * 3 / 4);
             });
             context.waitTicks(10);
+            boolean honeySounds = server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(-1, Y1, 0))
+                .getSoundType() == net.minecraft.world.level.block.SoundType.HONEY_BLOCK);
+            if (!honeySounds)
+                throw new AssertionError("a Royal Jelly block sounds like a honey block");
             shot(context, server, "jelly_overview", new Vec3(0.5, Y1 + 3, 8.5), new Vec3(0.5, Y1, 0));
             shot(context, server, "jelly_blocks", new Vec3(0.5, Y1 + 1.2, 3), new Vec3(0, Y1 + 0.5, 0.5));
             shot(context, server, "jelly_pools", new Vec3(0.5, Y1 + 1.5, 7), new Vec3(0.5, Y + 0.8, 4));
