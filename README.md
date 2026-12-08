@@ -210,6 +210,11 @@ bash gradlew runClientGameTest -PhiddenTests -Pcarryon   # also with Carry On (C
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 ```
 
+Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under
+`<item key>.tooltip.summary`, `.tooltip.condition1`, `.tooltip.behaviour1` and so on (`_word_` is highlighted), and
+the item is listed in `client/StickyTooltips.java`. `TooltipClientGameTest` checks every one has a summary and no
+line is too wide.
+
 The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_sticky/ponder`.
 `PonderSchematicsClientGameTest` builds each schematic in a test world and saves it there (only with
 `-PponderSchematics`); change a layout there, not by hand. `PonderClientGameTest` plays every scene, checks that

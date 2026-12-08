@@ -81,7 +81,5 @@ public class HoneyGreaseItem extends Item {
         Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("item.create_sticky.honey_grease.uses", uses(stack), USES)
             .withStyle(ChatFormatting.GOLD));
-        tooltip.accept(Component.translatable("item.create_sticky.honey_grease.tooltip")
-            .withStyle(ChatFormatting.GRAY));
     }
 }

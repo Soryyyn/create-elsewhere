@@ -49,7 +49,6 @@ public class CagedBeeItem extends Item {
         Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("item.create_sticky.caged_bee.inside", variant(stack).displayName())
             .withStyle(ChatFormatting.GOLD));
-        tooltip.accept(Component.translatable("item.create_sticky.caged_bee.tooltip").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
