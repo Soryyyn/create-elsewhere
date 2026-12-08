@@ -37,6 +37,8 @@ import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.CourierBee;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.honey.StickyFluids;
+import io.github.soryyyn.sticky.hive.HoneyTank;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -344,6 +346,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 tag.set(DataComponents.CUSTOM_NAME, Component.literal("Shop"));
                 p.setItemInHand(InteractionHand.MAIN_HAND, tag);
                 hive(s, SHOP_HIVE).useItem(p, InteractionHand.MAIN_HAND, tag);
+                // a bee of each kind at home, so each of the screen's bee cells has a bee buzzing in it
+                for (BeeVariant variant : List.of(BeeVariant.COMMON, BeeVariant.CRIMSON, BeeVariant.END))
+                    hive(s, SHOP_HIVE).addBee(variant);
                 check("Shop".equals(hive(s, SHOP_HIVE).ownAddress()), "name tag names the hive: "
                     + hive(s, SHOP_HIVE).ownAddress());
                 ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
@@ -372,6 +377,13 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "it lists the network stock: " + link[1]);
             check(link[2].contains("arrives"), "it shows when the bee arrives: " + link[2]);
             context.takeScreenshot("hive_link");
+            // the bees buzz and turn toward the mouse as it circles the screen (frames for a look at it moving)
+            for (int i = 0; i < 30; i++) {
+                double angle = i * Math.PI * 2 / 30;
+                context.getInput().setCursorPos(427 + 300 * Math.cos(angle), 250 + 170 * Math.sin(angle));
+                context.waitTick();
+                context.takeScreenshot("hive_link_buzz");
+            }
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
             check(sent, "order of 3 emeralds sent from the screen");
@@ -395,6 +407,23 @@ public class HiveClientGameTest implements FabricClientGameTest {
             boolean back = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
                 && screen.hive().pos().equals(SHOP_HIVE));
             check(back, "screen moves back to the Shop hive");
+            // Royal Jelly in the hive: the tank shows it (then the honey goes back)
+            int[] honey = new int[1];
+            server.runOnServer(s -> {
+                HoneyTank tank = hive(s, SHOP_HIVE).honey();
+                honey[0] = tank.millibuckets();
+                tank.drain(honey[0]);
+                tank.fill(StickyFluids.ROYAL_JELLY, tank.capacityMillibuckets() * 2 / 3);
+            });
+            context.waitTicks(45);
+            check(context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
+                && screen.state() != null && screen.state().royal()), "the screen sees the Royal Jelly");
+            context.takeScreenshot("hive_link_jelly");
+            server.runOnServer(s -> {
+                HoneyTank tank = hive(s, SHOP_HIVE).honey();
+                tank.drain(tank.millibuckets());
+                tank.fill(honey[0]);
+            });
             context.runOnClient(mc -> mc.gui.setScreen(null));
 
             // worker bees on a schedule: a redstone requester sends a fixed order to a hive on each pulse

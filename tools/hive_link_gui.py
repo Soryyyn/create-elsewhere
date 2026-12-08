@@ -1,12 +1,14 @@
 """The Hive Link screen's art: textures/gui/hive_link.png (256x256), a placeholder to repaint.
 
-A hive box: a light wooden frame with brass corners, a beeswax banner glazed with honey that drips over the top, the
-dark hive inside (with a faint honeycomb) holding the stock, a wax shelf for the order, honeycomb cells for the bees and
-a honey Send to me button. The honey tank on the left is a glass tube in brass; the honey in it (and its bubbles) is
-drawn by HiveLinkScreen. The screen is the top 256x196; the sprites below it are at the positions HiveLinkScreen uses:
+A hive box: a wooden frame with brass corners, a beeswax banner glazed with honey that drips over the top, the dark
+hive inside (with a faint honeycomb) holding the stock, a wax shelf for the order, wax cells where the hive's bees buzz
+(drawn by HiveLinkScreen, one of each kind), a honey Send to me button over a plaque for the flight time, and the hive
+entrance at the bottom. The honey tank on the left is a glass tube in brass; the honey in it is drawn by the screen.
+Light comes from the top left: raised parts cast a shadow down and right, sunk ones are shaded inside.
 
-    0,200  tab, 22x21           22,200  open tab, 22x21     58,200  Send to me hovered, 70x20
-    128,200 / 140,200 / 152,200 / 176,200  bee icons (plain, Nether, End, Sculk), 12x12
+The screen is the top 256x196; the sprites below it are at the positions HiveLinkScreen uses:
+
+    0,200  tab, 22x21           22,200  open tab, 22x21     48,200  Send to me hovered, 70x20
     164,200 / 170,200  network light on / off, 6x6
 
 Run: python3 -I tools/hive_link_gui.py [--preview out.png]
@@ -35,7 +37,6 @@ HIVE = [hsv(26, .46, .44), hsv(22, .50, .37), hsv(18, .54, .31), hsv(14, .58, .2
 HONEY = [hsv(50, .66, 1), hsv(42, .82, .98), hsv(34, .92, .88), hsv(26, .95, .70), hsv(19, .96, .50)]
 WAX = [hsv(53, .18, 1), hsv(49, .28, .98), hsv(44, .38, .93), hsv(38, .48, .83), hsv(31, .56, .68)]
 BRASS = [hsv(50, .34, 1), hsv(45, .58, .96), hsv(38, .70, .82), hsv(30, .76, .62), hsv(23, .80, .42)]
-GLASS = [hsv(196, .10, .95, 170), hsv(30, .55, .16)]
 LINE = hsv(14, .62, .17)
 CLEAR = (0, 0, 0, 0)
 
@@ -53,14 +54,39 @@ def rect(x0, y0, x1, y1, c):
             px(x, y, c)
 
 
-def bevel(x0, y0, x1, y1, fill, light, dark, line=LINE, inset=False):
-    """A box with a 1 px outline, lit from the top left (or sunk in, lit from the bottom right)."""
+def shade(x0, y0, x1, y1, k):
+    """Darkens what is drawn there already (a shadow), k the light left: 0.7 is a fair shadow."""
+    for y in range(max(0, y0), min(256, y1)):
+        for x in range(max(0, x0), min(256, x1)):
+            r, g, b, a = img[y][x]
+            if a:
+                # shadows go a little cooler and redder in warm wood: hue-shift by keeping red longer
+                img[y][x] = (round(r * (k + (1 - k) * .15)), round(g * k), round(b * k * .95), a)
+
+
+def shadow(x0, y0, x1, y1, depth=2):
+    """The shadow a raised box at x0..x1, y0..y1 casts down and to the right."""
+    for d in range(depth):
+        k = .52 + .2 * d
+        shade(x0 + 1 + d, y1 + d, x1 + 1 + d, y1 + d + 1, k)
+        shade(x1 + d, y0 + 1 + d, x1 + d + 1, y1 + d, k)
+
+
+def bevel(x0, y0, x1, y1, fill, light, dark, line=LINE, inset=False, soft=None):
+    """A box with a 1 px outline, lit from the top left (or sunk in, lit from the bottom right). soft: a second,
+    softer ring inside for more depth."""
     rect(x0, y0, x1, y1, fill)
     top, bottom = (dark, light) if inset else (light, dark)
     rect(x0 + 1, y0 + 1, x1 - 1, y0 + 2, top)
     rect(x0 + 1, y0 + 1, x0 + 2, y1 - 1, top)
     rect(x0 + 1, y1 - 2, x1 - 1, y1 - 1, bottom)
     rect(x1 - 2, y0 + 1, x1 - 1, y1 - 1, bottom)
+    if soft:
+        top2, bottom2 = (soft[1], soft[0]) if inset else soft
+        rect(x0 + 2, y0 + 2, x1 - 2, y0 + 3, top2)
+        rect(x0 + 2, y0 + 2, x0 + 3, y1 - 2, top2)
+        rect(x0 + 2, y1 - 3, x1 - 2, y1 - 2, bottom2)
+        rect(x1 - 3, y0 + 2, x1 - 2, y1 - 2, bottom2)
     if line:
         rect(x0, y0, x1, y0 + 1, line)
         rect(x0, y1 - 1, x1, y1, line)
@@ -68,22 +94,34 @@ def bevel(x0, y0, x1, y1, fill, light, dark, line=LINE, inset=False):
         rect(x1 - 1, y0, x1, y1, line)
 
 
-def planks(x0, y0, x1, y1, ramp, height=6, seed=0):
-    """Boards across, grain along them, a dark seam between."""
+def gradient(x0, y0, x1, y1, ramp):
+    """Top to bottom through the ramp."""
     for y in range(y0, y1):
-        row = (y - y0) // height
+        c = ramp[min(len(ramp) - 1, (y - y0) * len(ramp) // max(1, y1 - y0))]
+        rect(x0, y, x1, y + 1, c)
+
+
+def planks(x0, y0, x1, y1, ramp, height=7):
+    """Boards across, each lit on its top edge, grain along it, butt joints staggered, a dark seam under it."""
+    for y in range(y0, y1):
+        row, at = (y - y0) // height, (y - y0) % height
         for x in range(x0, x1):
-            if (y - y0) % height == height - 1:
-                c = ramp[3]
+            joint = (x - x0 + row * 29) % 61 == 0
+            if at == height - 1 or joint:
+                c = ramp[4] if joint and at < height - 1 else ramp[3]
+            elif at == 0:
+                c = ramp[0]
             else:
-                grain = (x * 3 + row * 17 + seed + ((x + row * 5) // 9) * 7) % 23
-                c = ramp[0] if grain == 0 else ramp[2] if grain in (5, 13) else ramp[1]
+                grain = (x * 3 + row * 17 + ((x + row * 5) // 9) * 7) % 23
+                c = ramp[2] if grain in (5, 13) or at == height - 2 else ramp[1]
             px(x, y, c)
 
 
-def honeycomb(x0, y0, x1, y1, base, wall, size=7.0):
-    """A faint honeycomb: the walls where the two nearest cell middles are as near as each other."""
+def honeycomb(x0, y0, x1, y1, base, wall, lit, size=7.0):
+    """A faint honeycomb, pressed in: the walls where the two nearest cell middles are as near as each other, each wall
+    lit on its lower side."""
     w, h = size * 1.732, size * 1.5
+    walls = set()
     for y in range(y0, y1):
         for x in range(x0, x1):
             near = []
@@ -91,14 +129,17 @@ def honeycomb(x0, y0, x1, y1, base, wall, size=7.0):
             for j in range(j0 - 1, j0 + 2):
                 for i in range(int((x - x0) / w) - 1, int((x - x0) / w) + 2):
                     cx = x0 + i * w + (w / 2 if j % 2 else 0)
-                    cy = y0 + j * h
-                    near.append((x - cx) ** 2 + (y - cy) ** 2)
+                    near.append((x - cx) ** 2 + (y - (y0 + j * h)) ** 2)
             near.sort()
-            px(x, y, wall if near[1] ** .5 - near[0] ** .5 < 1.1 else base)
+            if near[1] ** .5 - near[0] ** .5 < 1.1:
+                walls.add((x, y))
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            px(x, y, wall if (x, y) in walls else lit if (x, y - 1) in walls else base)
 
 
 def brass_corner(x0, y0, flip_x, flip_y):
-    """An L-shaped brass corner plate with a rivet, 9x9."""
+    """An L-shaped brass corner plate with a rivet, 9x9, and its shadow."""
     for dy in range(9):
         for dx in range(9):
             if dx > 3 and dy > 3:
@@ -106,14 +147,17 @@ def brass_corner(x0, y0, flip_x, flip_y):
             x = x0 + (8 - dx if flip_x else dx)
             y = y0 + (8 - dy if flip_y else dy)
             edge = dx == 0 or dy == 0 or (dx == 3 and dy > 3) or (dy == 3 and dx > 3) or dx == 8 or dy == 8
-            px(x, y, BRASS[3] if edge else BRASS[1] if dx + dy < 5 else BRASS[2])
+            lit = (dx if not flip_x else 8 - dx) + (dy if not flip_y else 8 - dy) < 6
+            px(x, y, BRASS[4] if edge else BRASS[0] if lit and (dx < 2 or dy < 2) else BRASS[1] if lit else BRASS[2])
     rx, ry = x0 + (6 if flip_x else 2), y0 + (6 if flip_y else 2)
     px(rx, ry, BRASS[0])
     px(rx + 1, ry + 1, BRASS[4])
 
 
 def drip(x, y0, length, wide=3):
-    """Honey running down from y0: a strand, a round drop at the end, light on its left, shade on its right."""
+    """Honey running down from y0: a strand, a round drop at the end, light on its left, shade on its right, and a
+    soft shadow beside it."""
+    shade(x + wide, y0 + 1, x + wide + 1, y0 + length + 3, .72)
     for y in range(y0, y0 + length):
         for dx in range(wide):
             px(x + dx, y, HONEY[0] if dx == 0 else HONEY[3] if dx == wide - 1 else HONEY[1])
@@ -125,158 +169,172 @@ def drip(x, y0, length, wide=3):
     px(x - 1 + (wide + 1) // 2, end + 3, HONEY[4])
 
 
-def long_hex(x0, y0, w, h, fill, light, dark, line):
-    """A cell stretched long: a box with pointed ends, like a honeycomb cell on its side."""
+def long_hex(x0, y0, w, h, ramp, line):
+    """A cell stretched long, like a honeycomb cell on its side: pointed ends, lit top, shaded bottom."""
     mid = (h - 1) / 2
     for dy in range(h):
         cut = round(abs(dy - mid) / mid * 3)
+        c = ramp[0] if dy < 2 else ramp[1] if dy < h * .45 else ramp[2] if dy < h - 3 else ramp[3]
         for dx in range(cut, w - cut):
             edge = dx in (cut, w - cut - 1) or dy in (0, h - 1)
-            shade = light if dy < 2 or dx < cut + 2 else dark if dy > h - 3 or dx > w - cut - 3 else fill
-            px(x0 + dx, y0 + dy, line if edge else shade)
+            px(x0 + dx, y0 + dy, line if edge else ramp[0] if dx == cut + 1 and dy < h - 3 else c)
+
+
+def send(x0, y0, hover):
+    """The Send to me button, 70x20 pointing right: a glossy honey bar (the hovered one brighter)."""
+    ramp = [WAX[0], HONEY[0], HONEY[0], HONEY[1]] if hover else [HONEY[0], HONEY[1], HONEY[1], HONEY[2]]
+    for dy in range(20):
+        point = 6 - abs(dy - 9.5) if dy < 19 else 0
+        end = 63 + int(max(0, point))
+        c = ramp[0] if dy < 3 else ramp[1] if dy < 9 else ramp[2] if dy < 15 else ramp[3]
+        for dx in range(end + 1):
+            edge = dx == 0 or dy in (0, 19) or dx == end
+            px(x0 + dx, y0 + dy, LINE if edge else HONEY[3] if dy == 18 or dx == end - 1 else
+               WAX[0] if dy == 1 or dx == 1 else c)
+    for x in range(x0 + 6, x0 + 58, 11):
+        px(x, y0 + 3, WAX[0])
+        px(x + 1, y0 + 3, WAX[0])
 
 
 def screen():
-    # the frame: a light wooden hive box with brass corners
+    # the frame: a wooden hive box, lit on its top and left edges, brass on the corners
     rect(24, 14, 232, 196, LINE)
-    planks(25, 15, 231, 195, WOOD, height=7)
+    planks(25, 15, 231, 195, WOOD)
+    for row, k in ((1, .92), (4, .95), (6, .9), (9, .94), (12, .91), (15, .95), (17, .92), (20, .9), (23, .94)):
+        shade(25, 15 + 7 * row, 231, 22 + 7 * row, k)
+    # the whole box casts a soft shadow to its right onto whatever is behind the screen
+    for d, a in enumerate((90, 55, 25)):
+        rect(232 + d, 18 + d, 233 + d, 196, (20, 8, 4, a))
+    rect(25, 15, 231, 16, WOOD[0])
+    rect(25, 15, 26, 195, WOOD[0])
+    rect(25, 194, 231, 195, WOOD[4])
+    rect(230, 15, 231, 195, WOOD[4])
     for x0, y0, fx, fy in ((25, 15, 0, 0), (222, 15, 1, 0), (25, 186, 0, 1), (222, 186, 1, 1)):
         brass_corner(x0, y0, fx, fy)
 
-    # the hive inside, where the stock is: dark wood with a faint honeycomb
+    # the hive inside, where the stock is: dark wood with a pressed honeycomb, shaded under its top edge
     bevel(32, 15, 224, 118, HIVE[1], HIVE[3], HIVE[0], inset=True)
-    honeycomb(34, 37, 222, 116, HIVE[1], HIVE[2])
-    rect(33, 36, 223, 37, HIVE[3])
+    honeycomb(34, 37, 222, 116, HIVE[1], HIVE[3], HIVE[0])
+    # sunk deep: its top and left edges in shadow, fading in
+    for d, k in enumerate((.5, .66, .8, .9)):
+        shade(33 + d, 37 + d, 223, 38 + d, k)
+        shade(33 + d, 38 + d, 34 + d, 117, k)
+    rect(33, 36, 223, 37, HIVE[4])
+    rect(33, 16, 223, 36, HIVE[2])
+    shade(33, 16, 223, 18, .75)
     # its top bar: the network light's plate, the search slot, the waiting badge
-    bevel(37, 17, 55, 35, BRASS[2], BRASS[0], BRASS[3])
+    bevel(37, 17, 55, 35, BRASS[2], BRASS[0], BRASS[3], soft=(BRASS[1], BRASS[3]))
+    shadow(37, 17, 55, 35, 1)
     bevel(41, 21, 51, 31, HIVE[4], HIVE[4], HIVE[2], line=BRASS[4], inset=True)
-    bevel(62, 18, 195, 34, HIVE[3], HIVE[4], HIVE[1], line=HIVE[4], inset=True)
-    # a brass magnifier at the start of the search slot
+    bevel(62, 18, 195, 34, HIVE[4], HIVE[4], HIVE[2], line=LINE, inset=True)
+    shade(63, 19, 194, 21, .7)
     for dx, dy in ((2, 0), (3, 0), (4, 0), (1, 1), (5, 1), (0, 2), (6, 2), (0, 3), (6, 3), (1, 4), (5, 4), (2, 5),
                    (3, 5), (4, 5)):
-        px(66 + dx, 21 + dy, BRASS[1])
+        px(66 + dx, 21 + dy, BRASS[1] if dx + dy < 5 else BRASS[2])
     for dx, dy in ((2, 2), (3, 2), (2, 3)):
         px(66 + dx, 21 + dy, WAX[0])
     for i in range(3):
         px(71 + i, 26 + i, BRASS[3])
         px(72 + i, 26 + i, BRASS[2])
-    long_hex(199, 19, 23, 15, HONEY[3], HONEY[2], HONEY[4], LINE)
+    long_hex(199, 19, 23, 15, [HONEY[2], HONEY[3], HONEY[3], HONEY[4]], LINE)
+    shadow(199, 19, 222, 34, 1)
 
-    # the order shelf: beeswax with brass ends, nine slots
-    bevel(28, 119, 228, 144, WAX[3], WAX[1], WAX[4])
-    for x0 in (28, 220):
-        bevel(x0, 118, x0 + 8, 145, BRASS[2], BRASS[0], BRASS[3])
-        px(x0 + 3, 124, BRASS[0])
-        px(x0 + 3, 138, BRASS[0])
+    # the order shelf: beeswax with brass ends, nine sunk slots, its shadow on the tray
+    bevel(28, 119, 228, 144, WAX[3], WAX[1], WAX[4], soft=(WAX[2], WAX[4]))
     for i in range(9):
-        bevel(38 + 20 * i, 122, 56 + 20 * i, 140, WAX[2], WAX[4], WAX[0], line=WAX[4], inset=True)
-    # under the shelf a little tray, and the bees' honeycomb
+        x0 = 38 + 20 * i
+        bevel(x0, 122, x0 + 18, 140, WAX[2], WAX[4], WAX[0], line=WAX[4], inset=True)
+        shade(x0 + 1, 123, x0 + 17, 125, .78)
+        shade(x0 + 1, 123, x0 + 3, 139, .85)
+    for x0 in (28, 220):
+        bevel(x0, 118, x0 + 8, 145, BRASS[2], BRASS[0], BRASS[3], soft=(BRASS[1], BRASS[3]))
+        for y in (123, 139):
+            px(x0 + 3, y, BRASS[0])
+            px(x0 + 4, y + 1, BRASS[4])
     rect(35, 145, 221, 151, HIVE[2])
     rect(35, 145, 221, 146, HIVE[4])
-    bevel(32, 151, 166, 177, HIVE[2], HIVE[3], HIVE[1], inset=True)
-    honeycomb(33, 152, 165, 176, HIVE[2], HIVE[3], size=6)
-    for k in range(4):
-        long_hex(36 + 33 * k, 156, 31, 18, WAX[1], WAX[0], WAX[3], LINE)
+    shade(29, 145, 229, 147, .6)
+    shade(29, 147, 229, 148, .8)
+
+    # the bees' corner: honeycomb behind three wax cells, one per kind of bee (the screen draws them buzzing in it)
+    bevel(32, 151, 157, 177, HIVE[2], HIVE[3], HIVE[1], inset=True)
+    honeycomb(33, 152, 156, 176, HIVE[2], HIVE[4], HIVE[1], size=6)
+    shade(33, 152, 156, 154, .7)
+    for k in range(3):
+        x0 = 36 + 40 * k
+        long_hex(x0, 156, 38, 18, [WAX[0], WAX[1], WAX[2], WAX[3]], LINE)
+        shade(x0 + 3, 174, x0 + 37, 175, .62)
+
+    # Send to me, and under it a sunk plaque where the screen writes how long the bee takes
+    send(160, 155, hover=False)
+    shadow(160, 155, 224, 175, 2)
+    bevel(161, 178, 226, 190, HIVE[3], HIVE[4], HIVE[1], line=LINE, inset=True)
+    shade(162, 179, 225, 180, .65)
 
     # the hive's entrance at the bottom: a dark slit over a landing board, a bee walking in
     rect(58, 181, 146, 185, LINE)
     rect(59, 182, 145, 185, HIVE[4])
-    rect(59, 182, 145, 183, hsv(10, .6, .1))
+    shade(59, 182, 145, 183, .6)
     bevel(54, 185, 150, 190, WOOD[1], WOOD[0], WOOD[3])
+    shadow(54, 185, 150, 190, 1)
     for dx, dy, c in ((0, 0, HONEY[1]), (1, 0, LINE), (2, 0, HONEY[1]), (3, 0, LINE), (1, -1, hsv(200, .1, 1, 220)),
                       (2, -1, hsv(200, .1, 1, 220)), (0, 1, LINE), (2, 1, LINE)):
         px(120 + dx, 183 + dy, c)
 
-    # Send to me: a honey button pointing right
-    send(170, 155, hover=False)
+    # the honey tank: a glass tube between brass caps, sticking out on the left; empty, it shows dark glass with a
+    # streak of light down it (the screen draws the honey, and the streak again over it)
+    rect(3, 34, 24, 118, LINE)
+    gradient(4, 38, 23, 114, [hsv(28, .5, .26), hsv(24, .55, .2), hsv(20, .6, .16), hsv(16, .62, .13)])
+    rect(4, 38, 6, 114, hsv(32, .30, .46))
+    rect(4, 38, 5, 114, hsv(36, .22, .58))
+    rect(20, 38, 23, 114, hsv(22, .48, .26))
+    rect(22, 38, 23, 114, hsv(16, .55, .18))
+    rect(8, 38, 9, 114, hsv(30, .35, .34))
+    shade(6, 38, 20, 41, .7)
+    for y0, up in ((33, True), (113, False)):
+        bevel(2, y0, 25, y0 + 6, BRASS[2], BRASS[0], BRASS[4], soft=(BRASS[1], BRASS[3]))
+        rect(3, y0 + 2, 24, y0 + 3, BRASS[0] if up else BRASS[1])
+    shadow(2, 33, 25, 119, 2)
+    shade(3, 39, 24, 41, .7)
 
-    # the honey tank: a glass tube in brass, sticking out on the left
-    bevel(3, 34, 23, 118, GLASS[1], GLASS[1], GLASS[1])
-    rect(4, 38, 6, 114, hsv(30, .35, .40))
-    rect(20, 38, 22, 114, hsv(24, .45, .28))
-    rect(6, 38, 20, 114, GLASS[1])
-    rect(7, 38, 8, 114, hsv(30, .40, .24))
-    for y0 in (34, 114):
-        bevel(2, y0, 24, y0 + 4, BRASS[2], BRASS[0], BRASS[3])
-    for y in range(46, 114, 12):
-        rect(17, y, 20, y + 1, hsv(40, .25, .55))
-
-    # the banner: beeswax glazed with honey, dripping over the top
-    bevel(20, 1, 236, 16, WAX[1], WAX[0], WAX[3])
+    # the banner: beeswax, lit on top, shaded below, glazed with honey, dripping, casting its shadow on the hive
+    shadow(20, 1, 236, 16, 2)
+    shade(21, 16, 237, 17, .65)
+    bevel(20, 1, 236, 16, WAX[1], WAX[0], WAX[3], soft=(WAX[0], WAX[2]))
+    rect(21, 13, 235, 15, WAX[3])
+    rect(21, 14, 235, 15, WAX[4])
     for x0 in (16, 232):
-        bevel(x0, 3, x0 + 8, 14, BRASS[2], BRASS[0], BRASS[3])
-    # honey poured over the top: a glaze, thicker towards the ends (the title is in the middle), running down
+        bevel(x0, 3, x0 + 8, 14, BRASS[2], BRASS[0], BRASS[3], soft=(BRASS[1], BRASS[3]))
+        px(x0 + 3, 6, BRASS[0])
+        px(x0 + 4, 7, BRASS[4])
     for x in range(21, 235):
         middle = abs(x - 128) / 107
         glaze = 3 + int(2 * middle + (math.sin(x * .45) + math.sin(x * .17 + 1)) * .8 * (.4 + middle))
-        for y in range(2, 2 + max(2, glaze)):
-            px(x, y, HONEY[0] if y == 2 else HONEY[3] if y == 1 + max(2, glaze) else HONEY[1])
+        depth = max(2, glaze)
+        for y in range(2, 2 + depth):
+            px(x, y, HONEY[0] if y == 2 else HONEY[3] if y == 1 + depth else HONEY[1] if y < 4 else HONEY[2])
+        shade(x, 2 + depth, x + 1, 3 + depth, .82)
     rect(20, 1, 236, 2, LINE)
     for x, length in ((30, 8), (44, 5), (205, 6), (221, 9)):
         drip(x, 5, length)
-    # and over the banner's edge onto the hive below
     for x, length in ((26, 10), (57, 4), (99, 2), (157, 3), (195, 8), (227, 5)):
         drip(x, 15, length)
 
 
-def send(x0, y0, hover):
-    """The Send to me button, 70x20 with a point on the right (the hover one lighter)."""
-    body, light, dark = (HONEY[0], WAX[0], HONEY[2]) if hover else (HONEY[1], HONEY[0], HONEY[3])
-    for dy in range(20):
-        point = 6 - abs(dy - 9.5) if dy < 19 else 0
-        end = 63 + int(max(0, point))
-        for dx in range(end + 1):
-            edge = dx == 0 or dy in (0, 19) or dx == end
-            px(x0 + dx, y0 + dy, LINE if edge else light if dy < 3 or dx < 2 else dark if dy > 16 else body)
-    if not hover:
-        for x in range(x0 + 4, x0 + 60, 9):
-            px(x, y0 + 2, WAX[0])
-
-
 def tab(x0, y0, open_):
-    """A tab above the banner for a linked hive: wood, the open one lighter and joined to the banner."""
-    fill, light, dark = (WAX[1], WAX[0], WAX[3]) if open_ else (WOOD[2], WOOD[1], WOOD[4])
-    bevel(x0, y0, x0 + 22, y0 + 21, fill, light, dark)
+    """A tab above the banner for a linked hive: wood, the open one wax and joined to the banner."""
     if open_:
-        rect(x0 + 1, y0 + 19, x0 + 21, y0 + 21, fill)
-
-
-# Bee icons, 12x12: wings, a striped body facing right, an eye, a stinger.
-BEE = [
-    '...ww.ww....',
-    '..wWWwWWw...',
-    '...wwwww....',
-    '..ooooooooo.',
-    '.oFFBFFBFFFo',
-    'sFFFBFFBFFEo',
-    '.oFFBFFBFFFo',
-    '..ooooooooo.',
-    '...l..l..l..',
-    '............',
-]
-KINDS = {  # fur, band
-    128: (hsv(46, .72, .98), hsv(20, .70, .35)),   # plain
-    140: (hsv(356, .75, .85), hsv(345, .70, .32)),  # Nether
-    152: (hsv(55, .20, .96), hsv(278, .55, .55)),   # End
-    176: (hsv(192, .62, .48), hsv(208, .55, .14)),  # Sculk
-}
-
-
-def bee_icon(x0, fur, band, eye=None):
-    for dy, row in enumerate(BEE):
-        for dx, ch in enumerate(row):
-            c = {'w': hsv(200, .10, 1, 230), 'W': hsv(200, .04, 1, 150), 'o': LINE, 'F': fur, 'B': band,
-                 'E': eye or LINE, 's': LINE, 'l': LINE}.get(ch)
-            if c:
-                px(x0 + dx, 201 + dy, c)
+        bevel(x0, y0, x0 + 22, y0 + 21, WAX[1], WAX[0], WAX[3], soft=(WAX[0], WAX[2]))
+        rect(x0 + 1, y0 + 19, x0 + 21, y0 + 21, WAX[1])
+    else:
+        bevel(x0, y0, x0 + 22, y0 + 21, WOOD[2], WOOD[1], WOOD[4], soft=(WOOD[1], WOOD[3]))
+        shade(x0 + 1, y0 + 17, x0 + 21, y0 + 21, .8)
 
 
 def sprites():
     tab(0, 200, False)
     tab(22, 200, True)
-    send(58, 200, hover=True)
-    for x0, (fur, band) in KINDS.items():
-        bee_icon(x0, fur, band, eye=hsv(184, .8, 1) if x0 == 176 else None)
+    send(48, 200, hover=True)
     for x0, c in ((164, hsv(110, .70, .80)), (170, hsv(4, .75, .78))):
         bevel(x0, 200, x0 + 6, 206, c, hsv(0, 0, 1, 200), LINE, line=LINE)
         rect(x0 + 1, 201, x0 + 5, 205, c)

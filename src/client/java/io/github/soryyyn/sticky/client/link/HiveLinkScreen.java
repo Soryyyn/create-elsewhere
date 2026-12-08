@@ -3,6 +3,7 @@ package io.github.soryyyn.sticky.client.link;
 import com.zurrtum.create.content.logistics.BigItemStack;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
+import io.github.soryyyn.sticky.bee.Bees;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
 import io.github.soryyyn.sticky.link.HiveLinkItem;
 import io.github.soryyyn.sticky.link.HiveLinkNetwork;
@@ -11,6 +12,7 @@ import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.ticker.HiveEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,12 +26,24 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.entity.state.BeeRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,10 +56,21 @@ public class HiveLinkScreen extends Screen {
     private static final int WIDTH = 256, HEIGHT = 196, TABS = 18;
     private static final int COLS = 9, ROWS = 4, ORDER_SLOTS = 9;
     private static final int GRID_X = 39, GRID_Y = 40, ORDER_Y = 123;
-    private static final int SEND_X = 170, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
-    /** The bee slots, one per {@link BeeVariant.Kind}, and where each kind's icon is in the texture (y 200). */
-    private static final int BEES_X = 36, BEES_STEP = 33, BEES_W = 31;
-    private static final int[] BEE_ICONS = {128, 140, 152, 176};
+    private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
+    /** The plaque under Send to me where the flight time goes. */
+    private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
+    /** The bee cells, one per {@link BeeVariant.Kind}, each with a live bee of that kind buzzing in it. */
+    private static final int BEES_X = 36, BEES_STEP = 40, BEES_W = 38;
+    /**
+     * The bees' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a bee
+     * hovers above its hitbox, wings and antennae higher still).
+     */
+    private static final float BEE_SCALE = 17, BEE_MIDDLE = 0.43F;
+    /** What the tank shows: Create's honey, or the Royal Jelly recoloured from it, both animated. */
+    private static final SpriteId HONEY = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+        Identifier.fromNamespaceAndPath("create", "block/honey_still"));
+    private static final SpriteId ROYAL_JELLY = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+        Identifier.fromNamespaceAndPath("create", "block/honey_still_royal_jelly"));
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
     private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A;
@@ -58,6 +83,8 @@ public class HiveLinkScreen extends Screen {
     private GlobalPos hive;
     private @Nullable EditBox search;
     private int scroll, ticks, left, top;
+    /** The bees drawn in the bee cells, made on the client once per variant: never in the world. */
+    private final Map<BeeVariant, Bee> beeModels = new EnumMap<>(BeeVariant.class);
 
     public HiveLinkScreen(HiveLinkNetwork.State state) {
         super(Component.translatable("item.create_sticky.hive_link"));
@@ -371,7 +398,7 @@ public class HiveLinkScreen extends Screen {
         // honey
         int tank = TANK_BOTTOM - TANK_TOP;
         int filled = state.capacityMb() <= 0 ? 0 : Math.round(tank * Math.min(1f, state.honeyMb() / (float) state.capacityMb()));
-        tank(graphics, filled, state.royal(), ticks + delta);
+        tank(graphics, filled, state.royal());
 
         // stock
         List<BigItemStack> shown = shown();
@@ -405,51 +432,86 @@ public class HiveLinkScreen extends Screen {
                 graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
         }
 
-        // bees at home, by kind (crimson and warped bees both count as Nether bees)
+        // bees at home, by kind (crimson and warped bees both count as Nether bees): a bee of the kind buzzes in its
+        // cell, the variant the hive has most of; with none at home it sits still
         for (BeeVariant.Kind kind : BeeVariant.Kind.values()) {
             int k = kind.ordinal(), x = left + BEES_X + BEES_STEP * k, y = top + 156;
-            sprite(graphics, x + 4, y + 3, BEE_ICONS[k], 200, 12, 12);
-            graphics.text(font, String.valueOf(bees(state, kind)), x + 18, y + 5, DARK_TEXT, false);
+            int count = bees(state, kind);
+            BeeVariant look = kind.variants().getFirst();
+            for (BeeVariant variant : kind.variants())
+                if (state.bees(variant) > state.bees(look))
+                    look = variant;
+            bee(graphics, look, count > 0, x + 2, y - 1, x + 22, y + 19, ticks + delta + k * 13, mx, my);
+            graphics.text(font, String.valueOf(count), x + 23, y + 5, DARK_TEXT, false);
         }
 
         // send
         Component blocked = cannotSend();
         boolean hover = in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H);
         if (hover && blocked == null)
-            sprite(graphics, left + SEND_X, top + SEND_Y, 58, 200, SEND_W, 20);
+            sprite(graphics, left + SEND_X, top + SEND_Y, 48, 200, SEND_W, 20);
         Component send = Component.translatable("create_sticky.hive_link.send");
         graphics.text(font, send.getVisualOrderText(), left + SEND_X + 8, top + SEND_Y + 6,
             blocked == null ? 0xFF3E3E3E : 0xFF7A7A7A, false);
         Component eta = DeliverToMe.shortText(reply(state));
-        graphics.text(font, eta.getVisualOrderText(), left + SEND_X + 4, top + SEND_Y + 23,
-            state.problem() == HiveEta.Problem.NONE ? 0xFF2F5E1F : 0xFF9C3324, false);
+        graphics.text(font, eta.getVisualOrderText(), left + ETA_X + (ETA_W - font.width(eta)) / 2, top + ETA_Y + 2,
+            state.problem() == HiveEta.Problem.NONE ? 0xFFB6E58A : 0xFFFF9A7A, false);
 
         tooltips(graphics, state, links, blocked, mx, my);
     }
 
     /**
-     * The honey in the tank, {@code filled} pixels high: lit on the left, shaded on the right, a bright surface,
-     * bubbles rising through it; Royal Jelly is pale pink. Then the tank's marks over it.
+     * A bee of {@code variant} in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the
+     * inventory): flying (wings beating, bobbing) when {@code home}, otherwise sitting still with its wings down.
      */
-    private void tank(GuiGraphicsExtractor graphics, int filled, boolean royal, float time) {
+    private void bee(GuiGraphicsExtractor graphics, BeeVariant variant, boolean home, int x0, int y0, int x1, int y1,
+                     float time, int mx, int my) {
+        Bee bee = beeModels.computeIfAbsent(variant, v -> {
+            Bee made = minecraft.level == null ? null : EntityTypes.BEE.create(minecraft.level, EntitySpawnReason.LOAD);
+            if (made != null) {
+                // never added to the level, but rendering asks for an id: one no real entity has
+                made.setId(-4200 - v.ordinal());
+                Bees.setVariant(made, v);
+            }
+            return made;
+        });
+        if (bee == null)
+            return;
+        EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(bee).createRenderState(bee, 1);
+        render.shadowPieces.clear();
+        render.lightCoords = LightCoordsUtil.FULL_BRIGHT;
+        render.ageInTicks = time;
+        float turn = (float) Math.atan(((x0 + x1) / 2F - mx) / 40F), lean = (float) Math.atan(((y0 + y1) / 2F - my) / 40F);
+        if (render instanceof BeeRenderState state) {
+            state.isOnGround = !home;
+            state.bodyRot = 180 + turn * 50;
+            state.yRot = 0;
+            state.xRot = 0;
+        }
+        Quaternionf tilt = new Quaternionf().rotateX(lean * 25 * Mth.DEG_TO_RAD);
+        Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(tilt);
+        graphics.entity(render, BEE_SCALE, new Vector3f(0, BEE_MIDDLE, 0), rotation, tilt,
+            x0, y0, x1, y1);
+    }
+
+    /**
+     * The honey in the tank, {@code filled} pixels high: Create's honey itself (or Royal Jelly), moving as it does in
+     * the world, with the glass's light down its left, shade down its right and a bright surface. Then the marks.
+     */
+    private void tank(GuiGraphicsExtractor graphics, int filled, boolean royal) {
         int x0 = left + TANK_X, x1 = x0 + TANK_W, bottom = top + TANK_BOTTOM, surface = bottom - filled;
         if (filled > 0) {
-            int body = royal ? 0xFFF1D3DF : 0xFFF2A51F, light = royal ? 0xFFFFF1F5 : 0xFFFFD45C;
-            int shade = royal ? 0xFFD3A0BF : 0xFFC9700F, deep = royal ? 0xFFB97FA6 : 0xFFA24F0B;
-            graphics.fill(x0, surface, x1, bottom, body);
-            graphics.fill(x0, surface, x0 + 2, bottom, light);
-            graphics.fill(x1 - 3, surface, x1, bottom, shade);
-            graphics.fill(x0, Math.max(surface, bottom - 3), x1, bottom, deep);
-            graphics.fill(x0, surface, x1, surface + 1, light);
-            // bubbles rise slowly, each its own way up and pace
-            int[][] bubbles = {{4, 37, 0}, {8, 53, 11}, {11, 29, 23}, {6, 61, 37}};
-            for (int[] bubble : bubbles) {
-                float rise = ((time + bubble[2] * 7) % bubble[1]) / bubble[1];
-                int y = bottom - 3 - Math.round(rise * (filled - 4));
-                int x = x0 + bubble[0] + (int) Math.round(Math.sin((time + bubble[2]) * 0.15));
-                if (filled > 6 && y > surface + 1)
-                    graphics.fill(x, y, x + 1 + (bubble[2] % 2), y + 1 + (bubble[2] % 2), royal ? 0xCCFFFFFF : 0xCCFFE89A);
-            }
+            TextureAtlasSprite fluid = graphics.getSprite(royal ? ROYAL_JELLY : HONEY);
+            graphics.enableScissor(x0, surface, x1, bottom);
+            for (int y = bottom - 16; y > surface - 16; y -= 16)
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluid, x0 - 1, y, 16, 16);
+            graphics.disableScissor();
+            graphics.fill(x0, surface, x0 + 2, bottom, 0x38FFF4D8);
+            graphics.fill(x0, surface, x0 + 1, bottom, 0x30FFFFFF);
+            graphics.fill(x1 - 3, surface, x1, bottom, 0x40501800);
+            graphics.fill(x1 - 1, surface, x1, bottom, 0x30501800);
+            graphics.fill(x0, surface, x1, surface + 1, 0x80FFF6D0);
+            graphics.fill(x0, Math.max(surface + 1, bottom - 2), x1, bottom, 0x40501800);
         }
         for (int y = TANK_TOP + 8; y < TANK_BOTTOM; y += 12)
             graphics.fill(x1 - 3, top + y, x1, top + y + 1, 0x66FFFFFF);
