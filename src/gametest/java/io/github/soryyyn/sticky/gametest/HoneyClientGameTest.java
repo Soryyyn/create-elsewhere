@@ -1,5 +1,10 @@
 package io.github.soryyyn.sticky.gametest;
 
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
+import java.util.Arrays;
+import com.zurrtum.create.content.trains.entity.Train;
+import io.github.soryyyn.sticky.tracks.HoneyedTracks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import io.github.soryyyn.sticky.duster.PollenDusterBlockEntity;
@@ -86,6 +91,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos JELLY_PISTON = new BlockPos(-12, Y1, -6);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
     private static final BlockPos DUSTER = new BlockPos(-9, Y1, -2);
+    private static final BlockPos TRACK = new BlockPos(3, Y1, 3);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -376,6 +382,47 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 && seen.dusting()), "the client knows it blows pollen");
             shot(context, server, "pollen_duster", new Vec3(-5.5, Y + 3.5, 3.5), new Vec3(-5.5, Y1 + 0.3, -2));
             waitUntil(context, server, s -> wheatAge(s, DUSTER.east(6)) > 0, 900, "at 128 RPM it reaches 6 blocks");
+
+            // Honeyed Tracks: a honey bottle coats a track, water washes it off, trains on it brake to a quarter
+            server.runCommand(setblock(TRACK, "create:track[shape=xo]"));
+            server.runCommand(setblock(TRACK.east(), "create:track[shape=xo]"));
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                ServerPlayer player = player(s);
+                player.setGameMode(GameType.SURVIVAL);
+                InteractionResult honey = use(s, TRACK, new ItemStack(Items.HONEY_BOTTLE));
+                check(honey.consumesAction() && HoneyedTracks.honeyed(level, TRACK), "a honey bottle honeys the track: "
+                    + honey);
+                check(player.getMainHandItem().is(Items.GLASS_BOTTLE), "the bottle comes back empty: "
+                    + player.getMainHandItem());
+                check(!use(s, TRACK, new ItemStack(Items.HONEY_BOTTLE)).consumesAction(), "no second coat");
+                check(use(s, TRACK.east(), new ItemStack(Items.HONEY_BOTTLE)).consumesAction()
+                    && HoneyedTracks.honeyed(level, TRACK.east()), "the next track too");
+                ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+                check(use(s, TRACK.east(), water).consumesAction() && !HoneyedTracks.honeyed(level, TRACK.east()),
+                    "a water bottle washes it off");
+                player.setGameMode(GameType.CREATIVE);
+            });
+            context.waitTicks(10);
+            check(context.computeOnClient(mc -> HoneyedTracks.in(mc.level.getChunkAt(TRACK)).equals(List.of(TRACK))),
+                "the client knows which track is honeyed");
+            shot(context, server, "honeyed_track", Vec3.atBottomCenterOf(TRACK).add(0.5, 1.5, 2.5),
+                Vec3.atCenterOf(TRACK));
+            double[] speed = {1.0};
+            for (int tick = 0; tick < 60; tick++)
+                speed[0] = HoneyedTracks.brakedSpeed(speed[0], 1.0, 0.01);
+            check(Math.abs(speed[0] - 0.25) < 1e-9, "on honey a train brakes to a quarter of its top speed: " + speed[0]);
+            double once = HoneyedTracks.brakedSpeed(-1.0, 1.0, 0.01);
+            check(once < -0.25 && once > -1.0, "it brakes backwards too, not all at once: " + once);
+            check(HoneyedTracks.brakedSpeed(0.2, 1.0, 0.01) == 0.2, "a slow train isn't held back");
+            check(Arrays.stream(Train.class.getDeclaredFields()).anyMatch(f -> f.getName().contains("onHoney")),
+                "the train mixin applies");
+            server.runOnServer(s -> {
+                s.overworld().removeBlock(TRACK, false);
+                check(!HoneyedTracks.honeyed(s.overworld(), TRACK)
+                    && HoneyedTracks.in(s.overworld().getChunkAt(TRACK)).isEmpty(), "breaking the track drops its honey");
+            });
         }
         if (!failures.isEmpty())
             throw new AssertionError("Honey test failed: " + failures);

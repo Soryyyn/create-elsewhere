@@ -75,6 +75,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   shafts blow further: 2 blocks at 16 RPM, 4 at 64, 6 at 128, 8 from 192 RPM up. Pollen goes in by hand, funnel or
   hopper; goggles show how much it holds and how far it reaches. What it grows is the `create_sticky:dustable` block
   tag (crops, sweet berries, cocoa). It counts as 2 stress units per RPM, like the fan.
+- **Honeyed Tracks.** Use a honey bottle on a Create track to coat it: a train with a bogey on honey brakes down to a
+  quarter of its top speed, smoothly, and speeds up again once it's off. A slow zone before a station or a bend,
+  without signals. A water bottle or bucket washes the honey off, and so does water on the track; breaking the track
+  takes the honey with it.
 
 ## Flight times
 
