@@ -427,6 +427,9 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
             takeBee(bee);
             BeeFlights.get(level.getServer()).launch(level, this, bee, cargo, route, trip.ticks());
             notifyUpdate();
+            // the rest of a split package leaves with the next bee right away
+            if (!box.isEmpty())
+                slot--;
         }
     }
 

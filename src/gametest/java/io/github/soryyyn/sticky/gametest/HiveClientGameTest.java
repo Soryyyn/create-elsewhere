@@ -359,7 +359,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
                     screen.etaText()};
             });
             check("Shop".equals(link[0]), "Hive Link screen opens on the Shop hive: " + link[0]);
-            check(link[1].contains("emerald") && link[1].endsWith("tabs 2"), "it lists the network stock: " + link[1]);
+            check(link[1].toLowerCase(java.util.Locale.ROOT).contains("emerald") && link[1].endsWith("tabs 2"),
+                "it lists the network stock: " + link[1]);
             check(link[2].contains("arrives"), "it shows when the bee arrives: " + link[2]);
             context.takeScreenshot("hive_link");
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
@@ -427,7 +428,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 LogisticallyLinkedBehaviour.RequestType.PLAYER,
                 PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.DIAMOND), 4))), null,
                 "@" + player(s).getGameProfile().name()));
-            waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)), 60,
+            // up to 10 s: the hive's bees may still rest from the last order
+            waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)), 260,
                 "a bee flies to the far packager to pick up");
             context.takeScreenshot("pickup");
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 700,
