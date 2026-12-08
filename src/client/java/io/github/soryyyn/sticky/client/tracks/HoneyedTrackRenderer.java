@@ -43,7 +43,7 @@ public final class HoneyedTrackRenderer {
                 for (BlockPos pos : HoneyedTracks.in(level.getChunk(chunkX, chunkZ))) {
                     if (!pos.closerThan(center, RANGE) || !HoneyedTracks.honeyed(level, pos))
                         continue;
-                    List<BlockStateModelPart> film = HoneyCoat.of(level.getBlockState(pos));
+                    List<BlockStateModelPart> film = HoneyCoat.of(level.getBlockState(pos), pos);
                     if (film.isEmpty())
                         continue;
                     poseStack.pushPose();

@@ -223,8 +223,22 @@ GLAZE_LIGHT = _hsv(42, 0.80, 0.95, 70)
 GLAZE_SHINE = _hsv(48, 0.20, 1.0, 120)
 
 
+# Thick drops of honey on top of the film, where it pooled: opaque, glossy, hue-shifted like the film.
+GLOB_EDGE = _hsv(20, 0.90, 0.62, 215)
+GLOB = _hsv(32, 0.92, 0.86, 200)
+GLOB_LIGHT = _hsv(44, 0.80, 1.0, 210)
+GLOB_SHINE = _hsv(50, 0.18, 1.0, 235)
+# each drop: its pixels as rows of characters, at a spot on the tile (e = edge, o = body, l = light, s = shine)
+GLOBS = [((2, 1), ['.sl.', 'lloe', 'oooe', '.ee.']),
+         ((10, 4), ['sl.', 'loe', 'oee']),
+         ((5, 9), ['.slo.', 'llooe', '.oee.']),
+         ((12, 12), ['sl', 'lo', 'oe', 'e.']),
+         ((0, 13), ['so', 'ee'])]
+
+
 def honey_coat():
-    """The film of honey on a rail: patches two pixels across in four shades, tiling every way."""
+    """The film of honey on a rail: patches two pixels across in four shades, with a few thick drops, tiling every
+    way."""
     import random
     rnd = random.Random(11)
     cells = [[rnd.random() for _ in range(8)] for _ in range(8)]
@@ -236,6 +250,12 @@ def honey_coat():
             row.append(CLEAR if r < 0.3 else GLAZE_DEEP if r < 0.5 else GLAZE if r < 0.88 else
                        GLAZE_LIGHT if r < 0.97 else GLAZE_SHINE)
         rows.append(row)
+    shades = {'e': GLOB_EDGE, 'o': GLOB, 'l': GLOB_LIGHT, 's': GLOB_SHINE}
+    for (gx, gy), shape in GLOBS:
+        for dy, line in enumerate(shape):
+            for dx, ch in enumerate(line):
+                if ch in shades:
+                    rows[(gy + dy) % 16][(gx + dx) % 16] = shades[ch]
     return rows
 
 

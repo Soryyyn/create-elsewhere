@@ -14,10 +14,12 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +35,9 @@ import org.joml.Vector3f;
  *
  * <p>A face is part of a rail if it reaches higher over the track bed than the ties do: measured in the frame of each
  * way through the block (two on a crossing), tilted with a slope. The texture is laid on straight from above (faces
- * looking up) or from the side, one tile to a block, so it runs on from one block to the next. Faces looking down, and
- * faces their own texture leaves mostly see-through, get none.
+ * looking up) or from the side, one tile to a block, shifted by a few quarter tiles that depend on the block's
+ * position so its thicker drops don't repeat. Faces looking down, and faces their own texture leaves mostly
+ * see-through, get none.
  */
 public final class HoneyCoat {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("create_sticky", "block/honey_coat");
@@ -46,24 +49,32 @@ public final class HoneyCoat {
     /** Faces less covered by their own texture than this get no honey; {@link #opaque} looks at this many squared. */
     private static final float SOLID = 0.6f;
     private static final int SAMPLES = 8;
-    private static final Map<BlockState, List<BlockStateModelPart>> CACHE = new HashMap<>();
+    /** Each block shifts the texture by its own quarter tiles, so the drops don't repeat block after block. */
+    private static final int VARIANTS = 16;
+    private static final Map<Key, List<BlockStateModelPart>> CACHE = new HashMap<>();
     private static TextureAtlasSprite cachedSprite;
 
     private HoneyCoat() {
     }
 
-    /** The film for a track block, made once for each block state (again after a resource reload). */
-    public static List<BlockStateModelPart> of(BlockState state) {
+    private record Key(BlockState state, int variant) {
+    }
+
+    /** The film for a track block, made once for each block state and shift (again after a resource reload). */
+    public static List<BlockStateModelPart> of(BlockState state, BlockPos pos) {
         TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
             .getSprite(TEXTURE);
         if (sprite != cachedSprite) {
             CACHE.clear();
             cachedSprite = sprite;
         }
-        return CACHE.computeIfAbsent(state, s -> build(s, sprite));
+        int variant = (int) Math.floorMod(Mth.getSeed(pos) >> 16, VARIANTS);
+        return CACHE.computeIfAbsent(new Key(state, variant), key -> build(key.state(), sprite, (variant & 3) / 4f,
+            (variant >> 2) / 4f));
     }
 
-    private static List<BlockStateModelPart> build(BlockState state, TextureAtlasSprite sprite) {
+    private static List<BlockStateModelPart> build(BlockState state, TextureAtlasSprite sprite, float shiftU,
+        float shiftV) {
         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42L), parts);
@@ -74,9 +85,9 @@ public final class HoneyCoat {
             particle = part.particleMaterial();
             for (Direction direction : Direction.values())
                 for (BakedQuad quad : part.getQuads(direction))
-                    coat(quad, sprite, beds, quads);
+                    coat(quad, sprite, beds, shiftU, shiftV, quads);
             for (BakedQuad quad : part.getQuads(null))
-                coat(quad, sprite, beds, quads);
+                coat(quad, sprite, beds, shiftU, shiftV, quads);
         }
         return quads.isEmpty() ? List.of() : List.of(new Part(List.copyOf(quads), particle));
     }
@@ -113,7 +124,8 @@ public final class HoneyCoat {
     }
 
     /** Lays honey over one face of a rail, cut into pieces that each fit one tile of the texture. */
-    private static void coat(BakedQuad quad, TextureAtlasSprite sprite, List<Bed> beds, List<BakedQuad> out) {
+    private static void coat(BakedQuad quad, TextureAtlasSprite sprite, List<Bed> beds, float shiftU, float shiftV,
+        List<BakedQuad> out) {
         Vector3f[] corners = new Vector3f[4];
         for (int i = 0; i < 4; i++)
             corners[i] = new Vector3f(quad.position(i));
@@ -133,8 +145,8 @@ public final class HoneyCoat {
         // the corners as x, y, z, then where they fall on the texture laid over the face (in blocks)
         List<float[]> polygon = new ArrayList<>(4);
         for (Vector3f c : corners) {
-            float u = up || az >= ax ? c.x : c.z;
-            float v = up ? c.z : -c.y;
+            float u = (up || az >= ax ? c.x : c.z) + shiftU;
+            float v = (up ? c.z : -c.y) + shiftV;
             polygon.add(new float[] {c.x + normal.x * LIFT, c.y + normal.y * LIFT, c.z + normal.z * LIFT, u, v});
         }
         float minU = Float.POSITIVE_INFINITY, maxU = Float.NEGATIVE_INFINITY;
