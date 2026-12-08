@@ -9,6 +9,24 @@
       "permutations": {
         "royal_jelly": "create_sticky:royal_jelly"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:item/bee_spawn_egg"
+      ],
+      "palette_key": "create_sticky:bee_egg_key",
+      "permutations": {
+        "warm": "create_sticky:bee_egg_warm",
+        "cold": "create_sticky:bee_egg_cold",
+        "cherry": "create_sticky:bee_egg_cherry",
+        "swamp": "create_sticky:bee_egg_swamp",
+        "lush": "create_sticky:bee_egg_lush",
+        "crimson": "create_sticky:bee_egg_crimson",
+        "warped": "create_sticky:bee_egg_warped",
+        "end": "create_sticky:bee_egg_end",
+        "sculk": "create_sticky:bee_egg_sculk"
+      }
     }
   ]
 }

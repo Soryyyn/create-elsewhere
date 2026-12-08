@@ -196,6 +196,24 @@ def vanilla():
         return {name: decode(jar.read(f'assets/minecraft/textures/entity/bee/{name}.png'))[2] for name in TEXTURES}
 
 
+def egg_colours():
+    """The vanilla bee spawn egg's colours (the egg is recoloured as the items atlas loads: atlases/items.json)."""
+    with zipfile.ZipFile(MINECRAFT) as jar:
+        rows = decode(jar.read('assets/minecraft/textures/item/bee_spawn_egg.png'))[2]
+    return sorted({px[:3] for row in rows for px in row if px[3]})
+
+
+def egg_palette(pal):
+    """What each egg colour becomes for a bee whose key colours become {@code pal}: the nearest bee colour's new
+    colour, off by as much as the egg colour is off that bee colour."""
+    keys = key()
+    out = []
+    for e in egg_colours():
+        i = min(range(len(keys)), key=lambda j: sum((a - b) ** 2 for a, b in zip(keys[j], e)))
+        out.append(tuple(max(0, min(255, round(v + e[c] - keys[i][c]))) for c, v in enumerate(pal[i][0])))
+    return out
+
+
 def recolour(rows, mapping):
     """As BeeVariantTextures does it: the texture and its glow."""
     tex, glow = [], []
@@ -215,6 +233,7 @@ def main():
     missing = used - set(key())
     assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
+    write(os.path.join(PALETTES, 'bee_egg_key.png'), png_bytes([[c + (255,) for c in egg_colours()]]))
     only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else ['common'] + list(VARIANTS)
     order = ['warm', 'cold', 'cherry', 'swamp', 'lush', 'crimson', 'warped', 'end', 'sculk']
     previews = []
@@ -222,6 +241,7 @@ def main():
         pal = palette(variant)
         write(os.path.join(PALETTES, f'bee_{variant}.png'),
               png_bytes([[c + (255,) for c, _ in pal], [g + (255,) if g else (0, 0, 0, 0) for _, g in pal]]))
+        write(os.path.join(PALETTES, f'bee_egg_{variant}.png'), png_bytes([[c + (255,) for c in egg_palette(pal)]]))
         if variant in only:
             previews.append(dict(zip(key(), pal)))
     if '--preview' in sys.argv:

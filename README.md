@@ -16,7 +16,11 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Its network is the one of the Stock Link on the packager next to it. Goggles show both.
 - **Bees.**
   - Catch a bee with a Bee Cage (4 sticks around iron bars, like a beekeeper's queen cage) and use the Caged Bee on
-    the hive to move it in; the empty cage comes back. A Bee Cage on the hive takes a bee out.
+    the hive to move it in; the empty cage comes back. A Bee Cage on the hive takes a bee out. A Caged Bee's tooltip
+    says which bee is inside.
+  - Every bee has a spawn egg (vanilla's for the common bee): the vanilla egg in the bee's colours, next to vanilla's
+    and in the mod's creative tab. The tab also holds the vanilla things the mod works with: bee nests, beehives,
+    honey bottles and buckets, honey and honeycomb blocks.
   - Feed a bee crimson fungus and it becomes a crimson bee, warped fungus a warped bee: both are Nether bees. Chorus
     fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
     They pollinate only their own flowers, so they make honey at home: crimson fungus and roots, warped fungus, roots

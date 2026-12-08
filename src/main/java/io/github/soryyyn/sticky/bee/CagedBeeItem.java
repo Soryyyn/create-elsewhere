@@ -45,13 +45,10 @@ public class CagedBeeItem extends Item {
     }
 
     @Override
-    public Component getName(ItemStack stack) {
-        return Component.translatable("item.create_sticky.caged_bee." + variant(stack).getSerializedName());
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.create_sticky.caged_bee.inside", variant(stack).displayName())
+            .withStyle(ChatFormatting.GOLD));
         tooltip.accept(Component.translatable("item.create_sticky.caged_bee.tooltip").withStyle(ChatFormatting.GRAY));
     }
 
