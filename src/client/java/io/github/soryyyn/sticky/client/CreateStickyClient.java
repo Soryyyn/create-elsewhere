@@ -26,8 +26,17 @@ public class CreateStickyClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(HiveLinkNetwork.State.TYPE,
             (state, context) -> HiveLinkScreen.receive(state));
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);
-        // Royal Jelly: textures block/royal_jelly_still and _flow, fog like Create's honey
+        // Royal Jelly: Create's honey textures recoloured as the atlas loads (assets/minecraft/atlases/blocks.json),
+        // fog like Create's honey
         AllFluidConfigs.model(StickyFluids.ROYAL_JELLY);
+        net.minecraft.client.renderer.block.FluidModel.Unbaked jelly = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_royal_jelly")),
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_royal_jelly")),
+            null, null);
+        AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
+            fluid == StickyFluids.ROYAL_JELLY || fluid == StickyFluids.FLOWING_ROYAL_JELLY ? jelly : model);
         AllFluidConfigs.fog(StickyFluids.ROYAL_JELLY, ARGB.vector3fFromRGB24(0xEBAA62), () -> 1 / 8f);
         // joined hive blocks look like one hive (connected textures, like Create's fluid tanks)
         AllModels.register(StickyBlocks.APIARY, CTModel.of(new HiveCTBehaviour()));

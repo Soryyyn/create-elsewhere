@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create:block/honey_still",
+        "create:block/honey_flow",
+        "minecraft:block/honey_block_top",
+        "minecraft:block/honey_block_side",
+        "minecraft:block/honey_block_bottom"
+      ],
+      "palette_key": "create_sticky:honey_key",
+      "permutations": {
+        "royal_jelly": "create_sticky:royal_jelly"
+      }
+    }
+  ]
+}

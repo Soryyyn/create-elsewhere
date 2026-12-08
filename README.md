@@ -119,10 +119,13 @@ The numbers are in `StickyConfig`.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
-- Pollen and the Royal Jelly bucket: `textures/item/pollen.png`, `textures/item/royal_jelly_bucket.png`. Royal Jelly
-  as a fluid: `textures/block/royal_jelly_still.png` (16x16 frames, 32 of them) and `royal_jelly_flow.png` (32x32
-  frames, 16), each animated by its `.mcmeta`. Royal Jelly Block: `textures/block/royal_jelly_block_{top,side,bottom}.png`
-  (like the honey block's model: `bottom` is the see-through outer shell on every face, `top` and `side` the core).
+- Pollen: `textures/item/pollen.png`.
+- Royal Jelly (fluid, bucket and block) has no textures of its own: it is the honey's (Create's honey fluid and
+  bucket, the vanilla honey block) recoloured as the game loads, by vanilla's `paletted_permutations` atlas source
+  (`assets/minecraft/atlases/blocks.json` and `items.json`). The colours are `textures/palettes/honey_key.png`
+  (honey) and `royal_jelly.png` (jelly), made by `tools/jelly_palette.py`: edit the jelly palette to change the look.
+  To draw your own instead, point the models (`models/block/royal_jelly_block.json`, `royal_jelly.json`,
+  `models/item/royal_jelly_bucket.json`) and the fluid model in `CreateStickyClient` at your textures.
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
   (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
   at the top of `HiveLinkScreen`.

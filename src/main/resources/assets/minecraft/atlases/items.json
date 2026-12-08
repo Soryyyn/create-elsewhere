@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create:item/honey_bucket"
+      ],
+      "palette_key": "create_sticky:honey_key",
+      "permutations": {
+        "royal_jelly": "create_sticky:royal_jelly"
+      }
+    }
+  ]
+}

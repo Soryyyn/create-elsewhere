@@ -47,7 +47,16 @@ public class JellyLookClientGameTest implements FabricClientGameTest {
                 "fill 2 " + Y + " 3 3 " + Y + " 4 create:honey",
                 // an apiary of each, 2 high
                 "fill -4 " + Y1 + " -3 -4 " + (Y1 + 1) + " -3 create_sticky:apiary",
-                "fill 4 " + Y1 + " -3 4 " + (Y1 + 1) + " -3 create_sticky:apiary"))
+                "fill 4 " + Y1 + " -3 4 " + (Y1 + 1) + " -3 create_sticky:apiary",
+                // falls from a ledge, to see the flowing texture
+                "fill -7 " + Y1 + " 0 -7 " + (Y1 + 2) + " 0 minecraft:smooth_stone",
+                "setblock -7 " + (Y1 + 3) + " 0 create_sticky:royal_jelly",
+                "fill 7 " + Y1 + " 0 7 " + (Y1 + 2) + " 0 minecraft:smooth_stone",
+                "setblock 7 " + (Y1 + 3) + " 0 create:honey",
+                // the buckets, in item frames on a wall
+                "fill -1 " + Y1 + " -6 1 " + (Y1 + 1) + " -6 minecraft:smooth_stone",
+                "summon item_frame -1 " + (Y1 + 1) + " -5 {Facing:3b,Item:{id:\"create_sticky:royal_jelly_bucket\",count:1}}",
+                "summon item_frame 1 " + (Y1 + 1) + " -5 {Facing:3b,Item:{id:\"create:honey_bucket\",count:1}}"))
                 server.runCommand(command);
             context.waitTicks(20);
             server.runOnServer(s -> {
@@ -61,6 +70,8 @@ public class JellyLookClientGameTest implements FabricClientGameTest {
             shot(context, server, "jelly_blocks", new Vec3(0.5, Y1 + 1.2, 3), new Vec3(0, Y1 + 0.5, 0.5));
             shot(context, server, "jelly_pools", new Vec3(0.5, Y1 + 1.5, 7), new Vec3(0.5, Y + 0.8, 4));
             shot(context, server, "jelly_apiaries", new Vec3(0.5, Y1 + 4.5, 0.5), new Vec3(0.5, Y1 + 1.5, -2.5));
+            shot(context, server, "jelly_falls", new Vec3(0.5, Y1 + 2, 6), new Vec3(0.5, Y1 + 1.5, 0));
+            shot(context, server, "jelly_buckets", new Vec3(0.5, Y1 + 1, -3), new Vec3(0, Y1 + 1.5, -5.5));
         }
         LOGGER.info("Jelly look test passed");
     }

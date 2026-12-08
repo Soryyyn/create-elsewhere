@@ -6,7 +6,9 @@
     "BeeRenderStateMixin",
     "BeeRendererMixin",
     "StockKeeperRequestScreenAccessor",
-    "KineticTooltipGreaseMixin"
+    "KineticTooltipGreaseMixin",
+    "PalettedSpriteAnimationMixin",
+    "LazyLoadedImageAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
