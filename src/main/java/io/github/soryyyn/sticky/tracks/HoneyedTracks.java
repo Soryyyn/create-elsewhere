@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Honey poured on a train track (a honey bottle on a track block) makes a slow zone: a train with a bogey on it brakes
@@ -168,10 +167,5 @@ public final class HoneyedTracks {
         if (abs <= cap)
             return speed;
         return Math.copySign(Math.max(cap, abs - Math.max(acceleration * 2, (abs - cap) * 0.2)), speed);
-    }
-
-    /** Where on a honeyed track the client puts a blob of honey. */
-    public static Vec3 blobAt(BlockPos pos, double u, double v) {
-        return new Vec3(pos.getX() + 0.15 + u * 0.7, pos.getY() + 0.13, pos.getZ() + 0.15 + v * 0.7);
     }
 }

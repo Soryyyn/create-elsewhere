@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.client.catnip.render.FluidRenderHelper;
 import io.github.soryyyn.sticky.tracks.HoneyedTracks;
+import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
@@ -16,15 +17,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws the coat of honey on honeyed track: a few puddles of Create's honey (drawn like the fluid in its tanks) on top
- * of the ties, always the same ones for the same block. Each puddle is two thin, crossed slabs, so it looks round in
- * pixels.
+ * Draws the coat of honey on honeyed track: patches of Create's honey (drawn like the fluid in its tanks) along the tops
+ * of the rails, a little wider than them, with drips hanging down their sides. Always the same for the same block.
  */
 public final class HoneyedTrackRenderer {
     private static final int RANGE = 64;
-    /** On top of the ties, under the top of the rails (0.28). */
-    private static final float HEIGHT = 0.19f;
-    private static final float THICK = 1 / 32f;
     private static final float PIXEL = 1 / 16f;
 
     private HoneyedTrackRenderer() {
@@ -52,40 +49,60 @@ public final class HoneyedTrackRenderer {
                 for (BlockPos pos : HoneyedTracks.in(level.getChunk(chunkX, chunkZ))) {
                     if (!pos.closerThan(center, RANGE) || !HoneyedTracks.honeyed(level, pos))
                         continue;
-                    poseStack.pushPose();
-                    poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-                    puddles(context, poseStack, level, models, pos);
-                    poseStack.popPose();
+                    List<HoneyedTrackRails.Way> ways = HoneyedTrackRails.of(level.getBlockState(pos));
+                    if (ways.isEmpty())
+                        continue;
+                    Coat coat = new Coat(context, level, models, pos, LightCoordsUtil.getLightCoords(level, pos.above()));
+                    RandomSource random = RandomSource.create(pos.asLong());
+                    for (HoneyedTrackRails.Way way : ways) {
+                        poseStack.pushPose();
+                        poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+                        poseStack.mulPose(way.frame());
+                        coat.rail(poseStack, way, -HoneyedTrackRails.GAUGE, random);
+                        coat.rail(poseStack, way, HoneyedTrackRails.GAUGE, random);
+                        poseStack.popPose();
+                    }
                 }
             }
     }
 
-    /** Five puddles, one in each of five slots over the block, shifted and sized a little at random. */
-    private static void puddles(LevelRenderContext context, PoseStack poseStack, ClientLevel level,
-        FluidStateModelSet models, BlockPos pos) {
-        RandomSource random = RandomSource.create(pos.asLong());
-        int light = LightCoordsUtil.getLightCoords(level, pos.above());
-        int[][] slots = {{4, 4}, {11, 4}, {8, 8}, {4, 12}, {12, 12}};
-        for (int i = 0; i < slots.length; i++) {
-            int cx = slots[i][0] + random.nextInt(3) - 1;
-            int cz = slots[i][1] + random.nextInt(3) - 1;
-            int w = 3 + random.nextInt(2);
-            int h = 2 + random.nextInt(2);
-            float y = HEIGHT + i * 0.002f;
-            slab(context, poseStack, level, models, pos, cx - w, cz - h + 1, cx + w, cz + h - 1, y, light);
-            slab(context, poseStack, level, models, pos, cx - w + 1, cz - h, cx + w - 1, cz + h, y + 0.001f, light);
+    private record Coat(LevelRenderContext context, ClientLevel level, FluidStateModelSet models, BlockPos pos,
+                        int light) {
+        /**
+         * Patches along the rail centred on x: each one a slab as wide as the rail's top with rounded ends (a wider,
+         * shorter slab under it hangs a little over each edge), some with a drip down one side.
+         */
+        void rail(PoseStack poseStack, HoneyedTrackRails.Way way, float x, RandomSource random) {
+            float half = HoneyedTrackRails.CAP / 2;
+            float top = way.top();
+            float end = way.half();
+            float z = -end + random.nextInt(3) * PIXEL;
+            while (z < end) {
+                float length = (3 + random.nextInt(5)) * PIXEL;
+                float z1 = Math.min(z + length, end);
+                float lift = random.nextInt(2) * 0.002f;
+                box(poseStack, x - half, top - 0.01f, z, x + half, top + 0.75f * PIXEL + lift, z1, false);
+                if (z1 - z > 2 * PIXEL)
+                    box(poseStack, x - half - 0.35f * PIXEL, top - 0.01f, z + PIXEL, x + half + 0.35f * PIXEL,
+                        top + 0.5f * PIXEL + lift, z1 - PIXEL, false);
+                if (random.nextFloat() < 0.6f) {
+                    // a drip down the outside or the inside of the rail's top
+                    float side = random.nextBoolean() ? 1 : -1;
+                    float edge = x + side * (half + 0.1f * PIXEL);
+                    float at = z + random.nextFloat() * (z1 - z - PIXEL);
+                    float drop = (2 + random.nextInt(3)) * PIXEL;
+                    box(poseStack, Math.min(edge, edge + side * PIXEL * 0.6f), top - drop, at,
+                        Math.max(edge, edge + side * PIXEL * 0.6f), top + 0.4f * PIXEL, at + PIXEL, true);
+                }
+                z = z1 + (1 + random.nextInt(4)) * PIXEL;
+            }
         }
-    }
 
-    private static void slab(LevelRenderContext context, PoseStack poseStack, ClientLevel level,
-        FluidStateModelSet models, BlockPos pos, int x0, int z0, int x1, int z1, float y, int light) {
-        float xMin = Math.clamp(x0, 0, 16) * PIXEL;
-        float zMin = Math.clamp(z0, 0, 16) * PIXEL;
-        float xMax = Math.clamp(x1, 0, 16) * PIXEL;
-        float zMax = Math.clamp(z1, 0, 16) * PIXEL;
-        if (xMax <= xMin || zMax <= zMin)
-            return;
-        FluidRenderHelper.extractFluidRenderState(level, pos, models, AllFluids.HONEY, DataComponentPatch.EMPTY, xMin,
-            y, zMin, xMax, y + THICK, zMax, light, false, false).submit(poseStack, context.submitNodeCollector());
+        void box(PoseStack poseStack, float x0, float y0, float z0, float x1, float y1, float z1, boolean bottom) {
+            if (x1 <= x0 || z1 <= z0)
+                return;
+            FluidRenderHelper.extractFluidRenderState(level, pos, models, AllFluids.HONEY, DataComponentPatch.EMPTY, x0,
+                y0, z0, x1, y1, z1, light, bottom, false).submit(poseStack, context.submitNodeCollector());
+        }
     }
 }

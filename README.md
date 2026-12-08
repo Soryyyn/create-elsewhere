@@ -79,7 +79,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Honeyed Tracks.** Use a honey bottle on a Create track to coat it: a train with a bogey on honey brakes down to a
   quarter of its top speed, smoothly, and speeds up again once it's off. A slow zone before a station or a bend,
   without signals. A water bottle or bucket washes the honey off, and so does water on the track; breaking the track
-  takes the honey with it.
+  takes the honey with it. The honey shows on the rails, dripping off their sides.
 
 ## Flight times
 
