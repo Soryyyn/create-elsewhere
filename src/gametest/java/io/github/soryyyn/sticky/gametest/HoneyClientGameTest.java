@@ -156,6 +156,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 Bee bee = nectarBee(level, Vec3.atBottomCenterOf(SHEAR_BEE).add(0, 0.3, 0));
                 ServerPlayer player = player(s);
                 player.teleportTo(SHEAR_BEE.getX() + 0.5, Y1, SHEAR_BEE.getZ() + 2.5);
+                // in creative, tools don't wear
+                player.setGameMode(GameType.SURVIVAL);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
                 InteractionResult first = player.interactOn(bee, InteractionHand.MAIN_HAND, bee.position());
                 check(first.consumesAction() && !bee.hasNectar(), "shears take the pollen: " + first);
@@ -163,6 +165,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(!second.consumesAction(), "no nectar, no pollen: " + second);
                 check(player.getMainHandItem().getDamageValue() == 1, "shears worn once: "
                     + player.getMainHandItem().getDamageValue());
+                player.setGameMode(GameType.CREATIVE);
             });
             context.waitTicks(5);
             server.runOnServer(s -> check(found(s, new AABB(SHEAR_BEE).inflate(3), StickyItems.POLLEN) == 1,
@@ -178,11 +181,13 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             // a deployer with shears does it too
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                if (level.getBlockEntity(DEPLOYER.west()) instanceof CreativeMotorBlockEntity motor)
+                if (level.getBlockEntity(DEPLOYER.north()) instanceof CreativeMotorBlockEntity motor)
                     motor.generatedSpeed.setValue(64);
                 if (level.getBlockEntity(DEPLOYER) instanceof DeployerBlockEntity deployer) {
                     deployer.mode = DeployerBlockEntity.Mode.USE;
-                    deployer.heldItem = new ItemStack(Items.SHEARS);
+                    // the deployer holds what its player holds
+                    deployer.getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+                    deployer.heldItem = deployer.getPlayer().cast().getMainHandItem();
                     deployer.notifyUpdate();
                 }
                 nectarBee(level, Vec3.atBottomCenterOf(DEPLOYER.east(2)).add(0, 0.3, 0));
@@ -194,7 +199,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 int kept = s.overworld().getBlockEntity(DEPLOYER) instanceof DeployerBlockEntity deployer
                     ? deployer.overflowItems.stream().filter(stack -> stack.is(StickyItems.POLLEN))
-                    .mapToInt(ItemStack::getCount).sum() : 0;
+                    .mapToInt(ItemStack::getCount).sum()
+                    + deployer.getPlayer().cast().getInventory().countItem(StickyItems.POLLEN) : 0;
                 check(found(s, reach, StickyItems.POLLEN) + kept == 1, "the deployer's bee gave one pollen: "
                     + found(s, reach, StickyItems.POLLEN) + " dropped, " + kept + " in the deployer");
             });
@@ -204,8 +210,10 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             // Royal Jelly: honey, 4 pollen and a glow berry in a basin, mixed over a superheated blaze burner
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                if (level.getBlockEntity(BURNER) instanceof BlazeBurnerBlockEntity burner)
-                    burner.isCreative = true;
+                // a blaze cake superheats the burner
+                check(use(s, BURNER, new ItemStack(com.zurrtum.create.AllItems.BLAZE_CAKE)).consumesAction()
+                    && level.getBlockEntity(BURNER) instanceof BlazeBurnerBlockEntity burner
+                    && burner.getActiveFuel() == BlazeBurnerBlockEntity.FuelType.SPECIAL, "the burner takes a blaze cake");
                 if (level.getBlockEntity(MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
                     motor.generatedSpeed.setValue(128);
                 if (level.getBlockEntity(BASIN) instanceof BasinBlockEntity basin)
@@ -429,8 +437,9 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             "fill -10 " + Y1 + " -8 10 " + (Y + 10) + " 8 minecraft:air",
             "setblock " + (FAN.getX() - 1) + " " + Y1 + " " + FAN.getZ() + " create:creative_motor[facing=east]",
             "setblock " + FAN.getX() + " " + Y1 + " " + FAN.getZ() + " create:encased_fan[facing=east]",
-            setblock(DEPLOYER.west(), "create:creative_motor[facing=east]"),
-            setblock(DEPLOYER, "create:deployer[facing=east]"),
+            // a deployer takes its shaft from the side (along z when it faces east)
+            setblock(DEPLOYER.north(), "create:creative_motor[facing=south]"),
+            setblock(DEPLOYER, "create:deployer[facing=east,axis_along_first=false]"),
             setblock(BURNER, "create:blaze_burner[blaze=seething]"),
             setblock(BASIN, "create:basin"),
             setblock(MIXER, "create:mechanical_mixer"),
