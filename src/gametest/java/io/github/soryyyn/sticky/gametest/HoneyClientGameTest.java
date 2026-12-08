@@ -7,7 +7,11 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
 import io.github.soryyyn.sticky.honey.StickyFluids;
@@ -152,6 +156,13 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             server.runOnServer(s -> check(found(s, new AABB(SHEAR_BEE).inflate(3), StickyItems.POLLEN) == 1,
                 "one pollen dropped: " + found(s, new AABB(SHEAR_BEE).inflate(3), StickyItems.POLLEN)));
+
+            // honeycomb holds stored pollen: crushing wheels get it out
+            server.runOnServer(s -> {
+                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
+                    CreateSticky.asResource("crushing/honeycomb"));
+                check(s.getRecipeManager().byKey(key).isPresent(), "honeycomb crushes into pollen");
+            });
 
             // a deployer with shears does it too
             server.runOnServer(s -> {

@@ -52,7 +52,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
 - **Pollen.** Bees back from a flower are full of nectar (it drips off them). Shears on such a bee take its pollen;
   then it has to visit a flower again. A deployer holding shears does it too, so a bee kept with a flower and a
-  deployer makes pollen on its own.
+  deployer makes pollen on its own. Crushing wheels also get the pollen stored in honeycomb: 1 pollen, 25% chance
+  of a second.
 - **Royal Jelly.** Mix 1000 mB of honey, 4 pollen and a glow berry over a superheated blaze burner for 250 mB of
   Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
   bees fly 1.5 times as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
