@@ -36,7 +36,7 @@ RAMP_HSV = [(0.0, (20, 0.44, 0.86)), (0.3, (33, 0.36, 0.93)), (0.6, (43, 0.27, 0
             (1.0, (53, 0.08, 1.0))]
 # the part of the ramp each texture gets: the bucket's jelly stays deeper, so it shows against the white bucket
 RANGES = {'honey_bucket.png': (0.0, 0.45)}
-PEARL_BRIGHT, PEARL_DIM = (212, 0.07, 1.0), (222, 0.12, 0.97)
+PEARL_BRIGHT, PEARL_DIM = (214, 0.045, 1.0), (220, 0.08, 0.97)
 
 
 def hsv(h, s, v):
