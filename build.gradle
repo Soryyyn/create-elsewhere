@@ -52,6 +52,9 @@ tasks.named("runClientGameTest") {
         environment "SDL_MAC_BACKGROUND_APP", "1"
         jvmArgs "-Dcreate_sticky.hiddenTests=true"
     }
+    if (project.hasProperty("freshAnimations")) {
+        jvmArgs "-Dcreate_sticky.freshAnimationsPack=${project.freshAnimations}"
+    }
 }
 
 dependencies {
@@ -66,6 +69,13 @@ dependencies {
     gametestCompileOnly "maven.modrinth:carry-on:${project.carryon_version}"
     if (project.hasProperty("carryon")) {
         runtimeOnly "maven.modrinth:carry-on:${project.carryon_version}"
+    }
+
+    // Fresh Animations look check, with Entity Model Features and Entity Texture Features (resource packs aren't on
+    // Maven, so the pack's zip is passed in): runClientGameTest -PfreshAnimations=/path/to/FreshAnimations.zip
+    if (project.hasProperty("freshAnimations")) {
+        runtimeOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+        runtimeOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
     }
 }
 

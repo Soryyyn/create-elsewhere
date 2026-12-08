@@ -13,7 +13,8 @@
       "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
       "io.github.soryyyn.sticky.gametest.JellyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.BeeLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.BeeBiomeClientGameTest"
+      "io.github.soryyyn.sticky.gametest.BeeBiomeClientGameTest",
+      "io.github.soryyyn.sticky.gametest.FreshAnimationsClientGameTest"
     ]
   },
   "mixins": [
