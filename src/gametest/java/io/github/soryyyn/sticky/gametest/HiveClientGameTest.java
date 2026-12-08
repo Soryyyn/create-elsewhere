@@ -36,7 +36,7 @@ import io.github.soryyyn.sticky.bee.BottledBeeItem;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.CourierBee;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +71,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Mechanical Hive end to end: hive blocks join into one hive, bees go in and out in bottles, fungus and chorus
+ * The Apiary end to end: hive blocks join into one hive, bees go in and out in bottles, fungus and chorus
  * fruit change bees, honey goes in, and bees fly packages to another hive (splitting a big one), to the player, and
  * into the Nether (to a hive whose chunk isn't loaded). Screenshots of the hive, bees and a delivery.
  */
@@ -105,7 +105,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
 
             // a 2x2x2 hive and a single one join up as two hives
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity main = hive(s, MAIN);
+                ApiaryBlockEntity main = hive(s, MAIN);
                 check(main != null && main.isController(), "main hive controller at its corner");
                 check(main != null && main.getWidth() == 2 && main.getHeight() == 2,
                     "main hive is 2x2x2: " + (main == null ? "none" : main.getWidth() + "x" + main.getHeight()));
@@ -113,9 +113,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
                     + (main == null ? 0 : main.beeCapacity()));
                 check(main != null && main.honey().capacityMillibuckets() == 16000, "8 blocks hold 16000 mB honey: "
                     + (main == null ? 0 : main.honey().capacityMillibuckets()));
-                MechanicalHiveBlockEntity top = hive(s, MAIN.offset(1, 1, 1));
+                ApiaryBlockEntity top = hive(s, MAIN.offset(1, 1, 1));
                 check(top != null && top.getControllerBE() == main, "top corner belongs to the main hive");
-                MechanicalHiveBlockEntity storage = hive(s, STORAGE);
+                ApiaryBlockEntity storage = hive(s, STORAGE);
                 check(storage != null && storage.isController() && storage.getWidth() == 1, "storage hive alone");
             });
 
@@ -155,13 +155,13 @@ public class HiveClientGameTest implements FabricClientGameTest {
 
             // hive to hive, with a package too big for one bee
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity main = hive(s, MAIN);
+                ApiaryBlockEntity main = hive(s, MAIN);
                 main.addBee(BeeVariant.COMMON);
                 main.addBee(BeeVariant.COMMON);
                 main.honey().fill(4000);
                 main.addressFilter = "Main";
                 main.filterChanged();
-                MechanicalHiveBlockEntity storage = hive(s, STORAGE);
+                ApiaryBlockEntity storage = hive(s, STORAGE);
                 storage.addressFilter = "Storage";
                 storage.filterChanged();
                 check(HiveDirectory.get(s).find("Storage", main.globalPos()).isPresent(), "directory finds Storage");
@@ -186,7 +186,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("carry");
             waitUntil(context, server, s -> packages(hive(s, STORAGE)) == 2, 160, "both halves arrive at Storage");
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity storage = hive(s, STORAGE);
+                ApiaryBlockEntity storage = hive(s, STORAGE);
                 int stacks = 0;
                 for (int slot = 0; slot < storage.inventory.getContainerSize(); slot++) {
                     ItemStack box = storage.inventory.getItem(slot);
@@ -219,8 +219,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
                 nether.setBlockAndUpdate(NETHER.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
-                nether.setBlockAndUpdate(NETHER, io.github.soryyyn.sticky.registry.StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
-                MechanicalHiveBlockEntity far = nether.getBlockEntity(NETHER) instanceof MechanicalHiveBlockEntity h ? h : null;
+                nether.setBlockAndUpdate(NETHER, io.github.soryyyn.sticky.registry.StickyBlocks.APIARY.defaultBlockState());
+                ApiaryBlockEntity far = nether.getBlockEntity(NETHER) instanceof ApiaryBlockEntity h ? h : null;
                 check(far != null, "nether hive placed");
                 if (far != null) {
                     far.addressFilter = "Fortress";
@@ -239,7 +239,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
-                return nether.getBlockEntity(NETHER) instanceof MechanicalHiveBlockEntity h && packages(h) == 1;
+                return nether.getBlockEntity(NETHER) instanceof ApiaryBlockEntity h && packages(h) == 1;
             }, 640, "package arrives in the Nether hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
@@ -279,14 +279,14 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 // the request screen stays open only with a keeper at the ticker: a seated mob or a blaze burner
                 level.setBlockAndUpdate(TICKER.east(), block("create:blaze_burner").defaultBlockState()
                     .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
-                level.setBlockAndUpdate(SHOP_HIVE, io.github.soryyyn.sticky.registry.StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
+                level.setBlockAndUpdate(SHOP_HIVE, io.github.soryyyn.sticky.registry.StickyBlocks.APIARY.defaultBlockState());
             });
             context.waitTicks(4);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ((PackagerLinkBlockEntity) level.getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
                 ((StockTickerBlockEntity) level.getBlockEntity(TICKER)).getBehaviour(LogisticallyLinkedBehaviour.TYPE).freqId = network;
-                MechanicalHiveBlockEntity shop = hive(s, SHOP_HIVE);
+                ApiaryBlockEntity shop = hive(s, SHOP_HIVE);
                 shop.honey().fill(1000);
             });
             context.waitTicks(30);
@@ -463,7 +463,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 int found = 0;
                 boolean address = false;
                 for (BlockPos pos : BlockPos.betweenClosed(MAIN, MAIN.offset(1, 1, 1))) {
-                    MechanicalHiveBlockEntity part = hive(s, pos);
+                    ApiaryBlockEntity part = hive(s, pos);
                     if (part == null)
                         continue;
                     found += packages(part);
@@ -506,8 +506,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
             "fill -6 " + Y + " -6 30 " + Y + " 20 minecraft:smooth_stone",
             "fill -6 " + Y1 + " -6 30 " + (Y + 16) + " 20 minecraft:air"));
         for (BlockPos pos : BlockPos.betweenClosed(MAIN, MAIN.offset(1, 1, 1)))
-            c.add("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " create_sticky:mechanical_hive");
-        c.add("setblock " + STORAGE.getX() + " " + STORAGE.getY() + " " + STORAGE.getZ() + " create_sticky:mechanical_hive");
+            c.add("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " create_sticky:apiary");
+        c.add("setblock " + STORAGE.getX() + " " + STORAGE.getY() + " " + STORAGE.getZ() + " create_sticky:apiary");
         c.add("tp @a 5 " + Y1 + " 10");
         return c;
     }
@@ -518,7 +518,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
         return box;
     }
 
-    private static int packages(MechanicalHiveBlockEntity hive) {
+    private static int packages(ApiaryBlockEntity hive) {
         int count = 0;
         for (int slot = 0; slot < hive.inventory.getContainerSize(); slot++)
             if (PackageItem.isPackage(hive.inventory.getItem(slot)))
@@ -542,8 +542,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
     }
 
-    private static MechanicalHiveBlockEntity hive(MinecraftServer s, BlockPos pos) {
-        return s.overworld().getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive ? hive : null;
+    private static ApiaryBlockEntity hive(MinecraftServer s, BlockPos pos) {
+        return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
     }
 
     private static Bee spawnBee(ServerLevel level, Vec3 pos) {

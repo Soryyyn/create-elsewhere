@@ -1,6 +1,6 @@
 package io.github.soryyyn.sticky.compat.carryon;
 
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Carry On lifts one block. Only a Mechanical Hive of one block may go: one block of a bigger hive would tear the
+ * Carry On lifts one block. Only an Apiary of one block may go: one block of a bigger hive would tear the
  * hive apart (break it with a wrench instead).
  */
 @Pseudo
@@ -24,7 +24,7 @@ public abstract class CarryOnPickupMixin {
         require = 0)
     private static void createSticky$onlyWholeHives(ServerPlayer player, BlockPos pos, Level level,
         BiFunction<BlockState, BlockPos, Boolean> callback, CallbackInfoReturnable<Boolean> cir) {
-        if (level.getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive && !hive.carriable())
+        if (level.getBlockEntity(pos) instanceof ApiaryBlockEntity hive && !hive.carriable())
             cir.setReturnValue(false);
     }
 }

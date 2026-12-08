@@ -13,7 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyItems;
@@ -215,14 +215,14 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             // a hive on Royal Jelly: bucket in, honey refused while jelly is in, bees fly 1.5 times as fast
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                level.setBlockAndUpdate(HIVE_A, StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
-                level.setBlockAndUpdate(HIVE_B, StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
+                level.setBlockAndUpdate(HIVE_A, StickyBlocks.APIARY.defaultBlockState());
+                level.setBlockAndUpdate(HIVE_B, StickyBlocks.APIARY.defaultBlockState());
             });
             context.waitTicks(5);
             long[] left = new long[1];
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity a = hive(s, HIVE_A);
-                MechanicalHiveBlockEntity b = hive(s, HIVE_B);
+                ApiaryBlockEntity a = hive(s, HIVE_A);
+                ApiaryBlockEntity b = hive(s, HIVE_B);
                 ServerPlayer player = player(s);
                 player.setGameMode(GameType.SURVIVAL);
                 InteractionResult bucket = use(s, HIVE_A, new ItemStack(StickyFluids.ROYAL_JELLY_BUCKET));
@@ -275,11 +275,11 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             ? basin.fluidCapability.count(stack -> StickyFluids.isRoyalJelly(stack.getFluid())).getAmount() : 0;
     }
 
-    private static MechanicalHiveBlockEntity hive(MinecraftServer s, BlockPos pos) {
-        return s.overworld().getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive ? hive : null;
+    private static ApiaryBlockEntity hive(MinecraftServer s, BlockPos pos) {
+        return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
     }
 
-    private static int packages(MechanicalHiveBlockEntity hive) {
+    private static int packages(ApiaryBlockEntity hive) {
         int count = 0;
         for (int slot = 0; hive != null && slot < hive.inventory.getContainerSize(); slot++)
             if (PackageItem.isPackage(hive.inventory.getItem(slot)))

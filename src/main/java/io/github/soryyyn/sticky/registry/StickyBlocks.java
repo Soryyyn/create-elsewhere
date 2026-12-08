@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlock;
+import io.github.soryyyn.sticky.hive.ApiaryBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class StickyBlocks {
-    public static final MechanicalHiveBlock MECHANICAL_HIVE = register("mechanical_hive", MechanicalHiveBlock::new,
+    public static final ApiaryBlock APIARY = register("apiary", ApiaryBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .sound(SoundType.WOOD)

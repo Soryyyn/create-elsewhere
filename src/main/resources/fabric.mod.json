@@ -3,7 +3,7 @@
   "id": "create_sticky",
   "version": "${version}",
   "name": "Create: Sticky Situation",
-  "description": "Bees that fly your Create packages: a Mechanical Hive fed with honey sends them to other hives and to players, even into the Nether and the End.",
+  "description": "Bees that fly your Create packages: an Apiary fed with honey sends them to other hives and to players, even into the Nether and the End.",
   "authors": [
     "Soryyyn"
   ],

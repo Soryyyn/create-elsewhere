@@ -5,15 +5,15 @@ import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /** Goggles on a hive: its address, bees home and out, and honey. */
-public class HiveTooltipBehaviour extends TooltipBehaviour<MechanicalHiveBlockEntity> implements IHaveGoggleInformation {
-    public HiveTooltipBehaviour(MechanicalHiveBlockEntity be) {
+public class HiveTooltipBehaviour extends TooltipBehaviour<ApiaryBlockEntity> implements IHaveGoggleInformation {
+    public HiveTooltipBehaviour(ApiaryBlockEntity be) {
         super(be);
     }
 
@@ -23,7 +23,7 @@ public class HiveTooltipBehaviour extends TooltipBehaviour<MechanicalHiveBlockEn
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        MechanicalHiveBlockEntity hive = blockEntity.getControllerBE();
+        ApiaryBlockEntity hive = blockEntity.getControllerBE();
         if (hive == null)
             return false;
         lang().translate("goggles.hive").forGoggles(tooltip);

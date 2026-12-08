@@ -60,7 +60,7 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     implementation "maven.modrinth:create-fly:${project.create_fly_version}"
 
-    // Carry On (LGPL-3.0): carrying a Mechanical Hive (compat/carryon mixins, only applied with it installed).
+    // Carry On (LGPL-3.0): carrying an Apiary (compat/carryon mixins, only applied with it installed).
     // Its compat check: runClient / runClientGameTest -Pcarryon
     compileOnly "maven.modrinth:carry-on:${project.carryon_version}"
     gametestCompileOnly "maven.modrinth:carry-on:${project.carryon_version}"

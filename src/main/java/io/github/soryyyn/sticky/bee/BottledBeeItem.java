@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.Vec3;
 
-/** A bee caught in a glass bottle: goes into a Mechanical Hive, or back out into the world. */
+/** A bee caught in a glass bottle: goes into an Apiary, or back out into the world. */
 public class BottledBeeItem extends Item {
     public BottledBeeItem(Properties properties) {
         super(properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)

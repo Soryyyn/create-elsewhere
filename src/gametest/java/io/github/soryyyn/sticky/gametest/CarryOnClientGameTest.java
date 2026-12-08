@@ -5,7 +5,7 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.link.HiveLinkItem;
 import io.github.soryyyn.sticky.link.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
@@ -71,16 +71,16 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -6 " + Y + " -6 20 " + Y + " 20 minecraft:smooth_stone",
                 "fill -6 " + Y1 + " -6 20 " + (Y + 10) + " 20 minecraft:air",
-                "setblock 0 " + Y1 + " 0 create_sticky:mechanical_hive",
-                "setblock 6 " + Y1 + " 0 create_sticky:mechanical_hive",
-                "setblock 6 " + (Y1 + 1) + " 0 create_sticky:mechanical_hive",
+                "setblock 0 " + Y1 + " 0 create_sticky:apiary",
+                "setblock 6 " + Y1 + " 0 create_sticky:apiary",
+                "setblock 6 " + (Y1 + 1) + " 0 create_sticky:apiary",
                 "tp @a 2 " + Y1 + " 3"))
                 server.runCommand(command);
             context.waitTicks(20);
 
             // a lone hive named Alpha, with a bee, honey and a package for the player: its bee flies off
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity hive = hive(s, LONE);
+                ApiaryBlockEntity hive = hive(s, LONE);
                 hive.addressFilter = "Alpha";
                 hive.filterChanged();
                 hive.addBee(BeeVariant.COMMON);
@@ -126,7 +126,7 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity hive = hive(s, PUT_DOWN);
+                ApiaryBlockEntity hive = hive(s, PUT_DOWN);
                 check(hive != null, "a hive where it was put down");
                 if (hive == null)
                     return;
@@ -169,8 +169,8 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             server.runOnServer(s -> {
                 GlobalPos nether = GlobalPos.of(Level.NETHER, IN_NETHER);
-                MechanicalHiveBlockEntity hive = s.getLevel(Level.NETHER).getBlockEntity(IN_NETHER)
-                    instanceof MechanicalHiveBlockEntity h ? h : null;
+                ApiaryBlockEntity hive = s.getLevel(Level.NETHER).getBlockEntity(IN_NETHER)
+                    instanceof ApiaryBlockEntity h ? h : null;
                 check(hive != null && hive.ownAddress().equals("Alpha") && hive.bees(null) == 2,
                     "the hive in the Nether kept its address and bees");
                 HiveDirectory directory = HiveDirectory.get(s);
@@ -224,8 +224,8 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
         return GlobalPos.of(Level.OVERWORLD, pos);
     }
 
-    private static MechanicalHiveBlockEntity hive(MinecraftServer s, BlockPos pos) {
-        return s.overworld().getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive ? hive : null;
+    private static ApiaryBlockEntity hive(MinecraftServer s, BlockPos pos) {
+        return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
     }
 
     private static ServerPlayer player(MinecraftServer server) {

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "create_sticky:block/mechanical_hive_bottom",
-    "side": "create_sticky:block/mechanical_hive_side",
-    "top": "create_sticky:block/mechanical_hive_top"
-  }
-}

@@ -9,7 +9,7 @@ import io.github.soryyyn.sticky.flight.BeeFlight;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.FlightTimes;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -45,7 +45,7 @@ public final class HiveEta {
         if (network == null || network.freqId == null)
             return Estimate.NO_HIVE;
         Estimate best = Estimate.NO_HIVE;
-        for (MechanicalHiveBlockEntity hive : hives(network)) {
+        for (ApiaryBlockEntity hive : hives(network)) {
             Estimate estimate = estimate(hive, player);
             if (estimate.problem().ordinal() > best.problem().ordinal()
                 || estimate.problem() == best.problem() && estimate.seconds() < best.seconds())
@@ -55,8 +55,8 @@ public final class HiveEta {
     }
 
     /** The hives next to the packagers of the network {@code network} belongs to. */
-    private static List<MechanicalHiveBlockEntity> hives(LogisticallyLinkedBehaviour network) {
-        List<MechanicalHiveBlockEntity> hives = new ArrayList<>();
+    private static List<ApiaryBlockEntity> hives(LogisticallyLinkedBehaviour network) {
+        List<ApiaryBlockEntity> hives = new ArrayList<>();
         for (LogisticallyLinkedBehaviour link : LogisticallyLinkedBehaviour.getAllPresent(network.freqId, false)) {
             if (!(link.blockEntity instanceof PackagerLinkBlockEntity packagerLink))
                 continue;
@@ -65,8 +65,8 @@ public final class HiveEta {
                 continue;
             for (Direction side : Direction.values()) {
                 if (packager.getLevel().getBlockEntity(packager.getBlockPos().relative(side))
-                    instanceof MechanicalHiveBlockEntity part) {
-                    MechanicalHiveBlockEntity hive = part.getControllerBE();
+                    instanceof ApiaryBlockEntity part) {
+                    ApiaryBlockEntity hive = part.getControllerBE();
                     if (hive != null && !hives.contains(hive))
                         hives.add(hive);
                 }
@@ -75,7 +75,7 @@ public final class HiveEta {
         return hives;
     }
 
-    public static Estimate estimate(MechanicalHiveBlockEntity hive, ServerPlayer player) {
+    public static Estimate estimate(ApiaryBlockEntity hive, ServerPlayer player) {
         hive.updateDirectory();
         return HiveDirectory.get(player.level().getServer()).get(hive.globalPos())
             .map(entry -> estimate(entry, player)).orElse(Estimate.NO_HIVE);

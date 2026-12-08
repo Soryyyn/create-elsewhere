@@ -1,14 +1,15 @@
 # Create: Sticky Situation
 
-A Create addon for Fabric 26.3 (Create Fly): bees fly your packages. A **Mechanical Hive** next to a packager sends
+A Create addon for Fabric 26.3 (Create Fly): bees fly your packages. An **Apiary** next to a packager sends
 packages to other hives and to players, even into the Nether and the End.
 
 Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Mechanical Hive.** Hive blocks placed next to each other join into one hive, like Create's fluid tanks: up to
-  3x3 wide and 8 high, and look like one big hive (connected textures). Every block houses 3 bees and 2000 mB of
+- **Apiary.** Apiary blocks placed next to each other join into one hive, like Create's fluid tanks: up to
+  3x3 wide and 8 high. Each block is one wooden hive box; joined, they look like a stack of boxes with brass
+  corners, a lid on top (with the upper entrance the bees fly from) and a landing board at the bottom. Every block houses 3 bees and 2000 mB of
   honey, so a bigger hive sends more bees at once.
   The hive has no screen. Name it with a name tag (or place a hive item renamed in an anvil) to give it its address.
   Its network is the one of the Stock Link on the packager next to it. Goggles show both.
@@ -40,7 +41,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Bees out flying wait at the old spot until it's put down (up to 10 minutes), then fly home to the new spot; Hive
   Links find it there, and show "being carried" meanwhile. One block of a bigger hive can't be picked up (use a
   wrench), and courier bees can't be grabbed out of the air. If Carry On's own config lists
-  `create_sticky:mechanical_hive` or `create_sticky:*`, hives stay where they are.
+  `create_sticky:apiary` or `create_sticky:*`, hives stay where they are.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -84,13 +85,15 @@ The numbers are in `StickyConfig`.
 
 ## Replacing the placeholder art
 
-- Hive: `assets/create_sticky/models/block/mechanical_hive.json` and `textures/block/mechanical_hive_*.png`.
+- Apiary: `assets/create_sticky/models/block/apiary.json` and `textures/block/apiary_*.png`.
   Joined hives use connected textures, one 16x16 tile per way a face joins its neighbours, like Create's fluid tank:
-  `mechanical_hive_side_connected/1..15.png` and `mechanical_hive_{top,bottom}_connected/1..9.png`. A lone hive
-  uses the plain `mechanical_hive_{side,top,bottom}.png`. Side tiles: 1 is the top of a one-block-wide column and
+  `apiary_side_connected/1..15.png` and `apiary_{top,bottom}_connected/1..9.png`. A lone hive
+  uses the plain `apiary_{side,top,bottom}.png`. Side tiles: 1 is the top of a one-block-wide column and
   2-4 the top-left corner, top edge and top-right corner of a wider face; 5-8 the same for the middle rows, 9-12 for
   the bottom row; 13-15 a one-block-tall row (left end, middle, right end). Top and bottom tiles are the 3x3 of a
-  square face, 1 top-left to 9 bottom-right; the top's middle tile 5 has the entrance.
+  square face, 1 top-left to 9 bottom-right; the lid's middle tile 5 has the entrance. Every side tile is one box
+  (seam on top, hand hold); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
+  the outer columns the brass corner strips.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
 - Pollen and the Royal Jelly bucket: `textures/item/pollen.png`, `textures/item/royal_jelly_bucket.png`. Royal Jelly

@@ -23,9 +23,9 @@ public final class StickyCreativeTab {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_sticky"))
-            .icon(() -> new ItemStack(StickyItems.MECHANICAL_HIVE))
+            .icon(() -> new ItemStack(StickyItems.APIARY))
             .displayItems((parameters, output) -> {
-                output.accept(StickyItems.MECHANICAL_HIVE);
+                output.accept(StickyItems.APIARY);
                 output.accept(StickyItems.HIVE_LINK);
                 output.accept(StickyItems.POLLEN);
                 output.accept(StickyFluids.ROYAL_JELLY_BUCKET);

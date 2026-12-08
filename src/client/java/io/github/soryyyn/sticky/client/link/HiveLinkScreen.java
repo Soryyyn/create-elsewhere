@@ -351,7 +351,7 @@ public class HiveLinkScreen extends Screen {
                 tab(graphics, i, true);
 
         Component title = state == null || state.name().isBlank()
-            ? Component.translatable("block.create_sticky.mechanical_hive")
+            ? Component.translatable("block.create_sticky.apiary")
             : Component.literal(state.name());
         graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 4, TITLE, false);
 
@@ -429,7 +429,7 @@ public class HiveLinkScreen extends Screen {
     private void tab(GuiGraphicsExtractor graphics, int index, boolean open) {
         int x = tabX(index), y = top - TABS - (open ? 1 : 0);
         sprite(graphics, x, y, open ? 22 : 0, 200, 22, 21);
-        graphics.item(new ItemStack(StickyItems.MECHANICAL_HIVE), x + 3, y + 3);
+        graphics.item(new ItemStack(StickyItems.APIARY), x + 3, y + 3);
         List<LinkedHive> links = links();
         if (index < links.size() && gone(states.get(links.get(index).pos())))
             graphics.fill(x + 3, y + 3, x + 19, y + 19, 0xAA2A1A1A);

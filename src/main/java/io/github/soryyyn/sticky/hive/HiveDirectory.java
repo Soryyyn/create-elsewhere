@@ -56,7 +56,7 @@ public class HiveDirectory extends SavedData {
             return variant.ordinal() < bees.size() ? bees.get(variant.ordinal()) : 0;
         }
 
-        static Entry of(MechanicalHiveBlockEntity hive, @Nullable Entry before) {
+        static Entry of(ApiaryBlockEntity hive, @Nullable Entry before) {
             List<Integer> bees = new ArrayList<>();
             for (BeeVariant variant : BeeVariant.values())
                 bees.add(hive.bees(variant));
@@ -70,7 +70,7 @@ public class HiveDirectory extends SavedData {
          * Where the blocks on the hive's network are (stock links, tickers): the ones loaded now, and the ones seen
          * before that are unloaded now, so the Hive Link can load them.
          */
-        private static List<GlobalPos> links(MechanicalHiveBlockEntity hive, @Nullable Entry before) {
+        private static List<GlobalPos> links(ApiaryBlockEntity hive, @Nullable Entry before) {
             UUID network = hive.network();
             if (network == null)
                 return List.of();
@@ -132,7 +132,7 @@ public class HiveDirectory extends SavedData {
     }
 
     /** Records the hive (a controller) as it is now. */
-    public void update(MechanicalHiveBlockEntity hive) {
+    public void update(ApiaryBlockEntity hive) {
         Entry entry = Entry.of(hive, entries.get(hive.globalPos()));
         if (!entry.equals(entries.put(entry.pos(), entry)))
             setDirty();

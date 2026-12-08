@@ -8,7 +8,7 @@ import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.link.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
@@ -92,19 +92,19 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                     .setValue(BlockStateProperties.FACING, Direction.EAST));
                 level.setBlockAndUpdate(PACKAGER.above(), block("create:stock_link").defaultBlockState()
                     .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-                level.setBlockAndUpdate(HOME, StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
+                level.setBlockAndUpdate(HOME, StickyBlocks.APIARY.defaultBlockState());
                 ServerLevel end = s.getLevel(Level.END);
-                end.setBlockAndUpdate(OUTPOST, StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
+                end.setBlockAndUpdate(OUTPOST, StickyBlocks.APIARY.defaultBlockState());
             });
             context.waitTicks(4);
             server.runOnServer(s -> {
                 ((PackagerLinkBlockEntity) s.overworld().getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
-                MechanicalHiveBlockEntity home = hive(s, Level.OVERWORLD, HOME);
+                ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
                 home.addressFilter = "Home";
                 home.filterChanged();
                 home.addBee(BeeVariant.COMMON);
                 home.honey().fill(2000);
-                MechanicalHiveBlockEntity outpost = hive(s, Level.END, OUTPOST);
+                ApiaryBlockEntity outpost = hive(s, Level.END, OUTPOST);
                 check(outpost != null, "End hive placed");
                 outpost.addressFilter = "Outpost";
                 outpost.filterChanged();
@@ -137,7 +137,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 check(player.level().dimension() == Level.NETHER, "player is in the Nether");
-                MechanicalHiveBlockEntity home = hive(s, Level.OVERWORLD, HOME);
+                ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
                 home.honey().fill(2000);
                 home.receive(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()), true);
                 HiveEta.Estimate eta = HiveEta.estimate(home, player);
@@ -231,7 +231,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return box;
     }
 
-    private static int packages(MechanicalHiveBlockEntity hive) {
+    private static int packages(ApiaryBlockEntity hive) {
         if (hive == null)
             return -1;
         int count = 0;
@@ -261,10 +261,10 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
     }
 
-    private static MechanicalHiveBlockEntity hive(MinecraftServer s, ResourceKey<Level> dimension, BlockPos pos) {
+    private static ApiaryBlockEntity hive(MinecraftServer s, ResourceKey<Level> dimension, BlockPos pos) {
         ServerLevel level = s.getLevel(dimension);
         level.getChunk(pos);
-        return level.getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive ? hive : null;
+        return level.getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
     }
 
     private static ServerPlayer player(MinecraftServer server) {

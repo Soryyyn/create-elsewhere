@@ -3,7 +3,7 @@ package io.github.soryyyn.sticky.flight;
 import net.minecraft.server.MinecraftServer;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -42,7 +42,7 @@ public final class BeeRoutes {
         return PLAYER_PREFIX + name;
     }
 
-    public static @Nullable Route resolve(ServerLevel level, MechanicalHiveBlockEntity from, ItemStack box) {
+    public static @Nullable Route resolve(ServerLevel level, ApiaryBlockEntity from, ItemStack box) {
         return resolve(level.getServer(), from.globalPos(), from, box);
     }
 
@@ -51,7 +51,7 @@ public final class BeeRoutes {
      * preferring one {@code sender}'s bees can fly to (any, without a sender).
      */
     public static @Nullable Route resolve(MinecraftServer server, GlobalPos from,
-        @Nullable MechanicalHiveBlockEntity sender, ItemStack box) {
+        @Nullable ApiaryBlockEntity sender, ItemStack box) {
         String address = PackageItem.getAddress(box);
         String name = playerName(address);
         if (name != null) {

@@ -13,7 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class StickyItems {
-    public static final BlockItem MECHANICAL_HIVE = registerBlock("mechanical_hive", StickyBlocks.MECHANICAL_HIVE);
+    public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
     public static final BottledBeeItem BOTTLED_BEE = register("bottled_bee", BottledBeeItem::new);
     public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
     /** Sheared off bees full of nectar; goes into Royal Jelly. */

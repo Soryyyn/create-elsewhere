@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "create:brass_ingot",
+    "B": "minecraft:beehive",
+    "C": "create:brass_casing",
+    "H": "minecraft:honeycomb",
+    "P": "create:precision_mechanism"
+  },
+  "pattern": [
+    "HPH",
+    "ABA",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_sticky:apiary"
+  }
+}

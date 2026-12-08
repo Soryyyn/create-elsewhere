@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A "to me" button beside the address field of Create's stock ticker request screen: it addresses the order to the
- * player, so a bee from a Mechanical Hive next to the network's packagers brings it. While the address names the
+ * player, so a bee from an Apiary next to the network's packagers brings it. While the address names the
  * player, the screen shows how long the bee takes, or why no bee can come.
  */
 public final class DeliverToMe {

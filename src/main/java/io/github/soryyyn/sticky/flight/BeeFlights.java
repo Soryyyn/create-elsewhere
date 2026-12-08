@@ -10,7 +10,7 @@ import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyAttachments;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import java.util.ArrayList;
@@ -79,7 +79,7 @@ public class BeeFlights extends SavedData {
         return server.overworld().getGameTime();
     }
 
-    public void launch(ServerLevel level, MechanicalHiveBlockEntity hive, BeeVariant variant, ItemStack cargo,
+    public void launch(ServerLevel level, ApiaryBlockEntity hive, BeeVariant variant, ItemStack cargo,
         BeeRoutes.Route route, int ticks) {
         long now = now(level.getServer());
         boolean royal = hive.honey().royalJelly();
@@ -95,7 +95,7 @@ public class BeeFlights extends SavedData {
      * Sends a bee from {@code hive} to the packager at {@code packager}, away from any hive, to pick up a package for
      * {@code route} there.
      */
-    public void launchFetch(ServerLevel level, MechanicalHiveBlockEntity hive, BeeVariant variant, GlobalPos packager,
+    public void launchFetch(ServerLevel level, ApiaryBlockEntity hive, BeeVariant variant, GlobalPos packager,
         BeeRoutes.Route route, int ticks) {
         long now = now(level.getServer());
         boolean royal = hive.honey().royalJelly();
@@ -221,7 +221,7 @@ public class BeeFlights extends SavedData {
         if (level == null)
             return null;
         Vec3 top = Vec3.atBottomCenterOf(pos.pos()).add(0, 1.1, 0);
-        if (level.isLoaded(pos.pos()) && level.getBlockEntity(pos.pos()) instanceof MechanicalHiveBlockEntity hive)
+        if (level.isLoaded(pos.pos()) && level.getBlockEntity(pos.pos()) instanceof ApiaryBlockEntity hive)
             top = hive.launchPoint();
         return new Destination(level, top, null);
     }
@@ -379,7 +379,7 @@ public class BeeFlights extends SavedData {
         FlightTimes.Trip on = route == null ? null
             : FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
         if (route == null || on == null || !on.bees().contains(flight.variant)
-            || MechanicalHiveBlockEntity.stackCount(box) > StickyConfig.STACKS_PER_BEE) {
+            || ApiaryBlockEntity.stackCount(box) > StickyConfig.STACKS_PER_BEE) {
             flight.fetched = true;
             flyHome(server, flight, at.dimension(), top, now);
             return;
@@ -433,11 +433,11 @@ public class BeeFlights extends SavedData {
         GlobalPos target = flight.targetHive;
         ServerLevel level = destination.level;
         level.getChunk(target.pos());
-        if (!(level.getBlockEntity(target.pos()) instanceof MechanicalHiveBlockEntity part)) {
+        if (!(level.getBlockEntity(target.pos()) instanceof ApiaryBlockEntity part)) {
             HiveDirectory.get(level.getServer()).remove(target);
             return false;
         }
-        MechanicalHiveBlockEntity hive = part.getControllerBE();
+        ApiaryBlockEntity hive = part.getControllerBE();
         if (hive == null || !hive.receive(flight.cargo.copy(), false))
             return false;
         level.playSound(null, target.pos(), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
@@ -451,7 +451,7 @@ public class BeeFlights extends SavedData {
             level = server.overworld();
         BlockPos pos = flight.home.pos();
         level.getChunk(pos);
-        MechanicalHiveBlockEntity hive = level.getBlockEntity(pos) instanceof MechanicalHiveBlockEntity part
+        ApiaryBlockEntity hive = level.getBlockEntity(pos) instanceof ApiaryBlockEntity part
             ? part.getControllerBE() : null;
         if (hive != null && hive.addBee(flight.variant)) {
             hive.rest(flight.variant);

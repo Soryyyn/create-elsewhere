@@ -1,6 +1,6 @@
 package io.github.soryyyn.sticky.link;
 
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import net.minecraft.core.GlobalPos;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * Orders from Mechanical Hives' networks from anywhere: used on a hive it links to it (sneaking: unlinks it), used in
+ * Orders from Apiaries' networks from anywhere: used on a hive it links to it (sneaking: unlinks it), used in
  * the air it opens the order screen of its hives, whose order a bee of the chosen hive brings to the player.
  */
 public class HiveLinkItem extends Item {
@@ -40,9 +40,9 @@ public class HiveLinkItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof MechanicalHiveBlockEntity part))
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ApiaryBlockEntity part))
             return super.useOn(context);
-        MechanicalHiveBlockEntity hive = part.getControllerBE();
+        ApiaryBlockEntity hive = part.getControllerBE();
         if (hive == null)
             return InteractionResult.PASS;
         if (!context.getLevel().isClientSide()) {

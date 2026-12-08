@@ -2,7 +2,7 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.client.hive.HiveCTBehaviour;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,17 +52,17 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             // pushed against the big hive once it has formed: a lone block can't make it 4 wide, so it stays apart
             server.runOnServer(s -> s.overworld().setBlockAndUpdate(AGAINST,
-                StickyBlocks.MECHANICAL_HIVE.defaultBlockState()));
+                StickyBlocks.APIARY.defaultBlockState()));
             context.waitTicks(20);
 
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity big = hive(s, BIG);
+                ApiaryBlockEntity big = hive(s, BIG);
                 check(big != null && big.isController() && big.getWidth() == 3 && big.getHeight() == 2,
                     "big hive is 3x3x2: " + size(big));
-                MechanicalHiveBlockEntity against = hive(s, AGAINST);
+                ApiaryBlockEntity against = hive(s, AGAINST);
                 check(against != null && against.isController() && against.getWidth() == 1,
                     "hive pushed against it stays alone: " + size(against));
-                MechanicalHiveBlockEntity tower = hive(s, TOWER);
+                ApiaryBlockEntity tower = hive(s, TOWER);
                 check(tower != null && tower.isController() && tower.getWidth() == 1 && tower.getHeight() == 3,
                     "tower is 1x1x3: " + size(tower));
             });
@@ -91,11 +91,11 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.overworld().destroyBlock(BIG.offset(2, 1, 2), false));
             context.waitTicks(20);
             server.runOnServer(s -> {
-                MechanicalHiveBlockEntity big = hive(s, BIG);
+                ApiaryBlockEntity big = hive(s, BIG);
                 check(big != null && !(big.getWidth() == 3 && big.getHeight() == 2), "big hive split: " + size(big));
                 Set<BlockPos> pieces = new java.util.LinkedHashSet<>();
                 for (BlockPos pos : BlockPos.betweenClosed(BIG, BIG.offset(2, 1, 2))) {
-                    MechanicalHiveBlockEntity piece = hive(s, pos);
+                    ApiaryBlockEntity piece = hive(s, pos);
                     if (piece != null && pieces.add(piece.getBlockPos().immutable()))
                         LOGGER.info("piece at {}: {}", piece.getBlockPos(), size(piece));
                 }
@@ -113,11 +113,11 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
         BlockState state = mc.level.getBlockState(pos);
         int context = ct.buildContext(mc.level, pos, state, face, ct.getDataType(mc.level, pos, state, face));
         int ways = Integer.bitCount(context & 15);
-        check(state.is(StickyBlocks.MECHANICAL_HIVE) && ways == expected, what + ": " + ways + " (context " + context
+        check(state.is(StickyBlocks.APIARY) && ways == expected, what + ": " + ways + " (context " + context
             + ", " + state + ")");
     }
 
-    private static String size(MechanicalHiveBlockEntity hive) {
+    private static String size(ApiaryBlockEntity hive) {
         return hive == null ? "none" : hive.getWidth() + "x" + hive.getWidth() + "x" + hive.getHeight();
     }
 
@@ -130,8 +130,8 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static MechanicalHiveBlockEntity hive(MinecraftServer s, BlockPos pos) {
-        return s.overworld().getBlockEntity(pos) instanceof MechanicalHiveBlockEntity hive ? hive.getControllerBE() : null;
+    private static ApiaryBlockEntity hive(MinecraftServer s, BlockPos pos) {
+        return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive.getControllerBE() : null;
     }
 
     private static List<String> scene() {
@@ -150,7 +150,7 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
     }
 
     private static String setblock(BlockPos pos) {
-        return "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " create_sticky:mechanical_hive";
+        return "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " create_sticky:apiary";
     }
 
     private static void shot(ClientGameTestContext context, TestServerContext server, String name, Vec3 feet,

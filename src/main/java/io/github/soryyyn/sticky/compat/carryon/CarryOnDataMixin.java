@@ -1,6 +1,6 @@
 package io.github.soryyyn.sticky.compat.carryon;
 
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Carry On saves a picked up block here, into the player's arms. A Mechanical Hive is told first, so it is saved
+ * Carry On saves a picked up block here, into the player's arms. An Apiary is told first, so it is saved
  * knowing where it came from, and the directory and its bees know it's carried.
  */
 @Pseudo
@@ -23,7 +23,7 @@ public abstract class CarryOnDataMixin {
         + "Lnet/minecraft/core/BlockPos;)V", at = @At("HEAD"), require = 0)
     private void createSticky$hiveCarried(BlockState state, BlockEntity tile, ServerPlayer player, BlockPos pos,
         CallbackInfo ci) {
-        if (tile instanceof MechanicalHiveBlockEntity hive)
+        if (tile instanceof ApiaryBlockEntity hive)
             hive.carriedAway();
     }
 }

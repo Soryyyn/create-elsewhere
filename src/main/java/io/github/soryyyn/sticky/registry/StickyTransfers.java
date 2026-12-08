@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import com.zurrtum.create.infrastructure.transfer.FluidInventoryStorage;
-import io.github.soryyyn.sticky.hive.MechanicalHiveBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -20,13 +20,13 @@ public final class StickyTransfers {
         if (!FabricLoader.getInstance().isModLoaded("fabric-transfer-api-v1"))
             return;
         ItemStorage.SIDED.registerForBlockEntity((hive, side) -> {
-            MechanicalHiveBlockEntity controller = hive.getControllerBE();
+            ApiaryBlockEntity controller = hive.getControllerBE();
             return controller == null ? null
                 : ContainerStorage.of(controller.inventory, side == null ? Direction.UP : side);
-        }, StickyBlockEntityTypes.MECHANICAL_HIVE);
+        }, StickyBlockEntityTypes.APIARY);
         FluidStorage.SIDED.registerForBlockEntity((hive, side) -> {
-            MechanicalHiveBlockEntity controller = hive.getControllerBE();
+            ApiaryBlockEntity controller = hive.getControllerBE();
             return controller == null ? null : FluidInventoryStorage.of(controller.honey(), side);
-        }, StickyBlockEntityTypes.MECHANICAL_HIVE);
+        }, StickyBlockEntityTypes.APIARY);
     }
 }
