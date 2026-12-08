@@ -10,7 +10,8 @@
     "BeeVariantMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
-    "PistonStructureResolverMixin"
+    "PistonStructureResolverMixin",
+    "SculkSensorStepMixin"
   ],
   "injectors": {
     "defaultRequire": 1

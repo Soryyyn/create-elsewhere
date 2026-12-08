@@ -27,8 +27,9 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A look at the bee variants: a row of each (common, warm, cold, cherry, swamp, crimson, warped, End), as they are,
- * angry with nectar, and as babies; by day and by night, where Nether and End bees' eyes glow. Checks the recolored
+ * A look at the bee variants: a row of each (common, warm, cold, cherry, swamp, lush, crimson, warped, End, Sculk), as
+ * they are, angry with nectar, and as babies; by day and by night, where Nether, End and Sculk bees' eyes glow. Then
+ * the common, lush and Sculk bee side by side. Checks the recolored
  * textures (and their glow) get made.
  */
 public class BeeLookClientGameTest implements FabricClientGameTest {
@@ -36,7 +37,9 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
     private static final List<BeeVariant> ROW = List.of(BeeVariant.COMMON, BeeVariant.WARM, BeeVariant.COLD,
-        BeeVariant.CHERRY, BeeVariant.SWAMP, BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END);
+        BeeVariant.CHERRY, BeeVariant.SWAMP, BeeVariant.LUSH, BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END,
+        BeeVariant.SCULK);
+    private static final List<BeeVariant> TRIO = List.of(BeeVariant.COMMON, BeeVariant.LUSH, BeeVariant.SCULK);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -57,7 +60,7 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 for (int i = 0; i < ROW.size(); i++) {
-                    double x = -4.55 + 1.3 * i;
+                    double x = -5.85 + 1.3 * i;
                     bee(level, new Vec3(x, Y1 + 0.8, 0), ROW.get(i), false, false);
                     bee(level, new Vec3(x, Y1 + 2, -1.5), ROW.get(i), true, false);
                     bee(level, new Vec3(x, Y1 + 0.1, 1.5), ROW.get(i), false, true);
@@ -82,17 +85,31 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
                 for (var entity : mc.level.entitiesForRendering())
                     if (entity instanceof Bee bee && Bees.variant(bee) != BeeVariant.COMMON)
                         variants++;
-                return variants == 21;
+                return variants == 27;
             });
             if (!seen)
-                failures.add("the client doesn't see the 21 variant bees");
-            Vec3 feet = new Vec3(0, Y1 + 0.8, 8);
+                failures.add("the client doesn't see the 27 variant bees");
+            Vec3 feet = new Vec3(0, Y1 + 0.8, 9.5);
             Vec3 target = new Vec3(0, Y1 + 1.1, -0.2);
             shot(context, server, "bee_variants_day", feet, target);
-            shot(context, server, "bee_variants_overworld", new Vec3(-2, Y1 + 0.5, 3.4), new Vec3(-2, Y1 + 1, 0));
-            shot(context, server, "bee_variants_nether_end", new Vec3(2.6, Y1 + 0.5, 3.4), new Vec3(2.6, Y1 + 1, 0));
+            shot(context, server, "bee_variants_overworld", new Vec3(-1.95, Y1 + 0.5, 3.6), new Vec3(-1.95, Y1 + 1, 0));
+            shot(context, server, "bee_variants_nether_end_sculk", new Vec3(3.9, Y1 + 0.5, 3.6), new Vec3(3.9, Y1 + 1, 0));
             server.runCommand("time set 18000");
             shot(context, server, "bee_variants_night", feet, target);
+            server.runCommand("time set 6000");
+            server.runOnServer(s -> {
+                // gone without the poof of dying
+                s.overworld().getEntities(EntityTypes.BEE, bee -> true).forEach(Bee::discard);
+                for (int i = 0; i < TRIO.size(); i++) {
+                    double x = -1.3 + 1.3 * i;
+                    bee(s.overworld(), new Vec3(x, Y1 + 0.8, 0), TRIO.get(i), false, false);
+                    bee(s.overworld(), new Vec3(x, Y1 + 2, -1.5), TRIO.get(i), true, false);
+                    bee(s.overworld(), new Vec3(x, Y1 + 0.1, 1.5), TRIO.get(i), false, true);
+                }
+            });
+            shot(context, server, "bee_trio_day", new Vec3(0, Y1 + 0.5, 3.6), new Vec3(0, Y1 + 1, 0));
+            server.runCommand("time set 18000");
+            shot(context, server, "bee_trio_night", new Vec3(0, Y1 + 0.5, 3.6), new Vec3(0, Y1 + 1, 0));
         }
         if (!failures.isEmpty())
             throw new AssertionError("Bee look test failed: " + failures);

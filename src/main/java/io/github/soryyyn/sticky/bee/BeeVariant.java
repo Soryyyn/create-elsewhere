@@ -11,11 +11,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Which bee it is, which decides its look, its flowers and its {@link Kind}. What a bee is fed makes it a Nether or End
- * bee: crimson fungus a crimson bee, warped fungus a warped bee, chorus fruit an End bee. Other bees take the look of
- * the biome they're born in ({@link BeeBiomes}): warm, cold, cherry or swamp bees, otherwise common ones; all of them
- * are plain bees. Only Nether bees fly to and from the Nether, only End bees to and from the End; any bee flies
- * everywhere else.
+ * Which bee it is, which decides its look, its flowers and its {@link Kind}. What a bee is fed makes it a Nether, End
+ * or Sculk bee: crimson fungus a crimson bee, warped fungus a warped bee, chorus fruit an End bee, an echo shard a
+ * Sculk bee. Other bees take the look of the biome they're born in ({@link BeeBiomes}): warm, cold, cherry, swamp or
+ * lush bees, otherwise common ones; all of them are plain bees. Only Nether bees fly to and from the Nether, only End
+ * bees to and from the End, only Sculk bees to and from caves ({@link io.github.soryyyn.sticky.flight.Caves}); any
+ * bee flies everywhere else.
  *
  * <p>The order is kept as it is saved (hive caches count bees by position): crimson took the place of the former
  * single Nether bee, and new variants go at the end. A saved {@code "nether"} reads as crimson.
@@ -28,7 +29,9 @@ public enum BeeVariant implements StringRepresentable {
     WARM("warm", Kind.COMMON),
     COLD("cold", Kind.COMMON),
     CHERRY("cherry", Kind.COMMON),
-    SWAMP("swamp", Kind.COMMON);
+    SWAMP("swamp", Kind.COMMON),
+    LUSH("lush", Kind.COMMON),
+    SCULK("sculk", Kind.SCULK);
 
     public static final Codec<BeeVariant> CODEC = Codec.STRING.comapFlatMap(
         name -> {
@@ -69,11 +72,15 @@ public enum BeeVariant implements StringRepresentable {
         return Component.translatable("create_sticky.bee." + name);
     }
 
-    /** Where bees can fly: anywhere but the Nether and the End, also to and from the Nether, or also the End. */
+    /**
+     * Where bees can fly: anywhere but the Nether, the End and caves; also to and from the Nether; also the End; or
+     * also caves. In this order bees are sent, so the ones that fly where others can't are kept for that.
+     */
     public enum Kind {
         COMMON("common"),
         NETHER("nether"),
-        END("end");
+        END("end"),
+        SCULK("sculk");
 
         private final String name;
 

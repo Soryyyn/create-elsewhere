@@ -42,7 +42,10 @@ public class HiveLinkScreen extends Screen {
     private static final int WIDTH = 256, HEIGHT = 196, TABS = 18;
     private static final int COLS = 9, ROWS = 4, ORDER_SLOTS = 9;
     private static final int GRID_X = 39, GRID_Y = 40, ORDER_Y = 123;
-    private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 80, SEND_H = 19;
+    private static final int SEND_X = 170, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
+    /** The bee slots, one per {@link BeeVariant.Kind}, and where each kind's icon is in the texture (y 200). */
+    private static final int BEES_X = 36, BEES_STEP = 33, BEES_W = 31;
+    private static final int[] BEE_ICONS = {128, 140, 152, 176};
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
     private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A;
@@ -406,16 +409,16 @@ public class HiveLinkScreen extends Screen {
 
         // bees at home, by kind (crimson and warped bees both count as Nether bees)
         for (BeeVariant.Kind kind : BeeVariant.Kind.values()) {
-            int k = kind.ordinal(), x = left + 36 + 40 * k, y = top + 156;
-            sprite(graphics, x + 3, y + 3, 128 + 12 * k, 200, 12, 12);
-            graphics.text(font, "x" + bees(state, kind), x + 18, y + 5, DARK_TEXT, false);
+            int k = kind.ordinal(), x = left + BEES_X + BEES_STEP * k, y = top + 156;
+            sprite(graphics, x + 2, y + 3, BEE_ICONS[k], 200, 12, 12);
+            graphics.text(font, String.valueOf(bees(state, kind)), x + 16, y + 5, DARK_TEXT, false);
         }
 
         // send
         Component blocked = cannotSend();
         boolean hover = in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H);
         if (hover && blocked == null)
-            sprite(graphics, left + SEND_X, top + SEND_Y, 48, 200, SEND_W, 20);
+            sprite(graphics, left + SEND_X, top + SEND_Y, 58, 200, SEND_W, 20);
         Component send = Component.translatable("create_sticky.hive_link.send");
         graphics.text(font, send.getVisualOrderText(), left + SEND_X + 8, top + SEND_Y + 6,
             blocked == null ? 0xFF3E3E3E : 0xFF7A7A7A, false);
@@ -488,7 +491,7 @@ public class HiveLinkScreen extends Screen {
             return;
         }
         for (BeeVariant.Kind kind : BeeVariant.Kind.values())
-            if (in(mx, my, left + 36 + 40 * kind.ordinal(), top + 156, 38, 18)) {
+            if (in(mx, my, left + BEES_X + BEES_STEP * kind.ordinal(), top + 156, BEES_W, 18)) {
                 List<Component> lines = new ArrayList<>();
                 lines.add(Component.translatable("create_sticky.hive_link.bees", kind.displayName(), bees(state, kind)));
                 if (kind.variants().size() > 1)

@@ -113,6 +113,26 @@ VARIANTS = {
         'wing': [(0, (90, .08, .98)), (1, (105, .16, .92))],
         'glow': {},
     },
+    # Lush caves: fresh moss green, pink azalea pollen.
+    'lush': {
+        'fur': [(0, (74, .42, .93)), (.35, (82, .52, .85)), (.7, (92, .60, .72)), (1, (104, .64, .57))],
+        'band': [(0, (100, .48, .42)), (.4, (112, .50, .29)), (.75, (126, .48, .18)), (1, (140, .42, .08))],
+        'pollen': [(0, (322, .16, 1)), (1, (316, .42, .90))],
+        'wing': [(0, (88, .06, 1)), (1, (98, .14, .96))],
+        'glow': {},
+    },
+    # Sculk: dark sculk teal going blue-black, pale cyan pollen, glowing soul-cyan eyes.
+    'sculk': {
+        'fur': [(0, (186, .58, .50)), (.35, (192, .66, .40)), (.7, (198, .72, .30)), (1, (206, .76, .21))],
+        'band': [(0, (200, .50, .20)), (.4, (206, .55, .13)), (.75, (212, .55, .08)), (1, (220, .50, .04))],
+        'pollen': [(0, (178, .30, 1)), (1, (186, .55, .86))],
+        'wing': [(0, (182, .10, 1)), (1, (192, .20, .96))],
+        'outline': [(0, (212, .50, .10))],
+        'eye': [(0, (215, .55, .05))],
+        'shine': [(0, (180, .75, 1))],
+        'angry': [(0, (184, .95, 1)), (1, (192, .95, .85))],
+        'glow': {'shine': (180, .70, 1), 'angry': (184, .90, 1)},
+    },
     'end': {
         'fur': [(0, (58, .14, .99)), (.35, (54, .22, .93)), (.7, (46, .32, .82)), (1, (36, .42, .68))],
         'band': [(0, (300, .40, .75)), (.4, (285, .50, .55)), (.75, (272, .55, .38)), (1, (262, .50, .18))],
@@ -196,7 +216,7 @@ def main():
     assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
     only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else ['common'] + list(VARIANTS)
-    order = ['warm', 'cold', 'cherry', 'swamp', 'crimson', 'warped', 'end']
+    order = ['warm', 'cold', 'cherry', 'swamp', 'lush', 'crimson', 'warped', 'end', 'sculk']
     previews = []
     for variant in sorted(VARIANTS, key=lambda v: order.index(v) if v in order else len(order)):
         pal = palette(variant)

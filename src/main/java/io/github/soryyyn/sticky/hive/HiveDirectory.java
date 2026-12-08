@@ -18,7 +18,11 @@ import java.util.Map;
 import java.util.Optional;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import java.util.UUID;
+import io.github.soryyyn.sticky.flight.Caves;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.MinecraftServer;
@@ -33,11 +37,12 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class HiveDirectory extends SavedData {
     /**
      * What is known of a hive, kept while it is unloaded too: where it is, its address, the logistics network of the
-     * packager next to it, and its bees at home (by {@link BeeVariant} ordinal) and honey when it last ticked.
+     * packager next to it, and its bees at home (by {@link BeeVariant} ordinal) and honey when it last ticked, and
+     * whether it is in a cave ({@link Caves}).
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, List<Integer> bees,
                         int honeyMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
-                        boolean royal) {
+                        boolean royal, boolean cave) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             Codec.STRING.fieldOf("address").forGetter(Entry::address),
@@ -49,7 +54,8 @@ public class HiveDirectory extends SavedData {
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
             GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links),
-            Codec.BOOL.optionalFieldOf("royal", false).forGetter(Entry::royal)
+            Codec.BOOL.optionalFieldOf("royal", false).forGetter(Entry::royal),
+            Codec.BOOL.optionalFieldOf("cave", false).forGetter(Entry::cave)
         ).apply(i, Entry::new));
 
         public int bees(BeeVariant variant) {
@@ -63,7 +69,8 @@ public class HiveDirectory extends SavedData {
             return new Entry(hive.globalPos(), hive.ownAddress(), hive.acceptsPackages(),
                 Optional.ofNullable(hive.network()), List.copyOf(bees), hive.honey().millibuckets(),
                 hive.honey().capacityMillibuckets(), hive.launchPoint(), hive.packagesWaiting(),
-                links(hive, before), hive.honey().royalJelly());
+                links(hive, before), hive.honey().royalJelly(),
+                hive.getLevel() instanceof ServerLevel level && Caves.isCave(level, BlockPos.containing(hive.launchPoint())));
         }
 
         /**
@@ -145,6 +152,15 @@ public class HiveDirectory extends SavedData {
 
     public Optional<Entry> get(GlobalPos pos) {
         return Optional.ofNullable(entries.get(pos));
+    }
+
+    /** Whether a hive within a few blocks of {@code pos} was in a cave when it last ticked. */
+    public boolean caveNear(ResourceKey<Level> dimension, Vec3 pos) {
+        for (Entry entry : entries.values())
+            if (entry.cave() && entry.pos().dimension().equals(dimension)
+                && (entry.launchPoint().distanceToSqr(pos) < 16 || Vec3.atCenterOf(entry.pos().pos()).distanceToSqr(pos) < 16))
+                return true;
+        return false;
     }
 
     /** The hive at {@code from} was picked up and is carried: out of the directory until it's put down. */

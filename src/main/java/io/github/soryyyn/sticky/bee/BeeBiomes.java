@@ -26,6 +26,7 @@ import net.minecraft.world.level.biome.Biome;
  */
 public final class BeeBiomes {
     private static final List<Spawn> SPAWNS = List.of(
+        new Spawn(tag("spawns_lush_bees"), BeeVariant.LUSH),
         new Spawn(tag("spawns_cherry_bees"), BeeVariant.CHERRY),
         new Spawn(tag("spawns_swamp_bees"), BeeVariant.SWAMP),
         new Spawn(tag("spawns_cold_bees"), BeeVariant.COLD),

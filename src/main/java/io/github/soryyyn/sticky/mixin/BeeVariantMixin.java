@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.soryyyn.sticky.bee.BeeFlowers;
+import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Babies take one parent's variant; Nether and End bees grow their own plants. */
+/** Babies take one parent's variant; Nether and End bees grow their own plants; Sculk bees make no sound at all. */
 @Mixin(Bee.class)
 public abstract class BeeVariantMixin extends Animal {
     protected BeeVariantMixin(EntityType<? extends Animal> type, Level level) {
@@ -29,6 +30,17 @@ public abstract class BeeVariantMixin extends Animal {
             Bees.setVariant(baby, Bees.variant(parent));
         }
         return baby;
+    }
+
+    /** Sculk bees are silent: no buzzing, and nothing they do sets off sculk sensors or shriekers. */
+    @Override
+    public boolean isSilent() {
+        return Bees.variant((Bee) (Object) this) == BeeVariant.SCULK || super.isSilent();
+    }
+
+    @Override
+    public boolean dampensVibrations() {
+        return Bees.variant((Bee) (Object) this) == BeeVariant.SCULK || super.dampensVibrations();
     }
 
     @Inject(method = "registerGoals", at = @At("TAIL"))

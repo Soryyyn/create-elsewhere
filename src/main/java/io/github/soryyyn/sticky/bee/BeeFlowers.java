@@ -5,6 +5,7 @@ import io.github.soryyyn.sticky.mixin.BeeAccessor;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -18,14 +19,16 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * Nether and End bees pollinate only their own flowers, so they make honey at home: crimson bees crimson fungus and
- * roots, warped bees warped fungus, roots and sprouts, End bees chorus flowers ({@code create_sticky:bee_flowers/<bee>}
- * block tags). With nectar they grow what's below them like plain bees grow crops: nether wart, chorus flowers
+ * Nether, End and Sculk bees pollinate only their own flowers, so they make honey at home: crimson bees crimson fungus
+ * and roots, warped bees warped fungus, roots and sprouts, End bees chorus flowers, Sculk bees sculk sensors
+ * ({@code create_sticky:bee_flowers/<bee>} block tags). With nectar they grow what's below them like plain bees grow crops: nether wart, chorus flowers
  * ({@code create_sticky:bee_growables/<bee>}). Every other bee pollinates and grows as vanilla's.
  */
 public final class BeeFlowers {
-    private static final Map<BeeVariant, TagKey<Block>> FLOWERS = tags("bee_flowers/");
-    private static final Map<BeeVariant, TagKey<Block>> GROWABLES = tags("bee_growables/");
+    private static final Map<BeeVariant, TagKey<Block>> FLOWERS = tags("bee_flowers/",
+        EnumSet.of(BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END, BeeVariant.SCULK));
+    private static final Map<BeeVariant, TagKey<Block>> GROWABLES = tags("bee_growables/",
+        EnumSet.of(BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END));
     private static final int MAX_GROWN = 10;
 
     private BeeFlowers() {
@@ -54,9 +57,9 @@ public final class BeeFlowers {
         return false;
     }
 
-    private static Map<BeeVariant, TagKey<Block>> tags(String folder) {
+    private static Map<BeeVariant, TagKey<Block>> tags(String folder, Set<BeeVariant> variants) {
         Map<BeeVariant, TagKey<Block>> tags = new EnumMap<>(BeeVariant.class);
-        for (BeeVariant variant : EnumSet.of(BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END))
+        for (BeeVariant variant : variants)
             tags.put(variant, TagKey.create(Registries.BLOCK, CreateSticky.asResource(folder + variant.getSerializedName())));
         return tags;
     }

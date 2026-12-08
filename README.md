@@ -17,14 +17,16 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Bees.**
   - Catch a bee with a Bee Cage (4 sticks around iron bars, like a beekeeper's queen cage) and use the Caged Bee on
     the hive to move it in; the empty cage comes back. A Bee Cage on the hive takes a bee out.
-  - A glass bottle on the hive takes one back out.
   - Feed a bee crimson fungus and it becomes a crimson bee, warped fungus a warped bee: both are Nether bees. Chorus
     fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
     They pollinate only their own flowers, so they make honey at home: crimson fungus and roots, warped fungus, roots
     and sprouts, chorus flowers. With nectar they grow nether wart (Nether bees) and chorus flowers (End bees).
+  - Feed a bee an echo shard and it becomes a Sculk bee: dark sculk teal with glowing cyan eyes. It is silent: no
+    buzzing, and nothing it does sets off sculk sensors or shriekers. It gathers nectar at sculk sensors (and
+    calibrated ones). Only Sculk bees fly to and from caves (see Flight times).
   - Plain bees take the look of the biome they live in: warm bees (desert, savanna, badlands, jungle), cold bees
-    (snowy and taiga biomes, peaks), cherry bees (cherry grove), swamp bees (swamp, mangrove swamp), common bees
-    elsewhere. A plain bee changes its look where it gathers nectar, so bees brought to a desert become warm bees.
+    (snowy and taiga biomes, peaks), cherry bees (cherry grove), swamp bees (swamp, mangrove swamp), lush bees
+    (lush caves: moss green with pink azalea pollen), common bees elsewhere. A plain bee changes its look where it gathers nectar, so bees brought to a desert become warm bees.
     New bees (out of a nest, from a spawn egg) take the look of where they are, babies one parent's. The biomes are
     the `create_sticky:spawns_<bee>_bees` biome tags, the flowers `create_sticky:bee_flowers/<bee>` and what they
     grow `create_sticky:bee_growables/<bee>` block tags.
@@ -98,6 +100,13 @@ delivers: the hive's chunk is loaded for a moment.
 | Into, out of or within the Nether | 30 s | 500 mB | Nether bees |
 | Into, out of or within the End | 40 s | 500 mB | End bees |
 | Between two other dimensions (mods) | 30 s | 500 mB | any |
+| Any of the above into or out of a cave (not Nether or End) | as above | as above | Sculk bees |
+
+A cave is a place with at least 4 blocks of natural ground (stone, deepslate, earth, sand, gravel, ores: the
+`create_sticky:cave_ceiling` block tag) somewhere above it. A house on the surface isn't one, its roof isn't ground;
+a base dug into a hill or deep down is. A hive in a cave sends only its Sculk bees, and only Sculk bees bring
+packages to a player in one. Bees are sent in the order plain, Nether, End, Sculk, so Sculk bees are kept for the
+caves. The Nether and the End have no caves: their own bees fly there, also to and from Overworld caves.
 
 On top of the trip, every stack the bee carries costs 25 mB. Over long distances bees are slower than a train (about
 16 blocks a second against a train's 28) but need no track: trains win long hauls, bees win short trips and orders
@@ -137,9 +146,9 @@ The numbers are in `StickyConfig`.
   To draw your own instead, point the models (`models/block/royal_jelly_block.json`, `royal_jelly.json`,
   `models/item/royal_jelly_bucket.json`) and the fluid model in `CreateStickyClient` at your textures.
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
-  (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
+  (linked hive tab and open tab, Send to me hovered, the bee icons for plain, Nether and End bees, the network lights, the Sculk bee icon). Their positions are
   at the top of `HiveLinkScreen`.
-- Bee variants (warm, cold, cherry, swamp, crimson, warped, End) are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
+- Bee variants (warm, cold, cherry, swamp, lush, crimson, warped, End, Sculk) are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
   bee colour (`textures/palettes/bee_key.png`) becomes the variant's (`textures/palettes/bee_<variant>.png`, row 0),
   and what glows in the dark is row 1. The palettes come from `tools/bee_palette.py` (one hue-shifted ramp per part:
   fur, stripes, eyes, wings, pollen); `--preview` renders them on the bee. A new variant is a new palette there. Own

@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Right-clicking a bee: a Bee Cage catches it, crimson fungus makes it a crimson bee, warped fungus a warped bee
- * (both Nether bees), chorus fruit an End bee.
+ * (both Nether bees), chorus fruit an End bee, an echo shard a Sculk bee.
  */
 public final class BeeInteractions {
     private BeeInteractions() {
@@ -36,7 +36,8 @@ public final class BeeInteractions {
             }
             BeeVariant fed = held.is(Items.CRIMSON_FUNGUS) ? BeeVariant.CRIMSON
                 : held.is(Items.WARPED_FUNGUS) ? BeeVariant.WARPED
-                : held.is(Items.CHORUS_FRUIT) ? BeeVariant.END : null;
+                : held.is(Items.CHORUS_FRUIT) ? BeeVariant.END
+                : held.is(Items.ECHO_SHARD) ? BeeVariant.SCULK : null;
             if (fed == null || Bees.variant(bee) == fed)
                 return InteractionResult.PASS;
             if (level instanceof ServerLevel server) {
@@ -45,10 +46,12 @@ public final class BeeInteractions {
                 ParticleOptions particle = switch (fed) {
                     case CRIMSON -> ParticleTypes.CRIMSON_SPORE;
                     case WARPED -> ParticleTypes.WARPED_SPORE;
+                    case SCULK -> ParticleTypes.SCULK_SOUL;
                     default -> ParticleTypes.PORTAL;
                 };
                 server.sendParticles(particle, bee.getX(), bee.getY() + 0.3, bee.getZ(), 16, 0.3, 0.3, 0.3, 0.02);
-                server.playSound(null, bee.blockPosition(), SoundEvents.BEE_POLLINATE, SoundSource.NEUTRAL, 1, 1.3f);
+                server.playSound(null, bee.blockPosition(), fed == BeeVariant.SCULK ? SoundEvents.SCULK_CATALYST_BLOOM
+                    : SoundEvents.BEE_POLLINATE, SoundSource.NEUTRAL, 1, 1.3f);
             }
             return InteractionResult.SUCCESS;
         });

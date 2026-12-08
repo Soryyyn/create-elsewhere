@@ -83,7 +83,7 @@ public final class HiveEta {
 
     /** From what is known of the hive, also while it is unloaded. */
     public static Estimate estimate(HiveDirectory.Entry hive, ServerPlayer player) {
-        FlightTimes.Trip trip = FlightTimes.plan(hive.pos().dimension(), hive.launchPoint(),
+        FlightTimes.Trip trip = FlightTimes.plan(player.level().getServer(), hive.pos().dimension(), hive.launchPoint(),
             player.level().dimension(), player.position());
         if (hive.royal())
             trip = trip.royal();
