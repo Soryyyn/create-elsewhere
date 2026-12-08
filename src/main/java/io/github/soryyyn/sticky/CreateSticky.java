@@ -45,7 +45,6 @@ public class CreateSticky implements ModInitializer {
         BeeInteractions.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
-        io.github.soryyyn.sticky.tracks.HoneyedTracks.register();
         // like an encased fan
         BlockStressValues.IMPACTS.register(StickyBlocks.POLLEN_DUSTER, () -> 2.0);
         BeeFlights.register();

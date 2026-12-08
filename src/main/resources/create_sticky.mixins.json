@@ -6,8 +6,7 @@
     "BeeShearingMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
-    "PistonStructureResolverMixin",
-    "TrainHoneyMixin"
+    "PistonStructureResolverMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -210,68 +210,6 @@ png(os.path.join(ROOT, 'item', 'bottled_bee.png'), bottled_bee(hexc(0xF2C232)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_nether.png'), bottled_bee(hexc(0xE0442C)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_end.png'), bottled_bee(hexc(0xA866F0)))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
-def _hsv(h, s, v, alpha):
-    import colorsys
-    return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h / 360, s, v)) + (alpha,)
-
-
-# Honey glazing the rails of honeyed track: a thin, see-through amber film that warms the dark metal without
-# lightening it, with a rare gold glint. Hue-shifted: the deeper patches warm towards red; a gap here and there.
-GLAZE_DEEP = _hsv(20, 0.90, 0.55, 85)
-GLAZE = _hsv(30, 0.90, 0.72, 70)
-GLAZE_LIGHT = _hsv(42, 0.80, 0.95, 70)
-GLAZE_SHINE = _hsv(48, 0.20, 1.0, 120)
-
-
-# Small beads of honey on the film, where it pooled a little: a pixel or two, glossier than the film but still soft.
-GLOB_EDGE = _hsv(22, 0.85, 0.66, 140)
-GLOB = _hsv(32, 0.85, 0.86, 135)
-GLOB_LIGHT = _hsv(44, 0.70, 1.0, 145)
-GLOB_SHINE = _hsv(50, 0.18, 1.0, 165)
-# each bead: its pixels as rows of characters, at a spot on the tile (e = edge, o = body, l = light, s = shine)
-GLOBS = [((2, 1), ['so']),
-         ((10, 4), ['s', 'o']),
-         ((5, 9), ['lo']),
-         ((13, 12), ['o']),
-         ((14, 6), ['s']),
-         ((7, 14), ['l'])]
-
-
-def honey_coat(keep=1.0):
-    """The film of honey on a rail: patches two pixels across in four shades, with a few small beads, tiling every
-    way. With keep under 1, only that share of it, for where the honey thins out towards plain track: film pixels go
-    one by one, beads go whole, and a thinner film keeps only what a thicker one has."""
-    import random
-    rnd = random.Random(11)
-    cells = [[rnd.random() for _ in range(8)] for _ in range(8)]
-    thin = random.Random(23)
-    ranks = [[thin.random() for _ in range(16)] for _ in range(16)]
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            r = (cells[y // 2][x // 2] * 3 + rnd.random()) / 4
-            row.append(CLEAR if r < 0.3 else GLAZE_DEEP if r < 0.5 else GLAZE if r < 0.88 else
-                       GLAZE_LIGHT if r < 0.97 else GLAZE_SHINE)
-        rows.append(row)
-    rows = [[p if ranks[y][x] < keep else CLEAR for x, p in enumerate(row)] for y, row in enumerate(rows)]
-    shades = {'e': GLOB_EDGE, 'o': GLOB, 'l': GLOB_LIGHT, 's': GLOB_SHINE}
-    for (gx, gy), shape in GLOBS:
-        if thin.random() >= keep:
-            continue
-        for dy, line in enumerate(shape):
-            for dx, ch in enumerate(line):
-                if ch in shades:
-                    rows[(gy + dy) % 16][(gx + dx) % 16] = shades[ch]
-    return rows
-
-
-png(os.path.join(ROOT, 'block', 'honey_coat.png'), honey_coat())
-# thinning out towards plain track, from the honeyed side
-for step, keep in enumerate((0.8, 0.6, 0.4, 0.2), 1):
-    png(os.path.join(ROOT, 'block', f'honey_coat_fade_{step}.png'), honey_coat(keep))
-
-
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).
 
 
