@@ -10,7 +10,8 @@
       "io.github.soryyyn.sticky.gametest.CarryOnClientGameTest",
       "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
       "io.github.soryyyn.sticky.gametest.HiveLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.HoneyClientGameTest"
+      "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
+      "io.github.soryyyn.sticky.gametest.JellyLookClientGameTest"
     ]
   },
   "mixins": [
