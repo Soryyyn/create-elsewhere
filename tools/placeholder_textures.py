@@ -153,21 +153,58 @@ def bottled_bee(body):
     return rows
 
 
-JELLY, JELLY_DARK, JELLY_LIGHT = hexc(0xF0DFA6), hexc(0xDCC27A), hexc(0xFFF7DC)
 POLLEN, POLLEN_DARK, POLLEN_LIGHT = hexc(0xF2B627), hexc(0xC98712), hexc(0xFFE36A)
 IRON, IRON_DARK = hexc(0xC6C6C6), hexc(0x6F6F6F)
 
 
-def jelly(size):
-    """Creamy jelly with a few soft bubbles (a fluid's still and flow texture)."""
+JELLY_HONEY, JELLY_HONEY_DARK, JELLY_HONEY_LIGHT = hexc(0xEDB447), hexc(0xCF8E26), hexc(0xF9D97A)
+JELLY_PINK, JELLY_PURPLE, JELLY_SHINE = hexc(0xE88BB9), hexc(0xB47AD8), hexc(0xFBE3EE)
+
+
+def jelly(size, frame=0, frames=1, flow=False):
+    """Royal Jelly: smooth honey with one thin pink-to-purple swirl through each tile and a pale sparkle here and
+    there. Every sine runs a whole number of times across the tile and the animation, so it tiles and loops."""
+    import math
+    tau = 2 * math.pi
+    t = frame / frames
     rows = []
     for y in range(size):
         row = []
         for x in range(size):
-            n = (x * 7 + y * 13 + (x * y) % 5) % 23
-            row.append(JELLY_LIGHT if n == 0 else JELLY_DARK if n in (5, 11) else JELLY)
+            u, v = (x + 0.5) / size, (y + 0.5) / size
+            if flow:
+                v = (v - t) % 1  # runs down the face
+            drift = 0 if flow else t
+            shade = math.sin(tau * (u + v + drift)) + 0.7 * math.sin(tau * (u - v))
+            swirl = math.sin(tau * (u + 0.22 * math.sin(tau * (v + drift)) + 0.5 * v))
+            sparkle = (x * 7 + y * 13 + frame * 5) % 97 == 0
+            if sparkle:
+                c = JELLY_SHINE
+            elif swirl > 0.965:
+                c = JELLY_PURPLE if math.sin(tau * (v + u)) > 0.3 else JELLY_PINK
+            elif swirl > 0.9:
+                c = JELLY_HONEY_LIGHT
+            elif shade > 1.25:
+                c = JELLY_HONEY_LIGHT
+            elif shade < -1.25:
+                c = JELLY_HONEY_DARK
+            else:
+                c = JELLY_HONEY
+            row.append(c)
         rows.append(row)
     return rows
+
+
+def frames_strip(make, size, count):
+    rows = []
+    for f in range(count):
+        rows.extend(make(size, f, count))
+    return rows
+
+
+def mcmeta(path, frametime):
+    with open(path + '.mcmeta', 'w') as f:
+        f.write('{\n  "animation": {\n    "frametime": %d\n  }\n}\n' % frametime)
 
 
 def pollen():
@@ -192,7 +229,9 @@ def bucket(fill):
         rows[4][x] = IRON_DARK
         rows[5][x] = fill
         rows[6][x] = fill if 4 <= x <= 11 else rows[6][x]
-    rows[5][5] = JELLY_LIGHT
+    rows[5][5] = JELLY_HONEY_LIGHT
+    rows[5][8] = JELLY_PINK
+    rows[6][10] = JELLY_PURPLE
     return rows
 
 
@@ -232,6 +271,33 @@ png(os.path.join(ROOT, 'item', 'bottled_bee.png'), bottled_bee(hexc(0xF2C232)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_nether.png'), bottled_bee(hexc(0xE0442C)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_end.png'), bottled_bee(hexc(0xA866F0)))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
-png(os.path.join(ROOT, 'item', 'royal_jelly_bucket.png'), bucket(JELLY))
-png(os.path.join(ROOT, 'block', 'royal_jelly_still.png'), jelly(16))
-png(os.path.join(ROOT, 'block', 'royal_jelly_flow.png'), jelly(32))
+def jelly_block(face):
+    """A Royal Jelly Block like a honey block: a see-through jelly shell ('bottom', used for every outer face) around
+    a jelly core ('top' and 'side', inset by a pixel) with a rim."""
+    rows = jelly(16)
+    out = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            r, g, b, _ = rows[y][x]
+            edge = x in (0, 15) or y in (0, 15)
+            if face == 'bottom':
+                row.append((r, g, b, 230 if edge else 150))
+            elif edge or x in (1, 14) or y in (1, 14):
+                row.append(JELLY_HONEY_DARK if face == 'side' and y in (0, 1) else JELLY_HONEY_LIGHT if edge else (r, g, b, 255))
+            else:
+                row.append((r, g, b, 255))
+        out.append(row)
+    return out
+
+
+png(os.path.join(ROOT, 'item', 'royal_jelly_bucket.png'), bucket(JELLY_HONEY))
+for face in ('top', 'side', 'bottom'):
+    png(os.path.join(ROOT, 'block', f'royal_jelly_block_{face}.png'), jelly_block(face))
+# animated like Create's honey: the still texture swirls slowly, the flow texture runs down
+STILL = os.path.join(ROOT, 'block', 'royal_jelly_still.png')
+FLOW = os.path.join(ROOT, 'block', 'royal_jelly_flow.png')
+png(STILL, frames_strip(lambda size, f, n: jelly(size, f, n), 16, 32))
+mcmeta(STILL, 3)
+png(FLOW, frames_strip(lambda size, f, n: jelly(size, f, n, flow=True), 32, 16))
+mcmeta(FLOW, 2)

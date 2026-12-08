@@ -66,6 +66,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
   bees fly 1.5 times as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
   arrival time show it.
+- **Royal Jelly Block.** A honey block made of jelly: slows you, you slide down its sides, and a piston drags blocks
+  stuck to it (but not slime). Compact 1000 mB of Royal Jelly into one; heated mixing melts it back.
 
 ## Flight times
 
@@ -105,7 +107,9 @@ The numbers are in `StickyConfig`.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen and the Royal Jelly bucket: `textures/item/pollen.png`, `textures/item/royal_jelly_bucket.png`. Royal Jelly
-  as a fluid: `textures/block/royal_jelly_still.png` and `royal_jelly_flow.png` (32x32; add a `.mcmeta` to animate).
+  as a fluid: `textures/block/royal_jelly_still.png` (16x16 frames, 32 of them) and `royal_jelly_flow.png` (32x32
+  frames, 16), each animated by its `.mcmeta`. Royal Jelly Block: `textures/block/royal_jelly_block_{top,side,bottom}.png`
+  (like the honey block's model: `bottom` is the see-through outer shell on every face, `top` and `side` the core).
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
   (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
   at the top of `HiveLinkScreen`.

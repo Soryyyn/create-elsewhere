@@ -82,5 +82,6 @@
   "item.create_sticky.grease_tube": "Empty Grease Tube",
   "create_sticky.grease.still_greased": "Still greased (%s%% left)",
   "create_sticky.goggles.greased": "Greased: %s%% left (-25%% stress)",
-  "create_sticky.goggles.not_greased": "Not greased"
+  "create_sticky.goggles.not_greased": "Not greased",
+  "block.create_sticky.royal_jelly_block": "Royal Jelly Block"
 }

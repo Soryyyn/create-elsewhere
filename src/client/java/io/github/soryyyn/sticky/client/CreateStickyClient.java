@@ -28,7 +28,7 @@ public class CreateStickyClient implements ClientModInitializer {
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);
         // Royal Jelly: textures block/royal_jelly_still and _flow, fog like Create's honey
         AllFluidConfigs.model(StickyFluids.ROYAL_JELLY);
-        AllFluidConfigs.fog(StickyFluids.ROYAL_JELLY, ARGB.vector3fFromRGB24(0xF2DE8C), () -> 1 / 8f);
+        AllFluidConfigs.fog(StickyFluids.ROYAL_JELLY, ARGB.vector3fFromRGB24(0xEBAA62), () -> 1 / 8f);
         // joined hive blocks look like one hive (connected textures, like Create's fluid tanks)
         AllModels.register(StickyBlocks.APIARY, CTModel.of(new HiveCTBehaviour()));
         EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));

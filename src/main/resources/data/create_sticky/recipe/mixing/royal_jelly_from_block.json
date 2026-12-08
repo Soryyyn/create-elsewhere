@@ -1,0 +1,13 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    "create_sticky:royal_jelly_block"
+  ],
+  "fluid_results": [
+    {
+      "amount": 81000,
+      "id": "create_sticky:royal_jelly"
+    }
+  ]
+}

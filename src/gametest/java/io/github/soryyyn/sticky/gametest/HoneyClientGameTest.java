@@ -80,6 +80,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos HIVE_A = new BlockPos(-8, Y1, 7);
     private static final BlockPos HIVE_B = new BlockPos(8, Y1, 7);
     private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
+    private static final BlockPos JELLY_PISTON = new BlockPos(-12, Y1, -6);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
 
     private final List<String> failures = new ArrayList<>();
@@ -256,6 +257,24 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 long took = BeeFlights.now(s) - left[0];
                 // 16 blocks: 2 s + 1 s per 16 blocks = 60 ticks on honey, 40 on jelly (1.5 times as fast)
                 check(took >= 36 && took <= 46, "on jelly the trip takes 40 ticks: " + took + " ticks");
+            });
+
+            // a Royal Jelly Block is a honey block: a piston drags what sticks to it, but not slime
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                level.setBlockAndUpdate(JELLY_PISTON, Blocks.PISTON.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.EAST));
+                level.setBlockAndUpdate(JELLY_PISTON.east(), StickyBlocks.ROYAL_JELLY_BLOCK.defaultBlockState());
+                level.setBlockAndUpdate(JELLY_PISTON.east().south(), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(JELLY_PISTON.east().above(), Blocks.SLIME_BLOCK.defaultBlockState());
+                level.setBlockAndUpdate(JELLY_PISTON.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            });
+            context.waitTicks(10);
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                check(level.getBlockState(JELLY_PISTON.east(2)).is(StickyBlocks.ROYAL_JELLY_BLOCK), "jelly pushed");
+                check(level.getBlockState(JELLY_PISTON.east(2).south()).is(Blocks.STONE), "stone stuck to it moved");
+                check(level.getBlockState(JELLY_PISTON.east().above()).is(Blocks.SLIME_BLOCK), "slime stayed");
             });
 
             // Honey Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time

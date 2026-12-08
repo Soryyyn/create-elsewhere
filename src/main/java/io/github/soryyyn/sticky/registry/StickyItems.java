@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 
 public final class StickyItems {
     public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
+    public static final BlockItem ROYAL_JELLY_BLOCK = registerBlock("royal_jelly_block", StickyBlocks.ROYAL_JELLY_BLOCK);
     public static final BottledBeeItem BOTTLED_BEE = register("bottled_bee", BottledBeeItem::new);
     public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
     /** Sheared off bees full of nectar; goes into Royal Jelly. */

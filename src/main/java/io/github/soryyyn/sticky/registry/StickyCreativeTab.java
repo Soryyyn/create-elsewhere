@@ -31,6 +31,7 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.HONEY_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);
                 output.accept(StickyFluids.ROYAL_JELLY_BUCKET);
+                output.accept(StickyItems.ROYAL_JELLY_BLOCK);
                 for (BeeVariant variant : BeeVariant.values())
                     output.accept(BottledBeeItem.of(variant));
             })

@@ -2,12 +2,14 @@ package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.hive.ApiaryBlock;
+import io.github.soryyyn.sticky.honey.RoyalJellyBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -18,6 +20,10 @@ public final class StickyBlocks {
             .mapColor(MapColor.COLOR_YELLOW)
             .sound(SoundType.WOOD)
             .strength(2.0F));
+
+    /** Like a honey block, of Royal Jelly. */
+    public static final RoyalJellyBlock ROYAL_JELLY_BLOCK = register("royal_jelly_block", RoyalJellyBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.HONEY_BLOCK).mapColor(MapColor.COLOR_ORANGE));
 
     private StickyBlocks() {
     }
