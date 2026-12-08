@@ -223,23 +223,24 @@ GLAZE_LIGHT = _hsv(42, 0.80, 0.95, 70)
 GLAZE_SHINE = _hsv(48, 0.20, 1.0, 120)
 
 
-# Thick drops of honey on top of the film, where it pooled: opaque, glossy, hue-shifted like the film.
-GLOB_EDGE = _hsv(20, 0.90, 0.62, 215)
-GLOB = _hsv(32, 0.92, 0.86, 200)
-GLOB_LIGHT = _hsv(44, 0.80, 1.0, 210)
-GLOB_SHINE = _hsv(50, 0.18, 1.0, 235)
-# each drop: its pixels as rows of characters, at a spot on the tile (e = edge, o = body, l = light, s = shine)
-GLOBS = [((2, 1), ['.sl.', 'lloe', 'oooe', '.ee.']),
-         ((10, 4), ['sl.', 'loe', 'oee']),
-         ((5, 9), ['.slo.', 'llooe', '.oee.']),
-         ((12, 12), ['sl', 'lo', 'oe', 'e.']),
-         ((0, 13), ['so', 'ee'])]
+# Small beads of honey on the film, where it pooled a little: a pixel or two, glossier than the film but still soft.
+GLOB_EDGE = _hsv(22, 0.85, 0.66, 140)
+GLOB = _hsv(32, 0.85, 0.86, 135)
+GLOB_LIGHT = _hsv(44, 0.70, 1.0, 145)
+GLOB_SHINE = _hsv(50, 0.18, 1.0, 165)
+# each bead: its pixels as rows of characters, at a spot on the tile (e = edge, o = body, l = light, s = shine)
+GLOBS = [((2, 1), ['so']),
+         ((10, 4), ['s', 'o']),
+         ((5, 9), ['lo']),
+         ((13, 12), ['o']),
+         ((14, 6), ['s']),
+         ((7, 14), ['l'])]
 
 
 def honey_coat(keep=1.0):
-    """The film of honey on a rail: patches two pixels across in four shades, with a few thick drops, tiling every
+    """The film of honey on a rail: patches two pixels across in four shades, with a few small beads, tiling every
     way. With keep under 1, only that share of it, for where the honey thins out towards plain track: film pixels go
-    one by one, drops go whole, and a thinner film keeps only what a thicker one has."""
+    one by one, beads go whole, and a thinner film keeps only what a thicker one has."""
     import random
     rnd = random.Random(11)
     cells = [[rnd.random() for _ in range(8)] for _ in range(8)]
