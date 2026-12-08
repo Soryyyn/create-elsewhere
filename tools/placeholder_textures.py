@@ -131,40 +131,9 @@ def apiary_bottom(joined=0):
     return rows
 
 
-GLASS, GLASS_EDGE = hexc(0xCFE6F0, 150), hexc(0xF4FBFF, 230)
-CORK = hexc(0x9C6B3C)
-BLACK = hexc(0x2A2118)
-WING = hexc(0xFFFFFF, 210)
-
-
+# The textures below use these shades.
 WOOD, WOOD_DARK, WOOD_LIGHT = hexc(0xB98A55), hexc(0x7E5634), hexc(0xD8AE74)
-CAGE_INSIDE, CAGE_BAR, BRASS = hexc(0x3A2B21), hexc(0xC4C9CF), hexc(0xE6B34A)
-
-
-def bee_cage(body=None):
-    """A beekeeper's queen cage: a wooden block with a barred window, brass corners; a bee inside if body is given."""
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    for y in range(3, 13):
-        for x in range(1, 15):
-            rows[y][x] = WOOD_LIGHT if y == 3 else WOOD_DARK if y == 12 or x in (1, 14) else WOOD
-    for y in range(5, 11):
-        for x in range(3, 13):
-            rows[y][x] = CAGE_INSIDE
-    if body:
-        for y in range(7, 10):
-            for x in range(5, 11):
-                rows[y][x] = BLACK if x in (6, 8) else body
-        rows[8][10] = BLACK
-        for x in (6, 7, 8):
-            rows[6][x] = WING
-    for y in range(5, 11):
-        for x in (4, 11):
-            rows[y][x] = CAGE_BAR
-    for x in range(5, 11):
-        rows[5][x] = CAGE_BAR
-    for x, y in ((1, 3), (14, 3), (1, 12), (14, 12)):
-        rows[y][x] = BRASS
-    return rows
+BRASS = hexc(0xE6B34A)
 
 
 POLLEN, POLLEN_DARK, POLLEN_LIGHT = hexc(0xF2B627), hexc(0xC98712), hexc(0xFFE36A)
@@ -214,11 +183,6 @@ for n, joined in enumerate(RECTANGLE_WITHOUT_SINGLE, 1):
     png(os.path.join(ROOT, 'block', 'apiary_top_connected', f'{n}.png'),
         apiary_top(joined, entrance=joined == UP | DOWN | LEFT | RIGHT))
     png(os.path.join(ROOT, 'block', 'apiary_bottom_connected', f'{n}.png'), apiary_bottom(joined))
-png(os.path.join(ROOT, 'item', 'bee_cage.png'), bee_cage())
-png(os.path.join(ROOT, 'item', 'caged_bee.png'), bee_cage(hexc(0xF2C232)))
-png(os.path.join(ROOT, 'item', 'caged_bee_crimson.png'), bee_cage(hexc(0xC8283C)))
-png(os.path.join(ROOT, 'item', 'caged_bee_warped.png'), bee_cage(hexc(0x2FA594)))
-png(os.path.join(ROOT, 'item', 'caged_bee_end.png'), bee_cage(hexc(0xE8E2B8)))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).
 

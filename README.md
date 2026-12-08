@@ -122,8 +122,11 @@ The numbers are in `StickyConfig`.
   (seam on top, a window); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
   the outer columns the brass corner strips. The lid and windows are see-through (alpha below 255): the honey is
   drawn inside (`ApiaryRenderer`), 2 px in from the walls, from 2 px above the bottom to 3 px under the top.
-- Bee Cage: `textures/item/bee_cage.png`; caged bees: `textures/item/caged_bee{,_crimson,_warped,_end}.png` (warm, cold, cherry and swamp bees use the
-  plain caged bee).
+- Bee Cage: a 3D model, `models/item/bee_cage.json` with `textures/item/bee_cage.png` (64x64, 2 texels per model
+  pixel: planks, end grain, wire screen, brass bands, candy plug; the layout is at the top of
+  `tools/bee_cage_model.py`, which writes both). The screen's see-through pixels show the bee. A Caged Bee is the same
+  cage with the real bee model inside (`CagedBeeSpecialRenderer`), small, wings folded, in its variant's colours and
+  glow, so it needs no art of its own. Move or resize the bee there (`SCALE`, `place`) if you change the chamber.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.

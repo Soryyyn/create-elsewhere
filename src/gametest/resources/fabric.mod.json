@@ -14,7 +14,8 @@
       "io.github.soryyyn.sticky.gametest.JellyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.BeeLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.BeeBiomeClientGameTest",
-      "io.github.soryyyn.sticky.gametest.FreshAnimationsClientGameTest"
+      "io.github.soryyyn.sticky.gametest.FreshAnimationsClientGameTest",
+      "io.github.soryyyn.sticky.gametest.CageLookClientGameTest"
     ]
   },
   "mixins": [

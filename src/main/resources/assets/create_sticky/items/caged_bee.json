@@ -1,34 +1,18 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:component",
-    "component": "create_sticky:bee_variant",
-    "cases": [
+    "type": "minecraft:composite",
+    "models": [
       {
-        "when": "crimson",
-        "model": {
-          "type": "minecraft:model",
-          "model": "create_sticky:item/caged_bee_crimson"
-        }
+        "type": "minecraft:model",
+        "model": "create_sticky:item/bee_cage"
       },
       {
-        "when": "warped",
+        "type": "minecraft:special",
+        "base": "create_sticky:item/bee_cage",
         "model": {
-          "type": "minecraft:model",
-          "model": "create_sticky:item/caged_bee_warped"
-        }
-      },
-      {
-        "when": "end",
-        "model": {
-          "type": "minecraft:model",
-          "model": "create_sticky:item/caged_bee_end"
+          "type": "create_sticky:caged_bee"
         }
       }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "create_sticky:item/caged_bee"
-    }
+    ]
   }
 }

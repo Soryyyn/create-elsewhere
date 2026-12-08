@@ -8,7 +8,8 @@
     "StockKeeperRequestScreenAccessor",
     "KineticTooltipGreaseMixin",
     "PalettedSpriteAnimationMixin",
-    "LazyLoadedImageAccessor"
+    "LazyLoadedImageAccessor",
+    "SpecialModelRenderersMixin"
   ],
   "injectors": {
     "defaultRequire": 1
