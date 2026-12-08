@@ -23,8 +23,12 @@ public class PollenDusterTooltip extends KineticTooltipBehaviour<PollenDusterBlo
         lang.translate("goggles.duster.pollen", pollen).style(pollen > 0 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY)
             .forGoggles(tooltip, 1);
         if (blockEntity.getSpeed() != 0)
-            new LangBuilder(CreateSticky.ID).translate("goggles.duster.reach", blockEntity.reach())
+        {
+            float seconds = PollenDusterBlockEntity.interval(blockEntity.getSpeed()) / 20f;
+            new LangBuilder(CreateSticky.ID)
+                .translate("goggles.duster.rate", String.format(java.util.Locale.ROOT, "%.1f", seconds))
                 .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+        }
         return true;
     }
 }

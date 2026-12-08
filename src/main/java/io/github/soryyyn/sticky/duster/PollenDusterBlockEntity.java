@@ -31,15 +31,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every {@link #INTERVAL} ticks while it turns and holds pollen, dusts one crop that can still grow in the 3x3 tunnel
- * ahead (as far as {@link #reach} and the first solid block), like bone meal. One pollen dusts {@link #PER_POLLEN}
- * times. On the client it blows a cloud of pollen puffs as far as it reaches.
+ * Hung above a field facing down (or facing any other way), it covers the {@link #SIZE}x{@link #SIZE}x{@link #SIZE}
+ * blocks in front of it: while it turns and holds pollen it dusts one crop there that can still grow, like bone meal,
+ * every {@link #interval} ticks (faster shafts dust more often). One pollen dusts {@link #PER_POLLEN} times. On the
+ * client it blows a cloud of pollen puffs over the whole area.
  */
 public class PollenDusterBlockEntity extends KineticBlockEntity {
-    public static final int INTERVAL = 30;
     public static final int PER_POLLEN = 4;
-    public static final int MIN_REACH = 2;
-    public static final int MAX_REACH = 8;
+    /** The area it covers: this many blocks deep, and this many wide both ways across, centred on it. */
+    public static final int SIZE = 5;
 
     /** The pollen it blows: one slot, pollen only. */
     public final PollenSlot pollen = new PollenSlot();
@@ -53,13 +53,9 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         super(StickyBlockEntityTypes.POLLEN_DUSTER, pos, state);
     }
 
-    /** How many blocks ahead it dusts at {@code speed} RPM: 2 at 16 RPM, 4 at 64, 6 at 128, 8 from 192 up. */
-    public static int reach(float speed) {
-        return Mth.clamp(MIN_REACH + (int) (Math.abs(speed) / 32), MIN_REACH, MAX_REACH);
-    }
-
-    public int reach() {
-        return reach(getSpeed());
+    /** Ticks between two dustings at {@code speed} RPM: 6 s at 16 RPM, 1.5 s at 64, 0.75 s at 128, 0.5 s from 192. */
+    public static int interval(float speed) {
+        return Mth.clamp(Math.round(1920 / Math.max(Math.abs(speed), 1)), 10, 120);
     }
 
     public Direction facing() {
@@ -91,7 +87,7 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         }
         if (!now || --cooldown > 0)
             return;
-        cooldown = INTERVAL;
+        cooldown = interval(getSpeed());
         BlockPos crop = pickCrop();
         if (crop == null)
             return;
@@ -105,31 +101,28 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         setChanged();
     }
 
-    /** The crops in the tunnel ahead that can still grow; one of them at random, or null. */
+    /** The crops in the area that can still grow; one of them at random, or null. */
     @Nullable BlockPos pickCrop() {
         List<BlockPos> crops = new ArrayList<>();
-        for (BlockPos pos : tunnel())
+        for (BlockPos pos : area())
             if (growable(pos))
                 crops.add(pos);
         return crops.isEmpty() ? null : crops.get(level.getRandom().nextInt(crops.size()));
     }
 
-    /** Every position of the 3x3 tunnel ahead, up to the reach or the first solid block on its middle line. */
-    public List<BlockPos> tunnel() {
+    /** Every position it covers: {@link #SIZE} blocks deep in front of it, {@link #SIZE} wide both ways across. */
+    public List<BlockPos> area() {
         Direction facing = facing();
         Direction.Axis[] across = across(facing.getAxis());
-        List<BlockPos> tunnel = new ArrayList<>();
-        int reach = reach();
-        for (int step = 1; step <= reach; step++) {
+        int half = SIZE / 2;
+        List<BlockPos> area = new ArrayList<>();
+        for (int step = 1; step <= SIZE; step++) {
             BlockPos middle = worldPosition.relative(facing, step);
-            BlockState state = level.getBlockState(middle);
-            if (state.isCollisionShapeFullBlock(level, middle))
-                break;
-            for (int a = -1; a <= 1; a++)
-                for (int b = -1; b <= 1; b++)
-                    tunnel.add(middle.relative(across[0], a).relative(across[1], b));
+            for (int a = -half; a <= half; a++)
+                for (int b = -half; b <= half; b++)
+                    area.add(middle.relative(across[0], a).relative(across[1], b));
         }
-        return tunnel;
+        return area;
     }
 
     private static Direction.Axis[] across(Direction.Axis axis) {
@@ -158,7 +151,7 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         level.playSound(null, pos, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 0.4f, 1.3f);
     }
 
-    /** Puffs of pollen from the front, spreading as they go; faster shafts blow more of them, and further. */
+    /** Puffs of pollen from the front, fanning out over the whole area; faster shafts blow more of them. */
     private void blowCloud() {
         RandomSource random = level.getRandom();
         float speed = Math.abs(getSpeed());
@@ -170,17 +163,18 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         Vec3 b = Vec3.atLowerCornerOf(Direction.fromAxisAndDirection(across[1], Direction.AxisDirection.POSITIVE)
             .getUnitVec3i());
         // the puffs slow down by 8% a tick (PollenParticle), so they get about 12.5 times their first speed far
-        double push = reach() / 12.5 * 1.1;
-        int puffs = speed >= 128 ? 3 : speed >= 48 ? 2 : 1;
+        double push = SIZE / 12.5 * (0.5 + random.nextDouble() * 0.6);
+        int puffs = speed >= 128 ? 4 : speed >= 48 ? 3 : 2;
         Vec3 front = Vec3.atCenterOf(worldPosition).add(out.scale(0.55));
         for (int i = 0; i < puffs; i++) {
-            double u = (random.nextDouble() - 0.5) * 0.7;
-            double v = (random.nextDouble() - 0.5) * 0.7;
+            double u = (random.nextDouble() - 0.5) * 0.8;
+            double v = (random.nextDouble() - 0.5) * 0.8;
             Vec3 at = front.add(a.scale(u)).add(b.scale(v));
-            // a cone: the further from the middle a puff starts, the more it fans out
-            Vec3 velocity = out.scale(push * (0.8 + random.nextDouble() * 0.4))
-                .add(a.scale(u * 0.06 + (random.nextDouble() - 0.5) * 0.02))
-                .add(b.scale(v * 0.06 + (random.nextDouble() - 0.5) * 0.02));
+            // a wide cone: a puff from the edge of the grate drifts out to the edge of the area, 2.5 blocks across
+            Vec3 velocity = out.scale(push)
+                .add(a.scale(u * 0.4 + (random.nextDouble() - 0.5) * 0.04))
+                .add(b.scale(v * 0.4 + (random.nextDouble() - 0.5) * 0.04));
+            push = SIZE / 12.5 * (0.5 + random.nextDouble() * 0.6);
             level.addParticle(StickyParticles.POLLEN, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z);
         }
     }

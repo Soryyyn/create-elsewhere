@@ -70,11 +70,12 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Royal Jelly Block.** A honey block made of jelly: slows you, you slide down its sides, and a piston drags blocks
   stuck to it (but not slime). Compact 1000 mB of Royal Jelly into one; heated mixing melts it back.
 - **Pollen Duster.** Built like an encased fan (an encased fan, two honeycomb and two pollen), driven by a shaft at its
-  back. It blows pollen over the crops in front of it, in a 3x3 tunnel up to the first solid block: every 1.5 s it
-  grows one crop there that can still grow, like bone meal, with a golden sparkle. One pollen lasts 4 times. Faster
-  shafts blow further: 2 blocks at 16 RPM, 4 at 64, 6 at 128, 8 from 192 RPM up. Pollen goes in by hand, funnel or
-  hopper; goggles show how much it holds and how far it reaches. What it grows is the `create_sticky:dustable` block
-  tag (crops, sweet berries, cocoa). It counts as 2 stress units per RPM, like the fan.
+  back. Hang it above a field facing down (look down as you place it): it covers the 5x5x5 blocks in front of it and
+  grows one crop there that can still grow, like bone meal, with a golden sparkle, while a cloud of pollen drifts down
+  over the whole area. One pollen lasts 4 times. Faster shafts dust more often: every 6 s at 16 RPM, 1.5 s at 64,
+  0.75 s at 128, 0.5 s from 192 RPM up. Pollen goes in by hand, funnel or hopper; goggles show how much it holds and
+  how often it dusts. What it grows is the `create_sticky:dustable` block tag (crops, sweet berries, cocoa). It counts
+  as 2 stress units per RPM, like the fan.
 - **Honeyed Tracks.** Use a honey bottle on a Create track to coat it: a train with a bogey on honey brakes down to a
   quarter of its top speed, smoothly, and speeds up again once it's off. A slow zone before a station or a bend,
   without signals. A water bottle or bucket washes the honey off, and so does water on the track; breaking the track

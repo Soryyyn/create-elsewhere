@@ -87,5 +87,5 @@
   "block.create_sticky.pollen_duster": "Pollen Duster",
   "create_sticky.goggles.duster": "Pollen Duster:",
   "create_sticky.goggles.duster.pollen": "%s pollen",
-  "create_sticky.goggles.duster.reach": "Reaches %s blocks"
+  "create_sticky.goggles.duster.rate": "Dusts a crop every %s s"
 }

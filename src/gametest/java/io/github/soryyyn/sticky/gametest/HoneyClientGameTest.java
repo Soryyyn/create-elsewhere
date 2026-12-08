@@ -90,7 +90,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
     private static final BlockPos JELLY_PISTON = new BlockPos(-12, Y1, -6);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
-    private static final BlockPos DUSTER = new BlockPos(-9, Y1, -2);
+    private static final BlockPos DUSTER = new BlockPos(-8, Y1 + 3, -2);
     private static final BlockPos TRACK = new BlockPos(3, Y1, 3);
 
     private final List<String> failures = new ArrayList<>();
@@ -350,38 +350,45 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(point.insert(null, back, true) == back, "and refuses a second coat");
             });
 
-            // Pollen Duster: grows the crops ahead like bone meal; 2 blocks at 16 RPM, 6 at 128
+            // Pollen Duster: hung 3 blocks above a field, facing down, it grows the crops in the 5x5x5 under it
+            BlockPos field = DUSTER.below(3);
+            List<BlockPos> inside = List.of(field.offset(-2, 0, -2), field.offset(2, 0, 2), field);
+            BlockPos outside = field.offset(3, 0, 0);
+            server.runCommand("gamerule random_tick_speed 0");
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (int step : new int[] {2, 4, 6}) {
-                    BlockPos crop = DUSTER.east(step);
-                    level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+                for (int dx = -2; dx <= 3; dx++)
+                    for (int dz = -2; dz <= 2; dz++)
+                        level.setBlockAndUpdate(field.offset(dx, -1, dz), Blocks.FARMLAND.defaultBlockState());
+                for (BlockPos crop : inside)
                     level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState());
-                }
+                level.setBlockAndUpdate(outside, Blocks.WHEAT.defaultBlockState());
                 if (level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity duster) {
                     duster.pollen.setItem(0, new ItemStack(StickyItems.POLLEN, 3));
                     duster.pollen.setChanged();
                 }
-                if (level.getBlockEntity(DUSTER.west()) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(16);
-                check(PollenDusterBlockEntity.reach(16) == 2 && PollenDusterBlockEntity.reach(128) == 6
-                    && PollenDusterBlockEntity.reach(256) == 8, "reach grows with speed");
+                if (level.getBlockEntity(DUSTER.above()) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(64);
+                check(PollenDusterBlockEntity.interval(16) == 120 && PollenDusterBlockEntity.interval(64) == 30
+                    && PollenDusterBlockEntity.interval(256) == 10, "faster shafts dust more often");
             });
-            waitUntil(context, server, s -> wheatAge(s, DUSTER.east(2)) > 0, 200, "the duster grows the near wheat");
-            context.waitTicks(100);
+            waitUntil(context, server, s -> inside.stream().anyMatch(crop -> wheatAge(s, crop) > 0), 200,
+                "the duster grows a crop under it");
             server.runOnServer(s -> {
-                check(wheatAge(s, DUSTER.east(4)) == 0 && wheatAge(s, DUSTER.east(6)) == 0,
-                    "at 16 RPM it doesn't reach 4 blocks");
                 PollenDusterBlockEntity duster = (PollenDusterBlockEntity) s.overworld().getBlockEntity(DUSTER);
                 check(duster.pollenCount() == 2, "the first pollen dusts several times: " + duster.pollenCount() + " left");
-                if (s.overworld().getBlockEntity(DUSTER.west()) instanceof CreativeMotorBlockEntity motor)
+                if (s.overworld().getBlockEntity(DUSTER.above()) instanceof CreativeMotorBlockEntity motor)
                     motor.generatedSpeed.setValue(128);
             });
             context.waitTicks(10);
             check(context.computeOnClient(mc -> mc.level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity seen
                 && seen.dusting()), "the client knows it blows pollen");
-            shot(context, server, "pollen_duster", new Vec3(-5.5, Y + 3.5, 3.5), new Vec3(-5.5, Y1 + 0.3, -2));
-            waitUntil(context, server, s -> wheatAge(s, DUSTER.east(6)) > 0, 900, "at 128 RPM it reaches 6 blocks");
+            shot(context, server, "pollen_duster", Vec3.atBottomCenterOf(field).add(0, 1, 7),
+                Vec3.atBottomCenterOf(field).add(0, 1.2, 0));
+            waitUntil(context, server, s -> inside.stream().allMatch(crop -> wheatAge(s, crop) > 0), 900,
+                "it reaches the corners of its 5x5");
+            server.runOnServer(s -> check(wheatAge(s, outside) == 0, "it leaves the wheat outside its 5x5 alone"));
+            server.runCommand("gamerule random_tick_speed 3");
 
             // Honeyed Tracks: a honey bottle coats a track, water washes it off, trains on it brake to a quarter
             server.runCommand(setblock(TRACK, "create:track[shape=xo]"));
@@ -539,8 +546,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             setblock(GREASE_MIXER.east(), "create:cogwheel[axis=y]"),
             setblock(GREASE_MIXER.east().above(), "create:creative_motor[facing=down]"),
             setblock(GREASE_MILLSTONE, "create:millstone"),
-            setblock(DUSTER.west(), "create:creative_motor[facing=east]"),
-            setblock(DUSTER, "create_sticky:pollen_duster[facing=east]"),
+            setblock(DUSTER.above(), "create:creative_motor[facing=down]"),
+            setblock(DUSTER, "create_sticky:pollen_duster[facing=down]"),
             "tp @a 0 " + Y1 + " 6");
     }
 
