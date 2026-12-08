@@ -43,6 +43,7 @@ public class CreateStickyClient implements ClientModInitializer {
             io.github.soryyyn.sticky.registry.StickyParticles.POLLEN,
             io.github.soryyyn.sticky.client.duster.PollenParticle.Provider::new);
         io.github.soryyyn.sticky.client.tracks.HoneyedTrackParticles.register();
+        io.github.soryyyn.sticky.client.soles.StickySolesClient.register();
         EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));
     }
 }

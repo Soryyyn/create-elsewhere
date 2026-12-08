@@ -79,6 +79,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   quarter of its top speed, smoothly, and speeds up again once it's off. A slow zone before a station or a bend,
   without signals. A water bottle or bucket washes the honey off, and so does water on the track; breaking the track
   takes the honey with it.
+- **Sticky Soles.** Craft any boots with a honey bottle (they keep their enchantments). Standing still on a moving
+  contraption or train, you stay on the spot under your feet and turn with it, however fast it goes or spins. Walk and
+  the spot moves with you; jump or walk off and you let go until you land on it again. Each contraption you get on
+  uses one of 32 coats (getting back on the same one is free); craft again with honey to top up.
 
 ## Flight times
 
