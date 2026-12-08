@@ -87,7 +87,5 @@
   "block.create_sticky.pollen_duster": "Pollen Duster",
   "create_sticky.goggles.duster": "Pollen Duster:",
   "create_sticky.goggles.duster.pollen": "%s pollen",
-  "create_sticky.goggles.duster.reach": "Reaches %s blocks",
-  "create_sticky.sticky_soles": "Sticky Soles: %s rides left",
-  "create_sticky.sticky_soles.tooltip": "Keeps you stuck to moving contraptions and trains"
+  "create_sticky.goggles.duster.reach": "Reaches %s blocks"
 }

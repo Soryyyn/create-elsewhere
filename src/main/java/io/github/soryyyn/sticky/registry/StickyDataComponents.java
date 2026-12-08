@@ -28,12 +28,6 @@ public final class StickyDataComponents {
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
             .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
-    /** Coats of honey left on a pair of boots (Sticky Soles): one per contraption ridden. */
-    public static final DataComponentType<Integer> STICKY_SOLES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("sticky_soles"),
-        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(1, 64))
-            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
-
     private StickyDataComponents() {
     }
 
