@@ -163,15 +163,100 @@ POLLEN, POLLEN_DARK, POLLEN_LIGHT = hexc(0xF2B627), hexc(0xC98712), hexc(0xFFE36
 IRON, IRON_DARK = hexc(0xC6C6C6), hexc(0x6F6F6F)
 
 
-JELLY_HONEY, JELLY_HONEY_DARK, JELLY_HONEY_LIGHT = hexc(0xEDB447), hexc(0xCF8E26), hexc(0xF9D97A)
-JELLY_PINK, JELLY_PURPLE, JELLY_SHINE = hexc(0xE88BB9), hexc(0xB47AD8), hexc(0xFBE3EE)
+JELLY_HONEY = hexc(0xF4D489)
 
 
-def jelly(size, frame=0, frames=1, flow=False):
-    """Royal Jelly: smooth honey with one thin pink-to-purple swirl through each tile and a pale sparkle here and
-    there. Every sine runs a whole number of times across the tile and the animation, so it tiles and loops."""
+def _lattice(n, seed):
+    """An n x n grid of random values, the same for the same seed."""
+    import random
+    rnd = random.Random(seed)
+    return [[rnd.random() for _ in range(n)] for _ in range(n)]
+
+
+def _noise(grid, u, v):
+    """Smooth value noise that wraps around (tiles) on [0, 1) in both directions."""
+    n = len(grid)
+    x, y = (u % 1) * n, (v % 1) * n
+    x0, y0 = int(x), int(y)
+    fx, fy = x - x0, y - y0
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a = grid[y0 % n][x0 % n] + (grid[y0 % n][(x0 + 1) % n] - grid[y0 % n][x0 % n]) * sx
+    b = grid[(y0 + 1) % n][x0 % n] + (grid[(y0 + 1) % n][(x0 + 1) % n] - grid[(y0 + 1) % n][x0 % n]) * sx
+    return a + (b - a) * sy
+
+
+def _fbm(grids, u, v):
+    total, weight, norm = 0.0, 1.0, 0.0
+    for grid in grids:
+        total += _noise(grid, u, v) * weight
+        norm += weight
+        weight *= 0.5
+    return total / norm
+
+
+def _mix(c1, c2, t):
+    return tuple(round(a + (b - a) * t) for a, b in zip(c1, c2))
+
+
+def _ramp(stops, t):
+    t = min(max(t, 0.0), 1.0)
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            return _mix(c0, c1, (t - t0) / (t1 - t0))
+    return stops[-1][1]
+
+
+# Royal Jelly is creamy and pearly: smooth pale gold swirls, glossy ivory streaks, and pink and lilac ribbons where
+# the light catches it
+JELLY_RAMP = [(0.0, (0xE3, 0xAE, 0x55)), (0.4, (0xEF, 0xC5, 0x74)), (0.75, (0xF6, 0xD8, 0x95)),
+              (1.0, (0xFA, 0xE6, 0xB4))]
+JELLY_GLOSS = (0xFF, 0xF6, 0xDE)
+JELLY_SHEEN_PINK, JELLY_SHEEN_LILAC = (0xF0, 0xA8, 0xCB), (0xBE, 0xA4, 0xEE)
+JELLY_GRIDS = [_lattice(2, 11), _lattice(4, 12)]
+JELLY_WARP = [_lattice(2, 21), _lattice(4, 22)]
+JELLY_STREAK = [_lattice(2, 31), _lattice(4, 32)]
+JELLY_RIBBON = [_lattice(2, 51), _lattice(4, 52)]
+JELLY_HUE = [_lattice(2, 41)]
+
+
+def jelly_color(u, v, swirl=0.0, step=1 / 16):
+    """The jelly at (u, v) of a tile one pixel = step wide; swirl turns the warp around (0..1 loops back)."""
     import math
     tau = 2 * math.pi
+    du = 0.1 * math.cos(tau * swirl)
+    dv = 0.1 * math.sin(tau * swirl)
+
+    def warped(pu, pv):
+        wu = _fbm(JELLY_WARP, pu + du, pv) - 0.5
+        wv = _fbm(JELLY_WARP, pu + 0.5, pv + dv) - 0.5
+        return pu + 0.6 * wu, pv + 0.6 * wv
+
+    su, sv = warped(u, v)
+    # the body: a few flat shades of gold (pixel art, not a blur)
+    n = min(max((_fbm(JELLY_GRIDS, su, sv) - 0.3) / 0.4, 0.0), 1.0)
+    color = _ramp(JELLY_RAMP, round(n * 4) / 4)
+    # a pearly ribbon: an unbroken pixel line where the ribbon noise crosses its middle, pink turning lilac
+    def ribbon(pu, pv):
+        return _fbm(JELLY_RIBBON, *warped(pu, pv)) - 0.5
+    here = ribbon(u, v)
+    across = [ribbon(u + step, v), ribbon(u, v + step), ribbon(u - step, v), ribbon(u, v - step)]
+    hue = min(max((_fbm(JELLY_HUE, su, sv) - 0.4) / 0.2, 0.0), 1.0)
+    tint = _mix(JELLY_SHEEN_PINK, JELLY_SHEEN_LILAC, round(hue * 2) / 2)
+    if here >= 0 and any(o < 0 for o in across[:2]):
+        return _mix(color, tint, 0.8)
+    if here >= 0 and any(o < 0 for o in across[2:]):
+        return _mix(color, tint, 0.35)
+    # glossy where the light catches the swirls' crests
+    gloss = _fbm(JELLY_STREAK, su + 0.3, sv)
+    if gloss > 0.7:
+        return JELLY_GLOSS
+    if gloss > 0.65:
+        return _mix(color, JELLY_GLOSS, 0.5)
+    return color
+
+
+def jelly(size, frame=0, frames=1, flow=False, alpha=255):
+    """Royal Jelly fluid: creamy pearl swirls that slowly turn (still) or run down (flow), tiling and looping."""
     t = frame / frames
     rows = []
     for y in range(size):
@@ -179,24 +264,10 @@ def jelly(size, frame=0, frames=1, flow=False):
         for x in range(size):
             u, v = (x + 0.5) / size, (y + 0.5) / size
             if flow:
-                v = (v - t) % 1  # runs down the face
-            drift = 0 if flow else t
-            shade = math.sin(tau * (u + v + drift)) + 0.7 * math.sin(tau * (u - v))
-            swirl = math.sin(tau * (u + 0.22 * math.sin(tau * (v + drift)) + 0.5 * v))
-            sparkle = (x * 7 + y * 13 + frame * 5) % 97 == 0
-            if sparkle:
-                c = JELLY_SHINE
-            elif swirl > 0.965:
-                c = JELLY_PURPLE if math.sin(tau * (v + u)) > 0.3 else JELLY_PINK
-            elif swirl > 0.9:
-                c = JELLY_HONEY_LIGHT
-            elif shade > 1.25:
-                c = JELLY_HONEY_LIGHT
-            elif shade < -1.25:
-                c = JELLY_HONEY_DARK
+                r, g, b = jelly_color(u, (v - t) % 1, step=1 / size)
             else:
-                c = JELLY_HONEY
-            row.append(c)
+                r, g, b = jelly_color(u, v, t, step=1 / size)
+            row.append((r, g, b, alpha))
         rows.append(row)
     return rows
 
@@ -235,9 +306,10 @@ def bucket(fill):
         rows[4][x] = IRON_DARK
         rows[5][x] = fill
         rows[6][x] = fill if 4 <= x <= 11 else rows[6][x]
-    rows[5][5] = JELLY_HONEY_LIGHT
-    rows[5][8] = JELLY_PINK
-    rows[6][10] = JELLY_PURPLE
+    # a creamy glint and a touch of the pink and lilac sheen
+    rows[5][5] = hexc(0xFDF0CE)
+    rows[5][8] = JELLY_SHEEN_PINK + (255,)
+    rows[6][10] = JELLY_SHEEN_LILAC + (255,)
     return rows
 
 
@@ -278,21 +350,26 @@ png(os.path.join(ROOT, 'item', 'bottled_bee_nether.png'), bottled_bee(hexc(0xE04
 png(os.path.join(ROOT, 'item', 'bottled_bee_end.png'), bottled_bee(hexc(0xA866F0)))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
 def jelly_block(face):
-    """A Royal Jelly Block like a honey block: a see-through jelly shell ('bottom', used for every outer face) around
-    a jelly core ('top' and 'side', inset by a pixel) with a rim."""
-    rows = jelly(16)
+    """A Royal Jelly Block, built like a honey block: a clear jelly shell ('bottom', used for every outer face and
+    the core's underside) around a creamy core ('top' and 'side', inset by a pixel). The core is a bit more solid than
+    honey's, its sides darker towards the bottom, with a glint on top."""
     out = []
     for y in range(16):
         row = []
         for x in range(16):
-            r, g, b, _ = rows[y][x]
+            u, v = (x + 0.5) / 16, (y + 0.5) / 16
+            r, g, b = jelly_color(u, v)
             edge = x in (0, 15) or y in (0, 15)
             if face == 'bottom':
-                row.append((r, g, b, 230 if edge else 150))
-            elif edge or x in (1, 14) or y in (1, 14):
-                row.append(JELLY_HONEY_DARK if face == 'side' and y in (0, 1) else JELLY_HONEY_LIGHT if edge else (r, g, b, 255))
-            else:
-                row.append((r, g, b, 255))
+                if edge:
+                    r, g, b = _mix((r, g, b), (0xD9, 0xA2, 0x4E), 0.45)
+                row.append((r, g, b, 215 if edge else 120))
+                continue
+            if face == 'side':
+                r, g, b = _mix((r, g, b), (0xD2, 0x98, 0x48), max(0.0, (y - 6) / 9) * 0.35)
+            elif (x, y) in ((4, 3), (5, 3), (3, 4), (4, 4), (11, 11)):
+                r, g, b = 0xFF, 0xFD, 0xF4
+            row.append((r, g, b, 215))
         out.append(row)
     return out
 
