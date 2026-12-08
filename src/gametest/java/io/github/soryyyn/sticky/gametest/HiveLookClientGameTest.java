@@ -96,7 +96,8 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
                 check(tower != null && tower.honey().fill(StickyFluids.ROYAL_JELLY,
                     tower.honey().capacityMillibuckets() * 3 / 4) > 0, "tower three quarters full of jelly");
             });
-            context.waitTicks(10);
+            // a hive sends its honey to clients on every tenth game tick
+            context.waitTicks(30);
             context.runOnClient(mc -> {
                 check(mc.level.getBlockEntity(BIG) instanceof ApiaryBlockEntity big && big.isController()
                     && big.honey().millibuckets() > 0, "client sees the big hive's honey");
