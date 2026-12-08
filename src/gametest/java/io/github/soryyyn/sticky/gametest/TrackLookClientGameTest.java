@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 
 /**
  * A look at honeyed track, for the screenshots: the honey should sit on the rails, on straight, diagonal, sloped and
- * crossing track, with a plain straight track to compare.
+ * crossing track, and thin out where it runs on into plain track; with a plain straight track to compare.
  */
 public class TrackLookClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -39,8 +39,8 @@ public class TrackLookClientGameTest implements FabricClientGameTest {
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "fill -10 " + Y + " -12 10 " + Y + " 10 minecraft:smooth_stone",
                 "fill -10 " + Y1 + " -12 10 " + (Y + 10) + " 10 minecraft:air",
-                // straight: honeyed, and plain behind it
-                "fill -1 " + Y1 + " -4 1 " + Y1 + " -4 create:track[shape=xo]",
+                // straight: honeyed in the middle, running on into plain track both ways, and plain behind it
+                "fill -3 " + Y1 + " -4 3 " + Y1 + " -4 create:track[shape=xo]",
                 "fill -1 " + Y1 + " -8 1 " + Y1 + " -8 create:track[shape=xo]",
                 // a slope up to the north
                 "setblock 6 " + Y1 + " 1 create:track[shape=an]",
@@ -49,8 +49,8 @@ public class TrackLookClientGameTest implements FabricClientGameTest {
                 "setblock 6 " + (Y1 + 1) + " -1 create:track[shape=zo]",
                 // a crossing
                 "setblock 0 " + Y1 + " 4 create:track[shape=cr_o]"));
-            // a diagonal
-            for (int i = -1; i <= 1; i++)
+            // a diagonal, honeyed in the middle
+            for (int i = -2; i <= 2; i++)
                 commands.add("setblock " + (-6 + i) + " " + Y1 + " " + i + " create:track[shape=pd]");
             commands.forEach(server::runCommand);
             context.waitTicks(10);

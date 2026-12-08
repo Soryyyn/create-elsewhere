@@ -236,12 +236,15 @@ GLOBS = [((2, 1), ['.sl.', 'lloe', 'oooe', '.ee.']),
          ((0, 13), ['so', 'ee'])]
 
 
-def honey_coat():
+def honey_coat(keep=1.0):
     """The film of honey on a rail: patches two pixels across in four shades, with a few thick drops, tiling every
-    way."""
+    way. With keep under 1, only that share of it, for where the honey thins out towards plain track: film pixels go
+    one by one, drops go whole, and a thinner film keeps only what a thicker one has."""
     import random
     rnd = random.Random(11)
     cells = [[rnd.random() for _ in range(8)] for _ in range(8)]
+    thin = random.Random(23)
+    ranks = [[thin.random() for _ in range(16)] for _ in range(16)]
     rows = []
     for y in range(16):
         row = []
@@ -250,8 +253,11 @@ def honey_coat():
             row.append(CLEAR if r < 0.3 else GLAZE_DEEP if r < 0.5 else GLAZE if r < 0.88 else
                        GLAZE_LIGHT if r < 0.97 else GLAZE_SHINE)
         rows.append(row)
+    rows = [[p if ranks[y][x] < keep else CLEAR for x, p in enumerate(row)] for y, row in enumerate(rows)]
     shades = {'e': GLOB_EDGE, 'o': GLOB, 'l': GLOB_LIGHT, 's': GLOB_SHINE}
     for (gx, gy), shape in GLOBS:
+        if thin.random() >= keep:
+            continue
         for dy, line in enumerate(shape):
             for dx, ch in enumerate(line):
                 if ch in shades:
@@ -260,6 +266,9 @@ def honey_coat():
 
 
 png(os.path.join(ROOT, 'block', 'honey_coat.png'), honey_coat())
+# thinning out towards plain track, from the honeyed side
+for step, keep in enumerate((0.8, 0.6, 0.4, 0.2), 1):
+    png(os.path.join(ROOT, 'block', f'honey_coat_fade_{step}.png'), honey_coat(keep))
 
 
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).

@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.client.tracks;
 
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackShape;
+import io.github.soryyyn.sticky.tracks.HoneyedTracks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -21,6 +23,7 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -38,9 +41,16 @@ import org.joml.Vector3f;
  * looking up) or from the side, one tile to a block, shifted by a few quarter tiles that depend on the block's
  * position so its thicker drops don't repeat. Faces looking down, and faces their own texture leaves mostly
  * see-through, get none.
+ *
+ * <p>Where a rail runs on into track without honey, the film thins out over the last half block, in steps
+ * ({@code honey_coat_fade_1} to {@code _4}), so honeyed and plain track meet without a hard edge. Each block's film
+ * stops at the block's end, so two honeyed blocks don't lay honey twice where their rails overlap.
  */
 public final class HoneyCoat {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("create_sticky", "block/honey_coat");
+    private static final int FADES = 4;
+    /** How far from a plain neighbour the film starts to thin out, along the track. */
+    private static final float FADE = 0.5f;
     /** How far the film stands off the faces under it, so they don't flicker through. */
     private static final float LIFT = 0.002f;
     /** Rails reach higher than this over the track bed, ties don't (Create's: ties 0.13, rails 0.34; on a slope 0.07 and 0.28). */
@@ -57,74 +67,156 @@ public final class HoneyCoat {
     private HoneyCoat() {
     }
 
-    private record Key(BlockState state, int variant) {
+    /** A film: the block, its shift, and for each way whether its two ends run on into honey (bits +, - per way). */
+    private record Key(BlockState state, int variant, int ends) {
     }
 
-    /** The film for a track block, made once for each block state and shift (again after a resource reload). */
-    public static List<BlockStateModelPart> of(BlockState state, BlockPos pos) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
-            .getSprite(TEXTURE);
+    /** The full texture, and the thinner ones towards a plain neighbour. */
+    private record Sprites(TextureAtlasSprite full, TextureAtlasSprite[] fades) {
+    }
+
+    /**
+     * A way through the block: from the block's corner into a frame with y square to the track bed and z along the
+     * track; its rails' height over the bed, half its length, and whether its ends (+z, -z) run on into honey.
+     */
+    private record Bed(Matrix4f toBed, float rail, float half, boolean plusHoney, boolean minusHoney) {
+    }
+
+    /** The film for the track block at pos, made once for each look (again after a resource reload). */
+    public static List<BlockStateModelPart> of(Level level, BlockPos pos, BlockState state) {
+        TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+        TextureAtlasSprite sprite = atlas.getSprite(TEXTURE);
         if (sprite != cachedSprite) {
             CACHE.clear();
             cachedSprite = sprite;
         }
+        List<Vec3> axes = axes(state);
+        int ends = 0;
+        for (int i = 0; i < axes.size(); i++) {
+            if (honeyNext(level, pos, axes.get(i), 1))
+                ends |= 1 << (2 * i);
+            if (honeyNext(level, pos, axes.get(i), -1))
+                ends |= 2 << (2 * i);
+        }
         int variant = (int) Math.floorMod(Mth.getSeed(pos) >> 16, VARIANTS);
-        return CACHE.computeIfAbsent(new Key(state, variant), key -> build(key.state(), sprite, (variant & 3) / 4f,
-            (variant >> 2) / 4f));
+        return CACHE.computeIfAbsent(new Key(state, variant, ends), key -> {
+            TextureAtlasSprite[] fades = new TextureAtlasSprite[FADES];
+            for (int i = 0; i < FADES; i++)
+                fades[i] = atlas.getSprite(TEXTURE.withSuffix("_fade_" + (i + 1)));
+            return build(key, new Sprites(sprite, fades));
+        });
     }
 
-    private static List<BlockStateModelPart> build(BlockState state, TextureAtlasSprite sprite, float shiftU,
-        float shiftV) {
-        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+    /** The ways through a track block, as the axes Create gives its shape; none if it has no shape. */
+    private static List<Vec3> axes(BlockState state) {
+        List<Vec3> axes = new ArrayList<>();
+        if (state.hasProperty(TrackBlock.SHAPE) && state.getValue(TrackBlock.SHAPE) != TrackShape.NONE)
+            for (Vec3 axis : state.getValue(TrackBlock.SHAPE).getAxes())
+                if (axis.x * axis.x + axis.z * axis.z > 1.0E-8)
+                    axes.add(axis);
+        return axes;
+    }
+
+    /** Whether the track runs on into honey from this block along the axis (sign 1) or against it (-1). */
+    private static boolean honeyNext(Level level, BlockPos pos, Vec3 axis, int sign) {
+        BlockPos next = pos.offset(sign * (int) Math.signum(Math.round(axis.x * 100)), 0,
+            sign * (int) Math.signum(Math.round(axis.z * 100)));
+        for (int dy = -1; dy <= 1; dy++)
+            if (HoneyedTracks.honeyed(level, next.above(dy)))
+                return true;
+        return false;
+    }
+
+    private static List<BlockStateModelPart> build(Key key, Sprites sprites) {
+        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(key.state());
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42L), parts);
-        List<Bed> beds = beds(state);
+        List<Bed> beds = beds(key);
+        float shiftU = (key.variant() & 3) / 4f;
+        float shiftV = (key.variant() >> 2) / 4f;
         List<BakedQuad> quads = new ArrayList<>();
         Material.Baked particle = null;
         for (BlockStateModelPart part : parts) {
             particle = part.particleMaterial();
             for (Direction direction : Direction.values())
                 for (BakedQuad quad : part.getQuads(direction))
-                    coat(quad, sprite, beds, shiftU, shiftV, quads);
+                    coat(quad, sprites, beds, shiftU, shiftV, quads);
             for (BakedQuad quad : part.getQuads(null))
-                coat(quad, sprite, beds, shiftU, shiftV, quads);
+                coat(quad, sprites, beds, shiftU, shiftV, quads);
         }
         return quads.isEmpty() ? List.of() : List.of(new Part(List.copyOf(quads), particle));
     }
 
-    /** A way through the block: from the block's corner into a frame with y square to the track bed. */
-    private record Bed(Matrix4f toBed, float rail) {
-    }
-
-    /** The beds of the ways through a track block; a flat one if it has no track shape. */
-    private static List<Bed> beds(BlockState state) {
+    /** The beds of the ways through a track block; a flat one, endless, if it has no track shape. */
+    private static List<Bed> beds(Key key) {
         List<Bed> beds = new ArrayList<>();
-        if (state.hasProperty(TrackBlock.SHAPE) && state.getValue(TrackBlock.SHAPE) != TrackShape.NONE)
-            for (Vec3 axis : state.getValue(TrackBlock.SHAPE).getAxes()) {
-                double flat = Math.sqrt(axis.x * axis.x + axis.z * axis.z);
-                if (flat < 1.0E-4)
-                    continue;
-                boolean slope = Math.abs(axis.y) > 1.0E-4;
-                Matrix4f frame = new Matrix4f().translate(0.5f, slope ? 0.5f : 0f, 0.5f)
-                    .rotateY((float) Math.atan2(axis.x, axis.z))
-                    .rotateX((float) -Math.atan2(axis.y, flat));
-                beds.add(new Bed(frame.invert(), slope ? RAIL_SLOPE : RAIL_FLAT));
-            }
+        List<Vec3> axes = axes(key.state());
+        for (int i = 0; i < axes.size(); i++) {
+            Vec3 axis = axes.get(i);
+            double flat = Math.sqrt(axis.x * axis.x + axis.z * axis.z);
+            boolean slope = Math.abs(axis.y) > 1.0E-4;
+            Matrix4f frame = new Matrix4f().translate(0.5f, slope ? 0.5f : 0f, 0.5f)
+                .rotateY((float) Math.atan2(axis.x, axis.z))
+                .rotateX((float) -Math.atan2(axis.y, flat));
+            beds.add(new Bed(frame.invert(), slope ? RAIL_SLOPE : RAIL_FLAT, (float) axis.length() / 2,
+                (key.ends() & 1 << (2 * i)) != 0, (key.ends() & 2 << (2 * i)) != 0));
+        }
         if (beds.isEmpty())
-            beds.add(new Bed(new Matrix4f(), RAIL_FLAT));
+            beds.add(new Bed(new Matrix4f(), RAIL_FLAT, Float.POSITIVE_INFINITY, true, true));
         return beds;
     }
 
-    private static boolean onRail(Vector3f[] corners, List<Bed> beds) {
-        for (Bed bed : beds)
-            for (Vector3f corner : corners)
-                if (bed.toBed().transformPosition(corner, new Vector3f()).y > bed.rail())
-                    return true;
-        return false;
+    /**
+     * The way a face belongs to: one where it reaches as high as a rail, and of those the one it runs along (its
+     * corners spread least across the track); null if it isn't part of a rail.
+     */
+    private static @Nullable Bed bedOf(Vector3f[] corners, List<Bed> beds) {
+        Bed best = null;
+        float bestSpread = Float.POSITIVE_INFINITY;
+        for (Bed bed : beds) {
+            float top = Float.NEGATIVE_INFINITY;
+            float minX = Float.POSITIVE_INFINITY;
+            float maxX = Float.NEGATIVE_INFINITY;
+            for (Vector3f corner : corners) {
+                Vector3f local = bed.toBed().transformPosition(corner, new Vector3f());
+                top = Math.max(top, local.y);
+                minX = Math.min(minX, local.x);
+                maxX = Math.max(maxX, local.x);
+            }
+            if (top > bed.rail() && maxX - minX < bestSpread) {
+                best = bed;
+                bestSpread = maxX - minX;
+            }
+        }
+        return best;
     }
 
-    /** Lays honey over one face of a rail, cut into pieces that each fit one tile of the texture. */
-    private static void coat(BakedQuad quad, TextureAtlasSprite sprite, List<Bed> beds, float shiftU, float shiftV,
+    /** A stretch of a rail along the track, and the texture it gets. */
+    private record Stretch(float from, float to, TextureAtlasSprite sprite) {
+    }
+
+    /** The stretches of a rail in this bed: full honey, thinning out over the last half block towards a plain end. */
+    private static List<Stretch> stretches(Bed bed, Sprites sprites) {
+        float half = bed.half();
+        if (Float.isInfinite(half))
+            return List.of(new Stretch(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, sprites.full()));
+        List<Stretch> stretches = new ArrayList<>();
+        float low = bed.minusHoney() ? -half : -half + FADE;
+        float high = bed.plusHoney() ? half : half - FADE;
+        if (high > low)
+            stretches.add(new Stretch(low, high, sprites.full()));
+        float step = FADE / FADES;
+        for (int k = 0; k < FADES; k++) {
+            if (!bed.plusHoney())
+                stretches.add(new Stretch(half - FADE + k * step, half - FADE + (k + 1) * step, sprites.fades()[k]));
+            if (!bed.minusHoney())
+                stretches.add(new Stretch(-half + FADE - (k + 1) * step, -half + FADE - k * step, sprites.fades()[k]));
+        }
+        return stretches;
+    }
+
+    /** Lays honey over one face of a rail, cut into stretches along the track and pieces that each fit one tile. */
+    private static void coat(BakedQuad quad, Sprites sprites, List<Bed> beds, float shiftU, float shiftV,
         List<BakedQuad> out) {
         Vector3f[] corners = new Vector3f[4];
         for (int i = 0; i < 4; i++)
@@ -136,38 +228,50 @@ public final class HoneyCoat {
         Vec3i facing = quad.direction().getUnitVec3i();
         if (normal.x * facing.getX() + normal.y * facing.getY() + normal.z * facing.getZ() < 0)
             normal.negate();
-        if (normal.y < -0.5f || !onRail(corners, beds) || opaque(quad) < SOLID)
+        if (normal.y < -0.5f)
+            return;
+        Bed bed = bedOf(corners, beds);
+        if (bed == null || opaque(quad) < SOLID)
             return;
         float ax = Math.abs(normal.x);
         float ay = Math.abs(normal.y);
         float az = Math.abs(normal.z);
         boolean up = ay >= ax && ay >= az;
-        // the corners as x, y, z, then where they fall on the texture laid over the face (in blocks)
+        // the corners as x, y, z, where they fall on the texture laid over the face (in blocks), and along the track
         List<float[]> polygon = new ArrayList<>(4);
         for (Vector3f c : corners) {
             float u = (up || az >= ax ? c.x : c.z) + shiftU;
             float v = (up ? c.z : -c.y) + shiftV;
-            polygon.add(new float[] {c.x + normal.x * LIFT, c.y + normal.y * LIFT, c.z + normal.z * LIFT, u, v});
-        }
-        float minU = Float.POSITIVE_INFINITY, maxU = Float.NEGATIVE_INFINITY;
-        float minV = Float.POSITIVE_INFINITY, maxV = Float.NEGATIVE_INFINITY;
-        for (float[] c : polygon) {
-            minU = Math.min(minU, c[3]);
-            maxU = Math.max(maxU, c[3]);
-            minV = Math.min(minV, c[4]);
-            maxV = Math.max(maxV, c[4]);
+            float along = bed.toBed().transformPosition(c, new Vector3f()).z;
+            polygon.add(new float[] {c.x + normal.x * LIFT, c.y + normal.y * LIFT, c.z + normal.z * LIFT, u, v, along});
         }
         BakedQuad.MaterialInfo from = quad.materialInfo();
-        BakedQuad.MaterialInfo info = new BakedQuad.MaterialInfo(sprite, ChunkSectionLayer.TRANSLUCENT,
-            from.itemRenderType(), from.itemGlintRenderType(), from.itemGlintSpecialRenderType(), -1,
-            from.shadeDirectionOverride(), 0);
-        for (int cu = (int) Math.floor(minU + 1.0E-4f); cu < (int) Math.ceil(maxU - 1.0E-4f); cu++)
-            for (int cv = (int) Math.floor(minV + 1.0E-4f); cv < (int) Math.ceil(maxV - 1.0E-4f); cv++) {
-                List<float[]> piece = clip(clip(clip(clip(polygon, 3, cu, true), 3, cu + 1, false), 4, cv, true), 4,
-                    cv + 1, false);
-                if (piece.size() >= 3)
-                    emit(piece, cu, cv, sprite, quad.direction(), info, out);
+        for (Stretch stretch : stretches(bed, sprites)) {
+            List<float[]> part = polygon;
+            if (!Float.isInfinite(stretch.from()))
+                part = clip(clip(part, 5, stretch.from(), true), 5, stretch.to(), false);
+            if (part.size() < 3)
+                continue;
+            float minU = Float.POSITIVE_INFINITY, maxU = Float.NEGATIVE_INFINITY;
+            float minV = Float.POSITIVE_INFINITY, maxV = Float.NEGATIVE_INFINITY;
+            for (float[] c : part) {
+                minU = Math.min(minU, c[3]);
+                maxU = Math.max(maxU, c[3]);
+                minV = Math.min(minV, c[4]);
+                maxV = Math.max(maxV, c[4]);
             }
+            TextureAtlasSprite sprite = stretch.sprite();
+            BakedQuad.MaterialInfo info = new BakedQuad.MaterialInfo(sprite, ChunkSectionLayer.TRANSLUCENT,
+                from.itemRenderType(), from.itemGlintRenderType(), from.itemGlintSpecialRenderType(), -1,
+                from.shadeDirectionOverride(), 0);
+            for (int cu = (int) Math.floor(minU + 1.0E-4f); cu < (int) Math.ceil(maxU - 1.0E-4f); cu++)
+                for (int cv = (int) Math.floor(minV + 1.0E-4f); cv < (int) Math.ceil(maxV - 1.0E-4f); cv++) {
+                    List<float[]> piece = clip(clip(clip(clip(part, 3, cu, true), 3, cu + 1, false), 4, cv, true), 4,
+                        cv + 1, false);
+                    if (piece.size() >= 3)
+                        emit(piece, cu, cv, sprite, quad.direction(), info, out);
+                }
+        }
     }
 
     /**
@@ -221,8 +325,8 @@ public final class HoneyCoat {
                 out.add(a);
             if ((da >= 0) != (db >= 0)) {
                 float t = da / (da - db);
-                float[] cut = new float[5];
-                for (int k = 0; k < 5; k++)
+                float[] cut = new float[a.length];
+                for (int k = 0; k < a.length; k++)
                     cut[k] = a[k] + (b[k] - a[k]) * t;
                 out.add(cut);
             }

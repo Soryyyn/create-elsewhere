@@ -80,7 +80,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   quarter of its top speed, smoothly, and speeds up again once it's off. A slow zone before a station or a bend,
   without signals. A water bottle or bucket washes the honey off, and so does water on the track; breaking the track
   takes the honey with it. The honey shows as a thin film on the rails, whatever the track's shape (or the mod it
-  comes from).
+  comes from), and thins out where the track runs on without honey.
 
 ## Flight times
 
@@ -122,7 +122,8 @@ The numbers are in `StickyConfig`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.
 - Honey on honeyed track: `textures/block/honey_coat.png`, a see-through film laid over the rails of the track's own
-  model (from above on their tops, from the side on their sides), one tile to a block.
+  model (from above on their tops, from the side on their sides), one tile to a block. Towards plain track it thins
+  out over half a block in four steps, `honey_coat_fade_1.png` (most honey) to `_4` (least).
 - Royal Jelly (fluid, bucket and block) has no textures of its own: it is the honey's (Create's honey fluid and
   bucket, the vanilla honey block) recoloured as the game loads, by vanilla's `paletted_permutations` atlas source
   (`assets/minecraft/atlases/blocks.json` and `items.json`). The colours are `textures/palettes/honey_key.png`
