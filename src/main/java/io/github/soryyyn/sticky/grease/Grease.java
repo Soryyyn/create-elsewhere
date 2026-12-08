@@ -1,0 +1,105 @@
+package io.github.soryyyn.sticky.grease;
+
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LevelEvent;
+
+/**
+ * Honey grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
+ * through it quicker, a stopped one keeps it. Applied with a Honey Grease tube, by hand or by a Mechanical Arm.
+ */
+public final class Grease {
+    /** Turns a fresh coat lasts. */
+    public static final float FULL = 10_000;
+    /** What a greased machine's stress is multiplied by. */
+    public static final float STRESS_FACTOR = 0.75f;
+    /** Below this much left (of a fresh coat) a machine takes new grease. */
+    public static final float REGREASE_BELOW = 0.25f;
+
+    private Grease() {
+    }
+
+    public static float left(KineticBlockEntity machine) {
+        return ((GreasedMachine) machine).create_sticky$grease();
+    }
+
+    public static boolean greased(KineticBlockEntity machine) {
+        return left(machine) > 0;
+    }
+
+    /** How much of a fresh coat is left, 0..1. */
+    public static float fraction(KineticBlockEntity machine) {
+        return Math.clamp(left(machine) / FULL, 0, 1);
+    }
+
+    /** Only machines that use stress take grease (not shafts, cogs or generators). */
+    public static boolean greasable(KineticBlockEntity machine) {
+        return machine.calculateStressApplied() > 0;
+    }
+
+    public static boolean wantsGrease(KineticBlockEntity machine) {
+        return greasable(machine) && fraction(machine) < REGREASE_BELOW;
+    }
+
+    public static float stressFactor(KineticBlockEntity machine) {
+        return greased(machine) ? STRESS_FACTOR : 1;
+    }
+
+    /** A fresh coat (server side): the network's stress drops right away. */
+    public static void apply(KineticBlockEntity machine) {
+        set(machine, FULL);
+        if (machine.getLevel() instanceof ServerLevel level)
+            level.levelEvent(null, LevelEvent.PARTICLES_WAX_ON, machine.getBlockPos(), 0);
+    }
+
+    private static void set(KineticBlockEntity machine, float turns) {
+        ((GreasedMachine) machine).create_sticky$setGrease(turns);
+        Level level = machine.getLevel();
+        if (level == null || level.isClientSide())
+            return;
+        if (machine.hasNetwork())
+            machine.getOrCreateNetwork().updateStress();
+        machine.sendData();
+        machine.setChanged();
+    }
+
+    /** Every tick, on both sides: wear the grease by the turns made; honey drips off greased machines. */
+    public static void tick(KineticBlockEntity machine) {
+        float left = left(machine);
+        Level level = machine.getLevel();
+        if (left <= 0 || level == null)
+            return;
+        float speed = Math.abs(machine.getSpeed());
+        if (level.isClientSide()) {
+            drip(level, machine.getBlockPos());
+            if (speed > 0)
+                ((GreasedMachine) machine).create_sticky$setGrease(Math.max(0, left - speed / 1200));
+            return;
+        }
+        if (speed == 0)
+            return;
+        left -= speed / 1200; // RPM -> turns per tick
+        if (left <= 0) {
+            set(machine, 0);
+            return;
+        }
+        ((GreasedMachine) machine).create_sticky$setGrease(left);
+        long time = level.getGameTime();
+        if (time % 200 == 0)
+            machine.setChanged();
+        if (time % 1200 == 0)
+            machine.sendData();
+    }
+
+    private static void drip(Level level, BlockPos pos) {
+        RandomSource random = level.getRandom();
+        if (random.nextFloat() > 0.02f)
+            return;
+        level.addParticle(ParticleTypes.DRIPPING_HONEY, pos.getX() + 0.2 + random.nextDouble() * 0.6,
+            pos.getY() - 0.02, pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0, 0);
+    }
+}

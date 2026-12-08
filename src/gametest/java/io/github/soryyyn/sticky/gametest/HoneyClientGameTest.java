@@ -2,6 +2,13 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllFluids;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
+import io.github.soryyyn.sticky.grease.Grease;
+import io.github.soryyyn.sticky.grease.GreaseArmPoint;
+import io.github.soryyyn.sticky.grease.GreasedMachine;
+import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
@@ -57,7 +64,8 @@ import org.slf4j.Logger;
  * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
  * turns string into candles; mobs in the stream get slow), and Royal Jelly: pollen sheared off bees full of nectar (by
  * hand and by a deployer), mixed with honey and glow berries over a superheated blaze burner, and a hive running on it
- * whose bees fly 1.5 times as fast.
+ * whose bees fly 1.5 times as fast. Honey Grease: a greased machine puts a quarter less stress on its network until
+ * it wears off; a Mechanical Arm can bring the tube.
  */
 public class HoneyClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -71,6 +79,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos MIXER = BURNER.above(3);
     private static final BlockPos HIVE_A = new BlockPos(-8, Y1, 7);
     private static final BlockPos HIVE_B = new BlockPos(8, Y1, 7);
+    private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
+    private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -195,7 +205,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 if (level.getBlockEntity(BURNER) instanceof BlazeBurnerBlockEntity burner)
                     burner.isCreative = true;
-                if (level.getBlockEntity(MIXER.above()) instanceof CreativeMotorBlockEntity motor)
+                if (level.getBlockEntity(MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
                     motor.generatedSpeed.setValue(128);
                 if (level.getBlockEntity(BASIN) instanceof BasinBlockEntity basin)
                     check(basin.fluidCapability.insert(new FluidStack(AllFluids.HONEY, 81000)) == 81000,
@@ -247,6 +257,61 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 // 16 blocks: 2 s + 1 s per 16 blocks = 60 ticks on honey, 40 on jelly (1.5 times as fast)
                 check(took >= 36 && took <= 46, "on jelly the trip takes 40 ticks: " + took + " ticks");
             });
+
+            // Honey Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time
+            float[] stress = new float[1];
+            server.runOnServer(s -> {
+                if (s.overworld().getBlockEntity(GREASE_MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(256);
+            });
+            context.waitTicks(10);
+            server.runOnServer(s -> {
+                KineticBlockEntity mixer = kinetic(s, GREASE_MIXER);
+                stress[0] = mixer.getOrCreateNetwork().calculateStress();
+                check(stress[0] > 0 && !Grease.greased(mixer), "the mixer loads its network: " + stress[0]);
+                ServerPlayer player = player(s);
+                player.setGameMode(GameType.SURVIVAL);
+                InteractionResult first = use(s, GREASE_MIXER, new ItemStack(StickyItems.HONEY_GREASE));
+                float greased = mixer.getOrCreateNetwork().calculateStress();
+                check(first.consumesAction() && Grease.greased(mixer), "the tube greases the mixer: " + first);
+                check(Math.abs(greased - stress[0] * 0.75f) < 0.01f, "a quarter less stress: " + stress[0] + " -> "
+                    + greased);
+                check(HoneyGreaseItem.uses(player.getMainHandItem()) == 4, "one coat used: "
+                    + HoneyGreaseItem.uses(player.getMainHandItem()));
+                InteractionResult second = player.gameMode.useItemOn(player, s.overworld(), player.getMainHandItem(),
+                    InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(GREASE_MIXER), Direction.NORTH,
+                        GREASE_MIXER, false));
+                check(!second.consumesAction() && HoneyGreaseItem.uses(player.getMainHandItem()) == 4,
+                    "no second coat while greased: " + second);
+                ItemStack last = new ItemStack(StickyItems.HONEY_GREASE);
+                last.set(io.github.soryyyn.sticky.registry.StickyDataComponents.GREASE_USES, 1);
+                check(HoneyGreaseItem.useUp(last).is(StickyItems.GREASE_TUBE), "the last coat leaves an empty tube");
+                player.setGameMode(GameType.CREATIVE);
+                // nearly worn: at 256 RPM a turn takes under 5 ticks
+                ((GreasedMachine) mixer).create_sticky$setGrease(5);
+            });
+            waitUntil(context, server, s -> !Grease.greased(kinetic(s, GREASE_MIXER)), 100, "the grease wears off");
+            server.runOnServer(s -> {
+                float after = kinetic(s, GREASE_MIXER).getOrCreateNetwork().calculateStress();
+                check(Math.abs(after - stress[0]) < 0.01f, "full stress again: " + after);
+            });
+
+            // a Mechanical Arm brings the tube: the mixer is a grease target, the millstone keeps its own target
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                ArmInteractionPoint point = ArmInteractionPoint.create(level, GREASE_MIXER,
+                    level.getBlockState(GREASE_MIXER));
+                check(point instanceof GreaseArmPoint, "the arm sees the mixer as a grease target: " + point);
+                check(ArmInteractionPointType.getPrimaryType(level, GREASE_MILLSTONE,
+                    level.getBlockState(GREASE_MILLSTONE)) != GreaseArmPoint.TYPE, "the millstone stays a millstone");
+                ItemStack tube = new ItemStack(StickyItems.HONEY_GREASE);
+                ItemStack apple = new ItemStack(Items.APPLE);
+                check(point.insert(null, apple, true) == apple, "the arm only greases with a tube");
+                ItemStack back = point.insert(null, tube, false);
+                check(Grease.greased(kinetic(s, GREASE_MIXER)) && HoneyGreaseItem.uses(back) == 4,
+                    "the arm greases and keeps the tube: " + HoneyGreaseItem.uses(back));
+                check(point.insert(null, back, true) == back, "and refuses a second coat");
+            });
         }
         if (!failures.isEmpty())
             throw new AssertionError("Honey test failed: " + failures);
@@ -268,6 +333,10 @@ public class HoneyClientGameTest implements FabricClientGameTest {
         bee.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
             level.registryAccess(), tag));
         return bee;
+    }
+
+    private static KineticBlockEntity kinetic(MinecraftServer s, BlockPos pos) {
+        return (KineticBlockEntity) s.overworld().getBlockEntity(pos);
     }
 
     private static int jelly(MinecraftServer s) {
@@ -346,7 +415,13 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             setblock(BURNER, "create:blaze_burner[blaze=seething]"),
             setblock(BASIN, "create:basin"),
             setblock(MIXER, "create:mechanical_mixer"),
-            setblock(MIXER.above(), "create:creative_motor[facing=down]"),
+            // a mixer is a cog: it turns with a cogwheel beside it, not a shaft above
+            setblock(MIXER.east(), "create:cogwheel[axis=y]"),
+            setblock(MIXER.east().above(), "create:creative_motor[facing=down]"),
+            setblock(GREASE_MIXER, "create:mechanical_mixer"),
+            setblock(GREASE_MIXER.east(), "create:cogwheel[axis=y]"),
+            setblock(GREASE_MIXER.east().above(), "create:creative_motor[facing=down]"),
+            setblock(GREASE_MILLSTONE, "create:millstone"),
             "tp @a 0 " + Y1 + " 6");
     }
 

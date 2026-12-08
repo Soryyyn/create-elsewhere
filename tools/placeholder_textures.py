@@ -196,6 +196,27 @@ def bucket(fill):
     return rows
 
 
+def grease_tube(fill):
+    """A squeezed metal tube lying diagonally, cap at the top right; honey shows through a band when it's full."""
+    rows = [[CLEAR] * 16 for _ in range(16)]
+    for i in range(3, 12):
+        for w in range(-2, 3):
+            x, y = i + w, 15 - i + w
+            if 0 <= x < 16 and 0 <= y < 16:
+                rows[y][x] = METAL_DARK if abs(w) == 2 else METAL_LIGHT if w == -1 else METAL
+    for i in range(5, 9):
+        for w in range(-1, 2):
+            if fill:
+                rows[15 - i + w][i + w] = HONEY_LIGHT if w == -1 else HONEY
+    for i in range(12, 15):
+        for w in range(-1, 2):
+            rows[15 - i + w][i + w] = BRASS_DARK if w == 1 else BRASS
+    rows[14][1] = rows[13][2] = METAL_DARK
+    return rows
+
+
+png(os.path.join(ROOT, 'item', 'honey_grease.png'), grease_tube(True))
+png(os.path.join(ROOT, 'item', 'grease_tube.png'), grease_tube(False))
 png(os.path.join(ROOT, 'block', 'apiary_side.png'), apiary_side())
 png(os.path.join(ROOT, 'block', 'apiary_top.png'), apiary_top(entrance=True))
 png(os.path.join(ROOT, 'block', 'apiary_bottom.png'), apiary_bottom())

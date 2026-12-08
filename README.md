@@ -55,6 +55,13 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   then it has to visit a flower again. A deployer holding shears does it too, so a bee kept with a flower and a
   deployer makes pollen on its own. Crushing wheels also get the pollen stored in honeycomb: 1 pollen, 25% chance
   of a second.
+- **Honey Grease.** A tube of honey grease, like Create's super glue, holds 5 coats. Use it on a machine (sneak if
+  the machine takes items from your hand) and it needs a quarter less stress until it has turned 10,000 times: about
+  39 minutes at 256 RPM, 10 hours at 16 RPM, never while it stands still. It takes a new coat once less than a
+  quarter is left. Goggles show the lower stress and the grease left; greased machines drip honey. The last coat
+  leaves an empty tube: fill it with 250 mB of honey in a spout, or craft it with a honey bottle (empty tube: iron
+  sheet + iron nugget). A Mechanical Arm can grease too: give it the tube from a chest and the machines as outputs
+  (with "Prefer First Target" and a chest last, the tube comes back once nothing needs grease).
 - **Royal Jelly.** Mix 1000 mB of honey, 4 pollen and a glow berry over a superheated blaze burner for 250 mB of
   Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
   bees fly 1.5 times as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
@@ -96,6 +103,7 @@ The numbers are in `StickyConfig`.
   the outer columns the brass corner strips.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
+- Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen and the Royal Jelly bucket: `textures/item/pollen.png`, `textures/item/royal_jelly_bucket.png`. Royal Jelly
   as a fluid: `textures/block/royal_jelly_still.png` and `royal_jelly_flow.png` (32x32; add a `.mcmeta` to animate).
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites

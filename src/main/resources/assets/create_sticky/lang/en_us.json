@@ -75,5 +75,12 @@
   "block.create_sticky.royal_jelly": "Royal Jelly",
   "fluid.create_sticky.royal_jelly": "Royal Jelly",
   "create_sticky.goggles.royal_jelly": "Royal Jelly: %s / %s mB (bees fly 1.5x as fast)",
-  "create_sticky.hive_link.royal_jelly": "Royal Jelly: %s / %s mB (bees fly 1.5x as fast)"
+  "create_sticky.hive_link.royal_jelly": "Royal Jelly: %s / %s mB (bees fly 1.5x as fast)",
+  "item.create_sticky.honey_grease": "Honey Grease",
+  "item.create_sticky.honey_grease.uses": "%s / %s coats left",
+  "item.create_sticky.honey_grease.tooltip": "Use on a machine: a quarter less stress until it has turned 10,000 times",
+  "item.create_sticky.grease_tube": "Empty Grease Tube",
+  "create_sticky.grease.still_greased": "Still greased (%s%% left)",
+  "create_sticky.goggles.greased": "Greased: %s%% left (-25%% stress)",
+  "create_sticky.goggles.not_greased": "Not greased"
 }

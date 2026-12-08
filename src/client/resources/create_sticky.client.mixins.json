@@ -5,7 +5,8 @@
   "client": [
     "BeeRenderStateMixin",
     "BeeRendererMixin",
-    "StockKeeperRequestScreenAccessor"
+    "StockKeeperRequestScreenAccessor",
+    "KineticTooltipGreaseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
+import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BottledBeeItem;
 import io.github.soryyyn.sticky.link.HiveLinkItem;
@@ -18,6 +19,10 @@ public final class StickyItems {
     public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
     /** Sheared off bees full of nectar; goes into Royal Jelly. */
     public static final Item POLLEN = register("pollen", Item::new);
+    /** Greases a machine for less stress; 5 coats, then it's an empty tube. */
+    public static final HoneyGreaseItem HONEY_GREASE = register("honey_grease", HoneyGreaseItem::new);
+    /** An empty Honey Grease tube: fill it with honey (spout, or a honey bottle). */
+    public static final Item GREASE_TUBE = register("grease_tube", Item::new);
 
     private StickyItems() {
     }

@@ -3,7 +3,9 @@
   "package": "io.github.soryyyn.sticky.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "BeeShearingMixin"
+    "BeeShearingMixin",
+    "KineticBlockEntityGreaseMixin",
+    "KineticNetworkGreaseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

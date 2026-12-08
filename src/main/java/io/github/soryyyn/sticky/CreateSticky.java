@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky;
 
+import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
 import io.github.soryyyn.sticky.bee.BeeInteractions;
@@ -40,6 +41,7 @@ public class CreateSticky implements ModInitializer {
         StickyTransfers.register();
         BeeInteractions.register();
         BulkWaxing.register();
+        GreaseArmPoint.register();
         BeeFlights.register();
         StickyPackets.register();
         HiveLinkNetwork.register();
