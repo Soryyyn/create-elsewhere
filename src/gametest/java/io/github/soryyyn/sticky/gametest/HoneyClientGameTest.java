@@ -1,5 +1,8 @@
 package io.github.soryyyn.sticky.gametest;
 
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.BlockState;
+import io.github.soryyyn.sticky.duster.PollenDusterBlockEntity;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -82,6 +85,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
     private static final BlockPos JELLY_PISTON = new BlockPos(-12, Y1, -6);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
+    private static final BlockPos DUSTER = new BlockPos(-9, Y1, -2);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -339,6 +343,39 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                     "the arm greases and keeps the tube: " + HoneyGreaseItem.uses(back));
                 check(point.insert(null, back, true) == back, "and refuses a second coat");
             });
+
+            // Pollen Duster: grows the crops ahead like bone meal; 2 blocks at 16 RPM, 6 at 128
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                for (int step : new int[] {2, 4, 6}) {
+                    BlockPos crop = DUSTER.east(step);
+                    level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+                    level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState());
+                }
+                if (level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity duster) {
+                    duster.pollen.setItem(0, new ItemStack(StickyItems.POLLEN, 3));
+                    duster.pollen.setChanged();
+                }
+                if (level.getBlockEntity(DUSTER.west()) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(16);
+                check(PollenDusterBlockEntity.reach(16) == 2 && PollenDusterBlockEntity.reach(128) == 6
+                    && PollenDusterBlockEntity.reach(256) == 8, "reach grows with speed");
+            });
+            waitUntil(context, server, s -> wheatAge(s, DUSTER.east(2)) > 0, 200, "the duster grows the near wheat");
+            context.waitTicks(100);
+            server.runOnServer(s -> {
+                check(wheatAge(s, DUSTER.east(4)) == 0 && wheatAge(s, DUSTER.east(6)) == 0,
+                    "at 16 RPM it doesn't reach 4 blocks");
+                PollenDusterBlockEntity duster = (PollenDusterBlockEntity) s.overworld().getBlockEntity(DUSTER);
+                check(duster.pollenCount() == 2, "the first pollen dusts several times: " + duster.pollenCount() + " left");
+                if (s.overworld().getBlockEntity(DUSTER.west()) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(128);
+            });
+            context.waitTicks(10);
+            check(context.computeOnClient(mc -> mc.level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity seen
+                && seen.dusting()), "the client knows it blows pollen");
+            shot(context, server, "pollen_duster", new Vec3(-5.5, Y + 3.5, 3.5), new Vec3(-5.5, Y1 + 0.3, -2));
+            waitUntil(context, server, s -> wheatAge(s, DUSTER.east(6)) > 0, 900, "at 128 RPM it reaches 6 blocks");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Honey test failed: " + failures);
@@ -360,6 +397,11 @@ public class HoneyClientGameTest implements FabricClientGameTest {
         bee.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
             level.registryAccess(), tag));
         return bee;
+    }
+
+    private static int wheatAge(MinecraftServer s, BlockPos pos) {
+        BlockState state = s.overworld().getBlockState(pos);
+        return state.is(Blocks.WHEAT) ? state.getValue(BlockStateProperties.AGE_7) : -1;
     }
 
     private static KineticBlockEntity kinetic(MinecraftServer s, BlockPos pos) {
@@ -450,6 +492,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             setblock(GREASE_MIXER.east(), "create:cogwheel[axis=y]"),
             setblock(GREASE_MIXER.east().above(), "create:creative_motor[facing=down]"),
             setblock(GREASE_MILLSTONE, "create:millstone"),
+            setblock(DUSTER.west(), "create:creative_motor[facing=east]"),
+            setblock(DUSTER, "create_sticky:pollen_duster[facing=east]"),
             "tp @a 0 " + Y1 + " 6");
     }
 

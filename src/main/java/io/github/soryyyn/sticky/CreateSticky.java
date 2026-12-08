@@ -1,5 +1,7 @@
 package io.github.soryyyn.sticky;
 
+import com.zurrtum.create.api.stress.BlockStressValues;
+import io.github.soryyyn.sticky.registry.StickyParticles;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
@@ -36,12 +38,15 @@ public class CreateSticky implements ModInitializer {
         StickyBlocks.register();
         StickyBlockEntityTypes.register();
         StickyItems.register();
+        StickyParticles.register();
         StickyEntityTypes.register();
         StickyCreativeTab.register();
         StickyTransfers.register();
         BeeInteractions.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
+        // like an encased fan
+        BlockStressValues.IMPACTS.register(StickyBlocks.POLLEN_DUSTER, () -> 2.0);
         BeeFlights.register();
         StickyPackets.register();
         HiveLinkNetwork.register();

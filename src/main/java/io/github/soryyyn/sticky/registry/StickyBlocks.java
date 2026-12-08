@@ -1,6 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.duster.PollenDusterBlock;
 import io.github.soryyyn.sticky.hive.ApiaryBlock;
 import io.github.soryyyn.sticky.honey.RoyalJellyBlock;
 import java.util.function.Function;
@@ -26,6 +27,14 @@ public final class StickyBlocks {
     /** Like a honey block, of Royal Jelly. */
     public static final RoyalJellyBlock ROYAL_JELLY_BLOCK = register("royal_jelly_block", RoyalJellyBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.HONEY_BLOCK).mapColor(MapColor.COLOR_ORANGE));
+
+    /** Blows pollen over the crops in front of it. */
+    public static final PollenDusterBlock POLLEN_DUSTER = register("pollen_duster", PollenDusterBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .noOcclusion());
 
     private StickyBlocks() {
     }

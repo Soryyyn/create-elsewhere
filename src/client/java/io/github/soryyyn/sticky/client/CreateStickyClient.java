@@ -34,6 +34,14 @@ public class CreateStickyClient implements ClientModInitializer {
         // the honey inside, seen through the glass lid and the windows
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.APIARY,
             io.github.soryyyn.sticky.client.hive.ApiaryRenderer::new);
+        // Pollen Duster: casing model, half shaft and propeller like Create's encased fan, goggles, pollen puffs
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.POLLEN_DUSTER, io.github.soryyyn.sticky.client.duster.PollenDusterRenderer::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.POLLEN_DUSTER,
+            io.github.soryyyn.sticky.client.duster.PollenDusterTooltip::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.sticky.registry.StickyParticles.POLLEN,
+            io.github.soryyyn.sticky.client.duster.PollenParticle.Provider::new);
         EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));
     }
 }

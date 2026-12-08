@@ -307,3 +307,72 @@ png(STILL, frames_strip(lambda size, f, n: jelly(size, f, n), 16, 32))
 mcmeta(STILL, 3)
 png(FLOW, frames_strip(lambda size, f, n: jelly(size, f, n, flow=True), 32, 16))
 mcmeta(FLOW, 2)
+
+
+def duster_side():
+    """The Pollen Duster's casing: a brass frame around a honey-yellow panel with vent slits."""
+    rows = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            if edge == 0:
+                row.append(BRASS_DARK)
+            elif edge == 1:
+                row.append(BRASS_LIGHT if x < 8 and y < 8 else BRASS)
+            elif y in (5, 8, 11) and 4 <= x <= 11:
+                row.append(WOOD_SEAM)
+            elif y in (6, 9, 12) and 4 <= x <= 11:
+                row.append(WOOD_LIGHT)
+            else:
+                row.append(hexc(0xE9B847) if (x * 5 + y * 3) % 13 else hexc(0xF4CC5C))
+        rows.append(row)
+    return rows
+
+
+def duster_grill():
+    """The front grate the pollen blows out of: brass bars, see-through between them, pollen stuck on a few."""
+    rows = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            bar = x % 4 == 1 or y % 4 == 1 or x in (2, 13) and 2 <= y <= 13 or y in (2, 13) and 2 <= x <= 13
+            if not 2 <= x <= 13 or not 2 <= y <= 13:
+                row.append(hexc(0, 0))
+            elif bar:
+                row.append(hexc(0xFFE98A) if (x * 7 + y * 11) % 17 == 0 else BRASS if (x + y) % 2 else BRASS_DARK)
+            else:
+                row.append(hexc(0, 0))
+        rows.append(row)
+    return rows
+
+
+def pollen_puff(kind):
+    """An 8x8 puff, near white (the particle tints it): a speck, a ball, a fuzzy ball, a few specks."""
+    rows = [[hexc(0, 0)] * 8 for _ in range(8)]
+    def put(x, y, alpha):
+        rows[y][x] = hexc(0xFFFFFF if alpha > 200 else 0xF2F2F2, alpha)
+    if kind == 0:
+        for x, y in ((3, 3), (4, 3), (3, 4), (4, 4)):
+            put(x, y, 255)
+    elif kind == 1:
+        for y in range(2, 6):
+            for x in range(2, 6):
+                put(x, y, 255 if 3 <= x <= 4 or 3 <= y <= 4 else 150)
+    elif kind == 2:
+        for y in range(1, 7):
+            for x in range(1, 7):
+                d = abs(x - 3.5) + abs(y - 3.5)
+                if d < 4:
+                    put(x, y, 255 if d < 2 else 170 if d < 3 else 80)
+    else:
+        for x, y in ((2, 2), (5, 3), (3, 5), (2, 3), (5, 4)):
+            put(x, y, 230)
+    return rows
+
+
+png(os.path.join(ROOT, 'block', 'pollen_duster_side.png'), duster_side())
+png(os.path.join(ROOT, 'block', 'pollen_duster_grill.png'), duster_grill())
+os.makedirs(os.path.join(ROOT, 'particle'), exist_ok=True)
+for kind in range(4):
+    png(os.path.join(ROOT, 'particle', f'pollen_{kind}.png'), pollen_puff(kind))

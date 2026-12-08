@@ -69,6 +69,12 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   arrival time show it.
 - **Royal Jelly Block.** A honey block made of jelly: slows you, you slide down its sides, and a piston drags blocks
   stuck to it (but not slime). Compact 1000 mB of Royal Jelly into one; heated mixing melts it back.
+- **Pollen Duster.** Built like an encased fan (an encased fan, two honeycomb and two pollen), driven by a shaft at its
+  back. It blows pollen over the crops in front of it, in a 3x3 tunnel up to the first solid block: every 1.5 s it
+  grows one crop there that can still grow, like bone meal, with a golden sparkle. One pollen lasts 4 times. Faster
+  shafts blow further: 2 blocks at 16 RPM, 4 at 64, 6 at 128, 8 from 192 RPM up. Pollen goes in by hand, funnel or
+  hopper; goggles show how much it holds and how far it reaches. What it grows is the `create_sticky:dustable` block
+  tag (crops, sweet berries, cocoa). It counts as 2 stress units per RPM, like the fan.
 
 ## Flight times
 
@@ -118,6 +124,10 @@ The numbers are in `StickyConfig`.
 - Nether and End bees: put textures at `assets/create_sticky/textures/entity/bee/<nether|end>/<vanilla name>.png`,
   for example `nether/bee.png`, `nether/bee_angry_nectar.png`, `end/bee_baby.png`. Until then, the vanilla bee is
   recolored red or purple at runtime.
+- Pollen Duster: its model is Create's encased fan model with our textures (`textures/block/pollen_duster_side.png`,
+  the casing, and `pollen_duster_grill.png`, the front grate; see-through pixels show the propeller). The shaft and
+  propeller are Create's. The pollen puffs are `textures/particle/pollen_0..3.png` (8x8, near white: the particle
+  tints them gold).
 - `tools/placeholder_textures.py` writes the current placeholder textures.
 
 ## Development
