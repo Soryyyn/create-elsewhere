@@ -1,0 +1,102 @@
+package io.github.soryyyn.sticky.honey;
+
+import com.zurrtum.create.api.registry.CreateRegistries;
+import com.zurrtum.create.catnip.theme.Color;
+import com.zurrtum.create.content.kinetics.fan.processing.FanProcessingType;
+import io.github.soryyyn.sticky.CreateSticky;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Bulk Waxing, a fan processing like Create's washing: an encased fan blowing through a honeycomb block (tagged
+ * {@code create_sticky:fan_processing_catalysts/waxing}; the block is in {@code create:fan_transparent}, the air goes
+ * through its cells) waxes what it blows on. Everything a honeycomb waxes (vanilla copper and Create's copper shingles
+ * and tiles) turns into its waxed block, and string into candles. Mobs in the stream get sticky and slow.
+ */
+public class BulkWaxing implements FanProcessingType {
+    public static final TagKey<Block> CATALYSTS = TagKey.create(Registries.BLOCK,
+        CreateSticky.asResource("fan_processing_catalysts/waxing"));
+    private static final int HONEY = 0xE8A82E;
+    private static final int WAX = 0xF6CF5A;
+
+    public static void register() {
+        Registry.register(CreateRegistries.FAN_PROCESSING_TYPE, CreateSticky.asResource("waxing"), new BulkWaxing());
+    }
+
+    /** What waxing makes of an item, if anything. */
+    public static @Nullable Item waxed(ItemStack stack) {
+        Item extra = extras().get(stack.getItem());
+        if (extra != null)
+            return extra;
+        if (!(stack.getItem() instanceof BlockItem blockItem))
+            return null;
+        Block waxed = HoneycombItem.WAXABLES.get().get(blockItem.getBlock());
+        if (waxed == null || waxed.asItem() == Items.AIR)
+            return null;
+        return waxed.asItem();
+    }
+
+    private static Map<Item, Item> extras() {
+        return Map.of(Items.STRING, Items.CANDLE);
+    }
+
+    @Override
+    public boolean isValidAt(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(CATALYSTS);
+    }
+
+    @Override
+    public int getPriority() {
+        return 250;
+    }
+
+    @Override
+    public boolean canProcess(ItemStack stack, Level level) {
+        return waxed(stack) != null;
+    }
+
+    @Override
+    public @Nullable List<ItemStack> process(ItemStack stack, Level level) {
+        Item waxed = waxed(stack);
+        return waxed == null ? null : List.of(new ItemStack(waxed, stack.getCount()));
+    }
+
+    @Override
+    public void spawnProcessingParticles(Level level, Vec3 pos) {
+        if (level.getRandom().nextInt(8) == 0)
+            level.addParticle(ParticleTypes.WAX_ON, pos.x, pos.y + 0.45, pos.z, 0, 0, 0);
+    }
+
+    @Override
+    public void morphAirFlow(AirFlowParticleAccess particle, RandomSource random) {
+        particle.setColor(Color.mixColors(HONEY, WAX, random.nextFloat()));
+        particle.setAlpha(0.6f);
+        if (random.nextFloat() < 1 / 32f)
+            particle.spawnExtraParticle(ParticleTypes.WAX_ON, 0.125f);
+    }
+
+    @Override
+    public void affectEntity(Entity entity, Level level) {
+        if (!level.isClientSide() && entity instanceof LivingEntity living)
+            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0, false, false));
+    }
+}

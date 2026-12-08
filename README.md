@@ -44,6 +44,13 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
+## Honey
+
+- **Bulk Waxing.** A fan processing like Create's washing: an encased fan blowing through a honeycomb block (the air
+  goes through its cells) waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything
+  else a honeycomb can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky
+  and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
+
 ## Flight times
 
 A flight is a visible takeoff, a timer, and a visible landing. A bee arriving at a hive nobody is near still

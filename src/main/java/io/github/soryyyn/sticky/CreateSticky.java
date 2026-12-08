@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky;
 
+import io.github.soryyyn.sticky.honey.BulkWaxing;
 import io.github.soryyyn.sticky.bee.BeeInteractions;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.registry.StickyAttachments;
@@ -36,6 +37,7 @@ public class CreateSticky implements ModInitializer {
         StickyCreativeTab.register();
         StickyTransfers.register();
         BeeInteractions.register();
+        BulkWaxing.register();
         BeeFlights.register();
         StickyPackets.register();
         HiveLinkNetwork.register();
