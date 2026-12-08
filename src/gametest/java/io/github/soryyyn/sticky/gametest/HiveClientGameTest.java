@@ -166,7 +166,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 storage.filterChanged();
                 check(HiveDirectory.get(s).find("Storage", main.globalPos()).isPresent(), "directory finds Storage");
                 List<ItemStack> stacks = new ArrayList<>();
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 4; i++)
                     stacks.add(new ItemStack(Items.COBBLESTONE, 64));
                 main.receive(box(stacks, "Storage"), true);
             });
@@ -177,13 +177,14 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class, new AABB(MAIN).inflate(20));
                 check(bees.size() == 2, "two courier bees taking off: " + bees.size());
                 check(bees.stream().allMatch(bee -> PackageItem.isPackage(bee.cargo())), "both carry a package");
-                check(hive(s, MAIN).honey().millibuckets() == 4250 - 100, "honey paid: " + hive(s, MAIN).honey().millibuckets());
+                // each bee: 25 mB for under 200 blocks, 25 mB for each of its 2 stacks
+                check(hive(s, MAIN).honey().millibuckets() == 4250 - 150, "honey paid: " + hive(s, MAIN).honey().millibuckets());
             });
             context.takeScreenshot("takeoff");
             server.runOnServer(s -> look(player(s), new Vec3(17.2, Y + 3.5, 4.2), new Vec3(20.5, Y + 5, 0.5)));
             context.waitTicks(16);
             context.takeScreenshot("carry");
-            waitUntil(context, server, s -> packages(hive(s, STORAGE)) == 2, 80, "both halves arrive at Storage");
+            waitUntil(context, server, s -> packages(hive(s, STORAGE)) == 2, 160, "both halves arrive at Storage");
             server.runOnServer(s -> {
                 MechanicalHiveBlockEntity storage = hive(s, STORAGE);
                 int stacks = 0;
@@ -192,10 +193,13 @@ public class HiveClientGameTest implements FabricClientGameTest {
                     if (PackageItem.isPackage(box))
                         stacks += contents(box).size();
                 }
-                check(stacks == 6, "all 6 stacks arrived: " + stacks);
+                check(stacks == 4, "all 4 stacks arrived: " + stacks);
                 check(packages(hive(s, MAIN)) == 0, "main hive sent everything");
             });
-            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 80, "both bees fly home");
+            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 160, "both bees fly home");
+            server.runOnServer(s -> check(hive(s, MAIN).readyBees(null) == 0 && hive(s, MAIN).restingBees() == 2,
+                "bees home rest before flying again: ready " + hive(s, MAIN).readyBees(null)));
+            waitUntil(context, server, s -> hive(s, MAIN).readyBees(null) == 2, 220, "bees rested");
 
             // to the player, who stands a bit away
             server.runOnServer(s -> {
@@ -204,11 +208,11 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "a bee leaves for the player");
             waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(CourierBee.class,
-                new AABB(new BlockPos(10, Y1, 12)).inflate(6, 16, 6)).isEmpty(), 60, "bee comes down to the player");
+                new AABB(new BlockPos(10, Y1, 12)).inflate(6, 16, 6)).isEmpty(), 120, "bee comes down to the player");
             context.waitTicks(10);
             context.takeScreenshot("landing");
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 60, "player gets the package");
-            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 80, "bee flies home from the player");
+            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 160, "bee flies home from the player");
 
             // into the Nether: a common bee can't, a Nether bee can, to a hive nobody is near
             server.runOnServer(s -> {
@@ -236,10 +240,10 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
                 return nether.getBlockEntity(NETHER) instanceof MechanicalHiveBlockEntity h && packages(h) == 1;
-            }, 340, "package arrives in the Nether hive");
+            }, 640, "package arrives in the Nether hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 290 && took <= 320, "Nether trip takes 15 s: " + took + " ticks");
+                check(took >= 590 && took <= 620, "Nether trip takes 30 s: " + took + " ticks");
             });
 
             // the bee looks: plain, Nether and End bees side by side
@@ -361,7 +365,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
             check(sent, "order of 3 emeralds sent from the screen");
-            waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 200, "Hive Link order arrives by bee");
+            waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 500, "Hive Link order arrives by bee");
             context.runOnClient(mc -> {
                 if (mc.gui.screen() instanceof HiveLinkScreen screen)
                     screen.select(GlobalPos.of(Level.OVERWORLD, STORAGE));
@@ -397,7 +401,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 }
                 level.setBlockAndUpdate(requester.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
             });
-            waitUntil(context, server, s -> packages(hive(s, STORAGE)) > before[0], 300,
+            waitUntil(context, server, s -> packages(hive(s, STORAGE)) > before[0], 600,
                 "redstone requester's order flies to the Storage hive");
 
             // stock at a packager no hive is next to: a bee flies there to pick it up, then on to the player
@@ -426,7 +430,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)), 60,
                 "a bee flies to the far packager to pick up");
             context.takeScreenshot("pickup");
-            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 400,
+            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 700,
                 "the picked up package reaches the player");
 
             // redstone power closes a hive to packages coming in

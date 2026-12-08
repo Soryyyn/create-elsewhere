@@ -14,12 +14,17 @@ public final class FlightTimes {
 
     /**
      * @param ticks   from leaving to arriving
-     * @param honeyMb honey the hive pays when the bee leaves
+     * @param honeyMb honey the hive pays when the bee leaves, for the trip itself (see {@link #honeyMb(int)})
      * @param bees    the bees that can fly it, the one to send first first
      */
     public record Trip(int ticks, int honeyMb, List<BeeVariant> bees) {
         public int seconds() {
             return (ticks + 19) / 20;
+        }
+
+        /** The honey for the trip with {@code stacks} item stacks on board. */
+        public int honeyMb(int stacks) {
+            return honeyMb + Math.max(0, stacks) * StickyConfig.HONEY_PER_STACK_MB;
         }
     }
 
@@ -28,11 +33,18 @@ public final class FlightTimes {
             return new Trip(StickyConfig.END_TICKS, StickyConfig.END_HONEY_MB, List.of(BeeVariant.END));
         if (from == Level.NETHER || to == Level.NETHER)
             return new Trip(StickyConfig.NETHER_TICKS, StickyConfig.NETHER_HONEY_MB, List.of(BeeVariant.NETHER));
-        int ticks = StickyConfig.OVERWORLD_MAX_TICKS;
-        if (from.equals(to))
-            ticks = (int) Math.min(ticks,
-                StickyConfig.OVERWORLD_BASE_TICKS + start.distanceTo(end) * 20 / StickyConfig.OVERWORLD_BLOCKS_PER_SECOND);
-        return new Trip(ticks, StickyConfig.OVERWORLD_HONEY_MB,
-            List.of(BeeVariant.COMMON, BeeVariant.NETHER, BeeVariant.END));
+        List<BeeVariant> any = List.of(BeeVariant.COMMON, BeeVariant.NETHER, BeeVariant.END);
+        if (!from.equals(to))
+            return new Trip(StickyConfig.OTHER_DIMENSION_TICKS, StickyConfig.OTHER_DIMENSION_HONEY_MB, any);
+        double distance = start.distanceTo(end);
+        int ticks = (int) Math.min(Integer.MAX_VALUE / 2,
+            StickyConfig.OVERWORLD_BASE_TICKS + distance * 20 / StickyConfig.OVERWORLD_BLOCKS_PER_SECOND);
+        int legs = Math.max(1, (int) Math.ceil(distance / StickyConfig.OVERWORLD_HONEY_BLOCKS));
+        return new Trip(ticks, (int) Math.min(Integer.MAX_VALUE / 2, (long) legs * StickyConfig.OVERWORLD_HONEY_MB), any);
+    }
+
+    /** A flight time for people: "45s", "2m 05s". */
+    public static String format(int seconds) {
+        return seconds < 60 ? seconds + "s" : seconds / 60 + "m " + String.format("%02d", seconds % 60) + "s";
     }
 }

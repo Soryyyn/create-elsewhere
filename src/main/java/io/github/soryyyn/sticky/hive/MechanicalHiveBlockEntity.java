@@ -63,6 +63,12 @@ import org.jspecify.annotations.Nullable;
 public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements IMultiBlockEntityContainer.Fluid {
     public static final int BEES_PER_BLOCK = 3;
     public static final int HONEY_PER_BLOCK_MB = 2000;
+
+    /** A bee home from a trip, resting until a game time. Kept on the controller, not saved: a rest is short. */
+    private record Resting(BeeVariant variant, long until) {
+    }
+
+    private final List<Resting> resting = new ArrayList<>();
     private static final int MAX_WIDTH = 3;
     private static final int MAX_HEIGHT = 8;
     /** How long a hive waits before sending again after a bee brought a package back undelivered. */
@@ -343,7 +349,7 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
      */
     private void fetchFromNetwork(ServerLevel level) {
         UUID network = network();
-        if (network == null || bees(null) == 0)
+        if (network == null || readyBees(null) == 0)
             return;
         BeeFlights flights = BeeFlights.get(level.getServer());
         Vec3 launch = launchPoint();
@@ -363,9 +369,9 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
             Vec3 top = BeeFlights.pickupPoint(at.pos());
             FlightTimes.Trip out = FlightTimes.plan(level.dimension(), launch, at.dimension(), top);
             FlightTimes.Trip on = FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
-            BeeVariant bee = on.bees().stream().filter(out.bees()::contains).filter(variant -> bees(variant) > 0)
+            BeeVariant bee = on.bees().stream().filter(out.bees()::contains).filter(variant -> readyBees(variant) > 0)
                 .findFirst().orElse(null);
-            int honey = out.honeyMb() + on.honeyMb();
+            int honey = out.honeyMb() + on.honeyMb(Math.min(stackCount(packager.heldBox), StickyConfig.STACKS_PER_BEE));
             if (bee == null || honey().millibuckets() < honey)
                 continue;
             honey().drain(honey);
@@ -409,12 +415,13 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
             if (route == null)
                 continue;
             FlightTimes.Trip trip = FlightTimes.plan(level.dimension(), launch, route.dimension(), route.pos());
-            BeeVariant bee = trip.bees().stream().filter(variant -> bees(variant) > 0).findFirst().orElse(null);
-            if (bee == null || honey().millibuckets() < trip.honeyMb())
+            BeeVariant bee = trip.bees().stream().filter(variant -> readyBees(variant) > 0).findFirst().orElse(null);
+            int honey = trip.honeyMb(Math.min(stackCount(box), StickyConfig.STACKS_PER_BEE));
+            if (bee == null || honey().millibuckets() < honey)
                 continue;
             ItemStack cargo = splitOff(box);
             inventory.setItem(slot, box.isEmpty() ? ItemStack.EMPTY : box);
-            honey().drain(trip.honeyMb());
+            honey().drain(honey);
             takeBee(bee);
             BeeFlights.get(level.getServer()).launch(level, this, bee, cargo, route, trip.ticks());
             notifyUpdate();
@@ -482,6 +489,47 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         return count;
     }
 
+    /** Bees home and rested, ready to fly. */
+    public int readyBees(@Nullable BeeVariant variant) {
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        if (hive.level != null) {
+            long now = hive.level.getGameTime();
+            hive.resting.removeIf(rest -> rest.until() <= now);
+        }
+        int ready = 0;
+        for (BeeVariant each : BeeVariant.values()) {
+            if (variant != null && each != variant)
+                continue;
+            int tired = (int) hive.resting.stream().filter(rest -> rest.variant() == each).count();
+            ready += Math.max(0, bees(each) - tired);
+        }
+        return ready;
+    }
+
+    /** Bees home but resting after a trip, of any variant. */
+    public int restingBees() {
+        return bees(null) - readyBees(null);
+    }
+
+    /** A bee just home from a trip rests a while before it flies again. */
+    public void rest(BeeVariant variant) {
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        if (hive.level != null)
+            hive.resting.add(new Resting(variant, hive.level.getGameTime() + StickyConfig.REST_TICKS));
+    }
+
+    /** No more resting bees of a variant than there are at home (one may have been bottled). */
+    private void forgetRest(BeeVariant variant) {
+        MechanicalHiveBlockEntity hive = controllerOrSelf();
+        long tired = hive.resting.stream().filter(rest -> rest.variant() == variant).count();
+        for (int i = hive.resting.size() - 1; i >= 0 && tired > bees(variant); i--) {
+            if (hive.resting.get(i).variant() == variant) {
+                hive.resting.remove(i);
+                tired--;
+            }
+        }
+    }
+
     public Map<BeeVariant, Integer> beeCounts() {
         Map<BeeVariant, Integer> counts = new EnumMap<>(BeeVariant.class);
         for (MechanicalHiveBlockEntity part : parts())
@@ -509,6 +557,7 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
         for (MechanicalHiveBlockEntity part : parts()) {
             if (part.bees.remove(variant)) {
                 part.notifyUpdate();
+                forgetRest(variant);
                 return true;
             }
         }

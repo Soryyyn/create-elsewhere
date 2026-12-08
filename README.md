@@ -17,6 +17,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - A glass bottle on the hive takes one back out.
   - Feed a bee crimson or warped fungus and it becomes a Nether bee. Chorus fruit makes an End bee.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
+- **Recipe.** Honeycomb, a precision mechanism, brass ingots, a beehive and a brass casing: bees that fly anywhere
+  are a brass-age machine.
 - **Sending.** Like a frogport, the hive takes packages from packagers next to it. It also takes packages from
   funnels. Create packs an order at every packager that holds part of it: for a package waiting at a packager on
   the hive's network that no hive is next to, the hive sends a bee there to pick it up. A package of at most 4
@@ -24,7 +26,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - Address a package to another hive's address (`*` wildcards work as in Create). If several hives match, it
     goes to one the sending hive has a bee for, then the nearest in the same dimension.
   - Address it to `@PlayerName` to send it to a player. Hives only send to players, never take from them.
-  - A package with more than 4 stacks is split, one bee per 4 stacks.
+  - A package with more than 2 stacks is split, one bee per 2 stacks.
 - **Receiving.** Packages addressed to a hive go to the packager next to it, which unpacks them, or into any
   inventory next to it. Redstone power closes a hive: it takes no packages while powered.
 - **Hive Link.** A handheld remote (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to 8
@@ -49,13 +51,19 @@ delivers: the hive's chunk is loaded for a moment.
 
 | Trip | Time | Honey | Bees |
 |---|---|---|---|
-| Within the Overworld | 2 s + 1 s per 200 blocks, at most 10 s | 50 mB | any |
-| Into, out of or within the Nether | 15 s | 250 mB | Nether bees |
-| Into, out of or within the End | 20 s | 250 mB | End bees |
+| Within the Overworld | 2 s + 1 s per 16 blocks | 25 mB per started 200 blocks | any |
+| Into, out of or within the Nether | 30 s | 500 mB | Nether bees |
+| Into, out of or within the End | 40 s | 500 mB | End bees |
+| Between two other dimensions (mods) | 30 s | 500 mB | any |
+
+On top of the trip, every stack the bee carries costs 25 mB. Over long distances bees are slower than a train (about
+16 blocks a second against a train's 28) but need no track: trains win long hauls, bees win short trips and orders
+to yourself.
 
 After delivering, the bee flies home the same way. If it can't deliver, because the player went offline or somewhere
 the bee can't fly, or the hive is full, closed or gone, it brings the package back (and tells the player). The hive
-then waits 10 s before sending again. A pickup at another packager costs the honey of both legs.
+then waits 10 s before sending again. A pickup at another packager costs the honey of both legs. Back home, a bee
+rests 10 s before it flies again.
 
 The numbers are in `StickyConfig`.
 

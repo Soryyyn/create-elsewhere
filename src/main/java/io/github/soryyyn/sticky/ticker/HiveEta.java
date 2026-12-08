@@ -91,7 +91,7 @@ public final class HiveEta {
             || out.stream().anyMatch(flight -> flight.variant() == variant));
         if (!bee)
             return new Estimate(trip.seconds(), Problem.NO_BEE, needed);
-        if (hive.honeyMb() < trip.honeyMb())
+        if (hive.honeyMb() < trip.honeyMb(1))
             return new Estimate(trip.seconds(), Problem.NO_HONEY, needed);
         return new Estimate(trip.seconds(), Problem.NONE, needed);
     }

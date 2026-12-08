@@ -120,13 +120,13 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the End bee leaves");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> packages(hive(s, Level.END, OUTPOST)) == 1, 440,
+            waitUntil(context, server, s -> packages(hive(s, Level.END, OUTPOST)) == 1, 840,
                 "package arrives in the End hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 390 && took <= 420, "End trip takes 20 s: " + took + " ticks");
+                check(took >= 790 && took <= 820, "End trip takes 40 s: " + took + " ticks");
             });
-            waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees(BeeVariant.END) == 1, 440,
+            waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees(BeeVariant.END) == 1, 840,
                 "the End bee flies back out of the End");
 
             // the player goes to the Nether (the base stays loaded for now): a package to them needs a Nether bee
@@ -150,12 +150,12 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> hive(s, Level.OVERWORLD, HOME).addBee(BeeVariant.NETHER));
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the Nether bee leaves");
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 340, "the player in the Nether gets it");
+            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 640, "the player in the Nether gets it");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 290 && took <= 320, "trip to the Nether player takes 15 s: " + took + " ticks");
+                check(took >= 590 && took <= 620, "trip to the Nether player takes 30 s: " + took + " ticks");
             });
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 340, "the Nether bee flies home");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the Nether bee flies home");
 
             // ordering from the Nether with a Hive Link, nobody near the Overworld base any more
             server.runCommand("forceload remove all");
@@ -184,7 +184,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             });
             check(sent, "order of 3 emeralds sent from the Nether: " + eta[0]);
             context.runOnClient(mc -> mc.gui.setScreen(null));
-            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 500,
+            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 1100,
                 "the emeralds come to the Nether by bee");
         }
         if (!failures.isEmpty())

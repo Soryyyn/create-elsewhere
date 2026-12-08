@@ -449,9 +449,10 @@ public class BeeFlights extends SavedData {
         level.getChunk(pos);
         MechanicalHiveBlockEntity hive = level.getBlockEntity(pos) instanceof MechanicalHiveBlockEntity part
             ? part.getControllerBE() : null;
-        if (hive != null && hive.addBee(flight.variant))
+        if (hive != null && hive.addBee(flight.variant)) {
+            hive.rest(flight.variant);
             level.playSound(null, pos, SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
-        else
+        } else
             Bees.release(level, Vec3.atCenterOf(pos).add(0, 1, 0), flight.variant);
         if (flight.cargo.isEmpty())
             return;

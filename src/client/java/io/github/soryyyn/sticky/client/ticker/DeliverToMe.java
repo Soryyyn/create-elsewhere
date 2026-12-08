@@ -4,6 +4,7 @@ import com.zurrtum.create.client.content.logistics.AddressEditBox;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import io.github.soryyyn.sticky.client.mixin.StockKeeperRequestScreenAccessor;
 import io.github.soryyyn.sticky.flight.BeeRoutes;
+import io.github.soryyyn.sticky.flight.FlightTimes;
 import io.github.soryyyn.sticky.ticker.HiveEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -87,7 +88,7 @@ public final class DeliverToMe {
 
     public static Component shortText(StickyPackets.EtaReply reply) {
         return switch (reply.problem()) {
-            case NONE -> Component.translatable("create_sticky.ticker.eta_short", reply.seconds());
+            case NONE -> Component.translatable("create_sticky.ticker.eta_short", FlightTimes.format(reply.seconds()));
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey_short");
             case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee_short", reply.needed().displayName());
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive_short");
@@ -97,7 +98,7 @@ public final class DeliverToMe {
 
     public static Component text(StickyPackets.EtaReply reply) {
         return switch (reply.problem()) {
-            case NONE -> Component.translatable("create_sticky.ticker.eta", reply.seconds());
+            case NONE -> Component.translatable("create_sticky.ticker.eta", FlightTimes.format(reply.seconds()));
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey");
             case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee", reply.needed().displayName());
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive");

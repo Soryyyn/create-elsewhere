@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "create:andesite_alloy",
+    "A": "create:brass_ingot",
     "B": "minecraft:beehive",
-    "C": "create:andesite_casing",
-    "H": "minecraft:honeycomb"
+    "C": "create:brass_casing",
+    "H": "minecraft:honeycomb",
+    "P": "create:precision_mechanism"
   },
   "pattern": [
-    "HHH",
+    "HPH",
     "ABA",
     "ACA"
   ],
