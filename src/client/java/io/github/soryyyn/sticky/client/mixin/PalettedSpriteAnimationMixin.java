@@ -48,13 +48,13 @@ public abstract class PalettedSpriteAnimationMixin {
         return new SpriteContents(id, size, image);
     }
 
-    /** Closes 45% of the gap between each pixel's alpha and fully opaque (honey's 129 becomes 187, 190 becomes 219). */
+    /** Closes 20% of the gap between each pixel's alpha and fully opaque (honey's 129 becomes 154, 190 becomes 203). */
     private static void denser(NativeImage image) {
         for (int y = 0; y < image.getHeight(); y++)
             for (int x = 0; x < image.getWidth(); x++) {
                 int pixel = image.getPixel(x, y), alpha = ARGB.alpha(pixel);
                 if (alpha > 0)
-                    image.setPixel(x, y, ARGB.color(alpha + (255 - alpha) * 45 / 100, pixel));
+                    image.setPixel(x, y, ARGB.color(alpha + (255 - alpha) * 20 / 100, pixel));
             }
     }
 }
