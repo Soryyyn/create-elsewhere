@@ -6,6 +6,7 @@ for each. Run it after a Create or Minecraft update: it reads the honey textures
 Textures recoloured (see assets/minecraft/atlases/blocks.json and items.json): Create's honey_still, honey_flow and
 honey_bucket, and vanilla's honey_block_top, _side and _bottom. The golds become creamy jelly; honey's pale
 highlights become a pearly pink or lilac sheen."""
+import colorsys
 import glob
 import os
 import struct
@@ -29,10 +30,20 @@ SOURCES = [(CREATE, 'assets/create/textures/block/honey_still.png'),
 OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures',
                    'palettes')
 
-# creamy jelly from deep gold to ivory, by how bright the honey colour is
-RAMP = [(0.0, (0xD0, 0x94, 0x3E)), (0.3, (0xE4, 0xB2, 0x5C)), (0.55, (0xEF, 0xC7, 0x7A)), (0.8, (0xF6, 0xDA, 0xA0)),
-        (1.0, (0xFB, 0xEA, 0xC4))]
-PEARL_PINK, PEARL_LILAC = (0xF6, 0xCD, 0xE2), (0xDF, 0xD0, 0xF7)
+# Milky jelly, hue-shifted: the deep shades turn warm, towards a red amber, the light ones cream and ivory, and honey's
+# pale highlights become a cool, bluish pearl. Stops as (hue in degrees, saturation, value) by how bright the honey is.
+RAMP_HSV = [(0.0, (20, 0.44, 0.86)), (0.3, (33, 0.36, 0.93)), (0.6, (43, 0.27, 0.97)), (0.85, (48, 0.17, 0.99)),
+            (1.0, (53, 0.08, 1.0))]
+# the part of the ramp each texture gets: the bucket's jelly stays deeper, so it shows against the white bucket
+RANGES = {'honey_bucket.png': (0.0, 0.45)}
+PEARL_BRIGHT, PEARL_DIM = (212, 0.07, 1.0), (222, 0.12, 0.97)
+
+
+def hsv(h, s, v):
+    return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h / 360, s, v))
+
+
+RAMP = [(t, hsv(*c)) for t, c in RAMP_HSV]
 
 
 def lum(c):
@@ -67,20 +78,25 @@ def write(path, colors):
                 + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
 
-colors = set()
+# Each texture is spread over its part of the ramp by its own darkest and lightest gold, so the fluid, the bucket and the
+# block each keep their depth. A colour two textures share keeps its first mapping.
+mapping = {}
 for jar, name in SOURCES:
     _, _, rows = decode(zipfile.ZipFile(jar).read(name))
-    colors |= {p[:3] for row in rows for p in row if p[3] and honey(p[:3])}
-golds = [c for c in colors if not pale(c)]
-low, high = min(map(lum, golds)), max(map(lum, golds))
-key = sorted(colors, key=lum)
-jelly = []
-for c in key:
-    if pale(c):
-        # the brighter the highlight, the more lilac than pink
-        jelly.append(PEARL_LILAC if lum(c) > 220 else PEARL_PINK)
-    else:
-        jelly.append(ramp((lum(c) - low) / (high - low)))
+    colors = {p[:3] for row in rows for p in row if p[3] and honey(p[:3])}
+    golds = [c for c in colors if not pale(c)]
+    low, high = min(map(lum, golds)), max(map(lum, golds))
+    for c in colors:
+        if c in mapping:
+            continue
+        if pale(c):
+            # the brighter the highlight, the paler the pearl
+            mapping[c] = hsv(*(PEARL_BRIGHT if lum(c) > 220 else PEARL_DIM))
+        else:
+            start, end = RANGES.get(name.rsplit('/', 1)[-1], (0.1, 1.0))
+            mapping[c] = ramp(start + (end - start) * (lum(c) - low) / max(high - low, 1))
+key = sorted(mapping, key=lum)
+jelly = [mapping[c] for c in key]
 os.makedirs(OUT, exist_ok=True)
 write(os.path.join(OUT, 'honey_key.png'), key)
 write(os.path.join(OUT, 'royal_jelly.png'), jelly)
