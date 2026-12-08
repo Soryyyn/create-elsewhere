@@ -83,6 +83,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     again at the other end (nothing falls off). At an end with a block that takes items, it goes in. An item fed into
     the end the top runs out of goes straight underneath. On an upright belt, the back face is the return lane.
   - A Mechanical Arm takes items from underneath its segment when there's none on top.
+  - So one straight coated belt is a loop. Sequenced assembly needs no return line: deployers (or presses, spouts)
+    over the top, and items come round until the recipe is done. A Belt Scraper underneath with a deny-list filter
+    (everything except the half-built item) takes off the finished ones and the junk. `AssemblyLoopClientGameTest`
+    makes precision mechanisms this way.
 - **Belt Scraper.** Placed against the underside of a coated belt (or the back of an upright one), its blade peels
   off the items riding past that match its filter, and puts them in the block behind it (a chest, belt, depot), or
   drops them there. A redstone signal pauses it.

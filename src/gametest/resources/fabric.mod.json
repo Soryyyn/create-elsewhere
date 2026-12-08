@@ -20,6 +20,7 @@
       "io.github.soryyyn.sticky.gametest.SpawnEggClientGameTest",
       "io.github.soryyyn.sticky.gametest.RebounderClientGameTest",
       "io.github.soryyyn.sticky.gametest.StickyBeltClientGameTest",
+      "io.github.soryyyn.sticky.gametest.AssemblyLoopClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderClientGameTest"
