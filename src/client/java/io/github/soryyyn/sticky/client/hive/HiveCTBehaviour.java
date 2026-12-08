@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Hive blocks joined into one hive look like one big hive, like Create's fluid tanks: a frame around each whole face,
  * the comb running on inside it. Sides join in any rectangle, top and bottom as the hive's square. The tiles are
- * {@code textures/block/apiary_<face>_connected/<n>.png} (see tools/placeholder_textures.py).
+ * {@code textures/block/apiary_<face>_connected/<n>.png} (see tools/apiary_textures.py).
  */
 public class HiveCTBehaviour extends ConnectedTextureBehaviour.Base {
     public static final CTSpriteShiftEntry SIDE = shift(AllCTTypes.RECTANGLE, "side");

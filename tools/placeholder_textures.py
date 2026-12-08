@@ -34,101 +34,11 @@ RECTANGLE = [2, 10, 14, 6, 3, 11, 15, 7, 1, 9, 13, 5, 8, 12, 4]
 RECTANGLE_WITHOUT_SINGLE = [10, 14, 6, 11, 15, 7, 9, 13, 5]
 
 
-WOOD, WOOD_DARK, WOOD_LIGHT, WOOD_SEAM = hexc(0xC89B5A), hexc(0xA97C42), hexc(0xDDB679), hexc(0x5E3F1E)
+# The Apiary is not here: tools/apiary_textures.py writes it.
+
 BRASS, BRASS_DARK, BRASS_LIGHT = hexc(0xE0B24A), hexc(0x9A6A1E), hexc(0xF8DC86)
 METAL, METAL_DARK, METAL_LIGHT = hexc(0xB8BCC0), hexc(0x7D8287), hexc(0xDDE1E4)
-BOARD, BOARD_LIGHT = hexc(0x7A5228), hexc(0xA87A45)
-HOLE = hexc(0x2A1A0A)
-GLASS_PANE, GLASS_SHINE = hexc(0xD8ECF2, 60), hexc(0xF4FBFF, 150)
-
-
-def wood(x, y):
-    """Horizontal planks; the grain repeats every 16 pixels so joined boxes run on without a seam."""
-    if (x * 5 + y * 3) % 16 == 0 and y % 5 != 0:
-        return WOOD_DARK
-    if y in (4, 9) and (x + y) % 6 < 3:
-        return WOOD_DARK
-    if y in (2, 7, 12) and (x * 3 + y) % 7 == 0:
-        return WOOD_LIGHT
-    return WOOD
-
-
-def apiary_side(joined=0):
-    """One wooden hive box per block, stacked: a seam between boxes, a glass window on each (the honey shows through),
-    brass strips on the outer corners, the lid's rim on the top box, and the entrance slit with its landing board under
-    the bottom box."""
-    rows = [[wood(x, y) for x in range(16)] for y in range(16)]
-    for x in range(16):
-        rows[0][x] = WOOD_SEAM
-        rows[15][x] = WOOD_DARK
-    for y in range(4, 10):
-        for x in range(3, 13):
-            if y in (4, 9) or x in (3, 12):
-                rows[y][x] = WOOD_SEAM
-            else:
-                rows[y][x] = GLASS_SHINE if (x + y) % 7 == 0 else GLASS_PANE
-    if not joined & UP:
-        for x in range(16):
-            rows[0][x], rows[1][x], rows[2][x] = METAL_LIGHT, METAL, METAL_DARK
-    if not joined & DOWN:
-        lo = 0 if joined & LEFT else 3
-        hi = 15 if joined & RIGHT else 12
-        for x in range(16):
-            rows[13][x], rows[14][x], rows[15][x] = BOARD_LIGHT, BOARD, BOARD
-            if lo <= x <= hi:
-                rows[11][x] = HOLE
-                rows[12][x] = HOLE
-    top = 0 if joined & UP else 3
-    for y in range(top, 16 if joined & DOWN else 13):
-        if not joined & LEFT:
-            rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if y % 5 == 2 else BRASS
-        if not joined & RIGHT:
-            rows[y][15], rows[y][14] = BRASS_DARK, BRASS_LIGHT if y % 5 == 2 else BRASS
-    return rows
-
-
-def apiary_top(joined=0, entrance=False):
-    """The lid: glass in a metal rim along the outer edges, so you see the honey inside; the upper entrance (where the
-    bees fly from) in the middle."""
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            edges = []
-            if not joined & UP:
-                edges.append(y)
-            if not joined & DOWN:
-                edges.append(15 - y)
-            if not joined & LEFT:
-                edges.append(x)
-            if not joined & RIGHT:
-                edges.append(15 - x)
-            d = min(edges, default=16)
-            if d == 0:
-                row.append(METAL_DARK)
-            elif d == 1:
-                row.append(METAL_LIGHT)
-            else:
-                row.append(GLASS_SHINE if (x + y) % 11 == 0 else GLASS_PANE)
-        rows.append(row)
-    if entrance:
-        for y in range(5, 11):
-            for x in range(5, 11):
-                rows[y][x] = HOLE if 6 <= x <= 9 and 6 <= y <= 9 else BRASS_DARK if y == 10 or x == 10 else BRASS
-    return rows
-
-
-def apiary_bottom(joined=0):
-    """The bottom board: dark planks with a frame along the outer edges."""
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            edge = (not joined & UP and y == 0) or (not joined & DOWN and y == 15) \
-                or (not joined & LEFT and x == 0) or (not joined & RIGHT and x == 15)
-            row.append(WOOD_SEAM if edge else BOARD_LIGHT if (x * 7 + y) % 13 == 0 else BOARD)
-        rows.append(row)
-    return rows
+WOOD_SEAM = hexc(0x5E3F1E)
 
 
 # The textures below use these shades.
@@ -172,17 +82,6 @@ def grease_tube(fill):
 
 png(os.path.join(ROOT, 'item', 'honey_grease.png'), grease_tube(True))
 png(os.path.join(ROOT, 'item', 'grease_tube.png'), grease_tube(False))
-png(os.path.join(ROOT, 'block', 'apiary_side.png'), apiary_side())
-png(os.path.join(ROOT, 'block', 'apiary_top.png'), apiary_top(entrance=True))
-png(os.path.join(ROOT, 'block', 'apiary_bottom.png'), apiary_bottom())
-# joined apiaries (client/hive/HiveCTBehaviour): sides join any way, top and bottom as a square; the lid's middle keeps
-# the entrance
-for n, joined in enumerate(RECTANGLE, 1):
-    png(os.path.join(ROOT, 'block', 'apiary_side_connected', f'{n}.png'), apiary_side(joined))
-for n, joined in enumerate(RECTANGLE_WITHOUT_SINGLE, 1):
-    png(os.path.join(ROOT, 'block', 'apiary_top_connected', f'{n}.png'),
-        apiary_top(joined, entrance=joined == UP | DOWN | LEFT | RIGHT))
-    png(os.path.join(ROOT, 'block', 'apiary_bottom_connected', f'{n}.png'), apiary_bottom(joined))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).
 
