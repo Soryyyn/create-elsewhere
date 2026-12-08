@@ -22,6 +22,11 @@ public final class FlightTimes {
             return (ticks + 19) / 20;
         }
 
+        /** The same trip flown on Royal Jelly: twice as fast. */
+        public Trip royal() {
+            return new Trip(Math.max(1, ticks / 2), honeyMb, bees);
+        }
+
         /** The honey for the trip with {@code stacks} item stacks on board. */
         public int honeyMb(int stacks) {
             return honeyMb + Math.max(0, stacks) * StickyConfig.HONEY_PER_STACK_MB;

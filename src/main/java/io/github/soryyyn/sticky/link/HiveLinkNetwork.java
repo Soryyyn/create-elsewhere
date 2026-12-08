@@ -55,7 +55,7 @@ public final class HiveLinkNetwork {
     }
 
     public record State(GlobalPos hive, String name, boolean open, boolean hasNetwork, List<BigItemStack> stock,
-                        List<Integer> bees, int out, int waiting, int honeyMb, int capacityMb, int seconds,
+                        List<Integer> bees, int out, int waiting, int honeyMb, int capacityMb, boolean royal, int seconds,
                         HiveEta.Problem problem, BeeVariant needed) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(CreateSticky.asResource("hive_link_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
@@ -69,13 +69,15 @@ public final class HiveLinkNetwork {
             buf.writeVarInt(s.waiting);
             buf.writeVarInt(s.honeyMb);
             buf.writeVarInt(s.capacityMb);
+            buf.writeBoolean(s.royal);
             buf.writeVarInt(s.seconds);
             buf.writeEnum(s.problem);
             BeeVariant.STREAM_CODEC.encode(buf, s.needed);
         }, buf -> new State(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readBoolean(), buf.readBoolean(),
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(), buf.readVarInt(),
-            buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readEnum(HiveEta.Problem.class), BeeVariant.STREAM_CODEC.decode(buf)));
+            buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readEnum(HiveEta.Problem.class),
+            BeeVariant.STREAM_CODEC.decode(buf)));
 
         public int bees(BeeVariant variant) {
             return variant.ordinal() < bees.size() ? bees.get(variant.ordinal()) : 0;
@@ -195,7 +197,7 @@ public final class HiveLinkNetwork {
             HiveEta.Problem problem = HiveDirectory.get(server).carriedSince(link.pos()).isPresent()
                 ? HiveEta.Problem.CARRIED : HiveEta.Problem.NO_HIVE;
             ServerPlayNetworking.send(player, new State(link.pos(), link.name(), open, false, List.of(), List.of(), 0,
-                0, 0, 0, 0, problem, BeeVariant.COMMON));
+                0, 0, 0, false, 0, problem, BeeVariant.COMMON));
             return;
         }
         HiveDirectory.Entry hive = found.get();
@@ -212,7 +214,7 @@ public final class HiveLinkNetwork {
         // the client knows the hive by where it was linked, even if it was carried somewhere else since
         ServerPlayNetworking.send(player, new State(link.pos(), hive.address().isBlank() ? link.name() : hive.address(),
             open, hive.network().isPresent(), stock, hive.bees(), BeeFlights.get(player.level().getServer())
-            .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), eta.seconds(), eta.problem(), eta.needed()));
+            .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), hive.royal(), eta.seconds(), eta.problem(), eta.needed()));
     }
 
     /** A network locked by its owner (Create's lock on a Stock Link) stays theirs, from afar too. */

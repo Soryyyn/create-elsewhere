@@ -50,6 +50,13 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   goes through its cells) waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything
   else a honeycomb can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky
   and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
+- **Pollen.** Bees back from a flower are full of nectar (it drips off them). Shears on such a bee take its pollen;
+  then it has to visit a flower again. A deployer holding shears does it too, so a bee kept with a flower and a
+  deployer makes pollen on its own.
+- **Royal Jelly.** Mix 1000 mB of honey, 4 pollen and a glow berry over a superheated blaze burner for 250 mB of
+  Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
+  bees fly twice as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
+  arrival time show it.
 
 ## Flight times
 
@@ -85,6 +92,8 @@ The numbers are in `StickyConfig`.
   square face, 1 top-left to 9 bottom-right; the top's middle tile 5 has the entrance.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
+- Pollen and the Royal Jelly bucket: `textures/item/pollen.png`, `textures/item/royal_jelly_bucket.png`. Royal Jelly
+  as a fluid: `textures/block/royal_jelly_still.png` and `royal_jelly_flow.png` (32x32; add a `.mcmeta` to animate).
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
   (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
   at the top of `HiveLinkScreen`.

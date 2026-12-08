@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky;
 
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
 import io.github.soryyyn.sticky.bee.BeeInteractions;
 import io.github.soryyyn.sticky.flight.BeeFlights;
@@ -29,6 +30,7 @@ public class CreateSticky implements ModInitializer {
     @Override
     public void onInitialize() {
         StickyDataComponents.register();
+        StickyFluids.register();
         StickyAttachments.register();
         StickyBlocks.register();
         StickyBlockEntityTypes.register();

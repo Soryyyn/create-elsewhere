@@ -45,7 +45,8 @@ public class HiveTooltipBehaviour extends TooltipBehaviour<MechanicalHiveBlockEn
                     .style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 2);
         if (hive.beesOut() > 0)
             lang().translate("goggles.bees_out", hive.beesOut()).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
-        lang().translate("goggles.honey", hive.honey().millibuckets(), hive.honey().capacityMillibuckets())
+        lang().translate(hive.honey().royalJelly() ? "goggles.royal_jelly" : "goggles.honey", hive.honey().millibuckets(),
+                hive.honey().capacityMillibuckets())
             .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
         if (hive.bees(null) == 0 && hive.beesOut() == 0)
             lang().translate("goggles.no_bees").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);

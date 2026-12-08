@@ -4,11 +4,13 @@ import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.foundation.fluid.FluidTank;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.SidedFluidInventory;
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The hive's honey: takes Create's honey from any side and never gives it back out. Amounts are in droplets, like
+ * The hive's honey: takes Create's honey or Royal Jelly (one at a time) from any side and never gives it back out. Amounts are in droplets, like
  * every Create Fly fluid inventory; {@link #MB} droplets are one millibucket.
  */
 public class HoneyTank extends FluidTank implements SidedFluidInventory {
@@ -25,6 +27,22 @@ public class HoneyTank extends FluidTank implements SidedFluidInventory {
         return !stack.isEmpty() && stack.getFluid().isSame(AllFluids.HONEY);
     }
 
+    /** Honey or Royal Jelly: what bees fly on. */
+    public static boolean isFuel(FluidStack stack) {
+        return isHoney(stack) || !stack.isEmpty() && StickyFluids.isRoyalJelly(stack.getFluid());
+    }
+
+    /** The tank holds Royal Jelly: bees fly twice as fast. */
+    public boolean royalJelly() {
+        return !getFluid().isEmpty() && StickyFluids.isRoyalJelly(getFluid().getFluid());
+    }
+
+    /** Whether {@code fluid} can go in now: honey or jelly, and the same as what is in the tank already. */
+    public boolean accepts(Fluid fluid) {
+        return (fluid.isSame(AllFluids.HONEY) || StickyFluids.isRoyalJelly(fluid))
+            && (getFluid().isEmpty() || getFluid().getFluid().isSame(fluid));
+    }
+
     public int millibuckets() {
         return getFluid().getAmount() / MB;
     }
@@ -35,7 +53,12 @@ public class HoneyTank extends FluidTank implements SidedFluidInventory {
 
     /** Fills up to {@code mb} millibuckets of honey; returns how many went in. */
     public int fill(int mb) {
-        return insert(new FluidStack(AllFluids.HONEY, mb * MB)) / MB;
+        return fill(AllFluids.HONEY, mb);
+    }
+
+    /** Fills up to {@code mb} millibuckets of {@code fluid} (honey or Royal Jelly); returns how many went in. */
+    public int fill(Fluid fluid, int mb) {
+        return accepts(fluid) ? insert(new FluidStack(fluid, mb * MB)) / MB : 0;
     }
 
     /** Takes {@code mb} millibuckets out, if the tank holds that much. */
@@ -56,7 +79,7 @@ public class HoneyTank extends FluidTank implements SidedFluidInventory {
 
     @Override
     public boolean canInsert(int slot, FluidStack stack, @Nullable Direction side) {
-        return isHoney(stack);
+        return !stack.isEmpty() && accepts(stack.getFluid());
     }
 
     @Override
@@ -66,7 +89,7 @@ public class HoneyTank extends FluidTank implements SidedFluidInventory {
 
     @Override
     public boolean isValid(int slot, FluidStack stack) {
-        return isHoney(stack);
+        return isFuel(stack);
     }
 
     @Override

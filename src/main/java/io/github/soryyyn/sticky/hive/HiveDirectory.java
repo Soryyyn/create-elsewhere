@@ -36,7 +36,8 @@ public class HiveDirectory extends SavedData {
      * packager next to it, and its bees at home (by {@link BeeVariant} ordinal) and honey when it last ticked.
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, List<Integer> bees,
-                        int honeyMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links) {
+                        int honeyMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
+                        boolean royal) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             Codec.STRING.fieldOf("address").forGetter(Entry::address),
@@ -47,7 +48,8 @@ public class HiveDirectory extends SavedData {
             Codec.INT.optionalFieldOf("capacity", 0).forGetter(Entry::capacityMb),
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
-            GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links)
+            GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links),
+            Codec.BOOL.optionalFieldOf("royal", false).forGetter(Entry::royal)
         ).apply(i, Entry::new));
 
         public int bees(BeeVariant variant) {
@@ -61,7 +63,7 @@ public class HiveDirectory extends SavedData {
             return new Entry(hive.globalPos(), hive.ownAddress(), hive.acceptsPackages(),
                 Optional.ofNullable(hive.network()), List.copyOf(bees), hive.honey().millibuckets(),
                 hive.honey().capacityMillibuckets(), hive.launchPoint(), hive.packagesWaiting(),
-                links(hive, before));
+                links(hive, before), hive.honey().royalJelly());
         }
 
         /**

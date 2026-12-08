@@ -17,6 +17,8 @@ import com.zurrtum.create.foundation.fluid.FluidTank;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.StickyConfig;
+import io.github.soryyyn.sticky.honey.StickyFluids;
+import com.zurrtum.create.AllFluids;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
 import io.github.soryyyn.sticky.bee.BottledBeeItem;
@@ -598,13 +600,15 @@ public class MechanicalHiveBlockEntity extends PackagePortBlockEntity implements
             return InteractionResult.SUCCESS;
         }
         boolean bottle = held.is(Items.HONEY_BOTTLE);
-        if (bottle || held.is(AllItems.HONEY_BUCKET)) {
+        boolean jelly = held.is(StickyFluids.ROYAL_JELLY_BUCKET);
+        if (bottle || jelly || held.is(AllItems.HONEY_BUCKET)) {
             int mb = bottle ? 250 : 1000;
+            net.minecraft.world.level.material.Fluid fluid = jelly ? StickyFluids.ROYAL_JELLY : AllFluids.HONEY;
             HoneyTank tank = honey();
-            if (tank.capacityMillibuckets() - tank.millibuckets() < mb)
+            if (tank.capacityMillibuckets() - tank.millibuckets() < mb || !tank.accepts(fluid))
                 return InteractionResult.FAIL;
             if (!level.isClientSide()) {
-                tank.fill(mb);
+                tank.fill(fluid, mb);
                 level.playSound(null, worldPosition, bottle ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BUCKET_EMPTY,
                     SoundSource.BLOCKS, 1, 1);
                 if (!player.getAbilities().instabuild)

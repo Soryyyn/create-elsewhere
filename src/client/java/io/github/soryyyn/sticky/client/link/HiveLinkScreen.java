@@ -483,8 +483,8 @@ public class HiveLinkScreen extends Screen {
             return;
         }
         if (in(mx, my, left + TANK_X - 3, top + TANK_TOP - 2, TANK_W + 6, TANK_BOTTOM - TANK_TOP + 4)) {
-            tooltip(graphics, List.of(Component.translatable("create_sticky.hive_link.honey", state.honeyMb(),
-                state.capacityMb())), mx, my);
+            tooltip(graphics, List.of(Component.translatable(state.royal() ? "create_sticky.hive_link.royal_jelly"
+                : "create_sticky.hive_link.honey", state.honeyMb(), state.capacityMb())), mx, my);
             return;
         }
         for (BeeVariant variant : BeeVariant.values())

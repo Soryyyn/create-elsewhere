@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.BottledBeeItem;
@@ -26,6 +27,8 @@ public final class StickyCreativeTab {
             .displayItems((parameters, output) -> {
                 output.accept(StickyItems.MECHANICAL_HIVE);
                 output.accept(StickyItems.HIVE_LINK);
+                output.accept(StickyItems.POLLEN);
+                output.accept(StickyFluids.ROYAL_JELLY_BUCKET);
                 for (BeeVariant variant : BeeVariant.values())
                     output.accept(BottledBeeItem.of(variant));
             })

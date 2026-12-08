@@ -31,12 +31,15 @@ public final class BeeFlight {
         Codec.LONG.fieldOf("start").forGetter(f -> f.start),
         Codec.LONG.fieldOf("end").forGetter(f -> f.end),
         GlobalPos.CODEC.optionalFieldOf("pickup").forGetter(f -> Optional.ofNullable(f.pickup)),
-        Codec.BOOL.optionalFieldOf("fetched", false).forGetter(f -> f.fetched)
-    ).apply(i, (id, variant, cargo, home, hive, player, fromDimension, from, returning, start, end, pickup, fetched) -> {
+        Codec.BOOL.optionalFieldOf("fetched", false).forGetter(f -> f.fetched),
+        Codec.BOOL.optionalFieldOf("royal", false).forGetter(f -> f.royal)
+    ).apply(i, (id, variant, cargo, home, hive, player, fromDimension, from, returning, start, end, pickup, fetched,
+        royal) -> {
         BeeFlight flight = new BeeFlight(id, variant, cargo, home, hive.orElse(null), player.orElse(null),
             fromDimension, from, returning, start, end);
         flight.pickup = pickup.orElse(null);
         flight.fetched = fetched;
+        flight.royal = royal;
         return flight;
     }));
 
@@ -50,6 +53,8 @@ public final class BeeFlight {
     @Nullable GlobalPos pickup;
     /** The cargo was picked up to be sent from the bee's own hive (not undelivered). */
     boolean fetched;
+    /** Sent off by a hive running on Royal Jelly: every leg of the flight takes half the time. */
+    boolean royal;
     ResourceKey<Level> fromDimension;
     Vec3 from;
     boolean returning;
@@ -75,6 +80,11 @@ public final class BeeFlight {
         this.returning = returning;
         this.start = start;
         this.end = end;
+    }
+
+    /** How long this bee takes for {@code trip}. */
+    int ticks(FlightTimes.Trip trip) {
+        return (royal ? trip.royal() : trip).ticks();
     }
 
     public BeeVariant variant() {

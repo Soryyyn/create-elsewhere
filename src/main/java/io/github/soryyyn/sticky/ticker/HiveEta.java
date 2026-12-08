@@ -85,6 +85,8 @@ public final class HiveEta {
     public static Estimate estimate(HiveDirectory.Entry hive, ServerPlayer player) {
         FlightTimes.Trip trip = FlightTimes.plan(hive.pos().dimension(), hive.launchPoint(),
             player.level().dimension(), player.position());
+        if (hive.royal())
+            trip = trip.royal();
         BeeVariant needed = trip.bees().getFirst();
         List<BeeFlight> out = BeeFlights.get(player.level().getServer()).from(hive.pos());
         boolean bee = trip.bees().stream().anyMatch(variant -> hive.bees(variant) > 0

@@ -82,8 +82,10 @@ public class BeeFlights extends SavedData {
     public void launch(ServerLevel level, MechanicalHiveBlockEntity hive, BeeVariant variant, ItemStack cargo,
         BeeRoutes.Route route, int ticks) {
         long now = now(level.getServer());
+        boolean royal = hive.honey().royalJelly();
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), variant, cargo, hive.globalPos(), route.hive(),
-            route.player(), level.dimension(), hive.launchPoint(), false, now, now + ticks);
+            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? Math.max(1, ticks / 2) : ticks));
+        flight.royal = royal;
         flights.put(flight.id, flight);
         level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
         setDirty();
@@ -96,8 +98,10 @@ public class BeeFlights extends SavedData {
     public void launchFetch(ServerLevel level, MechanicalHiveBlockEntity hive, BeeVariant variant, GlobalPos packager,
         BeeRoutes.Route route, int ticks) {
         long now = now(level.getServer());
+        boolean royal = hive.honey().royalJelly();
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), variant, ItemStack.EMPTY, hive.globalPos(), route.hive(),
-            route.player(), level.dimension(), hive.launchPoint(), false, now, now + ticks);
+            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? Math.max(1, ticks / 2) : ticks));
+        flight.royal = royal;
         flight.pickup = packager;
         flights.put(flight.id, flight);
         level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
@@ -141,8 +145,8 @@ public class BeeFlights extends SavedData {
         if (destination == null)
             return;
         flight.heading = null;
-        flight.end = flight.start + FlightTimes.plan(flight.fromDimension, flight.from, destination.level.dimension(),
-            destination.pos).ticks();
+        flight.end = flight.start + flight.ticks(FlightTimes.plan(flight.fromDimension, flight.from,
+            destination.level.dimension(), destination.pos));
     }
 
     public List<BeeFlight> from(GlobalPos home) {
@@ -386,7 +390,7 @@ public class BeeFlights extends SavedData {
         flight.from = top;
         flight.heading = null;
         flight.start = now;
-        flight.end = now + on.ticks();
+        flight.end = now + flight.ticks(on);
         setDirty();
     }
 
@@ -412,7 +416,7 @@ public class BeeFlights extends SavedData {
         flight.from = herePos;
         flight.heading = null;
         flight.start = now;
-        flight.end = now + back.ticks();
+        flight.end = now + flight.ticks(back);
         setDirty();
     }
 

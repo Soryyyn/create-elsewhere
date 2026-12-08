@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    "create_sticky:pollen",
+    "create_sticky:pollen",
+    "create_sticky:pollen",
+    "create_sticky:pollen",
+    "minecraft:glow_berries"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 81000,
+      "fluid": "create:honey"
+    }
+  ],
+  "fluid_results": [
+    {
+      "amount": 20250,
+      "id": "create_sticky:royal_jelly"
+    }
+  ]
+}
