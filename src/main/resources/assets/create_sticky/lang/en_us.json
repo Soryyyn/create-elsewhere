@@ -74,6 +74,6 @@
   "item.create_sticky.royal_jelly_bucket": "Royal Jelly Bucket",
   "block.create_sticky.royal_jelly": "Royal Jelly",
   "fluid.create_sticky.royal_jelly": "Royal Jelly",
-  "create_sticky.goggles.royal_jelly": "Royal Jelly: %s / %s mB (bees fly twice as fast)",
-  "create_sticky.hive_link.royal_jelly": "Royal Jelly: %s / %s mB (bees fly twice as fast)"
+  "create_sticky.goggles.royal_jelly": "Royal Jelly: %s / %s mB (bees fly 1.5x as fast)",
+  "create_sticky.hive_link.royal_jelly": "Royal Jelly: %s / %s mB (bees fly 1.5x as fast)"
 }

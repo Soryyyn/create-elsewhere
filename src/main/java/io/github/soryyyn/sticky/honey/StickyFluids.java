@@ -19,7 +19,7 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Royal Jelly: a Create fluid (pipes, tanks, spouts, buckets) mixed from honey, pollen and glow berries over a
- * superheated blaze burner. Bees of a hive running on it fly twice as fast.
+ * superheated blaze burner. Bees of a hive running on it fly 1.5 times as fast.
  */
 public final class StickyFluids {
     private static final FluidEntry ROYAL_JELLY_ENTRY = new FluidEntry();

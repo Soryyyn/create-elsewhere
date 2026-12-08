@@ -32,7 +32,7 @@ public class HoneyTank extends FluidTank implements SidedFluidInventory {
         return isHoney(stack) || !stack.isEmpty() && StickyFluids.isRoyalJelly(stack.getFluid());
     }
 
-    /** The tank holds Royal Jelly: bees fly twice as fast. */
+    /** The tank holds Royal Jelly: bees fly 1.5 times as fast. */
     public boolean royalJelly() {
         return !getFluid().isEmpty() && StickyFluids.isRoyalJelly(getFluid().getFluid());
     }

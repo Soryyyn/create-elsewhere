@@ -53,7 +53,7 @@ public final class BeeFlight {
     @Nullable GlobalPos pickup;
     /** The cargo was picked up to be sent from the bee's own hive (not undelivered). */
     boolean fetched;
-    /** Sent off by a hive running on Royal Jelly: every leg of the flight takes half the time. */
+    /** Sent off by a hive running on Royal Jelly: bees fly every leg 1.5 times as fast. */
     boolean royal;
     ResourceKey<Level> fromDimension;
     Vec3 from;

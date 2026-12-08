@@ -22,9 +22,9 @@ public final class FlightTimes {
             return (ticks + 19) / 20;
         }
 
-        /** The same trip flown on Royal Jelly: twice as fast. */
+        /** The same trip flown on Royal Jelly: 1.5 times as fast. */
         public Trip royal() {
-            return new Trip(Math.max(1, ticks / 2), honeyMb, bees);
+            return new Trip(royalTicks(ticks), honeyMb, bees);
         }
 
         /** The honey for the trip with {@code stacks} item stacks on board. */
@@ -49,6 +49,11 @@ public final class FlightTimes {
     }
 
     /** A flight time for people: "45s", "2m 05s". */
+    /** How long a leg of {@code ticks} takes on Royal Jelly: bees fly 1.5 times as fast. */
+    public static int royalTicks(int ticks) {
+        return Math.max(1, Math.round(ticks / 1.5f));
+    }
+
     public static String format(int seconds) {
         return seconds < 60 ? seconds + "s" : seconds / 60 + "m " + String.format("%02d", seconds % 60) + "s";
     }

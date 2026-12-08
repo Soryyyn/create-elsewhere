@@ -53,7 +53,7 @@ import org.slf4j.Logger;
  * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
  * turns string into candles; mobs in the stream get slow), and Royal Jelly: pollen sheared off bees full of nectar (by
  * hand and by a deployer), mixed with honey and glow berries over a superheated blaze burner, and a hive running on it
- * whose bees fly twice as fast.
+ * whose bees fly 1.5 times as fast.
  */
 public class HoneyClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -201,7 +201,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             shot(context, server, "royal_jelly_mixing", Vec3.atBottomCenterOf(BASIN).add(2.5, 0.5, 2.5),
                 Vec3.atCenterOf(BASIN.above()));
 
-            // a hive on Royal Jelly: bucket in, honey refused while jelly is in, bees fly twice as fast
+            // a hive on Royal Jelly: bucket in, honey refused while jelly is in, bees fly 1.5 times as fast
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 level.setBlockAndUpdate(HIVE_A, StickyBlocks.MECHANICAL_HIVE.defaultBlockState());
@@ -233,8 +233,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> packages(hive(s, HIVE_B)) == 1, 120, "the package arrives");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                // 16 blocks: 2 s + 1 s per 16 blocks = 60 ticks on honey, half on jelly
-                check(took >= 26 && took <= 36, "on jelly the trip takes half the time: " + took + " ticks");
+                // 16 blocks: 2 s + 1 s per 16 blocks = 60 ticks on honey, 40 on jelly (1.5 times as fast)
+                check(took >= 36 && took <= 46, "on jelly the trip takes 40 ticks: " + took + " ticks");
             });
         }
         if (!failures.isEmpty())

@@ -55,7 +55,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   deployer makes pollen on its own.
 - **Royal Jelly.** Mix 1000 mB of honey, 4 pollen and a glow berry over a superheated blaze burner for 250 mB of
   Royal Jelly. It's a Create fluid (pipes, tanks, buckets). A hive holds honey or jelly, one at a time; on jelly its
-  bees fly twice as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
+  bees fly 1.5 times as fast (every leg of the trip), for the same amount per trip. Goggles, the Hive Link and the ticker's
   arrival time show it.
 
 ## Flight times

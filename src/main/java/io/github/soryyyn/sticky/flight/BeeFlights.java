@@ -84,7 +84,7 @@ public class BeeFlights extends SavedData {
         long now = now(level.getServer());
         boolean royal = hive.honey().royalJelly();
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), variant, cargo, hive.globalPos(), route.hive(),
-            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? Math.max(1, ticks / 2) : ticks));
+            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? FlightTimes.royalTicks(ticks) : ticks));
         flight.royal = royal;
         flights.put(flight.id, flight);
         level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
@@ -100,7 +100,7 @@ public class BeeFlights extends SavedData {
         long now = now(level.getServer());
         boolean royal = hive.honey().royalJelly();
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), variant, ItemStack.EMPTY, hive.globalPos(), route.hive(),
-            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? Math.max(1, ticks / 2) : ticks));
+            route.player(), level.dimension(), hive.launchPoint(), false, now, now + (royal ? FlightTimes.royalTicks(ticks) : ticks));
         flight.royal = royal;
         flight.pickup = packager;
         flights.put(flight.id, flight);
