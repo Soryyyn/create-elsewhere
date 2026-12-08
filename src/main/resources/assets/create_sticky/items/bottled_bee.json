@@ -5,10 +5,17 @@
     "component": "create_sticky:bee_variant",
     "cases": [
       {
-        "when": "nether",
+        "when": "crimson",
         "model": {
           "type": "minecraft:model",
-          "model": "create_sticky:item/bottled_bee_nether"
+          "model": "create_sticky:item/bottled_bee_crimson"
+        }
+      },
+      {
+        "when": "warped",
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_sticky:item/bottled_bee_warped"
         }
       },
       {

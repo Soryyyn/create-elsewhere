@@ -135,13 +135,17 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 Bee nether = spawnBee(level, new Vec3(6, Y + 2, 6));
                 Bee end = spawnBee(level, new Vec3(7, Y + 2, 6));
                 Bee plain = spawnBee(level, new Vec3(8, Y + 2, 6));
+                Bee warped = spawnBee(level, new Vec3(9, Y + 2, 6));
                 feed(s, nether, new ItemStack(Items.CRIMSON_FUNGUS));
                 feed(s, end, new ItemStack(Items.CHORUS_FRUIT));
-                check(Bees.variant(nether) == BeeVariant.NETHER, "crimson fungus makes a Nether bee");
+                feed(s, warped, new ItemStack(Items.WARPED_FUNGUS));
+                check(Bees.variant(nether) == BeeVariant.CRIMSON, "crimson fungus makes a crimson bee");
+                check(Bees.variant(warped) == BeeVariant.WARPED && BeeVariant.WARPED.kind() == BeeVariant.Kind.NETHER,
+                    "warped fungus makes a warped bee, a Nether bee too");
                 check(Bees.variant(end) == BeeVariant.END, "chorus fruit makes an End bee");
                 check(Bees.variant(plain) == BeeVariant.COMMON, "unfed bee stays common");
                 feed(s, nether, new ItemStack(Items.GLASS_BOTTLE));
-                check(nether.isRemoved() && BottledBeeItem.variant(player(s).getMainHandItem()) == BeeVariant.NETHER,
+                check(nether.isRemoved() && BottledBeeItem.variant(player(s).getMainHandItem()) == BeeVariant.CRIMSON,
                     "bottling a Nether bee keeps it one: " + player(s).getMainHandItem());
 
                 // honey from a bottle
@@ -232,7 +236,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0 && packages(hive(s, MAIN)) == 1,
                 "common bees don't fly to the Nether: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> hive(s, MAIN).addBee(BeeVariant.NETHER));
+            server.runOnServer(s -> hive(s, MAIN).addBee(BeeVariant.WARPED));
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the Nether bee leaves");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));

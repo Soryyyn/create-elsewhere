@@ -207,7 +207,8 @@ for n, joined in enumerate(RECTANGLE_WITHOUT_SINGLE, 1):
         apiary_top(joined, entrance=joined == UP | DOWN | LEFT | RIGHT))
     png(os.path.join(ROOT, 'block', 'apiary_bottom_connected', f'{n}.png'), apiary_bottom(joined))
 png(os.path.join(ROOT, 'item', 'bottled_bee.png'), bottled_bee(hexc(0xF2C232)))
-png(os.path.join(ROOT, 'item', 'bottled_bee_nether.png'), bottled_bee(hexc(0xE0442C)))
+png(os.path.join(ROOT, 'item', 'bottled_bee_crimson.png'), bottled_bee(hexc(0xC8283C)))
+png(os.path.join(ROOT, 'item', 'bottled_bee_warped.png'), bottled_bee(hexc(0x2FA594)))
 png(os.path.join(ROOT, 'item', 'bottled_bee_end.png'), bottled_bee(hexc(0xA866F0)))
 png(os.path.join(ROOT, 'item', 'pollen.png'), pollen())
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).

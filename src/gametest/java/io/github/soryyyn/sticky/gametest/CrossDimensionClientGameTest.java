@@ -141,13 +141,13 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 home.honey().fill(2000);
                 home.receive(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()), true);
                 HiveEta.Estimate eta = HiveEta.estimate(home, player);
-                check(eta.problem() == HiveEta.Problem.NO_BEE && eta.needed() == BeeVariant.NETHER,
+                check(eta.problem() == HiveEta.Problem.NO_BEE && eta.needed().kind() == BeeVariant.Kind.NETHER,
                     "the time shown asks for a Nether bee: " + eta);
             });
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0,
                 "no bee flies to a player in the Nether without a Nether bee: " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> hive(s, Level.OVERWORLD, HOME).addBee(BeeVariant.NETHER));
+            server.runOnServer(s -> hive(s, Level.OVERWORLD, HOME).addBee(BeeVariant.CRIMSON));
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the Nether bee leaves");
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 640, "the player in the Nether gets it");

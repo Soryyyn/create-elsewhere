@@ -51,6 +51,14 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticles.POLLEN,
             io.github.soryyyn.sticky.client.duster.PollenParticle.Provider::new);
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
+            (type, renderer, helper, context) -> {
+                if (renderer instanceof net.minecraft.client.renderer.entity.BeeRenderer bee)
+                    helper.register(new BeeGlowLayer(bee));
+            });
+        net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
+            .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("bee_textures"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> BeeVariantTextures.clear());
         EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));
     }
 }

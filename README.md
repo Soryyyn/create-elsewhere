@@ -17,7 +17,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Bees.**
   - Catch a bee with a glass bottle and use the Bottled Bee on the hive to move it in.
   - A glass bottle on the hive takes one back out.
-  - Feed a bee crimson or warped fungus and it becomes a Nether bee. Chorus fruit makes an End bee.
+  - Feed a bee crimson fungus and it becomes a crimson bee, warped fungus a warped bee: both are Nether bees. Chorus
+    fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
 - **Recipe.** Honeycomb, a precision mechanism, brass ingots, a beehive and a brass casing: bees that fly anywhere
   are a brass-age machine.
@@ -112,7 +113,7 @@ The numbers are in `StickyConfig`.
   (seam on top, a window); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
   the outer columns the brass corner strips. The lid and windows are see-through (alpha below 255): the honey is
   drawn inside (`ApiaryRenderer`), 2 px in from the walls, from 2 px above the bottom to 3 px under the top.
-- Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
+- Bottled bees: `textures/item/bottled_bee{,_crimson,_warped,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.
@@ -125,9 +126,12 @@ The numbers are in `StickyConfig`.
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
   (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
   at the top of `HiveLinkScreen`.
-- Nether and End bees: put textures at `assets/create_sticky/textures/entity/bee/<nether|end>/<vanilla name>.png`,
-  for example `nether/bee.png`, `nether/bee_angry_nectar.png`, `end/bee_baby.png`. Until then, the vanilla bee is
-  recolored red or purple at runtime.
+- Crimson, warped and End bees are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
+  bee colour (`textures/palettes/bee_key.png`) becomes the variant's (`textures/palettes/bee_<variant>.png`, row 0),
+  and what glows in the dark is row 1. The palettes come from `tools/bee_palette.py` (one hue-shifted ramp per part:
+  fur, stripes, eyes, wings, pollen); `--preview` renders them on the bee. A new variant is a new palette there. Own
+  textures win: `textures/entity/bee/<variant>/<vanilla name>.png` (for example `crimson/bee_angry_nectar.png`), with
+  `<vanilla name>_glow.png` beside it for what glows.
 - Pollen Duster: its model is Create's encased fan model with our textures (`textures/block/pollen_duster_side.png`,
   the casing, and `pollen_duster_grill.png`, the front grate; see-through pixels show the propeller). The shaft and
   propeller are Create's. The pollen puffs are `textures/particle/pollen_0..3.png` (8x8, near white: the particle

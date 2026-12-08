@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Nether and End bees get their own textures. */
+/** Variant bees get their own textures (and the glow drawn by BeeGlowLayer). */
 @Mixin(BeeRenderer.class)
 public class BeeRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/animal/bee/Bee;"
@@ -25,6 +25,8 @@ public class BeeRendererMixin {
     @ModifyReturnValue(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/BeeRenderState;)"
         + "Lnet/minecraft/resources/Identifier;", at = @At("RETURN"))
     private Identifier sticky$variantTexture(Identifier texture, BeeRenderState state) {
-        return BeeVariantTextures.get(texture, ((VariantBeeState) state).sticky$variant());
+        BeeVariantTextures.Textures textures = BeeVariantTextures.get(texture, ((VariantBeeState) state).sticky$variant());
+        ((VariantBeeState) state).sticky$setGlow(textures.glow());
+        return textures.texture();
     }
 }

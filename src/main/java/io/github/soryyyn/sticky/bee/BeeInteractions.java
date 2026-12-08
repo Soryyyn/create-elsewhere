@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Right-clicking a bee: a glass bottle catches it, crimson or warped fungus makes it a Nether bee, chorus fruit an
- * End bee.
+ * Right-clicking a bee: a glass bottle catches it, crimson fungus makes it a crimson bee, warped fungus a warped bee
+ * (both Nether bees), chorus fruit an End bee.
  */
 public final class BeeInteractions {
     private BeeInteractions() {
@@ -33,14 +33,19 @@ public final class BeeInteractions {
                 }
                 return InteractionResult.SUCCESS;
             }
-            BeeVariant fed = held.is(Items.CRIMSON_FUNGUS) || held.is(Items.WARPED_FUNGUS) ? BeeVariant.NETHER
+            BeeVariant fed = held.is(Items.CRIMSON_FUNGUS) ? BeeVariant.CRIMSON
+                : held.is(Items.WARPED_FUNGUS) ? BeeVariant.WARPED
                 : held.is(Items.CHORUS_FRUIT) ? BeeVariant.END : null;
             if (fed == null || Bees.variant(bee) == fed)
                 return InteractionResult.PASS;
             if (level instanceof ServerLevel server) {
                 Bees.setVariant(bee, fed);
                 held.consume(1, player);
-                ParticleOptions particle = fed == BeeVariant.NETHER ? ParticleTypes.FLAME : ParticleTypes.PORTAL;
+                ParticleOptions particle = switch (fed) {
+                    case CRIMSON -> ParticleTypes.CRIMSON_SPORE;
+                    case WARPED -> ParticleTypes.WARPED_SPORE;
+                    default -> ParticleTypes.PORTAL;
+                };
                 server.sendParticles(particle, bee.getX(), bee.getY() + 0.3, bee.getZ(), 16, 0.3, 0.3, 0.3, 0.02);
                 server.playSound(null, bee.blockPosition(), SoundEvents.BEE_POLLINATE, SoundSource.NEUTRAL, 1, 1.3f);
             }

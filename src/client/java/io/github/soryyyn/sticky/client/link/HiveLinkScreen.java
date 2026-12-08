@@ -404,11 +404,11 @@ public class HiveLinkScreen extends Screen {
                 graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
         }
 
-        // bees at home
-        for (BeeVariant variant : BeeVariant.values()) {
-            int k = variant.ordinal(), x = left + 36 + 40 * k, y = top + 156;
+        // bees at home, by kind (crimson and warped bees both count as Nether bees)
+        for (BeeVariant.Kind kind : BeeVariant.Kind.values()) {
+            int k = kind.ordinal(), x = left + 36 + 40 * k, y = top + 156;
             sprite(graphics, x + 3, y + 3, 128 + 12 * k, 200, 12, 12);
-            graphics.text(font, "x" + state.bees(variant), x + 18, y + 5, DARK_TEXT, false);
+            graphics.text(font, "x" + bees(state, kind), x + 18, y + 5, DARK_TEXT, false);
         }
 
         // send
@@ -487,17 +487,25 @@ public class HiveLinkScreen extends Screen {
                 : "create_sticky.hive_link.honey", state.honeyMb(), state.capacityMb())), mx, my);
             return;
         }
-        for (BeeVariant variant : BeeVariant.values())
-            if (in(mx, my, left + 36 + 40 * variant.ordinal(), top + 156, 38, 18)) {
+        for (BeeVariant.Kind kind : BeeVariant.Kind.values())
+            if (in(mx, my, left + 36 + 40 * kind.ordinal(), top + 156, 38, 18)) {
                 List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable("create_sticky.hive_link.bees", variant.displayName(),
-                    state.bees(variant)));
+                lines.add(Component.translatable("create_sticky.hive_link.bees", kind.displayName(), bees(state, kind)));
+                if (kind.variants().size() > 1)
+                    for (BeeVariant variant : kind.variants())
+                        if (state.bees(variant) > 0)
+                            lines.add(Component.translatable("create_sticky.hive_link.bees", variant.displayName(),
+                                state.bees(variant)).withStyle(ChatFormatting.GRAY));
                 if (state.out() > 0)
                     lines.add(Component.translatable("create_sticky.hive_link.out", state.out())
                         .withStyle(ChatFormatting.GRAY));
                 tooltip(graphics, lines, mx, my);
                 return;
             }
+    }
+
+    private static int bees(HiveLinkNetwork.State state, BeeVariant.Kind kind) {
+        return kind.variants().stream().mapToInt(state::bees).sum();
     }
 
     private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mx, int my) {

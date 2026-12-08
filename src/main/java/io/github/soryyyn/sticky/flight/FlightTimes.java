@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.flight;
 
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.bee.BeeVariant;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -35,10 +36,12 @@ public final class FlightTimes {
 
     public static Trip plan(ResourceKey<Level> from, Vec3 start, ResourceKey<Level> to, Vec3 end) {
         if (from == Level.END || to == Level.END)
-            return new Trip(StickyConfig.END_TICKS, StickyConfig.END_HONEY_MB, List.of(BeeVariant.END));
+            return new Trip(StickyConfig.END_TICKS, StickyConfig.END_HONEY_MB, BeeVariant.Kind.END.variants());
         if (from == Level.NETHER || to == Level.NETHER)
-            return new Trip(StickyConfig.NETHER_TICKS, StickyConfig.NETHER_HONEY_MB, List.of(BeeVariant.NETHER));
-        List<BeeVariant> any = List.of(BeeVariant.COMMON, BeeVariant.NETHER, BeeVariant.END);
+            return new Trip(StickyConfig.NETHER_TICKS, StickyConfig.NETHER_HONEY_MB, BeeVariant.Kind.NETHER.variants());
+        List<BeeVariant> any = new ArrayList<>();
+        for (BeeVariant.Kind kind : BeeVariant.Kind.values())
+            any.addAll(kind.variants());
         if (!from.equals(to))
             return new Trip(StickyConfig.OTHER_DIMENSION_TICKS, StickyConfig.OTHER_DIMENSION_HONEY_MB, any);
         double distance = start.distanceTo(end);
