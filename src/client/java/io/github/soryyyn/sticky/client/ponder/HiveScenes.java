@@ -42,13 +42,13 @@ final class HiveScenes {
         showHive(scene, util);
 
         scene.overlay().showText(80)
-            .text("Apiary blocks placed next to each other join into one hive, up to 3x3 wide and 8 high")
+            .text("Apiaries next to each other form one hive, up to 3x3 and 8 high")
             .pointAt(util.vector().topOf(1, 2, 3))
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(80)
-            .text("Every block houses 3 bees and holds 2000 mB of honey, so a bigger hive sends more bees at once")
+            .text("Each block holds 3 bees and 2000 mB of honey")
             .pointAt(util.vector().topOf(2, 2, 2))
             .placeNearTarget();
         scene.idle(90);
@@ -62,13 +62,13 @@ final class HiveScenes {
             scene.idle(3);
         }
         scene.overlay().showText(80)
-            .text("Pipe in honey, or use honey bottles and buckets on it. Every flight costs honey")
+            .text("Flights cost honey. Pipe it in, or use bottles and buckets")
             .pointAt(side)
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(70)
-            .text("The sight glass on every box shows how much is left")
+            .text("The glass shows how much is left")
             .pointAt(util.vector().blockSurface(util.grid().at(1, 1, 3), Direction.WEST))
             .placeNearTarget();
         scene.idle(80);
@@ -77,7 +77,7 @@ final class HiveScenes {
             .withItem(new ItemStack(Items.NAME_TAG));
         scene.idle(10);
         scene.overlay().showText(80)
-            .text("Name it with a name tag: the name is the hive's address")
+            .text("A name tag gives the hive its address")
             .pointAt(util.vector().topOf(2, 2, 2))
             .placeNearTarget()
             .attachKeyFrame();
@@ -105,7 +105,7 @@ final class HiveScenes {
         fly(scene, moving, t -> entrance.add(0, 1.6 * (1 - t), 0), 20);
         gone(scene, moving);
         scene.overlay().showText(90)
-            .text("Use the Caged Bee on the hive to move the bee in; the empty cage comes back. A Bee Cage on the hive takes a bee out")
+            .text("Use the Caged Bee on the hive to move it in. An empty cage takes one out")
             .pointAt(util.vector().topOf(3, 2, 2))
             .placeNearTarget();
         scene.idle(100);
@@ -132,13 +132,13 @@ final class HiveScenes {
         scene.world().showSection(util.select().position(hive), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-            .text("Next to a packager, a hive takes the packages it makes, like a frogport")
+            .text("Next to a packager, a hive takes its packages, like a frogport")
             .pointAt(util.vector().topOf(hive))
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(80)
-            .text("The Stock Link on that packager puts the hive on its network")
+            .text("The packager's Stock Link puts the hive on its network")
             .pointAt(util.vector().topOf(5, 2, 1))
             .placeNearTarget();
         scene.idle(90);
@@ -146,7 +146,7 @@ final class HiveScenes {
         scene.world().showSection(util.select().fromTo(1, 1, 4, 1, 1, 6), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-            .text("Name another hive with a name tag, then address packages to that name")
+            .text("Address packages to another hive's name")
             .pointAt(util.vector().topOf(otherHive))
             .placeNearTarget()
             .attachKeyFrame();
@@ -165,7 +165,7 @@ final class HiveScenes {
         Vec3 to = entrance(util, 1, 4).subtract(0, 1, 0);
         ElementLink<EntityElement> bee = bee(scene, from, box);
         scene.overlay().showText(80)
-            .text("Once a bee is home and the hive has honey for the trip, the bee flies the package over")
+            .text("A bee flies them over")
             .pointAt(from.add(0, 1, 0))
             .placeNearTarget();
         fly(scene, bee, t -> from.lerp(to, t).add(0, 1.4 * Mth.sin(t * Mth.PI), 0), 50);
@@ -177,20 +177,20 @@ final class HiveScenes {
         });
         scene.idle(10);
         scene.overlay().showText(80)
-            .text("The other hive hands it to the packager next to it, which unpacks it")
+            .text("The packager there unpacks them")
             .pointAt(util.vector().topOf(otherPackager))
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(90)
-            .text("Address a package to @PlayerName and a bee brings it to that player, even into the Nether or the End")
+            .text("Address one to @PlayerName and a bee brings it to that player, in any dimension")
             .independent(40);
         scene.idle(100);
 
         scene.effects().indicateRedstone(otherHive);
         scene.overlay().showOutline(PonderPalette.RED, otherHive, util.select().position(otherHive), 80);
         scene.overlay().showText(80)
-            .text("Redstone power closes a hive: it takes no packages while powered")
+            .text("A powered hive takes no packages")
             .colored(PonderPalette.RED)
             .pointAt(util.vector().topOf(otherHive))
             .placeNearTarget()
@@ -213,7 +213,7 @@ final class HiveScenes {
         scene.idle(10);
         scene.effects().indicateSuccess(util.grid().at(2, 2, 2));
         scene.overlay().showText(80)
-            .text("Use a Hive Link on a hive to link it: one Hive Link holds up to 8 hives")
+            .text("Use a Hive Link on a hive to link it (up to 8)")
             .pointAt(util.vector().topOf(2, 2, 2))
             .placeNearTarget()
             .attachKeyFrame();
@@ -221,13 +221,13 @@ final class HiveScenes {
         scene.overlay().showControls(util.vector().topOf(2, 2, 2), Pointing.DOWN, 40).rightClick().whileSneaking()
             .withItem(new ItemStack(StickyItems.HIVE_LINK));
         scene.overlay().showText(70)
-            .text("Sneak and use it on a hive to unlink it again")
+            .text("Sneak-click the hive to unlink it")
             .pointAt(util.vector().topOf(2, 2, 2))
             .placeNearTarget();
         scene.idle(80);
 
         scene.overlay().showText(90)
-            .text("Use it anywhere, at any distance and in any dimension, to order from the linked hive's network")
+            .text("Use it anywhere to order from the hive's network")
             .independent(40)
             .attachKeyFrame();
         scene.idle(100);
@@ -236,7 +236,7 @@ final class HiveScenes {
         Vec3 away = util.vector().of(-1.5, 5, 6.5);
         ElementLink<EntityElement> bee = bee(scene, from, box);
         scene.overlay().showText(80)
-            .text("A bee then brings the order to you")
+            .text("A bee brings the order to you")
             .pointAt(from.add(0, 0.5, 0))
             .placeNearTarget();
         fly(scene, bee, t -> from.lerp(away, t * t).add(0, 1.5 * Mth.sin(t * Mth.PI / 2), 0), 50);

@@ -42,7 +42,7 @@ final class ReboundScenes {
         Object outline = new Object();
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, outline, new AABB(depot), 120);
         scene.overlay().showText(80)
-            .text("Sneak and use a Slime Rebounder on a block to aim it there, like a Weighted Ejector")
+            .text("Sneak-click a block to aim the rebounder, like an ejector")
             .colored(PonderPalette.OUTPUT)
             .pointAt(util.vector().blockSurface(depot, Direction.WEST))
             .placeNearTarget()
@@ -54,7 +54,7 @@ final class ReboundScenes {
         scene.world().showSection(util.select().position(rebounder), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(80)
-            .text("Placed, it throws on what lands on it, toward that target. It needs no rotation")
+            .text("It throws things on to that target. No rotation needed")
             .pointAt(util.vector().topOf(rebounder))
             .placeNearTarget();
         scene.idle(90);
@@ -63,7 +63,7 @@ final class ReboundScenes {
         scene.world().showSection(ejectorAndMotor, Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(80)
-            .text("A Weighted Ejector aimed at the rebounder throws items to it")
+            .text("Aim an ejector at it")
             .pointAt(util.vector().blockSurface(ejector, Direction.WEST))
             .placeNearTarget()
             .attachKeyFrame();
@@ -75,7 +75,7 @@ final class ReboundScenes {
         scene.world().createItemOnBeltLike(ejector, Direction.EAST, iron);
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("They bounce off it and fly on, as far as an ejector throws (32 blocks). Rebounders can bounce to each other")
+            .text("Items bounce on, up to 32 blocks. Rebounders can chain")
             .pointAt(util.vector().topOf(rebounder))
             .placeNearTarget();
         scene.idle(45);
@@ -84,13 +84,13 @@ final class ReboundScenes {
         scene.idle(55);
 
         scene.overlay().showText(90)
-            .text("Players and mobs an ejector throws at it bounce on too. Anything else just lands softly on it")
+            .text("Thrown players and mobs bounce too. Anything else lands softly")
             .pointAt(util.vector().topOf(rebounder))
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(80)
-            .text("Belts, funnels and chutes can't feed it: it only throws on what is thrown at it")
+            .text("Only thrown things bounce: belts and funnels can't feed it")
             .colored(PonderPalette.RED)
             .pointAt(util.vector().blockSurface(rebounder, Direction.NORTH))
             .placeNearTarget();

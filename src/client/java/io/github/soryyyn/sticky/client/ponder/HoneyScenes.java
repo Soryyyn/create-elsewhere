@@ -45,7 +45,7 @@ final class HoneyScenes {
         scene.idle(15);
 
         scene.overlay().showText(90)
-            .text("An Encased Fan blowing through a Honeycomb Block waxes what it blows on: the air goes through the comb's cells")
+            .text("A fan blowing through a Honeycomb Block waxes what it hits")
             .pointAt(util.vector().topOf(comb))
             .placeNearTarget()
             .attachKeyFrame();
@@ -55,7 +55,7 @@ final class HoneyScenes {
         scene.idle(40);
         swap(scene, util, depot, new ItemStack(item("waxed_copper_block")));
         scene.overlay().showText(90)
-            .text("Copper blocks, Create's copper shingles and tiles, and everything else honeycomb can wax turn into their waxed version")
+            .text("Anything honeycomb can wax gets waxed")
             .pointAt(util.vector().topOf(depot))
             .placeNearTarget()
             .attachKeyFrame();
@@ -70,7 +70,7 @@ final class HoneyScenes {
             .placeNearTarget();
         scene.idle(90);
         scene.overlay().showText(80)
-            .text("Mobs caught in the air stream get sticky and slow down")
+            .text("Mobs in the stream get slowed")
             .independent(40);
         scene.idle(90);
         scene.markAsFinished();
@@ -108,27 +108,27 @@ final class HoneyScenes {
             .withItem(new ItemStack(StickyItems.HONEY_GREASE));
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("Use Honey Grease on a machine (sneak if the machine takes items from your hand)")
+            .text("Use Honey Grease on a machine (sneak if it takes items)")
             .pointAt(side)
             .placeNearTarget()
             .attachKeyFrame();
         drip(scene, util, machine, 90);
         scene.overlay().showText(90)
-            .text("It needs a quarter less stress until it has turned 10,000 times, and drips honey meanwhile")
+            .text("It needs 25% less stress for 10,000 turns")
             .pointAt(util.vector().topOf(machine))
             .placeNearTarget();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("A tube holds 5 coats. A machine takes a new coat once less than a quarter is left; goggles show how much")
+            .text("A tube holds 5 coats. Goggles show what is left")
             .independent(40)
             .attachKeyFrame();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("Fill an empty tube with 250 mB of honey in a spout, or craft it with a honey bottle")
+            .text("Refill it with honey in a spout, or with a honey bottle")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("A Mechanical Arm greases too: give it the tube from a chest and the machines as its outputs")
+            .text("Mechanical Arms grease too: tube in, machines as outputs")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.markAsFinished();

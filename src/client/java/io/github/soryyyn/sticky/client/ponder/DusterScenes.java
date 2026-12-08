@@ -44,7 +44,7 @@ final class DusterScenes {
         scene.idle(20);
 
         scene.overlay().showText(80)
-            .text("Hang a Pollen Duster above a field, facing down: look down as you place it")
+            .text("Place a Pollen Duster above a field, facing down")
             .pointAt(util.vector().blockSurface(duster, Direction.WEST))
             .placeNearTarget()
             .attachKeyFrame();
@@ -55,7 +55,7 @@ final class DusterScenes {
         scene.world().modifyBlockEntity(duster, PollenDusterBlockEntity.class,
             be -> be.pollen.setItem(0, new ItemStack(StickyItems.POLLEN, 16)));
         scene.overlay().showText(80)
-            .text("Put pollen in by hand, with a funnel or with a hopper. One pollen lasts 4 times")
+            .text("Fill it with pollen. One pollen lasts 4 times")
             .pointAt(util.vector().blockSurface(duster, Direction.NORTH))
             .placeNearTarget()
             .attachKeyFrame();
@@ -64,14 +64,14 @@ final class DusterScenes {
         scene.world().setKineticSpeed(machine, 32);
         scene.world().modifyBlockEntity(duster, PollenDusterBlockEntity.class, be -> be.showDusting(true));
         scene.overlay().showText(90)
-            .text("Driven by a shaft at its back, it blows pollen over the 5x5x5 blocks in front of it")
+            .text("Powered from the back, it dusts the 5x5x5 area in front")
             .pointAt(util.vector().topOf(2, 1, 2))
             .placeNearTarget()
             .attachKeyFrame();
         grow(scene, util, 0, 4, 22);
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("Each time, it grows one crop there that can still grow, like bone meal")
+            .text("Each time, one crop grows, like with bone meal")
             .pointAt(util.vector().topOf(1, 1, 3))
             .placeNearTarget();
         grow(scene, util, 4, 8, 22);
@@ -79,7 +79,7 @@ final class DusterScenes {
 
         scene.world().setKineticSpeed(machine, 128);
         scene.overlay().showText(90)
-            .text("Faster shafts dust more often: every 6 s at 16 RPM, down to every 0.5 s from 192 RPM")
+            .text("Faster is more often: every 6 s at 16 RPM, every 0.5 s at 192 RPM")
             .pointAt(util.vector().blockSurface(util.grid().at(2, 4, 2), Direction.WEST))
             .placeNearTarget()
             .attachKeyFrame();
