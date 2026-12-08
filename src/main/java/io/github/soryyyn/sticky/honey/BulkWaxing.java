@@ -77,7 +77,8 @@ public class BulkWaxing implements FanProcessingType {
     @Override
     public @Nullable List<ItemStack> process(ItemStack stack, Level level) {
         Item waxed = waxed(stack);
-        return waxed == null ? null : List.of(new ItemStack(waxed, stack.getCount()));
+        // Create takes the results off this list one by one, so it must be mutable
+        return waxed == null ? null : new java.util.ArrayList<>(List.of(new ItemStack(waxed, stack.getCount())));
     }
 
     @Override
