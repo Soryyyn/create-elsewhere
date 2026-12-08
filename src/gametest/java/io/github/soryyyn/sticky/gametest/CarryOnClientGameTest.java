@@ -97,9 +97,13 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
 
             // one block of the tall hive stays; the lone hive goes into the player's arms
             server.runOnServer(s -> {
+                player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                keyPressed(player(s));
+            });
+            // Carry On acts once a tick, and pressing the key counts as this tick's action
+            context.waitTicks(1);
+            server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                keyPressed(player);
                 // Carry On reaches 2.5 blocks: stand next to each
                 player.teleportTo(TALL.getX() + 0.5, Y1, TALL.getZ() + 1.6);
                 check(!PickupHandler.tryPickUpBlock(player, TALL, s.overworld(), null)
@@ -131,12 +135,16 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
                 if (hive == null)
                     return;
                 check(hive.ownAddress().equals("Alpha"), "its address came along: " + hive.ownAddress());
-                check(hive.bees(null) == 1, "its bee at home came along: " + hive.bees(null));
-                check(hive.honey().millibuckets() > 3000, "its honey came along: " + hive.honey().millibuckets());
+                // the bee out was waiting next to the old spot: it may be home already
+                int out = BeeFlights.get(s).from(global(s, PUT_DOWN)).size();
+                check(hive.bees(null) + out == 2, "both its bees came along: " + hive.bees(null) + " home, " + out
+                    + " out");
+                // a lone hive holds 2000 mB; the trip took a little
+                check(hive.honey().millibuckets() > ApiaryBlockEntity.HONEY_PER_BLOCK_MB - 100,
+                    "its honey came along: " + hive.honey().millibuckets());
                 HiveDirectory directory = HiveDirectory.get(s);
                 check(directory.get(global(s, PUT_DOWN)).isPresent(), "the directory has it at its new spot");
                 check(directory.current(global(s, LONE)).equals(global(s, PUT_DOWN)), "its old spot leads there");
-                check(BeeFlights.get(s).from(global(s, PUT_DOWN)).size() == 1, "its bee out now belongs there");
 
                 // a Hive Link linked at the old spot: linking the hive again updates that link, no second one
                 ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
@@ -156,10 +164,11 @@ public class CarryOnClientGameTest implements FabricClientGameTest {
             // carried on into the Nether: still the same hive, and its first spot leads all the way there
             server.runCommand("execute in minecraft:the_nether run fill -3 100 -3 3 100 6 minecraft:netherrack");
             server.runCommand("execute in minecraft:the_nether run fill -3 101 -3 3 104 6 minecraft:air");
+            server.runOnServer(s -> keyPressed(player(s)));
+            context.waitTicks(1);
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 player.teleportTo(PUT_DOWN.getX() + 0.5, Y1, PUT_DOWN.getZ() - 0.6);
-                keyPressed(player);
                 check(PickupHandler.tryPickUpBlock(player, PUT_DOWN, s.overworld(), null), "picked up again");
             });
             server.runCommand("execute in minecraft:the_nether run tp @a 0.5 101 0.5");
