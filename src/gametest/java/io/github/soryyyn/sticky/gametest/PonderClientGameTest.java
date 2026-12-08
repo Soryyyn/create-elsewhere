@@ -44,7 +44,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         "apiary_intro", List.of(530, 645),
         "apiary_sending", List.of(375),
         "hive_link", List.of(340),
-        "slime_rebounder", List.of(380, 392, 405, 418));
+        "slime_rebounder", List.of(380, 392, 405, 418),
+        "sticky_belt", List.of(250, 280, 330));
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
@@ -55,6 +56,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
         SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
         SCREENS.put(StickyItems.HONEY_GREASE, 1);
         SCREENS.put(StickyItems.SLIME_REBOUNDER, 1);
+        SCREENS.put(StickyItems.STICKY_BELT, 1);
     }
 
     private final List<String> failures = new ArrayList<>();

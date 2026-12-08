@@ -27,6 +27,16 @@
         "end": "create_sticky:bee_egg_end",
         "sculk": "create_sticky:bee_egg_sculk"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create:item/belt_connector"
+      ],
+      "palette_key": "create_sticky:belt_key",
+      "permutations": {
+        "sticky": "create_sticky:sticky_belt_item"
+      }
     }
   ]
 }

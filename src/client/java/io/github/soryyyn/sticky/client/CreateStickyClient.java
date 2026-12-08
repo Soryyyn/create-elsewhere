@@ -23,6 +23,7 @@ public class CreateStickyClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         DeliverToMe.register();
+        io.github.soryyyn.sticky.client.belt.StickyBeltLook.init();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
             new io.github.soryyyn.sticky.client.ponder.StickyPonderPlugin());

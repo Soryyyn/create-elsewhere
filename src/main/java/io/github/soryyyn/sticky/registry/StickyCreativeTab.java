@@ -33,6 +33,7 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.POLLEN_DUSTER);
                 output.accept(StickyItems.POLLEN);
                 output.accept(StickyItems.SLIME_REBOUNDER);
+                output.accept(StickyItems.STICKY_BELT);
                 output.accept(StickyItems.HONEY_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);
                 output.accept(StickyFluids.ROYAL_JELLY_BUCKET);

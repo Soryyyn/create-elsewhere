@@ -95,6 +95,8 @@
   "block.create_sticky.pollen_duster": "Pollen Duster",
   "block.create_sticky.slime_rebounder": "Slime Rebounder",
   "block.create_sticky.slime_rebounder.tooltip": "Sneak-click a block to aim it, like a Weighted Ejector, then place it: throws on what ejectors throw at it",
+  "item.create_sticky.sticky_belt": "Sticky Belt",
+  "item.create_sticky.sticky_belt.tooltip": "Place it like a belt connector (click two shafts). Items stick to it, so they ride it straight up and down too",
   "create_sticky.goggles.duster": "Pollen Duster:",
   "create_sticky.goggles.duster.pollen": "%s pollen",
   "create_sticky.goggles.duster.rate": "Dusts a crop every %s s",
@@ -152,5 +154,9 @@
   "create_sticky.ponder.slime_rebounder.text_3": "Aim an ejector at it",
   "create_sticky.ponder.slime_rebounder.text_4": "Items bounce on, up to 32 blocks. Rebounders can chain",
   "create_sticky.ponder.slime_rebounder.text_5": "Thrown players and mobs bounce too. Anything else lands softly",
-  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it"
+  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it",
+  "create_sticky.ponder.sticky_belt.header": "Lifting items with a Sticky Belt",
+  "create_sticky.ponder.sticky_belt.text_1": "Connect two shafts with a Sticky Belt, like a belt",
+  "create_sticky.ponder.sticky_belt.text_2": "Items stick to it, so it carries them straight up",
+  "create_sticky.ponder.sticky_belt.text_3": "At the top, they go over the edge onto the block beside it"
 }

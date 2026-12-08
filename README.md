@@ -69,10 +69,22 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - Players and mobs an ejector throws at it bounce on too. Anything else that falls on it only lands softly, without
     fall damage, and walking over it does nothing.
   - To aim it elsewhere, break it and place it again (Create's wrench re-aiming is for ejectors only).
+- **Sticky Belts.** Create's own belt with a honey coat: see-through and honey-yellow, and items stick to it. Made by
+  filling a belt connector with honey (a spout, 250 mB) or crafting one with a honey bottle.
+  - Placed only with the Sticky Belt item, exactly like a belt connector: use it on one shaft, then on the other.
+    It works with everything a belt does (funnels, tunnels, casing, processing on flat parts).
+  - Items ride a Sticky Belt straight up or down too (Create's belts only carry them flat or at 45 degrees). On a
+    vertical one they stick to one face and go in from the sides or the bottom. At the top they go over the edge, as
+    round the pulley, onto the block beside the top on the far side: into it if it takes items (a belt, depot,
+    chute), else they land on it. Going down, they go into the block below or drop out. Players and mobs are not
+    carried up.
+  - It can't be dyed. Breaking it gives a Sticky Belt back. A Sticky Belt extends it (a belt connector doesn't), and
+    cutting it with the wrench costs a Sticky Belt; a plain belt and a sticky one don't join.
 - **Ponder.** Hold W over the Apiary, Hive Link, Pollen Duster, Bee Cage, Pollen, Honey Grease, Grease Tube, Slime
-  Rebounder, a Honeycomb Block or an Encased Fan for scenes on building a hive, sending packages, the Hive Link, the
-  Pollen Duster, bulk waxing, Honey Grease and the rebounder. The Apiary and Hive Link are in Create's High Logistics
-  tag, the Pollen Duster in Kinetic Appliances, the Slime Rebounder in Item Transportation.
+  Rebounder, Sticky Belt, a Honeycomb Block or an Encased Fan for scenes on building a hive, sending packages, the
+  Hive Link, the Pollen Duster, bulk waxing, Honey Grease, the rebounder and Sticky Belts. The Apiary and Hive Link
+  are in Create's High Logistics tag, the Pollen Duster in Kinetic Appliances, the Slime Rebounder and Sticky Belt in
+  Item Transportation.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -181,6 +193,11 @@ The numbers are in `StickyConfig`.
   the casing, and `pollen_duster_grill.png`, the front grate; see-through pixels show the propeller). The shaft and
   propeller are Create's. The pollen puffs are `textures/particle/pollen_0..3.png` (8x8, near white: the particle
   tints them gold).
+- Sticky Belt: no textures of its own. Create's belt textures (and the belt connector icon) are recoloured to honey
+  as the game loads, like Royal Jelly: `textures/palettes/belt_key.png` lists the belt's colours, `sticky_belt.png`
+  the see-through honey for each (the belt) and `sticky_belt_item.png` the same solid (the icon); all from
+  `tools/sticky_belt_palette.py`. The models in `models/block/sticky_belt/` are Create's belt models (by reference)
+  with those textures; point them at your own textures to draw your own.
 - `tools/placeholder_textures.py` writes the current placeholder textures.
 
 ## Development

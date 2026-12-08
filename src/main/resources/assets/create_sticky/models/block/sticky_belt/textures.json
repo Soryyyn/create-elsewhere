@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "belt": {
+      "sprite": "create:block/belt_sticky",
+      "force_translucent": true
+    },
+    "particle": "#belt"
+  }
+}

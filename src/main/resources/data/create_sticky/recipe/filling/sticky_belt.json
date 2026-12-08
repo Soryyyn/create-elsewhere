@@ -1,0 +1,12 @@
+{
+  "type": "create:filling",
+  "ingredient": "create:belt_connector",
+  "fluid_ingredient": {
+    "type": "fluid_tag",
+    "amount": 20250,
+    "fluid_tag": "#c:honey"
+  },
+  "result": {
+    "id": "create_sticky:sticky_belt"
+  }
+}
