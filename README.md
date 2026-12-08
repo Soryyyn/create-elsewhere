@@ -19,6 +19,14 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - A glass bottle on the hive takes one back out.
   - Feed a bee crimson fungus and it becomes a crimson bee, warped fungus a warped bee: both are Nether bees. Chorus
     fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
+    They pollinate only their own flowers, so they make honey at home: crimson fungus and roots, warped fungus, roots
+    and sprouts, chorus flowers. With nectar they grow nether wart (Nether bees) and chorus flowers (End bees).
+  - Plain bees take the look of the biome they live in: warm bees (desert, savanna, badlands, jungle), cold bees
+    (snowy and taiga biomes, peaks), cherry bees (cherry grove), swamp bees (swamp, mangrove swamp), common bees
+    elsewhere. A plain bee changes its look where it gathers nectar, so bees brought to a desert become warm bees.
+    New bees (out of a nest, from a spawn egg) take the look of where they are, babies one parent's. The biomes are
+    the `create_sticky:spawns_<bee>_bees` biome tags, the flowers `create_sticky:bee_flowers/<bee>` and what they
+    grow `create_sticky:bee_growables/<bee>` block tags.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
 - **Recipe.** Honeycomb, a precision mechanism, brass ingots, a beehive and a brass casing: bees that fly anywhere
   are a brass-age machine.
@@ -113,7 +121,8 @@ The numbers are in `StickyConfig`.
   (seam on top, a window); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
   the outer columns the brass corner strips. The lid and windows are see-through (alpha below 255): the honey is
   drawn inside (`ApiaryRenderer`), 2 px in from the walls, from 2 px above the bottom to 3 px under the top.
-- Bottled bees: `textures/item/bottled_bee{,_crimson,_warped,_end}.png`.
+- Bottled bees: `textures/item/bottled_bee{,_crimson,_warped,_end}.png` (warm, cold, cherry and swamp bees use the
+  plain bottle).
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.
@@ -126,7 +135,7 @@ The numbers are in `StickyConfig`.
 - Hive Link screen: `textures/gui/hive_link.png`, 256x256. The screen is the top 256x196; below it are the sprites
   (linked hive tab and open tab, Send to me hovered, the three bee icons, the network lights). Their positions are
   at the top of `HiveLinkScreen`.
-- Crimson, warped and End bees are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
+- Bee variants (warm, cold, cherry, swamp, crimson, warped, End) are the vanilla bee recoloured as the game loads (`BeeVariantTextures`): every vanilla
   bee colour (`textures/palettes/bee_key.png`) becomes the variant's (`textures/palettes/bee_<variant>.png`, row 0),
   and what glows in the dark is row 1. The palettes come from `tools/bee_palette.py` (one hue-shifted ramp per part:
   fur, stripes, eyes, wings, pollen); `--preview` renders them on the bee. A new variant is a new palette there. Own

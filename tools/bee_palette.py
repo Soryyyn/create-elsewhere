@@ -4,7 +4,8 @@ textures/palettes/bee_key.png (the vanilla colours, one row) and bee_<variant>.p
 row 1 the glow: what shines in the dark, transparent where nothing does). With --preview <png>, renders each variant
 on the vanilla bee model.
 
-Run it after a Minecraft update, or after changing a palette here: python3 -I tools/bee_palette.py [--preview out.png]
+Run it after a Minecraft update, or after changing a palette here:
+python3 -I tools/bee_palette.py [--preview out.png [--only common,warm,cold]]
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
 """
@@ -82,6 +83,36 @@ VARIANTS = {
         'angry': [(0, (352, .90, 1)), (1, (342, .90, .80))],
         'glow': {'shine': (165, .55, 1), 'angry': (350, .85, 1)},
     },
+    # Overworld bees, by the biome they're born in: close to the vanilla bee. A ('shift', hue, saturation x,
+    # value x) role nudges the vanilla colours instead of replacing them; a role left out stays vanilla.
+    'warm': {
+        'fur': ('shift', -13, 1.18, 1.0),
+        'band': ('shift', -9, 1.15, .90),
+        'pollen': ('shift', -10, 1.2, 1.0),
+        'wing': [(0, (40, .06, 1)), (1, (32, .14, .95))],
+        'glow': {},
+    },
+    'cold': {
+        'fur': [(0, (56, .14, 1)), (.35, (52, .22, .96)), (.7, (46, .30, .88)), (1, (40, .36, .76))],
+        'band': [(0, (212, .22, .58)), (.4, (218, .27, .38)), (.75, (224, .30, .23)), (1, (230, .32, .09))],
+        'pollen': [(0, (200, .06, 1)), (1, (210, .22, .82))],
+        'wing': [(0, (200, .08, 1)), (1, (208, .18, .96))],
+        'glow': {},
+    },
+    'cherry': {
+        'fur': [(0, (16, .36, 1)), (.35, (8, .44, .97)), (.7, (356, .50, .88)), (1, (346, .54, .72))],
+        'band': [(0, (348, .50, .58)), (.4, (340, .52, .40)), (.75, (332, .50, .25)), (1, (325, .42, .10))],
+        'pollen': [(0, (345, .12, 1)), (1, (338, .42, .88))],
+        'wing': [(0, (340, .06, 1)), (1, (334, .14, .97))],
+        'glow': {},
+    },
+    'swamp': {
+        'fur': ('shift', 24, .82, .82),
+        'band': [(0, (60, .55, .50)), (.4, (75, .55, .34)), (.75, (90, .50, .21)), (1, (110, .40, .09))],
+        'pollen': ('shift', 30, .8, .92),
+        'wing': [(0, (90, .08, .98)), (1, (105, .16, .92))],
+        'glow': {},
+    },
     'end': {
         'fur': [(0, (58, .14, .99)), (.35, (54, .22, .93)), (.7, (46, .32, .82)), (1, (36, .42, .68))],
         'band': [(0, (300, .40, .75)), (.4, (285, .50, .55)), (.75, (272, .55, .38)), (1, (262, .50, .18))],
@@ -94,6 +125,11 @@ VARIANTS = {
         'glow': {'shine': (262, .16, .96), 'angry': (335, .78, .92)},
     },
 }
+
+
+def shift(c, dh, sat, val):
+    h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in c))
+    return hsv(h * 360 + dh, min(1, s * sat), min(1, v * val))
 
 
 def lum(c):
@@ -113,7 +149,8 @@ def palette(variant):
         for c in colours:
             t = (hi - lum(c)) / (hi - lo) if hi > lo else 0
             glow = spec['glow'].get(role)
-            out.append((ramp(spec[role], t), hsv(*glow) if glow else None))
+            rule = spec.get(role, ('shift', 0, 1, 1))
+            out.append((shift(c, *rule[1:]) if rule[0] == 'shift' else ramp(rule, t), hsv(*glow) if glow else None))
     return out
 
 
@@ -158,22 +195,25 @@ def main():
     missing = used - set(key())
     assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
+    only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else ['common'] + list(VARIANTS)
+    order = ['warm', 'cold', 'cherry', 'swamp', 'crimson', 'warped', 'end']
     previews = []
-    for variant in VARIANTS:
+    for variant in sorted(VARIANTS, key=lambda v: order.index(v) if v in order else len(order)):
         pal = palette(variant)
         write(os.path.join(PALETTES, f'bee_{variant}.png'),
               png_bytes([[c + (255,) for c, _ in pal], [g + (255,) if g else (0, 0, 0, 0) for _, g in pal]]))
-        previews.append(dict(zip(key(), pal)))
+        if variant in only:
+            previews.append(dict(zip(key(), pal)))
     if '--preview' in sys.argv:
         from bee_preview import render, sheet
-        # rows: calm, calm with pollen, angry, angry with pollen; columns: each bee from the front, then the back
+        # a row per bee; columns: calm, calm with pollen, angry, angry with pollen, each from the front then the back
         views = []
-        for state in ('bee', 'bee_nectar', 'bee_angry', 'bee_angry_nectar'):
-            for mapping in [{}] + previews:
+        for mapping in ([{}] if 'common' in only else []) + previews:
+            for state in ('bee', 'bee_nectar', 'bee_angry', 'bee_angry_nectar'):
                 tex, glow = recolour(textures[state], mapping)
                 for yaw in (215, 35):
                     views.append(render(tex, glow, math.radians(yaw), math.radians(22), scale=9, size=(230, 180)))
-        write(sys.argv[sys.argv.index('--preview') + 1], png_bytes(sheet(views, 2 * (len(previews) + 1))))
+        write(sys.argv[sys.argv.index('--preview') + 1], png_bytes(sheet(views, 8)))
 
 
 if __name__ == '__main__':

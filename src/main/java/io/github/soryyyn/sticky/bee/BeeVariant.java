@@ -11,9 +11,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * What a bee was fed, which decides its look and its {@link Kind}: crimson fungus makes a crimson bee, warped fungus a
- * warped bee (both Nether bees), chorus fruit an End bee. Only Nether bees fly to and from the Nether, only End bees
- * to and from the End; any bee flies everywhere else.
+ * Which bee it is, which decides its look, its flowers and its {@link Kind}. What a bee is fed makes it a Nether or End
+ * bee: crimson fungus a crimson bee, warped fungus a warped bee, chorus fruit an End bee. Other bees take the look of
+ * the biome they're born in ({@link BeeBiomes}): warm, cold, cherry or swamp bees, otherwise common ones; all of them
+ * are plain bees. Only Nether bees fly to and from the Nether, only End bees to and from the End; any bee flies
+ * everywhere else.
  *
  * <p>The order is kept as it is saved (hive caches count bees by position): crimson took the place of the former
  * single Nether bee, and new variants go at the end. A saved {@code "nether"} reads as crimson.
@@ -22,7 +24,11 @@ public enum BeeVariant implements StringRepresentable {
     COMMON("common", Kind.COMMON),
     CRIMSON("crimson", Kind.NETHER),
     END("end", Kind.END),
-    WARPED("warped", Kind.NETHER);
+    WARPED("warped", Kind.NETHER),
+    WARM("warm", Kind.COMMON),
+    COLD("cold", Kind.COMMON),
+    CHERRY("cherry", Kind.COMMON),
+    SWAMP("swamp", Kind.COMMON);
 
     public static final Codec<BeeVariant> CODEC = Codec.STRING.comapFlatMap(
         name -> {

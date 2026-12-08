@@ -27,15 +27,16 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A look at the bee variants: a row of each (plain, crimson, warped, End), as they are, angry with nectar, and as
- * babies; by day and by night, where their eyes' shine glows. Checks the recolored textures and glow get made.
+ * A look at the bee variants: a row of each (common, warm, cold, cherry, swamp, crimson, warped, End), as they are,
+ * angry with nectar, and as babies; by day and by night, where Nether and End bees' eyes glow. Checks the recolored
+ * textures (and their glow) get made.
  */
 public class BeeLookClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
-    private static final List<BeeVariant> ROW = List.of(BeeVariant.COMMON, BeeVariant.CRIMSON, BeeVariant.WARPED,
-        BeeVariant.END);
+    private static final List<BeeVariant> ROW = List.of(BeeVariant.COMMON, BeeVariant.WARM, BeeVariant.COLD,
+        BeeVariant.CHERRY, BeeVariant.SWAMP, BeeVariant.CRIMSON, BeeVariant.WARPED, BeeVariant.END);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -56,7 +57,7 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 for (int i = 0; i < ROW.size(); i++) {
-                    double x = -2.25 + 1.5 * i;
+                    double x = -4.55 + 1.3 * i;
                     bee(level, new Vec3(x, Y1 + 0.8, 0), ROW.get(i), false, false);
                     bee(level, new Vec3(x, Y1 + 2, -1.5), ROW.get(i), true, false);
                     bee(level, new Vec3(x, Y1 + 0.1, 1.5), ROW.get(i), false, true);
@@ -72,8 +73,8 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
                         mc -> BeeVariantTextures.get(vanilla, variant));
                     if (!textures.texture().getPath().startsWith("dynamic/bee/" + variant.getSerializedName()))
                         failures.add(variant + " " + name + " isn't recolored: " + textures.texture());
-                    if (textures.glow() == null)
-                        failures.add(variant + " " + name + " has no glow");
+                    if ((textures.glow() != null) != (variant.kind() != BeeVariant.Kind.COMMON))
+                        failures.add(variant + " " + name + (textures.glow() == null ? " has no glow" : " glows"));
                 }
             }
             boolean seen = context.computeOnClient(mc -> {
@@ -81,14 +82,15 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
                 for (var entity : mc.level.entitiesForRendering())
                     if (entity instanceof Bee bee && Bees.variant(bee) != BeeVariant.COMMON)
                         variants++;
-                return variants == 9;
+                return variants == 21;
             });
             if (!seen)
-                failures.add("the client doesn't see the 9 variant bees");
-            Vec3 feet = new Vec3(0.25, Y1 + 0.6, 5.5);
-            Vec3 target = new Vec3(0.25, Y1 + 1.1, -0.2);
+                failures.add("the client doesn't see the 21 variant bees");
+            Vec3 feet = new Vec3(0, Y1 + 0.8, 8);
+            Vec3 target = new Vec3(0, Y1 + 1.1, -0.2);
             shot(context, server, "bee_variants_day", feet, target);
-            shot(context, server, "bee_variants_close", new Vec3(-1.5, Y1 + 0.5, 2.6), new Vec3(-1.5, Y1 + 1, 0));
+            shot(context, server, "bee_variants_overworld", new Vec3(-2, Y1 + 0.5, 3.4), new Vec3(-2, Y1 + 1, 0));
+            shot(context, server, "bee_variants_nether_end", new Vec3(2.6, Y1 + 0.5, 3.4), new Vec3(2.6, Y1 + 1, 0));
             server.runCommand("time set 18000");
             shot(context, server, "bee_variants_night", feet, target);
         }

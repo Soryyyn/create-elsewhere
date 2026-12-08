@@ -43,6 +43,7 @@ public class CreateSticky implements ModInitializer {
         StickyCreativeTab.register();
         StickyTransfers.register();
         BeeInteractions.register();
+        io.github.soryyyn.sticky.bee.BeeBiomes.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
         // like an encased fan

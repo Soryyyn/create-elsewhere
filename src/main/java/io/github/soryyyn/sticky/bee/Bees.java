@@ -16,11 +16,9 @@ public final class Bees {
         return bee.getAttachedOrElse(StickyAttachments.BEE_VARIANT, BeeVariant.COMMON);
     }
 
+    /** Sets the bee's variant, common ones too: a bee with none set yet takes its biome's look ({@link BeeBiomes}). */
     public static void setVariant(Bee bee, BeeVariant variant) {
-        if (variant == BeeVariant.COMMON)
-            bee.removeAttached(StickyAttachments.BEE_VARIANT);
-        else
-            bee.setAttached(StickyAttachments.BEE_VARIANT, variant);
+        bee.setAttached(StickyAttachments.BEE_VARIANT, variant);
     }
 
     /** Lets a live bee of {@code variant} out at {@code pos}. */
