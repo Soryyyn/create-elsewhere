@@ -138,7 +138,7 @@ def model():
         'textures': {'cage': 'create_sticky:item/bee_cage', 'particle': 'create_sticky:item/bee_cage'},
         'elements': elements,
         'display': {
-            'gui': {'rotation': [24, 150, 0], 'translation': [0, 0.5, 0], 'scale': [0.88, 0.88, 0.88]},
+            'gui': {'rotation': [30, 155, 0], 'translation': [0, 0.5, 0], 'scale': [0.85, 0.85, 0.85]},
             'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.38, 0.38, 0.38]},
             'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
             'head': {'rotation': [0, 0, 0], 'translation': [0, 6, 0], 'scale': [0.9, 0.9, 0.9]},
