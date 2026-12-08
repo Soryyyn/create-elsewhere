@@ -21,7 +21,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
     They pollinate only their own flowers, so they make honey at home: crimson fungus and roots, warped fungus, roots
     and sprouts, chorus flowers. With nectar they grow nether wart (Nether bees) and chorus flowers (End bees).
-  - Feed a bee an echo shard and it becomes a Sculk bee: dark sculk teal with glowing cyan eyes. It is silent: no
+  - Feed a bee a sculk vein and it becomes a Sculk bee: dark sculk teal with glowing cyan eyes. It is silent: no
     buzzing, and nothing it does sets off sculk sensors or shriekers. It gathers nectar at sculk sensors (and
     calibrated ones. As for flying, it is a plain bee.
   - Plain bees take the look of the biome they live in: warm bees (desert, savanna, badlands, jungle), cold bees

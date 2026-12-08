@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Right-clicking a bee: a Bee Cage catches it, crimson fungus makes it a crimson bee, warped fungus a warped bee
- * (both Nether bees), chorus fruit an End bee, an echo shard a Sculk bee.
+ * (both Nether bees), chorus fruit an End bee, a sculk vein a Sculk bee.
  */
 public final class BeeInteractions {
     private BeeInteractions() {
@@ -37,7 +37,7 @@ public final class BeeInteractions {
             BeeVariant fed = held.is(Items.CRIMSON_FUNGUS) ? BeeVariant.CRIMSON
                 : held.is(Items.WARPED_FUNGUS) ? BeeVariant.WARPED
                 : held.is(Items.CHORUS_FRUIT) ? BeeVariant.END
-                : held.is(Items.ECHO_SHARD) ? BeeVariant.SCULK : null;
+                : held.is(Items.SCULK_VEIN) ? BeeVariant.SCULK : null;
             if (fed == null || Bees.variant(bee) == fed)
                 return InteractionResult.PASS;
             if (level instanceof ServerLevel server) {

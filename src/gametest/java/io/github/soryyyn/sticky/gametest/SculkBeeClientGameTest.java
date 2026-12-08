@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Sculk and lush bees: an echo shard makes a Sculk bee; it is silent and sets off no sculk sensor while it gathers
+ * Sculk and lush bees: a sculk vein makes a Sculk bee; it is silent and sets off no sculk sensor while it gathers
  * nectar at one (a plain bee beside another sensor does set it off); it flies wherever plain bees fly; a bee born in
  * lush caves is a lush bee.
  */
@@ -69,11 +69,11 @@ public class SculkBeeClientGameTest implements FabricClientGameTest {
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
 
                 Bee fed = bee(level, new Vec3(20, Y + 3, 0), BeeVariant.COMMON, true);
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ECHO_SHARD));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SCULK_VEIN));
                 InteractionResult result = UseEntityCallback.EVENT.invoker().interact(player, level,
                     InteractionHand.MAIN_HAND, fed, null);
                 check(failures, result == InteractionResult.SUCCESS && Bees.variant(fed) == BeeVariant.SCULK,
-                    "an echo shard makes a Sculk bee: " + result + " " + Bees.variant(fed));
+                    "a sculk vein makes a Sculk bee: " + result + " " + Bees.variant(fed));
                 check(failures, fed.isSilent() && fed.dampensVibrations(), "a Sculk bee is silent and sets off no sensor");
                 Bee plain = bee(level, new Vec3(22, Y + 3, 0), BeeVariant.COMMON, true);
                 check(failures, !plain.isSilent() && !plain.dampensVibrations(), "a plain bee buzzes");

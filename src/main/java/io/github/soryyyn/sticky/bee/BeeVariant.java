@@ -12,7 +12,7 @@ import net.minecraft.util.StringRepresentable;
 
 /**
  * Which bee it is, which decides its look, its flowers and its {@link Kind}. What a bee is fed makes it a Nether, End
- * or Sculk bee: crimson fungus a crimson bee, warped fungus a warped bee, chorus fruit an End bee, an echo shard a
+ * or Sculk bee: crimson fungus a crimson bee, warped fungus a warped bee, chorus fruit an End bee, a sculk vein a
  * Sculk bee. Other bees take the look of the biome they're born in ({@link BeeBiomes}): warm, cold, cherry, swamp or
  * lush bees, otherwise common ones; all of them are plain bees, and so are Sculk bees as far as flying goes. Only
  * Nether bees fly to and from the Nether, only End bees to and from the End; any bee flies everywhere else.
