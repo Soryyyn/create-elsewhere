@@ -32,7 +32,7 @@ import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
-import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import io.github.soryyyn.sticky.bee.CagedBeeItem;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.CourierBee;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
@@ -119,17 +119,20 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 check(storage != null && storage.isController() && storage.getWidth() == 1, "storage hive alone");
             });
 
-            // bees: in from a bottle, out into a bottle; fungus and chorus fruit change them (in survival, where
-            // bottles are used up and given back)
+            // bees: in from a cage, out into a cage; fungus and chorus fruit change them (in survival, where
+            // cages are used up and given back)
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.SURVIVAL);
-                InteractionResult in = use(s, MAIN, BottledBeeItem.of(BeeVariant.COMMON), Direction.UP);
-                check(in.consumesAction() && hive(s, MAIN).bees(null) == 1, "bottled bee moves in: " + in);
-                check(player(s).getMainHandItem().is(Items.GLASS_BOTTLE), "bottle comes back: "
+                InteractionResult in = use(s, MAIN, CagedBeeItem.of(BeeVariant.COMMON), Direction.UP);
+                check(in.consumesAction() && hive(s, MAIN).bees(null) == 1, "caged bee moves in: " + in);
+                check(player(s).getMainHandItem().is(StickyItems.BEE_CAGE), "cage comes back: "
                     + player(s).getMainHandItem());
+                use(s, MAIN.offset(1, 1, 0), new ItemStack(StickyItems.BEE_CAGE), Direction.EAST);
+                check(hive(s, MAIN).bees(null) == 0 && player(s).getMainHandItem().is(StickyItems.CAGED_BEE),
+                    "a bee cage takes the bee out: " + player(s).getMainHandItem());
                 use(s, MAIN.offset(1, 1, 0), new ItemStack(Items.GLASS_BOTTLE), Direction.EAST);
-                check(hive(s, MAIN).bees(null) == 0 && player(s).getMainHandItem().is(StickyItems.BOTTLED_BEE),
-                    "glass bottle takes the bee out: " + player(s).getMainHandItem());
+                check(player(s).getMainHandItem().is(Items.GLASS_BOTTLE), "a glass bottle doesn't take a bee: "
+                    + player(s).getMainHandItem());
 
                 ServerLevel level = s.overworld();
                 Bee nether = spawnBee(level, new Vec3(6, Y + 2, 6));
@@ -144,9 +147,11 @@ public class HiveClientGameTest implements FabricClientGameTest {
                     "warped fungus makes a warped bee, a Nether bee too");
                 check(Bees.variant(end) == BeeVariant.END, "chorus fruit makes an End bee");
                 check(Bees.variant(plain) == BeeVariant.COMMON, "unfed bee stays common");
-                feed(s, nether, new ItemStack(Items.GLASS_BOTTLE));
-                check(nether.isRemoved() && BottledBeeItem.variant(player(s).getMainHandItem()) == BeeVariant.CRIMSON,
-                    "bottling a Nether bee keeps it one: " + player(s).getMainHandItem());
+                feed(s, plain, new ItemStack(Items.GLASS_BOTTLE));
+                check(!plain.isRemoved(), "a glass bottle doesn't catch a bee");
+                feed(s, nether, new ItemStack(StickyItems.BEE_CAGE));
+                check(nether.isRemoved() && CagedBeeItem.variant(player(s).getMainHandItem()) == BeeVariant.CRIMSON,
+                    "caging a Nether bee keeps it one: " + player(s).getMainHandItem());
 
                 // honey from a bottle
                 use(s, MAIN, new ItemStack(Items.HONEY_BOTTLE), Direction.UP);

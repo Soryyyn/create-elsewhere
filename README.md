@@ -15,7 +15,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   The hive has no screen. Name it with a name tag (or place a hive item renamed in an anvil) to give it its address.
   Its network is the one of the Stock Link on the packager next to it. Goggles show both.
 - **Bees.**
-  - Catch a bee with a glass bottle and use the Bottled Bee on the hive to move it in.
+  - Catch a bee with a Bee Cage (4 sticks around iron bars, like a beekeeper's queen cage) and use the Caged Bee on
+    the hive to move it in; the empty cage comes back. A Bee Cage on the hive takes a bee out.
   - A glass bottle on the hive takes one back out.
   - Feed a bee crimson fungus and it becomes a crimson bee, warped fungus a warped bee: both are Nether bees. Chorus
     fruit makes an End bee. Each looks like the vanilla bee in its own colours, and its eyes' shine glows in the dark.
@@ -121,8 +122,8 @@ The numbers are in `StickyConfig`.
   (seam on top, a window); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
   the outer columns the brass corner strips. The lid and windows are see-through (alpha below 255): the honey is
   drawn inside (`ApiaryRenderer`), 2 px in from the walls, from 2 px above the bottom to 3 px under the top.
-- Bottled bees: `textures/item/bottled_bee{,_crimson,_warped,_end}.png` (warm, cold, cherry and swamp bees use the
-  plain bottle).
+- Bee Cage: `textures/item/bee_cage.png`; caged bees: `textures/item/caged_bee{,_crimson,_warped,_end}.png` (warm, cold, cherry and swamp bees use the
+  plain caged bee).
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Pollen: `textures/item/pollen.png`.

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_sticky:item/bottled_bee_end"
+    "layer0": "create_sticky:item/caged_bee_end"
   }
 }

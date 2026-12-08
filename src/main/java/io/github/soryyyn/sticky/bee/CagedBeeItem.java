@@ -13,21 +13,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.Vec3;
 
-/** A bee caught in a glass bottle: goes into an Apiary, or back out into the world. */
-public class BottledBeeItem extends Item {
-    public BottledBeeItem(Properties properties) {
-        super(properties.stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)
+/**
+ * A bee in a Bee Cage (like a beekeeper's queen cage): goes into an Apiary, or back out into the world, and the empty
+ * cage comes back.
+ */
+public class CagedBeeItem extends Item {
+    public CagedBeeItem(Properties properties) {
+        super(properties.stacksTo(16).craftRemainder(StickyItems.BEE_CAGE)
             .component(StickyDataComponents.BEE_VARIANT, BeeVariant.COMMON));
     }
 
     public static ItemStack of(BeeVariant variant) {
-        ItemStack stack = new ItemStack(StickyItems.BOTTLED_BEE);
+        ItemStack stack = new ItemStack(StickyItems.CAGED_BEE);
         stack.set(StickyDataComponents.BEE_VARIANT, variant);
         return stack;
     }
@@ -36,7 +38,7 @@ public class BottledBeeItem extends Item {
         return stack.getOrDefault(StickyDataComponents.BEE_VARIANT, BeeVariant.COMMON);
     }
 
-    /** Swaps one of the held bottles for {@code result}. */
+    /** Swaps one of the held items for {@code result}. */
     public static void exchange(Player player, net.minecraft.world.InteractionHand hand, ItemStack held,
         ItemStack result) {
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result));
@@ -44,13 +46,13 @@ public class BottledBeeItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("item.create_sticky.bottled_bee." + variant(stack).getSerializedName());
+        return Component.translatable("item.create_sticky.caged_bee." + variant(stack).getSerializedName());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("item.create_sticky.bottled_bee.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("item.create_sticky.caged_bee.tooltip").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -59,9 +61,9 @@ public class BottledBeeItem extends Item {
         if (context.getLevel() instanceof ServerLevel level) {
             Vec3 pos = Vec3.atCenterOf(context.getClickedPos().relative(context.getClickedFace()));
             Bees.release(level, pos, variant(context.getItemInHand()));
-            level.playSound(null, context.getClickedPos(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1, 1);
+            level.playSound(null, context.getClickedPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.PLAYERS, 1, 1);
             if (player != null && !player.getAbilities().instabuild)
-                exchange(player, context.getHand(), context.getItemInHand(), new ItemStack(Items.GLASS_BOTTLE));
+                exchange(player, context.getHand(), context.getItemInHand(), new ItemStack(StickyItems.BEE_CAGE));
         }
         return InteractionResult.SUCCESS;
     }

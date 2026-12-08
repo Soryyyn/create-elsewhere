@@ -8,27 +8,27 @@
         "when": "crimson",
         "model": {
           "type": "minecraft:model",
-          "model": "create_sticky:item/bottled_bee_crimson"
+          "model": "create_sticky:item/caged_bee_crimson"
         }
       },
       {
         "when": "warped",
         "model": {
           "type": "minecraft:model",
-          "model": "create_sticky:item/bottled_bee_warped"
+          "model": "create_sticky:item/caged_bee_warped"
         }
       },
       {
         "when": "end",
         "model": {
           "type": "minecraft:model",
-          "model": "create_sticky:item/bottled_bee_end"
+          "model": "create_sticky:item/caged_bee_end"
         }
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "create_sticky:item/bottled_bee"
+      "model": "create_sticky:item/caged_bee"
     }
   }
 }

@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.bee;
 
+import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.flight.CourierBee;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.particles.ParticleOptions;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Right-clicking a bee: a glass bottle catches it, crimson fungus makes it a crimson bee, warped fungus a warped bee
+ * Right-clicking a bee: a Bee Cage catches it, crimson fungus makes it a crimson bee, warped fungus a warped bee
  * (both Nether bees), chorus fruit an End bee.
  */
 public final class BeeInteractions {
@@ -25,10 +26,10 @@ public final class BeeInteractions {
             if (!(entity instanceof Bee bee) || entity instanceof CourierBee || player.isSpectator())
                 return InteractionResult.PASS;
             ItemStack held = player.getItemInHand(hand);
-            if (held.is(Items.GLASS_BOTTLE)) {
+            if (held.is(StickyItems.BEE_CAGE)) {
                 if (level instanceof ServerLevel server) {
-                    BottledBeeItem.exchange(player, hand, held, BottledBeeItem.of(Bees.variant(bee)));
-                    server.playSound(null, bee.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1, 1);
+                    CagedBeeItem.exchange(player, hand, held, CagedBeeItem.of(Bees.variant(bee)));
+                    server.playSound(null, bee.blockPosition(), SoundEvents.BEEHIVE_ENTER, SoundSource.PLAYERS, 1, 1);
                     bee.discard();
                 }
                 return InteractionResult.SUCCESS;

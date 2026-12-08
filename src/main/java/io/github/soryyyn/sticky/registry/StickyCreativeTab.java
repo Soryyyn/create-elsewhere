@@ -3,7 +3,7 @@ package io.github.soryyyn.sticky.registry;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.bee.BeeVariant;
-import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import io.github.soryyyn.sticky.bee.CagedBeeItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,8 +33,9 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.GREASE_TUBE);
                 output.accept(StickyFluids.ROYAL_JELLY_BUCKET);
                 output.accept(StickyItems.ROYAL_JELLY_BLOCK);
+                output.accept(StickyItems.BEE_CAGE);
                 for (BeeVariant variant : BeeVariant.values())
-                    output.accept(BottledBeeItem.of(variant));
+                    output.accept(CagedBeeItem.of(variant));
             })
             .build());
     }

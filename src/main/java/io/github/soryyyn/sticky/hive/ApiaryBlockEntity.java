@@ -21,7 +21,8 @@ import io.github.soryyyn.sticky.honey.StickyFluids;
 import com.zurrtum.create.AllFluids;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
-import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import io.github.soryyyn.sticky.bee.CagedBeeItem;
+import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.BeeRoutes;
 import io.github.soryyyn.sticky.flight.FlightTimes;
@@ -523,7 +524,7 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
             hive.resting.add(new Resting(variant, hive.level.getGameTime() + StickyConfig.REST_TICKS));
     }
 
-    /** No more resting bees of a variant than there are at home (one may have been bottled). */
+    /** No more resting bees of a variant than there are at home (one may have been caged). */
     private void forgetRest(BeeVariant variant) {
         ApiaryBlockEntity hive = controllerOrSelf();
         long tired = hive.resting.stream().filter(rest -> rest.variant() == variant).count();
@@ -577,19 +578,19 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
 
     // ---- interaction ----
 
-    /** Bottled bees go in, glass bottles take a bee out, honey bottles and buckets fill the tank. */
+    /** Caged bees go in, Bee Cages take a bee out, honey bottles and buckets fill the tank. */
     public InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
-        if (held.getItem() instanceof BottledBeeItem) {
+        if (held.getItem() instanceof CagedBeeItem) {
             if (!level.isClientSide()) {
-                if (!addBee(BottledBeeItem.variant(held)))
+                if (!addBee(CagedBeeItem.variant(held)))
                     return InteractionResult.FAIL;
                 level.playSound(null, worldPosition, SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
                 if (!player.getAbilities().instabuild)
-                    BottledBeeItem.exchange(player, hand, held, new ItemStack(Items.GLASS_BOTTLE));
+                    CagedBeeItem.exchange(player, hand, held, new ItemStack(StickyItems.BEE_CAGE));
             }
             return InteractionResult.SUCCESS;
         }
-        if (held.is(Items.GLASS_BOTTLE)) {
+        if (held.is(StickyItems.BEE_CAGE)) {
             if (!level.isClientSide()) {
                 BeeVariant bee = null;
                 for (BeeVariant variant : BeeVariant.values())
@@ -598,7 +599,7 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
                 if (bee == null || !takeBee(bee))
                     return InteractionResult.FAIL;
                 level.playSound(null, worldPosition, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
-                BottledBeeItem.exchange(player, hand, held, BottledBeeItem.of(bee));
+                CagedBeeItem.exchange(player, hand, held, CagedBeeItem.of(bee));
             }
             return InteractionResult.SUCCESS;
         }
@@ -615,7 +616,7 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
                 level.playSound(null, worldPosition, bottle ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BUCKET_EMPTY,
                     SoundSource.BLOCKS, 1, 1);
                 if (!player.getAbilities().instabuild)
-                    BottledBeeItem.exchange(player, hand, held,
+                    CagedBeeItem.exchange(player, hand, held,
                         new ItemStack(bottle ? Items.GLASS_BOTTLE : Items.BUCKET));
             }
             return InteractionResult.SUCCESS;

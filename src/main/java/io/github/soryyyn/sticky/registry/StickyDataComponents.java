@@ -10,7 +10,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class StickyDataComponents {
-    /** The bee in a Bottled Bee. */
+    /** The bee in a caged bee. */
     public static final DataComponentType<BeeVariant> BEE_VARIANT = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("bee_variant"),
         DataComponentType.<BeeVariant>builder().persistent(BeeVariant.CODEC)

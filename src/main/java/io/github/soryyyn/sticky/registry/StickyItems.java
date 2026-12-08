@@ -2,7 +2,7 @@ package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.bee.BottledBeeItem;
+import io.github.soryyyn.sticky.bee.CagedBeeItem;
 import io.github.soryyyn.sticky.link.HiveLinkItem;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -17,7 +17,9 @@ public final class StickyItems {
     public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
     public static final BlockItem ROYAL_JELLY_BLOCK = registerBlock("royal_jelly_block", StickyBlocks.ROYAL_JELLY_BLOCK);
     public static final BlockItem POLLEN_DUSTER = registerBlock("pollen_duster", StickyBlocks.POLLEN_DUSTER);
-    public static final BottledBeeItem BOTTLED_BEE = register("bottled_bee", BottledBeeItem::new);
+    /** Catches a bee (right-click it, or an Apiary to take one out). */
+    public static final Item BEE_CAGE = register("bee_cage", properties -> new Item(properties.stacksTo(16)));
+    public static final CagedBeeItem CAGED_BEE = register("caged_bee", CagedBeeItem::new);
     public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
     /** Sheared off bees full of nectar; goes into Royal Jelly. */
     public static final Item POLLEN = register("pollen", Item::new);
