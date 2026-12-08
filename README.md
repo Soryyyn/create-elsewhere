@@ -60,6 +60,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Links find it there, and show "being carried" meanwhile. One block of a bigger hive can't be picked up (use a
   wrench), and courier bees can't be grabbed out of the air. If Carry On's own config lists
   `create_sticky:apiary` or `create_sticky:*`, hives stay where they are.
+- **Ponder.** Hold W over the Apiary, Hive Link, Pollen Duster, Bee Cage, Pollen, Honey Grease, Grease Tube, a
+  Honeycomb Block or an Encased Fan for scenes on building a hive, sending packages, the Hive Link, the Pollen
+  Duster, bulk waxing and Honey Grease. The Apiary and Hive Link are in Create's High Logistics tag, the Pollen
+  Duster in Kinetic Appliances.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -174,4 +178,11 @@ bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
 bash gradlew runClientGameTest -PhiddenTests -Pcarryon   # also with Carry On (CarryOnClientGameTest)
+bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 ```
+
+The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_sticky/ponder`.
+`PonderSchematicsClientGameTest` builds each schematic in a test world and saves it there (only with
+`-PponderSchematics`); change a layout there, not by hand. `PonderClientGameTest` plays every scene, checks that
+its texts are in `en_us.json` (if not, it writes the expected entries to `build/run/clientGameTest/ponder_lang.json`
+and fails) and takes screenshots every 5 seconds.

@@ -23,6 +23,9 @@ public class CreateStickyClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         DeliverToMe.register();
+        // hold W over the mod's items
+        com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
+            new io.github.soryyyn.sticky.client.ponder.StickyPonderPlugin());
         ClientPlayNetworking.registerGlobalReceiver(HiveLinkNetwork.State.TYPE,
             (state, context) -> HiveLinkScreen.receive(state));
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);

@@ -70,6 +70,11 @@ public class PollenDusterBlockEntity extends KineticBlockEntity {
         return dusting;
     }
 
+    /** Shows the duster blowing pollen (or not) without a server deciding it, for Ponder scenes. */
+    public void showDusting(boolean dusting) {
+        this.dusting = dusting;
+    }
+
     @Override
     public void tick() {
         super.tick();
