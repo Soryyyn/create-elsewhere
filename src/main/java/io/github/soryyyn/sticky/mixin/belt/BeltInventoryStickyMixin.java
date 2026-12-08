@@ -7,6 +7,7 @@ import com.zurrtum.create.content.kinetics.belt.BeltHelper;
 import com.zurrtum.create.content.kinetics.belt.transport.BeltInventory;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import io.github.soryyyn.sticky.belt.StickyBelt;
+import io.github.soryyyn.sticky.belt.StickyUnderside;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -23,9 +24,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The ends of a vertical Sticky Belt. Going up, an item goes over the top, as round the pulley, onto the block beside
- * the top on the far side: into it if it takes items (a belt, depot, chute), else it lands on it. Going down, it goes
- * into the block below, or drops out of the bottom.
+ * The ends of a Sticky Belt's top. Where Create would drop an item off the end (nothing there), it wraps round the
+ * pulley and sticks underneath instead, riding back ({@link StickyUnderside}). Going up an upright one, an item goes
+ * over the top, as round the pulley, onto the block beside the top on the far side: into it if it takes items (a belt,
+ * depot, chute), else it lands on it; with nothing beside the top it wraps down the back. The underside moves along
+ * with the top.
  */
 @Mixin(BeltInventory.class)
 public abstract class BeltInventoryStickyMixin {
@@ -33,9 +36,30 @@ public abstract class BeltInventoryStickyMixin {
     @Final
     BeltBlockEntity belt;
 
+    @Shadow
+    boolean beltMovementPositive;
+
     @Unique
     private boolean create_sticky$goingUp() {
         return StickyBelt.isStickyVertical(belt) && belt.getMovementFacing() == Direction.UP;
+    }
+
+    @Unique
+    private boolean create_sticky$solid(BlockGetter level, BlockPos pos) {
+        return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** Room underneath at the end the top runs off. */
+    @Unique
+    private boolean create_sticky$roomUnder() {
+        StickyUnderside underside = StickyBelt.underside(belt);
+        return underside != null && underside.hasRoom(beltMovementPositive ? belt.beltLength : 0);
+    }
+
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void create_sticky$tickUnderside(CallbackInfo ci) {
+        if (StickyBelt.isSticky(belt) && belt.isController())
+            ((StickyBelt) belt).create_sticky$underside().tick();
     }
 
     /** The block an item goes into at the end: beside the top instead of above it. */
@@ -56,17 +80,50 @@ public abstract class BeltInventoryStickyMixin {
         return facing == Direction.UP && StickyBelt.isStickyVertical(self) ? StickyBelt.overSide(self.getBlockState()) : facing;
     }
 
-    /** Going over the top needs room above the top and above the block beside it. */
+    /**
+     * Whether the end holds items back. Going over the top onto a block needs room above the top and above that
+     * block; wrapping underneath (nothing at the end) needs room there.
+     */
     @WrapOperation(method = "resolveEnding", at = @At(value = "INVOKE",
         target = "Lcom/zurrtum/create/foundation/utility/BlockHelper;hasBlockSolidSide(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"))
-    private boolean create_sticky$overBlocked(BlockState state, BlockGetter level, BlockPos pos, Direction side,
+    private boolean create_sticky$endBlocked(BlockState state, BlockGetter level, BlockPos pos, Direction side,
         Operation<Boolean> original) {
-        if (!create_sticky$goingUp())
+        if (!StickyBelt.isSticky(belt))
             return original.call(state, level, pos, side);
-        BlockPos over = StickyBelt.top(belt).above();
-        BlockPos landing = StickyBelt.overTarget(belt).above();
-        return !level.getBlockState(over).getCollisionShape(level, over).isEmpty()
-            || !level.getBlockState(landing).getCollisionShape(level, landing).isEmpty();
+        if (create_sticky$goingUp() && create_sticky$solid(level, pos))
+            return create_sticky$solid(level, StickyBelt.top(belt).above()) || create_sticky$solid(level, pos.above());
+        if (!create_sticky$goingUp() && original.call(state, level, pos, side))
+            return true;
+        return !create_sticky$roomUnder();
+    }
+
+    /** Off the end with nothing there: round the pulley and underneath. */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE",
+        target = "Lcom/zurrtum/create/content/kinetics/belt/transport/BeltInventory;eject(Lcom/zurrtum/create/content/kinetics/belt/transport/TransportedItemStack;)V"))
+    private void create_sticky$wrapUnder(BeltInventory self, TransportedItemStack stack, Operation<Void> original) {
+        StickyUnderside underside = StickyBelt.underside(belt);
+        if (underside == null) {
+            original.call(self, stack);
+            return;
+        }
+        if (create_sticky$goingUp()) {
+            BlockPos target = StickyBelt.overTarget(belt);
+            if (create_sticky$solid(belt.getLevel(), target)) {
+                original.call(self, stack);
+                return;
+            }
+        }
+        stack.beltPosition = beltMovementPositive ? belt.beltLength : 0;
+        stack.locked = false;
+        stack.lockedExternally = false;
+        underside.add(stack);
+    }
+
+    /** The belt broke: what's underneath falls off too. */
+    @Inject(method = "ejectAll", at = @At("TAIL"))
+    private void create_sticky$dropUnderside(CallbackInfo ci) {
+        if (belt instanceof StickyBelt sticky && belt.isController())
+            sticky.create_sticky$underside().dropAll();
     }
 
     @Inject(method = "eject", at = @At("HEAD"), cancellable = true)
@@ -78,13 +135,13 @@ public abstract class BeltInventoryStickyMixin {
         Direction moving = belt.getMovementFacing();
         Vec3 at = BeltHelper.getVectorForOffset(belt, stack.beltPosition);
         BlockPos top = StickyBelt.top(belt);
-        ItemEntity entity;
         if (moving == Direction.UP && at.y > top.getY() + 0.5) {
-            // over the top in an arc, landing about a block over: on the block beside it, or past it if that is air
-            Direction over = StickyBelt.overSide(belt.getBlockState());
-            entity = new ItemEntity(level, top.getX() + 0.5, top.getY() + 1.05, top.getZ() + 0.5, stack.stack);
-            entity.setDeltaMovement(over.getStepX() * 0.1, 0.22, over.getStepZ() * 0.1);
-        } else if (moving == Direction.DOWN) {
+            // over the top in an arc, landing about a block over: on the block beside it
+            StickyUnderside.throwOverTop(level, top, StickyBelt.overSide(belt.getBlockState()), stack.stack);
+            return;
+        }
+        ItemEntity entity;
+        if (moving == Direction.DOWN) {
             float speed = Math.max(Math.abs(belt.getBeltMovementSpeed()), 1 / 8.0f);
             entity = new ItemEntity(level, at.x, at.y - 0.3, at.z, stack.stack);
             entity.setDeltaMovement(0, -speed, 0);

@@ -24,7 +24,8 @@
       ],
       "palette_key": "create_sticky:belt_key",
       "permutations": {
-        "sticky": "create_sticky:sticky_belt"
+        "honey": "create_sticky:honey_belt",
+        "slime": "create_sticky:slime_belt"
       }
     }
   ]

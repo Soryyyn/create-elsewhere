@@ -4,6 +4,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.belt.BeltBlock;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.BeltSlope;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,13 +14,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Sticky Belt is Create's own belt with a honey coat: every segment's block entity carries the flag (kept with the
- * block, sent to the client). Items stick to it, so they ride it straight up and down too; it can't be dyed.
+ * A Sticky Belt is Create's own belt coated with honey or slime (a honey bottle or slimeball on it, like a dye; water
+ * washes it off): every segment's block entity carries the coat (kept with the block, sent to the client). Items stick
+ * to it, so they ride it straight up and down too, and under it the other way ({@link StickyUnderside}); it can't be
+ * dyed.
  */
 public interface StickyBelt {
-    boolean create_sticky$sticky();
+    BeltCoat create_sticky$coat();
 
-    void create_sticky$setSticky(boolean sticky);
+    void create_sticky$setCoat(BeltCoat coat);
+
+    /** The items stuck under the belt; only the controller holds them. */
+    StickyUnderside create_sticky$underside();
 
     /** The client rebuilds a belt's look when it turns sticky or plain: Create picks the belt's model only once. */
     static void setClientHook(Consumer<BeltBlockEntity> hook) {
@@ -32,7 +38,20 @@ public interface StickyBelt {
     }
 
     static boolean isSticky(@Nullable BlockEntity be) {
-        return be instanceof StickyBelt belt && belt.create_sticky$sticky();
+        return be instanceof StickyBelt belt && belt.create_sticky$coat() != BeltCoat.NONE;
+    }
+
+    static BeltCoat coat(@Nullable BlockEntity be) {
+        return be instanceof StickyBelt belt ? belt.create_sticky$coat() : BeltCoat.NONE;
+    }
+
+    /** The underside of the sticky belt through this segment, from its controller; null if not sticky or unlinked. */
+    @Nullable
+    static StickyUnderside underside(@Nullable BlockEntity be) {
+        if (!isSticky(be) || !(be instanceof BeltBlockEntity belt))
+            return null;
+        BeltBlockEntity controller = belt.isController() ? belt : belt.getControllerBE();
+        return controller instanceof StickyBelt sticky && controller.beltLength > 0 ? sticky.create_sticky$underside() : null;
     }
 
     static boolean isSticky(Level level, BlockPos pos) {
@@ -64,6 +83,11 @@ public interface StickyBelt {
         return itemFace(state).getOpposite();
     }
 
+    /** The face of a vertical belt a lane rides: the items' face on top, the one behind it underneath. */
+    static Direction laneFace(BlockState state, boolean under) {
+        return under ? itemFace(state).getOpposite() : itemFace(state);
+    }
+
     /** The highest block of a vertical belt, from its controller. */
     static BlockPos top(BeltBlockEntity controller) {
         return forward(controller.getBlockState()) == Direction.UP
@@ -75,8 +99,8 @@ public interface StickyBelt {
         return top(controller).relative(overSide(controller.getBlockState()));
     }
 
-    /** Marks (or clears) every segment of the belt through {@code pos}, walking its blocks: works before Create links them. */
-    static void setChain(Level level, BlockPos pos, boolean sticky) {
+    /** Coats (or clears) every segment of the belt through {@code pos}, walking its blocks: works before Create links them. */
+    static void setChain(Level level, BlockPos pos, BeltCoat coat) {
         BlockPos start = pos;
         for (int limit = 1000; limit > 0; limit--) {
             BlockState state = level.getBlockState(start);
@@ -93,8 +117,12 @@ public interface StickyBelt {
             if (!state.is(AllBlocks.BELT))
                 return;
             if (level.getBlockEntity(current) instanceof BeltBlockEntity belt && belt instanceof StickyBelt flag
-                && flag.create_sticky$sticky() != sticky) {
-                flag.create_sticky$setSticky(sticky);
+                && flag.create_sticky$coat() != coat) {
+                if (coat == BeltCoat.NONE && belt.isController())
+                    flag.create_sticky$underside().dropAll();
+                flag.create_sticky$setCoat(coat);
+                if (coat != BeltCoat.NONE)
+                    belt.color = Optional.empty();
                 belt.setChanged();
                 belt.sendData();
             }

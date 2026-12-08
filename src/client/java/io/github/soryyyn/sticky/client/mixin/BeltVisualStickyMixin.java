@@ -16,22 +16,22 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A Sticky Belt drawn by Flywheel: the honey models and scroll. */
+/** A Sticky Belt drawn by Flywheel: the honey or slime models and scroll. */
 @Mixin(BeltVisual.class)
 public abstract class BeltVisualStickyMixin {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE",
         target = "Lcom/zurrtum/create/client/content/kinetics/belt/BeltRenderer;getBeltPartial(Lcom/zurrtum/create/content/kinetics/belt/BeltSlope;Lcom/zurrtum/create/content/kinetics/belt/BeltPart;Z)Lcom/zurrtum/create/client/flywheel/lib/model/baked/PartialModel;"))
     private PartialModel create_sticky$stickyModel(BeltSlope slope, BeltPart part, boolean casing, Operation<PartialModel> original,
                                                    @Local(argsOnly = true) BeltBlockEntity belt) {
-        PartialModel model = original.call(slope, part, casing);
-        return StickyBelt.isSticky(belt) ? StickyBeltLook.partial(model) : model;
+        return StickyBeltLook.partial(original.call(slope, part, casing), StickyBelt.coat(belt));
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE",
         target = "Lcom/zurrtum/create/client/content/kinetics/belt/BeltRenderer;getSpriteShiftEntry(Lnet/minecraft/world/item/DyeColor;Z)Lcom/zurrtum/create/client/catnip/render/SpriteShiftEntry;"))
     private SpriteShiftEntry create_sticky$stickyScroll(@Nullable DyeColor color, boolean diagonal, Operation<SpriteShiftEntry> original,
                                                         @Local(argsOnly = true) BeltBlockEntity belt) {
-        return StickyBelt.isSticky(belt) ? StickyBeltLook.spriteShift(diagonal) : original.call(color, diagonal);
+        SpriteShiftEntry shift = StickyBeltLook.spriteShift(StickyBelt.coat(belt), diagonal);
+        return shift != null ? shift : original.call(color, diagonal);
     }
 
     @WrapOperation(method = "update", at = @At(value = "INVOKE",
@@ -39,6 +39,7 @@ public abstract class BeltVisualStickyMixin {
     private SpriteShiftEntry create_sticky$stickyScrollUpdate(@Nullable DyeColor color, boolean diagonal,
                                                               Operation<SpriteShiftEntry> original) {
         BeltBlockEntity belt = (BeltBlockEntity) ((AbstractBlockEntityVisualAccessor) this).create_sticky$blockEntity();
-        return StickyBelt.isSticky(belt) ? StickyBeltLook.spriteShift(diagonal) : original.call(color, diagonal);
+        SpriteShiftEntry shift = StickyBeltLook.spriteShift(StickyBelt.coat(belt), diagonal);
+        return shift != null ? shift : original.call(color, diagonal);
     }
 }

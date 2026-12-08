@@ -9,8 +9,11 @@ import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehavio
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
+import io.github.soryyyn.sticky.belt.BeltCoat;
 import io.github.soryyyn.sticky.belt.StickyBelt;
-import io.github.soryyyn.sticky.registry.StickyItems;
+import io.github.soryyyn.sticky.belt.StickyUnderside;
+import io.github.soryyyn.sticky.belt.scraper.ScraperBlockEntity;
+import io.github.soryyyn.sticky.registry.StickyBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -34,24 +37,29 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Sticky Belts: placed with the Sticky Belt item between two shafts (like a belt connector), every segment is sticky;
- * it can't be dyed, only a Sticky Belt extends it, and breaking it gives a Sticky Belt back. Items ride a vertical one
- * up, go over the top onto the block beside it (or into a depot there), and run back down when the shaft turns the
- * other way. A plain belt next to them for the look.
+ * Sticky Belts: a honey bottle or slimeball coats a whole belt; a coated belt can't be dyed, and water washes the coat
+ * off. Items ride a vertical one up, go over the top onto the block beside it (or into a depot there), and run back
+ * down when the shaft turns the other way. On a flat one, items reaching the open end stick underneath and ride back,
+ * and a Belt Scraper under it peels them off into the chest behind it. A plain belt next to them for the look.
  */
 public class StickyBeltClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
-    private static final BlockPos FLAT_A = new BlockPos(0, Y1, 0);
-    private static final BlockPos FLAT_B = new BlockPos(4, Y1, 0);
+    /** Raised two blocks, so a scraper and a chest fit under it. */
+    private static final BlockPos FLAT_A = new BlockPos(0, Y1 + 2, 0);
+    private static final BlockPos FLAT_B = new BlockPos(4, Y1 + 2, 0);
+    private static final BlockPos SCRAPER = FLAT_A.east(2).below();
+    private static final BlockPos CHEST = SCRAPER.below();
     private static final BlockPos PLAIN_A = new BlockPos(0, Y1, 3);
     private static final BlockPos PLAIN_B = new BlockPos(4, Y1, 3);
     private static final BlockPos SLOPE_A = new BlockPos(0, Y1, 6);
@@ -78,35 +86,42 @@ public class StickyBeltClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             context.waitTicks(10);
 
-            // placed by the item, like a belt connector: click one shaft, then the other
+            // plain belts, coated by using a honey bottle or a slimeball on any segment
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                place(s, StickyItems.STICKY_BELT, FLAT_A, FLAT_B);
+                place(s, AllItems.BELT_CONNECTOR, FLAT_A, FLAT_B);
                 place(s, AllItems.BELT_CONNECTOR, PLAIN_A, PLAIN_B);
-                place(s, StickyItems.STICKY_BELT, SLOPE_A, SLOPE_B);
-                place(s, StickyItems.STICKY_BELT, UP_A, UP_B);
-                place(s, StickyItems.STICKY_BELT, SHORT_A, SHORT_B);
-                check(allSticky(level, FLAT_A, FLAT_B), "every segment of the flat belt is sticky");
-                check(allSticky(level, SLOPE_A, SLOPE_B), "every segment of the sloped belt is sticky");
-                check(allSticky(level, UP_A, UP_B), "every segment of the vertical belt is sticky");
-                check(!StickyBelt.isSticky(level, PLAIN_A), "a belt connector still makes a plain belt");
-                check(level.getBlockEntity(FLAT_A.east()) instanceof BeltBlockEntity belt && !belt.applyColor(DyeColor.RED)
-                    && belt.color.isEmpty(), "a sticky belt can't be dyed");
+                place(s, AllItems.BELT_CONNECTOR, SLOPE_A, SLOPE_B);
+                place(s, AllItems.BELT_CONNECTOR, UP_A, UP_B);
+                place(s, AllItems.BELT_CONNECTOR, SHORT_A, SHORT_B);
             });
             context.waitTicks(20);
-
-            // clicking the belt's end extends it, with a Sticky Belt only (once Create has linked the belt)
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                BlockPos past = FLAT_B.east();
-                extend(s, AllItems.BELT_CONNECTOR, FLAT_B);
-                check(level.getBlockState(past).isAir(), "a belt connector doesn't extend a sticky belt");
-                extend(s, StickyItems.STICKY_BELT, FLAT_B);
-                check(StickyBelt.isSticky(level, past), "a Sticky Belt extends it, and the new segment is sticky");
+                coat(s, Items.HONEY_BOTTLE, FLAT_A.east(2));
+                coat(s, Items.SLIME_BALL, SLOPE_A.east().above());
+                coat(s, Items.HONEY_BOTTLE, UP_A.above(2));
+                coat(s, Items.SLIME_BALL, SHORT_A);
+                check(allCoated(level, FLAT_A, FLAT_B, BeltCoat.HONEY), "a honey bottle coats every segment of the flat belt");
+                check(allCoated(level, SLOPE_A, SLOPE_B, BeltCoat.SLIME), "a slimeball coats every segment of the sloped belt");
+                check(allCoated(level, UP_A, UP_B, BeltCoat.HONEY), "the vertical belt is coated with honey");
+                check(!StickyBelt.isSticky(level, PLAIN_A), "an uncoated belt isn't sticky");
+                check(level.getBlockEntity(FLAT_A.east()) instanceof BeltBlockEntity belt && !belt.applyColor(DyeColor.RED)
+                    && belt.color.isEmpty(), "a coated belt can't be dyed");
+                check(level.getBlockEntity(SHORT_A) instanceof BeltBlockEntity belt && belt.applyColor(null)
+                    && !StickyBelt.isSticky(level, SHORT_B), "water washes the coat off the whole belt");
+
+                // in survival, coating uses the item up: the bottle comes back empty
+                ServerPlayer player = player(s);
+                player.setGameMode(GameType.SURVIVAL);
+                ItemStack left = coat(s, Items.HONEY_BOTTLE, SHORT_A);
+                check(left.is(Items.GLASS_BOTTLE) && StickyBelt.coat(level.getBlockEntity(SHORT_B)) == BeltCoat.HONEY,
+                    "a honey bottle used in survival comes back empty: " + left);
+                player.setGameMode(GameType.CREATIVE);
             });
             context.waitTicks(20);
             shot(context, server, "sticky_belt_flat", new Vec3(-2.5, Y1 + 3.5, 9.5), new Vec3(2.5, Y1, 2.5));
-            shot(context, server, "sticky_belt_close", new Vec3(1.5, Y1 + 1.6, -2.5), new Vec3(2.5, Y1, 0.5));
+            shot(context, server, "sticky_belt_close", new Vec3(1.5, Y1 + 3.6, -2.5), new Vec3(2.5, Y1 + 2, 0.5));
 
             // items ride the vertical belt up: make it run up, feed iron in at the bottom from the side. Items ride its
             // west face, so at the top they go over to the east, onto the stone beside the top
@@ -177,25 +192,70 @@ public class StickyBeltClientGameTest implements FabricClientGameTest {
                     && controller.getInventory().getTransportedItems().getFirst().beltPosition < 1;
             }, 300, "gold fed in at the top runs down to the bottom");
 
-            // breaking a sticky belt gives a Sticky Belt back
+            // on the flat belt, items reaching its open end stick underneath and ride back
             server.runOnServer(s -> {
-                s.overworld().destroyBlock(SHORT_A, true);
+                ServerLevel level = s.overworld();
+                level.getEntitiesOfClass(ItemEntity.class, new AABB(UP_A).inflate(4, 10, 4)).forEach(ItemEntity::discard);
+                BeltBlockEntity controller = controller(level, FLAT_A);
+                check(controller != null && controller.getSpeed() != 0, "the flat belt runs");
+                if (controller == null)
+                    return;
+                List<Item> items = List.of(Items.EMERALD, Items.REDSTONE, Items.EMERALD);
+                for (int i = 0; i < items.size(); i++)
+                    controller.getInventory().addItem(at(controller, FLAT_A.east(i), new ItemStack(items.get(i))));
             });
-            context.waitTicks(5);
+            waitUntil(context, server, s -> {
+                BeltBlockEntity controller = controller(s.overworld(), FLAT_A);
+                return controller != null && StickyBelt.underside(controller) != null
+                    && !StickyBelt.underside(controller).items().isEmpty();
+            }, 300, "items reaching the end of the flat belt stick underneath");
+            shot(context, server, "sticky_belt_under", new Vec3(2.5, Y1 + 0.2, -3.5), new Vec3(2.5, Y1 + 2, 0.5));
+
+            // a scraper under it, filtered to emeralds, peels them off into the chest below it; redstone goes by
             server.runOnServer(s -> {
-                List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(SHORT_A).inflate(3));
-                check(drops.stream().anyMatch(e -> e.getItem().is(StickyItems.STICKY_BELT)),
-                    "breaking a sticky belt drops a Sticky Belt");
-                check(drops.stream().noneMatch(e -> e.getItem().is(AllItems.BELT_CONNECTOR)),
-                    "and no belt connector");
+                ServerLevel level = s.overworld();
+                level.setBlockAndUpdate(CHEST, Blocks.CHEST.defaultBlockState());
+                level.setBlockAndUpdate(SCRAPER, StickyBlocks.SCRAPER.defaultBlockState());
+                if (level.getBlockEntity(SCRAPER) instanceof ScraperBlockEntity scraper)
+                    scraper.filtering().setFilter(new ItemStack(Items.EMERALD));
+                else
+                    check(false, "the scraper has its block entity");
+            });
+            waitUntil(context, server, s -> s.overworld().getBlockEntity(CHEST) instanceof ChestBlockEntity chest
+                && chest.countItem(Items.EMERALD) == 2, 400, "the scraper peels both emeralds off into the chest");
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                check(level.getBlockEntity(CHEST) instanceof ChestBlockEntity chest && chest.countItem(Items.REDSTONE) == 0,
+                    "and leaves the redstone, which its filter doesn't match");
+                BeltBlockEntity controller = controller(level, FLAT_A);
+                check(controller != null && (controller.getInventory().getTransportedItems().stream()
+                        .anyMatch(t -> t.stack.is(Items.REDSTONE))
+                        || StickyBelt.underside(controller).items().stream().anyMatch(t -> t.stack.is(Items.REDSTONE))),
+                    "the redstone keeps going round the belt");
+            });
+            shot(context, server, "sticky_belt_scraper", new Vec3(4.5, Y1 + 0.5, -3.5), new Vec3(2.5, Y1 + 1, 0.5));
+
+            // water washes the coat off: what's underneath drops
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                if (level.getBlockEntity(SCRAPER) instanceof ScraperBlockEntity scraper)
+                    scraper.filtering().setFilter(ItemStack.EMPTY);
+                level.setBlockAndUpdate(SCRAPER, Blocks.AIR.defaultBlockState());
+                BeltBlockEntity controller = controller(level, FLAT_A);
+                if (controller == null)
+                    return;
+                StickyUnderside underside = StickyBelt.underside(controller);
+                if (underside != null && underside.items().isEmpty())
+                    underside.add(at(controller, FLAT_A, new ItemStack(Items.LAPIS_LAZULI)));
+                check(controller.applyColor(null) && !StickyBelt.isSticky(controller), "water washes the flat belt");
+                check(!level.getEntitiesOfClass(ItemEntity.class, new AABB(FLAT_A).expandTowards(4, -3, 0).inflate(1),
+                    e -> !e.getItem().is(Items.EMERALD)).isEmpty(), "and what was stuck underneath drops");
             });
 
-            server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.STICKY_BELT)));
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
-            shot(context, server, "sticky_belt_item", new Vec3(-2.5, Y1 + 3.5, 9.5), new Vec3(2.5, Y1, 2.5));
         }
         if (!failures.isEmpty())
             throw new AssertionError("Sticky belt test failed: " + failures);
@@ -230,23 +290,34 @@ public class StickyBeltClientGameTest implements FabricClientGameTest {
                 new BlockHitResult(Vec3.atCenterOf(shaft), Direction.UP, shaft, false)));
     }
 
-    /** Uses {@code item} on the east end of a belt running east, as a player clicking it would. */
-    private static void extend(MinecraftServer server, Item item, BlockPos end) {
+    /** Uses {@code item} on a belt segment, as a player clicking it would; returns what's left in the hand. */
+    private static ItemStack coat(MinecraftServer server, Item item, BlockPos segment) {
         ServerPlayer player = player(server);
         ItemStack stack = new ItemStack(item);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(end).add(0.4, 0.3, 0), Direction.UP, end, false);
-        server.overworld().getBlockState(end).useItemOn(stack, server.overworld(), player, InteractionHand.MAIN_HAND, hit);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(segment).add(0, 0.4, 0), Direction.UP, segment, false);
+        server.overworld().getBlockState(segment).useItemOn(stack, server.overworld(), player, InteractionHand.MAIN_HAND,
+            hit);
+        return player.getMainHandItem();
     }
 
-    private static boolean allSticky(ServerLevel level, BlockPos from, BlockPos to) {
+    private static boolean allCoated(ServerLevel level, BlockPos from, BlockPos to, BeltCoat coat) {
         int steps = Math.max(Math.abs(to.getX() - from.getX()), Math.abs(to.getY() - from.getY()));
         BlockPos step = new BlockPos(Integer.signum(to.getX() - from.getX()), Integer.signum(to.getY() - from.getY()),
             Integer.signum(to.getZ() - from.getZ()));
         for (int i = 0; i <= steps; i++)
-            if (!StickyBelt.isSticky(level, from.offset(step.multiply(i))))
+            if (StickyBelt.coat(level.getBlockEntity(from.offset(step.multiply(i)))) != coat)
                 return false;
         return true;
+    }
+
+    /** A stack set down on a belt's segment at {@code pos}, as if inserted from above. */
+    private static TransportedItemStack at(BeltBlockEntity controller, BlockPos pos, ItemStack stack) {
+        TransportedItemStack item = new TransportedItemStack(stack);
+        BlockPos start = controller.getBlockPos();
+        item.beltPosition = Math.abs(pos.getX() - start.getX()) + Math.abs(pos.getY() - start.getY()) + 0.5f;
+        item.insertedFrom = Direction.UP;
+        return item;
     }
 
     /** Spins the vertical belt's motor so items go {@code way}. */

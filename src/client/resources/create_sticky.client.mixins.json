@@ -12,8 +12,8 @@
     "SpecialModelRenderersMixin",
     "EjectorTargetHandlerMixin",
     "AbstractBlockEntityVisualAccessor",
-    "BeltConnectorHandlerMixin",
     "BeltRenderStateMixin",
+    "BeltRendererAccessor",
     "BeltRendererStickyMixin",
     "BeltVisualStickyMixin"
   ],

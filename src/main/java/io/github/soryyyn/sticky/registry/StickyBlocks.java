@@ -1,6 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.belt.scraper.ScraperBlock;
 import io.github.soryyyn.sticky.duster.PollenDusterBlock;
 import io.github.soryyyn.sticky.hive.ApiaryBlock;
 import io.github.soryyyn.sticky.honey.RoyalJellyBlock;
@@ -43,6 +44,14 @@ public final class StickyBlocks {
             .mapColor(MapColor.GRASS)
             .sound(SoundType.SLIME_BLOCK)
             .strength(1.5F)
+            .noOcclusion());
+
+    /** Peels items off the underside of a sticky belt. */
+    public static final ScraperBlock SCRAPER = register("scraper", ScraperBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
             .noOcclusion());
 
     private StickyBlocks() {

@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.ponder.api.registration.SceneRegistryAccess;
 import com.zurrtum.create.client.ponder.api.registration.StoryBoardEntry;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
@@ -45,7 +46,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         "apiary_sending", List.of(375),
         "hive_link", List.of(340),
         "slime_rebounder", List.of(380, 392, 405, 418),
-        "sticky_belt", List.of(250, 280, 330));
+        "sticky_belt", List.of(250, 280, 330),
+        "sticky_belt_scraper", List.of(150, 250, 330));
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
@@ -56,7 +58,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
         SCREENS.put(StickyItems.HONEY_GREASE, 1);
         SCREENS.put(StickyItems.SLIME_REBOUNDER, 1);
-        SCREENS.put(StickyItems.STICKY_BELT, 1);
+        SCREENS.put(AllItems.BELT_CONNECTOR, 2);
+        SCREENS.put(StickyItems.SCRAPER, 1);
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -75,6 +78,12 @@ public class PonderClientGameTest implements FabricClientGameTest {
                 Identifier component = BuiltInRegistries.ITEM.getKey(screen.getKey().asItem());
                 context.runOnClient(mc -> mc.gui.setScreen(PonderUI.of(component)));
                 context.waitTicks(10);
+                // a Create item shows Create's scenes first: scroll to ours
+                for (int skip = 0; skip < 10 && !context.computeOnClient(mc -> ((PonderUI) mc.gui.screen()).getActiveScene()
+                    .getId().getNamespace().equals(CreateSticky.ID)); skip++) {
+                    context.runOnClient(mc -> scroll((PonderUI) mc.gui.screen()));
+                    context.waitTicks(20);
+                }
                 for (int scene = 0; scene < screen.getValue(); scene++) {
                     if (scene > 0) {
                         context.runOnClient(mc -> scroll((PonderUI) mc.gui.screen()));

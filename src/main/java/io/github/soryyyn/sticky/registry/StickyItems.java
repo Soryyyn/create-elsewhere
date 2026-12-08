@@ -19,7 +19,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import io.github.soryyyn.sticky.belt.StickyBeltItem;
 import io.github.soryyyn.sticky.rebound.SlimeRebounderItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -29,11 +28,10 @@ public final class StickyItems {
     public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
     public static final BlockItem ROYAL_JELLY_BLOCK = registerBlock("royal_jelly_block", StickyBlocks.ROYAL_JELLY_BLOCK);
     public static final BlockItem POLLEN_DUSTER = registerBlock("pollen_duster", StickyBlocks.POLLEN_DUSTER);
+    public static final BlockItem SCRAPER = registerBlock("scraper", StickyBlocks.SCRAPER);
     /** Create's ejector item: sneak-click a block to pick the target before placing it. */
     public static final SlimeRebounderItem SLIME_REBOUNDER = register("slime_rebounder",
         properties -> new SlimeRebounderItem(StickyBlocks.SLIME_REBOUNDER, properties.useBlockDescriptionPrefix()));
-    /** Places a Sticky Belt like Create's belt connector places a belt. */
-    public static final StickyBeltItem STICKY_BELT = register("sticky_belt", StickyBeltItem::new);
     /** Catches a bee (right-click it, or an Apiary to take one out). */
     public static final Item BEE_CAGE = register("bee_cage", properties -> new Item(properties.stacksTo(16)));
     public static final CagedBeeItem CAGED_BEE = register("caged_bee", CagedBeeItem::new);

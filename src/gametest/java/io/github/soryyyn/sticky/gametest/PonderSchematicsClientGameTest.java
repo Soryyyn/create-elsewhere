@@ -5,6 +5,7 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.belt.BeltBlock;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import io.github.soryyyn.sticky.belt.BeltCoat;
 import io.github.soryyyn.sticky.belt.StickyBelt;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.rebound.SlimeRebounderBlockEntity;
@@ -138,13 +139,27 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                     level.setBlockAndUpdate(pos, shaft);
                 level.setBlockAndUpdate(o.offset(1, 1, 3), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.NORTH));
-                belt(level, StickyItems.STICKY_BELT, o.offset(1, 1, 2), o.offset(1, 4, 2));
+                belt(level, AllItems.BELT_CONNECTOR, o.offset(1, 1, 2), o.offset(1, 4, 2));
                 belt(level, AllItems.BELT_CONNECTOR, o.offset(2, 4, 2), o.offset(3, 4, 2));
-                if (!StickyBelt.isSticky(level, o.offset(1, 3, 2)))
-                    failures.add("sticky_belt: the belt isn't sticky");
                 if (!(level.getBlockEntity(o.offset(1, 1, 2)) instanceof BeltBlockEntity bottom && bottom.isController()
                     && bottom.beltLength == 4))
                     failures.add("sticky_belt: the belt isn't linked");
+            }),
+            new Schematic("sticky_belt_scraper", new Vec3i(5, 5, 5), (level, o) -> {
+                plate(level, o, 5, null);
+                BlockState shaft = block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+                level.setBlockAndUpdate(o.offset(0, 3, 2), shaft);
+                level.setBlockAndUpdate(o.offset(4, 3, 2), shaft);
+                level.setBlockAndUpdate(o.offset(0, 1, 3), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                level.setBlockAndUpdate(o.offset(0, 2, 3), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                level.setBlockAndUpdate(o.offset(0, 3, 3), block("create:creative_motor").defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.NORTH));
+                belt(level, AllItems.BELT_CONNECTOR, o.offset(0, 3, 2), o.offset(4, 3, 2));
+                StickyBelt.setChain(level, o.offset(0, 3, 2), BeltCoat.HONEY);
+                level.setBlockAndUpdate(o.offset(2, 1, 2), Blocks.CHEST.defaultBlockState());
+                level.setBlockAndUpdate(o.offset(2, 2, 2), StickyBlocks.SCRAPER.defaultBlockState());
+                if (!StickyBelt.isSticky(level, o.offset(3, 3, 2)))
+                    failures.add("sticky_belt_scraper: the belt isn't coated");
             }));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {

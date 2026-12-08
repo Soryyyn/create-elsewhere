@@ -14,6 +14,8 @@ public abstract class BeltRenderStateMixin implements StickyBeltRenderState {
     private Direction create_sticky$forward;
     @Unique
     private Direction create_sticky$face = Direction.NORTH;
+    @Unique
+    private BeltRenderer.BeltItemState @Nullable [] create_sticky$under;
 
     @Override
     public @Nullable Direction create_sticky$forward() {
@@ -29,5 +31,15 @@ public abstract class BeltRenderStateMixin implements StickyBeltRenderState {
     public void create_sticky$setVertical(@Nullable Direction forward, Direction face) {
         create_sticky$forward = forward;
         create_sticky$face = face;
+    }
+
+    @Override
+    public BeltRenderer.BeltItemState @Nullable [] create_sticky$under() {
+        return create_sticky$under;
+    }
+
+    @Override
+    public void create_sticky$setUnder(BeltRenderer.BeltItemState @Nullable [] under) {
+        create_sticky$under = under;
     }
 }
