@@ -6,14 +6,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import java.util.List;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws the coat of honey on honeyed track near the camera (see {@link HoneyCoat}). */
+/** Draws the film of honey on the rails of honeyed track near the camera (see {@link HoneyCoat}). */
 public final class HoneyedTrackRenderer {
     private static final int RANGE = 64;
 
@@ -41,13 +43,13 @@ public final class HoneyedTrackRenderer {
                 for (BlockPos pos : HoneyedTracks.in(level.getChunk(chunkX, chunkZ))) {
                     if (!pos.closerThan(center, RANGE) || !HoneyedTracks.honeyed(level, pos))
                         continue;
-                    HoneyCoat.Coat coat = HoneyCoat.of(level.getBlockState(pos));
-                    if (coat.parts().isEmpty())
+                    List<BlockStateModelPart> film = HoneyCoat.of(level.getBlockState(pos));
+                    if (film.isEmpty())
                         continue;
                     poseStack.pushPose();
                     poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
                     context.submitNodeCollector().submitBlockModel(poseStack, RenderTypes.translucentMovingBlock(),
-                        coat.parts(), BlockModelRenderState.EMPTY_TINTS, LightCoordsUtil.getLightCoords(level, pos),
+                        film, BlockModelRenderState.EMPTY_TINTS, LightCoordsUtil.getLightCoords(level, pos),
                         OverlayTexture.NO_OVERLAY, 0);
                     poseStack.popPose();
                 }

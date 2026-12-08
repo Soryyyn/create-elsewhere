@@ -1,5 +1,7 @@
 package io.github.soryyyn.sticky.client.tracks;
 
+import com.zurrtum.create.content.trains.track.TrackBlock;
+import com.zurrtum.create.content.trains.track.TrackShape;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,7 +11,6 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -21,79 +22,98 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The coat of honey on honeyed track, as a texture: the track block's own model once more, a hair off its faces, with
- * honey in place of its textures. It follows whatever the block looks like, so it fits every track shape and other
- * tracks (other materials, other mods' tracks) without knowing them. Faces looking up get blobs of honey
- * ({@code textures/block/honey_coat.png}), faces to the side honey running over their top edge and dripping down
- * ({@code honey_coat_side.png}), faces looking down none. The textures are laid on straight from above or from the side,
- * one tile to a block, so they run on from one block to the next.
+ * The honey on honeyed track, as a thin film over its rails: the faces of the track block's own model that belong to
+ * the rails, once more, a hair off them, with {@code textures/block/honey_coat.png} in place of their texture. It
+ * follows whatever the block looks like, so it fits every track shape and other tracks (other materials, other mods'
+ * tracks) without knowing their models.
+ *
+ * <p>A face is part of a rail if it reaches higher over the track bed than the ties do: measured in the frame of each
+ * way through the block (two on a crossing), tilted with a slope. The texture is laid on straight from above (faces
+ * looking up) or from the side, one tile to a block, so it runs on from one block to the next. Faces looking down, and
+ * faces their own texture leaves mostly see-through, get none.
  */
 public final class HoneyCoat {
-    private static final Identifier TOP = Identifier.fromNamespaceAndPath("create_sticky", "block/honey_coat");
-    private static final Identifier SIDE = Identifier.fromNamespaceAndPath("create_sticky", "block/honey_coat_side");
-    /** How far the coat stands off the faces under it, so they don't flicker through. */
-    private static final float LIFT = 0.003f;
-    /** How far off a face a drip hangs. */
-    private static final float DRIP_OUT = 0.03f;
-    /** Only top edges higher than this drip: the rails, not the ties lying on the ground. */
-    private static final float DRIP_ABOVE = 0.15f;
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("create_sticky", "block/honey_coat");
+    /** How far the film stands off the faces under it, so they don't flicker through. */
+    private static final float LIFT = 0.002f;
+    /** Rails reach higher than this over the track bed, ties don't (Create's: ties 0.13, rails 0.34; on a slope 0.07 and 0.28). */
+    private static final float RAIL_FLAT = 0.2f;
+    private static final float RAIL_SLOPE = 0.15f;
     /** Faces less covered by their own texture than this get no honey; {@link #opaque} looks at this many squared. */
     private static final float SOLID = 0.6f;
     private static final int SAMPLES = 8;
-    private static final Map<BlockState, Coat> CACHE = new HashMap<>();
-    private static TextureAtlasSprite cachedTop;
+    private static final Map<BlockState, List<BlockStateModelPart>> CACHE = new HashMap<>();
+    private static TextureAtlasSprite cachedSprite;
 
     private HoneyCoat() {
     }
 
-    /** The coat of a track block: its faces, and the edges honey drips off (relative to the block's corner). */
-    public record Coat(List<BlockStateModelPart> parts, List<Vec3[]> drips) {
-        static final Coat NONE = new Coat(List.of(), List.of());
-
-        /** A random spot along one of the drip edges, in the world. */
-        public Vec3 drip(net.minecraft.core.BlockPos pos, RandomSource random) {
-            Vec3[] edge = drips.get(random.nextInt(drips.size()));
-            return edge[0].lerp(edge[1], random.nextDouble()).add(pos.getX(), pos.getY(), pos.getZ());
-        }
-    }
-
-    /** The coat of this track block's model, made once for each block state (again after a resource reload). */
-    public static Coat of(BlockState state) {
-        TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-        TextureAtlasSprite top = atlas.getSprite(TOP);
-        if (top != cachedTop) {
+    /** The film for a track block, made once for each block state (again after a resource reload). */
+    public static List<BlockStateModelPart> of(BlockState state) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
+            .getSprite(TEXTURE);
+        if (sprite != cachedSprite) {
             CACHE.clear();
-            cachedTop = top;
+            cachedSprite = sprite;
         }
-        return CACHE.computeIfAbsent(state, s -> build(s, top, atlas.getSprite(SIDE)));
+        return CACHE.computeIfAbsent(state, s -> build(s, sprite));
     }
 
-    private static Coat build(BlockState state, TextureAtlasSprite top, TextureAtlasSprite side) {
+    private static List<BlockStateModelPart> build(BlockState state, TextureAtlasSprite sprite) {
         BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42L), parts);
+        List<Bed> beds = beds(state);
         List<BakedQuad> quads = new ArrayList<>();
-        List<Vec3[]> drips = new ArrayList<>();
         Material.Baked particle = null;
         for (BlockStateModelPart part : parts) {
             particle = part.particleMaterial();
             for (Direction direction : Direction.values())
                 for (BakedQuad quad : part.getQuads(direction))
-                    coat(quad, top, side, quads, drips);
+                    coat(quad, sprite, beds, quads);
             for (BakedQuad quad : part.getQuads(null))
-                coat(quad, top, side, quads, drips);
+                coat(quad, sprite, beds, quads);
         }
-        if (quads.isEmpty())
-            return Coat.NONE;
-        return new Coat(List.of(new Part(List.copyOf(quads), particle)), List.copyOf(drips));
+        return quads.isEmpty() ? List.of() : List.of(new Part(List.copyOf(quads), particle));
     }
 
-    /** Lays honey over one face of the model, cut into pieces that each fit one tile of the texture. */
-    private static void coat(BakedQuad quad, TextureAtlasSprite top, TextureAtlasSprite side, List<BakedQuad> out,
-        List<Vec3[]> drips) {
+    /** A way through the block: from the block's corner into a frame with y square to the track bed. */
+    private record Bed(Matrix4f toBed, float rail) {
+    }
+
+    /** The beds of the ways through a track block; a flat one if it has no track shape. */
+    private static List<Bed> beds(BlockState state) {
+        List<Bed> beds = new ArrayList<>();
+        if (state.hasProperty(TrackBlock.SHAPE) && state.getValue(TrackBlock.SHAPE) != TrackShape.NONE)
+            for (Vec3 axis : state.getValue(TrackBlock.SHAPE).getAxes()) {
+                double flat = Math.sqrt(axis.x * axis.x + axis.z * axis.z);
+                if (flat < 1.0E-4)
+                    continue;
+                boolean slope = Math.abs(axis.y) > 1.0E-4;
+                Matrix4f frame = new Matrix4f().translate(0.5f, slope ? 0.5f : 0f, 0.5f)
+                    .rotateY((float) Math.atan2(axis.x, axis.z))
+                    .rotateX((float) -Math.atan2(axis.y, flat));
+                beds.add(new Bed(frame.invert(), slope ? RAIL_SLOPE : RAIL_FLAT));
+            }
+        if (beds.isEmpty())
+            beds.add(new Bed(new Matrix4f(), RAIL_FLAT));
+        return beds;
+    }
+
+    private static boolean onRail(Vector3f[] corners, List<Bed> beds) {
+        for (Bed bed : beds)
+            for (Vector3f corner : corners)
+                if (bed.toBed().transformPosition(corner, new Vector3f()).y > bed.rail())
+                    return true;
+        return false;
+    }
+
+    /** Lays honey over one face of a rail, cut into pieces that each fit one tile of the texture. */
+    private static void coat(BakedQuad quad, TextureAtlasSprite sprite, List<Bed> beds, List<BakedQuad> out) {
         Vector3f[] corners = new Vector3f[4];
         for (int i = 0; i < 4; i++)
             corners[i] = new Vector3f(quad.position(i));
@@ -104,20 +124,17 @@ public final class HoneyCoat {
         Vec3i facing = quad.direction().getUnitVec3i();
         if (normal.x * facing.getX() + normal.y * facing.getY() + normal.z * facing.getZ() < 0)
             normal.negate();
-        if (normal.y < -0.5f || opaque(quad) < SOLID)
+        if (normal.y < -0.5f || !onRail(corners, beds) || opaque(quad) < SOLID)
             return;
         float ax = Math.abs(normal.x);
         float ay = Math.abs(normal.y);
         float az = Math.abs(normal.z);
         boolean up = ay >= ax && ay >= az;
-        float topY = Float.NEGATIVE_INFINITY;
-        for (Vector3f corner : corners)
-            topY = Math.max(topY, corner.y);
         // the corners as x, y, z, then where they fall on the texture laid over the face (in blocks)
         List<float[]> polygon = new ArrayList<>(4);
         for (Vector3f c : corners) {
             float u = up || az >= ax ? c.x : c.z;
-            float v = up ? c.z : topY - c.y;
+            float v = up ? c.z : -c.y;
             polygon.add(new float[] {c.x + normal.x * LIFT, c.y + normal.y * LIFT, c.z + normal.z * LIFT, u, v});
         }
         float minU = Float.POSITIVE_INFINITY, maxU = Float.NEGATIVE_INFINITY;
@@ -128,7 +145,6 @@ public final class HoneyCoat {
             minV = Math.min(minV, c[4]);
             maxV = Math.max(maxV, c[4]);
         }
-        TextureAtlasSprite sprite = up ? top : side;
         BakedQuad.MaterialInfo from = quad.materialInfo();
         BakedQuad.MaterialInfo info = new BakedQuad.MaterialInfo(sprite, ChunkSectionLayer.TRANSLUCENT,
             from.itemRenderType(), from.itemGlintRenderType(), from.itemGlintSpecialRenderType(), -1,
@@ -140,13 +156,11 @@ public final class HoneyCoat {
                 if (piece.size() >= 3)
                     emit(piece, cu, cv, sprite, quad.direction(), info, out);
             }
-        if (!up)
-            drip(corners, normal, drips);
     }
 
     /**
      * How much of a face its own texture covers, 0 to 1. Mostly see-through faces (like Create's flat stand-in for the
-     * ties, seen from far off) get no honey, or it would hang in the air between the ties.
+     * ties, seen from far off) get no honey, or it would hang in the air.
      */
     private static float opaque(BakedQuad quad) {
         TextureAtlasSprite sprite = quad.materialInfo().sprite();
@@ -181,23 +195,6 @@ public final class HoneyCoat {
 
     private static float lerp(float t, float a, float b) {
         return a + (b - a) * t;
-    }
-
-    /** The face's top edge, if high enough to drip from, a little off the face. */
-    private static void drip(Vector3f[] corners, Vector3f normal, List<Vec3[]> drips) {
-        int first = 0;
-        for (int i = 1; i < 4; i++)
-            if (corners[i].y > corners[first].y)
-                first = i;
-        int second = first == 0 ? 1 : 0;
-        for (int i = 0; i < 4; i++)
-            if (i != first && corners[i].y > corners[second].y)
-                second = i;
-        if (Math.min(corners[first].y, corners[second].y) <= DRIP_ABOVE)
-            return;
-        Vector3f a = new Vector3f(corners[first]).add(new Vector3f(normal).mul(DRIP_OUT));
-        Vector3f b = new Vector3f(corners[second]).add(new Vector3f(normal).mul(DRIP_OUT));
-        drips.add(new Vec3[] {new Vec3(a.x, a.y, a.z), new Vec3(b.x, b.y, b.z)});
     }
 
     /** The part of the polygon on one side of the line where its value at {@code index} is {@code value}. */
@@ -244,7 +241,7 @@ public final class HoneyCoat {
         return UVPair.pack(sprite.getU(u), sprite.getV(v));
     }
 
-    /** The coat's faces, all handed out unculled. */
+    /** The film's faces, all handed out unculled. */
     private record Part(List<BakedQuad> quads, Material.Baked particle) implements BlockStateModelPart {
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {

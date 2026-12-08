@@ -215,88 +215,31 @@ def _hsv(h, s, v, alpha):
     return tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h / 360, s, v)) + (alpha,)
 
 
-# Honey on honeyed track, hue-shifted: the edges warm towards red, the body amber, the light gold, the shine a cool,
-# bluish white. See-through, so the track shows under it.
-COAT_EDGE = _hsv(22, 0.78, 0.84, 190)
-COAT_BODY = _hsv(34, 0.84, 0.95, 170)
-COAT_LIGHT = _hsv(44, 0.68, 1.0, 185)
-COAT_SHINE = _hsv(205, 0.10, 1.0, 215)
-
-
-def _shade(mask, rows):
-    """Colour a mask of honey: edge pixels (next to bare track) dark, pixels lit from the top left light."""
-    size = len(mask)
-    for y in range(size):
-        for x in range(size):
-            if not mask[y][x]:
-                continue
-            def at(dx, dy):
-                return mask[(y + dy) % size][(x + dx) % size]
-            if not (at(1, 0) and at(-1, 0) and at(0, 1) and at(0, -1)):
-                rows[y][x] = COAT_EDGE if not at(1, 0) or not at(0, 1) else COAT_LIGHT
-            elif not at(-1, -1) or not at(-2, 0) or not at(0, -2):
-                rows[y][x] = COAT_LIGHT
-            else:
-                rows[y][x] = COAT_BODY
+# Honey glazing the rails of honeyed track: a thin, see-through amber film that warms the dark metal without
+# lightening it, with a rare gold glint. Hue-shifted: the deeper patches warm towards red; a gap here and there.
+GLAZE_DEEP = _hsv(20, 0.90, 0.55, 85)
+GLAZE = _hsv(30, 0.90, 0.72, 70)
+GLAZE_LIGHT = _hsv(42, 0.80, 0.95, 70)
+GLAZE_SHINE = _hsv(48, 0.20, 1.0, 120)
 
 
 def honey_coat():
-    """Blobs of honey seen from above, about a quarter of the tile, tiling every way."""
+    """The film of honey on a rail: patches two pixels across in four shades, tiling every way."""
     import random
-    rnd = random.Random(7)
-    mask = [[False] * 16 for _ in range(16)]
-    shines = []
-    blobs = [(3, 3, 2.4), (12, 7, 2.6), (6, 12, 2.0), (14, 14, 1.4), (9, 1, 1.5), (1, 9, 1.5)]
-    for cx, cy, r in blobs:
-        cx += rnd.random() * 0.6
-        cy += rnd.random() * 0.6
-        for y in range(16):
-            for x in range(16):
-                dx = min(abs(x + 0.5 - cx), 16 - abs(x + 0.5 - cx))
-                dy = min(abs(y + 0.5 - cy), 16 - abs(y + 0.5 - cy))
-                if dx * dx + dy * dy <= r * r:
-                    mask[y][x] = True
-        if r >= 2:
-            shines.append((int(cx - r / 2) % 16, int(cy - r / 2) % 16))
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    _shade(mask, rows)
-    for x, y in shines:
-        if mask[y][x]:
-            rows[y][x] = COAT_SHINE
-    return rows
-
-
-def honey_coat_side():
-    """Honey running over the top edge of a face and dripping down it: a thin, broken line along the top, a few
-    short drips below it, each ending in a drop."""
-    mask = [[False] * 16 for _ in range(16)]
-    for x in range(16):
-        mask[0][x] = x not in (5, 6, 7, 13, 14)
-    drops = []
-    for x, length in ((2, 2), (10, 4)):
-        for y in range(1, 1 + length):
-            mask[y][x] = True
-        end = length
-        mask[end][x] = True
-        mask[end][(x + 1) % 16] = True
-        if end + 1 < 16:
-            mask[end + 1][x] = True
-        drops.append((x, end))
-    rows = [[CLEAR] * 16 for _ in range(16)]
+    rnd = random.Random(11)
+    cells = [[rnd.random() for _ in range(8)] for _ in range(8)]
+    rows = []
     for y in range(16):
+        row = []
         for x in range(16):
-            if mask[y][x]:
-                left = mask[y][(x - 1) % 16]
-                right = mask[y][(x + 1) % 16]
-                below = y + 1 < 16 and mask[y + 1][x]
-                rows[y][x] = COAT_LIGHT if not left else COAT_EDGE if not right or not below else COAT_BODY
-    for x, y in drops:
-        rows[y][x] = COAT_SHINE
+            r = (cells[y // 2][x // 2] * 3 + rnd.random()) / 4
+            row.append(CLEAR if r < 0.3 else GLAZE_DEEP if r < 0.5 else GLAZE if r < 0.88 else
+                       GLAZE_LIGHT if r < 0.97 else GLAZE_SHINE)
+        rows.append(row)
     return rows
 
 
 png(os.path.join(ROOT, 'block', 'honey_coat.png'), honey_coat())
-png(os.path.join(ROOT, 'block', 'honey_coat_side.png'), honey_coat_side())
 
 
 # Royal Jelly is not here: it is honey recoloured as the game loads (tools/jelly_palette.py).
