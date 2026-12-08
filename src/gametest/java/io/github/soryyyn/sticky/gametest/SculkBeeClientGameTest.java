@@ -4,13 +4,9 @@ import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.bee.BeeFlowers;
 import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.bee.Bees;
-import io.github.soryyyn.sticky.flight.Caves;
 import io.github.soryyyn.sticky.flight.FlightTimes;
-import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.ticker.HiveEta;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -19,7 +15,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -38,8 +33,8 @@ import org.slf4j.Logger;
 
 /**
  * Sculk and lush bees: an echo shard makes a Sculk bee; it is silent and sets off no sculk sensor while it gathers
- * nectar at one (a plain bee beside another sensor does set it off); only Sculk bees fly to and from caves, and the Hive
- * Link says so; a bee born in lush caves is a lush bee.
+ * nectar at one (a plain bee beside another sensor does set it off); it flies wherever plain bees fly; a bee born in
+ * lush caves is a lush bee.
  */
 public class SculkBeeClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,10 +42,6 @@ public class SculkBeeClientGameTest implements FabricClientGameTest {
     private static final int Y1 = Y + 1;
     private static final BlockPos SCULK_SENSOR = new BlockPos(4, Y1, 24);
     private static final BlockPos PLAIN_SENSOR = new BlockPos(28, Y1, 24);
-    private static final BlockPos OPEN = new BlockPos(30, Y1, 0);
-    private static final BlockPos CAVE = new BlockPos(34, Y1, 0);
-    private static final BlockPos SHALLOW = new BlockPos(38, Y1, 0);
-    private static final BlockPos HOUSE = new BlockPos(42, Y1, 0);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -63,10 +54,6 @@ public class SculkBeeClientGameTest implements FabricClientGameTest {
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "fill -1 " + Y + " -1 50 " + (Y + 14) + " 30 minecraft:air",
                 "fill 0 " + Y + " -1 46 " + Y + " 1 minecraft:smooth_stone",
-                // a cave: 4 blocks of stone well above; too shallow: 3; a house: a thick plank roof
-                "fill 34 " + (Y + 6) + " 0 34 " + (Y + 9) + " 0 minecraft:stone",
-                "fill 38 " + (Y + 6) + " 0 38 " + (Y + 8) + " 0 minecraft:deepslate",
-                "fill 42 " + (Y + 4) + " 0 42 " + (Y + 9) + " 0 minecraft:oak_planks",
                 "fillbiome 0 " + Y + " 40 4 " + (Y + 4) + " 44 minecraft:lush_caves",
                 "summon minecraft:bee 2 " + (Y + 2) + " 42 {NoAI:1b,Tags:[\"lush\"]}"));
             // two glass boxes on grass, each with a sculk sensor: one for a Sculk bee, one for a plain bee and a poppy
@@ -103,30 +90,11 @@ public class SculkBeeClientGameTest implements FabricClientGameTest {
 
                 check(failures, born(level, "lush") == BeeVariant.LUSH, "a bee born in lush caves is lush: " + born(level, "lush"));
 
-                check(failures, !Caves.isCave(level, OPEN), "under the open sky isn't a cave");
-                check(failures, Caves.isCave(level, CAVE), "under 4 blocks of stone is a cave");
-                check(failures, !Caves.isCave(level, SHALLOW), "under 3 blocks of deepslate isn't a cave yet");
-                check(failures, !Caves.isCave(level, HOUSE), "under a plank roof isn't a cave");
-                List<BeeVariant> open = trip(level, OPEN, new BlockPos(OPEN.getX() + 200, Y1, 0));
+                List<BeeVariant> open = FlightTimes.plan(Level.OVERWORLD, Vec3.ZERO, Level.OVERWORLD,
+                    new Vec3(200, 0, 0)).bees();
                 check(failures, open.getFirst() == BeeVariant.COMMON && open.contains(BeeVariant.SCULK),
-                    "any bee flies in the open, plain ones first: " + open);
-                check(failures, trip(level, OPEN, CAVE).equals(List.of(BeeVariant.SCULK)),
-                    "only Sculk bees fly into a cave: " + trip(level, OPEN, CAVE));
-                check(failures, trip(level, CAVE, OPEN).equals(List.of(BeeVariant.SCULK)),
-                    "only Sculk bees fly out of a cave: " + trip(level, CAVE, OPEN));
-                check(failures, trip(level, OPEN, HOUSE).getFirst() == BeeVariant.COMMON, "plain bees fly to a house");
-                List<BeeVariant> nether = FlightTimes.plan(s, Level.OVERWORLD, Vec3.atCenterOf(CAVE), Level.NETHER,
-                    Vec3.ZERO).bees();
-                check(failures, nether.equals(BeeVariant.Kind.NETHER.variants()),
-                    "Nether bees fly between a cave and the Nether: " + nether);
+                    "Sculk bees fly where plain bees do, plain ones sent first: " + open);
 
-                // the Hive Link: a player in the cave needs a Sculk bee from a hive in the open
-                player.teleportTo(level, CAVE.getX() + 0.5, CAVE.getY(), CAVE.getZ() + 0.5, Set.of(), 0, 0, true);
-                HiveEta.Estimate plainOnly = HiveEta.estimate(hive(BeeVariant.COMMON), player);
-                check(failures, plainOnly.problem() == HiveEta.Problem.NO_BEE && plainOnly.needed() == BeeVariant.SCULK,
-                    "plain bees can't bring a package into a cave: " + plainOnly);
-                HiveEta.Estimate sculk = HiveEta.estimate(hive(BeeVariant.SCULK), player);
-                check(failures, sculk.problem() == HiveEta.Problem.NONE, "a Sculk bee can: " + sculk);
                 player.teleportTo(level, 0.5, Y + 10, -10.5, Set.of(), 0, 0, true);
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
@@ -172,20 +140,6 @@ public class SculkBeeClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Sculk bee test failed: " + failures);
         LOGGER.info("Sculk bee test passed");
-    }
-
-    private static List<BeeVariant> trip(ServerLevel level, BlockPos from, BlockPos to) {
-        return FlightTimes.plan(level.getServer(), level.dimension(), Vec3.atCenterOf(from), level.dimension(),
-            Vec3.atCenterOf(to)).bees();
-    }
-
-    /** A hive in the open with plenty of honey and three bees of {@code variant} at home. */
-    private static HiveDirectory.Entry hive(BeeVariant variant) {
-        List<Integer> bees = new ArrayList<>();
-        for (BeeVariant each : BeeVariant.values())
-            bees.add(each == variant ? 3 : 0);
-        return new HiveDirectory.Entry(GlobalPos.of(Level.OVERWORLD, OPEN), "test", true, Optional.empty(),
-            List.copyOf(bees), 10_000, 10_000, Vec3.atCenterOf(OPEN).add(0, 1, 0), 0, List.of(), false, false);
     }
 
     private static boolean heard(ServerLevel level, BlockPos sensor) {

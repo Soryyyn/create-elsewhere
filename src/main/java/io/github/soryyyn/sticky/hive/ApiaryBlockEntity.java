@@ -370,9 +370,8 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
             if (route == null)
                 continue;
             Vec3 top = BeeFlights.pickupPoint(at.pos());
-            FlightTimes.Trip out = FlightTimes.plan(level.getServer(), level.dimension(), launch, at.dimension(), top);
-            FlightTimes.Trip on = FlightTimes.plan(level.getServer(), at.dimension(), top, route.dimension(),
-                route.pos());
+            FlightTimes.Trip out = FlightTimes.plan(level.dimension(), launch, at.dimension(), top);
+            FlightTimes.Trip on = FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
             BeeVariant bee = on.bees().stream().filter(out.bees()::contains).filter(variant -> readyBees(variant) > 0)
                 .findFirst().orElse(null);
             int honey = out.honeyMb() + on.honeyMb(Math.min(stackCount(packager.heldBox), StickyConfig.STACKS_PER_BEE));
@@ -394,12 +393,11 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
 
     /** Whether a bee of this hive (at home or out) can fly from {@code from} to {@code to}. */
     public boolean canFly(GlobalPos from, GlobalPos to) {
+        FlightTimes.Trip trip = FlightTimes.plan(from.dimension(), Vec3.atCenterOf(from.pos()), to.dimension(),
+            Vec3.atCenterOf(to.pos()));
         ApiaryBlockEntity hive = controllerOrSelf();
-        if (!(hive.level instanceof ServerLevel server))
-            return false;
-        FlightTimes.Trip trip = FlightTimes.plan(server.getServer(), from.dimension(), Vec3.atCenterOf(from.pos()),
-            to.dimension(), Vec3.atCenterOf(to.pos()));
-        List<BeeFlight> out = BeeFlights.get(server.getServer()).from(hive.globalPos());
+        List<BeeFlight> out = hive.level instanceof ServerLevel server
+            ? BeeFlights.get(server.getServer()).from(hive.globalPos()) : List.of();
         return trip.bees().stream().anyMatch(variant -> hive.bees(variant) > 0
             || out.stream().anyMatch(flight -> flight.variant() == variant));
     }
@@ -419,8 +417,7 @@ public class ApiaryBlockEntity extends PackagePortBlockEntity implements IMultiB
             BeeRoutes.Route route = BeeRoutes.resolve(level, this, box);
             if (route == null)
                 continue;
-            FlightTimes.Trip trip = FlightTimes.plan(level.getServer(), level.dimension(), launch, route.dimension(),
-                route.pos());
+            FlightTimes.Trip trip = FlightTimes.plan(level.dimension(), launch, route.dimension(), route.pos());
             BeeVariant bee = trip.bees().stream().filter(variant -> readyBees(variant) > 0).findFirst().orElse(null);
             int honey = trip.honeyMb(Math.min(stackCount(box), StickyConfig.STACKS_PER_BEE));
             if (bee == null || honey().millibuckets() < honey)

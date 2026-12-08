@@ -76,7 +76,8 @@ public class BeeLookClientGameTest implements FabricClientGameTest {
                         mc -> BeeVariantTextures.get(vanilla, variant));
                     if (!textures.texture().getPath().startsWith("dynamic/bee/" + variant.getSerializedName()))
                         failures.add(variant + " " + name + " isn't recolored: " + textures.texture());
-                    if ((textures.glow() != null) != (variant.kind() != BeeVariant.Kind.COMMON))
+                    boolean glows = variant.kind() != BeeVariant.Kind.COMMON || variant == BeeVariant.SCULK;
+                    if ((textures.glow() != null) != glows)
                         failures.add(variant + " " + name + (textures.glow() == null ? " has no glow" : " glows"));
                 }
             }

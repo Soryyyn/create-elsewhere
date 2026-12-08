@@ -23,7 +23,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     and sprouts, chorus flowers. With nectar they grow nether wart (Nether bees) and chorus flowers (End bees).
   - Feed a bee an echo shard and it becomes a Sculk bee: dark sculk teal with glowing cyan eyes. It is silent: no
     buzzing, and nothing it does sets off sculk sensors or shriekers. It gathers nectar at sculk sensors (and
-    calibrated ones). Only Sculk bees fly to and from caves (see Flight times).
+    calibrated ones. As for flying, it is a plain bee.
   - Plain bees take the look of the biome they live in: warm bees (desert, savanna, badlands, jungle), cold bees
     (snowy and taiga biomes, peaks), cherry bees (cherry grove), swamp bees (swamp, mangrove swamp), lush bees
     (lush caves: moss green with pink azalea pollen), common bees elsewhere. A plain bee changes its look where it gathers nectar, so bees brought to a desert become warm bees.
@@ -100,13 +100,6 @@ delivers: the hive's chunk is loaded for a moment.
 | Into, out of or within the Nether | 30 s | 500 mB | Nether bees |
 | Into, out of or within the End | 40 s | 500 mB | End bees |
 | Between two other dimensions (mods) | 30 s | 500 mB | any |
-| Any of the above into or out of a cave (not Nether or End) | as above | as above | Sculk bees |
-
-A cave is a place with at least 4 blocks of natural ground (stone, deepslate, earth, sand, gravel, ores: the
-`create_sticky:cave_ceiling` block tag) somewhere above it. A house on the surface isn't one, its roof isn't ground;
-a base dug into a hill or deep down is. A hive in a cave sends only its Sculk bees, and only Sculk bees bring
-packages to a player in one. Bees are sent in the order plain, Nether, End, Sculk, so Sculk bees are kept for the
-caves. The Nether and the End have no caves: their own bees fly there, also to and from Overworld caves.
 
 On top of the trip, every stack the bee carries costs 25 mB. Over long distances bees are slower than a train (about
 16 blocks a second against a train's 28) but need no track: trains win long hauls, bees win short trips and orders

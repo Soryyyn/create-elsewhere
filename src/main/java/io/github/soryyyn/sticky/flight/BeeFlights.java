@@ -145,7 +145,7 @@ public class BeeFlights extends SavedData {
         if (destination == null)
             return;
         flight.heading = null;
-        flight.end = flight.start + flight.ticks(FlightTimes.plan(server, flight.fromDimension, flight.from,
+        flight.end = flight.start + flight.ticks(FlightTimes.plan(flight.fromDimension, flight.from,
             destination.level.dimension(), destination.pos));
     }
 
@@ -210,8 +210,7 @@ public class BeeFlights extends SavedData {
         if (player == null || player.isSpectator() || player.isRemoved())
             return null;
         ServerLevel level = player.level();
-        FlightTimes.Trip trip = FlightTimes.plan(server, flight.fromDimension, flight.from, level.dimension(),
-            player.position());
+        FlightTimes.Trip trip = FlightTimes.plan(flight.fromDimension, flight.from, level.dimension(), player.position());
         if (!trip.bees().contains(flight.variant))
             return null;
         return new Destination(level, player.position().add(0, player.getBbHeight() + 0.45, 0), player);
@@ -378,7 +377,7 @@ public class BeeFlights extends SavedData {
         showCargo(level, flight);
         BeeRoutes.Route route = BeeRoutes.resolve(server, at, null, box);
         FlightTimes.Trip on = route == null ? null
-            : FlightTimes.plan(server, at.dimension(), top, route.dimension(), route.pos());
+            : FlightTimes.plan(at.dimension(), top, route.dimension(), route.pos());
         if (route == null || on == null || !on.bees().contains(flight.variant)
             || ApiaryBlockEntity.stackCount(box) > StickyConfig.STACKS_PER_BEE) {
             flight.fetched = true;
@@ -411,7 +410,7 @@ public class BeeFlights extends SavedData {
     private void flyHome(MinecraftServer server, BeeFlight flight, ResourceKey<Level> here, Vec3 herePos, long now) {
         Destination home = hive(server, flight.home);
         Vec3 homePos = home == null ? Vec3.atCenterOf(flight.home.pos()) : home.pos;
-        FlightTimes.Trip back = FlightTimes.plan(server, here, herePos, flight.home.dimension(), homePos);
+        FlightTimes.Trip back = FlightTimes.plan(here, herePos, flight.home.dimension(), homePos);
         flight.returning = true;
         flight.fromDimension = here;
         flight.from = herePos;
