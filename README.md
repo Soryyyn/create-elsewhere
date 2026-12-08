@@ -9,8 +9,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 - **Apiary.** Apiary blocks placed next to each other join into one hive, like Create's fluid tanks: up to
   3x3 wide and 8 high. Each block is one wooden hive box; joined, they look like a stack of boxes with brass
-  corners, a lid on top (with the upper entrance the bees fly from) and a landing board at the bottom. Every block houses 3 bees and 2000 mB of
-  honey, so a bigger hive sends more bees at once.
+  corners, a glass lid on top (with the upper entrance the bees fly from) and a landing board at the bottom. Every
+  block houses 3 bees and 2000 mB of honey, so a bigger hive sends more bees at once. Like a fluid tank, you see the
+  honey (or Royal Jelly) inside through the lid and a window in every box, filled as high as the hive is full.
   The hive has no screen. Name it with a name tag (or place a hive item renamed in an anvil) to give it its address.
   Its network is the one of the Stock Link on the packager next to it. Goggles show both.
 - **Bees.**
@@ -101,8 +102,9 @@ The numbers are in `StickyConfig`.
   2-4 the top-left corner, top edge and top-right corner of a wider face; 5-8 the same for the middle rows, 9-12 for
   the bottom row; 13-15 a one-block-tall row (left end, middle, right end). Top and bottom tiles are the 3x3 of a
   square face, 1 top-left to 9 bottom-right; the lid's middle tile 5 has the entrance. Every side tile is one box
-  (seam on top, hand hold); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
-  the outer columns the brass corner strips.
+  (seam on top, a window); the top row adds the lid's rim, the bottom row the entrance slit and landing board, and
+  the outer columns the brass corner strips. The lid and windows are see-through (alpha below 255): the honey is
+  drawn inside (`ApiaryRenderer`), 2 px in from the walls, from 2 px above the bottom to 3 px under the top.
 - Bottled bees: `textures/item/bottled_bee{,_nether,_end}.png`.
 - Hive Link: `textures/item/hive_link.png`.
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.

@@ -19,7 +19,9 @@ public final class StickyBlocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .sound(SoundType.WOOD)
-            .strength(2.0F));
+            .strength(2.0F)
+            .noOcclusion()
+            .isSuffocating((state, level, pos) -> false));
 
     /** Like a honey block, of Royal Jelly. */
     public static final RoyalJellyBlock ROYAL_JELLY_BLOCK = register("royal_jelly_block", RoyalJellyBlock::new,

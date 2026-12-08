@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.client.hive.HiveCTBehaviour;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -86,6 +87,25 @@ public class HiveLookClientGameTest implements FabricClientGameTest {
             });
             shot(context, server, "hive_joined", new Vec3(5, Y + 4, 10), new Vec3(4.5, Y1 + 0.5, 1.5));
             shot(context, server, "hive_joined_top", new Vec3(1.5, Y + 8, 7), new Vec3(1.5, Y1 + 2, 1.5));
+
+            // the honey inside shows through the glass lid and the windows, like the fluid in a Create tank
+            server.runOnServer(s -> {
+                ApiaryBlockEntity big = hive(s, BIG);
+                ApiaryBlockEntity tower = hive(s, TOWER);
+                check(big != null && big.honey().fill(big.honey().capacityMillibuckets() / 2) > 0, "big hive half full");
+                check(tower != null && tower.honey().fill(StickyFluids.ROYAL_JELLY,
+                    tower.honey().capacityMillibuckets() * 3 / 4) > 0, "tower three quarters full of jelly");
+            });
+            context.waitTicks(10);
+            context.runOnClient(mc -> {
+                check(mc.level.getBlockEntity(BIG) instanceof ApiaryBlockEntity big && big.isController()
+                    && big.honey().millibuckets() > 0, "client sees the big hive's honey");
+                check(mc.level.getBlockEntity(TOWER) instanceof ApiaryBlockEntity tower && tower.isController()
+                    && tower.honey().royalJelly(), "client sees the tower's jelly");
+            });
+            shot(context, server, "hive_honey", new Vec3(5, Y + 4, 10), new Vec3(4.5, Y1 + 0.5, 1.5));
+            shot(context, server, "hive_honey_top", new Vec3(1.5, Y + 8, 7), new Vec3(1.5, Y1 + 2, 1.5));
+            shot(context, server, "hive_honey_close", new Vec3(1.5, Y1 + 0.2, 5), new Vec3(1.5, Y1 + 0.6, 1.5));
 
             // a corner broken off: the big hive splits and every piece looks like its own hive again
             server.runOnServer(s -> s.overworld().destroyBlock(BIG.offset(2, 1, 2), false));

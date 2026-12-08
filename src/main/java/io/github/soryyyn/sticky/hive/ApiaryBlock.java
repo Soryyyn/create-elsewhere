@@ -30,6 +30,12 @@ public class ApiaryBlock extends Block implements IBE<ApiaryBlockEntity>, IWrenc
         super(properties);
     }
 
+    /** Through the glass you see the honey, not the faces between the blocks of one apiary. */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
+        return adjacent.is(this) || super.skipRendering(state, adjacent, direction);
+    }
+
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
                             ItemStack stack) {

@@ -39,6 +39,7 @@ BRASS, BRASS_DARK, BRASS_LIGHT = hexc(0xE0B24A), hexc(0x9A6A1E), hexc(0xF8DC86)
 METAL, METAL_DARK, METAL_LIGHT = hexc(0xB8BCC0), hexc(0x7D8287), hexc(0xDDE1E4)
 BOARD, BOARD_LIGHT = hexc(0x7A5228), hexc(0xA87A45)
 HOLE = hexc(0x2A1A0A)
+GLASS_PANE, GLASS_SHINE = hexc(0xD8ECF2, 60), hexc(0xF4FBFF, 150)
 
 
 def wood(x, y):
@@ -53,15 +54,19 @@ def wood(x, y):
 
 
 def apiary_side(joined=0):
-    """One wooden hive box per block, stacked: a seam between boxes, a hand hold on each, brass strips on the outer
-    corners, the lid on the top box, and the entrance slit with its landing board under the bottom box."""
+    """One wooden hive box per block, stacked: a seam between boxes, a glass window on each (the honey shows through),
+    brass strips on the outer corners, the lid's rim on the top box, and the entrance slit with its landing board under
+    the bottom box."""
     rows = [[wood(x, y) for x in range(16)] for y in range(16)]
     for x in range(16):
         rows[0][x] = WOOD_SEAM
         rows[15][x] = WOOD_DARK
-    for y in range(6, 9):
-        for x in range(5, 11):
-            rows[y][x] = WOOD_SEAM if y == 6 or x in (5, 10) else hexc(0x7C5426)
+    for y in range(4, 10):
+        for x in range(3, 13):
+            if y in (4, 9) or x in (3, 12):
+                rows[y][x] = WOOD_SEAM
+            else:
+                rows[y][x] = GLASS_SHINE if (x + y) % 7 == 0 else GLASS_PANE
     if not joined & UP:
         for x in range(16):
             rows[0][x], rows[1][x], rows[2][x] = METAL_LIGHT, METAL, METAL_DARK
@@ -83,7 +88,8 @@ def apiary_side(joined=0):
 
 
 def apiary_top(joined=0, entrance=False):
-    """The lid: a metal cover with a rim along the outer edges; the upper entrance in the middle."""
+    """The lid: glass in a metal rim along the outer edges, so you see the honey inside; the upper entrance (where the
+    bees fly from) in the middle."""
     rows = []
     for y in range(16):
         row = []
@@ -103,7 +109,7 @@ def apiary_top(joined=0, entrance=False):
             elif d == 1:
                 row.append(METAL_LIGHT)
             else:
-                row.append(METAL_LIGHT if (x + y) % 11 == 0 else METAL)
+                row.append(GLASS_SHINE if (x + y) % 11 == 0 else GLASS_PANE)
         rows.append(row)
     if entrance:
         for y in range(5, 11):
