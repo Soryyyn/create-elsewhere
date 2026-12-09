@@ -97,7 +97,7 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   - **Two modes,** switched on its side like a brass tunnel's mode (scroll with a wrench):
     - **Heat:** everything above (burn times, Heat Pipes, the Magma Brulee). A burner that heats nothing pauses and
       keeps its fuel.
-    - **Disperse:** a trash can. It destroys every item in 5 s, whatever the item, and gives no heat (it doesn't count
+    - **Disperse:** a trash can. It destroys 1 item per second, whatever the item, and gives no heat (it doesn't count
       on a heat network).
   - **Filter slot,** like a funnel's, in both modes: only matching items go in, everything else stays out (and can
     go elsewhere).
