@@ -201,3 +201,16 @@ Slime bounces, so contraptions that hit it bounce back.
   - Minecart contraptions bounce off at the end of their rails.
 - The pad squishes with a boing; mobs and players walking into it bounce too.
 - Real-world precedent: pinball bumpers, windshield wipers, buffer stops at the end of a track.
+
+## Coil Shaft
+
+A flexible shaft: carries rotation along a bent path between two shafts at any angle. Real flexible shafts are
+tightly wound wire coils in a rubber sheath (a Dremel's flex shaft, old car speedometer cables, early dentist drills);
+here the sheath is slime.
+
+- **Placing:** like Create's belt or chain. Hold the Coil Shaft, click one shaft end, then another; the cable hangs
+  between them. Any angle, any height, any direction, up to 16 blocks.
+- Both shafts turn at the same speed. Create's belts only join parallel shafts, and gearboxes need a staircase of parts.
+- Costs a little stress for friction, like a real flex shaft.
+- One Coil Shaft item per 4 blocks of length, like Create's belts. Blocks in the way stop it being placed, like a
+  chain conveyor. A wrench on either end takes it down and gives the items back.
