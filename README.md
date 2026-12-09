@@ -7,8 +7,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with a sight glass that shows the
-  honey inside. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
+- **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with frosted glass front and back
+  (the front faces you when placed). Through it you see the honey filling up and the frames standing in it; the
+  bees leave through the top. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
   Use it with an empty hand to open its screen: the address on top, the bee and frame slots (empty ones show
   faintly what goes there), the honey, 9 slots of packages waiting for a bee and 9 slots of what bees brought in.
   Type the hive's address there, or name it with a name tag (or place a hive item renamed in an anvil). Its network
@@ -162,14 +163,16 @@ The numbers are in `StickyConfig`.
 
 ## Replacing the placeholder art
 
-- Apiary: `assets/create_sticky/models/block/apiary.json` and `textures/block/apiary_{side,top,bottom}.png` (the
-  placeholders come from `tools/apiary_textures.py`). The sight glass is see-through (alpha below 255). Behind it
-  `ApiaryRenderer` draws the hive's inside: the comb walls 1 px in from the outer faces, with `apiary_inside.png`,
-  and the honey 2 px in from the walls, from 2 px above the bottom to 3 px under the top. The comb faces look inward,
-  so a see-through pixel anywhere shows the hive's far wall, never the world behind it.
-- Apiary frames on the hive: `models/block/apiary_{blaze_frame,chorus_frame,compass_frame}.json` (parts of the
-  multipart `blockstates/apiary.json`) with `textures/block/apiary_{blaze_frame,chorus_frame,compass_frame}.png`
-  (still the old wings and antenna art).
+- Apiary: `assets/create_sticky/models/block/apiary.json` with `textures/block/apiary_{side,top,bottom,glass}.png`
+  (the placeholders come from `tools/apiary_textures.py`, which never writes over a file that is there). The model
+  faces north; the blockstate turns it. Front and back are `apiary_glass.png`, see-through where its alpha is below
+  255; inside, the walls (2 px thick), the bottom board (3 px) and the rim (3 px) look inward, and the glass shows
+  from inside too, so through the front you see the back pane. `ApiaryRenderer` draws the honey between the walls,
+  just inside the panes, from the bottom board up to its level, a little see-through.
+- Frames in the hive: `models/block/apiary_{blaze_frame,chorus_frame,compass_frame}.json` (parts of the multipart
+  `blockstates/apiary.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
+  with `textures/block/hive_frame_{blaze,chorus,compass}.png`: the frame face on, its first two columns also its
+  ends seen through the glass.
 - Mechanical Bee and the upgrade items: `textures/item/{mechanical_bee,blaze_frame,chorus_frame,
   compass_frame}.png`. The Apiary screen: `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit
   where `ApiaryMenu` puts them). All written by `tools/hive_textures.py`.

@@ -1,9 +1,11 @@
 """Writes the Apiary's placeholder textures (plain shapes, to be replaced by real art). Run: python3 -I tools/apiary_textures.py
 
-A beehive gone mechanical: one wooden box of boards, held by brass corner straps, under an andesite rim, with a
-brass-framed sight glass in which the honey shows. Behind the sight glass is the hive's inside (apiary_inside.png,
-drawn by client/hive/ApiaryRenderer), never the world behind the hive. Shades lean red as they darken (warm) or blue
-(cool andesite). (The joined-edge code is from the old multiblock hive; only the lone block's tiles are written.)
+A beehive gone mechanical: one wooden box of boards, held by brass corner straps, under an andesite rim. Front and
+back are frosted glass (apiary_glass.png), so the honey filling it and the hive frames standing in it show; the bees
+leave through the entrance on top. Each hive frame has its own face (hive_frame_<frame>.png): comb in a frame whose
+bars show which frame it is. Shades lean red as they darken (warm) or blue (cool andesite and glass). Files that
+already exist are never written over: they may have been repainted. (The joined-edge code is from the old multiblock
+hive; only the lone block's tiles are written.)
 """
 import os
 import struct
@@ -55,23 +57,24 @@ def boards(x, y):
     return WOOD
 
 
-def apiary_side(joined=0):
+def apiary_side(joined=0, sight=False):
     """One box per block: boards, a seam between stacked boxes, brass straps on the hive's outer corners, the andesite
-    rim along its top, the entrance slit and landing board along its bottom, and a sight glass up every column."""
+    rim along its top, the entrance slit and landing board along its bottom (and with sight, a sight glass up every
+    column, from the old multiblock hive)."""
     rows = [[boards(x, y) for x in range(16)] for y in range(16)]
     for x in range(16):
         rows[0][x] = WOOD_SEAM
     top = 0 if joined & UP else 3
     bottom = 15 if joined & DOWN else 9
     # the sight glass: glass in a brass frame, closed where the column ends
-    for y in range(top, bottom + 1):
+    for y in range(top, bottom + 1 if sight else top):
         rows[y][6], rows[y][9] = BRASS_LIGHT, BRASS_DARK
         rows[y][7] = GLASS_SHINE if y % 6 == 1 else GLASS
         rows[y][8] = GLASS
-    if not joined & UP:
+    if sight and not joined & UP:
         for x in range(6, 10):
             rows[top][x] = BRASS_LIGHT
-    if not joined & DOWN:
+    if sight and not joined & DOWN:
         for x in range(6, 10):
             rows[bottom][x] = BRASS_DARK
     if not joined & UP:
@@ -146,36 +149,88 @@ def apiary_bottom(joined=0):
     return rows
 
 
-WAX, WAX_LIGHT = hexc(0x804A1E), hexc(0xB07430)
-CELL, CELL_DEEP = hexc(0x401C12), hexc(0x2A100E)
-CAP, CAP_SHINE = hexc(0xBE761E), hexc(0xE2A842)
-# comb cells capped with honey, by (column, row) of the 4x4 cell grid
-CAPPED = {(1, 0), (2, 1), (0, 2), (3, 2), (1, 3)}
+FROST, FROST_LIGHT, FROST_SHINE = hexc(0xCFE4F0, 44), hexc(0xE8F4FA, 80), hexc(0xF8FCFF, 120)
 
 
-def apiary_inside():
-    """The hive's inside, seen through the sight glasses: dark comb, rows of wax cells (4 px wide, every other row
-    shifted by 2), some capped with honey."""
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            r = y // 4
-            shifted = (x + (2 if r % 2 else 0)) % 16
-            column, cx, cy = shifted // 4, shifted % 4, y % 4
-            if cx == 0 or cy == 0:
-                row.append(WAX_LIGHT if cy == 0 and cx != 0 else WAX)
-            elif (column, r) in CAPPED:
-                row.append(CAP_SHINE if (cx, cy) == (1, 1) else CAP)
-            else:
-                row.append(CELL_DEEP if cy == 3 else CELL)
-        rows.append(row)
+def apiary_glass():
+    """Front and back: the side's andesite rim and bottom board, brass straps up the corners, and between them a
+    pane of lightly frosted glass (the hive's inside, x 2..14 and y 3..13 of the model) with a few frost flecks
+    and a shine across a corner."""
+    rows = apiary_side()
+    for y in range(3, 13):
+        for x in range(2, 14):
+            fleck = (x * 5 + y * 3) % 11 == 0 or (x * 7 + y * 11) % 23 == 0
+            shine = 0 <= (x + y) - 7 <= 1 or (x + y) == 22
+            rows[y][x] = FROST_SHINE if shine else FROST_LIGHT if fleck else FROST
+    for y in range(3, 13):
+        rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if y % 8 == 5 else BRASS
+        rows[y][14], rows[y][15] = BRASS_LIGHT if y % 8 == 5 else BRASS, BRASS_DARK
     return rows
 
 
+# a hive frame's bars and the comb it holds, dark -> light: warm shades lean red, cool ones blue
+FRAMES = {
+    'blaze': ([hexc(0x8A2E04), hexc(0xE07A10), hexc(0xFFC02C), hexc(0xFFF07A)],
+              [hexc(0x6E1408), hexc(0xC03A10), hexc(0xF27A1C), hexc(0xFFC048)]),
+    'chorus': ([hexc(0x3E2266), hexc(0x74468E), hexc(0xA674B4), hexc(0xD0A8D8)],
+               [hexc(0x4A3A86), hexc(0x8070BE), hexc(0xBCAAE6), hexc(0xEEE2FA)]),
+    'compass': ([hexc(0x4A2414), hexc(0x7A4420), hexc(0xA87038), hexc(0xD2A05E)],
+                [hexc(0x8A3E0A), hexc(0xC8701A), hexc(0xF0A830), hexc(0xFFD870)]),
+}
+
+
+def hive_frame(kind):
+    """A hive frame side on, as it stands in the Apiary: a top bar, side bars and a bottom bar in the frame's colour
+    (blaze rods, purpur, oak), comb cells inside (embers, pale chorus, honey), the Compass Frame with a compass in
+    the middle. The bars' pixels also colour the frame's edges, seen end on through the glass."""
+    bars, comb = FRAMES[kind]
+    rows = [[None] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            r = (y - 2) // 3
+            wall = (y - 2) % 3 == 0 or (x + (2 if r % 2 else 0)) % 4 == 0
+            shade = 3 if y < 6 else 2 if y < 11 else 1
+            rows[y][x] = comb[shade - 1] if wall else comb[shade]
+    for x in range(16):
+        rows[0][x], rows[1][x] = bars[3], bars[1]
+        rows[15][x] = bars[0]
+    for y in range(2, 15):
+        rows[y][0], rows[y][1] = bars[2], bars[1]
+        rows[y][14], rows[y][15] = bars[2], bars[0]
+    # columns 0..1 are also the frame's ends, seen edge on through the glass: a light and a dark stripe, so the
+    # frame stands out in honey
+    for y in range(2, 15):
+        rows[y][0] = bars[0] if y in (2, 14) else bars[2]
+        rows[y][1] = bars[0]
+    if kind == 'compass':
+        for y in range(4, 12):
+            for x in range(4, 12):
+                d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+                if 2.6 <= d < 3.7:
+                    rows[y][x] = hexc(0xD8DCE4) if y < 7 else hexc(0x9C9CAA)
+                elif d < 2.6:
+                    rows[y][x] = hexc(0xF4ECD8)
+        for x, y in ((9, 6), (8, 7)):
+            rows[y][x] = hexc(0xF26450)
+        for x, y in ((7, 8), (6, 9)):
+            rows[y][x] = hexc(0x6B6878)
+    return rows
+
+
+def write_new(name, rows):
+    """Writes a texture only if it isn't there yet: an existing one may have been repainted."""
+    path = os.path.join(ROOT, name + '.png')
+    if os.path.exists(path):
+        print('kept', name)
+        return
+    png(path, rows)
+    print('wrote', name)
+
+
 if __name__ == '__main__':
-    png(os.path.join(ROOT, 'apiary_side.png'), apiary_side())
-    png(os.path.join(ROOT, 'apiary_top.png'), apiary_top(entrance=True))
-    png(os.path.join(ROOT, 'apiary_bottom.png'), apiary_bottom())
-    png(os.path.join(ROOT, 'apiary_inside.png'), apiary_inside())
-    print('wrote the apiary textures')
+    write_new('apiary_side', apiary_side())
+    write_new('apiary_top', apiary_top(entrance=True))
+    write_new('apiary_bottom', apiary_bottom())
+    write_new('apiary_glass', apiary_glass())
+    for kind in FRAMES:
+        write_new('hive_frame_' + kind, hive_frame(kind))

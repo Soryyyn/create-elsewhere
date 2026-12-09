@@ -17,33 +17,56 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Apiary. Its frames show on it: the Blaze Frame on one side, the Chorus Frame on the other, the Compass Frame on
- * top. Right-click opens its screen; Mechanical Bees, frames, honey and name tags go in by hand too.
+ * The Apiary: a wooden hive with frosted glass front and back, through which its honey and frames show (the frames
+ * stand inside, the Blaze Frame left, the Chorus Frame in the middle, the Compass Frame right, seen from the front);
+ * the bees leave through the top. The front faces whoever placed it. Right-click opens its screen; Mechanical Bees,
+ * frames, honey and name tags go in by hand too.
  */
 public class ApiaryBlock extends Block implements IBE<ApiaryBlockEntity>, IWrenchable,
     ItemInventoryProvider<ApiaryBlockEntity>, FluidInventoryProvider<ApiaryBlockEntity> {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty BLAZE_FRAME = BooleanProperty.create("blaze_frame");
     public static final BooleanProperty CHORUS_FRAME = BooleanProperty.create("chorus_frame");
     public static final BooleanProperty COMPASS_FRAME = BooleanProperty.create("compass_frame");
 
     public ApiaryBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(BLAZE_FRAME, false).setValue(CHORUS_FRAME, false)
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(BLAZE_FRAME, false).setValue(CHORUS_FRAME, false)
             .setValue(COMPASS_FRAME, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BLAZE_FRAME, CHORUS_FRAME, COMPASS_FRAME);
+        builder.add(FACING, BLAZE_FRAME, CHORUS_FRAME, COMPASS_FRAME);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override

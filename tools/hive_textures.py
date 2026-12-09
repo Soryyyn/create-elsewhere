@@ -129,29 +129,6 @@ def antennae():
     return outline(img)
 
 
-def wing_plate(membrane):
-    """The wing on the Apiary's side, seen from above: brass edges, membrane inside (16x16, model uses 6x10)."""
-    img = [[membrane[2]] * 16 for _ in range(16)]
-    for y in range(16):
-        for x in range(16):
-            if x in (0, 5) or y in (0, 9):
-                img[y][x] = BRASS[2]
-            elif (x + y) % 4 == 0:
-                img[y][x] = membrane[1]
-    return img
-
-
-def antenna_rod():
-    img = [[IRON[2]] * 16 for _ in range(16)]
-    for y in range(16):
-        img[y][0] = IRON[1]
-        img[y][15] = IRON[3]
-    for y in range(0, 3):
-        for x in range(16):
-            img[y][x] = RED[1 if y else 2]
-    return img
-
-
 def gui():
     """The Apiary screen: a honey-cream panel, slots where ApiaryMenu puts them, a frame for the honey."""
     w, h = 176, 214
@@ -217,14 +194,10 @@ def gui():
 
 def main():
     item = os.path.join(ROOT, 'item')
-    block = os.path.join(ROOT, 'block')
     png(os.path.join(item, 'mechanical_bee.png'), mechanical_bee())
     png(os.path.join(item, 'blaze_frame.png'), wings(MAGMA))
     png(os.path.join(item, 'chorus_frame.png'), wings(PHANTOM))
     png(os.path.join(item, 'compass_frame.png'), antennae())
-    png(os.path.join(block, 'apiary_blaze_frame.png'), wing_plate(MAGMA))
-    png(os.path.join(block, 'apiary_chorus_frame.png'), wing_plate(PHANTOM))
-    png(os.path.join(block, 'apiary_compass_frame.png'), antenna_rod())
     png(os.path.join(ROOT, 'gui', 'apiary.png'), gui())
 
 

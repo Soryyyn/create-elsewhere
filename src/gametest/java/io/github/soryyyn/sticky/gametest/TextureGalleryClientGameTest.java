@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.animatedContainer.AnimatedContainerBehaviour;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -17,9 +18,9 @@ import org.slf4j.Logger;
  * Every block whose look the mod changed or added in the current build steps, labelled, in one place: the Honey Look
  * blocks (step 1: sticky piston and its head, Sticky Mechanical Piston, Sticker, sticky chassis, the Frogport with its
  * mouth open so its honey tongue shows) and the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder
- * Player empty and loaded, Molten Wax still and flowing) and the hive (step 3: the Apiary bare and with each upgrade, the
- * Mechanical Bee and the upgrade items). Screenshots: everything, each row up close, the Frogport. Each build step adds
- * its blocks here.
+ * Player empty and loaded, Molten Wax still and flowing) and the hive (step 3: the Apiary bare and with each frame,
+ * filling with honey from left to right, the Mechanical Bee and the frame items). Screenshots: everything, each row up
+ * close, the full and the half-full hive close, the Frogport. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -59,11 +60,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "fill 7 " + Y + " 8 9 " + Y + " 8 minecraft:air",
                 "setblock 7 " + Y + " 8 create_sticky:molten_wax",
                 // step 3, hive: the third row (z 16)
-                "setblock -6 " + row + " 16 create_sticky:apiary",
-                "setblock -4 " + row + " 16 create_sticky:apiary[blaze_frame=true]",
-                "setblock -2 " + row + " 16 create_sticky:apiary[chorus_frame=true]",
-                "setblock 0 " + row + " 16 create_sticky:apiary[compass_frame=true]",
-                "setblock 2 " + row + " 16 create_sticky:apiary[blaze_frame=true,chorus_frame=true,compass_frame=true]",
+                "setblock -6 " + row + " 16 create_sticky:apiary[facing=south]",
+                "setblock -4 " + row + " 16 create_sticky:apiary[facing=south,blaze_frame=true]",
+                "setblock -2 " + row + " 16 create_sticky:apiary[facing=south,chorus_frame=true]",
+                "setblock 0 " + row + " 16 create_sticky:apiary[facing=south,compass_frame=true]",
+                "setblock 2 " + row + " 16 create_sticky:apiary[facing=south,blaze_frame=true,chorus_frame=true,"
+                    + "compass_frame=true]",
                 item(4, row, "mechanical_bee"), item(6, row, "blaze_frame"),
                 item(8, row, "chorus_frame"), item(10, row, "compass_frame")))
                 server.runCommand(command);
@@ -81,6 +83,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
                     + "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}");
+            // the hives fill up from left to right: empty, a quarter, half, three quarters, full
+            server.runOnServer(s -> {
+                for (int i = 0; i < 5; i++)
+                    if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof ApiaryBlockEntity hive)
+                        hive.honey().fill(hive.honey().capacityMillibuckets() * i / 4);
+            });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 player.getInventory().clearContent();
@@ -113,6 +121,16 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 21.4, Set.of(), 180, 24, true));
             settle(context);
             context.takeScreenshot("gallery_hive_row");
+            // the full hive with all frames, close, from its front left and from above
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 4.3, Y + 1.4,
+                18.6, Set.of(), 140, 22, true));
+            settle(context);
+            context.takeScreenshot("gallery_hive_close");
+            // the half-full hive with the Chorus Frame, close
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 1.6,
+                19.2, Set.of(), 180, 30, true));
+            settle(context);
+            context.takeScreenshot("gallery_hive_half");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 7.5, Y + 1.0,
                 19.8, Set.of(), 180, 14, true));
             settle(context);
