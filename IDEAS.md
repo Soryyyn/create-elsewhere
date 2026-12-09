@@ -71,19 +71,28 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   - Anywhere else it does nothing; goggles say there's no slime (or magma) under it.
   - Real-world precedent: oil pumpjacks.
 - **Dowsing Rod:** two sticks with sticky (slime green) tips, for finding slime chunks. When clicked it checks if user is in slimechunk. Real dowsers searched for water and oil the same way.
-- **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it, so magma cube farms feed it as
+- **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it (100 mB each), so magma cube farms feed it as
   well; compacting turns it back into magma cream. Can also combine lava and magma cream in a mixer to get liquid magma
 - **Magma Burner:** a caged magma cube, Create's Blaze Burner for magma cubes. Use the empty Magma Burner on a magma
   cube to catch it, like an empty blaze burner catches a blaze. It heats the basin or boiler above it like a fueled
   blaze burner, with no blaze needed. A Magma Brulee superheats it, like a blaze cake does a blaze burner.
   - **It eats any item,** by hand, funnel, chute or belt: overflow, cobblestone, rotten flesh, seeds, dirt. So it
-    destroys a factory's junk and turns it into heat at the same time. Every item heats to the same level; what it's
-    fed only changes how long the heat lasts:
-    - junk (anything that isn't fuel): 5 s
-    - wood (logs, planks, sticks, wooden items): 15 s
-    - coal and charcoal: 30 s (a block of coal 270 s)
-    - lava bucket: 60 s
-    - magma cream: 90 s, the cube's favourite
+    destroys a factory's junk and turns it into heat at the same time. What it's fed only changes how long the heat
+    lasts, not how hot it gets (except the Magma Brulee):
+
+    | Fed | Heat | Lasts |
+    |---|---|---|
+    | Junk (anything that isn't fuel) | heated | 5 s |
+    | Wood (logs, planks, sticks, wooden items) | heated | 15 s |
+    | Coal, charcoal | heated | 30 s |
+    | Block of coal | heated | 270 s |
+    | Lava bucket | heated | 60 s |
+    | Magma cream | heated | 90 s |
+    | Liquid Magma by pipe | heated | 100 mB per 90 s, the same as the magma cream it melts from |
+    | Magma Brulee | superheated | 160 s, like a blaze cake (3200 ticks in Create) |
+
+    It holds up to 500 s of heat, like a blaze burner; the cube is small up to a third full, medium up to two thirds,
+    large above.
   - **Or Liquid Magma by pipe,** so one tank heats a whole row of basins and boilers.
   - **Its size is the fuel gauge:** the cube grows from small to medium to large as it's fed and shrinks as it burns.
     Once it's full it takes nothing more, so funnels back up and overflow can go elsewhere.
