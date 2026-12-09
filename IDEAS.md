@@ -94,3 +94,20 @@ the wax caps off, and a spinning extractor (invented in 1865).
   - **Candle dipping:** a spout pours Molten Wax onto string on a belt to make candles; dye them in a mixer. Real
     candles are made by dipping wicks into wax.
   - **Blank Wax Cylinders** are cast from Molten Wax at a spout.
+
+## Honey sticks, slime bounces
+
+One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime, and magma cream is heat.
+
+- **Honey Blob:** a new item, honey's slimeball. A honey bottle crafts into one (the bottle comes back), a basin
+  compacts 250 mB of honey into one, and 4 make a honey block (which crafts back into 4).
+- **Recipes:** these take a Honey Blob instead of a slimeball:
+  - Minecraft: sticky piston, lead.
+  - Create: Super Glue, Sticker, Sticky Mechanical Piston, Frogport (its sticky tongue).
+- **Removed:** Create's dough + lime dye slimeball. Slime then only comes from slimes and the Ooze Well, and only goes
+  into bouncy things: slime blocks, the Slime Rebounder, magma cream.
+- **Built-in resource pack**, on by default and switchable in the Resource Packs screen: sticky things look like
+  honey (the sticky piston's face, the Sticker, the Sticky Mechanical Piston, Super Glue).
+  - Create's and Minecraft's textures can't be shipped edited. The pack recolors their slime-green pixels to honey
+    while the game loads (`paletted_permutations`), so it ships only our own palettes and models. New textures
+    painted from scratch work too.
