@@ -150,7 +150,7 @@ A magma cube in a cage eats what a factory throws away and heats with it.
   burns its top with 250 mB of Liquid Magma: a Magma Brulee.
 - **Heat Pipe** (crafted as Create's fluid pipe, in iron: an iron ingot between two iron sheets, makes 4). Carries
   Magma Burners' heat to basins and boilers elsewhere, so the burners can stay together in one boiler room. It is
-  shaped like Create's fluid pipe: pipes join each other, open with a rim into the burners beside them and under a
+  shaped like Create's fluid pipe: pipes join each other, open with a rim up into the burners standing on them and under a
   basin or boiler on top, and a junction gets a casing. Iron, dark and a little rusty; red hot when heated, blue and
   purple (steel's temper colours) when superheated. Like Create's stress:
   - every lit burner on a network heats up to 4 basins or boilers sitting on its pipes (or on the burners

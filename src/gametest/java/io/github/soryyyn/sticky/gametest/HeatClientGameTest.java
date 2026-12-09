@@ -46,12 +46,14 @@ public class HeatClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
-    /** The first burner, at the west end of a pipe running east. */
-    private static final BlockPos B1 = new BlockPos(0, Y1, 0);
-    /** The second burner, beside the third pipe. */
-    private static final BlockPos B2 = new BlockPos(3, Y1, 1);
-    /** A burner without fuel, beside the fifth pipe. */
-    private static final BlockPos COLD = new BlockPos(5, Y1, -1);
+    /** The first burner, on the west end of a pipe running east. */
+    private static final BlockPos B1 = pipe(0).above();
+    /** The second burner, on the sixth pipe. */
+    private static final BlockPos B2 = pipe(6).above();
+    /** A burner without fuel, on the last pipe. */
+    private static final BlockPos COLD = pipe(7).above();
+    /** A burner beside the third pipe: not on the network, burners join only the pipe they stand on. */
+    private static final BlockPos SIDE = new BlockPos(3, Y1, 1);
     /** The boiler: a fluid tank on the fifth pipe. */
     private static final BlockPos TANK = pipe(5).above();
 
@@ -82,7 +84,8 @@ public class HeatClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 level.setBlock(B1, StickyBlocks.MAGMA_BURNER.defaultBlockState(), Block.UPDATE_ALL);
                 level.setBlock(COLD, StickyBlocks.MAGMA_BURNER.defaultBlockState(), Block.UPDATE_ALL);
-                for (int x = 1; x <= 6; x++)
+                level.setBlock(SIDE, StickyBlocks.MAGMA_BURNER.defaultBlockState(), Block.UPDATE_ALL);
+                for (int x = 0; x <= 7; x++)
                     placePipe(level, pipe(x));
                 for (int x = 1; x <= 4; x++)
                     level.setBlock(pipe(x).above(), com.zurrtum.create.AllBlocks.BASIN.defaultBlockState(),
@@ -92,16 +95,19 @@ public class HeatClientGameTest implements FabricClientGameTest {
 
             // shaped by what is around: joined along the line, a plate under each basin
             server.runOnServer(s -> {
+                var first = s.overworld().getBlockState(pipe(0));
+                check(first.getValue(HeatPipeBlock.UP) == HeatPipeSide.RIM
+                    && first.getValue(HeatPipeBlock.EAST) == HeatPipeSide.PIPE
+                    && first.getValue(HeatPipeBlock.WEST) == HeatPipeSide.NONE,
+                    "the first pipe opens up into the burner on it and joins the next: " + first);
                 var state = s.overworld().getBlockState(pipe(1));
-                check(state.getValue(HeatPipeBlock.WEST) == HeatPipeSide.RIM
+                check(state.getValue(HeatPipeBlock.WEST) == HeatPipeSide.PIPE
                     && state.getValue(HeatPipeBlock.EAST) == HeatPipeSide.PIPE
                     && state.getValue(HeatPipeBlock.UP) == HeatPipeSide.TARGET
                     && state.getValue(HeatPipeBlock.DOWN) == HeatPipeSide.NONE,
-                    "the first pipe opens into the burner, joins the next pipe and opens under its basin: " + state);
-                var end = s.overworld().getBlockState(pipe(6));
-                check(end.getValue(HeatPipeBlock.UP) == HeatPipeSide.NONE
-                    && end.getValue(HeatPipeBlock.EAST) == HeatPipeSide.RIM, "the last pipe runs on to an open end: "
-                    + end);
+                    "the next one joins pipes both ways and opens under its basin: " + state);
+                check(s.overworld().getBlockState(pipe(3)).getValue(HeatPipeBlock.SOUTH) == HeatPipeSide.NONE,
+                    "a burner beside a pipe isn't joined");
                 // no fuel yet: cold, 4 targets, no burner
                 check(summary(s, 1).equals(new HeatSummary(0, 4, HeatLevel.NONE)), "unlit: cold, load 4: "
                     + summary(s, 1));
@@ -158,6 +164,7 @@ public class HeatClientGameTest implements FabricClientGameTest {
                     "the boiler on the pipe is heated");
                 check(burner(s, COLD).network() != null && burner(s, COLD).heatLevel() == HeatLevel.SMOULDERING,
                     "the unfed burner is on it but gives nothing");
+                check(burner(s, SIDE).network() == null, "the burner beside the pipes is on no network");
             });
 
             // the network is as hot as its coldest lit burner

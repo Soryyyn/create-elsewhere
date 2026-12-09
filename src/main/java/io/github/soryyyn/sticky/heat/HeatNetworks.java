@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Heat networks: Heat Pipes and the Magma Burners touching them. Like Create's stress, worked out again whenever
+ * Heat networks: Heat Pipes and the Magma Burners standing on them. Like Create's stress, worked out again whenever
  * something on a network changes (a pipe or burner placed or broken, a basin or boiler put on a pipe, a burner lit,
  * superheated or out of fuel), at the end of that tick: every pipe gets the network's heat in its
  * {@link BlazeBurnerBlock#HEAT_LEVEL} (what basins and boilers read) and every burner learns whether to burn.
@@ -87,8 +87,8 @@ public final class HeatNetworks {
             else
                 burners.add(pos);
             for (Direction direction : Direction.values()) {
-                // pipes lead along their connections; a burner leads only into the pipes touching it
-                if (pipe && !HeatPipeBlock.open(state, direction))
+                // pipes lead along their openings; a burner only into the pipe it stands on
+                if (pipe ? !HeatPipeBlock.open(state, direction) : direction != Direction.DOWN)
                     continue;
                 BlockPos next = pos.relative(direction);
                 if (seen.contains(next) || seen.size() >= MAX_NODES || !level.isLoaded(next))

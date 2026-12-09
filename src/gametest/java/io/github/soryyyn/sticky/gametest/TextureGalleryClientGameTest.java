@@ -89,12 +89,13 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(4, row, 32, "liquid_magma_bucket"), item(6, row, 32, "brulee_base"),
                 item(8, row, 32, "magma_brulee"),
                 "fill 10 " + Y + " 32 11 " + Y + " 33 create_sticky:liquid_magma",
-                // step 5, heat: the sixth row (z 40), a burner with two pipes and a basin, cold, heated, superheated
-                "setblock -6 " + row + " 40 create_sticky:magma_burner",
+                // step 5, heat: the sixth row (z 40), a burner on a pipe of three with a basin on its end: cold,
+                // heated, superheated
+                "setblock -6 " + (row + 1) + " 40 create_sticky:magma_burner",
                 "setblock -4 " + (row + 1) + " 40 create:basin",
-                "setblock -2 " + row + " 40 create_sticky:magma_burner",
+                "setblock -2 " + (row + 1) + " 40 create_sticky:magma_burner",
                 "setblock 0 " + (row + 1) + " 40 create:basin",
-                "setblock 2 " + row + " 40 create_sticky:magma_burner",
+                "setblock 2 " + (row + 1) + " 40 create_sticky:magma_burner",
                 "setblock 4 " + (row + 1) + " 40 create:basin",
                 item(10, row, 40, "heat_pipe")))
                 server.runCommand(command);
@@ -137,13 +138,13 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 if (s.overworld().getBlockEntity(new BlockPos(2, Y + 1, 32)) instanceof MagmaBurnerBlockEntity trash)
                     trash.setMode(MagmaBurnerMode.DISPERSE);
                 // the pipes, joined to what is around them, and the burners on them fed: none, coal, a brulee
-                for (int x : new int[] {-5, -4, -1, 0, 3, 4, 6, 7, 8})
+                for (int x : new int[] {-6, -5, -4, -2, -1, 0, 2, 3, 4, 6, 7, 8})
                     HeatClientGameTest.placePipe(s.overworld(), new BlockPos(x, Y + 1, 40));
                 HeatClientGameTest.placePipe(s.overworld(), new BlockPos(7, Y + 2, 40));
                 HeatClientGameTest.placePipe(s.overworld(), new BlockPos(7, Y + 1, 41));
-                if (s.overworld().getBlockEntity(new BlockPos(-2, Y + 1, 40)) instanceof MagmaBurnerBlockEntity heated)
+                if (s.overworld().getBlockEntity(new BlockPos(-2, Y + 2, 40)) instanceof MagmaBurnerBlockEntity heated)
                     heated.feedByHand(new ItemStack(Items.COAL_BLOCK));
-                if (s.overworld().getBlockEntity(new BlockPos(2, Y + 1, 40)) instanceof MagmaBurnerBlockEntity hot)
+                if (s.overworld().getBlockEntity(new BlockPos(2, Y + 2, 40)) instanceof MagmaBurnerBlockEntity hot)
                     hot.feedByHand(new ItemStack(StickyItems.MAGMA_BRULEE));
             });
             server.runOnServer(s -> {

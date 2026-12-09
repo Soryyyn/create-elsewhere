@@ -53,7 +53,7 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
     /** How big the cube is drawn (1 is a small magma cube), growing and shrinking to its size, on the client. */
     private float cubeScale = -1, cubeScaleO;
     private int animationTicks;
-    /** The heat network it is on (Heat Pipes beside it), as {@link HeatNetworks} last worked it out; null if none. */
+    /** The heat network it is on (the Heat Pipe it stands on), as {@link HeatNetworks} last worked it out; null if none. */
     private @Nullable HeatSummary network;
     /** What it last gave its network, to tell it when that changes. */
     private @Nullable HeatLevel contributed;

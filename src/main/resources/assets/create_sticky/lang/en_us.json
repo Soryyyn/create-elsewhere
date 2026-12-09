@@ -241,7 +241,7 @@
   "block.create_sticky.heat_pipe": "Heat Pipe",
   "block.create_sticky.heat_pipe.tooltip.summary": "Carries _Magma Burners'_ heat to the _basins_ and _boilers_ sitting on it, so burners can stay together in one boiler room.",
   "block.create_sticky.heat_pipe.tooltip.condition1": "Heat network",
-  "block.create_sticky.heat_pipe.tooltip.behaviour1": "Every lit _Magma Burner_ touching the pipes heats up to _4_ basins or boilers on them; more burners add up. Burners burn their usual times however many they heat.",
+  "block.create_sticky.heat_pipe.tooltip.behaviour1": "Every lit _Magma Burner_ standing on the pipes heats up to _4_ basins or boilers on them; more burners add up. Burners burn their usual times however many they heat.",
   "block.create_sticky.heat_pipe.tooltip.condition2": "Overloaded",
   "block.create_sticky.heat_pipe.tooltip.behaviour2": "With more targets than the burners can heat, the _whole network goes cold_ and the burners pause, keeping their fuel.",
   "block.create_sticky.heat_pipe.tooltip.condition3": "Superheating",

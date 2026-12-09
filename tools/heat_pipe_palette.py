@@ -3,13 +3,12 @@ create:block/pipes and create:block/pipes_connected, in assets/minecraft/atlases
 mod: this reads the pipe textures from the Create jar in the Gradle cache and writes, to textures/palettes/:
 
 - heat_pipe_key.png: every colour of the two copper pipe textures;
-- heat_iron.png: cold iron, dark grey-blue, rust where the copper is darkest (seams, rims,
-  the inside) and rust-stained grey in its darker shade;
-- heat_iron_hot.png: heated, darker and red, as iron going red hot;
-- heat_iron_superheated.png: superheated, the temper colours of steel: purple in the shadows going blue where bright.
+- heat_iron.png: cold iron, dark grey-blue, dark inside its open ends, rust-stained along its seams;
+- heat_iron_hot.png: heated, warmer: the straw and bronze of iron's first temper colours;
+- heat_iron_superheated.png: superheated, iron's last temper colours: purple in the shadows going blue where bright.
 
 Each colour takes the ramp's colour at its brightness among the copper colours. Hue-shifted as the other palettes:
-the cool iron leans blue as it darkens, the warm rust and red heat lean red. A palette already there is kept (it may
+the cool iron leans blue as it darkens, the warm bronze leans red. A palette already there is kept (it may
 have been repainted); delete it to write it again.
 Run: python3 -I tools/heat_pipe_palette.py
 """
@@ -25,13 +24,15 @@ from wax_palette import OUT, lum, write  # noqa: E402
 
 PROPERTIES = os.path.join(os.path.dirname(__file__), '..', 'gradle.properties')
 TEXTURES = ['assets/create/textures/block/pipes.png', 'assets/create/textures/block/pipes_connected.png']
-# (brightness among the copper colours 0..1, colour); copper darker than RUST is rusty iron
-RUST = 0.38
+# (brightness among the copper colours 0..1, colour). The darkest copper (up to OPENING) is the inside of an open end
+# and its rim; the next shade (SEAM) the seams and edges of the tube, where cold iron rusts.
+OPENING, SEAM = 0.33, 0.38
 RAMPS = {
-    'heat_iron': [(0.0, 0x38170F), (0.16, 0x58281A), (0.30, 0x6E3A22), (0.33, 0x6A4030), (RUST, 0x564640),
-                  (0.44, 0x363C4C), (0.71, 0x6C7486), (1.0, 0xA4ABB8)],
-    'heat_iron_hot': [(0.0, 0x120504), (RUST, 0x300C09), (0.44, 0x3C100C), (0.71, 0x6E2016), (1.0, 0xB04424)],
-    'heat_iron_superheated': [(0.0, 0x0E0818), (RUST, 0x241838), (0.44, 0x3A2462), (0.55, 0x4A3476),
+    'heat_iron': [(0.0, 0x12141C), (OPENING, 0x2C323E), (SEAM, 0x4C403C), (0.44, 0x363C4C), (0.71, 0x6C7486),
+                  (1.0, 0xA4ABB8)],
+    'heat_iron_hot': [(0.0, 0x160E0A), (OPENING, 0x2E2018), (SEAM, 0x3E2C1E), (0.44, 0x4A3826), (0.71, 0x8A6A44),
+                      (1.0, 0xC8A66A)],
+    'heat_iron_superheated': [(0.0, 0x0E0818), (SEAM, 0x241838), (0.44, 0x3A2462), (0.55, 0x4A3476),
                               (0.65, 0x46488E), (0.71, 0x4A5498), (1.0, 0x8C9ACC)],
 }
 # the pipe's black (inside a dark end) stays nearly black

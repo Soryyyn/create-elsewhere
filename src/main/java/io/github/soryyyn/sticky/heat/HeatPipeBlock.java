@@ -28,8 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A Heat Pipe: carries Magma Burners' heat to the basins and boilers sitting on it ({@link HeatNetworks}). Shaped and
- * drawn as Create's fluid pipe (its models, recoloured to iron): it joins the pipes beside it, opens with a rim into the
- * Magma Burners beside it and under a basin or boiler on top, a lone pipe stays open along its axis, and a junction
+ * drawn as Create's fluid pipe (its models, recoloured to iron): it joins the pipes beside it, opens with a rim up into a
+ * Magma Burner standing on it or under a basin or boiler on top, a lone pipe stays open along its axis, and a junction
  * gets a casing. Its heat is in {@link BlazeBurnerBlock#HEAT_LEVEL}, the property basins and boilers read.
  */
 public class HeatPipeBlock extends Block implements IBE<HeatPipeBlockEntity>, IWrenchable {
@@ -94,7 +94,8 @@ public class HeatPipeBlock extends Block implements IBE<HeatPipeBlockEntity>, IW
     }
 
     /**
-     * Its sides from what is around it: joined to pipes, open into burners and under a basin or boiler. A pipe joined
+     * Its sides from what is around it: joined to pipes, open up into a burner standing on it or under a basin or
+     * boiler. A pipe joined
      * on one side only runs straight on to an open end; a lone one stays open along {@code axis}, as Create's pipes.
      */
     private static BlockState shape(BlockState state, BlockGetter level, BlockPos pos, Direction.Axis axis) {
@@ -102,9 +103,11 @@ public class HeatPipeBlock extends Block implements IBE<HeatPipeBlockEntity>, IW
         Direction joined = null;
         for (Direction direction : Direction.values()) {
             BlockState neighbor = level.getBlockState(pos.relative(direction));
+            // a burner stands on the pipe: its sides are for feeding it, its top for what it heats itself
             HeatPipeSide side = HeatNetworks.isPipe(neighbor) ? HeatPipeSide.PIPE
+                : direction != Direction.UP ? HeatPipeSide.NONE
                 : HeatNetworks.isBurner(neighbor) ? HeatPipeSide.RIM
-                : direction == Direction.UP && heats(neighbor) ? HeatPipeSide.TARGET : HeatPipeSide.NONE;
+                : heats(neighbor) ? HeatPipeSide.TARGET : HeatPipeSide.NONE;
             state = state.setValue(side(direction), side);
             if (side != HeatPipeSide.NONE) {
                 joins++;
