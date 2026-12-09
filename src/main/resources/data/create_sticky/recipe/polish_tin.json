@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:iron_sheet",
+    "minecraft:white_wool"
+  ],
+  "result": {
+    "id": "create_sticky:polish_tin"
+  }
+}

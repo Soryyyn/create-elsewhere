@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /**
  * Royal Jelly is honey recoloured as the atlas loads (paletted_permutations), but that source makes one still frame
  * of the whole image, so Create's animated honey_flow would show as one tall squashed frame. For our recoloured sprites
- * ({@code ..._royal_jelly}), keep the animation of the texture they come from. The Royal Jelly block is also made
+ * ({@code ..._royal_jelly}, {@code ..._molten_wax}), keep the animation of the texture they come from. The Royal Jelly block is also made
  * denser than the honey block it comes from: pale jelly let the world behind show through far more than amber honey.
  */
 @Mixin(targets = "net.minecraft.client.renderer.texture.atlas.sources.PalettedPermutations$PalettedSpriteSupplier")
@@ -34,7 +34,7 @@ public abstract class PalettedSpriteAnimationMixin {
     private SpriteContents createSticky$keepAnimation(Identifier id, FrameSize size, NativeImage image) {
         if (id.getPath().startsWith("block/honey_block_") && id.getPath().endsWith("_royal_jelly"))
             denser(image);
-        if (id.getPath().endsWith("_royal_jelly")) {
+        if (id.getPath().endsWith("_royal_jelly") || id.getPath().endsWith("_molten_wax")) {
             try {
                 Optional<AnimationMetadataSection> animation = ((LazyLoadedImageAccessor) baseImage).createSticky$resource()
                     .metadata().getSection(AnimationMetadataSection.TYPE);

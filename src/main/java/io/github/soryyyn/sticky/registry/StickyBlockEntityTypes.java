@@ -22,6 +22,16 @@ public final class StickyBlockEntityTypes {
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_rebounder"),
         FabricBlockEntityTypeBuilder.create(SlimeRebounderBlockEntity::new, StickyBlocks.SLIME_REBOUNDER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity> WAX_RECORDER =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("wax_recorder"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity::new,
+                StickyBlocks.WAX_RECORDER).build());
+
+    public static final BlockEntityType<io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity> CYLINDER_PLAYER =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("cylinder_player"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity::new,
+                StickyBlocks.CYLINDER_PLAYER).build());
+
     private StickyBlockEntityTypes() {
     }
 

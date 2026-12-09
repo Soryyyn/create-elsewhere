@@ -48,6 +48,7 @@ public class CreateSticky implements ModInitializer {
         GreaseArmPoint.register();
         // like an encased fan
         BlockStressValues.IMPACTS.register(StickyBlocks.POLLEN_DUSTER, () -> 2.0);
+        BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BeeFlights.register();
         StickyPackets.register();
         HiveLinkNetwork.register();

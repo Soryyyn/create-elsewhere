@@ -1,0 +1,11 @@
+{
+  "type": "create:deploying",
+  "ingredient": "create_sticky:wax_cylinder",
+  "keep_held_item": true,
+  "results": [
+    {
+      "id": "create_sticky:wax_cylinder"
+    }
+  ],
+  "target": "create_sticky:blank_wax_cylinder"
+}

@@ -7,7 +7,8 @@
       ],
       "palette_key": "create_sticky:honey_key",
       "permutations": {
-        "royal_jelly": "create_sticky:royal_jelly"
+        "royal_jelly": "create_sticky:royal_jelly",
+        "molten_wax": "create_sticky:molten_wax"
       }
     },
     {

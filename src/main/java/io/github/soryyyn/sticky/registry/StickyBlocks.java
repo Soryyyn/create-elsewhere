@@ -45,6 +45,22 @@ public final class StickyBlocks {
             .strength(1.5F)
             .noOcclusion());
 
+    /** Records a Linked Controller onto a blank Wax Cylinder. */
+    public static final io.github.soryyyn.sticky.wax.WaxRecorderBlock WAX_RECORDER = register("wax_recorder",
+        io.github.soryyyn.sticky.wax.WaxRecorderBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .noOcclusion());
+
+    /** Plays a recorded Wax Cylinder on Redstone Link, turned by a shaft. */
+    public static final io.github.soryyyn.sticky.wax.CylinderPlayerBlock CYLINDER_PLAYER = register("cylinder_player",
+        io.github.soryyyn.sticky.wax.CylinderPlayerBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .noOcclusion());
+
     private StickyBlocks() {
     }
 

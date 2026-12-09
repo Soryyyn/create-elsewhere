@@ -9,6 +9,8 @@
     "BeeValidateFlowerGoalMixin",
     "BeeVariantMixin",
     "ChassisHoneyMixin",
+    "CopperGolemAccessor",
+    "DeployerCylinderCopyMixin",
     "EjectorPlacementMixin",
     "EntityEjectorFlightMixin",
     "EntityLauncherMixin",

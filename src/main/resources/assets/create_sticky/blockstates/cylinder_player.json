@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,loaded=false": {
+      "model": "create_sticky:block/cylinder_player"
+    },
+    "facing=north,loaded=true": {
+      "model": "create_sticky:block/cylinder_player_loaded"
+    },
+    "facing=east,loaded=false": {
+      "model": "create_sticky:block/cylinder_player",
+      "y": 90
+    },
+    "facing=east,loaded=true": {
+      "model": "create_sticky:block/cylinder_player_loaded",
+      "y": 90
+    },
+    "facing=south,loaded=false": {
+      "model": "create_sticky:block/cylinder_player",
+      "y": 180
+    },
+    "facing=south,loaded=true": {
+      "model": "create_sticky:block/cylinder_player_loaded",
+      "y": 180
+    },
+    "facing=west,loaded=false": {
+      "model": "create_sticky:block/cylinder_player",
+      "y": 270
+    },
+    "facing=west,loaded=true": {
+      "model": "create_sticky:block/cylinder_player_loaded",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:copper_nugget",
+    "minecraft:copper_nugget"
+  ],
+  "result": {
+    "id": "create_sticky:spray_bottle"
+  }
+}

@@ -33,6 +33,14 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.POLLEN_DUSTER);
                 output.accept(StickyItems.POLLEN);
                 output.accept(StickyItems.HONEY_BLOB);
+                output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
+                output.accept(StickyItems.BEESWAX_POLISH);
+                output.accept(StickyItems.POLISH_TIN);
+                output.accept(StickyItems.PATINA_SPRAY);
+                output.accept(StickyItems.SPRAY_BOTTLE);
+                output.accept(StickyItems.BLANK_WAX_CYLINDER);
+                output.accept(StickyItems.WAX_RECORDER);
+                output.accept(StickyItems.CYLINDER_PLAYER);
                 output.accept(StickyItems.SLIME_REBOUNDER);
                 output.accept(StickyItems.HONEY_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);

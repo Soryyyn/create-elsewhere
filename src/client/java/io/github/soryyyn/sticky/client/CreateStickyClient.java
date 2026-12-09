@@ -49,6 +49,20 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.ROYAL_JELLY || fluid == StickyFluids.FLOWING_ROYAL_JELLY ? jelly : model);
         AllFluidConfigs.fog(StickyFluids.ROYAL_JELLY, ARGB.vector3fFromRGB24(0xEBAA62), () -> 1 / 8f);
+        // Molten Wax: the same honey textures recoloured creamy
+        AllFluidConfigs.model(StickyFluids.MOLTEN_WAX);
+        net.minecraft.client.renderer.block.FluidModel.Unbaked wax = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax")),
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_molten_wax")),
+            null, null);
+        AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
+            fluid == StickyFluids.MOLTEN_WAX || fluid == StickyFluids.FLOWING_MOLTEN_WAX ? wax : model);
+        AllFluidConfigs.fog(StickyFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
+        // Cylinder Player: the half shaft at its back
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);
         // joined hive blocks look like one hive (connected textures, like Create's fluid tanks)
         AllModels.register(StickyBlocks.APIARY, CTModel.of(new HiveCTBehaviour()));
         // the honey inside, seen through the glass lid and the windows

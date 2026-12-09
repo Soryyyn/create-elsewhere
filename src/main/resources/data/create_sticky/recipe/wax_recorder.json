@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:brass_casing",
+    "create:redstone_link",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "create_sticky:wax_recorder"
+  }
+}

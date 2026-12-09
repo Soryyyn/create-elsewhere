@@ -119,7 +119,26 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
   as before; a slimeball no longer does). Create's dough + lime dye slimeball is gone: slime only comes from slimes.
 - **Honey Look.** A built-in resource pack, on by default (switch it off in the Resource Packs screen): the sticky
   piston face and the sticky chassis sides look like honey instead of slime, and the Sticker's sticky face is a honey
-  block. Super Glue stays green.
+  block. Super Glue stays green. The Frogport's tongue tip is honey too.
+
+## Wax
+
+- **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB.
+- **Beeswax Polish.** Waxes copper like a honeycomb: one block, or sneak for the 3x3 patch facing you, and the copper
+  golem. 50 uses; the empty Polish Tin (iron sheet + white wool) fills with 1000 mB of Molten Wax at a spout.
+- **Patina Spray.** Ages copper one stage per spray: one block, the 3x3 patch when sneaking, or the copper golem.
+  Waxed copper doesn't age. 50 uses; the empty Spray Bottle (glass bottle + 2 copper nuggets) fills with 1000 mB of
+  water at a spout. An axe still scrapes, as in vanilla.
+- **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
+- **Wax Recorder** (brass casing + Redstone Link + iron nugget). Put a blank cylinder in, then click it with a Linked
+  Controller: that binds the controller's 6 buttons. Recording starts at the first press; click the Recorder again to
+  stop (5 minutes at most). It listens on the buttons' Redstone Link frequencies, so it records whatever transmits on
+  them. Click it empty-handed to take the cylinder out.
+- **Cylinder Player** (brass casing + Redstone Link + shaft). Plays a recorded cylinder on a loop, holding the
+  recorded buttons on their frequencies in the recorded rhythm. The shaft goes in at its back: 32 RPM plays as
+  recorded, 64 twice as fast, 16 at half speed; standing still, it lets go of every button.
+- **Copies.** A Deployer holding a recorded cylinder presses it onto a blank one on a depot or belt and keeps the
+  master.
 
 ## Flight times
 
@@ -204,6 +223,16 @@ The numbers are in `StickyConfig`.
   shell over its core, read from whatever packs are loaded). Own textures win: put a honey PNG at the texture's own path in the pack (for example
   `resourcepacks/honey_look/assets/minecraft/textures/block/piston_top_sticky.png`); with no slime-green left in it,
   nothing is recoloured. `tools/honey_look.py` writes the list, the ramp and the Honey Blob palettes.
+- Molten Wax (fluid and bucket) is Create's honey recoloured like Royal Jelly: palette
+  `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`.
+- Beeswax Polish, Polish Tin, Patina Spray, Spray Bottle, Blank Wax Cylinder, Wax Cylinder:
+  `textures/item/<name>.png`.
+- Wax Recorder and Cylinder Player: Create's brass casing (by reference) with our fronts,
+  `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
+  Player's half shaft at the back is Create's.
+- `tools/wax_textures.py` writes the wax placeholders.
+- Honey Look regions: rectangles of a texture whose slime-green turns to honey, for textures that also have green
+  that isn't slime (the Frogport's tongue tip on `create:block/port2`).
 - `tools/placeholder_textures.py` writes the current placeholder textures.
 
 ## Development

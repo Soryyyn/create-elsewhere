@@ -5,28 +5,12 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 ## Build order
 
 1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack~~ (built, see the README)
-2. Wax Cylinder, Beeswax Polish & Patina Spray, candles
+2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
 3. Apiary and Mechanical Bees redesign, Buzzer
-4. Honey harvest, Molten Wax, Wax Grease
+4. Honey harvest, Wax Grease
 5. Magma Burner, Magma Brulee, Heat Pipe
 6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
 7. Detonation Chamber, Mining Charges, Brimstone Glass
-
-## Wax Cylinder, Wax Recorder & Cylinder Player
-
-Record a machine by driving it once, then replay it forever. Vanilla only uses wax to stop copper from oxidizing; real
-beeswax was also the first sound recording medium (Edison's wax cylinders).
-
-- **Problem:** Create lets you drive cranes, gantries and pulleys by hand with the Linked Controller, but turning that
-  into automation takes redstone timers or the Sequenced Gearshift, which only knows a few simple steps.
-- **Recorder:** drive the machine with a Linked Controller while the Recorder writes the Redstone Link signals, with
-  their timing, onto a blank wax cylinder (made from beeswax).
-- **Cylinder Player:** plays a cylinder back on a loop and sends the same Redstone Link signals in the same rhythm.
-  It's turned by rotation: faster RPM plays faster, like a real phonograph.
-- **Copies:** a press copies a recorded cylinder onto a blank one, the way records were pressed.
-- **Uses:** pick-and-place cranes, multi-step gantry cycles, drawbridges, light shows, moving statues.
-- **Real-world precedent:** "teach mode" for factory robot arms: an operator moves the arm by hand once and it
-  repeats the motion.
 
 ## Apiary and Mechanical Bees (redesign)
 
@@ -63,21 +47,6 @@ Replaces the multiblock hive and the living bee variants.
     Unlink a hive there; no need to walk back to it.
 - **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
   and the flower and growth rules. Vanilla bees go back to plain vanilla.
-
-## Beeswax Polish & Patina Spray
-
-Wax and age copper without one honeycomb per block or waiting for days. Craftsmen do the same: beeswax furniture
-polish, and patina solution that ages a copper roof in hours instead of decades.
-
-- **Beeswax Polish:** a tin with a rag. Use it on a copper block to wax it; sneak to wax a 3x3 patch. Filled by a
-  spout with **Molten Wax**, a new fluid: honeycomb melted in a heated mixer.
-- **Patina Spray:** a spray bottle. Each spray makes copper one stage older; sneak for a 3x3 patch. Filled by a spout
-  with water.
-- **Uses:** 1000 mB fills either one, enough for 50 uses (20 mB each). One click is one use, single block or 3x3
-  patch. Refill at a spout, like the Grease Tube.
-- **Works on:** everything that ages like copper: vanilla copper blocks, stairs, slabs, doors, trapdoors, grates,
-  bulbs, chests, lanterns, the copper golem, and Create's copper shingles and tiles.
-- An axe still scrapes, as in vanilla, to remove the wax or go back a stage.
 
 ## Ooze Well, Dowsing Rod & Magma Burner
 
@@ -162,11 +131,7 @@ the wax caps off, and a spinning extractor (invented in 1865).
 - **Uncapping:** Create's Mechanical Saw cuts the wax caps off a full frame: an uncapped frame and wax cappings.
 - **Extracting:** a mixer spins uncapped frames in a basin: honey (fluid) and the empty frame. No new machine.
 - Frames are reused, so a Frame Hive, a saw and a mixer make a loop on belts or with a Mechanical Arm.
-- **Molten Wax:** honeycomb or wax cappings melted in a heated mixer. Uses:
-  - fills the Beeswax Polish.
-  - **Candle dipping:** a spout pours Molten Wax onto string on a belt to make candles; dye them in a mixer. Real
-    candles are made by dipping wicks into wax.
-  - **Blank Wax Cylinders** are cast from Molten Wax at a spout.
+- **Molten Wax** (built: honeycomb in a heated mixer): wax cappings melt into it too.
 
 ## Wax Grease (replaces Honey Grease)
 

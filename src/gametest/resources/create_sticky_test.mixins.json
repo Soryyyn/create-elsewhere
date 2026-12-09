@@ -6,7 +6,8 @@
     "HiddenWindowMixin",
     "NoSwapMixin",
     "QuietOptionsMixin",
-    "SilentSoundMixin"
+    "SilentSoundMixin",
+    "SpriteContentsAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

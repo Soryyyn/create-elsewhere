@@ -28,6 +28,19 @@ public final class StickyDataComponents {
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
             .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** Uses left in a Beeswax Polish or Patina Spray. */
+    public static final DataComponentType<Integer> TOOL_USES = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("tool_uses"),
+        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
+            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    /** The Linked Controller buttons recorded on a Wax Cylinder. */
+    public static final DataComponentType<io.github.soryyyn.sticky.wax.WaxRecording> WAX_RECORDING = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("wax_recording"),
+        DataComponentType.<io.github.soryyyn.sticky.wax.WaxRecording>builder()
+            .persistent(io.github.soryyyn.sticky.wax.WaxRecording.CODEC)
+            .networkSynchronized(io.github.soryyyn.sticky.wax.WaxRecording.STREAM_CODEC).build());
+
     private StickyDataComponents() {
     }
 
