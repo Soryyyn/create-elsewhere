@@ -82,6 +82,8 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
 - **Dowsing Rod:** two sticks with sticky (slime green) tips, for finding slime chunks. When clicked it checks if user is in slimechunk. Real dowsers searched for water and oil the same way.
 - **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it (100 mB each), so magma cube farms feed it as
   well; compacting turns it back into magma cream. Can also combine lava and magma cream in a mixer to get liquid magma
+  Like vanilla's magma cream (slimeball + blaze powder), a heated mixer also turns Liquid Slime and blaze powder into
+  Liquid Magma, so the slime well feeds the Magma Burner too.
 - **Magma Burner:** a caged magma cube, Create's Blaze Burner for magma cubes. Use the empty Magma Burner on a magma
   cube to catch it, like an empty blaze burner catches a blaze. It heats the basin or boiler above it like a fueled
   blaze burner, with no blaze needed. A Magma Brulee superheats it, like a blaze cake does a blaze burner.
@@ -184,3 +186,18 @@ hot-wax their chains so they run cleaner and longer than with oil.
 - **Refill:** a spout fills an empty tube with 250 mB of Molten Wax, or craft it with a honeycomb.
 - Greased machines show a waxy shine instead of dripping honey; goggles show the lower stress and the wax left.
 - Gives Molten Wax a big, steady use, which ties the honey harvest back to the factory's machines.
+
+## Slime Bumper
+
+Slime bounces, so contraptions that hit it bounce back.
+
+- **Problem:** a contraption that goes back and forth (farm harvesters, drills, quarries) needs two Redstone Contacts,
+  a Gearshift and redstone wiring, one of the most common and fiddliest Create builds.
+- **Slime Bumper:** a slime pad on a casing (built from slime blocks). A moving contraption that hits it bounces back:
+  its direction reverses although the shaft keeps turning the same way. Two bumpers make endless back-and-forth with
+  no redstone and no gearshift.
+  - Mechanical Piston, Gantry, Rope Pulley: back and forth between two bumpers.
+  - Mechanical Bearing: the arm swings like a windshield wiper, good for sweeping harvesters.
+  - Minecart contraptions bounce off at the end of their rails.
+- The pad squishes with a boing; mobs and players walking into it bounce too.
+- Real-world precedent: pinball bumpers, windshield wipers, buffer stops at the end of a track.
