@@ -107,7 +107,13 @@ class Assets:
 
     def texture(self, ref, tick=0):
         """The texture {@code ref} (namespace:path) as rows of RGBA: the frame shown at {@code tick}, if animated.
-        {@code A>B%n} is A blended n sixteenths of the way to B (same size)."""
+        {@code A>B%n} is A blended n sixteenths of the way to B (same size); {@code A*RRGGBB} is A tinted (multiplied)
+        by that colour, as the game tints grey particle sprites."""
+        if '*' in ref:
+            base, colour = ref.rsplit('*', 1)
+            tint = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            return [[tuple(round(c * k) for c, k in zip(px[:3], tint)) + tuple(px[3:]) for px in row]
+                    for row in self.texture(base, tick)]
         if '>' in ref and '%' in ref:
             first, rest = ref.split('>', 1)
             second, step = rest.rsplit('%', 1)
@@ -503,12 +509,12 @@ def moved(p, moves, t, pivot=(8, 8, 8), direction=False):
 
 PARTICLE_KEYS = {'rate': '1', 'at': '0,0,0', 'spread': '2,2,2', 'speed': '0.03', 'up': '0', 'gravity': '0',
                  'friction': '0.98', 'life': '20-40', 'size': '0.05-0.1', 'shrink': '0', 'fade': '0', 'seed': '1',
-                 'sprite': 'random'}
+                 'sprite': 'random', 'tint': ''}
 
 
 def parse_emitter(assets, text):
     """A particle emitter: fx:NS:NAME[:key=value...] (the sprites from the particle's particles/NAME.json); the rate
-    may be keyframes, rate=0=0,0.5=3 (how many a tick through the clip)."""
+    may be keyframes, rate=0=0,0.5=3 (how many a tick through the clip); tint=RRGGBB colours grey sprites."""
     base = text.split('@')[0]
     _, ns, name, *rest = base.split(':')
     options = dict(PARTICLE_KEYS)
@@ -520,7 +526,8 @@ def parse_emitter(assets, text):
     data = assets.json(f'{ns}/particles/{name}.json')
     if data is None:
         sys.exit(f'no particle {ns}:{name} (particles/{name}.json)')
-    sprites = [f'{split(ref)[0]}:particle/{split(ref)[1]}' for ref in data.get('textures', [])]
+    tint = '*' + options['tint'].lstrip('#') if options['tint'] else ''
+    sprites = [f'{split(ref)[0]}:particle/{split(ref)[1]}{tint}' for ref in data.get('textures', [])]
     vec = lambda key: [float(v) for v in options[key].split(',')]
     span = lambda key: [float(v) for v in options[key].split('-', 1)] * (1 if '-' in options[key] else 2)
     rate = options['rate']

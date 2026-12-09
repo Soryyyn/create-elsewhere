@@ -40,6 +40,13 @@ def decode(data):
                 px.append(pal[idx] + (al,))
             elif ct == 6: px.append(tuple(line[x * 4:x * 4 + 4]))
             elif ct == 2: px.append(tuple(line[x * 3:x * 3 + 3]) + (255,))
+            elif ct == 4: px.append((line[x * 2],) * 3 + (line[x * 2 + 1],))
+            elif ct == 0:
+                if depth == 8: g = line[x]
+                else:
+                    per = 8 // depth; shift = 8 - depth * (x % per + 1)
+                    g = ((line[x // per] >> shift) & ((1 << depth) - 1)) * 255 // ((1 << depth) - 1)
+                px.append((g, g, g, 255))
         rows.append(px)
     return w, h, rows
 

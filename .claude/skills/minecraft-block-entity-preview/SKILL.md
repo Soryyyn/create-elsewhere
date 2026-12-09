@@ -139,7 +139,8 @@ before building it in the game: a bee carrying cargo, a block with its particles
 Particle settings take the numbers from the particle's Java code: `rate` (a tick; `rate=0=0,0.4=3` follows keyframes
 over the clip), `at` and `spread` (pixels), `speed` and `up` (blocks a tick), `gravity`, `friction`, `life` (ticks,
 `8-17`), `size` (the quad size: half the width in blocks, `0.028-0.04`), `shrink` and `fade` (last ticks), `seed`,
-`sprite=age` (sprites in turn over a particle's life, else one at random). The emitter follows its own moves, so give
+`sprite=age` (sprites in turn over a particle's life, else one at random), `tint=RRGGBB` (grey sprites the code
+colours, such as `minecraft:portal`: look up its colour in the particle's class). The emitter follows its own moves, so give
 it the same `@bob` as the entity it comes off. The clip starts full: particles run a lifetime before the first frame.
 
 ```bash

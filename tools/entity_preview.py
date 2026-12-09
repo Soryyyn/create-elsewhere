@@ -16,7 +16,8 @@ round the entity's feet; turns go about the entity's middle unless @pivot says o
 Particles (fx): the sprites are the particle's own (particles/NAME.json), the motion is the game's (gravity, friction)
 with these settings, in the units the particle's Java code uses: rate (a tick), at and spread (pixels), speed and
 up (blocks a tick), gravity, friction, life (ticks, 8-18), size (half size in blocks, 0.028-0.04), shrink (last ticks
-it shrinks in), fade, seed, sprite=age (sprites in turn over its life, else one at random). The emitter's spot
+it shrinks in), fade, seed, sprite=age (sprites in turn over its life, else one at random), tint=RRGGBB (for grey
+sprites the code colours, such as portal). The emitter's spot
 follows its moves.
   minecraft:bee                       a vanilla model layer (its #main layer; minecraft:zombie#helmet for another)
   minecraft:bee=minecraft:entity/bee/bee_angry       with that texture (else it is looked for by the entity's name);
