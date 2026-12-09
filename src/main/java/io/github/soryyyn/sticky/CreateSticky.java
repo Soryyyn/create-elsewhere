@@ -17,7 +17,7 @@ import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import io.github.soryyyn.sticky.flight.FlightPath;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
-import io.github.soryyyn.sticky.link.HiveLinkNetwork;
+import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -52,6 +52,6 @@ public class CreateSticky implements ModInitializer {
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BeeFlights.register();
         StickyPackets.register();
-        HiveLinkNetwork.register();
+        BuzzerNetwork.register();
     }
 }

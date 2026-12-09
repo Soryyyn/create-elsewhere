@@ -1,4 +1,4 @@
-package io.github.soryyyn.sticky.link;
+package io.github.soryyyn.sticky.buzzer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -7,7 +7,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** The hive a Hive Link is linked to: its controller, and its address when it was linked (for the tooltip). */
+/** The hive a Buzzer is linked to: its controller, and its address when it was linked (for the tooltip). */
 public record LinkedHive(GlobalPos pos, String name) {
     public static final Codec<LinkedHive> CODEC = RecordCodecBuilder.create(i -> i.group(
         GlobalPos.CODEC.fieldOf("pos").forGetter(LinkedHive::pos),

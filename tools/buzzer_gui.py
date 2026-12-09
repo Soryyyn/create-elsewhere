@@ -1,17 +1,19 @@
-"""The Hive Link screen's art: textures/gui/hive_link.png (256x256), a placeholder to repaint.
+"""The Buzzer screen's art: textures/gui/buzzer.png (256x256), a placeholder to repaint.
 
 A hive box: a wooden frame with brass corners, a beeswax banner glazed with honey that drips over the top, the dark
 hive inside (with a faint honeycomb) holding the stock, a wax shelf for the order, wax cells where the hive's bees buzz
-(drawn by HiveLinkScreen, one of each kind), a honey Send to me button over a plaque for the flight time, and the hive
+(drawn by BuzzerScreen, one of each kind), a honey Send to me button over a plaque for the flight time, and the hive
 entrance at the bottom. The honey tank on the left is a glass tube in brass; the honey in it is drawn by the screen.
 Light comes from the top left: raised parts cast a shadow down and right, sunk ones are shaded inside.
 
-The screen is the top 256x196; the sprites below it are at the positions HiveLinkScreen uses:
+The screen is the top 256x196; the sprites below it are at the positions BuzzerScreen uses:
 
     0,200  tab, 22x21           22,200  open tab, 22x21     48,200  Send to me hovered, 70x20
     164,200 / 170,200  network light on / off, 6x6
+    0,224  a hive's row in the Hives tab, 184x20 (its icon cell at 1,1)
+    186,224 / 196,224  unlink button / hovered, 9x9
 
-Run: python3 -I tools/hive_link_gui.py [--preview out.png]
+Run: python3 -I tools/buzzer_gui.py [--preview out.png]
 """
 import colorsys
 import math
@@ -23,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bee_palette import png_bytes, write  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures', 'gui', 'hive_link.png')
+OUT = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures', 'gui', 'buzzer.png')
 
 
 def hsv(h, s, v, a=255):
@@ -331,10 +333,30 @@ def tab(x0, y0, open_):
         shade(x0 + 1, y0 + 17, x0 + 21, y0 + 21, .8)
 
 
+def row_plate(x0, y0):
+    """A linked hive's row in the Hives tab: a wax plate lying on the honeycomb, its icon in a sunk cell."""
+    shadow(x0, y0, x0 + 184, y0 + 20, 1)
+    bevel(x0, y0, x0 + 184, y0 + 20, WAX[2], WAX[0], WAX[4], soft=(WAX[1], WAX[3]))
+    bevel(x0 + 1, y0 + 1, x0 + 19, y0 + 19, WAX[3], WAX[4], WAX[1], line=WAX[4], inset=True)
+    shade(x0 + 2, y0 + 2, x0 + 18, y0 + 4, .8)
+
+
+def unlink_button(x0, y0, hover):
+    """A small brass button with a cross, red when hovered."""
+    fill = hsv(6, .62, .86) if hover else BRASS[2]
+    bevel(x0, y0, x0 + 9, y0 + 9, fill, hsv(16, .4, 1) if hover else BRASS[0], BRASS[4])
+    for i in range(5):
+        px(x0 + 2 + i, y0 + 2 + i, LINE)
+        px(x0 + 6 - i, y0 + 2 + i, LINE)
+
+
 def sprites():
     tab(0, 200, False)
     tab(22, 200, True)
     send(48, 200, hover=True)
+    row_plate(0, 224)
+    unlink_button(186, 224, False)
+    unlink_button(196, 224, True)
     for x0, c in ((164, hsv(110, .70, .80)), (170, hsv(4, .75, .78))):
         bevel(x0, 200, x0 + 6, 206, c, hsv(0, 0, 1, 200), LINE, line=LINE)
         rect(x0 + 1, 201, x0 + 5, 205, c)

@@ -2,7 +2,7 @@ package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.link.HiveLinkItem;
+import io.github.soryyyn.sticky.buzzer.BuzzerItem;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +27,7 @@ public final class StickyItems {
     public static final Item LOW_GRAVITY_WINGS = register("low_gravity_wings", properties -> new Item(properties.stacksTo(1)));
     /** Apiary upgrade: its bees find players (packages addressed to @Name). */
     public static final Item HOMING_ANTENNAE = register("homing_antennae", properties -> new Item(properties.stacksTo(1)));
-    public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
+    public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Honey's slimeball: whatever sticks or glues (sticky pistons, Stickers, Super Glue, chassis) takes this. */
     public static final Item HONEY_BLOB = register("honey_blob", Item::new);
     /** Cast from Molten Wax; the Wax Recorder records onto it. */

@@ -16,7 +16,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.client.hive.ApiaryScreen;
-import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
+import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.BeeRoutes;
@@ -26,8 +26,8 @@ import io.github.soryyyn.sticky.hive.ApiaryInventory;
 import io.github.soryyyn.sticky.hive.ApiaryMenu;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.HiveUpgrade;
-import io.github.soryyyn.sticky.link.HiveLinkItem;
-import io.github.soryyyn.sticky.link.LinkedHive;
+import io.github.soryyyn.sticky.buzzer.BuzzerItem;
+import io.github.soryyyn.sticky.buzzer.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.ticker.HiveEta;
@@ -79,7 +79,7 @@ import org.slf4j.Logger;
  * The Apiary end to end: Mechanical Bees and upgrades go in (and show on the hive), honey goes in, the screen names
  * the hive, and bees fly one stack each: to another hive (a package bigger than the bees waits for them), back home
  * when that hive is full, to the player (with Homing Antennae), into the Nether (with Fire Resistant Wings). Then the
- * stock ticker's "@" button, the Hive Link, a redstone requester, a pickup from a far packager, redstone closing a
+ * stock ticker's "@" button, the Buzzer, a redstone requester, a pickup from a far packager, redstone closing a
  * hive, goggles, the screen with everything in it and breaking a hive. Screenshots along the way.
  */
 public class HiveClientGameTest implements FabricClientGameTest {
@@ -359,69 +359,76 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "@" + player(s).getGameProfile().name()));
             waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 5, 200, "ordered emeralds arrive by bee");
 
-            // the Hive Link links hives, shows their network's stock and orders from it
+            // the Buzzer links hives, shows their network's stock and orders from it
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);
                 p.getInventory().clearContent();
                 hive(s, SHOP_HIVE).setAddress("Shop");
                 hive(s, SHOP_HIVE).inventory.putBee();
-                ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
+                ItemStack link = new ItemStack(StickyItems.BUZZER);
                 p.setItemInHand(InteractionHand.MAIN_HAND, link);
                 for (BlockPos pos : List.of(SHOP_HIVE, STORAGE, SHOP_HIVE))
-                    StickyItems.HIVE_LINK.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND,
+                    StickyItems.BUZZER.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND,
                         new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
-                List<LinkedHive> hives = HiveLinkItem.hives(p.getMainHandItem());
+                List<LinkedHive> hives = BuzzerItem.hives(p.getMainHandItem());
                 check(hives.size() == 2 && hives.getFirst().pos().pos().equals(SHOP_HIVE),
-                    "Hive Link links two hives, once each: " + hives);
+                    "Buzzer links two hives, once each: " + hives);
                 check(hive(s, SHOP_HIVE).network() != null, "hive finds its network from the stock link");
                 check(hive(s, STORAGE).network() == null, "lone hive has no network");
                 p.getMainHandItem().use(s.overworld(), p, InteractionHand.MAIN_HAND);
             });
             context.waitTicks(20);
             String[] link = context.computeOnClient(mc -> {
-                if (!(mc.gui.screen() instanceof HiveLinkScreen screen) || screen.state() == null)
+                if (!(mc.gui.screen() instanceof BuzzerScreen screen) || screen.state() == null)
                     return new String[] {"no screen", "", ""};
-                var state = screen.state();
+                screen.showTab(BuzzerScreen.ORDER);
                 screen.changeOrder(new ItemStack(Items.EMERALD), 3);
-                return new String[] {state.name(), state.stock().toString() + " tabs " + screen.links().size(),
+                return new String[] {screen.hives().stream().map(h -> h.name() + ":" + h.network()).toList().toString(),
+                    screen.shown().stream().map(e -> e.stack().getItem() + " " + e.orderable()).toList().toString(),
                     screen.etaText()};
             });
-            check("Shop".equals(link[0]), "Hive Link screen opens on the Shop hive: " + link[0]);
-            check(link[1].toLowerCase(java.util.Locale.ROOT).contains("emerald") && link[1].endsWith("tabs 2"),
-                "it lists the network stock: " + link[1]);
+            check("[Shop:0, Storage:-1]".equals(link[0]), "Buzzer screen knows both hives, the Shop's network: "
+                + link[0]);
+            check(link[1].toLowerCase(java.util.Locale.ROOT).contains("emerald"),
+                "it lists the stock of all the hives together: " + link[1]);
             check(link[2].contains("arrives"), "it shows when the bee arrives: " + link[2]);
-            context.takeScreenshot("hive_link");
+            context.takeScreenshot("buzzer");
             // the bee buzzes and turns toward the mouse as it circles the screen
             for (int i = 0; i < 12; i++) {
                 double angle = i * Math.PI * 2 / 12;
                 context.getInput().setCursorPos(427 + 300 * Math.cos(angle), 250 + 170 * Math.sin(angle));
                 context.waitTick();
-                context.takeScreenshot("hive_link_buzz");
+                context.takeScreenshot("buzzer_buzz");
             }
-            boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
+            boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof BuzzerScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
             check(sent, "order of 3 emeralds sent from the screen");
-            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 500, "Hive Link order arrives by bee");
+            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 500, "Buzzer order arrives by bee");
             context.runOnClient(mc -> {
-                if (mc.gui.screen() instanceof HiveLinkScreen screen)
-                    screen.select(GlobalPos.of(Level.OVERWORLD, STORAGE));
+                if (mc.gui.screen() instanceof BuzzerScreen screen)
+                    screen.showTab(BuzzerScreen.HIVES);
             });
-            context.waitTicks(20);
-            String other = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
-                && screen.state() != null ? screen.state().name() + " network " + screen.state().hasNetwork() : "none");
-            check(other.equals("Storage network false"), "second tab shows the other hive: " + other);
-            context.takeScreenshot("hive_link_tab");
+            context.getInput().setCursorPos(120, 440);
+            context.waitTicks(5);
+            context.takeScreenshot("buzzer_hives");
+            context.getInput().setCursorPos(500, 160);
+            context.waitTicks(2);
+            context.takeScreenshot("buzzer_hives_tooltip");
             context.runOnClient(mc -> {
-                if (mc.gui.screen() instanceof HiveLinkScreen screen)
+                if (mc.gui.screen() instanceof BuzzerScreen screen)
                     screen.unlink(GlobalPos.of(Level.OVERWORLD, STORAGE));
             });
             context.waitTicks(10);
-            server.runOnServer(s -> check(HiveLinkItem.hives(player(s).getMainHandItem()).size() == 1,
-                "right click on a tab unlinks that hive: " + HiveLinkItem.hives(player(s).getMainHandItem())));
-            boolean back = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
-                && screen.hive().pos().equals(SHOP_HIVE));
-            check(back, "screen moves back to the Shop hive");
-            context.runOnClient(mc -> mc.gui.setScreen(null));
+            server.runOnServer(s -> check(BuzzerItem.hives(player(s).getMainHandItem()).size() == 1,
+                "the Hives tab unlinks a hive from afar: " + BuzzerItem.hives(player(s).getMainHandItem())));
+            int stillLinked = context.computeOnClient(mc -> mc.gui.screen() instanceof BuzzerScreen screen
+                ? screen.hives().size() : -1);
+            check(stillLinked == 1, "the screen stays open with the other hive: " + stillLinked);
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() instanceof BuzzerScreen screen)
+                    screen.showTab(BuzzerScreen.ORDER);
+                mc.gui.setScreen(null);
+            });
 
             // worker bees on a schedule: a redstone requester sends a fixed order to a hive on each pulse
             server.runOnServer(s -> {

@@ -64,7 +64,7 @@ public class HiveDirectory extends SavedData {
 
         /**
          * Where the blocks on the hive's network are (stock links, tickers): the ones loaded now, and the ones seen
-         * before that are unloaded now, so the Hive Link can load them.
+         * before that are unloaded now, so the Buzzer can load them.
          */
         private static List<GlobalPos> links(ApiaryBlockEntity hive, @Nullable Entry before) {
             UUID network = hive.network();

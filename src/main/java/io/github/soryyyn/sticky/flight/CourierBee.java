@@ -377,6 +377,11 @@ public class CourierBee extends Bee {
         return Mth.lerp(partial, pitchO, pitch);
     }
 
+    /** Drawn whole without flying: a bee shown in a screen, never in the world. */
+    public void showcase() {
+        drawScale = drawScaleO = 1;
+    }
+
     /** How big it is drawn: it pops out of hives, goes into them and shrinks away in the sky. */
     public float drawScale(float partial) {
         return Mth.lerp(partial, drawScaleO, drawScale);

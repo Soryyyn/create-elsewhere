@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:item/hive_link"
+    "model": "create_sticky:item/buzzer"
   }
 }

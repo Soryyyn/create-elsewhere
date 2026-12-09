@@ -1,4 +1,4 @@
-package io.github.soryyyn.sticky.link;
+package io.github.soryyyn.sticky.buzzer;
 
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
@@ -22,17 +22,18 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * Orders from Apiaries' networks from anywhere: used on a hive it links to it (sneaking: unlinks it), used in
- * the air it opens the order screen of its hives, whose order a bee of the chosen hive brings to the player.
+ * A pager for ordering from Apiaries' networks from anywhere, in any world: used on a hive it links to it (sneaking:
+ * unlinks it), up to {@link #MAX_HIVES}; used in the air it opens the order screen, one stock of all its hives
+ * together, whose order the bees of the nearest hives that have it bring to the player.
  */
-public class HiveLinkItem extends Item {
+public class BuzzerItem extends Item {
     public static final int MAX_HIVES = 8;
 
     public static List<LinkedHive> hives(ItemStack stack) {
         return stack.getOrDefault(StickyDataComponents.LINKED_HIVES, List.of());
     }
 
-    public HiveLinkItem(Properties properties) {
+    public BuzzerItem(Properties properties) {
         super(properties.stacksTo(1));
     }
 
@@ -52,17 +53,17 @@ public class HiveLinkItem extends Item {
             if (context.isSecondaryUseActive()) {
                 if (index >= 0)
                     hives.remove(index);
-                message = index >= 0 ? Component.translatable("create_sticky.hive_link.unlinked", describe(link))
-                    : Component.translatable("create_sticky.hive_link.not_linked_here");
+                message = index >= 0 ? Component.translatable("create_sticky.buzzer.unlinked", describe(link))
+                    : Component.translatable("create_sticky.buzzer.not_linked_here");
             } else if (index >= 0) {
                 hives.set(index, link);
-                message = Component.translatable("create_sticky.hive_link.already_linked", describe(link));
+                message = Component.translatable("create_sticky.buzzer.already_linked", describe(link));
             } else if (hives.size() >= MAX_HIVES) {
-                message = Component.translatable("create_sticky.hive_link.full", MAX_HIVES)
+                message = Component.translatable("create_sticky.buzzer.full", MAX_HIVES)
                     .withStyle(ChatFormatting.RED);
             } else {
                 hives.add(link);
-                message = Component.translatable("create_sticky.hive_link.linked", describe(link), hives.size());
+                message = Component.translatable("create_sticky.buzzer.linked", describe(link), hives.size());
             }
             if (hives.isEmpty())
                 stack.remove(StickyDataComponents.LINKED_HIVES);
@@ -81,12 +82,12 @@ public class HiveLinkItem extends Item {
         List<LinkedHive> hives = hives(player.getItemInHand(hand));
         if (hives.isEmpty()) {
             if (!level.isClientSide())
-                player.sendOverlayMessage(Component.translatable("create_sticky.hive_link.not_linked")
+                player.sendOverlayMessage(Component.translatable("create_sticky.buzzer.not_linked")
                     .withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
         if (player instanceof ServerPlayer server)
-            HiveLinkNetwork.open(server, hives.getFirst());
+            BuzzerNetwork.open(server);
         return InteractionResult.SUCCESS;
     }
 
@@ -95,10 +96,10 @@ public class HiveLinkItem extends Item {
         Consumer<Component> tooltip, TooltipFlag flag) {
         List<LinkedHive> hives = hives(stack);
         if (hives.isEmpty()) {
-            tooltip.accept(Component.translatable("create_sticky.hive_link.not_linked").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("create_sticky.buzzer.not_linked").withStyle(ChatFormatting.GRAY));
             return;
         }
-        tooltip.accept(Component.translatable("create_sticky.hive_link.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("create_sticky.buzzer.tooltip").withStyle(ChatFormatting.GRAY));
         for (LinkedHive link : hives)
             tooltip.accept(Component.literal(" ").append(describe(link)));
     }
@@ -108,6 +109,6 @@ public class HiveLinkItem extends Item {
         if (!link.name().isBlank())
             return Component.literal(link.name()).withStyle(ChatFormatting.GOLD);
         BlockPos pos = link.pos().pos();
-        return Component.translatable("create_sticky.hive_link.at", pos.getX(), pos.getY(), pos.getZ());
+        return Component.translatable("create_sticky.buzzer.at", pos.getX(), pos.getY(), pos.getZ());
     }
 }

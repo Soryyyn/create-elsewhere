@@ -33,7 +33,7 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.FIRE_RESISTANT_WINGS);
                 output.accept(StickyItems.LOW_GRAVITY_WINGS);
                 output.accept(StickyItems.HOMING_ANTENNAE);
-                output.accept(StickyItems.HIVE_LINK);
+                output.accept(StickyItems.BUZZER);
                 output.accept(StickyItems.HONEY_BLOB);
                 output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
                 output.accept(StickyItems.BEESWAX_POLISH);

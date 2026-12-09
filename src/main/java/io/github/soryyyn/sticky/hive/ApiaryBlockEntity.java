@@ -469,8 +469,8 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
             }
             return InteractionResult.SUCCESS;
         }
-        // a Hive Link links the hive, a wrench wrenches it; anything else opens the screen
-        if (held.getItem() instanceof io.github.soryyyn.sticky.link.HiveLinkItem || held.is(AllItems.WRENCH))
+        // a Buzzer links the hive, a wrench wrenches it; anything else opens the screen
+        if (held.getItem() instanceof io.github.soryyyn.sticky.buzzer.BuzzerItem || held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

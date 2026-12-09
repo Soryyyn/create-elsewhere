@@ -6,28 +6,12 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack~~ (built, see the README)
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
-3. Apiary and Mechanical Bees redesign (single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board:
-   built, see the README), Buzzer
+3. ~~Apiary and Mechanical Bees redesign: single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board,
+   Buzzer~~ (built, see the README)
 4. Honey harvest, Wax Grease
 5. Magma Burner, Magma Brulee, Heat Pipe
 6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
 7. Detonation Chamber, Mining Charges, Brimstone Glass
-
-## Apiary and Mechanical Bees (redesign)
-
-The single-block Apiary, the Mechanical Bee, one-stack cargo, the hive upgrades, how flights look and the flight
-board are built (see the README). Still to build:
-
-- **Buzzer** (renamed from the Hive Link: bees buzz, and a buzzer is a pager): a handheld remote for ordering from
-  hives anywhere, in any dimension. Use it on a hive to link it, up to 8.
-  - **One shared stock:** the order screen shows the stock of every linked hive's network together, like a Stock
-    Ticker shows one network. You order items, not hives: the Buzzer picks where each stack comes from (the nearest
-    hive that has it, same dimension first; if one hive doesn't have enough, the next nearest adds the rest). Two
-    linked hives on the same network count their stock once.
-  - **Only what can reach you:** items whose hives can't fly to you are greyed out with the reason (no Homing
-    Antennae, or no Fire Resistant / Low Gravity Wings for the dimension you're in).
-  - **Linked hives tab:** lists every linked hive with its address, dimension, distance, upgrades, bees and honey.
-    Unlink a hive there; no need to walk back to it.
 
 ## Ooze Well, Dowsing Rod & Magma Burner
 

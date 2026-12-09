@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.link.LinkedHive;
+import io.github.soryyyn.sticky.buzzer.LinkedHive;
 import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.Registry;
@@ -9,7 +9,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class StickyDataComponents {
-    /** The hives a Hive Link is linked to. */
+    /** The hives a Buzzer is linked to. */
     public static final DataComponentType<List<LinkedHive>> LINKED_HIVES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("linked_hives"),
         DataComponentType.<List<LinkedHive>>builder().persistent(LinkedHive.CODEC.listOf())

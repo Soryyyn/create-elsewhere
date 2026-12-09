@@ -5,12 +5,12 @@ import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
-import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
+import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.hive.ApiaryInventory;
 import io.github.soryyyn.sticky.hive.HiveUpgrade;
-import io.github.soryyyn.sticky.link.LinkedHive;
+import io.github.soryyyn.sticky.buzzer.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
@@ -49,7 +49,7 @@ import org.slf4j.Logger;
 /**
  * Bees between dimensions. A hive in the Overworld sends a stack to a hive in the End (only with Low Gravity Wings,
  * in 40 s, and the bee comes back), then to its player standing in the Nether (only with Fire Resistant Wings, 30 s).
- * From the Nether, the player orders from the Overworld network through a Hive Link, while nobody is near the
+ * From the Nether, the player orders from the Overworld network through a Buzzer, while nobody is near the
  * Overworld hive.
  */
 public class CrossDimensionClientGameTest implements FabricClientGameTest {
@@ -163,30 +163,30 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the bee flies home from the Nether");
 
-            // ordering from the Nether with a Hive Link, nobody near the Overworld base any more
+            // ordering from the Nether with a Buzzer, nobody near the Overworld base any more
             server.runCommand("forceload remove all");
             context.waitTicks(100);
             server.runOnServer(s -> LOGGER.info("Overworld base still loaded after forceload removal: {}",
                 s.overworld().isLoaded(HOME)));
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
+                ItemStack link = new ItemStack(StickyItems.BUZZER);
                 link.set(StickyDataComponents.LINKED_HIVES,
                     List.of(new LinkedHive(GlobalPos.of(Level.OVERWORLD, HOME), "Home")));
                 player.setItemInHand(InteractionHand.MAIN_HAND, link);
                 link.use(player.level(), player, InteractionHand.MAIN_HAND);
             });
-            waitUntilClient(context, mc -> mc.gui.screen() instanceof HiveLinkScreen screen
-                && screen.state() != null && !screen.state().stock().isEmpty(), 100,
-                "the Hive Link screen in the Nether shows the Overworld stock");
+            waitUntilClient(context, mc -> mc.gui.screen() instanceof BuzzerScreen screen
+                && screen.state() != null && !screen.shown().isEmpty(), 100,
+                "the Buzzer screen in the Nether shows the Overworld stock");
             String[] eta = {""};
             boolean sent = context.computeOnClient(mc -> {
-                if (!(mc.gui.screen() instanceof HiveLinkScreen screen) || screen.state() == null)
+                if (!(mc.gui.screen() instanceof BuzzerScreen screen) || screen.state() == null)
                     return false;
-                boolean emeralds = screen.state().stock().stream().anyMatch(b -> b.stack.is(Items.EMERALD));
-                eta[0] = screen.state().problem() + " " + screen.state().seconds() + "s";
+                boolean emeralds = screen.shown().stream().anyMatch(e -> e.stack().is(Items.EMERALD) && !e.greyed());
+                eta[0] = screen.etaText();
                 screen.changeOrder(new ItemStack(Items.EMERALD), 3);
-                return emeralds && screen.state().problem() == HiveEta.Problem.NONE && screen.send();
+                return emeralds && eta[0].contains("arrives") && screen.send();
             });
             check(sent, "order of 3 emeralds sent from the Nether: " + eta[0]);
             context.runOnClient(mc -> mc.gui.setScreen(null));

@@ -1,18 +1,20 @@
-package io.github.soryyyn.sticky.client.link;
+package io.github.soryyyn.sticky.client.buzzer;
 
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.content.logistics.BigItemStack;
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.buzzer.BuzzerItem;
+import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
+import io.github.soryyyn.sticky.buzzer.BuzzerStock;
+import io.github.soryyyn.sticky.buzzer.LinkedHive;
+import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
+import io.github.soryyyn.sticky.flight.CourierBee;
 import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
-import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
-import io.github.soryyyn.sticky.link.HiveLinkItem;
-import io.github.soryyyn.sticky.link.HiveLinkNetwork;
-import io.github.soryyyn.sticky.link.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.ticker.HiveEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,11 +27,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.SpriteId;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -38,27 +40,29 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Hive Link's order screen, laid out like Create's Stock Keeper: tabs for the linked hives, the hive's network
- * stock to pick from, the order, the hive's honey and bees, and Send to me. Its art is
- * {@code create_sticky:textures/gui/hive_link.png}, screen at the top, sprites below it.
+ * The Buzzer's screen, laid out like Create's Stock Keeper, with two tabs. Order: one stock of all the linked hives
+ * together ({@link BuzzerStock}), items no hive can fly to the player greyed out with the reason, the order, the
+ * hives' honey and bees together, and Send to me. Hives: every linked hive with where it is, its upgrades, honey and
+ * bees, to unlink from afar. Its art is {@code create_sticky:textures/gui/buzzer.png}, screen at the top, sprites below.
  */
-public class HiveLinkScreen extends Screen {
-    public static final Identifier TEXTURE = CreateSticky.asResource("textures/gui/hive_link.png");
+public class BuzzerScreen extends Screen {
+    public static final Identifier TEXTURE = CreateSticky.asResource("textures/gui/buzzer.png");
     private static final int WIDTH = 256, HEIGHT = 196, TABS = 18;
     private static final int COLS = 9, ROWS = 4, ORDER_SLOTS = 9;
     private static final int GRID_X = 39, GRID_Y = 40, ORDER_Y = 123;
     private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
     /** The plaque under Send to me where the flight time goes. */
     private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
-    /** The bee cell, with a Mechanical Bee buzzing in it, then the hive's upgrades. */
+    /** The bee cell, with a Mechanical Bee buzzing in it, then the upgrades. */
     private static final int BEES_X = 36, BEES_STEP = 40, BEES_W = 38;
+    /** The hive list: its rows (a sprite each), how many show at once, and the unlink button in a row. */
+    private static final int LIST_X = 36, LIST_Y = 37, ROW_W = 184, ROW_H = 20, LIST_ROWS = 4, UNLINK_X = 172;
     /**
      * The bees' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a bee
      * hovers above its hitbox, wings and antennae higher still).
@@ -69,58 +73,62 @@ public class HiveLinkScreen extends Screen {
         Identifier.fromNamespaceAndPath("create", "block/honey_still"));
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
-    private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A;
+    private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A, SOFT_TEXT = 0xFF7A5E40, RED_TEXT = 0xFFA8321E;
+    public static final int ORDER = 0, HIVES = 1;
 
-    /** The hive picked last, opened again next time. */
-    private static @Nullable GlobalPos lastHive;
+    /** The tab open last, opened again next time. */
+    private static int lastTab = ORDER;
 
-    private final Map<GlobalPos, HiveLinkNetwork.State> states = new HashMap<>();
+    private BuzzerNetwork.@Nullable State state;
+    private List<BuzzerStock.Entry> stock = List.of();
     private final List<BigItemStack> order = new ArrayList<>();
-    private GlobalPos hive;
+    private int tab = lastTab;
     private @Nullable EditBox search;
-    private int scroll, ticks, left, top;
+    private int scroll, hiveScroll, ticks, left, top;
     /** The bee drawn in the bee cell, made on the client once: never in the world. */
-    private @Nullable Bee beeModel;
+    private @Nullable CourierBee beeModel;
 
-    public HiveLinkScreen(HiveLinkNetwork.State state) {
-        super(Component.translatable("item.create_sticky.hive_link"));
-        hive = state.hive();
-        states.put(hive, state);
-        if (lastHive != null && !lastHive.equals(hive) && links().stream().anyMatch(l -> l.pos().equals(lastHive)))
-            select(lastHive);
+    public BuzzerScreen(BuzzerNetwork.State state) {
+        super(Component.translatable("item.create_sticky.buzzer"));
+        accept(state);
     }
 
     /** Opens the screen for a state the server sent, or updates the open one. */
-    public static void receive(HiveLinkNetwork.State state) {
+    public static void receive(BuzzerNetwork.State state) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() instanceof HiveLinkScreen screen)
+        if (mc.gui.screen() instanceof BuzzerScreen screen)
             screen.accept(state);
         else if (state.open())
-            mc.gui.setScreen(new HiveLinkScreen(state));
+            mc.gui.setScreen(new BuzzerScreen(state));
     }
 
-    private void accept(HiveLinkNetwork.State state) {
-        states.put(state.hive(), state);
-        if (!state.hive().equals(hive))
-            return;
-        // never order more than there is
+    private void accept(BuzzerNetwork.State state) {
+        this.state = state;
+        stock = BuzzerStock.combined(state);
+        // never order more than can come
         order.removeIf(entry -> {
-            int stock = stockOf(entry.stack);
-            entry.count = Math.min(entry.count, stock);
+            entry.count = Math.min(entry.count, orderable(entry.stack));
             return entry.count <= 0;
         });
     }
 
-    public HiveLinkNetwork.@Nullable State state() {
-        return states.get(hive);
-    }
-
-    public GlobalPos hive() {
-        return hive;
+    public BuzzerNetwork.@Nullable State state() {
+        return state;
     }
 
     public List<BigItemStack> order() {
         return order;
+    }
+
+    public int tab() {
+        return tab;
+    }
+
+    public void showTab(int tab) {
+        this.tab = tab;
+        lastTab = tab;
+        if (search != null)
+            search.visible = tab == ORDER;
     }
 
     @Override
@@ -128,26 +136,27 @@ public class HiveLinkScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT + TABS) / 2;
         String text = search == null ? "" : search.getValue();
-        search = new EditBox(font, left + 78, top + 22, 112, 10, Component.translatable("create_sticky.hive_link.search"));
+        search = new EditBox(font, left + 78, top + 22, 112, 10, Component.translatable("create_sticky.buzzer.search"));
         search.setBordered(false);
         search.setTextColor(0xFFEEEEEE);
         search.setMaxLength(50);
-        search.setHint(Component.translatable("create_sticky.hive_link.search").withStyle(ChatFormatting.GRAY));
+        search.setHint(Component.translatable("create_sticky.buzzer.search").withStyle(ChatFormatting.GRAY));
         search.setValue(text);
         search.setResponder(value -> scroll = 0);
+        search.visible = tab == ORDER;
         addRenderableWidget(search);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (links().stream().noneMatch(link -> link.pos().equals(hive))) {
+        if (links().isEmpty()) {
             onClose();
             return;
         }
-        // soon after opening too: the hive's network may have only just been loaded
+        // soon after opening too: the hives' networks may have only just been loaded
         if (++ticks % REFRESH_EVERY == 0 || ticks == 10)
-            ClientPlayNetworking.send(new HiveLinkNetwork.Refresh(hive));
+            ClientPlayNetworking.send(new BuzzerNetwork.Refresh());
     }
 
     @Override
@@ -157,76 +166,46 @@ public class HiveLinkScreen extends Screen {
 
     // ---- what is linked and in stock ----
 
-    /** The hives of the Hive Link in hand (main hand first). */
+    /** The hives of the Buzzer in hand (main hand first). */
     public List<LinkedHive> links() {
-        // the static instance: the field is still null in the constructor
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null)
             return List.of();
         for (InteractionHand hand : InteractionHand.values()) {
-            List<LinkedHive> hives = HiveLinkItem.hives(mc.player.getItemInHand(hand));
+            List<LinkedHive> hives = BuzzerItem.hives(mc.player.getItemInHand(hand));
             if (!hives.isEmpty())
                 return hives;
         }
         return List.of();
     }
 
-    public void select(GlobalPos pos) {
-        if (pos.equals(hive))
-            return;
-        hive = pos;
-        lastHive = pos;
-        order.clear();
-        scroll = 0;
-        ClientPlayNetworking.send(new HiveLinkNetwork.Refresh(pos));
+    /** The linked hives as the server last told, in the order they were linked. */
+    public List<BuzzerNetwork.Hive> hives() {
+        return state == null ? List.of() : state.hives();
     }
 
-    /** Takes {@code pos} off the Hive Link; the screen moves to another hive, or closes without one. */
+    /** Takes {@code pos} off the Buzzer; the screen closes when none is left. */
     public void unlink(GlobalPos pos) {
-        ClientPlayNetworking.send(new HiveLinkNetwork.Unlink(pos));
-        states.remove(pos);
-        if (!pos.equals(hive))
-            return;
-        links().stream().map(LinkedHive::pos).filter(other -> !other.equals(pos)).findFirst()
-            .ifPresentOrElse(this::select, this::onClose);
+        ClientPlayNetworking.send(new BuzzerNetwork.Unlink(pos));
     }
 
-    /** Where an upgrade's icon sits: the wings side by side in the second cell, the antennae in the third. */
-    private static int upgradeX(HiveUpgrade upgrade) {
-        return upgrade == HiveUpgrade.ANTENNAE ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
-            : BEES_X + BEES_STEP + 2 + 18 * upgrade.ordinal();
-    }
-
-    /** The hive is gone: no stock, a dark tab. */
-    private boolean gone(HiveLinkNetwork.@Nullable State state) {
-        return state != null && state.problem() == HiveEta.Problem.NO_HIVE;
-    }
-
-    private static String goneKey(HiveLinkNetwork.State state) {
-        return "create_sticky.hive_link.gone";
-    }
-
-    /** The network stock matching the search. */
-    public List<BigItemStack> shown() {
-        HiveLinkNetwork.State state = state();
-        if (state == null)
-            return List.of();
+    /** The stock matching the search: all hives together. */
+    public List<BuzzerStock.Entry> shown() {
         String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
         if (query.isEmpty())
-            return state.stock();
-        List<BigItemStack> shown = new ArrayList<>();
-        for (BigItemStack entry : state.stock())
-            if (entry.stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query))
+            return stock;
+        List<BuzzerStock.Entry> shown = new ArrayList<>();
+        for (BuzzerStock.Entry entry : stock)
+            if (entry.stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query))
                 shown.add(entry);
         return shown;
     }
 
-    private int stockOf(ItemStack stack) {
-        HiveLinkNetwork.State state = state();
-        if (state != null)
-            for (BigItemStack entry : state.stock())
-                if (ItemStack.isSameItemSameComponents(entry.stack, stack))
-                    return entry.count;
+    /** How many of {@code stack} hives that can reach the player have. */
+    private int orderable(ItemStack stack) {
+        for (BuzzerStock.Entry entry : stock)
+            if (ItemStack.isSameItemSameComponents(entry.stack(), stack))
+                return entry.orderable();
         return 0;
     }
 
@@ -237,7 +216,7 @@ public class HiveLinkScreen extends Screen {
         return null;
     }
 
-    /** Changes how many of {@code stack} are ordered, within the stock and the order's slots. */
+    /** Changes how many of {@code stack} are ordered, within what can come and the order's slots. */
     public void changeOrder(ItemStack stack, int by) {
         BigItemStack entry = ordered(stack);
         if (entry == null) {
@@ -246,7 +225,7 @@ public class HiveLinkScreen extends Screen {
             entry = new BigItemStack(stack.copyWithCount(1), 0);
             order.add(entry);
         }
-        entry.count = Math.max(0, Math.min(stockOf(stack), entry.count + by));
+        entry.count = Math.max(0, Math.min(orderable(stack), entry.count + by));
         if (entry.count == 0)
             order.remove(entry);
     }
@@ -254,15 +233,15 @@ public class HiveLinkScreen extends Screen {
     // ---- sending ----
 
     private @Nullable Component cannotSend() {
-        HiveLinkNetwork.State state = state();
         if (state == null)
-            return Component.translatable("create_sticky.hive_link.loading");
-        if (!state.hasNetwork())
-            return Component.translatable("create_sticky.hive_link.no_network");
-        if (state.problem() == HiveEta.Problem.NO_BEE || state.problem() == HiveEta.Problem.NO_UPGRADE || gone(state))
-            return eta(state);
+            return Component.translatable("create_sticky.buzzer.loading");
+        if (state.hives().stream().allMatch(hive -> hive.network() < 0))
+            return Component.translatable(state.hives().stream().anyMatch(BuzzerNetwork.Hive::locked)
+                ? "create_sticky.buzzer.locked" : "create_sticky.buzzer.no_network");
+        if (!BuzzerStock.anyReaches(state))
+            return eta();
         if (order.isEmpty())
-            return Component.translatable("create_sticky.hive_link.empty_order");
+            return Component.translatable("create_sticky.buzzer.empty_order");
         return null;
     }
 
@@ -272,23 +251,42 @@ public class HiveLinkScreen extends Screen {
         List<BigItemStack> items = new ArrayList<>();
         for (BigItemStack entry : order)
             items.add(new BigItemStack(entry.stack.copyWithCount(1), entry.count));
-        ClientPlayNetworking.send(new HiveLinkNetwork.Order(hive, items));
+        ClientPlayNetworking.send(new BuzzerNetwork.Order(items));
         order.clear();
         return true;
     }
 
-    private static StickyPackets.EtaReply reply(HiveLinkNetwork.State state) {
-        return new StickyPackets.EtaReply(state.seconds(), state.problem(), state.needed());
+    /**
+     * How long the order takes (the slowest of the hives it comes from), or what stops it: the problem of the hive
+     * nearest to making the trip when none can.
+     */
+    private StickyPackets.EtaReply reply() {
+        if (state == null)
+            return new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.ANTENNAE);
+        if (BuzzerStock.anyReaches(state)) {
+            Map<Integer, List<BigItemStack>> parts = BuzzerStock.split(state, order);
+            return new StickyPackets.EtaReply(BuzzerStock.seconds(state, parts), HiveEta.Problem.NONE,
+                HiveUpgrade.ANTENNAE);
+        }
+        BuzzerNetwork.Hive best = null;
+        for (BuzzerNetwork.Hive hive : BuzzerStock.preferred(state.hives()))
+            if (best == null || hive.problem().ordinal() > best.problem().ordinal())
+                best = hive;
+        return best == null ? new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.ANTENNAE)
+            : reply(best);
     }
 
-    private static Component eta(HiveLinkNetwork.State state) {
-        return DeliverToMe.text(reply(state));
+    private static StickyPackets.EtaReply reply(BuzzerNetwork.Hive hive) {
+        return new StickyPackets.EtaReply(hive.seconds(), hive.problem(), hive.needed());
+    }
+
+    private Component eta() {
+        return DeliverToMe.text(reply());
     }
 
     /** What the screen says about the trip, empty without a state (for tests). */
     public String etaText() {
-        HiveLinkNetwork.State state = state();
-        return state == null ? "" : eta(state).getString();
+        return state == null ? "" : eta().getString();
     }
 
     // ---- input ----
@@ -296,20 +294,27 @@ public class HiveLinkScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        boolean shift = event.hasShiftDown();
-        List<LinkedHive> links = links();
-        for (int i = 0; i < links.size(); i++)
+        for (int i = 0; i < 2; i++)
             if (in(mx, my, tabX(i), top - TABS - 1, 22, 21)) {
-                if (event.button() == 1)
-                    unlink(links.get(i).pos());
-                else
-                    select(links.get(i).pos());
+                showTab(i);
                 return true;
             }
-        BigItemStack stock = stockAt(mx, my);
-        if (stock != null) {
-            int step = shift ? stock.stack.getMaxStackSize() : 1;
-            changeOrder(stock.stack, event.button() == 1 ? -step : step);
+        if (tab == HIVES) {
+            int row = hiveRowAt(mx, my);
+            if (row >= 0) {
+                BuzzerNetwork.Hive hive = hives().get(row);
+                if (event.button() == 1 || in(mx, my, unlinkX(), rowY(row) + 5, 9, 9)) {
+                    unlink(hive.pos());
+                    return true;
+                }
+            }
+            return super.mouseClicked(event, doubleClick);
+        }
+        boolean shift = event.hasShiftDown();
+        BuzzerStock.Entry entry = stockAt(mx, my);
+        if (entry != null) {
+            int step = shift ? entry.stack().getMaxStackSize() : 1;
+            changeOrder(entry.stack(), event.button() == 1 ? -step : step);
             return true;
         }
         BigItemStack ordered = orderAt(mx, my);
@@ -327,6 +332,11 @@ public class HiveLinkScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (tab == HIVES) {
+            hiveScroll = Math.max(0, Math.min(Math.max(0, hives().size() - LIST_ROWS),
+                hiveScroll - (int) Math.signum(scrollY)));
+            return true;
+        }
         BigItemStack ordered = orderAt(mx, my);
         if (ordered != null) {
             changeOrder(ordered.stack, scrollY > 0 ? 1 : -1);
@@ -337,8 +347,8 @@ public class HiveLinkScreen extends Screen {
         return true;
     }
 
-    private @Nullable BigItemStack stockAt(double mx, double my) {
-        List<BigItemStack> shown = shown();
+    private BuzzerStock.@Nullable Entry stockAt(double mx, double my) {
+        List<BuzzerStock.Entry> shown = shown();
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < COLS; c++) {
                 int index = (scroll + r) * COLS + c;
@@ -353,6 +363,23 @@ public class HiveLinkScreen extends Screen {
             if (in(mx, my, left + GRID_X + 20 * i - 1, top + ORDER_Y - 1, 18, 18))
                 return order.get(i);
         return null;
+    }
+
+    /** The index of the linked hive whose row is under the mouse, or -1. */
+    private int hiveRowAt(double mx, double my) {
+        List<BuzzerNetwork.Hive> hives = hives();
+        for (int i = hiveScroll; i < Math.min(hives.size(), hiveScroll + LIST_ROWS); i++)
+            if (in(mx, my, left + LIST_X, rowY(i), ROW_W, ROW_H))
+                return i;
+        return -1;
+    }
+
+    private int rowY(int index) {
+        return top + LIST_Y + ROW_H * (index - hiveScroll);
+    }
+
+    private int unlinkX() {
+        return left + LIST_X + UNLINK_X;
     }
 
     private int tabX(int index) {
@@ -371,20 +398,16 @@ public class HiveLinkScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
-        HiveLinkNetwork.State state = state();
-        List<LinkedHive> links = links();
         // tabs behind the banner, the open one in front
-        for (int i = 0; i < links.size(); i++)
-            if (!links.get(i).pos().equals(hive))
+        for (int i = 0; i < 2; i++)
+            if (i != tab)
                 tab(graphics, i, false);
         sprite(graphics, left, top, 0, 0, WIDTH, HEIGHT);
-        for (int i = 0; i < links.size(); i++)
-            if (links.get(i).pos().equals(hive))
-                tab(graphics, i, true);
+        tab(graphics, tab, true);
 
-        Component title = state == null || state.name().isBlank()
-            ? Component.translatable("block.create_sticky.apiary")
-            : Component.literal(state.name());
+        List<BuzzerNetwork.Hive> hives = hives();
+        Component title = Component.translatable(tab == HIVES ? "create_sticky.buzzer.hives_title"
+            : "item.create_sticky.buzzer", hives.size(), BuzzerItem.MAX_HIVES);
         graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 6, TITLE, false);
         honeyDrop(graphics, ticks + delta);
 
@@ -392,56 +415,33 @@ public class HiveLinkScreen extends Screen {
         if (state == null)
             return;
 
-        // network light and waiting packages
-        sprite(graphics, left + 43, top + 23, state.hasNetwork() ? 164 : 170, 200, 6, 6);
-        String waiting = String.valueOf(state.waiting());
+        // network light and waiting packages, of all the hives
+        boolean network = hives.stream().anyMatch(hive -> hive.network() >= 0);
+        sprite(graphics, left + 43, top + 23, network ? 164 : 170, 200, 6, 6);
+        String waiting = String.valueOf(hives.stream().mapToInt(BuzzerNetwork.Hive::waiting).sum());
         graphics.text(font, waiting, left + 210 - font.width(waiting) / 2, top + 22, 0xFFF0E6D2, false);
 
-        // honey
+        // honey, all the hives' together
+        int honey = hives.stream().mapToInt(BuzzerNetwork.Hive::honeyMb).sum();
+        int capacity = hives.stream().mapToInt(BuzzerNetwork.Hive::capacityMb).sum();
         int tank = TANK_BOTTOM - TANK_TOP;
-        int filled = state.capacityMb() <= 0 ? 0 : Math.round(tank * Math.min(1f, state.honeyMb() / (float) state.capacityMb()));
-        tank(graphics, filled);
+        tank(graphics, capacity <= 0 ? 0 : Math.round(tank * Math.min(1f, honey / (float) capacity)));
 
-        // stock
-        List<BigItemStack> shown = shown();
-        for (int r = 0; r < ROWS; r++)
-            for (int c = 0; c < COLS; c++) {
-                int index = (scroll + r) * COLS + c;
-                if (index >= shown.size())
-                    break;
-                BigItemStack entry = shown.get(index);
-                int x = left + GRID_X + 20 * c, y = top + GRID_Y + 20 * r;
-                BigItemStack ordered = ordered(entry.stack);
-                int remaining = entry.count - (ordered == null ? 0 : ordered.count);
-                graphics.item(entry.stack, x, y);
-                graphics.itemDecorations(font, entry.stack, x, y, count(remaining));
-                if (in(mx, my, x - 1, y - 1, 18, 18))
-                    graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
-            }
-        if (shown.isEmpty()) {
-            Component empty = Component.translatable(gone(state) ? goneKey(state)
-                : state.hasNetwork() ? "create_sticky.hive_link.nothing" : "create_sticky.hive_link.no_network_short");
-            graphics.text(font, empty.getVisualOrderText(), left + 128 - font.width(empty) / 2, top + 72, 0xFFD8C8B0, false);
-        }
+        if (tab == HIVES)
+            hiveList(graphics, hives, mx, my);
+        else
+            orderTab(graphics, mx, my);
 
-        // order
-        for (int i = 0; i < order.size(); i++) {
-            BigItemStack entry = order.get(i);
-            int x = left + GRID_X + 20 * i, y = top + ORDER_Y;
-            graphics.item(entry.stack, x, y);
-            graphics.itemDecorations(font, entry.stack, x, y, count(entry.count));
-            if (in(mx, my, x - 1, y - 1, 18, 18))
-                graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
-        }
-
-        // Mechanical Bees at home: one buzzes in the cell, or sits still with none home; then the upgrades
+        // Mechanical Bees at home in all the hives: one buzzes in the cell, or sits still with none home; then the
+        // upgrades any hive has
+        int bees = hives.stream().mapToInt(BuzzerNetwork.Hive::bees).sum();
         int bx = left + BEES_X, by = top + 156;
-        bee(graphics, state.bees() > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
-        graphics.text(font, String.valueOf(state.bees()), bx + 23, by + 5, DARK_TEXT, false);
+        bee(graphics, bees > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
+        graphics.text(font, String.valueOf(bees), bx + 23, by + 5, DARK_TEXT, false);
         for (HiveUpgrade upgrade : HiveUpgrade.values()) {
             int ux = left + upgradeX(upgrade), uy = by + 1;
             graphics.item(new ItemStack(upgrade.item()), ux, uy);
-            if (!upgrade.in(state.upgrades()))
+            if (hives.stream().noneMatch(hive -> upgrade.in(hive.upgrades())))
                 graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0302418);
         }
 
@@ -450,14 +450,101 @@ public class HiveLinkScreen extends Screen {
         boolean hover = in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H);
         if (hover && blocked == null)
             sprite(graphics, left + SEND_X, top + SEND_Y, 48, 200, SEND_W, 20);
-        Component send = Component.translatable("create_sticky.hive_link.send");
+        Component send = Component.translatable("create_sticky.buzzer.send");
         graphics.text(font, send.getVisualOrderText(), left + SEND_X + 8, top + SEND_Y + 6,
             blocked == null ? 0xFF3E3E3E : 0xFF7A7A7A, false);
-        Component eta = DeliverToMe.shortText(reply(state));
+        StickyPackets.EtaReply reply = reply();
+        Component eta = DeliverToMe.shortText(reply);
         graphics.text(font, eta.getVisualOrderText(), left + ETA_X + (ETA_W - font.width(eta)) / 2, top + ETA_Y + 2,
-            state.problem() == HiveEta.Problem.NONE ? 0xFFB6E58A : 0xFFFF9A7A, false);
+            reply.problem() == HiveEta.Problem.NONE ? 0xFFB6E58A : 0xFFFF9A7A, false);
 
-        tooltips(graphics, state, links, blocked, mx, my);
+        tooltips(graphics, hives, blocked, mx, my);
+    }
+
+    private void orderTab(GuiGraphicsExtractor graphics, int mx, int my) {
+        List<BuzzerStock.Entry> shown = shown();
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < COLS; c++) {
+                int index = (scroll + r) * COLS + c;
+                if (index >= shown.size())
+                    break;
+                BuzzerStock.Entry entry = shown.get(index);
+                int x = left + GRID_X + 20 * c, y = top + GRID_Y + 20 * r;
+                BigItemStack ordered = ordered(entry.stack());
+                graphics.item(entry.stack(), x, y);
+                graphics.itemDecorations(font, entry.stack(), x, y, "");
+                if (entry.greyed()) {
+                    // no hive that has it can fly here: dimmed, with how many there are
+                    drawCount(graphics, x, y, entry.total());
+                    graphics.fill(x, y, x + 16, y + 16, 0xB0302418);
+                } else
+                    drawCount(graphics, x, y, entry.orderable() - (ordered == null ? 0 : ordered.count));
+                if (in(mx, my, x - 1, y - 1, 18, 18))
+                    graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
+            }
+        if (shown.isEmpty()) {
+            Component empty = Component.translatable(hives().stream().anyMatch(hive -> hive.network() >= 0)
+                ? "create_sticky.buzzer.nothing" : "create_sticky.buzzer.no_network_short");
+            graphics.text(font, empty.getVisualOrderText(), left + 128 - font.width(empty) / 2, top + 72, 0xFFD8C8B0,
+                false);
+        }
+        for (int i = 0; i < order.size(); i++) {
+            BigItemStack entry = order.get(i);
+            int x = left + GRID_X + 20 * i, y = top + ORDER_Y;
+            graphics.item(entry.stack, x, y);
+            graphics.itemDecorations(font, entry.stack, x, y, "");
+            drawCount(graphics, x, y, entry.count);
+            if (in(mx, my, x - 1, y - 1, 18, 18))
+                graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
+        }
+    }
+
+    /** Every linked hive, a row each: what it is, where, its upgrades, honey and bees, and a button to unlink it. */
+    private void hiveList(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Hive> hives, int mx, int my) {
+        for (int i = hiveScroll; i < Math.min(hives.size(), hiveScroll + LIST_ROWS); i++) {
+            BuzzerNetwork.Hive hive = hives.get(i);
+            int x = left + LIST_X, y = rowY(i);
+            sprite(graphics, x, y, 0, 224, ROW_W, ROW_H);
+            boolean over = in(mx, my, x, y, ROW_W, ROW_H);
+            graphics.item(new ItemStack(StickyItems.APIARY), x + 2, y + 2);
+            if (hive.isGone())
+                graphics.fill(x + 2, y + 2, x + 18, y + 18, 0xAA2A1A1A);
+            graphics.text(font, font.plainSubstrByWidth(name(hive), 74), x + 22, y + 1, DARK_TEXT, false);
+            boolean reaches = BuzzerStock.reaches(hive);
+            Component where = reaches ? whereShort(hive) : DeliverToMe.shortText(reply(hive));
+            graphics.text(font, font.plainSubstrByWidth(where.getString(), 74), x + 22, y + 10,
+                reaches ? SOFT_TEXT : RED_TEXT, false);
+            for (HiveUpgrade upgrade : HiveUpgrade.values()) {
+                int ux = x + 98 + 17 * upgrade.ordinal(), uy = y + 2;
+                graphics.item(new ItemStack(upgrade.item()), ux, uy);
+                if (!upgrade.in(hive.upgrades()))
+                    graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0D8B878);
+            }
+            // honey: a little gauge; then the bees at home
+            int gauge = hive.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, hive.honeyMb()
+                / (float) hive.capacityMb()));
+            graphics.fill(x + 150, y + 3, x + 154, y + 17, 0xFF5A3A1E);
+            graphics.fill(x + 151, y + 17 - gauge, x + 153, y + 17, 0xFFF2A51F);
+            String bees = String.valueOf(hive.bees());
+            graphics.text(font, bees, x + 163 - font.width(bees) / 2, y + 6, DARK_TEXT, false);
+            boolean overUnlink = in(mx, my, unlinkX(), y + 5, 9, 9);
+            sprite(graphics, unlinkX(), y + 5, overUnlink ? 196 : 186, 224, 9, 9);
+            if (over && !overUnlink)
+                graphics.fill(x + 1, y + 1, x + ROW_W - 1, y + ROW_H - 1, 0x20FFFFFF);
+        }
+    }
+
+    private static String name(BuzzerNetwork.Hive hive) {
+        if (!hive.name().isBlank())
+            return hive.name();
+        BlockPos pos = hive.pos().pos();
+        return Component.translatable("create_sticky.buzzer.at", pos.getX(), pos.getY(), pos.getZ()).getString();
+    }
+
+    /** How far the hive is, or which world it is in. */
+    private static Component whereShort(BuzzerNetwork.Hive hive) {
+        return hive.distance() >= 0 ? Component.translatable("create_sticky.buzzer.distance", hive.distance())
+            : dimension(hive.pos());
     }
 
     /**
@@ -469,10 +556,12 @@ public class HiveLinkScreen extends Screen {
         if (beeModel == null && minecraft.level != null) {
             beeModel = StickyEntityTypes.COURIER_BEE.create(minecraft.level, EntitySpawnReason.LOAD);
             // never added to the level, but rendering asks for an id: one no real entity has
-            if (beeModel != null)
+            if (beeModel != null) {
                 beeModel.setId(-4200);
+                beeModel.showcase();
+            }
         }
-        Bee bee = beeModel;
+        CourierBee bee = beeModel;
         if (bee == null)
             return;
         EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(bee).createRenderState(bee, 1);
@@ -490,6 +579,12 @@ public class HiveLinkScreen extends Screen {
         Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(tilt);
         graphics.entity(render, BEE_SCALE, new Vector3f(0, BEE_MIDDLE, 0), rotation, tilt,
             x0, y0, x1, y1);
+    }
+
+    /** Where an upgrade's icon sits: the wings side by side in the second cell, the antennae in the third. */
+    private static int upgradeX(HiveUpgrade upgrade) {
+        return upgrade == HiveUpgrade.ANTENNAE ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
+            : BEES_X + BEES_STEP + 2 + 18 * upgrade.ordinal();
     }
 
     /**
@@ -532,85 +627,134 @@ public class HiveLinkScreen extends Screen {
         }
     }
 
+    /** The Order tab (the Buzzer) and the Hives tab (an Apiary). */
     private void tab(GuiGraphicsExtractor graphics, int index, boolean open) {
         int x = tabX(index), y = top - TABS - (open ? 1 : 0);
         sprite(graphics, x, y, open ? 22 : 0, 200, 22, 21);
-        graphics.item(new ItemStack(StickyItems.APIARY), x + 3, y + 3);
-        List<LinkedHive> links = links();
-        if (index < links.size() && gone(states.get(links.get(index).pos())))
-            graphics.fill(x + 3, y + 3, x + 19, y + 19, 0xAA2A1A1A);
+        graphics.item(new ItemStack(index == ORDER ? StickyItems.BUZZER : StickyItems.APIARY), x + 3, y + 3);
     }
 
-    private void tooltips(GuiGraphicsExtractor graphics, HiveLinkNetwork.State state, List<LinkedHive> links,
+    private void tooltips(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Hive> hives,
                           @Nullable Component blocked, int mx, int my) {
-        for (int i = 0; i < links.size(); i++)
+        for (int i = 0; i < 2; i++)
             if (in(mx, my, tabX(i), top - TABS - 1, 22, 21)) {
-                LinkedHive link = links.get(i);
-                HiveLinkNetwork.State known = states.get(link.pos());
-                List<Component> lines = new ArrayList<>();
-                lines.add(known != null && !known.name().isBlank() ? Component.literal(known.name())
-                    : HiveLinkItem.describe(link));
-                BlockPos pos = link.pos().pos();
-                lines.add(Component.translatable("create_sticky.hive_link.where", pos.getX(), pos.getY(), pos.getZ(),
-                    dimension(link.pos())).withStyle(ChatFormatting.GRAY));
-                if (gone(known))
-                    lines.add(Component.translatable(goneKey(known)).withStyle(ChatFormatting.RED));
-                lines.add(Component.translatable("create_sticky.hive_link.unlink_hint").withStyle(ChatFormatting.DARK_GRAY));
+                tooltip(graphics, List.of(Component.translatable(i == ORDER ? "create_sticky.buzzer.tab_order"
+                    : "create_sticky.buzzer.tab_hives")), mx, my);
+                return;
+            }
+        if (tab == HIVES) {
+            int row = hiveRowAt(mx, my);
+            if (row >= 0) {
+                hiveTooltip(graphics, hives.get(row), mx, my);
+                return;
+            }
+        } else {
+            BuzzerStock.Entry entry = stockAt(mx, my);
+            if (entry != null) {
+                List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, entry.stack()));
+                lines.add(Component.translatable("create_sticky.buzzer.in_stock", entry.orderable())
+                    .withStyle(ChatFormatting.GOLD));
+                if (entry.blocked() != null) {
+                    // some (or all) of it is at a hive that can't fly here: why
+                    lines.add(Component.translatable(entry.greyed() ? "create_sticky.buzzer.cannot_reach"
+                            : "create_sticky.buzzer.more_cannot_reach", entry.total() - entry.orderable(),
+                        name(entry.blocked())).withStyle(ChatFormatting.RED));
+                    lines.add(DeliverToMe.text(reply(entry.blocked())).copy().withStyle(ChatFormatting.GRAY));
+                }
+                if (!entry.greyed())
+                    lines.add(Component.translatable("create_sticky.buzzer.stock_hint")
+                        .withStyle(ChatFormatting.DARK_GRAY));
                 tooltip(graphics, lines, mx, my);
                 return;
             }
-        BigItemStack stock = stockAt(mx, my);
-        if (stock != null) {
-            List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, stock.stack));
-            lines.add(Component.translatable("create_sticky.hive_link.in_stock", stock.count).withStyle(ChatFormatting.GOLD));
-            lines.add(Component.translatable("create_sticky.hive_link.stock_hint").withStyle(ChatFormatting.DARK_GRAY));
-            tooltip(graphics, lines, mx, my);
-            return;
-        }
-        BigItemStack ordered = orderAt(mx, my);
-        if (ordered != null) {
-            List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, ordered.stack));
-            lines.add(Component.translatable("create_sticky.hive_link.ordered_count", ordered.count).withStyle(ChatFormatting.GOLD));
-            lines.add(Component.translatable("create_sticky.hive_link.order_hint").withStyle(ChatFormatting.DARK_GRAY));
-            tooltip(graphics, lines, mx, my);
-            return;
+            BigItemStack ordered = orderAt(mx, my);
+            if (ordered != null) {
+                List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, ordered.stack));
+                lines.add(Component.translatable("create_sticky.buzzer.ordered_count", ordered.count)
+                    .withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("create_sticky.buzzer.order_hint").withStyle(ChatFormatting.DARK_GRAY));
+                tooltip(graphics, lines, mx, my);
+                return;
+            }
         }
         if (in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H)) {
-            tooltip(graphics, List.of(blocked != null ? blocked.copy().withStyle(ChatFormatting.RED) : eta(state)), mx, my);
+            tooltip(graphics, List.of(blocked != null ? blocked.copy().withStyle(ChatFormatting.RED) : eta()), mx, my);
             return;
         }
         if (in(mx, my, left + 37, top + 17, 18, 18)) {
-            tooltip(graphics, List.of(Component.translatable(state.hasNetwork() ? "create_sticky.hive_link.network"
-                : "create_sticky.hive_link.no_network")), mx, my);
+            boolean network = hives.stream().anyMatch(hive -> hive.network() >= 0);
+            tooltip(graphics, List.of(Component.translatable(network ? "create_sticky.buzzer.network"
+                : "create_sticky.buzzer.no_network")), mx, my);
             return;
         }
         if (in(mx, my, left + 201, top + 19, 19, 14)) {
-            tooltip(graphics, List.of(Component.translatable("create_sticky.hive_link.waiting", state.waiting())), mx, my);
+            tooltip(graphics, List.of(Component.translatable("create_sticky.buzzer.waiting",
+                hives.stream().mapToInt(BuzzerNetwork.Hive::waiting).sum())), mx, my);
             return;
         }
         if (in(mx, my, left + TANK_X - 3, top + TANK_TOP - 2, TANK_W + 6, TANK_BOTTOM - TANK_TOP + 4)) {
-            tooltip(graphics, List.of(Component.translatable("create_sticky.hive_link.honey", state.honeyMb(),
-                state.capacityMb())), mx, my);
+            tooltip(graphics, List.of(Component.translatable("create_sticky.buzzer.honey",
+                hives.stream().mapToInt(BuzzerNetwork.Hive::honeyMb).sum(),
+                hives.stream().mapToInt(BuzzerNetwork.Hive::capacityMb).sum())), mx, my);
             return;
         }
         if (in(mx, my, left + BEES_X, top + 156, BEES_W, 18)) {
             List<Component> lines = new ArrayList<>();
-            lines.add(Component.translatable("create_sticky.hive_link.bees", state.bees()));
-            if (state.out() > 0)
-                lines.add(Component.translatable("create_sticky.hive_link.out", state.out())
-                    .withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("create_sticky.buzzer.bees",
+                hives.stream().mapToInt(BuzzerNetwork.Hive::bees).sum()));
+            int out = hives.stream().mapToInt(BuzzerNetwork.Hive::out).sum();
+            if (out > 0)
+                lines.add(Component.translatable("create_sticky.buzzer.out", out).withStyle(ChatFormatting.GRAY));
             tooltip(graphics, lines, mx, my);
             return;
         }
         for (HiveUpgrade upgrade : HiveUpgrade.values())
             if (in(mx, my, left + upgradeX(upgrade), top + 157, 16, 16)) {
-                tooltip(graphics, List.of(upgrade.displayName(), Component.translatable(upgrade.in(state.upgrades())
-                    ? "create_sticky.hive_link.fitted" : "create_sticky.hive_link.not_fitted")
-                    .withStyle(ChatFormatting.GRAY)), mx, my);
+                List<Component> lines = new ArrayList<>();
+                lines.add(upgrade.displayName());
+                List<String> fitted = hives.stream().filter(hive -> upgrade.in(hive.upgrades()))
+                    .map(BuzzerScreen::name).toList();
+                lines.add((fitted.isEmpty() ? Component.translatable("create_sticky.buzzer.not_fitted")
+                    : Component.translatable("create_sticky.buzzer.fitted_in", String.join(", ", fitted)))
+                    .withStyle(ChatFormatting.GRAY));
+                tooltip(graphics, lines, mx, my);
                 return;
             }
     }
 
+    /** All that is known of a linked hive. */
+    private void hiveTooltip(GuiGraphicsExtractor graphics, BuzzerNetwork.Hive hive, int mx, int my) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal(name(hive)).withStyle(ChatFormatting.GOLD));
+        BlockPos pos = hive.pos().pos();
+        lines.add(Component.translatable("create_sticky.buzzer.where", pos.getX(), pos.getY(), pos.getZ(),
+            dimension(hive.pos())).withStyle(ChatFormatting.GRAY));
+        if (hive.isGone()) {
+            lines.add(Component.translatable("create_sticky.buzzer.gone").withStyle(ChatFormatting.RED));
+        } else {
+            if (hive.distance() >= 0)
+                lines.add(Component.translatable("create_sticky.buzzer.distance", hive.distance())
+                    .withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(hive.locked() ? "create_sticky.buzzer.locked"
+                    : hive.network() >= 0 ? "create_sticky.buzzer.network" : "create_sticky.buzzer.no_network")
+                .withStyle(hive.network() >= 0 ? ChatFormatting.GRAY : ChatFormatting.RED));
+            lines.add(Component.translatable("create_sticky.buzzer.bees", hive.bees()));
+            if (hive.out() > 0)
+                lines.add(Component.translatable("create_sticky.buzzer.out", hive.out()).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("create_sticky.buzzer.honey", hive.honeyMb(), hive.capacityMb()));
+            lines.add(Component.translatable("create_sticky.buzzer.waiting", hive.waiting()));
+            List<String> fitted = new ArrayList<>();
+            for (HiveUpgrade upgrade : HiveUpgrade.values())
+                if (upgrade.in(hive.upgrades()))
+                    fitted.add(upgrade.displayName().getString());
+            lines.add(Component.translatable("create_sticky.buzzer.upgrades",
+                fitted.isEmpty() ? "-" : String.join(", ", fitted)).withStyle(ChatFormatting.GRAY));
+            lines.add(DeliverToMe.text(reply(hive)).copy().withStyle(BuzzerStock.reaches(hive) ? ChatFormatting.GREEN
+                : ChatFormatting.RED));
+        }
+        lines.add(Component.translatable("create_sticky.buzzer.unlink_hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip(graphics, lines, mx, my);
+    }
 
     private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mx, int my) {
         graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mx, my);
@@ -621,11 +765,36 @@ public class HiveLinkScreen extends Screen {
         return Component.translatableWithFallback("create_sticky.dimension." + id.getPath(), id.toString());
     }
 
-    private static String count(int count) {
-        if (count < 1000)
-            return String.valueOf(count);
-        if (count < 1_000_000)
-            return (count / 100) / 10f + "k";
-        return (count / 100_000) / 10f + "m";
+    /** {@code count} in Create's small digits at the bottom right of the item at x, y, as its Stock Keeper shows it. */
+    private static void drawCount(GuiGraphicsExtractor graphics, int x, int y, int count) {
+        String text = count >= 1_000_000 ? count / 1_000_000 + "m"
+            : count >= 10_000 ? count / 1000 + "k"
+            : count >= 1000 ? count * 10 / 1000 / 10f + "k"
+            : count >= 100 ? String.valueOf(count) : " " + count;
+        AllGuiTextures numbers = AllGuiTextures.NUMBERS;
+        int at = (int) Math.floor(-text.length() * 2.5);
+        for (char c : text.toCharArray()) {
+            int u = (c - '0') * 6, w = numbers.getWidth();
+            switch (c) {
+                case ' ' -> {
+                    at += 4;
+                    continue;
+                }
+                case '.' -> {
+                    w = 3;
+                    u = 60;
+                }
+                case 'k' -> u = 64;
+                case 'm' -> {
+                    w = 7;
+                    u = 70;
+                }
+                default -> {
+                }
+            }
+            graphics.blit(RenderPipelines.GUI_TEXTURED, numbers.location, x + 14 + at, y + 10,
+                numbers.getStartX() + u, numbers.getStartY(), w, numbers.getHeight(), 256, 256);
+            at += w - 1;
+        }
     }
 }

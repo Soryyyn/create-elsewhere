@@ -56,11 +56,17 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Receiving.** What bees bring goes into the hive's arrived slots; funnels, hoppers and chutes take it out from
   there. A hive with no room left sends the bee home with the stack, and the sending hive tries again later.
   Redstone power closes a hive: it takes nothing while powered.
-- **Hive Link.** A handheld remote (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to 8
-  hives; sneak-use a hive or right-click its tab to unlink it. Use it anywhere to open its order screen, from any
-  distance and dimension: a tab per linked hive, that hive's network stock, the order, its honey and bees, and Send
-  to me with the flight time. While the screen is open, and a minute after, the hive and the blocks on its network
-  stay loaded, so ordering works from far away.
+- **Buzzer.** A pager for your hives (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to
+  8 hives; sneak-use a hive to unlink it. Use it anywhere to open its screen, from any distance and dimension:
+  - **Order tab:** one stock of every linked hive's network together (two hives on the same network count it once),
+    the order, all their honey and bees, and Send to me with the flight time. You order items, not hives: each stack
+    comes from the nearest hive that has it and can fly to you, same dimension first; if one doesn't have enough, the
+    next adds the rest. Items only hives that can't reach you have are greyed out, with the reason (no Homing
+    Antennae, no wings for the dimension you're in, no bee, the hive is gone or locked).
+  - **Hives tab:** every linked hive with its name, distance (or dimension), upgrades, honey and bees, and a cross to
+    unlink it from afar (or right click the row); hover a row for all of it.
+  - While the screen is open, and a minute after, the hives and the blocks on their networks stay loaded, so ordering
+    works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
 - **Slime Rebounder.** A slime pad on an andesite casing (a slime block over an andesite casing) that throws on what
@@ -73,7 +79,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     fall damage, and walking over it does nothing.
   - To aim it elsewhere, break it and place it again (Create's wrench re-aiming is for ejectors only).
 - **Ponder.** Hold W over Honey Grease, a Grease Tube, the Slime Rebounder, a Honeycomb Block or an Encased Fan for
-  scenes on bulk waxing, Honey Grease and the rebounder. The Apiary and Hive Link are in Create's High Logistics
+  scenes on bulk waxing, Honey Grease and the rebounder. The Apiary and Buzzer are in Create's High Logistics
   tag, the Slime Rebounder in Item Transportation. (The Apiary's scenes come back after its redesign.)
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
@@ -165,16 +171,17 @@ The numbers are in `StickyConfig`.
   bee colour (`textures/palettes/bee_key.png`) becomes the one in `textures/palettes/bee_mechanical.png`, both from
   `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
-- Hive Link: `textures/item/hive_link.png`.
+- Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
 - Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
 - Slime Rebounder: `models/block/slime_rebounder.json`, built from Create's andesite casing and the vanilla slime
   block textures (by reference, nothing copied): a casing base, a backboard on the side opposite the throw and a
   slime cube with an inner core like the slime block's. Facing north it throws north, so the backboard is south.
-- Hive Link screen: `textures/gui/hive_link.png`, 256x256, written by `tools/hive_link_gui.py` (a hive box: wooden
+- Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a hive box: wooden
   frame with brass corners, honey-glazed wax banner, the dark hive with a faint honeycomb for the stock, a wax shelf
   for the order, wax cells for the bees, a honey Send button over a plaque for the flight time, the entrance at the
-  bottom). The screen is the top 256x196; below it are the sprites (linked hive tab and open tab, Send to me hovered,
-  the network lights), listed at the top of the tool, used by `HiveLinkScreen`. The screen draws the rest: Create's
+  bottom). The screen is the top 256x196; below it are the sprites (tab and open tab, Send to me hovered,
+  the network lights, a Hives tab row's wax plate and its unlink cross), listed at the top of the tool, used by
+  `BuzzerScreen`. The screen draws the rest: Create's
   honey in the tank, moving as in the world, the drop running down the frame, a Mechanical Bee buzzing in the bee
   cell (sitting still when none are at home) and the hive's upgrades.
 - Honey Blob: vanilla's slimeball recoloured to honey as the game loads (`paletted_permutations` in

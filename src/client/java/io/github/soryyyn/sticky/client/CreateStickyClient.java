@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.client;
 
-import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
-import io.github.soryyyn.sticky.link.HiveLinkNetwork;
+import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
+import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.sticky.client.hive.HiveTooltipBehaviour;
@@ -39,8 +39,8 @@ public class CreateStickyClient implements ClientModInitializer {
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
             new io.github.soryyyn.sticky.client.ponder.StickyPonderPlugin());
-        ClientPlayNetworking.registerGlobalReceiver(HiveLinkNetwork.State.TYPE,
-            (state, context) -> HiveLinkScreen.receive(state));
+        ClientPlayNetworking.registerGlobalReceiver(BuzzerNetwork.State.TYPE,
+            (state, context) -> BuzzerScreen.receive(state));
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.sticky.registry.StickyMenuTypes.APIARY,
             io.github.soryyyn.sticky.client.hive.ApiaryScreen::new);
