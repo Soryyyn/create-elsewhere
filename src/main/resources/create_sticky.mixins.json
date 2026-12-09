@@ -10,7 +10,8 @@
     "EntityEjectorFlightMixin",
     "EntityLauncherMixin",
     "KineticBlockEntityGreaseMixin",
-    "KineticNetworkGreaseMixin"
+    "KineticNetworkGreaseMixin",
+    "ThickFluidMixin"
   ],
   "injectors": {
     "defaultRequire": 1

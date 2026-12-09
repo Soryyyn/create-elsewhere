@@ -146,7 +146,8 @@ A magma cube in a cage eats what a factory throws away and heats with it.
   value) is Heat or Disperse. Dispersing, it is a trash can: it takes whole stacks and destroys one item a second,
   with no heat and its fuel kept.
 - **Liquid Magma.** A heated mixer melts a magma cream into 100 mB; lava (100 mB) and a magma cream make 200 mB, no
-  heat needed. A press compacts 100 mB back into a magma cream.
+  heat needed. A press compacts 100 mB back into a magma cream. It is lava (it sets you on fire and burns, water
+  turns it to obsidian or cobblestone) but thick like Molten Wax: Slowness II, slow swimming, you sink very slowly.
 - **Brulee Base.** A mixer stirs a magma cream, an egg and a honey bottle into it (the bottle comes back). A spout
   burns its top with 250 mB of Liquid Magma: a Magma Brulee.
 - **Heat Pipe** (crafted as Create's fluid pipe, in iron: an iron ingot between two iron sheets, makes 4). Carries
@@ -178,7 +179,8 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
 
 ## Wax
 
-- **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB.
+- **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
+  fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
 - **Beeswax Polish.** Waxes copper like a honeycomb: one block, or sneak for the 3x3 patch facing you, and the copper
   golem. 50 uses; the empty Polish Tin (iron sheet + white wool) fills with 1000 mB of Molten Wax at a spout.
 - **Patina Spray.** Ages copper one stage per spray: one block, the 3x3 patch when sneaking, or the copper golem.

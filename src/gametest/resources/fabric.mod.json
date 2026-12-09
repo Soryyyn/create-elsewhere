@@ -18,6 +18,7 @@
       "io.github.soryyyn.sticky.gametest.HarvestClientGameTest",
       "io.github.soryyyn.sticky.gametest.MagmaClientGameTest",
       "io.github.soryyyn.sticky.gametest.HeatClientGameTest",
+      "io.github.soryyyn.sticky.gametest.ThickFluidClientGameTest",
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
