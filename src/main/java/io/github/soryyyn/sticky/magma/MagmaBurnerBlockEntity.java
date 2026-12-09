@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * read it as they read a blaze burner's.
  * <ul>
  * <li>Heating, it burns what it eats for {@link MagmaFuel#ticks} each, Liquid Magma from its tank 100 mB at a time, up
- * to {@link MagmaFuel#MAX}; it takes nothing more when full. A Magma Brulee superheats it. With nothing to heat above it,
+ * to {@link MagmaFuel#MAX}; it takes only what fits, except nearly out, when it takes anything and fills to the top. A Magma Brulee superheats it. With nothing to heat above it,
  * it pauses and keeps its fuel.</li>
  * <li>Dispersing, it destroys one item a second and gives no heat.</li>
  * </ul>
@@ -95,9 +95,9 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
         return filtering == null || filtering.test(stack);
     }
 
-    /** Whether there is room for {@code stack}'s heat (heating). */
+    /** Whether there is room for {@code stack}'s heat (heating); nearly out, it takes anything and fills up. */
     public boolean fits(ItemStack stack) {
-        return burn + superheat + MagmaFuel.ticks(stack) <= MagmaFuel.MAX;
+        return heat() + MagmaFuel.ticks(stack) <= MagmaFuel.MAX || heat() < MagmaFuel.FADING;
     }
 
     /** Ticks of heat left, superheat included. */
@@ -155,10 +155,11 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
 
     /** Burns one of {@code stack}: its heat, or superheat. */
     private void eat(ItemStack stack) {
+        int ticks = Math.min(MagmaFuel.ticks(stack), MagmaFuel.MAX - heat());
         if (MagmaFuel.superheats(stack))
-            superheat += MagmaFuel.ticks(stack);
+            superheat += ticks;
         else
-            burn += MagmaFuel.ticks(stack);
+            burn += ticks;
         if (level instanceof ServerLevel server) {
             BlockPos pos = getBlockPos();
             server.playSound(null, pos, SoundEvents.MAGMA_CUBE_SQUISH_SMALL, SoundSource.BLOCKS, 0.5f,

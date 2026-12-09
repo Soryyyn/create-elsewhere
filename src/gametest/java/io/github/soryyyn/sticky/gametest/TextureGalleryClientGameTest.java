@@ -127,13 +127,15 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof ApiaryBlockEntity hive)
                         hive.honey().fill(hive.honey().capacityMillibuckets() * i / 4);
             });
-            // the burners: no fuel (small cube), a block of coal (medium), coal blocks and a brulee (large, superheated)
+            // the burners: no fuel (small cube), three coal (medium), a brulee and magma cream (large, superheated)
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(new BlockPos(-2, Y + 1, 32)) instanceof MagmaBurnerBlockEntity heated)
-                    heated.feedByHand(new ItemStack(Items.COAL_BLOCK));
+                    for (int i = 0; i < 3; i++)
+                        heated.feedByHand(new ItemStack(Items.COAL));
                 if (s.overworld().getBlockEntity(new BlockPos(0, Y + 1, 32)) instanceof MagmaBurnerBlockEntity hot) {
-                    hot.feedByHand(new ItemStack(Items.COAL_BLOCK));
                     hot.feedByHand(new ItemStack(StickyItems.MAGMA_BRULEE));
+                    for (int i = 0; i < 3; i++)
+                        hot.feedByHand(new ItemStack(Items.MAGMA_CREAM));
                 }
                 if (s.overworld().getBlockEntity(new BlockPos(2, Y + 1, 32)) instanceof MagmaBurnerBlockEntity trash)
                     trash.setMode(MagmaBurnerMode.DISPERSE);

@@ -11,13 +11,19 @@ import net.minecraft.world.item.Items;
  * how long the heat lasts, except a Magma Brulee, which superheats.
  */
 public final class MagmaFuel {
-    /** How much heat a burner holds: 500 s, like a blaze burner. */
-    public static final int MAX = 10000;
+    /** How much heat a burner holds: 1000 s. */
+    public static final int MAX = 20000;
     /** Under this much heat left it fades, like a blaze burner. */
     public static final int FADING = 125;
-    public static final int JUNK = 100, WOOD = 300, COAL = 600, LAVA = 1200, MAGMA_CREAM = 1800, COAL_BLOCK = 5400;
-    /** A Magma Brulee: superheated for 160 s, like a blaze cake. */
-    public static final int BRULEE = 3200;
+    /**
+     * Half again as long as in a blaze burner: wood 22.5 s, coal 120 s; magma cream 180 s; junk, which a blaze burner
+     * won't take, 5 s.
+     */
+    public static final int JUNK = 100, WOOD = 450, COAL = 2400, MAGMA_CREAM = 3600;
+    /** A lava bucket or a block of coal fills it: 1000 s (a blaze burner gets 1000 s and 800 s). */
+    public static final int LAVA = MAX, COAL_BLOCK = MAX;
+    /** A Magma Brulee: superheated for 320 s, twice a blaze cake. */
+    public static final int BRULEE = 6400;
     /** 100 mB of Liquid Magma (in droplets) heats as long as the magma cream it melts from. */
     public static final int MAGMA_DROPLETS = 8100;
 

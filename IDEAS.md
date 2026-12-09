@@ -38,15 +38,16 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
     | Fed | Heat | Lasts |
     |---|---|---|
     | Junk (anything that isn't fuel) | heated | 5 s |
-    | Wood (logs, planks, sticks, wooden items) | heated | 15 s |
-    | Coal, charcoal | heated | 30 s |
-    | Block of coal | heated | 270 s |
-    | Lava bucket | heated | 60 s |
-    | Magma cream | heated | 90 s |
-    | Liquid Magma by pipe | heated | 100 mB per 90 s, the same as the magma cream it melts from |
-    | Magma Brulee | superheated | 160 s, like a blaze cake (3200 ticks in Create) |
+    | Wood (logs, planks, sticks, wooden items) | heated | 22.5 s |
+    | Coal, charcoal | heated | 120 s |
+    | Block of coal | heated | fills it, 1000 s |
+    | Lava bucket | heated | fills it, 1000 s |
+    | Magma cream | heated | 180 s |
+    | Liquid Magma by pipe | heated | 100 mB per 180 s, the same as the magma cream it melts from |
+    | Magma Brulee | superheated | 320 s, twice a blaze cake (3200 ticks in Create) |
 
-    It holds up to 500 s of heat, like a blaze burner; the cube is small up to a third full, medium up to two thirds,
+    Fuel lasts half again as long as in a blaze burner (2026-12-09: the Magma Burner should beat it). It holds up to
+    1000 s of heat and takes only what fits, except nearly out, when it takes anything and fills to the top; the cube is small up to a third full, medium up to two thirds,
     large above.
   - **Or Liquid Magma by pipe,** so one tank heats a whole row of basins and boilers.
   - **Two modes,** switched on its side like a brass tunnel's mode (scroll with a wrench):

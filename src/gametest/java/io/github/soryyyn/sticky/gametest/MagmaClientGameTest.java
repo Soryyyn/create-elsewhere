@@ -108,7 +108,7 @@ public class MagmaClientGameTest implements FabricClientGameTest {
                 check(BasinBlockEntity.getHeatLevelOf(s.overworld().getBlockState(BURNER)) == HeatLevel.SMOULDERING,
                     "the basin reads its heat");
             });
-            // anything goes in by hand: cobblestone (junk) for 5 s, then coal for 30 s
+            // anything goes in by hand: cobblestone (junk) for 5 s, then coal for 120 s
             server.runOnServer(s -> {
                 check(use(s, BURNER, new ItemStack(Items.COBBLESTONE, 4)).consumesAction()
                     && burner(s, BURNER).burn() == MagmaFuel.JUNK, "it eats junk by hand, one at a time: "
@@ -116,14 +116,9 @@ public class MagmaClientGameTest implements FabricClientGameTest {
                 check(player(s).getMainHandItem().getCount() == 3, "one cobblestone taken: "
                     + player(s).getMainHandItem());
                 use(s, BURNER, new ItemStack(Items.COAL));
-                check(burner(s, BURNER).burn() == MagmaFuel.JUNK + MagmaFuel.COAL, "coal heats 30 s: "
+                check(burner(s, BURNER).burn() == MagmaFuel.JUNK + MagmaFuel.COAL, "coal heats 120 s: "
                     + burner(s, BURNER).burn());
                 check(heat(s, BURNER) == HeatLevel.KINDLED, "fed, it is heated: " + heat(s, BURNER));
-                ItemStack lava = new ItemStack(Items.LAVA_BUCKET);
-                use(s, BURNER, lava);
-                check(player(s).getMainHandItem().is(Items.BUCKET), "a lava bucket comes back empty: "
-                    + player(s).getMainHandItem());
-                check(burner(s, BURNER).burn() == MagmaFuel.JUNK + MagmaFuel.COAL + MagmaFuel.LAVA, "lava heats 60 s");
                 check(BoilerHeater.findHeat(s.overworld(), BURNER, s.overworld().getBlockState(BURNER)) >= 1,
                     "a boiler would be heated by it");
             });
@@ -153,12 +148,11 @@ public class MagmaClientGameTest implements FabricClientGameTest {
                 use(s, BURNER, new ItemStack(StickyItems.MAGMA_BRULEE));
                 check(heat(s, BURNER) == HeatLevel.SEETHING && burner(s, BURNER).superheat() == MagmaFuel.BRULEE,
                     "a Magma Brulee superheats it: " + heat(s, BURNER));
-                use(s, BURNER, new ItemStack(Items.COAL_BLOCK));
                 int heat = burner(s, BURNER).heat();
                 use(s, BURNER, new ItemStack(Items.COAL_BLOCK));
-                check(burner(s, BURNER).heat() == heat && heat <= MagmaFuel.MAX,
-                    "half full, it has no room for another coal block: " + burner(s, BURNER).heat());
-                check(MagmaBurnerBlockEntity.size(burner(s, BURNER).fill()) == 1, "the cube is medium half full");
+                check(burner(s, BURNER).heat() == heat, "with heat left, it has no room for a block of coal: "
+                    + burner(s, BURNER).heat());
+                check(MagmaBurnerBlockEntity.size(burner(s, BURNER).fill()) == 1, "the cube is medium: " + heat);
                 // the refused coal block was placed against it, as against any block
                 check(s.overworld().getBlockState(BURNER.south()).is(net.minecraft.world.level.block.Blocks.COAL_BLOCK),
                     "what it won't eat is placed as a block");
@@ -177,7 +171,7 @@ public class MagmaClientGameTest implements FabricClientGameTest {
                 check(inventory instanceof MagmaBurnerFeed, "Create finds where it is fed: " + inventory);
             });
             context.waitTicks(2);
-            server.runOnServer(s -> check(burner(s, LONE).burn() == MagmaFuel.WOOD, "a plank heats 15 s: "
+            server.runOnServer(s -> check(burner(s, LONE).burn() == MagmaFuel.WOOD, "a plank heats 22.5 s: "
                 + burner(s, LONE).burn()));
 
             // a hopper feeds the lone burner; with nothing above to heat it pauses and keeps its fuel
@@ -198,7 +192,7 @@ public class MagmaClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 MagmaBurnerBlockEntity lone = burner(s, LONE);
                 check(lone.burn() == MagmaFuel.WOOD + 2 * MagmaFuel.COAL + 2 * MagmaFuel.MAGMA_CREAM
-                    && lone.magma.millibuckets() == 0, "200 mB of Liquid Magma heats 180 s: " + lone.burn() + ", "
+                    && lone.magma.millibuckets() == 0, "200 mB of Liquid Magma heats 360 s: " + lone.burn() + ", "
                     + lone.magma.millibuckets() + " mB left");
             });
 
@@ -233,14 +227,18 @@ public class MagmaClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> burner(s, LONE).feed.getItem(0).isEmpty(), 60, "all three destroyed");
             server.runOnServer(s -> check(burner(s, LONE).burn() == kept[0], "its fuel is kept while dispersing"));
 
-            // small, medium, large: how full they are shows in the cube's size
-            server.runCommand("gamemode creative @a");
+            // small, medium, large: how full they are shows in the cube's size (fed in survival, so the bucket empties)
             server.runOnServer(s -> {
                 use(s, SIZES, new ItemStack(Items.COBBLESTONE));
-                use(s, SIZES.east(2), new ItemStack(Items.COAL_BLOCK));
-                use(s, SIZES.east(4), new ItemStack(Items.COAL_BLOCK));
-                use(s, SIZES.east(4), new ItemStack(Items.MAGMA_CREAM));
-                use(s, SIZES.east(4), new ItemStack(Items.MAGMA_CREAM));
+                for (int i = 0; i < 3; i++)
+                    use(s, SIZES.east(2), new ItemStack(Items.COAL));
+                // nearly out, it takes a lava bucket and fills to the top
+                use(s, SIZES.east(4), new ItemStack(Items.COBBLESTONE));
+                use(s, SIZES.east(4), new ItemStack(Items.LAVA_BUCKET));
+                check(player(s).getMainHandItem().is(Items.BUCKET), "a lava bucket comes back empty: "
+                    + player(s).getMainHandItem());
+                check(burner(s, SIZES.east(4)).burn() == MagmaFuel.MAX, "nearly out, a lava bucket fills it: "
+                    + burner(s, SIZES.east(4)).burn());
                 check(MagmaBurnerBlockEntity.size(burner(s, SIZES).fill()) == 0
                     && MagmaBurnerBlockEntity.size(burner(s, SIZES.east(2)).fill()) == 1
                     && MagmaBurnerBlockEntity.size(burner(s, SIZES.east(4)).fill()) == 2, "small, medium, large");
@@ -248,6 +246,7 @@ public class MagmaClientGameTest implements FabricClientGameTest {
                 burner(s, LONE).filtering().setFilter(new ItemStack(Items.COAL));
                 look(player(s), new Vec3(0.5, Y1 + 1.6, 8.6), new Vec3(1.5, Y1 + 0.4, 4.5));
             });
+            server.runCommand("gamemode creative @a");
             context.waitTicks(30);
             context.takeScreenshot("magma_sizes");
             server.runOnServer(s -> look(player(s), new Vec3(5.8, Y1 + 2.2, 3.6), new Vec3(2, Y1 + 1.2, 0.5)));

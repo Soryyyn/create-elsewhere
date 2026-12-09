@@ -115,7 +115,7 @@ public class HeatClientGameTest implements FabricClientGameTest {
             });
 
             // one lit burner heats all 4 basins
-            server.runOnServer(s -> use(s, B1, new ItemStack(Items.COAL_BLOCK)));
+            server.runOnServer(s -> use(s, B1, new ItemStack(Items.COAL)));
             context.waitTicks(3);
             int[] burn = new int[1];
             server.runOnServer(s -> {
@@ -153,7 +153,7 @@ public class HeatClientGameTest implements FabricClientGameTest {
             // a second burner beside the pipes: room for 8
             server.runOnServer(s -> {
                 s.overworld().setBlock(B2, StickyBlocks.MAGMA_BURNER.defaultBlockState(), Block.UPDATE_ALL);
-                use(s, B2, new ItemStack(Items.COAL_BLOCK));
+                use(s, B2, new ItemStack(Items.COAL));
             });
             context.waitTicks(3);
             server.runOnServer(s -> {

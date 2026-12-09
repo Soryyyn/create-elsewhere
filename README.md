@@ -133,14 +133,15 @@ A magma cube in a cage eats what a factory throws away and heats with it.
 
 - **Empty Magma Burner** (mechanical crafting: an Empty Blaze Burner between sturdy sheets, two magma blocks on top, a
   precision mechanism below). Use it on a magma cube of any size to catch it: a **Magma Burner**.
-- **Heat.** Under a basin it heats like a blaze burner, and Create's boilers take its heat too. It eats anything,
+- **Heat.** Under a basin it heats like a blaze burner, only longer, and Create's boilers take its heat too. It eats anything,
   one item at a time, by hand, funnel, chute, belt or hopper (anything without a better use is junk):
-  junk 5 s, wood and other furnace fuel 15 s, coal 30 s, a lava bucket 60 s (the bucket comes back), magma cream
-  90 s, a block of coal 270 s. Liquid Magma comes in by pipe: 100 mB is worth a magma cream. It holds 500 s; what
-  doesn't fit is used as against any block (a block is placed). The cube in the cage grows as it fills: small up to a
+  junk 5 s, wood and other furnace fuel 22.5 s, coal 120 s, magma cream 180 s (half again a blaze burner's times);
+  a lava bucket (the bucket comes back) or a block of coal fills it. Liquid Magma comes in by pipe: 100 mB is worth a
+  magma cream. It holds 1000 s and takes only what fits, except nearly out, when it takes anything and fills to the
+  top; what it won't take is used as against any block (a block is placed). The cube in the cage grows as it fills: small up to a
   third, medium up to two thirds, large above. With no fuel it smoulders; with nothing above to heat it pauses and
   keeps its fuel.
-- **Magma Brulee.** Fed one, it superheats for 160 s (soul flames), as a blaze cake does a blaze burner.
+- **Magma Brulee.** Fed one, it superheats for 320 s (soul flames), twice as long as a blaze cake does a blaze burner.
 - **Filter and mode** on its sides: the filter lets only matching items in; the mode (Wrench, like any scroll
   value) is Heat or Disperse. Dispersing, it is a trash can: it takes whole stacks and destroys one item a second,
   with no heat and its fuel kept.
