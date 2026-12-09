@@ -2,6 +2,16 @@
 
 Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
+## Build order
+
+1. Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack
+2. Wax Cylinder, Beeswax Polish & Patina Spray, candles
+3. Apiary and Mechanical Bees redesign, Buzzer
+4. Honey harvest, Molten Wax, Wax Grease
+5. Magma Burner, Magma Brulee, Heat Pipe
+6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
+7. Detonation Chamber, Mining Charges, Brimstone Glass
+
 ## Wax Cylinder, Wax Recorder & Cylinder Player
 
 Record a machine by driving it once, then replay it forever. Vanilla only uses wax to stop copper from oxidizing; real
