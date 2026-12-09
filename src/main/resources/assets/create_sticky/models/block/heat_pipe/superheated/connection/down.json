@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/fluid_pipe/connection/down",
+  "textures": {
+    "0": "create:block/pipes_heat_iron_superheated",
+    "particle": "create:block/pipes_heat_iron_superheated"
+  }
+}

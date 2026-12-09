@@ -246,7 +246,6 @@
   "block.create_sticky.heat_pipe.tooltip.behaviour2": "With more targets than the burners can heat, the _whole network goes cold_ and the burners pause, keeping their fuel.",
   "block.create_sticky.heat_pipe.tooltip.condition3": "Superheating",
   "block.create_sticky.heat_pipe.tooltip.behaviour3": "The network is as hot as its _coldest_ lit burner: superheating it takes a _Magma Brulee_ in every burner.",
-  "item.create_sticky.incomplete_heat_pipe": "Incomplete Heat Pipe",
   "create_sticky.goggles.heat": "Heat Network",
   "create_sticky.goggles.heat.load": "Heat %s / %s",
   "create_sticky.goggles.heat.no_burner": "Cold: no lit Magma Burner on it",

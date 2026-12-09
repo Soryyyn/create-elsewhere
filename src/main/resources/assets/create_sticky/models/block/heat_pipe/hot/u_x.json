@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/fluid_pipe/u_x",
+  "textures": {
+    "0": "create:block/pipes_connected_heat_iron_hot",
+    "particle": "create:block/pipes_heat_iron_hot"
+  }
+}

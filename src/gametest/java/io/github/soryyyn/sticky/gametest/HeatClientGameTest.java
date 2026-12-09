@@ -7,6 +7,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import io.github.soryyyn.sticky.heat.HeatPipeBlock;
 import io.github.soryyyn.sticky.heat.HeatPipeBlockEntity;
+import io.github.soryyyn.sticky.heat.HeatPipeSide;
 import io.github.soryyyn.sticky.heat.HeatSummary;
 import io.github.soryyyn.sticky.magma.MagmaBurnerBlockEntity;
 import io.github.soryyyn.sticky.magma.MagmaBurnerMode;
@@ -92,11 +93,15 @@ public class HeatClientGameTest implements FabricClientGameTest {
             // shaped by what is around: joined along the line, a plate under each basin
             server.runOnServer(s -> {
                 var state = s.overworld().getBlockState(pipe(1));
-                check(state.getValue(HeatPipeBlock.connection(Direction.WEST))
-                    && state.getValue(HeatPipeBlock.connection(Direction.EAST))
-                    && !state.getValue(HeatPipeBlock.connection(Direction.UP)) && state.getValue(HeatPipeBlock.PLATE),
-                    "the first pipe joins the burner and the next pipe, with a plate under its basin: " + state);
-                check(!s.overworld().getBlockState(pipe(6)).getValue(HeatPipeBlock.PLATE), "no plate without a target");
+                check(state.getValue(HeatPipeBlock.WEST) == HeatPipeSide.RIM
+                    && state.getValue(HeatPipeBlock.EAST) == HeatPipeSide.PIPE
+                    && state.getValue(HeatPipeBlock.UP) == HeatPipeSide.TARGET
+                    && state.getValue(HeatPipeBlock.DOWN) == HeatPipeSide.NONE,
+                    "the first pipe opens into the burner, joins the next pipe and opens under its basin: " + state);
+                var end = s.overworld().getBlockState(pipe(6));
+                check(end.getValue(HeatPipeBlock.UP) == HeatPipeSide.NONE
+                    && end.getValue(HeatPipeBlock.EAST) == HeatPipeSide.RIM, "the last pipe runs on to an open end: "
+                    + end);
                 // no fuel yet: cold, 4 targets, no burner
                 check(summary(s, 1).equals(new HeatSummary(0, 4, HeatLevel.NONE)), "unlit: cold, load 4: "
                     + summary(s, 1));
@@ -182,7 +187,8 @@ public class HeatClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.overworld().removeBlock(pipe(2), false));
             context.waitTicks(3);
             server.runOnServer(s -> {
-                check(!s.overworld().getBlockState(pipe(1)).getValue(HeatPipeBlock.connection(Direction.EAST)),
+                // joined to the burner and its basin, it turns up as an elbow: closed towards the gap
+                check(s.overworld().getBlockState(pipe(1)).getValue(HeatPipeBlock.EAST) == HeatPipeSide.NONE,
                     "the pipe beside the gap ends there");
                 check(summary(s, 1).equals(new HeatSummary(1, 1, HeatLevel.SEETHING)), "west: Heat 1 / 4: "
                     + summary(s, 1));
@@ -191,7 +197,7 @@ public class HeatClientGameTest implements FabricClientGameTest {
                 check(burner(s, B1).network() != null && burner(s, B1).network().load() == 1,
                     "the first burner knows its new network");
                 check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                    Identifier.parse("create_sticky:sequenced_assembly/heat_pipe"))).isPresent(),
+                    Identifier.parse("create_sticky:crafting/heat_pipe"))).isPresent(),
                     "the Heat Pipe's recipe is there");
             });
 

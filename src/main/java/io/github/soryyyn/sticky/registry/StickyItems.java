@@ -71,9 +71,6 @@ public final class StickyItems {
     public static final Item MAGMA_BRULEE = register("magma_brulee", Item::new);
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final BlockItem HEAT_PIPE = registerBlock("heat_pipe", StickyBlocks.HEAT_PIPE);
-    /** A Heat Pipe on its way through sequenced assembly. */
-    public static final Item INCOMPLETE_HEAT_PIPE = register("incomplete_heat_pipe",
-        com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem::new);
 
     private StickyItems() {
     }

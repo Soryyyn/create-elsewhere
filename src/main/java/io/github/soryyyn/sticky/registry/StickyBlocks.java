@@ -74,8 +74,8 @@ public final class StickyBlocks {
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final io.github.soryyyn.sticky.heat.HeatPipeBlock HEAT_PIPE = register("heat_pipe",
         io.github.soryyyn.sticky.heat.HeatPipeBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_ORANGE)
-            .sound(SoundType.COPPER)
+            .mapColor(MapColor.METAL)
+            .sound(SoundType.METAL)
             .strength(1.5F)
             .requiresCorrectToolForDrops()
             .noOcclusion()

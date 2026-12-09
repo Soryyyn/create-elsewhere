@@ -96,7 +96,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 0 " + (row + 1) + " 40 create:basin",
                 "setblock 2 " + row + " 40 create_sticky:magma_burner",
                 "setblock 4 " + (row + 1) + " 40 create:basin",
-                item(10, row, 40, "heat_pipe"), item(12, row, 40, "incomplete_heat_pipe")))
+                item(10, row, 40, "heat_pipe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -115,7 +115,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {0, row, 32, "Superheated, large"}, {2, row, 32, "Dispersing"}, {4, row, 32, "Liquid Magma Bucket"},
                 {6, row, 32, "Brulee Base"}, {8, row, 32, "Magma Brulee"}, {10.5, Y, 32.5, "Liquid Magma"},
                 {-5, row, 40, "Heat Pipe, cold"}, {-1, row, 40, "Heated"}, {3, row, 40, "Superheated"},
-                {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"}, {12, row, 40, "Incomplete"}})
+                {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"

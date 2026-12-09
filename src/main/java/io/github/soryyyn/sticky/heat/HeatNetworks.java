@@ -88,7 +88,7 @@ public final class HeatNetworks {
                 burners.add(pos);
             for (Direction direction : Direction.values()) {
                 // pipes lead along their connections; a burner leads only into the pipes touching it
-                if (pipe && !state.getValue(HeatPipeBlock.connection(direction)))
+                if (pipe && !HeatPipeBlock.open(state, direction))
                     continue;
                 BlockPos next = pos.relative(direction);
                 if (seen.contains(next) || seen.size() >= MAX_NODES || !level.isLoaded(next))
@@ -111,7 +111,7 @@ public final class HeatNetworks {
         }
         Set<BlockPos> targets = new HashSet<>();
         for (BlockPos pos : pipes)
-            if (level.getBlockState(pos).getValue(HeatPipeBlock.PLATE))
+            if (HeatPipeBlock.heatsAbove(level.getBlockState(pos)))
                 targets.add(pos.above());
         int lit = 0;
         HeatLevel coldest = HeatLevel.SEETHING;
