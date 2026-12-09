@@ -92,9 +92,9 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
                 Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0)));
             context.waitTicks(3);
             send(context, server, HOME, "Barn", new ItemStack(Items.WHEAT, 32));
-            film(context, server, "hive", 30, Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
+            film(context, server, "hive", 40, Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
                 Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0), false, inside);
-            film(context, server, "wall", 110, new Vec3(3.5, Y1 + 3, 9.5), new Vec3(5, Y1 + 4, 0), true, inside);
+            film(context, server, "wall", 100, new Vec3(3.5, Y1 + 3, 9.5), new Vec3(5, Y1 + 4, 0), true, inside);
             check(inside[0] == 0, "the bee over the wall never melts through a block (" + inside[0] + " ticks did)");
 
             // out from under the roof: every arc hits it, so the bee melts up through it

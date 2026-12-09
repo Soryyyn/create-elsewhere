@@ -34,9 +34,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     goes to one the sending hive's upgrades reach, then the nearest in the same dimension.
   - Address it to `@PlayerName` to send it to a player (needs Homing Antennae). Hives only send to players, never
     take from them. A player who moved to a dimension the bee can't reach gets nothing: the bee takes it back.
-- **Flight.** A bee pops out of the hive, loops once around it while climbing and flies off at a steady pace (about 5.6
-  blocks a second), leaning into curves, the stack swinging below it and honey dripping. It comes in on a curve,
-  slows down and settles into the target hive, or hovers in front of the player, turns to them and hands the stack
+- **Flight.** A bee grows out of the hive as honey and sets into brass, loops once around it while climbing and flies
+  off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
+  honey dripping. It comes in on a curve, slows down, melts and shrinks into the target hive, or hovers in front of the player, turns to them and hands the stack
   over. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
   with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
   opens where a bee leaves for or comes from another dimension.
@@ -44,9 +44,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     without the loop or the swoop. A hive (or packager) with its top covered lets bees out and in at an open side.
   - **Through it, as honey.** Mechanical Bees run on honey: where nothing gets the bee clear (a hive under a roof, a
     player in a shut room, something built in its way since it set off) it turns to honey just before, seeps through
-    the block and sets back into brass on the other side. It leaves a honey stain sprayed on the block's face where it
-    went in and where it came out (it fades after about 10 s), and a few drops. Bees always get there. They turn to
-    honey going in and out of an Apiary too.
+    the block and stays honey a moment on the other side before it sets back into brass. While it is honey, specks of
+    honey a pixel big come off it. It leaves a honey stain sprayed on the block's face where it went in and where it
+    came out (it fades after about 10 s), and a few drops. Bees always get there.
 - **Flight board.** A Display Link on an Apiary has the source Bee Flights: its bees out, soonest landing first, like
   Create's train departure boards. On a Display Board each bee is a row: when it lands, where it flies (a hive's
   address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per bee.
@@ -194,7 +194,8 @@ The numbers are in `StickyConfig`.
 - `tools/wax_textures.py` writes the wax placeholders.
 - Honey Look regions: rectangles of a texture whose slime-green turns to honey, for textures that also have green
   that isn't slime (the Frogport's tongue tip on `create:block/port2`).
-- `tools/placeholder_textures.py` writes the current placeholder textures.
+- `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
+  among them).
 
 ## Development
 

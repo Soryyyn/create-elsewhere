@@ -43,21 +43,26 @@ public class CourierBee extends Bee {
     private static final EntityDataAccessor<FlightPath> PATH =
         SynchedEntityData.defineId(CourierBee.class, FlightPath.SERIALIZER);
     private static final float MAX_SWING = 0.7f;
-    /** How many ticks before a block the bee starts turning to honey, and how long it takes to set again after. */
-    private static final int MELT_TICKS = 10, SET_TICKS = 14;
+    /**
+     * How many ticks before a block the bee starts turning to honey, and how many before it is all honey; how many
+     * after it stays all honey, and how long it then takes to set again.
+     */
+    private static final int MELT_TICKS = 16, MELTED_BEFORE = 6, MELTED_AFTER = 12, SET_TICKS = 16;
 
     private long drivenAt;
 
     // client only: how it's drawn, now and a tick ago
     private boolean placed;
-    private float roll, rollO, pitch, pitchO, drawScale = 1, drawScaleO = 1;
+    private float roll, rollO, pitch, pitchO;
+    /** How big it is drawn: nothing until its path has come, or it would show full size where it was spawned. */
+    private float drawScale, drawScaleO;
     private float swingX, swingZ, swingXO, swingZO, swingSpeedX, swingSpeedZ;
     /** Whether it melts through a block: hidden, with a honey splash where it goes in and comes out. */
     private boolean inBlock;
     private Vec3 lastPos = Vec3.ZERO;
     /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
     private float honey, honeyO;
-    private int sinceOut = SET_TICKS;
+    private int sinceOut = MELTED_AFTER + SET_TICKS;
 
     public CourierBee(EntityType<? extends CourierBee> type, Level level) {
         super(type, level);
@@ -175,9 +180,10 @@ public class CourierBee extends Bee {
             sinceOut = 0;
         inBlock = inside;
         lastPos = pos;
-        float melted = inside ? 1 : meltIn > 0 ? 1 - (meltIn - 1) / (float) MELT_TICKS : 0;
-        melted = Math.max(melted, 1 - sinceOut / (float) SET_TICKS);
-        if (sinceOut < SET_TICKS)
+        float melted = inside ? 1
+            : meltIn > 0 ? Mth.clamp(1 - (meltIn - MELTED_BEFORE) / (float) (MELT_TICKS - MELTED_BEFORE), 0, 1) : 0;
+        melted = Math.max(melted, 1 - Math.max(0, sinceOut - MELTED_AFTER) / (float) SET_TICKS);
+        if (sinceOut < MELTED_AFTER + SET_TICKS)
             sinceOut++;
         honeyO = honey;
         honey = Math.max(melted, path.honey(t));
@@ -187,6 +193,8 @@ public class CourierBee extends Bee {
 
         drawScaleO = drawScale;
         drawScale = inside ? 0 : path.scale(t);
+        if (!inside)
+            specks(pos, speed);
         setPos(pos);
         setYRot(yaw);
         yBodyRot = yaw;
@@ -206,6 +214,22 @@ public class CourierBee extends Bee {
             yHeadRotO = oldYaw;
         }
         trail(path, t, pos, speed);
+    }
+
+    /** Specks of honey, a pixel each, that come off the bee while it is honey: more the more of it is. */
+    private void specks(Vec3 pos, Vec3 speed) {
+        if (honey < 0.3f || drawScale < 0.3f)
+            return;
+        RandomSource random = getRandom();
+        float count = honey * drawScale * 1.6f;
+        for (int i = 0; i < (int) count + (random.nextFloat() < count % 1 ? 1 : 0); i++) {
+            // somewhere on the bee's body, flung off a little and left behind as it flies
+            double x = random.nextGaussian() * 0.22, y = 0.25 + random.nextGaussian() * 0.14,
+                z = random.nextGaussian() * 0.22;
+            level().addParticle(StickyParticleTypes.HONEY_BIT, pos.x + x * drawScale, pos.y + y * drawScale,
+                pos.z + z * drawScale, x * 0.06 - speed.x * 0.15, 0.01 + random.nextFloat() * 0.02 - speed.y * 0.15,
+                z * 0.06 - speed.z * 0.15);
+        }
     }
 
     private void trail(FlightPath path, float t, Vec3 pos, Vec3 speed) {

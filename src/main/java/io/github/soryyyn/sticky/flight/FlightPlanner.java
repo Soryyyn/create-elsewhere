@@ -59,7 +59,7 @@ public final class FlightPlanner {
             for (int way : new int[]{side, -side})
                 for (boolean loop : fromHive ? new boolean[]{true, false} : new boolean[]{false}) {
                     FlightPath path = FlightPath.through(takeoffShape(out, heading, MAX_REACH, HEIGHT + raise, way,
-                        fromHive, loop), flags, -1);
+                        fromHive, loop, false), flags, -1);
                     if (pick.clear(path))
                         return path;
                 }
@@ -76,7 +76,7 @@ public final class FlightPlanner {
             for (int way : new int[]{side, -side})
                 for (boolean swoop : new boolean[]{true, false}) {
                     FlightPath path = FlightPath.through(landingShape(in, heading, MAX_REACH, HEIGHT + raise, way,
-                        intoHive, swoop), flags, follow);
+                        intoHive, swoop, false), flags, follow);
                     if (pick.clear(path))
                         return path;
                 }
@@ -93,14 +93,14 @@ public final class FlightPlanner {
     /** The bee's own shape into the sky, whatever is in the way. */
     private static FlightPath takeoffShape(Vec3 from, Vec3 heading, int side, int flags) {
         boolean fromHive = (flags & FlightPath.FROM_HIVE) != 0;
-        return FlightPath.through(takeoffShape(from, heading, MAX_REACH, HEIGHT, side, fromHive, fromHive),
+        return FlightPath.through(takeoffShape(from, heading, MAX_REACH, HEIGHT, side, fromHive, fromHive, false),
             flags | FlightPath.FADE_OUT, -1);
     }
 
     /** The bee's own shape in from the sky, whatever is in the way. */
     private static FlightPath landingShape(Vec3 to, Vec3 heading, int side, int flags, int follow) {
         return FlightPath.through(landingShape(to, heading, MAX_REACH, HEIGHT, side,
-            (flags & FlightPath.INTO_HIVE) != 0, true), flags | FlightPath.FADE_IN, follow);
+            (flags & FlightPath.INTO_HIVE) != 0, true, false), flags | FlightPath.FADE_IN, follow);
     }
 
     /**
@@ -127,32 +127,37 @@ public final class FlightPlanner {
         Vec3 heading = flat(to.subtract(from));
         double distance = to.subtract(from).horizontalDistance();
         double height = Mth.clamp(distance * 0.35, 3, HEIGHT) + raise;
-        List<Vec3> points = new ArrayList<>(takeoffShape(from, heading, distance / 2, height, side, fromHive, loop));
+        List<Vec3> points = new ArrayList<>(takeoffShape(from, heading, distance / 2, height, side, fromHive, loop,
+            true));
         double meetY = points.getLast().y;
         double hover = intoHive ? HOVER : 0;
-        List<Vec3> landing = landingShape(to, heading, distance / 2, meetY - to.y - hover, side, intoHive, swoop);
+        List<Vec3> landing = landingShape(to, heading, distance / 2, meetY - to.y - hover, side, intoHive, swoop,
+            true);
         points.addAll(landing.subList(1, landing.size()));
         return points;
     }
 
     /**
      * Rises out of the hive at {@code from}, loops once around it while climbing (if {@code loops}) and flies off
-     * along {@code heading}, ending {@code reach} away and {@code height} higher.
+     * along {@code heading}, ending {@code reach} away and {@code height} higher: still climbing, off into the sky, or
+     * flat and flying on, at the top of an arc ({@code crest}).
      */
     private static List<Vec3> takeoffShape(Vec3 from, Vec3 heading, double reach, double height, int side,
-        boolean fromHive, boolean loops) {
+        boolean fromHive, boolean loops, boolean crest) {
         List<Vec3> points = new ArrayList<>(SHAPE_POINTS + 1);
         double lift = fromHive ? 0.8 : 0.4;
         double loop = loops ? Math.min(1.3, 0.4 + reach * 0.12) : 0;
         double facing = Mth.atan2(heading.z, heading.x) + Math.PI;
         for (int i = 0; i <= SHAPE_POINTS; i++) {
             double u = i / (double) SHAPE_POINTS;
+            double climb = clamp((u - 0.15) / 0.85);
             double rise = lift * Math.sin(Math.PI / 2 * clamp(u / 0.15))
-                + height * Math.pow(clamp((u - 0.15) / 0.85), 1.3);
+                + height * (crest ? smooth(climb) : Math.pow(climb, 1.3));
             double turn = smooth(clamp((u - 0.05) / 0.5));
             double radius = loop * Math.sin(Math.PI * turn);
             double angle = facing + 2 * Math.PI * turn * side;
-            double away = reach * Math.pow(smooth(clamp((u - 0.3) / 0.7)), 1.4);
+            double on = clamp((u - 0.3) / 0.7);
+            double away = reach * (crest ? Math.pow(on, 1.8) : Math.pow(smooth(on), 1.4));
             points.add(from.add(heading.scale(away)).add(Math.cos(angle) * radius, rise, Math.sin(angle) * radius));
         }
         return points;
@@ -160,19 +165,22 @@ public final class FlightPlanner {
 
     /**
      * Comes in from {@code reach} away along {@code heading} and {@code height} higher, on a swoop to one side (if
-     * {@code swoops}), slows down and settles at {@code to} (from just above it, into a hive).
+     * {@code swoops}), slows down and settles at {@code to} (from just above it, into a hive). It starts dropping in
+     * from the sky, or flat and flying on from the top of an arc ({@code crest}).
      */
     private static List<Vec3> landingShape(Vec3 to, Vec3 heading, double reach, double height, int side,
-        boolean intoHive, boolean swoops) {
+        boolean intoHive, boolean swoops, boolean crest) {
         List<Vec3> points = new ArrayList<>(SHAPE_POINTS + 1);
         Vec3 sideways = new Vec3(-heading.z, 0, heading.x).scale(side);
         for (int i = 0; i <= SHAPE_POINTS; i++) {
             double left = 1 - i / (double) SHAPE_POINTS;
-            double far = reach * Math.pow(smooth(clamp((left - 0.25) / 0.75)), 1.4);
-            double rise = height * Math.pow(clamp((left - 0.2) / 0.8), 1.3);
+            double on = clamp((left - 0.25) / 0.75), drop = clamp((left - 0.2) / 0.8);
+            double far = reach * (crest ? Math.pow(on, 1.8) : Math.pow(smooth(on), 1.4));
+            double rise = height * (crest ? smooth(drop) : Math.pow(drop, 1.3));
             if (intoHive)
                 rise += HOVER * smooth(clamp(left / 0.3));
-            double swoop = swoops ? Math.min(3.5, reach * 0.35) * Math.sin(Math.PI * clamp((left - 0.1) / 0.9)) : 0;
+            double bend = clamp((left - 0.1) / 0.9);
+            double swoop = swoops ? Math.min(3.5, reach * 0.35) * Math.sin(Math.PI * (crest ? smooth(bend) : bend)) : 0;
             points.add(to.add(heading.scale(-far)).add(sideways.scale(swoop)).add(0, rise, 0));
         }
         return points;

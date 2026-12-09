@@ -44,7 +44,11 @@ public final class FlightPath {
     /** How long a bee hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
     /** How many ticks a bee is (partly) honey after coming out of a hive, and before going into one. */
-    private static final float HIVE_HONEY_TICKS = 20;
+    /**
+     * How many ticks a bee is all honey coming out of a hive (or going into one), and how long it takes to set into
+     * brass after (or to melt before); how long it takes to grow out of a hive (or shrink into one).
+     */
+    private static final float HIVE_HONEY_HOLD = 12, HIVE_HONEY_TICKS = 16, HIVE_SCALE_TICKS = 10;
     /** Steps of the curve between two of its points, to measure it. */
     private static final int STEPS = 8;
 
@@ -367,7 +371,6 @@ public final class FlightPath {
 
     // ---- how it looks ----
 
-    /** How big the bee is drawn at {@code t}: it pops out of a hive, goes into one, and shrinks away in the sky. */
     /**
      * How much of the bee is honey at {@code t}, 0 to 1: it comes out of a hive as honey and sets into brass, and
      * melts back into honey going into one.
@@ -375,22 +378,26 @@ public final class FlightPath {
     public float honey(float t) {
         float honey = 0;
         if (has(FROM_HIVE))
-            honey = Math.max(honey, 1 - t * duration / HIVE_HONEY_TICKS);
+            honey = Math.max(honey, 1 - (t * duration - HIVE_HONEY_HOLD) / HIVE_HONEY_TICKS);
         if (has(INTO_HIVE))
-            honey = Math.max(honey, 1 - (1 - t) * duration / HIVE_HONEY_TICKS);
+            honey = Math.max(honey, 1 - ((1 - t) * duration - HIVE_HONEY_HOLD) / HIVE_HONEY_TICKS);
         return Mth.clamp(honey, 0, 1);
     }
 
+    /**
+     * How big the bee is drawn at {@code t}: it grows out of a hive and shrinks into one (easing in and out), and
+     * shrinks away in the sky.
+     */
     public float scale(float t) {
         float scale = 1;
         if (has(FROM_HIVE))
-            scale = Math.min(scale, popIn(t * duration / 5f));
+            scale = Math.min(scale, ease(t * duration / HIVE_SCALE_TICKS));
         if (has(FADE_OUT))
             scale = Math.min(scale, (1 - t) * duration / 8f);
         if (has(FADE_IN))
             scale = Math.min(scale, t * duration / 8f);
         if (has(INTO_HIVE))
-            scale = Math.min(scale, (1 - t) * duration / 4f);
+            scale = Math.min(scale, ease((1 - t) * duration / HIVE_SCALE_TICKS));
         return Mth.clamp(scale, 0, 1);
     }
 
@@ -400,12 +407,10 @@ public final class FlightPath {
     }
 
     /** Grows past full size a little and back: 0 at 0, 1 from 1 on. */
-    private static float popIn(float x) {
-        if (x >= 1)
-            return 1;
-        float c = 1.7f;
-        float u = x - 1;
-        return Math.max(0, 1 + (c + 1) * u * u * u + c * u * u);
+    /** Eased in and out: slow from 0, quicker, and slow into 1. */
+    private static float ease(float x) {
+        x = Mth.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
     }
 
     private static double smooth(double x) {

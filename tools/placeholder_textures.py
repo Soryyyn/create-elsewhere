@@ -142,3 +142,9 @@ def stain(seed):
 
 for index in range(3):
     png(os.path.join(ROOT, 'particle', 'honey_stain_%d.png' % index), stain(index))
+
+
+# honey bits: specks of honey, a single pixel big, round a Mechanical Bee that has turned to honey (particles): a
+# plain square of one honey colour each, drawn 1/16 of a block across
+for index, colour in enumerate((0xF2A426, 0xD8761A, 0xFFD25E)):
+    png(os.path.join(ROOT, 'particle', 'honey_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

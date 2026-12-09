@@ -13,6 +13,9 @@ public final class StickyParticleTypes {
     /** A stain of honey flat on a block's face, where a Mechanical Bee melted through it. */
     public static final SimpleParticleType HONEY_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("honey_stain"), FabricParticleTypes.simple(true));
+    /** A speck of honey, a single pixel big, round a Mechanical Bee that has turned to honey. */
+    public static final SimpleParticleType HONEY_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("honey_bit"), FabricParticleTypes.simple(false));
 
     private StickyParticleTypes() {
     }
