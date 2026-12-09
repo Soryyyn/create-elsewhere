@@ -10,12 +10,7 @@
     "PalettedSpriteAnimationMixin",
     "LazyLoadedImageAccessor",
     "SpecialModelRenderersMixin",
-    "EjectorTargetHandlerMixin",
-    "AbstractBlockEntityVisualAccessor",
-    "BeltRenderStateMixin",
-    "BeltRendererAccessor",
-    "BeltRendererStickyMixin",
-    "BeltVisualStickyMixin"
+    "EjectorTargetHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

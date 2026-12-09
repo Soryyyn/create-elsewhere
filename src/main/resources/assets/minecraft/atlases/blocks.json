@@ -13,20 +13,6 @@
       "permutations": {
         "royal_jelly": "create_sticky:royal_jelly"
       }
-    },
-    {
-      "type": "minecraft:paletted_permutations",
-      "textures": [
-        "create:block/belt",
-        "create:block/belt_scroll",
-        "create:block/belt_diagonal",
-        "create:block/belt_diagonal_scroll"
-      ],
-      "palette_key": "create_sticky:belt_key",
-      "permutations": {
-        "honey": "create_sticky:honey_belt",
-        "slime": "create_sticky:slime_belt"
-      }
     }
   ]
 }

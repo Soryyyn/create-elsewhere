@@ -127,10 +127,6 @@
   "block.create_sticky.slime_rebounder.tooltip.behaviour1": "_Aims_ it at that block, like an ejector.",
   "block.create_sticky.slime_rebounder.tooltip.condition2": "When something is thrown at it",
   "block.create_sticky.slime_rebounder.tooltip.behaviour2": "_Items_, _players_ and _mobs_ bounce on to the target. Anything else lands softly.",
-  "block.create_sticky.scraper": "Belt Scraper",
-  "block.create_sticky.scraper.tooltip.summary": "Peels items off the _underside_ of a _honey_ or _slime_ coated belt.",
-  "block.create_sticky.scraper.tooltip.condition1": "Placed against the underside",
-  "block.create_sticky.scraper.tooltip.behaviour1": "Takes what matches its _filter_ and puts it in the block _behind_ it, or drops it. _Redstone_ pauses it.",
   "create_sticky.goggles.duster": "Pollen Duster:",
   "create_sticky.goggles.duster.pollen": "%s pollen",
   "create_sticky.goggles.duster.rate": "Dusts a crop every %s s",
@@ -188,13 +184,5 @@
   "create_sticky.ponder.slime_rebounder.text_3": "Aim an ejector at it",
   "create_sticky.ponder.slime_rebounder.text_4": "Items bounce on, up to 32 blocks. Rebounders can chain",
   "create_sticky.ponder.slime_rebounder.text_5": "Thrown players and mobs bounce too. Anything else lands softly",
-  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it",
-  "create_sticky.ponder.sticky_belt.header": "Coating belts with honey or slime",
-  "create_sticky.ponder.sticky_belt.text_1": "Use a honey bottle or a slimeball on a belt to coat it. Water washes it off",
-  "create_sticky.ponder.sticky_belt.text_2": "Items stick to it, so it carries them straight up",
-  "create_sticky.ponder.sticky_belt.text_3": "At the top, they go over the edge onto the block beside it",
-  "create_sticky.ponder.sticky_belt_scraper.header": "Scraping items off a coated belt",
-  "create_sticky.ponder.sticky_belt_scraper.text_1": "At the end, items stick underneath and ride back",
-  "create_sticky.ponder.sticky_belt_scraper.text_2": "A Belt Scraper under it peels them off into the block behind it",
-  "create_sticky.ponder.sticky_belt_scraper.text_3": "Its filter picks which items it takes"
+  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it"
 }

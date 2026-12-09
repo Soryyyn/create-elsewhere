@@ -1,9 +1,0 @@
-{
-  "textures": {
-    "belt_diagonal": {
-      "sprite": "create:block/belt_diagonal_slime",
-      "force_translucent": true
-    },
-    "particle": "#belt_diagonal"
-  }
-}

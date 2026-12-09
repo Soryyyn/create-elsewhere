@@ -1,9 +1,0 @@
-{
-  "textures": {
-    "belt": {
-      "sprite": "create:block/belt_honey",
-      "force_translucent": true
-    },
-    "particle": "#belt"
-  }
-}

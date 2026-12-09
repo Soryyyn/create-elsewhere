@@ -24,7 +24,6 @@ public class CreateStickyClient implements ClientModInitializer {
     public void onInitializeClient() {
         DeliverToMe.register();
         StickyTooltips.register();
-        io.github.soryyyn.sticky.client.belt.StickyBeltLook.init();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
             new io.github.soryyyn.sticky.client.ponder.StickyPonderPlugin());
@@ -53,14 +52,6 @@ public class CreateStickyClient implements ClientModInitializer {
             StickyBlockEntityTypes.POLLEN_DUSTER, io.github.soryyyn.sticky.client.duster.PollenDusterRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.POLLEN_DUSTER,
             io.github.soryyyn.sticky.client.duster.PollenDusterTooltip::new);
-        // Belt Scraper: a filter slot on the sides of its casing, as on Create's funnels
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SCRAPER,
-            scraper -> new com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour<>(
-                scraper, new io.github.soryyyn.sticky.client.belt.ScraperFilterSlot()));
-        net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<com.zurrtum.create.foundation.blockEntity.SmartBlockEntity,
-            com.zurrtum.create.client.foundation.blockEntity.renderer.FilterBlockEntityRenderer.FilterBlockEntityRenderState> filter =
-            com.zurrtum.create.client.foundation.blockEntity.renderer.FilterBlockEntityRenderer::new;
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.SCRAPER, filter);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticles.POLLEN,
             io.github.soryyyn.sticky.client.duster.PollenParticle.Provider::new);

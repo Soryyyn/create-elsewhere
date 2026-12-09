@@ -28,7 +28,6 @@ public final class StickyItems {
     public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
     public static final BlockItem ROYAL_JELLY_BLOCK = registerBlock("royal_jelly_block", StickyBlocks.ROYAL_JELLY_BLOCK);
     public static final BlockItem POLLEN_DUSTER = registerBlock("pollen_duster", StickyBlocks.POLLEN_DUSTER);
-    public static final BlockItem SCRAPER = registerBlock("scraper", StickyBlocks.SCRAPER);
     /** Create's ejector item: sneak-click a block to pick the target before placing it. */
     public static final SlimeRebounderItem SLIME_REBOUNDER = register("slime_rebounder",
         properties -> new SlimeRebounderItem(StickyBlocks.SLIME_REBOUNDER, properties.useBlockDescriptionPrefix()));

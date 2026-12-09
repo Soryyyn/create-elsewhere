@@ -35,7 +35,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
             return;
         List<String> failures = new ArrayList<>();
         List<Item> items = List.of(StickyItems.APIARY, StickyItems.POLLEN_DUSTER, StickyItems.SLIME_REBOUNDER,
-            StickyItems.SCRAPER, StickyItems.BEE_CAGE, StickyItems.CAGED_BEE, StickyItems.HIVE_LINK,
+            StickyItems.BEE_CAGE, StickyItems.CAGED_BEE, StickyItems.HIVE_LINK,
             StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.POLLEN);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.waitTicks(20);
@@ -55,7 +55,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
                     LOGGER.info("Tooltip test: {} {} lines, {} with Shift", name, lines.size(), shift.size());
                 }
             });
-            for (Item item : List.of(StickyItems.SCRAPER, StickyItems.APIARY)) {
+            for (Item item : List.of(StickyItems.SLIME_REBOUNDER, StickyItems.APIARY)) {
                 String id = item.getDescriptionId().substring(item.getDescriptionId().lastIndexOf('.') + 1);
                 show(context, mc -> tooltip(mc, item));
                 context.takeScreenshot("tooltip_" + id);

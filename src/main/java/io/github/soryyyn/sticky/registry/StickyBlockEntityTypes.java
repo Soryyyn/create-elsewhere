@@ -1,7 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.belt.scraper.ScraperBlockEntity;
 import io.github.soryyyn.sticky.duster.PollenDusterBlockEntity;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.rebound.SlimeRebounderBlockEntity;
@@ -22,10 +21,6 @@ public final class StickyBlockEntityTypes {
     public static final BlockEntityType<SlimeRebounderBlockEntity> SLIME_REBOUNDER = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_rebounder"),
         FabricBlockEntityTypeBuilder.create(SlimeRebounderBlockEntity::new, StickyBlocks.SLIME_REBOUNDER).build());
-
-    public static final BlockEntityType<ScraperBlockEntity> SCRAPER = Registry.register(
-        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("scraper"),
-        FabricBlockEntityTypeBuilder.create(ScraperBlockEntity::new, StickyBlocks.SCRAPER).build());
 
     private StickyBlockEntityTypes() {
     }

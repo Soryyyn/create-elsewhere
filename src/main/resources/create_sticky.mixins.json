@@ -14,15 +14,7 @@
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
     "PistonStructureResolverMixin",
-    "SculkSensorStepMixin",
-    "belt.AllTransferStickyMixin",
-    "belt.ArmInteractionPointStickyMixin",
-    "belt.BeltBlockEntityStickyMixin",
-    "belt.BeltBlockStickyMixin",
-    "belt.BeltHelperStickyMixin",
-    "belt.BeltInventoryStickyMixin",
-    "belt.BeltPointStickyMixin",
-    "belt.BeltSlicerStickyMixin"
+    "SculkSensorStepMixin"
   ],
   "injectors": {
     "defaultRequire": 1

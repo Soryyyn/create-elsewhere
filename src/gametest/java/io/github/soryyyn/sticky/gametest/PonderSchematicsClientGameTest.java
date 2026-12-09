@@ -1,16 +1,10 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.AllItems;
-import com.zurrtum.create.content.kinetics.belt.BeltBlock;
-import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
-import io.github.soryyyn.sticky.belt.BeltCoat;
-import io.github.soryyyn.sticky.belt.StickyBelt;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.rebound.SlimeRebounderBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
-import io.github.soryyyn.sticky.registry.StickyItems;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -30,19 +24,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
@@ -129,37 +116,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                     ejector.setTarget(3, 0);
                 level.setBlockAndUpdate(o.offset(6, 1, 4), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.NORTH));
-            }),
-            new Schematic("sticky_belt", new Vec3i(5, 5, 5), (level, o) -> {
-                plate(level, o, 5, null);
-                BlockState shaft = block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-                for (BlockPos pos : BlockPos.betweenClosed(o.offset(2, 1, 1), o.offset(4, 3, 3)))
-                    level.setBlockAndUpdate(pos, Blocks.POLISHED_ANDESITE.defaultBlockState());
-                for (BlockPos pos : List.of(o.offset(1, 1, 2), o.offset(1, 4, 2), o.offset(2, 4, 2), o.offset(3, 4, 2)))
-                    level.setBlockAndUpdate(pos, shaft);
-                level.setBlockAndUpdate(o.offset(1, 1, 3), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.NORTH));
-                belt(level, AllItems.BELT_CONNECTOR, o.offset(1, 1, 2), o.offset(1, 4, 2));
-                belt(level, AllItems.BELT_CONNECTOR, o.offset(2, 4, 2), o.offset(3, 4, 2));
-                if (!(level.getBlockEntity(o.offset(1, 1, 2)) instanceof BeltBlockEntity bottom && bottom.isController()
-                    && bottom.beltLength == 4))
-                    failures.add("sticky_belt: the belt isn't linked");
-            }),
-            new Schematic("sticky_belt_scraper", new Vec3i(5, 5, 5), (level, o) -> {
-                plate(level, o, 5, null);
-                BlockState shaft = block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-                level.setBlockAndUpdate(o.offset(0, 3, 2), shaft);
-                level.setBlockAndUpdate(o.offset(4, 3, 2), shaft);
-                level.setBlockAndUpdate(o.offset(0, 1, 3), Blocks.POLISHED_ANDESITE.defaultBlockState());
-                level.setBlockAndUpdate(o.offset(0, 2, 3), Blocks.POLISHED_ANDESITE.defaultBlockState());
-                level.setBlockAndUpdate(o.offset(0, 3, 3), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.NORTH));
-                belt(level, AllItems.BELT_CONNECTOR, o.offset(0, 3, 2), o.offset(4, 3, 2));
-                StickyBelt.setChain(level, o.offset(0, 3, 2), BeltCoat.HONEY);
-                level.setBlockAndUpdate(o.offset(2, 1, 2), Blocks.CHEST.defaultBlockState());
-                level.setBlockAndUpdate(o.offset(2, 2, 2), StickyBlocks.SCRAPER.defaultBlockState());
-                if (!StickyBelt.isSticky(level, o.offset(3, 3, 2)))
-                    failures.add("sticky_belt_scraper: the belt isn't coated");
             }));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
@@ -185,20 +141,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Ponder schematics failed: " + failures);
         LOGGER.info("Ponder schematics written to {}", OUT);
-    }
-
-    /**
-     * A belt between two shafts, placed with {@code item} as a player would (click one shaft, then the other), and
-     * linked right away: Create links a belt's blocks on its first server tick, which the schematics' far-off chunks
-     * don't get, and Ponder never does it.
-     */
-    private static void belt(ServerLevel level, Item item, BlockPos first, BlockPos second) {
-        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
-        for (BlockPos end : List.of(first, second))
-            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(end), Direction.UP, end, false)));
-        BeltBlock.initBelt(level, first);
     }
 
     /** The base plate: a checkerboard of white concrete and snow, or {@code all} of one block. */

@@ -1,8 +1,0 @@
-{
-  "parent": "create_sticky:block/honey_belt/textures",
-  "loader": "neoforge:obj",
-  "flip_v": true,
-  "automatic_culling": false,
-  "emissive_ambient": false,
-  "model": "create:models/block/belt/casing_middle_vertical.obj"
-}

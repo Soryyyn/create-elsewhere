@@ -40,10 +40,6 @@ public class StickyPonderPlugin implements PonderPlugin {
             .addStoryBoard("honey_grease", HoneyScenes::grease);
         items.forComponents(StickyItems.SLIME_REBOUNDER)
             .addStoryBoard("slime_rebounder", ReboundScenes::rebounding);
-        items.forComponents(AllItems.BELT_CONNECTOR)
-            .addStoryBoard("sticky_belt", StickyBeltScenes::climbing);
-        items.forComponents(AllItems.BELT_CONNECTOR, StickyItems.SCRAPER)
-            .addStoryBoard("sticky_belt_scraper", StickyBeltScenes::scraping);
     }
 
     @Override
@@ -51,7 +47,7 @@ public class StickyPonderPlugin implements PonderPlugin {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(StickyItems.APIARY).add(StickyItems.HIVE_LINK);
         items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(StickyItems.POLLEN_DUSTER);
-        items.addToTag(AllCreatePonderTags.LOGISTICS).add(StickyItems.SLIME_REBOUNDER).add(StickyItems.SCRAPER);
+        items.addToTag(AllCreatePonderTags.LOGISTICS).add(StickyItems.SLIME_REBOUNDER);
     }
 
     private static Identifier id(ItemLike item) {
