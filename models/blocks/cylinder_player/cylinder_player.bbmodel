@@ -1,0 +1,233 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "box_uv": false,
+  "model_format": "java_block"
+ },
+ "name": "cylinder_player",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": false,
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 2,
+     "cullface": "north"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 5,
+     "cullface": "east"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 3,
+     "cullface": "south"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 4,
+     "cullface": "west"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1,
+     "cullface": "up"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0,
+     "cullface": "down"
+    }
+   },
+   "type": "cube",
+   "uuid": "d8cf969b-eefd-4862-9ba6-cc425d2e34cc"
+  }
+ ],
+ "outliner": [
+  "d8cf969b-eefd-4862-9ba6-cc425d2e34cc"
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "brass_casing.png",
+   "folder": "block",
+   "namespace": "create",
+   "id": "down",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": false,
+   "saved": true,
+   "uuid": "2d29e2e4-cd22-4d0d-9cd6-9dcdffe7382d"
+  },
+  {
+   "path": "",
+   "name": "brass_casing.png",
+   "folder": "block",
+   "namespace": "create",
+   "id": "up",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": false,
+   "saved": true,
+   "uuid": "b3f7790b-eb53-4e1f-a3e6-01a46ac0f4bb"
+  },
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/cylinder_player/cylinder_player_front.png",
+   "name": "cylinder_player_front.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "north",
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "62b0cd32-140e-46bb-ac72-1344dcf41f67",
+   "relative_path": "cylinder_player_front.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQElEQVR4nGOYlSX3nxLMACJ+3GkjC6MYYKUiQRJ+sMlrMBpAbMDhNEBFhI8oPGoAHgMojoWBTUggAVIx3ABKMAC+gPdyuKVmawAAAABJRU5ErkJggg=="
+  },
+  {
+   "path": "",
+   "name": "brass_casing.png",
+   "folder": "block",
+   "namespace": "create",
+   "id": "south",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": false,
+   "saved": true,
+   "uuid": "b6f67084-543b-42ea-9353-399226facd5f"
+  },
+  {
+   "path": "",
+   "name": "brass_casing.png",
+   "folder": "block",
+   "namespace": "create",
+   "id": "west",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": false,
+   "saved": true,
+   "uuid": "f2b9d029-46e6-4bd1-88fa-c05f45753ff2"
+  },
+  {
+   "path": "",
+   "name": "brass_casing.png",
+   "folder": "block",
+   "namespace": "create",
+   "id": "east",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": false,
+   "saved": true,
+   "uuid": "01ff9f58-54f4-452a-b46d-c521d353ef24"
+  }
+ ]
+}

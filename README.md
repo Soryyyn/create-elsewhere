@@ -163,12 +163,13 @@ The numbers are in `StickyConfig`.
 
 ## Replacing the placeholder art
 
-- Apiary: `assets/create_sticky/models/block/apiary.json` with `textures/block/apiary_{side,top,bottom,glass}.png`
-  (the placeholders come from `tools/apiary_textures.py`, which never writes over a file that is there). The model
-  faces north; the blockstate turns it. Front and back are `apiary_glass.png`, see-through where its alpha is below
-  255; inside, the walls (2 px thick), the bottom board (3 px) and the rim (3 px) look inward, and the glass shows
-  from inside too, so through the front you see the back pane. `ApiaryRenderer` draws the honey between the walls,
-  just inside the panes, from the bottom board up to its level, a little see-through.
+- Blockbench projects of the blocks and the Mechanical Bee, with their textures, are in `models/` (see its README).
+- Apiary: `assets/create_sticky/models/block/apiary.json` with
+  `textures/block/apiary_{side,top,bottom,front,glass}.png` (the placeholders come from `tools/apiary_textures.py`,
+  which never writes over a file that is there). The model faces north; the blockstate turns it. Front and back are
+  `apiary_front.png` round an open window, with a clear pane (`apiary_glass.png`) set 1 px in; inside, the walls
+  (2 px thick), the bottom board (3 px) and the rim (3 px) look inward. `ApiaryRenderer` draws the honey between the
+  walls, just inside the panes, from the bottom board up to its level.
 - Frames in the hive: `models/block/apiary_{blaze_frame,chorus_frame,compass_frame}.json` (parts of the multipart
   `blockstates/apiary.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
   with `textures/block/hive_frame_{blaze,chorus,compass}.png`: the frame face on, its first two columns also its

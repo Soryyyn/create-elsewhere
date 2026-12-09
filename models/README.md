@@ -1,0 +1,33 @@
+# Models to edit
+
+Blockbench projects of the mod's blocks and entities, with their textures, made by `tools/blockbench_files.py`.
+Running it again only adds what is missing: it never writes over a file here.
+
+```bash
+python3 -I tools/blockbench_files.py
+```
+
+## blocks/
+
+One `.bbmodel` per block model file (Java Block format), with copies of the mod's own textures it uses. Textures from
+Create or Minecraft (brass casing, andesite casing, slime block) are not copied, only named: Blockbench shows them
+as missing and keeps their id when it exports.
+
+To put a block back in the game: export it as a Java Block model to
+`src/main/resources/assets/create_sticky/models/block/<name>.json` and copy its textures to
+`src/main/resources/assets/create_sticky/textures/block/`.
+
+- `apiary/`: `apiary.bbmodel` is the hive (facing north: the front is the north side), and one project per frame
+  (`apiary_<frame>_frame.bbmodel`), each standing where it sits in the hive. The honey is not in the model: the game
+  draws it between x 2 and 14, from y 3 up to 3 + 10 x how full the hive is, just inside the glass panes (z 1 to 15).
+  Keep the window (x 2..14, y 3..13 on the front and back) or tell me where it moves.
+- `wax_recorder/`, `cylinder_player/`: one project per look (empty, loaded, recording).
+- `slime_rebounder/`
+
+## entities/
+
+- `mechanical_bee/`: the bee as the game builds it (Modded Entity format, the vanilla bee's shape), and `bee.png`,
+  its UV map painted in plain brass and andesite to paint over. In the game the bee still wears the vanilla bee
+  texture recoloured; a painted `bee.png` copied to
+  `src/main/resources/assets/create_sticky/textures/entity/mechanical_bee/bee.png` replaces that (with `nether/`,
+  `end/` and `honey/` folders next to it for the other coats). A new shape needs code: send me the project.
