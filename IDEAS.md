@@ -2,7 +2,7 @@
 
 Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
-## Wax Cylinder
+## Wax Cylinder, Wax Recorder & Cylinder Player
 
 Record a machine by driving it once, then replay it forever. Vanilla only uses wax to stop copper from oxidizing; real
 beeswax was also the first sound recording medium (Edison's wax cylinders).
@@ -17,5 +17,26 @@ beeswax was also the first sound recording medium (Edison's wax cylinders).
 - **Uses:** pick-and-place cranes, multi-step gantry cycles, drawbridges, light shows, moving statues.
 - **Real-world precedent:** "teach mode" for factory robot arms: an operator moves the arm by hand once and it
   repeats the motion.
-- **Similar mods:** none for Create. Capture & Playback (Fabric) records and replays redstone, but not Create's
-  Redstone Links or the Linked Controller.
+
+## Apiary and Mechanical Bees (redesign)
+
+Replaces the multiblock hive and the living bee variants.
+
+- **Apiary:** a single block, not a multiblock. It houses 4 Mechanical Bees and holds 4000 mB of honey. More
+  throughput means more Apiaries.
+- **Mechanical Bee:** one kind of bee, crafted from 2 brass sheets (wings), a cogwheel, andesite alloy and a
+  honeycomb. Put it into an Apiary to give the hive a bee.
+- **Cargo:** a bee carries at most 1 stack of 1 item type, and you see it carrying that item. The Apiary still takes
+  Create packages (from a packager, a funnel or a Stock Ticker order), opens them and sends one bee per stack. On
+  arrival the items go into the inventory next to the target hive, or straight into the player's inventory.
+- **Flight:** visible takeoff and landing with a timer in between, so it works across unloaded chunks and
+  dimensions. Every flight costs honey.
+- **Hive upgrades:** used on the Apiary, shown on its model, taken off with a wrench. An Apiary can hold all three,
+  each once. They apply to every bee in that hive.
+  - **Fire Resistant Wings:** bees can fly to and from the Nether.
+  - **Low Gravity Wings:** bees can fly to and from the End.
+  - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Hive Link's
+    Send to me). Real bees smell with their antennae, and honeybees can learn human faces.
+- **Stays:** the Hive Link.
+- **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
+  and the flower and growth rules. Vanilla bees go back to plain vanilla.
