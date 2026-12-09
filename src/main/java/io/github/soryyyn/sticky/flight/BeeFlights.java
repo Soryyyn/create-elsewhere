@@ -76,6 +76,14 @@ public class BeeFlights extends SavedData {
         long now = now(level.getServer());
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), cargo, address, hive.globalPos(), hive.upgrades(),
             route.hive(), route.player(), level.dimension(), hive.launchPoint(), false, now, now + ticks);
+        start(level, hive, flight, now);
+    }
+
+    /** Plans the first leg now: the flight takes at least as long as the bee needs to fly it. */
+    private void start(ServerLevel level, ApiaryBlockEntity hive, BeeFlight flight, long now) {
+        Curves curves = curves(level.getServer(), flight);
+        flight.end = Math.max(flight.end, now + curves.naturalTicks());
+        flight.leg = time(level.getServer(), flight, curves, now);
         flights.put(flight.id, flight);
         level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
         setDirty();
@@ -90,9 +98,7 @@ public class BeeFlights extends SavedData {
         BeeFlight flight = new BeeFlight(UUID.randomUUID(), ItemStack.EMPTY, "", hive.globalPos(), hive.upgrades(),
             null, null, level.dimension(), hive.launchPoint(), false, now, now + ticks);
         flight.pickup = packager;
-        flights.put(flight.id, flight);
-        level.playSound(null, hive.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
-        setDirty();
+        start(level, hive, flight, now);
     }
 
     /** How many bees are on their way to pick up at the packager at {@code packager}. */
@@ -157,15 +163,29 @@ public class BeeFlights extends SavedData {
 
     /**
      * How a leg is flown: its takeoff and landing, timed to fit it. The landing is null if where it ends isn't known
-     * yet (a player who isn't online); it's planned once the bee gets there.
+     * yet (a player who isn't online); it's planned once the bee gets there. A leg flown in sight all the way is one
+     * curve: the takeoff, for the whole leg.
      */
     record Leg(FlightPath takeoff, @Nullable FlightPath landing, int takeoffTicks, int landingTicks) {
+    }
+
+    /** The curves of a leg, not yet timed. */
+    private record Curves(FlightPath takeoff, @Nullable FlightPath landing, boolean whole) {
+        int naturalTicks() {
+            if (whole)
+                return takeoff.naturalTicks();
+            return takeoff.naturalTicks() + (landing != null ? landing.naturalTicks() : takeoff.naturalTicks());
+        }
     }
 
     private Leg leg(MinecraftServer server, BeeFlight flight, long now) {
         if (flight.leg != null)
             return flight.leg;
-        int total = (int) (flight.end - flight.start);
+        return flight.leg = time(server, flight, curves(server, flight), now);
+    }
+
+    /** Plans the curves of the current leg of {@code flight}, clear of what is built if the bee can. */
+    private Curves curves(MinecraftServer server, BeeFlight flight) {
         Destination destination = destination(server, flight);
         Vec3 heading = heading(server, flight);
         int side = side(flight);
@@ -173,34 +193,48 @@ public class BeeFlights extends SavedData {
         // out of a hive, unless the bee is already out: at a player or packager it just left
         int takeoffFlags = (flight.visual == null ? FlightPath.FROM_HIVE : 0) | shared;
         int follow = destination != null && destination.player != null ? destination.player.getId() : -1;
-        FlightPath takeoff, landing = null;
-        boolean meet = destination != null && destination.level.dimension() == flight.fromDimension
-            && destination.pos.subtract(flight.from).horizontalDistance() <= 2 * FlightPath.MAX_REACH;
-        if (meet) {
-            FlightPath[] legs = FlightPath.meeting(flight.from, destination.pos, heading, side, takeoffFlags,
-                landingFlags(flight, destination) | shared, follow);
-            takeoff = legs[0];
-            landing = legs[1];
-        } else {
-            takeoff = FlightPath.far(false, flight.from, heading, side, takeoffFlags, -1);
-            if (destination != null)
-                landing = FlightPath.far(true, destination.pos, heading, side,
-                    landingFlags(flight, destination) | shared, follow);
-        }
-        int wantTakeoff = takeoff.naturalTicks();
-        int wantLanding = landing != null ? landing.naturalTicks() : wantTakeoff;
+        ServerLevel from = server.getLevel(flight.fromDimension);
+        if (from == null)
+            from = server.overworld();
+        boolean meet = destination != null && destination.level == from
+            && destination.pos.subtract(flight.from).horizontalDistance() <= 2 * FlightPlanner.MAX_REACH;
+        if (meet)
+            return new Curves(FlightPlanner.meeting(from, flight.from, destination.pos, side,
+                takeoffFlags | landingFlags(flight, destination), follow), null, true);
+        FlightPath takeoff = FlightPlanner.takeoff(from, flight.from, heading, side, takeoffFlags);
+        FlightPath landing = destination == null ? null : landingCurve(flight, destination, heading, side);
+        return new Curves(takeoff, landing, false);
+    }
+
+    private static FlightPath landingCurve(BeeFlight flight, Destination destination, Vec3 heading,
+        int side) {
+        return FlightPlanner.landing(destination.level, destination.pos, heading, side,
+            landingFlags(flight, destination) | sharedFlags(flight, destination),
+            destination.player == null ? -1 : destination.player.getId());
+    }
+
+    /** Times the curves of a leg to fit it: they share it out if there is too little time, or if it is one curve. */
+    private Leg time(MinecraftServer server, BeeFlight flight, Curves curves, long now) {
+        int total = (int) (flight.end - flight.start);
+        ServerLevel from = server.getLevel(flight.fromDimension);
+        long fromTime = from == null ? now : from.getGameTime();
+        if (curves.whole())
+            return new Leg(curves.takeoff().timed(fromTime - (now - flight.start), total), null, total, 0);
+        int wantTakeoff = curves.takeoff().naturalTicks();
+        int wantLanding = curves.landing() != null ? curves.landing().naturalTicks() : wantTakeoff;
         int takeoffTicks = wantTakeoff, landingTicks = wantLanding;
-        // too little time (or meeting in the sky): share the leg out between them
-        if (meet || wantTakeoff + wantLanding > total) {
+        if (wantTakeoff + wantLanding > total) {
             takeoffTicks = Math.round(total * wantTakeoff / (float) (wantTakeoff + wantLanding));
             landingTicks = total - takeoffTicks;
         }
-        ServerLevel from = server.getLevel(flight.fromDimension);
-        long fromTime = from == null ? now : from.getGameTime();
-        takeoff = takeoff.timed(fromTime - (now - flight.start), takeoffTicks);
-        if (landing != null)
-            landing = landing.timed(destination.level.getGameTime() - (now - (flight.end - landingTicks)), landingTicks);
-        return flight.leg = new Leg(takeoff, landing, takeoffTicks, landingTicks);
+        FlightPath takeoff = curves.takeoff().timed(fromTime - (now - flight.start), takeoffTicks);
+        FlightPath landing = curves.landing();
+        if (landing != null) {
+            Destination destination = destination(server, flight);
+            long toTime = destination == null ? fromTime : destination.level.getGameTime();
+            landing = landing.timed(toTime - (now - (flight.end - landingTicks)), landingTicks);
+        }
+        return new Leg(takeoff, landing, takeoffTicks, landingTicks);
     }
 
     /** Into a hive, unless it lands at a player (it hovers in front of them) or at a packager (on top of it). */
@@ -277,10 +311,10 @@ public class BeeFlights extends SavedData {
         FlightPath landing = leg.landing;
         if (landing == null || landing.has(FlightPath.OTHER_WORLD) != (destination.level.dimension() != flight.fromDimension)) {
             // planned before it knew where it lands (or the player went to another world): from the sky
-            landing = FlightPath.far(true, destination.pos, heading(server, flight), side(flight),
-                    landingFlags(flight, destination) | sharedFlags(flight, destination),
-                    destination.player == null ? -1 : destination.player.getId())
-                .timed(destination.level.getGameTime() - (now - (flight.end - leg.landingTicks)), leg.landingTicks);
+            Vec3 heading = heading(server, flight);
+            int side = side(flight);
+            landing = landingCurve(flight, destination, heading, side).timed(destination.level.getGameTime() - (now - (flight.end - leg.landingTicks)),
+                leg.landingTicks);
             flight.leg = new Leg(leg.takeoff, landing, leg.takeoffTicks, leg.landingTicks);
         }
         show(destination.level, flight, landing);

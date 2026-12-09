@@ -13,6 +13,9 @@ import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.registry.StickyMenuTypes;
 import io.github.soryyyn.sticky.registry.StickyDisplaySources;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
+import io.github.soryyyn.sticky.flight.FlightPath;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
 import io.github.soryyyn.sticky.link.HiveLinkNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
@@ -31,6 +34,8 @@ public class CreateSticky implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // before any bee is synced: its flight path travels with it
+        FabricEntityDataRegistry.register(asResource("flight_path"), FlightPath.SERIALIZER);
         StickyDataComponents.register();
         StickyFluids.register();
         StickyBlocks.register();
@@ -41,6 +46,7 @@ public class CreateSticky implements ModInitializer {
         StickyCreativeTab.register();
         StickyTransfers.register();
         StickyDisplaySources.register();
+        StickyParticleTypes.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);

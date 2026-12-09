@@ -56,7 +56,7 @@ public final class FlightTimes {
             return new Trip(StickyConfig.OTHER_DIMENSION_TICKS, StickyConfig.OTHER_DIMENSION_HONEY_MB, 0);
         double distance = start.distanceTo(end);
         // never shorter than the bee takes to be seen flying off and landing at its own speed
-        int ticks = (int) Math.min(Integer.MAX_VALUE / 2, Math.max(FlightPath.seenTicks(start, end),
+        int ticks = (int) Math.min(Integer.MAX_VALUE / 2, Math.max(FlightPlanner.seenTicks(start, end),
             StickyConfig.OVERWORLD_BASE_TICKS + distance * 20 / StickyConfig.OVERWORLD_BLOCKS_PER_SECOND));
         int legs = Math.max(1, (int) Math.ceil(distance / StickyConfig.OVERWORLD_HONEY_BLOCKS));
         return new Trip(ticks, (int) Math.min(Integer.MAX_VALUE / 2, (long) legs * StickyConfig.OVERWORLD_HONEY_MB), 0);

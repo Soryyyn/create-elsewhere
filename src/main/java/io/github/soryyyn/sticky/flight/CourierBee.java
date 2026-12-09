@@ -1,10 +1,13 @@
 package io.github.soryyyn.sticky.flight;
 
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -16,9 +19,9 @@ import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,28 +37,24 @@ import org.jspecify.annotations.Nullable;
 public class CourierBee extends Bee {
     private static final EntityDataAccessor<ItemStack> CARGO =
         SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.ITEM_STACK);
-    // the path, in pieces: anchor, heading, start, reach, follow, and duration/side/flags/landing packed in one int
-    private static final EntityDataAccessor<Vector3fc> PATH_ANCHOR =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Vector3fc> PATH_HEADING =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Long> PATH_START =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Float> PATH_REACH =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> PATH_FOLLOW =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> PATH_SHAPE =
-        SynchedEntityData.defineId(CourierBee.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<FlightPath> PATH =
+        SynchedEntityData.defineId(CourierBee.class, FlightPath.SERIALIZER);
     private static final float MAX_SWING = 0.7f;
+    /** How many ticks before a block the bee starts melting, and how long it takes to spring back into shape. */
+    private static final int MELT_TICKS = 4, POP_TICKS = 6;
 
     private long drivenAt;
-    private @Nullable FlightPath path;
 
     // client only: how it's drawn, now and a tick ago
     private boolean placed;
     private float roll, rollO, pitch, pitchO, drawScale = 1, drawScaleO = 1;
     private float swingX, swingZ, swingXO, swingZO, swingSpeedX, swingSpeedZ;
+    /** Whether it melts through a block: hidden, with a honey splash where it goes in and comes out. */
+    private boolean inBlock;
+    private Vec3 lastPos = Vec3.ZERO;
+    /** How flat it is squished, -1 to 1: a drop of honey at 1, stretched tall below 0. */
+    private float squish, squishO;
+    private int sinceOut = POP_TICKS;
 
     public CourierBee(EntityType<? extends CourierBee> type, Level level) {
         super(type, level);
@@ -70,47 +69,13 @@ public class CourierBee extends Bee {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CARGO, ItemStack.EMPTY);
-        builder.define(PATH_ANCHOR, new Vector3f());
-        builder.define(PATH_HEADING, new Vector3f(0, 0, 1));
-        builder.define(PATH_START, 0L);
-        builder.define(PATH_REACH, 0f);
-        builder.define(PATH_FOLLOW, -1);
-        builder.define(PATH_SHAPE, 0);
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        super.onSyncedDataUpdated(key);
-        if (key == PATH_ANCHOR || key == PATH_HEADING || key == PATH_START || key == PATH_REACH
-            || key == PATH_FOLLOW || key == PATH_SHAPE)
-            path = null;
+        builder.define(PATH, FlightPath.NONE);
     }
 
     /** The path it flies, or null before it has one. */
     public @Nullable FlightPath path() {
-        if (path == null && entityData.get(PATH_SHAPE) != 0) {
-            int shape = entityData.get(PATH_SHAPE);
-            Vector3fc anchor = entityData.get(PATH_ANCHOR), heading = entityData.get(PATH_HEADING);
-            // the heading is flat: its y is the path's height
-            path = new FlightPath((shape & 1) != 0, new Vec3(anchor.x(), anchor.y(), anchor.z()),
-                new Vec3(heading.x(), 0, heading.z()), entityData.get(PATH_REACH), heading.y(),
-                entityData.get(PATH_START), shape >>> 12, (shape & 2) != 0 ? 1 : -1, (shape >>> 4) & 0xFF,
-                entityData.get(PATH_FOLLOW));
-        }
-        return path;
-    }
-
-    private void setPath(FlightPath path) {
-        entityData.set(PATH_ANCHOR, new Vector3f((float) path.anchor().x, (float) path.anchor().y,
-            (float) path.anchor().z));
-        entityData.set(PATH_HEADING, new Vector3f((float) path.heading().x, (float) path.height(),
-            (float) path.heading().z));
-        entityData.set(PATH_START, path.start());
-        entityData.set(PATH_REACH, (float) path.reach());
-        entityData.set(PATH_FOLLOW, path.follow());
-        entityData.set(PATH_SHAPE, (path.landing() ? 1 : 0) | (path.side() > 0 ? 2 : 0) | 4
-            | (path.flags() & 0xFF) << 4 | Math.min(path.duration(), 0xFFFFF) << 12);
-        this.path = path;
+        FlightPath path = entityData.get(PATH);
+        return path.isEmpty() ? null : path;
     }
 
     public ItemStack cargo() {
@@ -123,8 +88,8 @@ public class CourierBee extends Bee {
 
     /** Flies the bee along {@code path} (on the server): to where it is on it now, facing where it's going. */
     public void fly(FlightPath path, long gameTime) {
-        if (!path.equals(this.path))
-            setPath(path);
+        if (!path.equals(entityData.get(PATH)))
+            entityData.set(PATH, path);
         float t = path.progress(level().getGameTime(), 0);
         Vec3 pos = path.at(level(), t);
         Vec3 delta = path.at(level(), Math.min(1, t + 1f / Math.max(1, path.duration()))).subtract(pos);
@@ -166,7 +131,7 @@ public class CourierBee extends Bee {
 
         float yaw = placed ? yBodyRot : getYRot();
         float oldYaw = yaw;
-        Entity player = path.landing() && path.follow() >= 0 && t > 0.7f ? level.getEntity(path.follow()) : null;
+        Entity player = path.nearlyHovering(t) ? level.getEntity(path.follow()) : null;
         if (player != null) {
             // hovering in front of the player: it turns to face them
             Vec3 look = player.getEyePosition().subtract(pos);
@@ -174,7 +139,7 @@ public class CourierBee extends Bee {
         } else if (speed.horizontalDistanceSqr() > 0.03 * 0.03)
             yaw = Mth.rotLerp(0.4f, yaw, (float) (Mth.atan2(speed.z, speed.x) * Mth.RAD_TO_DEG) - 90);
         else if (!placed)
-            yaw = (float) (Mth.atan2(path.heading().z, path.heading().x) * Mth.RAD_TO_DEG) - 90;
+            yaw = (float) (Mth.atan2(path.startHeading().z, path.startHeading().x) * Mth.RAD_TO_DEG) - 90;
         float turning = Mth.wrapDegrees(yaw - oldYaw);
         rollO = roll;
         roll += (Mth.clamp(turning * 1.8f, -28, 28) - roll) * 0.25f;
@@ -191,8 +156,39 @@ public class CourierBee extends Bee {
         swingX = Mth.clamp(swingX + swingSpeedX, -MAX_SWING, MAX_SWING);
         swingZ = Mth.clamp(swingZ + swingSpeedZ, -MAX_SWING, MAX_SWING);
 
+        // through a block: it melts into a drop of honey just before, splats into it, seeps through and springs back
+        // into shape on the other side
+        boolean inside = FlightSpace.inside(level, pos);
+        int meltIn = 0;
+        if (!inside)
+            for (int ahead = 1; ahead <= MELT_TICKS && t + ahead * step <= 1; ahead++)
+                if (FlightSpace.inside(level, path.at(level, t + ahead * step))) {
+                    meltIn = ahead;
+                    break;
+                }
+        if (placed && inside != inBlock)
+            splash(lastPos.lerp(pos, 0.5), inside);
+        if (inBlock && !inside)
+            sinceOut = 0;
+        inBlock = inside;
+        lastPos = pos;
+        float melt = inside ? 1 : meltIn > 0 ? 1 - (meltIn - 1) / (float) MELT_TICKS : 0;
+        float size = 1 - 0.65f * melt;
+        float squishNow = melt;
+        if (sinceOut < POP_TICKS) {
+            float x = sinceOut / (float) POP_TICKS;
+            size = Math.min(size, 0.35f + 0.65f * spring(x));
+            squishNow = -0.5f * Mth.sin(x * Mth.PI) * (1 - x);
+        }
+        sinceOut++;
+        squishO = squish;
+        squish = squishNow;
+        if (meltIn > 0 && getRandom().nextFloat() < 0.7f)
+            level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + getRandom().nextGaussian() * 0.15, pos.y + 0.1,
+                pos.z + getRandom().nextGaussian() * 0.15, 0, 0, 0);
+
         drawScaleO = drawScale;
-        drawScale = path.scale(t);
+        drawScale = inside ? 0 : path.scale(t) * size;
         setPos(pos);
         setYRot(yaw);
         yBodyRot = yaw;
@@ -233,8 +229,7 @@ public class CourierBee extends Bee {
                     random.nextGaussian() * 0.01, random.nextGaussian() * 0.01, random.nextGaussian() * 0.01);
         }
         // a portal opens where it leaves this world, or comes into it
-        boolean portal = path.has(FlightPath.OTHER_WORLD) && (path.landing() ? t < 0.22f : t > 0.78f);
-        if (portal)
+        if (path.portal(t))
             for (int i = 0; i < 6; i++) {
                 double angle = random.nextDouble() * Math.PI * 2;
                 double radius = 0.6 + random.nextDouble() * 0.5;
@@ -242,6 +237,49 @@ public class CourierBee extends Bee {
                     + random.nextGaussian() * 0.3, pos.z + Math.sin(angle) * radius, -Math.cos(angle) * 0.6,
                     0, -Math.sin(angle) * 0.6);
             }
+    }
+
+    /** Grows past full size a little and back: 0 at 0, 1 from 1 on. */
+    private static float spring(float x) {
+        if (x >= 1)
+            return 1;
+        float c = 1.7f;
+        float u = x - 1;
+        return Math.max(0, 1 + (c + 1) * u * u * u + c * u * u);
+    }
+
+    /** A big splash of honey: the bee squelches into a block ({@code in}) or out of it. */
+    private void splash(Vec3 at, boolean in) {
+        Level level = level();
+        RandomSource random = getRandom();
+        Vec3 middle = at.add(0, 0.3, 0);
+        // big blobs of honey flung out all round, bits of honey block, and drips running down
+        for (int i = 0; i < 34; i++) {
+            Vec3 out = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.6 + 0.5, random.nextGaussian())
+                .normalize().scale(0.12 + random.nextFloat() * 0.22);
+            level.addParticle(StickyParticleTypes.HONEY_SPLAT, middle.x + out.x, middle.y + out.y, middle.z + out.z,
+                out.x, out.y + 0.08, out.z);
+        }
+        BlockParticleOption honey = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HONEY_BLOCK.defaultBlockState());
+        for (int i = 0; i < 40; i++)
+            level.addParticle(honey, middle.x + random.nextGaussian() * 0.3, middle.y + random.nextGaussian() * 0.3,
+                middle.z + random.nextGaussian() * 0.3, random.nextGaussian() * 0.3, 0.15 + random.nextFloat() * 0.3,
+                random.nextGaussian() * 0.3);
+        for (int i = 0; i < 16; i++)
+            level.addParticle(ParticleTypes.FALLING_HONEY, middle.x + random.nextGaussian() * 0.5,
+                middle.y + random.nextGaussian() * 0.4, middle.z + random.nextGaussian() * 0.5, 0, 0, 0);
+        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 1.2f,
+            (in ? 0.7f : 1.05f) + random.nextFloat() * 0.2f, false);
+        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 1,
+            in ? 0.85f : 1.2f, false);
+        if (in)
+            level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_DRINK.value(), SoundSource.NEUTRAL,
+                0.6f, 0.6f, false);
+    }
+
+    /** How flat it is squished, -1 to 1: a drop of honey at 1 (melting), stretched tall below 0 (springing back). */
+    public float squish(float partial) {
+        return Mth.lerp(partial, squishO, squish);
     }
 
     /** How much the bee leans into a curve, in degrees, {@code partial} of the way from the last tick to this one. */

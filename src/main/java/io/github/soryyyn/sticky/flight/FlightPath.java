@@ -1,6 +1,12 @@
 package io.github.soryyyn.sticky.flight;
 
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -8,149 +14,129 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The curve a Mechanical Bee flies in one takeoff or landing, the same on server and client: the server moves the bee
- * along it every tick and the client draws it there between ticks, so the flight looks smooth whatever the packets do.
+ * The curve a Mechanical Bee flies, the same on server and client: a smooth curve through a few points, flown from a
+ * game time for a number of ticks. The server moves the bee along it every tick and the client draws it there between
+ * ticks, so the flight looks smooth whatever the packets do. The server plans the points ({@link FlightPlanner});
+ * they are synced with the bee, once.
  * <p>
- * A takeoff rises out of the hive, loops once around it while climbing and flies off along {@link #heading} into the
- * sky. A landing comes in from the sky on a curve to one side, slows down and settles into the hive (or hovers in
- * front of the player it brings something to). The bee flies at {@link #SPEED} all the way, only speeding up as it
- * leaves and slowing down as it arrives.
+ * The bee flies at {@link #SPEED} all the way, only speeding up as it leaves and slowing down as it arrives. A curve
+ * that ends at a player follows them: it bends towards where they are now, and the bee hovers in front of them at the
+ * end.
  */
 public final class FlightPath {
-    /** A takeoff out of a hive: the bee pops out of it first. */
+    /** The bee pops out of a hive at the start. */
     public static final int FROM_HIVE = 1;
-    /** A landing into a hive: the bee goes in at the end. */
+    /** The bee goes into a hive at the end. */
     public static final int INTO_HIVE = 2;
-    /** The bee goes out of sight in the sky (a takeoff) or comes into sight there (a landing): it shrinks or grows. */
-    public static final int VANISH = 4;
-    /** The bee flies to or from another dimension: a portal swirl where it vanishes or appears. */
-    public static final int OTHER_WORLD = 8;
+    /** The bee comes into sight in the sky at the start: it grows. */
+    public static final int FADE_IN = 4;
+    /** The bee goes out of sight in the sky at the end: it shrinks. */
+    public static final int FADE_OUT = 8;
+    /** The bee flies to or from another dimension: a portal swirl where it goes out of or comes into sight. */
+    public static final int OTHER_WORLD = 16;
     /** Fire Resistant Wings carry it: a trail of small flames. */
-    public static final int FIRE = 16;
+    public static final int FIRE = 32;
     /** Low Gravity Wings carry it: a trail of purple sparkles. */
-    public static final int GRAVITY = 32;
+    public static final int GRAVITY = 64;
 
     /** How fast a bee flies, in blocks a tick. */
     public static final double SPEED = 0.28;
-    /** How high and how far (flat) from the hive the bee is when it goes out of sight. */
-    public static final double HEIGHT = 10, MAX_REACH = 14;
-    /** How high above a hive's top the bee hovers before going in. */
-    private static final double HOVER = 0.9;
     /** How long a bee hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
-    private static final int SAMPLES = 64;
+    /** Steps of the curve between two of its points, to measure it. */
+    private static final int STEPS = 8;
 
-    private final boolean landing;
-    private final Vec3 anchor;
-    private final Vec3 heading;
-    private final double reach;
-    private final double height;
+    /** No path: a bee that hasn't been given one. */
+    public static final FlightPath NONE = new FlightPath(List.of(), 0, 1, 0, -1);
+
+    public static final StreamCodec<ByteBuf, FlightPath> STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public FlightPath decode(ByteBuf buf) {
+            int count = ByteBufCodecs.VAR_INT.decode(buf);
+            List<Vec3> points = new ArrayList<>(count);
+            if (count > 0) {
+                Vec3 first = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
+                points.add(first);
+                for (int i = 1; i < count; i++)
+                    points.add(first.add(buf.readFloat(), buf.readFloat(), buf.readFloat()));
+            }
+            long start = buf.readLong();
+            int duration = ByteBufCodecs.VAR_INT.decode(buf);
+            int flags = ByteBufCodecs.VAR_INT.decode(buf);
+            int follow = ByteBufCodecs.VAR_INT.decode(buf) - 1;
+            return new FlightPath(points, start, duration, flags, follow);
+        }
+
+        @Override
+        public void encode(ByteBuf buf, FlightPath path) {
+            List<Vec3> points = path.points;
+            ByteBufCodecs.VAR_INT.encode(buf, points.size());
+            if (!points.isEmpty()) {
+                // the rest as offsets from the first: floats are exact enough for that anywhere in the world
+                Vec3 first = points.getFirst();
+                buf.writeDouble(first.x).writeDouble(first.y).writeDouble(first.z);
+                for (int i = 1; i < points.size(); i++) {
+                    Vec3 offset = points.get(i).subtract(first);
+                    buf.writeFloat((float) offset.x).writeFloat((float) offset.y).writeFloat((float) offset.z);
+                }
+            }
+            buf.writeLong(path.start);
+            ByteBufCodecs.VAR_INT.encode(buf, path.duration);
+            ByteBufCodecs.VAR_INT.encode(buf, path.flags);
+            ByteBufCodecs.VAR_INT.encode(buf, path.follow + 1);
+        }
+    };
+
+    /** How a bee's path is synced with it. */
+    public static final EntityDataSerializer<FlightPath> SERIALIZER = EntityDataSerializer.forValueType(STREAM_CODEC);
+
+    private final List<Vec3> points;
     private final long start;
     private final int duration;
-    private final int side;
     private final int flags;
     private final int follow;
-    /** How far along the curve each of {@link #SAMPLES} steps of its shape is, from 0 to 1. */
+    private Vec3 @Nullable [] samples;
+    /** How far along the curve each sample is, from 0 to 1. */
     private double @Nullable [] travelled;
     private double length;
 
     /**
-     * @param landing  a landing, not a takeoff
-     * @param anchor   where a takeoff starts, or a landing ends (unless it follows a player)
-     * @param heading  the way the bee flies, flat and of length 1
-     * @param reach    how far away (flat) the bee is at the far end: where it disappears or appears in the sky
-     * @param height   how much higher than the anchor the far end is
+     * @param points   the points the curve goes through, from where the bee starts to where it ends
      * @param start    the level's game time the curve starts at
      * @param duration in ticks
-     * @param side     1 or -1: the way the bee curves
-     * @param flags    {@link #FROM_HIVE}, {@link #INTO_HIVE}, {@link #VANISH}, {@link #OTHER_WORLD}, {@link #FIRE},
-     *                 {@link #GRAVITY}
-     * @param follow   the entity id of the player a landing ends at, or -1
+     * @param flags    {@link #FROM_HIVE}, {@link #INTO_HIVE}, {@link #FADE_IN}, {@link #FADE_OUT},
+     *                 {@link #OTHER_WORLD}, {@link #FIRE}, {@link #GRAVITY}
+     * @param follow   the entity id of the player the curve ends at, or -1
      */
-    public FlightPath(boolean landing, Vec3 anchor, Vec3 heading, double reach, double height, long start,
-        int duration, int side, int flags, int follow) {
-        this.landing = landing;
-        this.anchor = anchor;
-        this.heading = heading;
-        this.reach = reach;
-        this.height = height;
+    public FlightPath(List<Vec3> points, long start, int duration, int flags, int follow) {
+        this.points = List.copyOf(points);
         this.start = start;
         this.duration = Math.max(1, duration);
-        this.side = side;
         this.flags = flags;
         this.follow = follow;
     }
 
-    /** A takeoff from {@code from}, not yet timed. */
-    public static FlightPath takeoff(Vec3 from, Vec3 heading, double reach, double height, int side, int flags) {
-        return new FlightPath(false, from, heading, reach, height, 0, 1, side, flags, -1);
-    }
-
-    /** A landing at {@code to} (or at the player {@code follow}, if not -1), not yet timed. */
-    public static FlightPath landing(Vec3 to, Vec3 heading, double reach, double height, int side, int flags,
-        int follow) {
-        return new FlightPath(true, to, heading, reach, height, 0, 1, side, flags, follow);
-    }
-
-    /**
-     * A takeoff from {@code from} and a landing at {@code to} that meet halfway in the sky, so the bee is seen all the
-     * way: for places closer than twice {@link #MAX_REACH}.
-     */
-    public static FlightPath[] meeting(Vec3 from, Vec3 to, Vec3 heading, int side, int takeoffFlags,
-        int landingFlags, int follow) {
-        double distance = to.subtract(from).horizontalDistance();
-        double height = Mth.clamp(distance * 0.35, 3, HEIGHT);
-        FlightPath takeoff = takeoff(from, heading, distance / 2, height, side, takeoffFlags);
-        double meetY = from.y + takeoff.offset(1).y;
-        double hover = landing(to, heading, distance / 2, 0, side, landingFlags, follow).offset(0).y;
-        return new FlightPath[]{takeoff,
-            landing(to, heading, distance / 2, meetY - to.y - hover, side, landingFlags, follow)};
-    }
-
-    /** A takeoff or landing that goes out of sight in the sky. */
-    public static FlightPath far(boolean landing, Vec3 anchor, Vec3 heading, int side, int flags, int follow) {
-        return new FlightPath(landing, anchor, heading, MAX_REACH, HEIGHT, 0, 1, side, flags | VANISH,
-            landing ? follow : -1);
-    }
-
-    /**
-     * How long a bee from a hive at {@code from} to a hive at {@code to} in the same world takes to be seen taking
-     * off and landing at {@link #SPEED}: no flight between them is shorter.
-     */
-    public static int seenTicks(Vec3 from, Vec3 to) {
-        Vec3 flat = to.subtract(from).multiply(1, 0, 1);
-        Vec3 heading = flat.lengthSqr() > 1.0E-6 ? flat.normalize() : new Vec3(1, 0, 0);
-        if (flat.length() <= 2 * MAX_REACH) {
-            FlightPath[] legs = meeting(from, to, heading, 1, FROM_HIVE, INTO_HIVE, -1);
-            return legs[0].naturalTicks() + legs[1].naturalTicks();
-        }
-        return far(false, from, heading, 1, FROM_HIVE, -1).naturalTicks()
-            + far(true, to, heading, 1, INTO_HIVE, -1).naturalTicks();
+    /** Through {@code points}, not yet timed. */
+    public static FlightPath through(List<Vec3> points, int flags, int follow) {
+        return new FlightPath(points, 0, 1, flags, follow);
     }
 
     /** The same curve, flown from {@code start} for {@code duration} ticks. */
     public FlightPath timed(long start, int duration) {
-        return new FlightPath(landing, anchor, heading, reach, height, start, duration, side, flags, follow);
+        return new FlightPath(points, start, duration, flags, follow);
     }
 
-    public boolean landing() {
-        return landing;
+    /** The same curve with other flags. */
+    public FlightPath withFlags(int flags) {
+        return new FlightPath(points, start, duration, flags, follow);
     }
 
-    public Vec3 anchor() {
-        return anchor;
+    public boolean isEmpty() {
+        return points.isEmpty();
     }
 
-    public Vec3 heading() {
-        return heading;
-    }
-
-    public double reach() {
-        return reach;
-    }
-
-    public double height() {
-        return height;
+    public List<Vec3> points() {
+        return points;
     }
 
     public long start() {
@@ -159,10 +145,6 @@ public final class FlightPath {
 
     public int duration() {
         return duration;
-    }
-
-    public int side() {
-        return side;
     }
 
     public int flags() {
@@ -177,6 +159,17 @@ public final class FlightPath {
         return (flags & flag) != 0;
     }
 
+    /** The way the bee starts off, flat. */
+    public Vec3 startHeading() {
+        Vec3[] samples = samples();
+        for (int i = 1; i < samples.length; i++) {
+            Vec3 flat = samples[i].subtract(samples[0]).multiply(1, 0, 1);
+            if (flat.lengthSqr() > 0.01)
+                return flat.normalize();
+        }
+        return new Vec3(0, 0, 1);
+    }
+
     // ---- timing ----
 
     /** How far along the curve the bee is at {@code gameTime} (plus {@code partial} of a tick), 0 to 1. */
@@ -186,26 +179,24 @@ public final class FlightPath {
 
     /** How many ticks the bee takes for this curve at {@link #SPEED}: speeding up, slowing down and hovering too. */
     public int naturalTicks() {
-        double flying = length() / SPEED / (1 - speedUp() / 2 - slowDown() / 2);
+        double flying = length() / SPEED + (speedUpTicks() + slowDownTicks()) / 2.0;
         return (int) Math.ceil(flying) + (hoversAtPlayer() ? PLAYER_HOVER_TICKS : 0);
     }
 
-    /** Part of the flying time the bee speeds up for, at the start. */
-    private double speedUp() {
-        if (landing)
+    private int speedUpTicks() {
+        if (has(FADE_IN))
             return 0;
-        return has(FROM_HIVE) ? 0.2 : 0.12;
+        return has(FROM_HIVE) ? 10 : 6;
     }
 
-    /** Part of the flying time the bee slows down for, at the end. */
-    private double slowDown() {
-        if (!landing)
+    private int slowDownTicks() {
+        if (has(FADE_OUT))
             return 0;
-        return has(INTO_HIVE) ? 0.22 : 0.3;
+        return has(INTO_HIVE) ? 12 : 16;
     }
 
     private boolean hoversAtPlayer() {
-        return landing && follow >= 0;
+        return follow >= 0;
     }
 
     /** Part of the time the bee hovers in front of the player, at the end. */
@@ -213,10 +204,17 @@ public final class FlightPath {
         return hoversAtPlayer() ? Math.min(0.35, PLAYER_HOVER_TICKS / (double) duration) : 0;
     }
 
+    /** Whether the bee hovers in front of the player it brings something to at {@code t}, or is about to. */
+    public boolean nearlyHovering(float t) {
+        return hoversAtPlayer() && t > 1 - hoverShare() - 0.1;
+    }
+
     // ---- where the bee is ----
 
-    /** Where the bee is at {@code t} of the time, in {@code level} (to find the player it lands at). */
+    /** Where the bee is at {@code t} of the time, in {@code level} (to find the player it flies to). */
     public Vec3 at(Level level, float t) {
+        if (points.isEmpty())
+            return Vec3.ZERO;
         Vec3 end = end(level);
         double hover = hoverShare();
         if (hover > 0 && t >= 1 - hover) {
@@ -224,29 +222,59 @@ public final class FlightPath {
             return end.add(0, 0.06 * Math.sin(ticks * 0.45), 0);
         }
         double flying = hover > 0 ? t / (1 - hover) : t;
-        return end.add(offset(along(distance(Mth.clamp(flying, 0, 1)))));
+        double distance = distance(Mth.clamp(flying, 0, 1));
+        Vec3 pos = along(distance);
+        if (follow >= 0) {
+            // bend the last stretch towards where the player is now: the rest keeps clear of what's built
+            Vec3 moved = end.subtract(points.getLast());
+            double stretch = Math.max(4, moved.length() * 1.5);
+            double left = (1 - distance) * length();
+            pos = pos.add(moved.scale(smooth(Mth.clamp(1 - left / stretch, 0, 1))));
+        }
+        return pos;
     }
 
-    /** The fixed end of the curve: the anchor, or the spot in front of the player it follows. */
+    /** The end of the curve: its last point, or the spot in front of the player it follows. */
     public Vec3 end(Level level) {
         if (follow >= 0) {
             Entity player = level.getEntity(follow);
             if (player != null)
                 return hoverPoint(player);
         }
-        return anchor;
+        return points.isEmpty() ? Vec3.ZERO : points.getLast();
     }
 
-    /** Where a bee hovers to hand a player something: in front of their face, a little below their eyes. */
+    /**
+     * Where a bee hovers to hand a player something: in front of their face, a little below their eyes; closer, or
+     * above their head, if a block is in the way.
+     */
     public static Vec3 hoverPoint(Entity player) {
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        return player.getEyePosition().add(ahead.scale(2.1)).add(0, -0.5, 0);
+        Vec3 face = player.getEyePosition().add(0, -0.5, 0);
+        Level level = player.level();
+        for (double distance : new double[]{2.1, 1.6, 1.2}) {
+            Vec3 spot = face.add(ahead.scale(distance));
+            if (FlightSpace.clear(level, spot) && clearLine(level, face, spot))
+                return spot;
+        }
+        Vec3 above = player.position().add(0, player.getBbHeight() + 0.3, 0);
+        return FlightSpace.clear(level, above) ? above : face.add(ahead.scale(1.2));
+    }
+
+    private static boolean clearLine(Level level, Vec3 from, Vec3 to) {
+        int steps = (int) Math.ceil(from.distanceTo(to) / 0.3);
+        for (int i = 1; i <= steps; i++)
+            if (!FlightSpace.clear(level, from.lerp(to, i / (double) steps)))
+                return false;
+        return true;
     }
 
     /** How far along the curve (0 to 1) the bee is at {@code t} of its flying time: speeding up, steady, slowing. */
     private double distance(double t) {
-        double up = speedUp(), down = slowDown();
+        double flyingTicks = duration * (1 - hoverShare());
+        double up = Math.min(0.4, speedUpTicks() / flyingTicks);
+        double down = Math.min(0.4, slowDownTicks() / flyingTicks);
         double total = 1 - up / 2 - down / 2;
         double done;
         if (t < up)
@@ -260,10 +288,13 @@ public final class FlightPath {
         return Mth.clamp(done / total, 0, 1);
     }
 
-    /** The shape's parameter at {@code distance} (0 to 1) along the curve. */
-    private double along(double distance) {
+    /** The point {@code distance} (0 to 1) of the way along the curve. */
+    public Vec3 along(double distance) {
+        Vec3[] samples = samples();
+        if (samples.length == 1)
+            return samples[0];
         double[] travelled = travelled();
-        int low = 0, high = SAMPLES;
+        int low = 0, high = samples.length - 1;
         while (high - low > 1) {
             int mid = (low + high) >>> 1;
             if (travelled[mid] <= distance)
@@ -273,7 +304,7 @@ public final class FlightPath {
         }
         double span = travelled[high] - travelled[low];
         double within = span <= 1.0E-9 ? 0 : (distance - travelled[low]) / span;
-        return (low + Mth.clamp(within, 0, 1)) / SAMPLES;
+        return samples[low].lerp(samples[high], Mth.clamp(within, 0, 1));
     }
 
     /** How long the curve is, in blocks. */
@@ -282,57 +313,75 @@ public final class FlightPath {
         return length;
     }
 
+    /** Points close together along the curve, from start to end: {@link #STEPS} between two of its points. */
+    public Vec3[] samples() {
+        if (samples != null)
+            return samples;
+        if (points.size() < 2)
+            return samples = new Vec3[]{points.isEmpty() ? Vec3.ZERO : points.getFirst()};
+        int n = points.size();
+        Vec3[] out = new Vec3[(n - 1) * STEPS + 1];
+        for (int i = 0; i < n - 1; i++) {
+            Vec3 p1 = points.get(i), p2 = points.get(i + 1);
+            Vec3 p0 = i > 0 ? points.get(i - 1) : p1.scale(2).subtract(p2);
+            Vec3 p3 = i + 2 < n ? points.get(i + 2) : p2.scale(2).subtract(p1);
+            for (int step = 0; step < STEPS; step++)
+                out[i * STEPS + step] = catmullRom(p0, p1, p2, p3, step / (double) STEPS);
+        }
+        out[out.length - 1] = points.getLast();
+        return samples = out;
+    }
+
     private double[] travelled() {
         if (travelled != null)
             return travelled;
-        double[] steps = new double[SAMPLES + 1];
-        Vec3 last = offset(0);
-        for (int i = 1; i <= SAMPLES; i++) {
-            Vec3 here = offset(i / (double) SAMPLES);
-            steps[i] = steps[i - 1] + here.distanceTo(last);
-            last = here;
-        }
-        length = steps[SAMPLES];
-        for (int i = 1; i <= SAMPLES; i++)
-            steps[i] = length > 1.0E-6 ? steps[i] / length : i / (double) SAMPLES;
+        Vec3[] samples = samples();
+        double[] steps = new double[samples.length];
+        for (int i = 1; i < samples.length; i++)
+            steps[i] = steps[i - 1] + samples[i].distanceTo(samples[i - 1]);
+        length = steps[samples.length - 1];
+        for (int i = 1; i < samples.length; i++)
+            steps[i] = length > 1.0E-6 ? steps[i] / length : i / (double) (samples.length - 1);
         return travelled = steps;
     }
 
-    /** The shape of the curve from its fixed end, at {@code u} from 0 (a takeoff's start) to 1 (a landing's end). */
-    private Vec3 offset(double u) {
-        Vec3 sideways = new Vec3(-heading.z, 0, heading.x).scale(side);
-        if (!landing) {
-            double lift = has(FROM_HIVE) ? 0.8 : 0.4;
-            double rise = lift * Math.sin(Math.PI / 2 * clamp(u / 0.15))
-                + height * Math.pow(clamp((u - 0.15) / 0.85), 1.3);
-            // one loop out and back around the hive while climbing, then off along the heading
-            double turn = smooth(clamp((u - 0.05) / 0.5));
-            double radius = Math.min(1.3, 0.4 + reach * 0.12) * Math.sin(Math.PI * turn);
-            double angle = Mth.atan2(heading.z, heading.x) + Math.PI + 2 * Math.PI * turn * side;
-            double away = reach * Math.pow(smooth(clamp((u - 0.3) / 0.7)), 1.4);
-            return heading.scale(away).add(Math.cos(angle) * radius, rise, Math.sin(angle) * radius);
-        }
-        double left = 1 - u;
-        double far = reach * Math.pow(smooth(clamp((left - 0.25) / 0.75)), 1.4);
-        double rise = height * Math.pow(clamp((left - 0.2) / 0.8), 1.3);
-        if (has(INTO_HIVE))
-            rise += HOVER * smooth(clamp(left / 0.3));
-        double swoop = Math.min(3.5, reach * 0.35) * Math.sin(Math.PI * clamp((left - 0.1) / 0.9));
-        return heading.scale(-far).add(sideways.scale(swoop)).add(0, rise, 0);
+    /** A centripetal Catmull-Rom curve from {@code p1} to {@code p2}: smooth, without loops or overshoots. */
+    private static Vec3 catmullRom(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double u) {
+        double t1 = knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3);
+        double t = t1 + (t2 - t1) * u;
+        Vec3 a1 = mix(p0, p1, 0, t1, t), a2 = mix(p1, p2, t1, t2, t), a3 = mix(p2, p3, t2, t3, t);
+        Vec3 b1 = mix(a1, a2, 0, t2, t), b2 = mix(a2, a3, t1, t3, t);
+        return mix(b1, b2, t1, t2, t);
     }
 
-    /** How big the bee is drawn at {@code t}: it pops out of the hive, goes into it, and shrinks away in the sky. */
+    private static double knot(Vec3 a, Vec3 b) {
+        return Math.max(1.0E-3, Math.sqrt(a.distanceTo(b)));
+    }
+
+    private static Vec3 mix(Vec3 a, Vec3 b, double ta, double tb, double t) {
+        double span = tb - ta;
+        return a.scale((tb - t) / span).add(b.scale((t - ta) / span));
+    }
+
+    // ---- how it looks ----
+
+    /** How big the bee is drawn at {@code t}: it pops out of a hive, goes into one, and shrinks away in the sky. */
     public float scale(float t) {
         float scale = 1;
-        if (!landing && has(FROM_HIVE))
+        if (has(FROM_HIVE))
             scale = Math.min(scale, popIn(t * duration / 5f));
-        if (!landing && has(VANISH))
+        if (has(FADE_OUT))
             scale = Math.min(scale, (1 - t) * duration / 8f);
-        if (landing && has(VANISH))
+        if (has(FADE_IN))
             scale = Math.min(scale, t * duration / 8f);
-        if (landing && has(INTO_HIVE))
+        if (has(INTO_HIVE))
             scale = Math.min(scale, (1 - t) * duration / 4f);
         return Mth.clamp(scale, 0, 1);
+    }
+
+    /** Whether a portal swirls around the bee at {@code t}: where it leaves for or comes from another world. */
+    public boolean portal(float t) {
+        return has(OTHER_WORLD) && (has(FADE_IN) && t * duration < 14 || has(FADE_OUT) && (1 - t) * duration < 14);
     }
 
     /** Grows past full size a little and back: 0 at 0, 1 from 1 on. */
@@ -344,23 +393,18 @@ public final class FlightPath {
         return Math.max(0, 1 + (c + 1) * u * u * u + c * u * u);
     }
 
-    private static double clamp(double x) {
-        return Mth.clamp(x, 0, 1);
-    }
-
     private static double smooth(double x) {
         return x * x * (3 - 2 * x);
     }
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof FlightPath path && landing == path.landing && anchor.equals(path.anchor)
-            && heading.equals(path.heading) && reach == path.reach && height == path.height && start == path.start
-            && duration == path.duration && side == path.side && flags == path.flags && follow == path.follow;
+        return other instanceof FlightPath path && points.equals(path.points) && start == path.start
+            && duration == path.duration && flags == path.flags && follow == path.follow;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(landing, anchor, heading, reach, height, start, duration, side, flags, follow);
+        return Objects.hash(points, start, duration, flags, follow);
     }
 }

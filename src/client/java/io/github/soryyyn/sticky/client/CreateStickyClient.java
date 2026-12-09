@@ -26,6 +26,9 @@ public class CreateStickyClient implements ClientModInitializer {
             net.minecraft.network.chat.Component.translatable("pack.create_sticky.honey_look"),
             net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED);
         DeliverToMe.register();
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.sticky.registry.StickyParticleTypes.HONEY_SPLAT,
+            io.github.soryyyn.sticky.client.particle.HoneySplatParticle.Provider::new);
         StickyTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(

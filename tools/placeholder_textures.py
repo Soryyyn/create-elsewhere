@@ -1,4 +1,5 @@
-"""Writes the placeholder textures (plain shapes, to be replaced by real art). Run: python3 -I tools/placeholder_textures.py"""
+"""Writes the placeholder textures (plain shapes, to be replaced by real art) that don't exist yet: a repainted one
+is never overwritten. Run: python3 -I tools/placeholder_textures.py"""
 import os
 import struct
 import zlib
@@ -7,6 +8,8 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources',
 
 
 def png(path, rows):
+    if os.path.exists(path):
+        return
     h, w = len(rows), len(rows[0])
     raw = b''.join(b'\x00' + bytes(c for px in row for c in px) for row in rows)
 
@@ -70,3 +73,44 @@ def grease_tube(fill):
 
 png(os.path.join(ROOT, 'item', 'honey_grease.png'), grease_tube(True))
 png(os.path.join(ROOT, 'item', 'grease_tube.png'), grease_tube(False))
+
+
+# honey splats: blobs of honey a Mechanical Bee throws about as it squelches through a block (particles)
+SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9A3E14), hexc(0xE88A1C), hexc(0xFFB830), hexc(0xFFE07A)
+SPLATS = [
+    ['..####..',
+     '.#llll#.',
+     '#lsslll#',
+     '#lsllll#',
+     '#llllmm#',
+     '#lllmmm#',
+     '.#mmmm#.',
+     '..####..'],
+    ['........',
+     '...##...',
+     '..#ls#..',
+     '.#lslm#.',
+     '.#llmm#.',
+     '..#mm#..',
+     '...##...',
+     '........'],
+    ['.#....#.',
+     '#l#..#l#',
+     '.#l##l#.',
+     '..#slm#.',
+     '.#llmm#.',
+     '#m#mm#m#',
+     '.#.##.#.',
+     '........'],
+    ['........',
+     '.##.....',
+     '#ls##...',
+     '#llll##.',
+     '.#llllm#',
+     '..##mmm#',
+     '....###.',
+     '........'],
+]
+for index, splat in enumerate(SPLATS):
+    colours = {'.': CLEAR, '#': SPLAT_EDGE, 'l': SPLAT_LIGHT, 'm': SPLAT, 's': SPLAT_SHINE}
+    png(os.path.join(ROOT, 'particle', 'honey_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])

@@ -9,6 +9,7 @@
       "io.github.soryyyn.sticky.gametest.HiveClientGameTest",
       "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
       "io.github.soryyyn.sticky.gametest.FlightLookClientGameTest",
+      "io.github.soryyyn.sticky.gametest.FlightRouteClientGameTest",
       "io.github.soryyyn.sticky.gametest.FlightBoardClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
       "io.github.soryyyn.sticky.gametest.RebounderClientGameTest",
