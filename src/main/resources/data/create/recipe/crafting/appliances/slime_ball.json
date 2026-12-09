@@ -1,0 +1,16 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:false"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:dough",
+    "#c:dyes/lime"
+  ],
+  "result": {
+    "id": "minecraft:slime_ball"
+  }
+}

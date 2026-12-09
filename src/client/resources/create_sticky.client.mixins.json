@@ -10,7 +10,9 @@
     "PalettedSpriteAnimationMixin",
     "LazyLoadedImageAccessor",
     "SpecialModelRenderersMixin",
-    "EjectorTargetHandlerMixin"
+    "EjectorTargetHandlerMixin",
+    "SpriteLoaderHoneyLookMixin",
+    "SpriteContentsHoneyLookMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -27,6 +27,16 @@
         "end": "create_sticky:bee_egg_end",
         "sculk": "create_sticky:bee_egg_sculk"
       }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:item/slime_ball"
+      ],
+      "palette_key": "create_sticky:slime_ball_key",
+      "permutations": {
+        "honey": "create_sticky:honey_blob"
+      }
     }
   ]
 }

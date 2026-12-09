@@ -19,6 +19,7 @@
       "io.github.soryyyn.sticky.gametest.SculkBeeClientGameTest",
       "io.github.soryyyn.sticky.gametest.SpawnEggClientGameTest",
       "io.github.soryyyn.sticky.gametest.RebounderClientGameTest",
+      "io.github.soryyyn.sticky.gametest.HoneyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderClientGameTest"

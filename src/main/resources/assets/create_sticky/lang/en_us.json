@@ -101,6 +101,8 @@
   "create_sticky.flight.turned_back": "Your %s couldn't follow you there and took the package back home",
   "item.create_sticky.pollen": "Pollen",
   "item.create_sticky.pollen.tooltip.summary": "Feeds the _Pollen Duster_. Shear it off a bee that is back from a flower.",
+  "item.create_sticky.honey_blob": "Honey Blob",
+  "item.create_sticky.honey_blob.tooltip.summary": "Honey's slimeball. Whatever _sticks or glues_ takes it: _sticky pistons_, the _Sticker_, _Super Glue_, the _Frogport_. Hold it on a _chassis_ side to make it sticky.",
   "item.create_sticky.royal_jelly_bucket": "Royal Jelly Bucket",
   "block.create_sticky.royal_jelly": "Royal Jelly",
   "fluid.create_sticky.royal_jelly": "Royal Jelly",
@@ -184,5 +186,6 @@
   "create_sticky.ponder.slime_rebounder.text_3": "Aim an ejector at it",
   "create_sticky.ponder.slime_rebounder.text_4": "Items bounce on, up to 32 blocks. Rebounders can chain",
   "create_sticky.ponder.slime_rebounder.text_5": "Thrown players and mobs bounce too. Anything else lands softly",
-  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it"
+  "create_sticky.ponder.slime_rebounder.text_6": "Only thrown things bounce: belts and funnels can't feed it",
+  "pack.create_sticky.honey_look": "Sticky Situation: Honey Look"
 }

@@ -35,6 +35,8 @@ public final class StickyItems {
     public static final Item BEE_CAGE = register("bee_cage", properties -> new Item(properties.stacksTo(16)));
     public static final CagedBeeItem CAGED_BEE = register("caged_bee", CagedBeeItem::new);
     public static final HiveLinkItem HIVE_LINK = register("hive_link", HiveLinkItem::new);
+    /** Honey's slimeball: whatever sticks or glues (sticky pistons, Stickers, Super Glue, chassis) takes this. */
+    public static final Item HONEY_BLOB = register("honey_blob", Item::new);
     /** Sheared off bees full of nectar; goes into Royal Jelly. */
     public static final Item POLLEN = register("pollen", Item::new);
     /** Greases a machine for less stress; 5 coats, then it's an empty tube. */

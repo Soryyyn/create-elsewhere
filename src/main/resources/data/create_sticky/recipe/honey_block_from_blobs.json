@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "create_sticky:honey_blob"
+  },
+  "pattern": [
+    "HH",
+    "HH"
+  ],
+  "result": {
+    "id": "minecraft:honey_block"
+  }
+}

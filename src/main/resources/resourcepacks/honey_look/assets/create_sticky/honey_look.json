@@ -1,0 +1,52 @@
+{
+  "textures": [
+    "minecraft:block/piston_top_sticky",
+    "create:block/sticker",
+    "create:item/super_glue",
+    "create:block/linear_chassis_end_sticky",
+    "create:block/linear_chassis_end_sticky_connected/",
+    "create:block/radial_chassis_side_sticky"
+  ],
+  "ramp": [
+    {
+      "slime": 18,
+      "honey": "#6e2610"
+    },
+    {
+      "slime": 59,
+      "honey": "#973716"
+    },
+    {
+      "slime": 99,
+      "honey": "#ba5f1b"
+    },
+    {
+      "slime": 120,
+      "honey": "#d76f18"
+    },
+    {
+      "slime": 145,
+      "honey": "#e88c08"
+    },
+    {
+      "slime": 174,
+      "honey": "#faab1c"
+    },
+    {
+      "slime": 194,
+      "honey": "#fdc134"
+    },
+    {
+      "slime": 209,
+      "honey": "#ffce5d"
+    },
+    {
+      "slime": 228,
+      "honey": "#ffe47f"
+    },
+    {
+      "slime": 253,
+      "honey": "#fff4c4"
+    }
+  ]
+}

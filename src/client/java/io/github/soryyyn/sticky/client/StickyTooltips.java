@@ -20,7 +20,7 @@ public final class StickyTooltips {
     public static void register() {
         for (Item item : List.of(StickyItems.APIARY, StickyItems.POLLEN_DUSTER, StickyItems.SLIME_REBOUNDER,
             StickyItems.BEE_CAGE, StickyItems.CAGED_BEE, StickyItems.HIVE_LINK,
-            StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.POLLEN))
+            StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.POLLEN, StickyItems.HONEY_BLOB))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }

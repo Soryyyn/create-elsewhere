@@ -8,6 +8,7 @@
     "BeeShearingMixin",
     "BeeValidateFlowerGoalMixin",
     "BeeVariantMixin",
+    "ChassisHoneyMixin",
     "EjectorPlacementMixin",
     "EntityEjectorFlightMixin",
     "EntityLauncherMixin",
