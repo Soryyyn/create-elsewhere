@@ -7,6 +7,8 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.animation.LerpedFloat.Chaser;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.flight.BeeFlights;
@@ -61,6 +63,8 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
 
     public final ApiaryInventory inventory = new ApiaryInventory(this::inventoryChanged);
     private final HoneyTank honey = new HoneyTank(HONEY_MB * HoneyTank.MB, this::onHoneyChanged);
+    /** Client side: the honey level shown, gliding to the real one like the fluid in Create's tanks. */
+    private @Nullable LerpedFloat honeyLevel;
     private String address = "";
     private boolean acceptsPackages = true;
     /** When each bee home from a trip is rested. Not saved: a rest is short. */
@@ -106,6 +110,13 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
     @Override
     public void tick() {
         super.tick();
+        if (level != null && level.isClientSide()) {
+            float fill = honeyFill();
+            if (honeyLevel == null)
+                honeyLevel = LerpedFloat.linear().startWithValue(fill);
+            honeyLevel.chase(fill, 0.5f, Chaser.EXP);
+            honeyLevel.tickChaser();
+        }
         if (syncPending && level != null && !level.isClientSide() && level.getGameTime() % 10 == 0) {
             syncPending = false;
             sendData();
@@ -512,6 +523,17 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
                 shown = shown.setValue(upgrade.property(), upgrade.in(mask));
         if (shown != state)
             level.setBlock(worldPosition, shown, 3);
+    }
+
+    /** How full of honey the hive is, 0 to 1. */
+    public float honeyFill() {
+        int capacity = honey.capacityMillibuckets();
+        return capacity <= 0 ? 0 : Math.clamp(honey.millibuckets() / (float) capacity, 0, 1);
+    }
+
+    /** Client side: the honey level to draw, 0 to 1, gliding when it changes. */
+    public float shownHoney(float partialTick) {
+        return honeyLevel == null ? honeyFill() : honeyLevel.getValue(partialTick);
     }
 
     private void onHoneyChanged() {

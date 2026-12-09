@@ -5,6 +5,7 @@
     "side": "create_sticky:block/apiary_side",
     "top": "create_sticky:block/apiary_top",
     "bottom": "create_sticky:block/apiary_bottom",
+    "front": "create_sticky:block/apiary_front",
     "glass": "create_sticky:block/apiary_glass",
     "inner": "create_sticky:block/apiary_bottom"
   },
@@ -28,7 +29,7 @@
             16,
             16
           ],
-          "texture": "#glass",
+          "texture": "#front",
           "cullface": "north"
         },
         "south": {
@@ -38,7 +39,7 @@
             16,
             16
           ],
-          "texture": "#glass",
+          "texture": "#front",
           "cullface": "south"
         },
         "east": {
@@ -181,19 +182,28 @@
       "from": [
         2,
         3,
-        0.02
+        1
       ],
       "to": [
         14,
         13,
-        0.02
+        1
       ],
       "faces": {
-        "south": {
+        "north": {
           "uv": [
             2,
             3,
             14,
+            13
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            14,
+            3,
+            2,
             13
           ],
           "texture": "#glass"
@@ -204,15 +214,24 @@
       "from": [
         2,
         3,
-        15.98
+        15
       ],
       "to": [
         14,
         13,
-        15.98
+        15
       ],
       "faces": {
         "north": {
+          "uv": [
+            14,
+            3,
+            2,
+            13
+          ],
+          "texture": "#glass"
+        },
+        "south": {
           "uv": [
             2,
             3,

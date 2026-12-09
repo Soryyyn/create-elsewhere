@@ -7,9 +7,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with frosted glass front and back
-  (the front faces you when placed). Through it you see the honey filling up and the frames standing in it; the
-  bees leave through the top. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
+- **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with a glass window front and back
+  (the front faces you when placed). Through it you see the honey filling up (gliding, like in Create's tanks) and
+  the frames standing in it; the bees leave through the top. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
   Use it with an empty hand to open its screen: the address on top, the bee and frame slots (empty ones show
   faintly what goes there), the honey, 9 slots of packages waiting for a bee and 9 slots of what bees brought in.
   Type the hive's address there, or name it with a name tag (or place a hive item renamed in an anvil). Its network

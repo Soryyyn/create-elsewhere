@@ -1,8 +1,8 @@
 """Writes the Apiary's placeholder textures (plain shapes, to be replaced by real art). Run: python3 -I tools/apiary_textures.py
 
 A beehive gone mechanical: one wooden box of boards, held by brass corner straps, under an andesite rim. Front and
-back are frosted glass (apiary_glass.png), so the honey filling it and the hive frames standing in it show; the bees
-leave through the entrance on top. Each hive frame has its own face (hive_frame_<frame>.png): comb in a frame whose
+back are open frames (apiary_front.png) with a clear glass pane set 1 px in (apiary_glass.png), so the honey filling
+it and the hive frames standing in it show; the bees leave through the entrance on top. Each hive frame has its own face (hive_frame_<frame>.png): comb in a frame whose
 bars show which frame it is. Shades lean red as they darken (warm) or blue (cool andesite and glass). Files that
 already exist are never written over: they may have been repainted. (The joined-edge code is from the old multiblock
 hive; only the lone block's tiles are written.)
@@ -149,22 +149,33 @@ def apiary_bottom(joined=0):
     return rows
 
 
-FROST, FROST_LIGHT, FROST_SHINE = hexc(0xCFE4F0, 44), hexc(0xE8F4FA, 80), hexc(0xF8FCFF, 120)
+CLEAR = (0, 0, 0, 0)
+SHINE, SHINE_FAINT = hexc(0xF4FBFF, 110), hexc(0xE8F4FA, 60)
+# the window in the front and back, in pixels: inside the brass straps, between the rim and the bottom board
+WINDOW_X, WINDOW_Y = range(2, 14), range(3, 13)
+
+
+def apiary_front():
+    """Front and back: the side's andesite rim, bottom board and brass straps round an open window (see-through
+    pixels, alpha 0), where the glass pane sits 1 px further in."""
+    rows = apiary_side()
+    for y in WINDOW_Y:
+        for x in WINDOW_X:
+            rows[y][x] = CLEAR
+    for y in WINDOW_Y:
+        rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if y % 8 == 5 else BRASS
+        rows[y][14], rows[y][15] = BRASS_LIGHT if y % 8 == 5 else BRASS, BRASS_DARK
+    return rows
 
 
 def apiary_glass():
-    """Front and back: the side's andesite rim and bottom board, brass straps up the corners, and between them a
-    pane of lightly frosted glass (the hive's inside, x 2..14 and y 3..13 of the model) with a few frost flecks
-    and a shine across a corner."""
-    rows = apiary_side()
-    for y in range(3, 13):
-        for x in range(2, 14):
-            fleck = (x * 5 + y * 3) % 11 == 0 or (x * 7 + y * 11) % 23 == 0
-            shine = 0 <= (x + y) - 7 <= 1 or (x + y) == 22
-            rows[y][x] = FROST_SHINE if shine else FROST_LIGHT if fleck else FROST
-    for y in range(3, 13):
-        rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if y % 8 == 5 else BRASS
-        rows[y][14], rows[y][15] = BRASS_LIGHT if y % 8 == 5 else BRASS, BRASS_DARK
+    """The pane in the window: clear, only two shine streaks across its top left (the model shows x 2..14,
+    y 3..13 of it)."""
+    rows = [[CLEAR] * 16 for _ in range(16)]
+    for x, y in ((6, 4), (5, 5), (4, 6), (3, 7)):
+        rows[y][x] = SHINE
+    for x, y in ((8, 4), (7, 5), (6, 6)):
+        rows[y][x] = SHINE_FAINT
     return rows
 
 
@@ -174,14 +185,14 @@ FRAMES = {
               [hexc(0x6E1408), hexc(0xC03A10), hexc(0xF27A1C), hexc(0xFFC048)]),
     'chorus': ([hexc(0x3E2266), hexc(0x74468E), hexc(0xA674B4), hexc(0xD0A8D8)],
                [hexc(0x4A3A86), hexc(0x8070BE), hexc(0xBCAAE6), hexc(0xEEE2FA)]),
-    'compass': ([hexc(0x4A2414), hexc(0x7A4420), hexc(0xA87038), hexc(0xD2A05E)],
-                [hexc(0x8A3E0A), hexc(0xC8701A), hexc(0xF0A830), hexc(0xFFD870)]),
+    'compass': ([hexc(0x1C3E3A), hexc(0x2C6A3C), hexc(0x4E9A3A), hexc(0x8CC850)],
+                [hexc(0x24483A), hexc(0x3E7634), hexc(0x6AA640), hexc(0xA8D670)]),
 }
 
 
 def hive_frame(kind):
     """A hive frame side on, as it stands in the Apiary: a top bar, side bars and a bottom bar in the frame's colour
-    (blaze rods, purpur, oak), comb cells inside (embers, pale chorus, honey), the Compass Frame with a compass in
+    (blaze rods, purpur, green), comb cells inside (embers, pale chorus, moss), the Compass Frame with a compass in
     the middle. The bars' pixels also colour the frame's edges, seen end on through the glass."""
     bars, comb = FRAMES[kind]
     rows = [[None] * 16 for _ in range(16)]
@@ -231,6 +242,7 @@ if __name__ == '__main__':
     write_new('apiary_side', apiary_side())
     write_new('apiary_top', apiary_top(entrance=True))
     write_new('apiary_bottom', apiary_bottom())
+    write_new('apiary_front', apiary_front())
     write_new('apiary_glass', apiary_glass())
     for kind in FRAMES:
         write_new('hive_frame_' + kind, hive_frame(kind))
