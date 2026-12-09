@@ -114,3 +114,31 @@ SPLATS = [
 for index, splat in enumerate(SPLATS):
     colours = {'.': CLEAR, '#': SPLAT_EDGE, 'l': SPLAT_LIGHT, 'm': SPLAT, 's': SPLAT_SHINE}
     png(os.path.join(ROOT, 'particle', 'honey_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
+
+
+# honey stains: a splat of honey flat on a block's face where a Mechanical Bee melted through it (particles), a
+# lumpy blob with a darker rim, see-through, and a few drops round it
+def stain(seed):
+    import math
+    lumps = [(2 + seed, 0.9 + 0.2 * seed, 0.7), (3 + seed, 2.1 + seed, 0.5), (5, 0.4 * seed, 0.35)]
+    drops = [[(2, 3), (13, 12), (12, 2)], [(1, 9), (14, 5), (6, 14)], [(3, 13), (13, 3), (2, 2)]][seed]
+    rim, body, light, shine = (hexc(0x9A3E14, 235), hexc(0xD8761A, 200), hexc(0xF2A426, 190), hexc(0xFFE07A, 220))
+    rows = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            angle, dist = math.atan2(dy, dx), math.hypot(dx, dy)
+            radius = 4.6 + sum(a * math.sin(k * angle + p) for k, p, a in lumps)
+            if dist <= radius - 1.2:
+                row.append(shine if (x, y) in ((6, 5), (7, 5), (6, 6)) else light if dx + dy < -1.5 else body)
+            elif dist <= radius:
+                row.append(rim)
+            else:
+                row.append(rim if (x, y) in drops else CLEAR)
+        rows.append(row)
+    return rows
+
+
+for index in range(3):
+    png(os.path.join(ROOT, 'particle', 'honey_stain_%d.png' % index), stain(index))

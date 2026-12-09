@@ -9,8 +9,8 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
 /**
- * A blob of honey thrown off as a Mechanical Bee squelches through a block: big and gooey, flung out, falling, and
- * sticking where it lands before it shrinks away.
+ * A drop of honey thrown off as a Mechanical Bee squelches through a block: falling, and sticking where it lands
+ * before it shrinks away.
  */
 public class HoneySplatParticle extends SingleQuadParticle {
     protected HoneySplatParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za,
@@ -19,8 +19,8 @@ public class HoneySplatParticle extends SingleQuadParticle {
         hasPhysics = true;
         gravity = 0.9f;
         friction = 0.9f;
-        lifetime = 30 + random.nextInt(25);
-        quadSize = 0.12f + random.nextFloat() * 0.16f;
+        lifetime = 24 + random.nextInt(20);
+        quadSize = 0.06f + random.nextFloat() * 0.08f;
         // a little lighter or darker: honey is never one colour
         float shade = 0.85f + random.nextFloat() * 0.15f;
         setColor(shade, shade * (0.92f + random.nextFloat() * 0.08f), shade * 0.9f);

@@ -43,6 +43,8 @@ public final class FlightPath {
     public static final double SPEED = 0.28;
     /** How long a bee hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
+    /** How many ticks a bee is (partly) honey after coming out of a hive, and before going into one. */
+    private static final float HIVE_HONEY_TICKS = 20;
     /** Steps of the curve between two of its points, to measure it. */
     private static final int STEPS = 8;
 
@@ -366,6 +368,19 @@ public final class FlightPath {
     // ---- how it looks ----
 
     /** How big the bee is drawn at {@code t}: it pops out of a hive, goes into one, and shrinks away in the sky. */
+    /**
+     * How much of the bee is honey at {@code t}, 0 to 1: it comes out of a hive as honey and sets into brass, and
+     * melts back into honey going into one.
+     */
+    public float honey(float t) {
+        float honey = 0;
+        if (has(FROM_HIVE))
+            honey = Math.max(honey, 1 - t * duration / HIVE_HONEY_TICKS);
+        if (has(INTO_HIVE))
+            honey = Math.max(honey, 1 - (1 - t) * duration / HIVE_HONEY_TICKS);
+        return Mth.clamp(honey, 0, 1);
+    }
+
     public float scale(float t) {
         float scale = 1;
         if (has(FROM_HIVE))

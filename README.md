@@ -43,9 +43,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - **Around what is built.** If a block is in the way, the bee tries a higher arc, curving the other way, and
     without the loop or the swoop. A hive (or packager) with its top covered lets bees out and in at an open side.
   - **Through it, as honey.** Mechanical Bees run on honey: where nothing gets the bee clear (a hive under a roof, a
-    player in a shut room, something built in its way since it set off) it melts into a drop of honey just before,
-    splats into the block, seeps through and springs back into shape on the other side, with a splat of honey blobs
-    each way. Bees always get there.
+    player in a shut room, something built in its way since it set off) it turns to honey just before, seeps through
+    the block and sets back into brass on the other side. It leaves a honey stain sprayed on the block's face where it
+    went in and where it came out (it fades after about 10 s), and a few drops. Bees always get there. They turn to
+    honey going in and out of an Apiary too.
 - **Flight board.** A Display Link on an Apiary has the source Bee Flights: its bees out, soonest landing first, like
   Create's train departure boards. On a Display Board each bee is a row: when it lands, where it flies (a hive's
   address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per bee.

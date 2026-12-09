@@ -46,7 +46,7 @@ public class CourierBeeRenderer extends BeeRenderer {
                 courier.pitch = carrier.pitch(partialTick);
                 courier.swingX = carrier.swingX(partialTick);
                 courier.swingZ = carrier.swingZ(partialTick);
-                courier.squish = carrier.squish(partialTick);
+                courier.honey = carrier.honey(partialTick);
                 state.scale *= Math.max(0.01f, carrier.drawScale(partialTick));
             }
         }
@@ -54,7 +54,10 @@ public class CourierBeeRenderer extends BeeRenderer {
 
     @Override
     public Identifier getTextureLocation(BeeRenderState state) {
-        return MechanicalBeeTextures.get(super.getTextureLocation(state));
+        // turning to honey: melting through a block, going in and out of a hive
+        int honey = state instanceof State courier
+            ? Math.round(courier.honey * MechanicalBeeTextures.HONEY_STEPS) : 0;
+        return MechanicalBeeTextures.get(super.getTextureLocation(state), honey);
     }
 
     @Override
@@ -65,9 +68,6 @@ public class CourierBeeRenderer extends BeeRenderer {
             ms.translate(0, 0.3, 0);
             ms.rotateDegrees(Axis.ZP, courier.roll);
             ms.rotateDegrees(Axis.XP, -courier.pitch);
-            // melting into a drop of honey: flat and wide; springing back: tall and thin
-            float squish = courier.squish;
-            ms.scale(1 + squish * 0.35f, 1 - squish * 0.45f, 1 + squish * 0.35f);
             ms.translate(0, -0.3, 0);
         }
     }
@@ -92,6 +92,6 @@ public class CourierBeeRenderer extends BeeRenderer {
 
     public static class State extends BeeRenderState {
         final ItemStackRenderState cargo = new ItemStackRenderState();
-        float roll, pitch, swingX, swingZ, squish;
+        float roll, pitch, swingX, swingZ, honey;
     }
 }

@@ -86,9 +86,15 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
 
             // over the wall: a higher arc clears it, no melting
-            send(context, server, HOME, "Barn", new ItemStack(Items.WHEAT, 32));
             int[] inside = {0};
-            film(context, server, "wall", 130, new Vec3(3.5, Y1 + 3, 9.5), new Vec3(5, Y1 + 4, 0), true, inside);
+            // close up: it comes out of the hive as honey and sets into brass
+            server.runOnServer(s -> look(player(s), Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
+                Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0)));
+            context.waitTicks(3);
+            send(context, server, HOME, "Barn", new ItemStack(Items.WHEAT, 32));
+            film(context, server, "hive", 30, Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
+                Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0), false, inside);
+            film(context, server, "wall", 110, new Vec3(3.5, Y1 + 3, 9.5), new Vec3(5, Y1 + 4, 0), true, inside);
             check(inside[0] == 0, "the bee over the wall never melts through a block (" + inside[0] + " ticks did)");
 
             // out from under the roof: every arc hits it, so the bee melts up through it
@@ -97,6 +103,9 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             film(context, server, "roof", 70, new Vec3(-4.5, Y1 + 3.5, -5.5), new Vec3(0, Y1 + 2.5, -12), true,
                 inside);
             check(inside[0] > 0, "the bee from under the roof melts through it (" + inside[0] + " ticks)");
+            // the honey stain it left on top of the roof
+            film(context, server, "roof_stain", 25, new Vec3(-2.5, Y1 + 4.5, -7.5), new Vec3(0.8, Y1 + 3, -12),
+                false, new int[1]);
 
             // into a shut glass room: the bee melts in through the glass and hands the emeralds over
             server.runOnServer(s -> look(player(s), ROOM_FEET, new Vec3(-10, Y1 + 3, 10)));
@@ -109,6 +118,9 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             check(inside[0] > 0, "the bee melts into the glass room (" + inside[0] + " ticks)");
             waitUntil(context, server, s -> player(s).getInventory().countItem(Items.EMERALD) >= 5, 200,
                 "the player in the glass room gets the emeralds");
+            // the honey stains on the glass roof, where it came in and went out
+            context.waitTicks(40);
+            film(context, server, "room_stain", 30, ROOM_FEET, ROOM_FEET.add(1, 10, -1), false, new int[1]);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Flight route test failed: " + String.join("; ", failures));

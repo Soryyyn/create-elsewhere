@@ -1,9 +1,12 @@
 """The Mechanical Bee's palette: the vanilla bee's textures are recoloured as the game loads (MechanicalBeeTextures),
 every vanilla colour swapped for a brass or andesite one, so the Mechanical Bee is the vanilla bee in other colours.
-Writes textures/palettes/bee_key.png (the vanilla colours, one row) and bee_mechanical.png (the colour each becomes).
+Writes textures/palettes/bee_key.png (the vanilla colours, one row), bee_mechanical.png (the colour each becomes) and
+bee_honey.png (the bee as honey: melting through a block, going in and out of a hive).
 
 Run it after a Minecraft update, or after changing the palette here:
-python3 -I tools/bee_palette.py
+python3 -I tools/bee_palette.py [--preview out.png]
+With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the bee model
+(tools/bee_preview.py), a row each, from the front and the back.
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
 """
@@ -69,6 +72,20 @@ MECHANICAL = {
 }
 
 
+# The bee as honey: all of it glossy amber, nothing of the brass's pale gold or the andesite's grey left, and no dark
+# browns: its darkest parts are still honey with light shining through. Light shades lean yellow, dark ones red.
+HONEY = {
+    'fur': [(0, (42, .72, 1)), (.35, (36, .86, .98)), (.7, (30, .90, .91)), (1, (24, .92, .78))],
+    'band': [(0, (28, .90, .84)), (.5, (22, .92, .72)), (1, (16, .92, .58))],
+    'pollen': [(0, (46, .55, 1)), (1, (38, .80, .98))],
+    'wing': [(0, (48, .36, 1)), (1, (42, .52, 1))],
+    'outline': [(0, (16, .90, .52))],
+    'eye': [(0, (14, .90, .44))],
+    'shine': [(0, (52, .30, 1))],
+    'angry': [(0, (26, .95, 1)), (1, (14, .95, .82))],
+}
+
+
 def lum(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
@@ -77,14 +94,14 @@ def key():
     return [c for colours in ROLES.values() for c in colours]
 
 
-def palette():
-    """The colour each key colour becomes."""
+def palette(ramps):
+    """The colour each key colour becomes, by {@code ramps}."""
     out = []
     for role, colours in ROLES.items():
         hi, lo = max(map(lum, colours)), min(map(lum, colours))
         for c in colours:
             t = (hi - lum(c)) / (hi - lo) if hi > lo else 0
-            out.append(ramp(MECHANICAL[role], t))
+            out.append(ramp(ramps[role], t))
     return out
 
 
@@ -116,7 +133,18 @@ def main():
     missing = used - set(key())
     assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
-    write(os.path.join(PALETTES, 'bee_mechanical.png'), png_bytes([[c + (255,) for c in palette()]]))
+    write(os.path.join(PALETTES, 'bee_mechanical.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
+    write(os.path.join(PALETTES, 'bee_honey.png'), png_bytes([[c + (255,) for c in palette(HONEY)]]))
+    if '--preview' in sys.argv:
+        import math
+        from bee_preview import render, sheet
+        views = []
+        for mapping in ({}, dict(zip(key(), palette(MECHANICAL))), dict(zip(key(), palette(HONEY)))):
+            tex = [[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row] for row in textures['bee']]
+            dark = [[(0, 0, 0, 0)] * len(row) for row in tex]  # nothing glows
+            for yaw in (215, 35):
+                views.append(render(tex, dark, math.radians(yaw), math.radians(22), scale=9, size=(230, 180)))
+        write(sys.argv[sys.argv.index('--preview') + 1], png_bytes(sheet(views, 2)))
 
 
 if __name__ == '__main__':

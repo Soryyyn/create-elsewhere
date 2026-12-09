@@ -1,6 +1,10 @@
 package io.github.soryyyn.sticky.flight;
 
-import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,7 +23,6 @@ import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import org.jspecify.annotations.Nullable;
@@ -40,8 +43,8 @@ public class CourierBee extends Bee {
     private static final EntityDataAccessor<FlightPath> PATH =
         SynchedEntityData.defineId(CourierBee.class, FlightPath.SERIALIZER);
     private static final float MAX_SWING = 0.7f;
-    /** How many ticks before a block the bee starts melting, and how long it takes to spring back into shape. */
-    private static final int MELT_TICKS = 4, POP_TICKS = 6;
+    /** How many ticks before a block the bee starts turning to honey, and how long it takes to set again after. */
+    private static final int MELT_TICKS = 10, SET_TICKS = 14;
 
     private long drivenAt;
 
@@ -52,9 +55,9 @@ public class CourierBee extends Bee {
     /** Whether it melts through a block: hidden, with a honey splash where it goes in and comes out. */
     private boolean inBlock;
     private Vec3 lastPos = Vec3.ZERO;
-    /** How flat it is squished, -1 to 1: a drop of honey at 1, stretched tall below 0. */
-    private float squish, squishO;
-    private int sinceOut = POP_TICKS;
+    /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
+    private float honey, honeyO;
+    private int sinceOut = SET_TICKS;
 
     public CourierBee(EntityType<? extends CourierBee> type, Level level) {
         super(type, level);
@@ -156,8 +159,8 @@ public class CourierBee extends Bee {
         swingX = Mth.clamp(swingX + swingSpeedX, -MAX_SWING, MAX_SWING);
         swingZ = Mth.clamp(swingZ + swingSpeedZ, -MAX_SWING, MAX_SWING);
 
-        // through a block: it melts into a drop of honey just before, splats into it, seeps through and springs back
-        // into shape on the other side
+        // through a block: it turns to honey just before, splats onto it and seeps through, and sets back into brass on
+        // the other side, leaving a honey stain where it went in and where it came out
         boolean inside = FlightSpace.inside(level, pos);
         int meltIn = 0;
         if (!inside)
@@ -167,28 +170,23 @@ public class CourierBee extends Bee {
                     break;
                 }
         if (placed && inside != inBlock)
-            splash(lastPos.lerp(pos, 0.5), inside);
+            splash(lastPos, pos, inside);
         if (inBlock && !inside)
             sinceOut = 0;
         inBlock = inside;
         lastPos = pos;
-        float melt = inside ? 1 : meltIn > 0 ? 1 - (meltIn - 1) / (float) MELT_TICKS : 0;
-        float size = 1 - 0.65f * melt;
-        float squishNow = melt;
-        if (sinceOut < POP_TICKS) {
-            float x = sinceOut / (float) POP_TICKS;
-            size = Math.min(size, 0.35f + 0.65f * spring(x));
-            squishNow = -0.5f * Mth.sin(x * Mth.PI) * (1 - x);
-        }
-        sinceOut++;
-        squishO = squish;
-        squish = squishNow;
-        if (meltIn > 0 && getRandom().nextFloat() < 0.7f)
-            level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + getRandom().nextGaussian() * 0.15, pos.y + 0.1,
-                pos.z + getRandom().nextGaussian() * 0.15, 0, 0, 0);
+        float melted = inside ? 1 : meltIn > 0 ? 1 - (meltIn - 1) / (float) MELT_TICKS : 0;
+        melted = Math.max(melted, 1 - sinceOut / (float) SET_TICKS);
+        if (sinceOut < SET_TICKS)
+            sinceOut++;
+        honeyO = honey;
+        honey = Math.max(melted, path.honey(t));
+        if (meltIn > 0 && getRandom().nextFloat() < 0.25f)
+            level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + getRandom().nextGaussian() * 0.12, pos.y + 0.1,
+                pos.z + getRandom().nextGaussian() * 0.12, 0, 0, 0);
 
         drawScaleO = drawScale;
-        drawScale = inside ? 0 : path.scale(t) * size;
+        drawScale = inside ? 0 : path.scale(t);
         setPos(pos);
         setYRot(yaw);
         yBodyRot = yaw;
@@ -196,6 +194,7 @@ public class CourierBee extends Bee {
         if (!placed) {
             // first tick seen: no sliding in from wherever the entity was spawned
             setOldPosAndRot();
+            honeyO = honey;
             yBodyRotO = yaw;
             yHeadRotO = yaw;
             rollO = roll;
@@ -239,47 +238,71 @@ public class CourierBee extends Bee {
             }
     }
 
-    /** Grows past full size a little and back: 0 at 0, 1 from 1 on. */
-    private static float spring(float x) {
-        if (x >= 1)
-            return 1;
-        float c = 1.7f;
-        float u = x - 1;
-        return Math.max(0, 1 + (c + 1) * u * u * u + c * u * u);
-    }
-
-    /** A big splash of honey: the bee squelches into a block ({@code in}) or out of it. */
-    private void splash(Vec3 at, boolean in) {
+    /**
+     * A splat of honey where the bee goes into a block ({@code in}) or comes out of it, between its feet at
+     * {@code from} and at {@code to}: a stain on the block's face and a few drops.
+     */
+    private void splash(Vec3 from, Vec3 to, boolean in) {
         Level level = level();
         RandomSource random = getRandom();
-        Vec3 middle = at.add(0, 0.3, 0);
-        // big blobs of honey flung out all round, bits of honey block, and drips running down
-        for (int i = 0; i < 34; i++) {
-            Vec3 out = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.6 + 0.5, random.nextGaussian())
-                .normalize().scale(0.12 + random.nextFloat() * 0.22);
-            level.addParticle(StickyParticleTypes.HONEY_SPLAT, middle.x + out.x, middle.y + out.y, middle.z + out.z,
-                out.x, out.y + 0.08, out.z);
+        Vec3 a = from.add(0, 0.3, 0), b = to.add(0, 0.3, 0);
+        // where it crosses the face, looking from outside the block: a little past both points, as the bee counts as
+        // in a block as soon as its middle is close to one
+        Vec3 outside = in ? a : b, inside = in ? b : a;
+        Vec3 way = inside.subtract(outside);
+        way = way.lengthSqr() > 1.0E-6 ? way.normalize() : new Vec3(0, -1, 0);
+        BlockHitResult hit = level.clip(new ClipContext(outside.subtract(way.scale(0.25)), inside.add(way.scale(0.5)),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        Vec3 at = a.lerp(b, 0.5);
+        Vec3 normal = Vec3.ZERO;
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            at = hit.getLocation();
+            normal = hit.getDirection().getUnitVec3();
+            stain(hit);
         }
-        BlockParticleOption honey = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HONEY_BLOCK.defaultBlockState());
-        for (int i = 0; i < 40; i++)
-            level.addParticle(honey, middle.x + random.nextGaussian() * 0.3, middle.y + random.nextGaussian() * 0.3,
-                middle.z + random.nextGaussian() * 0.3, random.nextGaussian() * 0.3, 0.15 + random.nextFloat() * 0.3,
-                random.nextGaussian() * 0.3);
-        for (int i = 0; i < 16; i++)
-            level.addParticle(ParticleTypes.FALLING_HONEY, middle.x + random.nextGaussian() * 0.5,
-                middle.y + random.nextGaussian() * 0.4, middle.z + random.nextGaussian() * 0.5, 0, 0, 0);
-        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 1.2f,
+        Vec3 drops = at.add(normal.scale(0.1));
+        for (int i = 0; i < 6; i++) {
+            Vec3 out = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.5 + 0.3, random.nextGaussian())
+                .normalize().scale(0.04 + random.nextFloat() * 0.06).add(normal.scale(0.05));
+            level.addParticle(StickyParticleTypes.HONEY_SPLAT, drops.x, drops.y, drops.z, out.x, out.y, out.z);
+        }
+        for (int i = 0; i < 3; i++)
+            level.addParticle(ParticleTypes.FALLING_HONEY, drops.x + random.nextGaussian() * 0.2,
+                drops.y + random.nextGaussian() * 0.15, drops.z + random.nextGaussian() * 0.2, 0, 0, 0);
+        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 0.9f,
             (in ? 0.7f : 1.05f) + random.nextFloat() * 0.2f, false);
-        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 1,
+        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 0.8f,
             in ? 0.85f : 1.2f, false);
-        if (in)
-            level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.HONEY_DRINK.value(), SoundSource.NEUTRAL,
-                0.6f, 0.6f, false);
     }
 
-    /** How flat it is squished, -1 to 1: a drop of honey at 1 (melting), stretched tall below 0 (springing back). */
-    public float squish(float partial) {
-        return Mth.lerp(partial, squishO, squish);
+    /** A stain of honey on the face {@code hit}, with a few smaller ones sprayed round it on the same face. */
+    private void stain(BlockHitResult hit) {
+        Level level = level();
+        RandomSource random = getRandom();
+        Vec3 at = hit.getLocation();
+        Vec3 normal = hit.getDirection().getUnitVec3();
+        level.addParticle(StickyParticleTypes.HONEY_STAIN, at.x, at.y, at.z, normal.x * 1.3, normal.y * 1.3,
+            normal.z * 1.3);
+        // two ways along the face
+        Vec3 along = hit.getDirection().getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 across = normal.cross(along);
+        for (int i = 0; i < 6; i++) {
+            Vec3 spot = at.add(along.scale(random.nextGaussian() * 0.55)).add(across.scale(random.nextGaussian() * 0.55));
+            BlockPos behind = BlockPos.containing(spot.subtract(normal.scale(0.05)));
+            BlockPos before = BlockPos.containing(spot.add(normal.scale(0.05)));
+            // only where there is still a face: a block behind, open air in front
+            if (level.getBlockState(behind).getCollisionShape(level, behind).isEmpty()
+                || !level.getBlockState(before).getCollisionShape(level, before).isEmpty())
+                continue;
+            double size = 0.25 + random.nextFloat() * 0.3;
+            level.addParticle(StickyParticleTypes.HONEY_STAIN, spot.x, spot.y, spot.z, normal.x * size,
+                normal.y * size, normal.z * size);
+        }
+    }
+
+    /** How much of it is honey, 0 to 1. */
+    public float honey(float partial) {
+        return Mth.lerp(partial, honeyO, honey);
     }
 
     /** How much the bee leans into a curve, in degrees, {@code partial} of the way from the last tick to this one. */
