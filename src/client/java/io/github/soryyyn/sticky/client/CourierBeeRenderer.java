@@ -12,10 +12,14 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.ItemDisplayContext;
 
-/** A Mechanical Bee (the vanilla bee recoloured, {@link MechanicalBeeTextures}) with the stack it carries below it. */
+/**
+ * A Mechanical Bee (the vanilla bee recoloured, {@link MechanicalBeeTextures}) with the stack it carries swinging below
+ * it, leaning into curves and drawn smaller where it pops out of a hive or shrinks away in the sky.
+ */
 public class CourierBeeRenderer extends BeeRenderer {
     private static final float CARGO_SCALE = 0.5f;
     private final ItemModelResolver items;
@@ -35,8 +39,15 @@ public class CourierBeeRenderer extends BeeRenderer {
         super.extractRenderState(bee, state, partialTick);
         if (state instanceof State courier) {
             courier.cargo.clear();
-            if (bee instanceof CourierBee carrier && !carrier.cargo().isEmpty())
-                items.updateForNonLiving(courier.cargo, carrier.cargo(), ItemDisplayContext.GROUND, bee);
+            if (bee instanceof CourierBee carrier) {
+                if (!carrier.cargo().isEmpty())
+                    items.updateForNonLiving(courier.cargo, carrier.cargo(), ItemDisplayContext.GROUND, bee);
+                courier.roll = carrier.roll(partialTick);
+                courier.pitch = carrier.pitch(partialTick);
+                courier.swingX = carrier.swingX(partialTick);
+                courier.swingZ = carrier.swingZ(partialTick);
+                state.scale *= Math.max(0.01f, carrier.drawScale(partialTick));
+            }
         }
     }
 
@@ -46,13 +57,30 @@ public class CourierBeeRenderer extends BeeRenderer {
     }
 
     @Override
+    protected void setupRotations(BeeRenderState state, PoseStack ms, float bodyRot, float scale) {
+        super.setupRotations(state, ms, bodyRot, scale);
+        if (state instanceof State courier) {
+            // lean around the bee's middle: into curves, nose up when climbing
+            ms.translate(0, 0.3, 0);
+            ms.rotateDegrees(Axis.ZP, courier.roll);
+            ms.rotateDegrees(Axis.XP, -courier.pitch);
+            ms.translate(0, -0.3, 0);
+        }
+    }
+
+    @Override
     public void submit(BeeRenderState state, PoseStack ms, SubmitNodeCollector queue, CameraRenderState camera) {
         super.submit(state, ms, queue, camera);
         if (!(state instanceof State courier) || courier.cargo.isEmpty())
             return;
         ms.pushPose();
+        ms.scale(state.scale, state.scale, state.scale);
+        // the stack hangs on a short string under the bee and swings out
+        ms.translate(0, 0.1, 0);
+        ms.rotateDegrees(Axis.ZP, courier.swingX * Mth.RAD_TO_DEG);
+        ms.rotateDegrees(Axis.XP, -courier.swingZ * Mth.RAD_TO_DEG);
+        ms.translate(0, -0.28, 0);
         ms.rotateDegrees(Axis.YP, -state.bodyRot);
-        ms.translate(0, -0.18, 0);
         ms.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
         courier.cargo.submit(ms, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         ms.popPose();
@@ -60,5 +88,6 @@ public class CourierBeeRenderer extends BeeRenderer {
 
     public static class State extends BeeRenderState {
         final ItemStackRenderState cargo = new ItemStackRenderState();
+        float roll, pitch, swingX, swingZ;
     }
 }

@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.ArrayList;
@@ -35,16 +36,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every Mechanical Bee out of its hive, saved with the world, and the server tick that moves them along. A leg of a flight is a
- * {@link #TAKEOFF_TICKS} takeoff, a timer, and a {@link #LANDING_TICKS} landing; the bee is only spawned (as a
- * {@link CourierBee}) for takeoff and landing, and only where the chunk is loaded. Arriving at an unloaded hive loads
- * its chunk for a moment, so deliveries never wait for a player to be there.
+ * Every Mechanical Bee out of its hive, saved with the world, and the server tick that moves them along. A leg of a
+ * flight is a takeoff, a timer, and a landing, flown as {@link FlightPath}s at the bee's own speed: on a short leg the
+ * two meet in the sky and the bee is seen all the way, on a long one it goes out of sight in between. The bee is only
+ * spawned (as a {@link CourierBee}) for takeoff and landing, and only where the chunk is loaded. Arriving at an
+ * unloaded hive loads its chunk for a moment, so deliveries never wait for a player to be there.
  */
 public class BeeFlights extends SavedData {
-    public static final int TAKEOFF_TICKS = 20;
-    public static final int LANDING_TICKS = 20;
-    private static final double CLIMB = 14;
-    private static final double REACH = 8;
 
     private static final Codec<BeeFlights> CODEC =
         BeeFlight.CODEC.listOf().xmap(BeeFlights::new, flights -> List.copyOf(flights.flights.values()));
@@ -144,14 +142,70 @@ public class BeeFlights extends SavedData {
     private void tick(MinecraftServer server, BeeFlight flight, long now) {
         long sinceStart = now - flight.start;
         long untilEnd = flight.end - now;
-        if (untilEnd <= 0)
+        if (untilEnd <= 0) {
             arrive(server, flight, now);
-        else if (sinceStart < TAKEOFF_TICKS)
-            takeoff(server, flight, (sinceStart + 1) / (float) TAKEOFF_TICKS);
-        else if (untilEnd > LANDING_TICKS)
+            return;
+        }
+        Leg leg = leg(server, flight, now);
+        if (sinceStart < leg.takeoffTicks)
+            takeoff(server, flight, leg);
+        else if (untilEnd > leg.landingTicks)
             hide(server, flight);
         else
-            landing(server, flight, 1 - (untilEnd - 1) / (float) LANDING_TICKS);
+            landing(server, flight, leg, now);
+    }
+
+    /**
+     * How a leg is flown: its takeoff and landing, timed to fit it. The landing is null if where it ends isn't known
+     * yet (a player who isn't online); it's planned once the bee gets there.
+     */
+    record Leg(FlightPath takeoff, @Nullable FlightPath landing, int takeoffTicks, int landingTicks) {
+    }
+
+    private Leg leg(MinecraftServer server, BeeFlight flight, long now) {
+        if (flight.leg != null)
+            return flight.leg;
+        int total = (int) (flight.end - flight.start);
+        Destination destination = destination(server, flight);
+        Vec3 heading = heading(server, flight);
+        int side = side(flight);
+        int shared = sharedFlags(flight, destination);
+        // out of a hive, unless the bee is already out: at a player or packager it just left
+        int takeoffFlags = (flight.visual == null ? FlightPath.FROM_HIVE : 0) | shared;
+        int follow = destination != null && destination.player != null ? destination.player.getId() : -1;
+        FlightPath takeoff, landing = null;
+        boolean meet = destination != null && destination.level.dimension() == flight.fromDimension
+            && destination.pos.subtract(flight.from).horizontalDistance() <= 2 * FlightPath.MAX_REACH;
+        if (meet) {
+            FlightPath[] legs = FlightPath.meeting(flight.from, destination.pos, heading, side, takeoffFlags,
+                landingFlags(flight, destination) | shared, follow);
+            takeoff = legs[0];
+            landing = legs[1];
+        } else {
+            takeoff = FlightPath.far(false, flight.from, heading, side, takeoffFlags, -1);
+            if (destination != null)
+                landing = FlightPath.far(true, destination.pos, heading, side,
+                    landingFlags(flight, destination) | shared, follow);
+        }
+        int wantTakeoff = takeoff.naturalTicks();
+        int wantLanding = landing != null ? landing.naturalTicks() : wantTakeoff;
+        int takeoffTicks = wantTakeoff, landingTicks = wantLanding;
+        // too little time (or meeting in the sky): share the leg out between them
+        if (meet || wantTakeoff + wantLanding > total) {
+            takeoffTicks = Math.round(total * wantTakeoff / (float) (wantTakeoff + wantLanding));
+            landingTicks = total - takeoffTicks;
+        }
+        ServerLevel from = server.getLevel(flight.fromDimension);
+        long fromTime = from == null ? now : from.getGameTime();
+        takeoff = takeoff.timed(fromTime - (now - flight.start), takeoffTicks);
+        if (landing != null)
+            landing = landing.timed(destination.level.getGameTime() - (now - (flight.end - landingTicks)), landingTicks);
+        return flight.leg = new Leg(takeoff, landing, takeoffTicks, landingTicks);
+    }
+
+    /** Into a hive, unless it lands at a player (it hovers in front of them) or at a packager (on top of it). */
+    private static int landingFlags(BeeFlight flight, Destination destination) {
+        return destination.player == null && flight.pickup == null ? FlightPath.INTO_HIVE : 0;
     }
 
     // ---- where the bee is ----
@@ -177,7 +231,7 @@ public class BeeFlights extends SavedData {
             .toPlayer();
         if (!trip.flyableWith(flight.upgrades))
             return null;
-        return new Destination(level, player.position().add(0, player.getBbHeight() + 0.45, 0), player);
+        return new Destination(level, FlightPath.hoverPoint(player), player);
     }
 
     private static @Nullable Destination hive(MinecraftServer server, GlobalPos pos) {
@@ -208,26 +262,52 @@ public class BeeFlights extends SavedData {
         return flight.heading = heading;
     }
 
-    private void takeoff(MinecraftServer server, BeeFlight flight, float progress) {
+    private void takeoff(MinecraftServer server, BeeFlight flight, Leg leg) {
         ServerLevel level = server.getLevel(flight.fromDimension);
-        if (level == null)
-            return;
-        Vec3 pos = flight.from.add(heading(server, flight).scale(REACH * progress * progress)).add(0, CLIMB * progress, 0);
-        show(level, flight, pos);
+        if (level != null)
+            show(level, flight, leg.takeoff);
     }
 
-    private void landing(MinecraftServer server, BeeFlight flight, float progress) {
+    private void landing(MinecraftServer server, BeeFlight flight, Leg leg, long now) {
         Destination destination = destination(server, flight);
         if (destination == null) {
             hide(server, flight);
             return;
         }
-        float left = 1 - progress;
-        Vec3 pos = destination.pos.subtract(heading(server, flight).scale(REACH * left * left)).add(0, CLIMB * left, 0);
-        show(destination.level, flight, pos);
+        FlightPath landing = leg.landing;
+        if (landing == null || landing.has(FlightPath.OTHER_WORLD) != (destination.level.dimension() != flight.fromDimension)) {
+            // planned before it knew where it lands (or the player went to another world): from the sky
+            landing = FlightPath.far(true, destination.pos, heading(server, flight), side(flight),
+                    landingFlags(flight, destination) | sharedFlags(flight, destination),
+                    destination.player == null ? -1 : destination.player.getId())
+                .timed(destination.level.getGameTime() - (now - (flight.end - leg.landingTicks)), leg.landingTicks);
+            flight.leg = new Leg(leg.takeoff, landing, leg.takeoffTicks, leg.landingTicks);
+        }
+        show(destination.level, flight, landing);
     }
 
-    private void show(ServerLevel level, BeeFlight flight, Vec3 pos) {
+    /** Which way a bee curves: its own, always the same. */
+    private static int side(BeeFlight flight) {
+        return (flight.id.getMostSignificantBits() & 1) == 0 ? 1 : -1;
+    }
+
+    /** What takeoff and landing of a leg share: another dimension, the wings it needs. */
+    private static int sharedFlags(BeeFlight flight, @Nullable Destination destination) {
+        ResourceKey<Level> to = destination == null ? flight.fromDimension : destination.level.dimension();
+        int flags = 0;
+        if (to != flight.fromDimension)
+            flags |= FlightPath.OTHER_WORLD;
+        int needs = FlightTimes.plan(flight.fromDimension, flight.from, to,
+            destination == null ? flight.from : destination.pos).needs();
+        if (HiveUpgrade.FIRE_WINGS.in(needs))
+            flags |= FlightPath.FIRE;
+        if (HiveUpgrade.GRAVITY_WINGS.in(needs))
+            flags |= FlightPath.GRAVITY;
+        return flags;
+    }
+
+    private void show(ServerLevel level, BeeFlight flight, FlightPath path) {
+        Vec3 pos = path.at(level, path.progress(level.getGameTime(), 0));
         if (!level.isPositionEntityTicking(BlockPos.containing(pos))) {
             hide(level.getServer(), flight);
             return;
@@ -247,7 +327,7 @@ public class BeeFlights extends SavedData {
             flight.visual = bee.getUUID();
             flight.visualDimension = level.dimension();
         }
-        bee.driveTo(pos, level.getGameTime());
+        bee.fly(path, level.getGameTime());
     }
 
     private void hide(MinecraftServer server, BeeFlight flight) {
@@ -332,6 +412,7 @@ public class BeeFlights extends SavedData {
         flight.fromDimension = at.dimension();
         flight.from = top;
         flight.heading = null;
+        flight.leg = null;
         flight.start = now;
         flight.end = now + on.ticks();
         setDirty();
@@ -358,6 +439,7 @@ public class BeeFlights extends SavedData {
         flight.fromDimension = here;
         flight.from = herePos;
         flight.heading = null;
+        flight.leg = null;
         flight.start = now;
         flight.end = now + back.ticks();
         setDirty();

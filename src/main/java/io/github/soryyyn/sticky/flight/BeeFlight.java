@@ -57,10 +57,11 @@ public final class BeeFlight {
     long start;
     long end;
 
-    // not saved: the bee entity seen right now, and the direction it flies in this leg
+    // not saved: the bee entity seen right now, the direction it flies in this leg, and how it flies it
     @Nullable UUID visual;
     @Nullable ResourceKey<Level> visualDimension;
     @Nullable Vec3 heading;
+    BeeFlights.@Nullable Leg leg;
 
     BeeFlight(UUID id, ItemStack cargo, String address, GlobalPos home, int upgrades, @Nullable GlobalPos targetHive,
         @Nullable UUID targetPlayer, ResourceKey<Level> fromDimension, Vec3 from, boolean returning, long start,
@@ -81,6 +82,11 @@ public final class BeeFlight {
 
     public ItemStack cargo() {
         return cargo;
+    }
+
+    /** Where the cargo is addressed: a hive's address or "@player". */
+    public String address() {
+        return address;
     }
 
     public GlobalPos home() {

@@ -34,6 +34,12 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     goes to one the sending hive's upgrades reach, then the nearest in the same dimension.
   - Address it to `@PlayerName` to send it to a player (needs Homing Antennae). Hives only send to players, never
     take from them. A player who moved to a dimension the bee can't reach gets nothing: the bee takes it back.
+- **Flight.** A bee pops out of the hive, loops once around it while climbing and flies off at a steady pace (about 5.6
+  blocks a second), leaning into curves, the stack swinging below it and honey dripping. It comes in on a curve,
+  slows down and settles into the target hive, or hovers in front of the player, turns to them and hands the stack
+  over. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
+  with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
+  opens where a bee leaves for or comes from another dimension.
 - **Receiving.** What bees bring goes into the hive's arrived slots; funnels, hoppers and chutes take it out from
   there. A hive with no room left sends the bee home with the stack, and the sending hive tries again later.
   Redstone power closes a hive: it takes nothing while powered.
@@ -107,12 +113,13 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
 
 ## Flight times
 
-A flight is a visible takeoff, a timer, and a visible landing. A bee arriving at a hive nobody is near still
+A flight is a visible takeoff, a timer, and a visible landing, flown at the bee's own pace: a trip is never shorter
+than the bee takes to be seen taking off and landing (about 7 s to 9 s). A bee arriving at a hive nobody is near still
 delivers: the hive's chunk is loaded for a moment.
 
 | Trip | Time | Honey | Needs |
 |---|---|---|---|
-| Within the Overworld | 2 s + 1 s per 16 blocks | 25 mB per started 200 blocks | - |
+| Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks | - |
 | Into, out of or within the Nether | 30 s | 500 mB | Fire Resistant Wings |
 | Into, out of or within the End | 40 s | 500 mB | Low Gravity Wings |
 | Between two other dimensions (mods) | 30 s | 500 mB | - |

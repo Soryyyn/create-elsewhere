@@ -1,0 +1,203 @@
+package io.github.soryyyn.sticky.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.logistics.box.PackageItem;
+import io.github.soryyyn.sticky.flight.BeeFlight;
+import io.github.soryyyn.sticky.flight.BeeFlights;
+import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryInventory;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.registry.StickyBlocks;
+import io.github.soryyyn.sticky.flight.CourierBee;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+/**
+ * How a Mechanical Bee flight looks, filmed: a screenshot every tick ({@code flight_<scene>_<n>}) for a video. Takeoff
+ * from a hive, landing at another, a delivery to the player (seen through their eyes), and takeoffs into the Nether
+ * and the End. Only for looking at (it checks just that the bees flew), so it runs only with
+ * {@code -PonlyTest=FlightLook}.
+ */
+public class FlightLookClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int Y = 200;
+    private static final int Y1 = Y + 1;
+    private static final BlockPos HOME = new BlockPos(0, Y1, 0);
+    private static final BlockPos FAR = new BlockPos(48, Y1, 0);
+    private static final BlockPos NETHER = new BlockPos(4000, 100, 4000);
+    private static final BlockPos END = new BlockPos(100, 65, 100);
+    private static final Vec3 SIDE_FEET = new Vec3(-3.5, Y1, 4.5);
+    private static final Vec3 HIVE_TOP = new Vec3(0.5, Y1 + 1.2, 0.5);
+
+    private final List<String> failures = new ArrayList<>();
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (TestFilter.skipUnlessNamed(getClass()))
+            return;
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            TestServerContext server = singleplayer.getServer();
+            context.runOnClient(mc -> {
+                if (!mc.gui.hud.isHidden())
+                    mc.gui.hud.toggle();
+            });
+            for (String command : List.of(
+                "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
+                "gamemode creative @a",
+                "fill -12 " + Y + " -12 60 " + Y + " 20 minecraft:smooth_stone",
+                "fill -12 " + Y1 + " -12 60 " + (Y + 24) + " 20 minecraft:air",
+                "setblock " + HOME.getX() + " " + HOME.getY() + " " + HOME.getZ() + " create_sticky:apiary",
+                "setblock " + FAR.getX() + " " + FAR.getY() + " " + FAR.getZ() + " create_sticky:apiary",
+                "tp @a 5 " + Y1 + " 10"))
+                server.runCommand(command);
+            server.runOnServer(s -> {
+                ServerLevel nether = s.getLevel(Level.NETHER);
+                nether.getChunk(NETHER);
+                nether.setBlockAndUpdate(NETHER.below(), Blocks.NETHERRACK.defaultBlockState());
+                nether.setBlockAndUpdate(NETHER, StickyBlocks.APIARY.defaultBlockState());
+                ServerLevel end = s.getLevel(Level.END);
+                end.getChunk(END);
+                end.setBlockAndUpdate(END.below(), Blocks.END_STONE.defaultBlockState());
+                end.setBlockAndUpdate(END, StickyBlocks.APIARY.defaultBlockState());
+            });
+            context.waitTicks(20);
+            server.runOnServer(s -> {
+                ApiaryBlockEntity home = hive(s.overworld(), HOME);
+                home.setAddress("Home");
+                for (int i = 0; i < 4; i++)
+                    home.inventory.putBee();
+                for (HiveUpgrade upgrade : HiveUpgrade.values())
+                    home.inventory.setItem(ApiaryInventory.slotOf(upgrade), new ItemStack(upgrade.item()));
+                home.honey().fill(4000);
+                hive(s.overworld(), FAR).setAddress("Far");
+                hive(s.getLevel(Level.NETHER), NETHER).setAddress("Fortress");
+                hive(s.getLevel(Level.END), END).setAddress("Outpost");
+            });
+            context.waitTicks(10);
+
+            // hive to hive: the takeoff from the side, then the landing at the other hive
+            send(context, server, "Far", new ItemStack(Items.GOLD_INGOT, 64));
+            film(context, server, "takeoff", 90, SIDE_FEET, HIVE_TOP, true);
+            untilLanding(context, server, 85);
+            film(context, server, "landing", 95, new Vec3(FAR.getX() - 4.5, Y1, 4.5),
+                Vec3.atBottomCenterOf(FAR).add(0, 1.2, 0), true);
+
+            // to the player: what they see as the bee comes to them
+            Vec3 feet = new Vec3(12.5, Y1, 12.5);
+            server.runOnServer(s -> look(player(s), feet, new Vec3(0.5, Y + 5, 0.5)));
+            send(context, server, "@" + server.computeOnServer(s -> player(s).getGameProfile().name()),
+                new ItemStack(Items.DIAMOND, 3));
+            untilLanding(context, server, 75);
+            film(context, server, "player", 95, feet, new Vec3(0.5, Y + 5, 0.5), false);
+
+            // out of the world: into the Nether, into the End
+            send(context, server, "Fortress", new ItemStack(Items.GOLD_INGOT, 64));
+            film(context, server, "nether", 90, SIDE_FEET, HIVE_TOP, true);
+            send(context, server, "Outpost", new ItemStack(Items.ENDER_PEARL, 16));
+            film(context, server, "end", 90, SIDE_FEET, HIVE_TOP, true);
+        }
+        if (!failures.isEmpty())
+            throw new AssertionError("Flight look test failed: " + String.join("; ", failures));
+        LOGGER.info("Flight look test done");
+    }
+
+    /** Puts a package for {@code address} in the home hive and waits for its bee to leave. */
+    private void send(ClientGameTestContext context, TestServerContext server, String address, ItemStack stack) {
+        int before = server.computeOnServer(s -> BeeFlights.get(s).size());
+        server.runOnServer(s -> {
+            ItemStack box = PackageItem.containing(List.of(stack));
+            PackageItem.addAddress(box, address);
+            hive(s.overworld(), HOME).inventory.wait(box);
+        });
+        waitUntil(context, server, s -> outbound(s).size() > 0 && BeeFlights.get(s).size() > before, 300,
+            "a bee leaves for " + address);
+    }
+
+    /** Waits until the newest outbound bee has {@code ticks} left to fly. */
+    private void untilLanding(ClientGameTestContext context, TestServerContext server, int ticks) {
+        waitUntil(context, server, s -> {
+            List<BeeFlight> out = outbound(s);
+            return out.isEmpty() || out.getLast().end() - BeeFlights.now(s) <= ticks;
+        }, 400, "the bee is about to land");
+    }
+
+    private static List<BeeFlight> outbound(MinecraftServer s) {
+        return BeeFlights.get(s).from(hive(s.overworld(), HOME).globalPos()).stream()
+            .filter(flight -> !flight.returning()).toList();
+    }
+
+    /**
+     * {@code frames} screenshots, one a tick, from a camera standing at {@code feet} looking at {@code target}, or
+     * ({@code follow}) turning after the nearest flying bee.
+     */
+    private static void film(ClientGameTestContext context, TestServerContext server, String scene, int frames,
+        Vec3 feet, Vec3 target, boolean follow) {
+        Vec3[] aim = {target};
+        server.runOnServer(s -> look(player(s), feet, target));
+        for (int i = 0; i < frames; i++) {
+            if (follow)
+                server.runOnServer(s -> {
+                    List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class,
+                        new AABB(feet, feet).inflate(40));
+                    if (bees.isEmpty())
+                        return;
+                    Vec3 bee = bees.stream().min(Comparator.comparingDouble(b -> b.distanceToSqr(feet))).get()
+                        .position().add(0, 0.3, 0);
+                    aim[0] = aim[0].lerp(bee, 0.35);
+                    look(player(s), feet, aim[0]);
+                });
+            // a screenshot runs a tick itself
+            context.takeScreenshot(String.format("flight_%s_%03d", scene, i));
+        }
+    }
+
+    private void waitUntil(ClientGameTestContext context, TestServerContext server,
+        Function<MinecraftServer, Boolean> condition, int maxTicks, String what) {
+        for (int waited = 0; waited <= maxTicks; waited++) {
+            if (server.computeOnServer(condition::apply)) {
+                LOGGER.info("ok: {} ({} ticks)", what, waited);
+                return;
+            }
+            context.waitTick();
+        }
+        LOGGER.error("FAILED: {}", what);
+        failures.add(what);
+    }
+
+    private static ApiaryBlockEntity hive(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
+    }
+
+    private static ServerPlayer player(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    private static void look(ServerPlayer player, Vec3 feet, Vec3 target) {
+        Vec3 eye = feet.add(0, player.getEyeHeight(), 0);
+        Vec3 d = target.subtract(eye);
+        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        float pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(player.level(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch, true);
+    }
+}
