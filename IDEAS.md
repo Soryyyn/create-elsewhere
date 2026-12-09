@@ -235,3 +235,17 @@ that to work, and give the new sulfur blocks a use.
   - The Create world eater: a gantry sets a Layer Charge, it blows, the gantry moves down, a moving funnel collects.
     No TNT-duping exploit: every charge costs gunpowder and sulfur.
   - Real-world precedent: quarries blast rock away in flat steps ("benches").
+
+## Brimstone Glass
+
+A weather forecaster. Brimstone is the old name for sulfur; a storm glass is a real 1800s weather instrument sailors
+used. Falling air pressure before rain lets gases out of the ground, which is why ditches and sulfur springs smell
+stronger before a storm ("When the ditch and pond offend the nose, look out for rain and stormy blows").
+
+- **The block:** a glass with sulfur in it (crafted from glass, a sulfur block and redstone). Before rain the sulfur
+  fumes: yellow clouds rise inside the glass, higher the closer the weather comes.
+- **Redstone:** its signal grows as the rain gets closer and is 15 while it rains. A wrench switches it between
+  watching for rain and for thunder.
+- **Display Link:** shows "Rain in 4 min", "Thunder in 2 min" or "Clear for 12 min".
+- **Uses:** close roofs and cover farms before rain, get ready for thunder (lightning rods, trident channeling,
+  charged creepers).
