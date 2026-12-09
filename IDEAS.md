@@ -60,7 +60,7 @@ polish, and patina solution that ages a copper roof in hours instead of decades.
   bulbs, chests, lanterns, the copper golem, and Create's copper shingles and tiles.
 - An axe still scrapes, as in vanilla, to remove the wax or go back a stage.
 
-## Ooze Well, Dowsing Rod & Magma Heater
+## Ooze Well, Dowsing Rod & Magma Burner
 
 Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire resistance potions and magma blocks.
 
@@ -73,11 +73,18 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
 - **Dowsing Rod:** two sticks with sticky (slime green) tips, for finding slime chunks. When clicked it checks if user is in slimechunk. Real dowsers searched for water and oil the same way.
 - **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it, so magma cube farms feed it as
   well; compacting turns it back into magma cream. Can also combine lava and magma cream in a mixer to get liquid magma
-- **Magma Heater:** sits under a basin or a boiler and heats it like a fueled blaze burner, with no blaze needed.
-  It's fed Liquid Magma by pipe, so one tank heats a whole row of basins and boilers. Magma cream works as a solid
-  fuel too. Superheating stays with the blaze burner and blaze cake.
-  - Real-world precedent: geothermal plants pump hot fluid from deep underground, and district heating pipes heat
-    across a whole city.
+- **Magma Burner:** a caged magma cube, Create's Blaze Burner for magma cubes. Use the empty Magma Burner on a magma
+  cube to catch it, like an empty blaze burner catches a blaze. It heats the basin or boiler above it like a fueled
+  blaze burner, with no blaze needed. Superheating stays with the blaze burner and blaze cake.
+  - **It eats any item,** by hand, funnel, chute or belt: overflow, cobblestone, rotten flesh, seeds, dirt. Furnace
+    fuels burn for their furnace time, anything else for about 2 s. So it destroys a factory's junk and turns it into
+    heat at the same time.
+  - **Or Liquid Magma by pipe,** so one tank heats a whole row of basins and boilers.
+  - **Its size is the fuel gauge:** the cube grows from small to medium to large as it's fed and shrinks as it burns.
+    Once it's full it takes nothing more, so funnels back up and overflow can go elsewhere.
+  - Real-world precedent: waste-to-energy plants (Copenhagen's Copenhill burns the city's trash for heat and power),
+    and geothermal plants that pump hot fluid up from deep underground.
+  - Similar mods: Create: Blaze Burner Fuels and Burn Everything add a few fuels; nothing takes any item or voids junk.
 - **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
 
 ## Honey harvest & Molten Wax
