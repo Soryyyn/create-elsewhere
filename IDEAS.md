@@ -102,11 +102,25 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
 - **Magma Brulee:** the Magma Burner's blaze cake. Creme brulee means "burnt cream": magma cream is the cream. Mix
   magma cream, an egg and a honey bottle into a Brulee Base, then a spout pours 250 mB of Liquid Magma over it to burn
   the top, like the torched sugar on a real creme brulee. Fed to a Magma Burner it superheats it for a while.
-- **Heat Pipe:** a copper pipe from the side of a Magma Burner or a Blaze Burner. The basin or boiler on its far end is
-  heated as if the burner sat under it, so burners can stay together in one boiler room and big boilers no longer
-  need a burner under every block. No free heat: every extra block a burner heats makes it burn fuel that much faster
-  (two targets, twice the fuel). Real-world precedent: laptops carry heat from the chip to the fan in copper heat
-  pipes, and boiler houses heat whole factories.
+- **Heat Pipe:** carries a Magma Burner's heat to basins and boilers elsewhere, so burners can stay together in one
+  boiler room and big boilers no longer need a burner under every block. Only Magma Burners connect to it.
+  - **Heat network,** like Create's stress: every lit Magma Burner on a pipe network can heat up to 4 basins or
+    boilers sitting on the pipes; more burners on the network add up (2 burners, 8 targets). Goggles on a pipe or
+    burner show the load ("Heat 7 / 8") and the level.
+  - **Fuel doesn't depend on the load:** a burner burns its normal times (the table above) whether it heats 1 target
+    or 4. That's the payoff for the expensive recipes.
+  - **Overloaded** (more targets than the burners can heat): the whole network goes cold, like overstress. The burners
+    pause: their burn time stops counting down, so no fuel is wasted, and they still take items until they're full.
+    Once a burner is added or a target removed, they carry on.
+  - **Level:** the network is as hot as its coldest lit burner, so superheating every target takes a Magma Brulee in
+    every burner. A burner without fuel doesn't count.
+  - **No length limit;** the recipe makes long lines expensive enough.
+  - **Recipes (endgame):** Empty Magma Burner: mechanical crafting with an empty blaze burner in the middle, 4 sturdy
+    sheets, 2 magma blocks and a precision mechanism. Heat Pipe: sequenced assembly, 1 pipe per run: copper sheet,
+    spout 100 mB of Liquid Magma (the working fluid inside, like real heat pipes), deployer seals it with a brass
+    nugget, press.
+  - Real-world precedent: laptops carry heat from the chip to the fan in copper heat pipes, and district heating runs
+    a whole town from a few boiler houses.
 - **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
 
 ## Honey harvest & Molten Wax
