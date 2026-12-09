@@ -7,6 +7,7 @@ import io.github.soryyyn.sticky.hive.ApiaryBlock;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -21,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The honey in an apiary, seen through its glass front and back: like the fluid in Create's tanks, a fluid box from the
  * bottom board up to the fill level (gliding when it changes, as in the tanks), between the side walls and just inside
- * the two panes. The walls, the glass and the frames standing in the honey are the block's model.
+ * the two panes. It is see-through, so the frames standing in it show. The walls, the glass and the frames are the
+ * block's model.
  */
 public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, ApiaryRenderer.State> {
     /** The inside of the hive, in blocks: side walls, bottom board, rim, and the glass panes, set 1 px in. */
@@ -29,6 +31,8 @@ public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, Ap
     private static final float FLOOR = 3 / 16f;
     private static final float LID = 3 / 16f;
     private static final float GLASS = 1.05f / 16;
+    /** How much of the honey's colour covers what is behind it, out of 255. */
+    private static final int HONEY_ALPHA = 0x70;
 
     public ApiaryRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -60,9 +64,12 @@ public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, Ap
         // the box runs along the hive's facing, between its glass panes; turned, it runs across
         boolean across = apiary.getBlockState().getValue(ApiaryBlock.FACING).getAxis() == Direction.Axis.X;
         float x0 = across ? GLASS : WALL, z0 = across ? WALL : GLASS;
-        state.fluid = FluidRenderHelper.extractFluidRenderState(level, apiary.getBlockPos(),
-            Minecraft.getInstance().getModelManager().getFluidStateModelSet(), stack.getFluid(),
+        FluidRenderHelper.FluidRenderState fluid = FluidRenderHelper.extractFluidRenderState(level,
+            apiary.getBlockPos(), Minecraft.getInstance().getModelManager().getFluidStateModelSet(), stack.getFluid(),
             stack.getComponentChanges(), x0, FLOOR, z0, 1 - x0, top, 1 - z0, light, false, false);
+        state.fluid = new FluidRenderHelper.FluidRenderState(RenderTypes.translucentMovingBlock(),
+            fluid.fluidTexture(), fluid.tint() & 0xFFFFFF | HONEY_ALPHA << 24, fluid.lightEmission(), fluid.xMin(),
+            fluid.yMin(), fluid.zMin(), fluid.xMax(), fluid.yMax(), fluid.zMax(), fluid.lightCoords(), false, false);
     }
 
     @Override
