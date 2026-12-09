@@ -32,7 +32,7 @@ public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, Ap
     private static final float LID = 3 / 16f;
     private static final float GLASS = 1.05f / 16;
     /** How much of the honey's colour covers what is behind it, out of 255. */
-    private static final int HONEY_ALPHA = 0x70;
+    private static final int HONEY_ALPHA = 0x80;
 
     public ApiaryRenderer(BlockEntityRendererProvider.Context context) {
     }
