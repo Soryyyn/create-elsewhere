@@ -26,6 +26,11 @@ public class CreateStickyClient implements ClientModInitializer {
             net.minecraft.network.chat.Component.translatable("pack.create_sticky.honey_look"),
             net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED);
         DeliverToMe.register();
+        // Mechanical Bees buzz as they fly (vanilla's buzz follows motion they don't have)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof io.github.soryyyn.sticky.flight.CourierBee bee)
+                CourierBeeSound.start(bee);
+        });
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.HONEY_SPLAT,
             io.github.soryyyn.sticky.client.particle.HoneySplatParticle.Provider::new);

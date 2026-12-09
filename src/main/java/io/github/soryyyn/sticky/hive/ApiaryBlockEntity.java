@@ -141,10 +141,9 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
         }
         openOwnPackages();
         pullFromPackagers(server);
-        if (server.getGameTime() >= retryAt) {
-            dispatch(server);
+        // one bee leaves each time (every half second): bees sent together don't fly as one
+        if (server.getGameTime() >= retryAt && !dispatch(server))
             fetchFromNetwork(server);
-        }
         updateDirectory();
     }
 
@@ -329,12 +328,12 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
         }
     }
 
-    /** Sends a bee with one stack of each waiting package it can, while bees and honey last. */
-    private void dispatch(ServerLevel level) {
+    /** Sends a bee with one stack of the first waiting package it can, if a bee and the honey are there. */
+    private boolean dispatch(ServerLevel level) {
         Vec3 launch = launchPoint();
         for (int slot = ApiaryInventory.WAITING; slot < ApiaryInventory.WAITING + ApiaryInventory.WAITING_SLOTS; slot++) {
             if (readyBees() == 0)
-                return;
+                return false;
             ItemStack box = inventory.getItem(slot);
             if (!PackageItem.isPackage(box) || addressedHere(box))
                 continue;
@@ -354,10 +353,10 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
             honey.drain(cost);
             inventory.takeBee();
             BeeFlights.get(level.getServer()).launch(level, this, cargo, to, route, trip.ticks());
-            // the rest of the package leaves with the next bee right away
-            if (!rest.isEmpty())
-                slot--;
+            // the rest of the package leaves with the next bee
+            return true;
         }
+        return false;
     }
 
     /**
@@ -395,6 +394,7 @@ public class ApiaryBlockEntity extends SmartBlockEntity implements ExtendedMenuP
             honey.drain(cost);
             inventory.takeBee();
             flights.launchFetch(level, this, at, out.ticks());
+            return;
         }
     }
 

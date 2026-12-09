@@ -281,6 +281,56 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> hive(s, MAIN).bees() == 2, 160, "bee flies home from the player");
 
+            // two stacks for the player: the bees leave half a second apart, each on its own curve, and wait side by
+            // side, not in one spot
+            long[] launched = new long[2];
+            server.runOnServer(s -> hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.LAPIS_LAZULI, 2),
+                new ItemStack(Items.REDSTONE, 4)), "@" + player(s).getGameProfile().name())));
+            waitUntil(context, server, s -> {
+                long now = s.overworld().getGameTime();
+                if (BeeFlights.get(s).size() >= 1 && launched[0] == 0)
+                    launched[0] = now;
+                if (BeeFlights.get(s).size() >= 2 && launched[1] == 0)
+                    launched[1] = now;
+                return launched[1] != 0;
+            }, 120, "both bees leave for the player");
+            check(launched[1] - launched[0] >= 8, "the second bee leaves after the first, not with it: "
+                + (launched[1] - launched[0]) + " ticks apart");
+            context.waitTicks(10);
+            // (the test may run without a sound device: the buzz is ticked by hand to see how loud it gets)
+            String buzzing = context.computeOnClient(mc -> io.github.soryyyn.sticky.client.CourierBeeSound.sounds()
+                .stream().filter(sound -> !sound.bee().isRemoved()).map(sound -> {
+                    for (int i = 0; i < 20; i++)
+                        sound.tick();
+                    return String.format(java.util.Locale.ROOT, "%.2f", sound.loudness());
+                }).toList().toString());
+            check(buzzing.split(",").length == 2 && !buzzing.contains("0.00"),
+                "both bees buzz as they fly (volumes): " + buzzing);
+            AABB twoAtPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(5, 5, 5);
+            waitUntil(context, server, s -> waitingBees(s, twoAtPlayer).size() == 2, 400, "both bees wait at the player");
+            context.waitTicks(30);
+            context.takeScreenshot("bees_waiting_two");
+            server.runOnServer(s -> {
+                List<CourierBee> bees = waitingBees(s, twoAtPlayer);
+                double apart = bees.get(0).position().distanceTo(bees.get(1).position());
+                check(apart >= 0.9, "the two bees hover apart: " + String.format(java.util.Locale.ROOT, "%.2f", apart));
+                ServerPlayer p = player(s);
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                // an empty hand for each: the first stack goes into the hand that took it
+                InteractionResult[] results = new InteractionResult[bees.size()];
+                for (int i = 0; i < bees.size(); i++) {
+                    p.getInventory().setSelectedSlot(8 - i);
+                    results[i] = bees.get(i).mobInteract(p, InteractionHand.MAIN_HAND);
+                }
+                check(count(p, Items.LAPIS_LAZULI) == 2 && count(p, Items.REDSTONE) == 4, "both stacks taken: "
+                    + java.util.Arrays.toString(results) + ", lapis " + count(p, Items.LAPIS_LAZULI) + ", redstone "
+                    + count(p, Items.REDSTONE) + ", cargo " + bees.stream().map(bee -> bee.cargo().toString()).toList()
+                    + ", hand " + p.getMainHandItem());
+            });
+            waitUntil(context, server, s -> hive(s, MAIN).bees() == 2 && BeeFlights.get(s).size() == 0, 200,
+                "both bees fly home");
+            server.runOnServer(s -> player(s).getInventory().setSelectedSlot(0));
+
             // into the Nether, to a hive nobody is near: not without Blaze Frame
             server.runOnServer(s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
@@ -422,8 +472,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 context.waitTick();
                 context.takeScreenshot("buzzer_buzz");
             }
-            // the player's own buttons: with Attack on the right button and Use on the left, a right click adds
-            // to the order and a left click takes away
+            // the player's own buttons: Use adds to the order and Attack takes away, so with Use on the left button
+            // and Attack on the right a left click adds and a right click takes away
             String swapped = context.computeOnClient(mc -> {
                 if (!(mc.gui.screen() instanceof BuzzerScreen screen))
                     return "no screen";
@@ -436,9 +486,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 double x = (screen.width - 256) / 2 + 39 + 8, y = (screen.height - 196 + 18) / 2 + 40 + 8;
                 ItemStack first = screen.shown().getFirst().stack();
                 int before = orderOf(screen, first);
-                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(1, 0)), false);
-                int added = orderOf(screen, first);
                 screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+                int added = orderOf(screen, first);
+                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(1, 0)), false);
                 int taken = orderOf(screen, first);
                 mc.options.keyAttack.setKey(attack);
                 mc.options.keyUse.setKey(use);
@@ -447,7 +497,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             String[] counts = swapped.split(" ");
             check(counts.length == 3 && Integer.parseInt(counts[1]) == Integer.parseInt(counts[0]) + 1
-                && counts[2].equals(counts[0]), "clicks follow the Attack and Use bindings (before, right, left): "
+                && counts[2].equals(counts[0]), "Use adds and Attack takes away, as bound (before, left, right): "
                 + swapped);
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof BuzzerScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
@@ -693,6 +743,11 @@ public class HiveClientGameTest implements FabricClientGameTest {
 
     /** How many of {@code item} the player has, loose or in packages. */
     /** A bee waiting in {@code box} for a player to take its stack, or null. */
+    private static List<CourierBee> waitingBees(MinecraftServer server, AABB box) {
+        return server.overworld().getEntitiesOfClass(CourierBee.class, box, bee -> bee.path() != null
+            && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING));
+    }
+
     private static CourierBee waitingBee(MinecraftServer server, AABB box) {
         for (CourierBee bee : server.overworld().getEntitiesOfClass(CourierBee.class, box))
             if (bee.path() != null && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING))

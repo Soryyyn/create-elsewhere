@@ -194,6 +194,7 @@ public class BeeFlights extends SavedData {
         Destination destination = destination(server, flight);
         Vec3 heading = heading(server, flight);
         int side = side(flight);
+        double vary = vary(flight);
         int shared = sharedFlags(flight, destination);
         // out of a hive, unless the bee is already out: at a player or packager it just left
         int takeoffFlags = (flight.visual == null ? FlightPath.FROM_HIVE : 0) | shared;
@@ -204,16 +205,15 @@ public class BeeFlights extends SavedData {
         boolean meet = destination != null && destination.level == from
             && destination.pos.subtract(flight.from).horizontalDistance() <= 2 * FlightPlanner.MAX_REACH;
         if (meet)
-            return new Curves(FlightPlanner.meeting(from, flight.from, destination.pos, side,
+            return new Curves(FlightPlanner.meeting(from, flight.from, destination.pos, side, vary,
                 takeoffFlags | landingFlags(flight, destination), follow), null, true);
-        FlightPath takeoff = FlightPlanner.takeoff(from, flight.from, heading, side, takeoffFlags);
+        FlightPath takeoff = FlightPlanner.takeoff(from, flight.from, heading, side, vary, takeoffFlags);
         FlightPath landing = destination == null ? null : landingCurve(flight, destination, heading, side);
         return new Curves(takeoff, landing, false);
     }
 
-    private static FlightPath landingCurve(BeeFlight flight, Destination destination, Vec3 heading,
-        int side) {
-        return FlightPlanner.landing(destination.level, destination.pos, heading, side,
+    private FlightPath landingCurve(BeeFlight flight, Destination destination, Vec3 heading, int side) {
+        return FlightPlanner.landing(destination.level, destination.pos, heading, side, vary(flight),
             landingFlags(flight, destination) | sharedFlags(flight, destination),
             destination.player == null ? -1 : destination.player.getId());
     }
@@ -242,10 +242,19 @@ public class BeeFlights extends SavedData {
         return new Leg(takeoff, landing, takeoffTicks, landingTicks);
     }
 
-    /** Into a hive, unless it lands at a player (it hovers in front of them) or at a packager (on top of it). */
-    /** Only its own hive takes the bee in: at another it drops the stack off on top and turns back. */
-    private static int landingFlags(BeeFlight flight, Destination destination) {
-        return flight.returning ? FlightPath.INTO_HIVE : 0;
+    /**
+     * Only its own hive takes the bee in: at another it drops the stack off on top and turns back. At a player it
+     * flies to its own place in front of them, where it then waits: bees to the same player don't end up in one spot.
+     */
+    private int landingFlags(BeeFlight flight, Destination destination) {
+        if (flight.returning)
+            return FlightPath.INTO_HIVE;
+        if (destination.player != null) {
+            if (flight.waitSlot < 0)
+                flight.waitSlot = freeSlot(flight);
+            return FlightPath.slotFlags(flight.waitSlot);
+        }
+        return 0;
     }
 
     // ---- where the bee is ----
@@ -324,6 +333,14 @@ public class BeeFlights extends SavedData {
             flight.leg = new Leg(leg.takeoff, landing, leg.takeoffTicks, leg.landingTicks);
         }
         show(destination.level, flight, landing);
+    }
+
+    /**
+     * How a bee's shape differs from the next one's, always the same for it: 0.85 to 1.15 times as high and as far
+     * out of sight, the swoop narrower the higher it flies. Bees sent together don't fly one line.
+     */
+    static double vary(BeeFlight flight) {
+        return 0.85 + 0.3 * ((flight.id.getLeastSignificantBits() >>> 20) & 0xFFFF) / 0xFFFF;
     }
 
     /** Which way a bee curves: its own, always the same. */
@@ -419,7 +436,6 @@ public class BeeFlights extends SavedData {
     /** The bee is at the player: it hovers in front of them until they take the stack, or it gives it to them. */
     private void startWaiting(MinecraftServer server, BeeFlight flight, Destination destination, long now) {
         flight.waitUntil = now + StickyConfig.PLAYER_WAIT_TICKS;
-        flight.waitSlot = -1;
         flight.fromDimension = destination.level.dimension();
         flight.from = destination.pos;
         destination.player.sendOverlayMessage(Component.translatable("create_sticky.flight.waiting",
@@ -469,14 +485,14 @@ public class BeeFlights extends SavedData {
             FlightPath.coats(here, here), flight.waitSlot, destination.player.getId()));
     }
 
-    /** The first place in front of the player no other bee waiting for them has. */
+    /** The first place in front of the player no other bee flying to or waiting for them has. */
     private int freeSlot(BeeFlight flight) {
         int slot = 0;
         boolean taken = true;
         while (taken) {
             taken = false;
             for (BeeFlight other : flights.values())
-                if (other != flight && other.waiting() && other.waitSlot == slot
+                if (other != flight && !other.returning && other.waitSlot == slot
                     && Objects.equals(other.targetPlayer, flight.targetPlayer)) {
                     taken = true;
                     slot++;

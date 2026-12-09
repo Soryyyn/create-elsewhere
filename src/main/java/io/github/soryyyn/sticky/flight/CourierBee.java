@@ -55,6 +55,8 @@ public class CourierBee extends Bee {
      * slowly, so it never sticks to their view.
      */
     private static final double FOLLOW_SLACK = 0.8, FOLLOW_RATE = 0.035;
+    /** A bee given a new place (another curve) goes there, without the slack, this much of the way a tick. */
+    private static final double SETTLE_RATE = 0.1;
     /** How much of the jump to a new path (from where it was drawn) is still left after each tick. */
     private static final double CARRY_KEEP = 0.85;
 
@@ -69,6 +71,10 @@ public class CourierBee extends Bee {
     /** Whether it melts through a block: hidden, with a honey splash where it goes in and comes out. */
     private boolean inBlock;
     private Vec3 lastPos = Vec3.ZERO;
+    /** Going to its place after a new curve, before it hovers lazily again. */
+    private boolean settling;
+    /** How far it moved last tick, on the client (for its buzz). */
+    private float flightSpeed;
     /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
     private float honey, honeyO;
     /** How far it has changed from its path's {@link FlightPath#fromCoat} to its {@link FlightPath#toCoat}. */
@@ -155,6 +161,7 @@ public class CourierBee extends Bee {
             if (placed && lastPath != null && lastPos.distanceToSqr(pos) < 6 * 6)
                 carry = lastPos.subtract(pos);
             lastPath = path;
+            settling = true;
         }
         if (path.hovering(t)) {
             // in front of the player: it drifts after its spot lazily, trailing behind as they walk and look round
@@ -164,9 +171,11 @@ public class CourierBee extends Bee {
             // it goes on from where it hovers: nothing to glide over
             carry = Vec3.ZERO;
             Vec3 gap = spot.subtract(hoverAt);
-            double length = gap.length(), over = length - FOLLOW_SLACK;
+            double length = gap.length(), over = length - (settling ? 0 : FOLLOW_SLACK);
             if (over > 0)
-                hoverAt = hoverAt.add(gap.scale(over * FOLLOW_RATE / length));
+                hoverAt = hoverAt.add(gap.scale(over * (settling ? SETTLE_RATE : FOLLOW_RATE) / length));
+            if (length < 0.05)
+                settling = false;
             pos = hoverAt.add(0, path.bob(t), 0);
         } else
             hoverAt = null;
@@ -228,6 +237,7 @@ public class CourierBee extends Bee {
                 0.5f + getRandom().nextFloat() * 0.2f, false);
         }
         inBlock = inside;
+        flightSpeed = placed ? (float) pos.distanceTo(lastPos) : 0;
         lastPos = pos;
         float melted = inside ? 1
             : meltIn > 0 ? Mth.clamp(1 - (meltIn - MELTED_BEFORE) / (float) (MELT_TICKS - MELTED_BEFORE), 0, 1) : 0;
@@ -403,6 +413,16 @@ public class CourierBee extends Bee {
     }
 
     /** How much of it is honey, 0 to 1. */
+    /** How far it moved last tick, in blocks (on the client). */
+    public float flightSpeed() {
+        return flightSpeed;
+    }
+
+    /** Whether it is seeping through a block as honey (on the client). */
+    public boolean insideBlock() {
+        return inBlock;
+    }
+
     public float honey(float partial) {
         return Mth.lerp(partial, honeyO, honey);
     }

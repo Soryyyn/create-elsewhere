@@ -43,10 +43,10 @@ public final class FlightPath {
     private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;
     /** The bee waits in front of the player it brought something to, for them to take it: all the curve long. */
     public static final int WAITING = 1 << 11;
-    /** Where in the flags the place of a waiting bee is, among the bees waiting for the same player. */
+    /** Where in the flags the place of a bee is, among the bees flying to or waiting for the same player. */
     private static final int SLOT = 12, SLOT_BITS = 7;
     /** How far apart bees waiting for the same player hover, side by side. */
-    private static final double SLOT_SPACING = 0.8;
+    private static final double SLOT_SPACING = 1.0;
 
     /** How fast a bee flies, in blocks a tick. */
     public static final double SPEED = 0.28;
@@ -151,8 +151,12 @@ public final class FlightPath {
      * {@code start} for {@code duration} ticks. {@code at} is only where it started waiting: it stays with the player.
      */
     public static FlightPath waiting(Vec3 at, long start, int duration, int flags, int slot, int follow) {
-        return new FlightPath(List.of(at), start, duration,
-            flags | WAITING | Math.min(slot, SLOT_BITS) << SLOT, follow);
+        return new FlightPath(List.of(at), start, duration, flags | WAITING | slotFlags(slot), follow);
+    }
+
+    /** The flags of the place {@code slot} in front of a player: a curve to them ends there, a waiting bee hovers there. */
+    public static int slotFlags(int slot) {
+        return Math.min(Math.max(0, slot), SLOT_BITS) << SLOT;
     }
 
     /** Where among the bees waiting for the same player this one hovers: 0 in the middle, then right, left... */

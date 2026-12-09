@@ -305,16 +305,19 @@ public class BuzzerScreen extends Screen {
     // ---- input ----
 
     /**
-     * Whether {@code event} is the player's Attack button (a left click unless they bound it elsewhere): it picks,
-     * adds and presses. Bound to a key instead, the left button does.
+     * Whether {@code event} is the player's Use button (a right click unless they bound it elsewhere): it adds to the
+     * order. Bound to a key instead, the left button does.
      */
-    private static boolean primary(MouseButtonEvent event) {
-        return pressed(Minecraft.getInstance().options.keyAttack, event, 0);
+    private static boolean adding(MouseButtonEvent event) {
+        return pressed(Minecraft.getInstance().options.keyUse, event, 0);
     }
 
-    /** Whether {@code event} is the player's Use button (a right click unless they bound it elsewhere): it takes away. */
-    private static boolean secondary(MouseButtonEvent event) {
-        return pressed(Minecraft.getInstance().options.keyUse, event, 1);
+    /**
+     * Whether {@code event} is the player's Attack button (a left click unless they bound it elsewhere): it takes away
+     * from the order and unlinks. Bound to a key instead, the right button does.
+     */
+    private static boolean removing(MouseButtonEvent event) {
+        return pressed(Minecraft.getInstance().options.keyAttack, event, 1);
     }
 
     private static boolean pressed(KeyMapping mapping, MouseButtonEvent event, int fallback) {
@@ -325,8 +328,10 @@ public class BuzzerScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        boolean primary = primary(event), secondary = !primary && secondary(event);
-        if (primary)
+        boolean adding = adding(event), removing = !adding && removing(event);
+        // tabs and buttons take either
+        boolean pressing = adding || removing;
+        if (pressing)
             for (int i = 0; i < TAB_COUNT; i++)
                 if (in(mx, my, tabX(i), top - TABS - 1, 22, 21)) {
                     showTab(i);
@@ -336,7 +341,7 @@ public class BuzzerScreen extends Screen {
             int row = hiveRowAt(mx, my);
             if (row >= 0) {
                 BuzzerNetwork.Hive hive = hives().get(row);
-                if (secondary || primary && in(mx, my, unlinkX(), rowY(row) + 5, 9, 9)) {
+                if (removing || pressing && in(mx, my, unlinkX(), rowY(row) + 5, 9, 9)) {
                     unlink(hive.pos());
                     return true;
                 }
@@ -345,18 +350,18 @@ public class BuzzerScreen extends Screen {
         }
         boolean shift = event.hasShiftDown();
         BuzzerStock.Entry entry = stockAt(mx, my);
-        if (entry != null && (primary || secondary)) {
+        if (entry != null && pressing) {
             int step = shift ? entry.stack().getMaxStackSize() : 1;
-            changeOrder(entry.stack(), secondary ? -step : step);
+            changeOrder(entry.stack(), removing ? -step : step);
             return true;
         }
         BigItemStack ordered = orderAt(mx, my);
-        if (ordered != null && (primary || secondary)) {
+        if (ordered != null && pressing) {
             int step = shift ? ordered.count : 1;
-            changeOrder(ordered.stack, secondary ? step : -step);
+            changeOrder(ordered.stack, adding ? step : -step);
             return true;
         }
-        if (primary && in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H)) {
+        if (pressing && in(mx, my, left + SEND_X, top + SEND_Y, SEND_W, SEND_H)) {
             send();
             return true;
         }

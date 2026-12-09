@@ -32,7 +32,7 @@ public final class FlightPlanner {
     // ---- what a leg is flown as ----
 
     /** From {@code from} to {@code to} in sight all the way, for places closer than twice {@link #MAX_REACH}. */
-    public static FlightPath meeting(Level level, Vec3 from, Vec3 to, int side, int flags, int follow) {
+    public static FlightPath meeting(Level level, Vec3 from, Vec3 to, int side, double vary, int flags, int follow) {
         boolean fromHive = (flags & FlightPath.FROM_HIVE) != 0, intoHive = (flags & FlightPath.INTO_HIVE) != 0;
         Vec3 heading = flat(to.subtract(from));
         Vec3 out = door(level, from, heading), in = door(level, to, heading.reverse());
@@ -41,8 +41,8 @@ public final class FlightPlanner {
             for (int way : new int[]{side, -side})
                 for (boolean loop : fromHive ? new boolean[]{true, false} : new boolean[]{false})
                     for (boolean swoop : new boolean[]{true, false}) {
-                        FlightPath path = FlightPath.through(arc(out, in, way, raise, fromHive, loop, intoHive, swoop),
-                            flags, follow);
+                        FlightPath path = FlightPath.through(arc(out, in, way, vary, raise, fromHive, loop, intoHive,
+                            swoop), flags, follow);
                         if (pick.clear(path))
                             return path;
                     }
@@ -50,7 +50,7 @@ public final class FlightPlanner {
     }
 
     /** Off into the sky from {@code from}, where the bee goes out of sight. */
-    public static FlightPath takeoff(Level level, Vec3 from, Vec3 heading, int side, int flags) {
+    public static FlightPath takeoff(Level level, Vec3 from, Vec3 heading, int side, double vary, int flags) {
         boolean fromHive = (flags & FlightPath.FROM_HIVE) != 0;
         flags |= FlightPath.FADE_OUT;
         Vec3 out = door(level, from, heading);
@@ -58,8 +58,8 @@ public final class FlightPlanner {
         for (double raise : RAISE)
             for (int way : new int[]{side, -side})
                 for (boolean loop : fromHive ? new boolean[]{true, false} : new boolean[]{false}) {
-                    FlightPath path = FlightPath.through(takeoffShape(out, heading, MAX_REACH, HEIGHT + raise, way,
-                        fromHive, loop, false), flags, -1);
+                    FlightPath path = FlightPath.through(takeoffShape(out, heading, MAX_REACH * vary,
+                        HEIGHT * vary + raise, way, vary, fromHive, loop, false), flags, -1);
                     if (pick.clear(path))
                         return path;
                 }
@@ -67,7 +67,8 @@ public final class FlightPlanner {
     }
 
     /** In from the sky to {@code to} (or to the player {@code follow}). */
-    public static FlightPath landing(Level level, Vec3 to, Vec3 heading, int side, int flags, int follow) {
+    public static FlightPath landing(Level level, Vec3 to, Vec3 heading, int side, double vary, int flags,
+        int follow) {
         boolean intoHive = (flags & FlightPath.INTO_HIVE) != 0;
         flags |= FlightPath.FADE_IN;
         Vec3 in = door(level, to, heading.reverse());
@@ -75,8 +76,8 @@ public final class FlightPlanner {
         for (double raise : RAISE)
             for (int way : new int[]{side, -side})
                 for (boolean swoop : new boolean[]{true, false}) {
-                    FlightPath path = FlightPath.through(landingShape(in, heading, MAX_REACH, HEIGHT + raise, way,
-                        intoHive, swoop, false), flags, follow);
+                    FlightPath path = FlightPath.through(landingShape(in, heading, MAX_REACH * vary,
+                        HEIGHT * vary + raise, way, vary, intoHive, swoop, false), flags, follow);
                     if (pick.clear(path))
                         return path;
                 }
@@ -86,20 +87,20 @@ public final class FlightPlanner {
     /** The bee's own shape from {@code from} to {@code to}, whatever is in the way. */
     private static FlightPath meetingShape(Vec3 from, Vec3 to, int side, int flags, int follow) {
         boolean fromHive = (flags & FlightPath.FROM_HIVE) != 0;
-        return FlightPath.through(arc(from, to, side, 0, fromHive, fromHive, (flags & FlightPath.INTO_HIVE) != 0,
+        return FlightPath.through(arc(from, to, side, 1, 0, fromHive, fromHive, (flags & FlightPath.INTO_HIVE) != 0,
             true), flags, follow);
     }
 
     /** The bee's own shape into the sky, whatever is in the way. */
     private static FlightPath takeoffShape(Vec3 from, Vec3 heading, int side, int flags) {
         boolean fromHive = (flags & FlightPath.FROM_HIVE) != 0;
-        return FlightPath.through(takeoffShape(from, heading, MAX_REACH, HEIGHT, side, fromHive, fromHive, false),
+        return FlightPath.through(takeoffShape(from, heading, MAX_REACH, HEIGHT, side, 1, fromHive, fromHive, false),
             flags | FlightPath.FADE_OUT, -1);
     }
 
     /** The bee's own shape in from the sky, whatever is in the way. */
     private static FlightPath landingShape(Vec3 to, Vec3 heading, int side, int flags, int follow) {
-        return FlightPath.through(landingShape(to, heading, MAX_REACH, HEIGHT, side,
+        return FlightPath.through(landingShape(to, heading, MAX_REACH, HEIGHT, side, 1,
             (flags & FlightPath.INTO_HIVE) != 0, true, false), flags | FlightPath.FADE_IN, follow);
     }
 
@@ -121,18 +122,19 @@ public final class FlightPlanner {
     /**
      * Up from {@code from} and down to {@code to} in one arc, {@code raise} higher than the bee's own: a takeoff and a
      * landing that meet halfway. Out of a hive (with a loop around it, if {@code loop}), into one from just above it.
+     * {@code vary} (about 0.85 to 1.15) is the bee's own: how high it flies, the higher the narrower its swoop.
      */
-    private static List<Vec3> arc(Vec3 from, Vec3 to, int side, double raise, boolean fromHive, boolean loop,
-        boolean intoHive, boolean swoop) {
+    private static List<Vec3> arc(Vec3 from, Vec3 to, int side, double vary, double raise, boolean fromHive,
+        boolean loop, boolean intoHive, boolean swoop) {
         Vec3 heading = flat(to.subtract(from));
         double distance = to.subtract(from).horizontalDistance();
-        double height = Mth.clamp(distance * 0.35, 3, HEIGHT) + raise;
-        List<Vec3> points = new ArrayList<>(takeoffShape(from, heading, distance / 2, height, side, fromHive, loop,
-            true));
+        double height = Mth.clamp(distance * 0.35, 3, HEIGHT) * vary + raise;
+        List<Vec3> points = new ArrayList<>(takeoffShape(from, heading, distance / 2, height, side, vary, fromHive,
+            loop, true));
         double meetY = points.getLast().y;
         double hover = intoHive ? HOVER : 0;
-        List<Vec3> landing = landingShape(to, heading, distance / 2, meetY - to.y - hover, side, intoHive, swoop,
-            true);
+        List<Vec3> landing = landingShape(to, heading, distance / 2, meetY - to.y - hover, side, vary, intoHive,
+            swoop, true);
         points.addAll(landing.subList(1, landing.size()));
         return points;
     }
@@ -143,10 +145,10 @@ public final class FlightPlanner {
      * flat and flying on, at the top of an arc ({@code crest}).
      */
     private static List<Vec3> takeoffShape(Vec3 from, Vec3 heading, double reach, double height, int side,
-        boolean fromHive, boolean loops, boolean crest) {
+        double vary, boolean fromHive, boolean loops, boolean crest) {
         List<Vec3> points = new ArrayList<>(SHAPE_POINTS + 1);
         double lift = fromHive ? 0.8 : 0.4;
-        double loop = loops ? Math.min(1.3, 0.4 + reach * 0.12) : 0;
+        double loop = loops ? Math.min(1.3, 0.4 + reach * 0.12) * vary : 0;
         double facing = Mth.atan2(heading.z, heading.x) + Math.PI;
         for (int i = 0; i <= SHAPE_POINTS; i++) {
             double u = i / (double) SHAPE_POINTS;
@@ -169,7 +171,7 @@ public final class FlightPlanner {
      * from the sky, or flat and flying on from the top of an arc ({@code crest}).
      */
     private static List<Vec3> landingShape(Vec3 to, Vec3 heading, double reach, double height, int side,
-        boolean intoHive, boolean swoops, boolean crest) {
+        double vary, boolean intoHive, boolean swoops, boolean crest) {
         List<Vec3> points = new ArrayList<>(SHAPE_POINTS + 1);
         Vec3 sideways = new Vec3(-heading.z, 0, heading.x).scale(side);
         for (int i = 0; i <= SHAPE_POINTS; i++) {
@@ -180,7 +182,8 @@ public final class FlightPlanner {
             if (intoHive)
                 rise += HOVER * smooth(clamp(left / 0.3));
             double bend = clamp((left - 0.1) / 0.9);
-            double swoop = swoops ? Math.min(3.5, reach * 0.35) * Math.sin(Math.PI * (crest ? smooth(bend) : bend)) : 0;
+            double swoop = swoops ? Math.min(3.5, reach * 0.35) * (2 - vary)
+                * Math.sin(Math.PI * (crest ? smooth(bend) : bend)) : 0;
             points.add(to.add(heading.scale(-far)).add(sideways.scale(swoop)).add(0, rise, 0));
         }
         return points;
