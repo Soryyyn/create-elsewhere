@@ -60,12 +60,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 7 " + Y + " 8 create_sticky:molten_wax",
                 // step 3, hive: the third row (z 16)
                 "setblock -6 " + row + " 16 create_sticky:apiary",
-                "setblock -4 " + row + " 16 create_sticky:apiary[fire_wings=true]",
-                "setblock -2 " + row + " 16 create_sticky:apiary[gravity_wings=true]",
-                "setblock 0 " + row + " 16 create_sticky:apiary[antennae=true]",
-                "setblock 2 " + row + " 16 create_sticky:apiary[fire_wings=true,gravity_wings=true,antennae=true]",
-                item(4, row, "mechanical_bee"), item(6, row, "fire_resistant_wings"),
-                item(8, row, "low_gravity_wings"), item(10, row, "homing_antennae")))
+                "setblock -4 " + row + " 16 create_sticky:apiary[blaze_frame=true]",
+                "setblock -2 " + row + " 16 create_sticky:apiary[chorus_frame=true]",
+                "setblock 0 " + row + " 16 create_sticky:apiary[compass_frame=true]",
+                "setblock 2 " + row + " 16 create_sticky:apiary[blaze_frame=true,chorus_frame=true,compass_frame=true]",
+                item(4, row, "mechanical_bee"), item(6, row, "blaze_frame"),
+                item(8, row, "chorus_frame"), item(10, row, "compass_frame")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -74,9 +74,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 8, "Recorder"}, {-4, row, 8, "Recorder loaded"}, {-2, row, 8, "Recorder recording"},
                 {0, row, 8, "Player"}, {2, row, 8, "Player loaded"}, {4.5, Y, 8.5, "Molten Wax"},
                 {7.5, Y, 8, "Molten Wax flowing"},
-                {-6, row, 16, "Apiary"}, {-4, row, 16, "Fire Resistant Wings"}, {-2, row, 16, "Low Gravity Wings"},
-                {0, row, 16, "Homing Antennae"}, {2, row, 16, "All upgrades"}, {4, row, 16, "Mechanical Bee"},
-                {6, row, 16, "Fire Wings item"}, {8, row, 16, "Gravity Wings item"}, {10, row, 16, "Antennae item"}})
+                {-6, row, 16, "Apiary"}, {-4, row, 16, "Blaze Frame"}, {-2, row, 16, "Chorus Frame"},
+                {0, row, 16, "Compass Frame"}, {2, row, 16, "All upgrades"}, {4, row, 16, "Mechanical Bee"},
+                {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"

@@ -21,12 +21,12 @@ public final class StickyItems {
     /** Lives in an Apiary (4 at most) and flies one stack at a time. */
     public static final Item MECHANICAL_BEE = register("mechanical_bee", properties -> new Item(properties.stacksTo(16)));
     /** Apiary upgrade: its bees fly into, out of and within the Nether. */
-    public static final Item FIRE_RESISTANT_WINGS = register("fire_resistant_wings",
+    public static final Item BLAZE_FRAME = register("blaze_frame",
         properties -> new Item(properties.stacksTo(1).fireResistant()));
     /** Apiary upgrade: its bees fly into, out of and within the End. */
-    public static final Item LOW_GRAVITY_WINGS = register("low_gravity_wings", properties -> new Item(properties.stacksTo(1)));
+    public static final Item CHORUS_FRAME = register("chorus_frame", properties -> new Item(properties.stacksTo(1)));
     /** Apiary upgrade: its bees find players (packages addressed to @Name). */
-    public static final Item HOMING_ANTENNAE = register("homing_antennae", properties -> new Item(properties.stacksTo(1)));
+    public static final Item COMPASS_FRAME = register("compass_frame", properties -> new Item(properties.stacksTo(1)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Honey's slimeball: whatever sticks or glues (sticky pistons, Stickers, Super Glue, chassis) takes this. */
     public static final Item HONEY_BLOB = register("honey_blob", Item::new);

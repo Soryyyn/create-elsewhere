@@ -1,8 +1,8 @@
 {
   "multipart": [
     { "apply": { "model": "create_sticky:block/apiary" } },
-    { "when": { "fire_wings": "true" }, "apply": { "model": "create_sticky:block/apiary_fire_wings" } },
-    { "when": { "gravity_wings": "true" }, "apply": { "model": "create_sticky:block/apiary_gravity_wings" } },
-    { "when": { "antennae": "true" }, "apply": { "model": "create_sticky:block/apiary_antennae" } }
+    { "when": { "blaze_frame": "true" }, "apply": { "model": "create_sticky:block/apiary_blaze_frame" } },
+    { "when": { "chorus_frame": "true" }, "apply": { "model": "create_sticky:block/apiary_chorus_frame" } },
+    { "when": { "compass_frame": "true" }, "apply": { "model": "create_sticky:block/apiary_compass_frame" } }
   ]
 }

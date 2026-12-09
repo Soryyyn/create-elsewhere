@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:item/homing_antennae"
+    "model": "create_sticky:item/chorus_frame"
   }
 }

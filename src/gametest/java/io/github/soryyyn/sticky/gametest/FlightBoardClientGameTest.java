@@ -96,8 +96,8 @@ public class FlightBoardClientGameTest implements FabricClientGameTest {
                 home.setAddress("Home");
                 for (int i = 0; i < 4; i++)
                     home.inventory.putBee();
-                home.inventory.setItem(ApiaryInventory.slotOf(HiveUpgrade.ANTENNAE),
-                    new ItemStack(HiveUpgrade.ANTENNAE.item()));
+                home.inventory.setItem(ApiaryInventory.slotOf(HiveUpgrade.COMPASS_FRAME),
+                    new ItemStack(HiveUpgrade.COMPASS_FRAME.item()));
                 home.honey().fill(4000);
                 hive(level, FAR).setAddress("Far Farm");
                 hive(level, NEAR).setAddress("Mill");

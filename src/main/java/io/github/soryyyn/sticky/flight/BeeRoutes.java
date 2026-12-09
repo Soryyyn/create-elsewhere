@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a bee takes what is addressed somewhere. An address starting with {@code @} names a player, who must be online
- * (the hive needs Homing Antennae to find them); anything else is a hive address, matched like Create matches frogport
+ * (the hive needs Compass Frame to find them); anything else is a hive address, matched like Create matches frogport
  * addresses (with {@code *} wildcards).
  */
 public final class BeeRoutes {
@@ -25,7 +25,7 @@ public final class BeeRoutes {
 
     /** Exactly one of {@code hive} and {@code player} is set. */
     public record Route(ResourceKey<Level> dimension, Vec3 pos, @Nullable GlobalPos hive, @Nullable UUID player) {
-        /** The trip there from {@code start}: to a player it needs Homing Antennae too. */
+        /** The trip there from {@code start}: to a player it needs Compass Frame too. */
         public FlightTimes.Trip trip(ResourceKey<Level> from, Vec3 start) {
             FlightTimes.Trip trip = FlightTimes.plan(from, start, dimension, pos);
             return player != null ? trip.toPlayer() : trip;

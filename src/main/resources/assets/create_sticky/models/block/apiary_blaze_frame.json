@@ -1,7 +1,7 @@
 {
   "textures": {
-    "wing": "create_sticky:block/apiary_fire_wing",
-    "particle": "create_sticky:block/apiary_fire_wing"
+    "wing": "create_sticky:block/apiary_blaze_frame",
+    "particle": "create_sticky:block/apiary_blaze_frame"
   },
   "elements": [
     {

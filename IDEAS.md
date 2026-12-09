@@ -83,7 +83,7 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
     nugget, press.
   - Real-world precedent: laptops carry heat from the chip to the fan in copper heat pipes, and district heating runs
     a whole town from a few boiler houses.
-- **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
+- **Blaze Frame** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
 
 ## Honey harvest & Molten Wax
 

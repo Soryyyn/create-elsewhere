@@ -1,7 +1,7 @@
 {
   "textures": {
-    "rod": "create_sticky:block/apiary_antenna",
-    "particle": "create_sticky:block/apiary_antenna"
+    "rod": "create_sticky:block/apiary_compass_frame",
+    "particle": "create_sticky:block/apiary_compass_frame"
   },
   "elements": [
     {

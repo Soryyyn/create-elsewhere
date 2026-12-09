@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:item/low_gravity_wings"
+    "model": "create_sticky:item/blaze_frame"
   }
 }

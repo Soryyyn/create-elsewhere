@@ -26,24 +26,24 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Apiary. Its upgrades show on it: Fire Resistant Wings on one side, Low Gravity Wings on the other, Homing
- * Antennae on top. Right-click opens its screen; Mechanical Bees, upgrades, honey and name tags go in by hand too.
+ * The Apiary. Its frames show on it: the Blaze Frame on one side, the Chorus Frame on the other, the Compass Frame on
+ * top. Right-click opens its screen; Mechanical Bees, frames, honey and name tags go in by hand too.
  */
 public class ApiaryBlock extends Block implements IBE<ApiaryBlockEntity>, IWrenchable,
     ItemInventoryProvider<ApiaryBlockEntity>, FluidInventoryProvider<ApiaryBlockEntity> {
-    public static final BooleanProperty FIRE_WINGS = BooleanProperty.create("fire_wings");
-    public static final BooleanProperty GRAVITY_WINGS = BooleanProperty.create("gravity_wings");
-    public static final BooleanProperty ANTENNAE = BooleanProperty.create("antennae");
+    public static final BooleanProperty BLAZE_FRAME = BooleanProperty.create("blaze_frame");
+    public static final BooleanProperty CHORUS_FRAME = BooleanProperty.create("chorus_frame");
+    public static final BooleanProperty COMPASS_FRAME = BooleanProperty.create("compass_frame");
 
     public ApiaryBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FIRE_WINGS, false).setValue(GRAVITY_WINGS, false)
-            .setValue(ANTENNAE, false));
+        registerDefaultState(defaultBlockState().setValue(BLAZE_FRAME, false).setValue(CHORUS_FRAME, false)
+            .setValue(COMPASS_FRAME, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FIRE_WINGS, GRAVITY_WINGS, ANTENNAE);
+        builder.add(BLAZE_FRAME, CHORUS_FRAME, COMPASS_FRAME);
     }
 
     @Override

@@ -18,8 +18,8 @@ public final class StickyTooltips {
     }
 
     public static void register() {
-        for (Item item : List.of(StickyItems.APIARY, StickyItems.MECHANICAL_BEE, StickyItems.FIRE_RESISTANT_WINGS,
-            StickyItems.LOW_GRAVITY_WINGS, StickyItems.HOMING_ANTENNAE, StickyItems.SLIME_REBOUNDER, StickyItems.BUZZER,
+        for (Item item : List.of(StickyItems.APIARY, StickyItems.MECHANICAL_BEE, StickyItems.BLAZE_FRAME,
+            StickyItems.CHORUS_FRAME, StickyItems.COMPASS_FRAME, StickyItems.SLIME_REBOUNDER, StickyItems.BUZZER,
             StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.HONEY_BLOB,
             StickyItems.BEESWAX_POLISH, StickyItems.POLISH_TIN, StickyItems.PATINA_SPRAY, StickyItems.SPRAY_BOTTLE,
             StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_CYLINDER, StickyItems.WAX_RECORDER,

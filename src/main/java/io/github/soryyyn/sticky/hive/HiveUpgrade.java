@@ -13,16 +13,17 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What an Apiary can be fitted with, one of each, each in its own slot: wings for the Nether and for the End, and
- * antennae to find players. Shown on the hive's model. A set of upgrades is kept as a bit mask ({@link #bit()}).
+ * The hive frames an Apiary can be fitted with, one of each, each in its own frame slot: the Blaze Frame for the
+ * Nether, the Chorus Frame for the End and the Compass Frame to find players. Shown on the hive's model. A set of
+ * them is kept as a bit mask ({@link #bit()}).
  */
 public enum HiveUpgrade implements StringRepresentable {
     /** Flights into, out of or within the Nether. */
-    FIRE_WINGS("fire_wings"),
+    BLAZE_FRAME("blaze_frame"),
     /** Flights into, out of or within the End. */
-    GRAVITY_WINGS("gravity_wings"),
+    CHORUS_FRAME("chorus_frame"),
     /** Flights to a player (an {@code @Name} address). */
-    ANTENNAE("antennae");
+    COMPASS_FRAME("compass_frame");
 
     public static final Codec<HiveUpgrade> CODEC = StringRepresentable.fromEnum(HiveUpgrade::values);
     public static final StreamCodec<ByteBuf, HiveUpgrade> STREAM_CODEC =
@@ -49,18 +50,18 @@ public enum HiveUpgrade implements StringRepresentable {
 
     public Item item() {
         return switch (this) {
-            case FIRE_WINGS -> StickyItems.FIRE_RESISTANT_WINGS;
-            case GRAVITY_WINGS -> StickyItems.LOW_GRAVITY_WINGS;
-            case ANTENNAE -> StickyItems.HOMING_ANTENNAE;
+            case BLAZE_FRAME -> StickyItems.BLAZE_FRAME;
+            case CHORUS_FRAME -> StickyItems.CHORUS_FRAME;
+            case COMPASS_FRAME -> StickyItems.COMPASS_FRAME;
         };
     }
 
     /** The block state property that shows it on the Apiary. */
     public BooleanProperty property() {
         return switch (this) {
-            case FIRE_WINGS -> ApiaryBlock.FIRE_WINGS;
-            case GRAVITY_WINGS -> ApiaryBlock.GRAVITY_WINGS;
-            case ANTENNAE -> ApiaryBlock.ANTENNAE;
+            case BLAZE_FRAME -> ApiaryBlock.BLAZE_FRAME;
+            case CHORUS_FRAME -> ApiaryBlock.CHORUS_FRAME;
+            case COMPASS_FRAME -> ApiaryBlock.COMPASS_FRAME;
         };
     }
 

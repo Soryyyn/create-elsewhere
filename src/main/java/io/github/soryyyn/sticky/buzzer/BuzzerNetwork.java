@@ -90,7 +90,7 @@ public final class BuzzerNetwork {
         /** The hive is gone: broken, or never seen. */
         static Hive gone(LinkedHive link) {
             return new Hive(link.pos(), link.name(), -1, false, 0, 0, 0, 0, 0, 0, 0, HiveEta.Problem.NO_HIVE,
-                HiveUpgrade.ANTENNAE, -1);
+                HiveUpgrade.COMPASS_FRAME, -1);
         }
 
         public boolean isGone() {

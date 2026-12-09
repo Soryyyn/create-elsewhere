@@ -27,9 +27,9 @@ public final class FlightTimes {
             return honeyMb + Math.max(0, stacks) * StickyConfig.HONEY_PER_STACK_MB;
         }
 
-        /** The same trip, ending at a player: the hive needs Homing Antennae too. */
+        /** The same trip, ending at a player: the hive needs Compass Frame too. */
         public Trip toPlayer() {
-            return new Trip(ticks, honeyMb, needs | HiveUpgrade.ANTENNAE.bit());
+            return new Trip(ticks, honeyMb, needs | HiveUpgrade.COMPASS_FRAME.bit());
         }
 
         /** The first upgrade a hive with {@code upgrades} lacks for this trip, or null if it can fly it. */
@@ -45,12 +45,12 @@ public final class FlightTimes {
     public static Trip plan(ResourceKey<Level> from, Vec3 start, ResourceKey<Level> to, Vec3 end) {
         int needs = 0;
         if (from == Level.NETHER || to == Level.NETHER)
-            needs |= HiveUpgrade.FIRE_WINGS.bit();
+            needs |= HiveUpgrade.BLAZE_FRAME.bit();
         if (from == Level.END || to == Level.END)
-            needs |= HiveUpgrade.GRAVITY_WINGS.bit();
-        if (HiveUpgrade.GRAVITY_WINGS.in(needs))
+            needs |= HiveUpgrade.CHORUS_FRAME.bit();
+        if (HiveUpgrade.CHORUS_FRAME.in(needs))
             return new Trip(StickyConfig.END_TICKS, StickyConfig.END_HONEY_MB, needs);
-        if (HiveUpgrade.FIRE_WINGS.in(needs))
+        if (HiveUpgrade.BLAZE_FRAME.in(needs))
             return new Trip(StickyConfig.NETHER_TICKS, StickyConfig.NETHER_HONEY_MB, needs);
         if (!from.equals(to))
             return new Trip(StickyConfig.OTHER_DIMENSION_TICKS, StickyConfig.OTHER_DIMENSION_HONEY_MB, 0);

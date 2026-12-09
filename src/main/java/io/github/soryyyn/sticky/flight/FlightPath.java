@@ -35,9 +35,9 @@ public final class FlightPath {
     public static final int FADE_OUT = 8;
     /** The bee flies to or from another dimension: a portal swirl where it goes out of or comes into sight. */
     public static final int OTHER_WORLD = 16;
-    /** Fire Resistant Wings carry it: a trail of small flames. */
+    /** Blaze Frame carry it: a trail of small flames. */
     public static final int FIRE = 32;
-    /** Low Gravity Wings carry it: a trail of purple sparkles. */
+    /** Chorus Frame carry it: a trail of purple sparkles. */
     public static final int GRAVITY = 64;
     /** Where in the flags the coat ({@link BeeCoat}) of the world the bee flies from is, and of the one it flies to. */
     private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;

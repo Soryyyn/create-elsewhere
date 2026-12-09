@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_sticky:item/low_gravity_wings"
+    "layer0": "create_sticky:item/chorus_frame"
   }
 }

@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The client flies it along the same path itself, between the server's updates: it turns towards where it flies,
  * banks into curves and tips its nose up as it climbs, the stack swings below it, and it leaves a trail (honey drops;
- * flames with Fire Resistant Wings, purple sparkles with Low Gravity Wings; a portal swirl where it leaves for or
+ * flames with Blaze Frame, purple sparkles with Chorus Frame; a portal swirl where it leaves for or
  * comes from another dimension).
  */
 public class CourierBee extends Bee {

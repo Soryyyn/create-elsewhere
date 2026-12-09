@@ -219,12 +219,12 @@ def main():
     item = os.path.join(ROOT, 'item')
     block = os.path.join(ROOT, 'block')
     png(os.path.join(item, 'mechanical_bee.png'), mechanical_bee())
-    png(os.path.join(item, 'fire_resistant_wings.png'), wings(MAGMA))
-    png(os.path.join(item, 'low_gravity_wings.png'), wings(PHANTOM))
-    png(os.path.join(item, 'homing_antennae.png'), antennae())
-    png(os.path.join(block, 'apiary_fire_wing.png'), wing_plate(MAGMA))
-    png(os.path.join(block, 'apiary_gravity_wing.png'), wing_plate(PHANTOM))
-    png(os.path.join(block, 'apiary_antenna.png'), antenna_rod())
+    png(os.path.join(item, 'blaze_frame.png'), wings(MAGMA))
+    png(os.path.join(item, 'chorus_frame.png'), wings(PHANTOM))
+    png(os.path.join(item, 'compass_frame.png'), antennae())
+    png(os.path.join(block, 'apiary_blaze_frame.png'), wing_plate(MAGMA))
+    png(os.path.join(block, 'apiary_chorus_frame.png'), wing_plate(PHANTOM))
+    png(os.path.join(block, 'apiary_compass_frame.png'), antenna_rod())
     png(os.path.join(ROOT, 'gui', 'apiary.png'), gui())
 
 

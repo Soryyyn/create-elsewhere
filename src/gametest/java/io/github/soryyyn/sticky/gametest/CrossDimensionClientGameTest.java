@@ -48,8 +48,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Bees between dimensions. A hive in the Overworld sends a stack to a hive in the End (only with Low Gravity Wings,
- * in 40 s, and the bee comes back), then to its player standing in the Nether (only with Fire Resistant Wings, 30 s).
+ * Bees between dimensions. A hive in the Overworld sends a stack to a hive in the End (only with Chorus Frame,
+ * in 40 s, and the bee comes back), then to its player standing in the Nether (only with Blaze Frame, 30 s).
  * From the Nether, the player orders from the Overworld network through a Buzzer, while nobody is near the
  * Overworld hive.
  */
@@ -106,7 +106,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
                 home.setAddress("Home");
                 home.inventory.putBee();
-                fit(home, HiveUpgrade.ANTENNAE);
+                fit(home, HiveUpgrade.COMPASS_FRAME);
                 home.honey().fill(2000);
                 ApiaryBlockEntity outpost = hive(s, Level.END, OUTPOST);
                 check(outpost != null, "End hive placed");
@@ -114,12 +114,12 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 home.inventory.wait(box(new ItemStack(Items.GOLD_INGOT, 5), "Outpost"));
             });
 
-            // into the End: not without Low Gravity Wings, with them in 40 s, and back out
+            // into the End: not without Chorus Frame, with them in 40 s, and back out
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0
                 && hive(s, Level.OVERWORLD, HOME).packagesWaiting() == 1,
-                "no bee flies to the End without Low Gravity Wings: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.GRAVITY_WINGS));
+                "no bee flies to the End without Chorus Frame: flights " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.CHORUS_FRAME));
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the bee leaves for the End");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
@@ -133,7 +133,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees() == 1, 840,
                 "the bee flies back out of the End");
 
-            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Fire Resistant Wings
+            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Blaze Frame
             server.runCommand("forceload add -16 -16 16 16");
             server.runCommand("execute in minecraft:the_nether run tp @a " + NETHER_SPOT.getX() + " " + NETHER_SPOT.getY()
                 + " " + NETHER_SPOT.getZ());
@@ -145,13 +145,13 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 home.honey().fill(2000);
                 home.inventory.wait(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()));
                 HiveEta.Estimate eta = HiveEta.estimate(home, player);
-                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.FIRE_WINGS,
-                    "the time shown asks for Fire Resistant Wings: " + eta);
+                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.BLAZE_FRAME,
+                    "the time shown asks for Blaze Frame: " + eta);
             });
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0,
-                "no bee flies to a player in the Nether without Fire Resistant Wings: " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.FIRE_WINGS));
+                "no bee flies to a player in the Nether without Blaze Frame: " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.BLAZE_FRAME));
             // the bee may still rest from the End trip (10 s)
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "the bee leaves for the Nether");
             server.runOnServer(s -> left[0] = BeeFlights.now(s));

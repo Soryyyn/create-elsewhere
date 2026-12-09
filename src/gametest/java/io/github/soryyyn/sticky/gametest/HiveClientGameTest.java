@@ -78,7 +78,7 @@ import org.slf4j.Logger;
 /**
  * The Apiary end to end: Mechanical Bees and upgrades go in (and show on the hive), honey goes in, the screen names
  * the hive, and bees fly one stack each: to another hive (a package bigger than the bees waits for them), back home
- * when that hive is full, to the player (with Homing Antennae), into the Nether (with Fire Resistant Wings). Then the
+ * when that hive is full, to the player (with Compass Frame), into the Nether (with Blaze Frame). Then the
  * stock ticker's "@" button, the Buzzer, a redstone requester, a pickup from a far packager, redstone closing a
  * hive, goggles, the screen with everything in it and breaking a hive. Screenshots along the way.
  */
@@ -236,7 +236,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "once there is room, they go again");
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 200, "the bee is back home");
 
-            // to the player: not without Homing Antennae
+            // to the player: not without Compass Frame
             server.runOnServer(s -> {
                 look(player(s), new Vec3(10.5, Y1, 12.5), new Vec3(10.5, Y + 12, 6));
                 hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.DIAMOND, 3)),
@@ -245,11 +245,11 @@ public class HiveClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             server.runOnServer(s -> {
                 check(BeeFlights.get(s).size() == 0 && hive(s, MAIN).packagesWaiting() == 1,
-                    "no bee flies to a player without Homing Antennae");
+                    "no bee flies to a player without Compass Frame");
                 HiveEta.Estimate eta = HiveEta.estimate(hive(s, MAIN), player(s));
-                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.ANTENNAE,
-                    "the time shown asks for Homing Antennae: " + eta);
-                use(s, MAIN, new ItemStack(StickyItems.HOMING_ANTENNAE), Direction.UP);
+                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.COMPASS_FRAME,
+                    "the time shown asks for Compass Frame: " + eta);
+                use(s, MAIN, new ItemStack(StickyItems.COMPASS_FRAME), Direction.UP);
             });
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "with them, a bee leaves for the player");
             waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(CourierBee.class,
@@ -276,7 +276,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> hive(s, MAIN).bees() == 2, 160, "bee flies home from the player");
 
-            // into the Nether, to a hive nobody is near: not without Fire Resistant Wings
+            // into the Nether, to a hive nobody is near: not without Blaze Frame
             server.runOnServer(s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
@@ -291,8 +291,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0 && hive(s, MAIN).packagesWaiting() == 1,
-                "no bee flies to the Nether without Fire Resistant Wings: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> use(s, MAIN, new ItemStack(StickyItems.FIRE_RESISTANT_WINGS), Direction.UP));
+                "no bee flies to the Nether without Blaze Frame: flights " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> use(s, MAIN, new ItemStack(StickyItems.BLAZE_FRAME), Direction.UP));
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "with them, a bee leaves for the Nether");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
@@ -361,9 +361,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> hive(s, SHOP_HIVE).inventory.putBee());
             context.waitTicks(30);
             String needs = context.computeOnClient(mc -> DeliverToMe.lastText());
-            check(needs.contains("Homing Antennae"), "screen says the hive needs Homing Antennae: " + needs);
+            check(needs.contains("Compass Frame"), "screen says the hive needs Compass Frame: " + needs);
             context.takeScreenshot("ticker_no_upgrade");
-            server.runOnServer(s -> fit(hive(s, SHOP_HIVE), HiveUpgrade.ANTENNAE));
+            server.runOnServer(s -> fit(hive(s, SHOP_HIVE), HiveUpgrade.COMPASS_FRAME));
             context.waitTicks(30);
             context.takeScreenshot("ticker");
             String eta = context.computeOnClient(mc -> DeliverToMe.lastText());
@@ -511,7 +511,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             });
             check(goggles.stream().anyMatch(l -> l.contains("Bees home:"))
                 && goggles.stream().anyMatch(l -> l.contains("Honey:"))
-                && goggles.stream().anyMatch(l -> l.contains("Homing Antennae")), "goggles on the hive " + goggles);
+                && goggles.stream().anyMatch(l -> l.contains("Compass Frame")), "goggles on the hive " + goggles);
 
             // the screen with everything in it: bees, upgrades, honey, a package waiting, what arrived
             server.runOnServer(s -> {
@@ -551,7 +551,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 // packages drop as Create's package entities, not item entities
                 int boxes = s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(MAIN).inflate(3)).size();
                 check(drops.stream().anyMatch(e -> e.getItem().is(StickyItems.MECHANICAL_BEE))
-                    && drops.stream().anyMatch(e -> e.getItem().is(StickyItems.HOMING_ANTENNAE)) && boxes == 1,
+                    && drops.stream().anyMatch(e -> e.getItem().is(StickyItems.COMPASS_FRAME)) && boxes == 1,
                     "breaking the hive drops what it held: " + drops.stream().map(e -> e.getItem().toString()).toList()
                     + ", packages " + boxes);
             });

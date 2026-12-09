@@ -4,11 +4,12 @@
   "ingredients": [
     "create:brass_sheet",
     "create:brass_sheet",
-    "minecraft:magma_cream",
-    "minecraft:magma_cream"
+    "minecraft:phantom_membrane",
+    "minecraft:phantom_membrane",
+    "minecraft:popped_chorus_fruit"
   ],
   "result": {
     "count": 1,
-    "id": "create_sticky:fire_resistant_wings"
+    "id": "create_sticky:chorus_frame"
   }
 }

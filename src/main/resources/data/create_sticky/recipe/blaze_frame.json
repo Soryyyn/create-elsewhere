@@ -4,12 +4,11 @@
   "ingredients": [
     "create:brass_sheet",
     "create:brass_sheet",
-    "minecraft:phantom_membrane",
-    "minecraft:phantom_membrane",
-    "minecraft:popped_chorus_fruit"
+    "minecraft:magma_cream",
+    "minecraft:magma_cream"
   ],
   "result": {
     "count": 1,
-    "id": "create_sticky:low_gravity_wings"
+    "id": "create_sticky:blaze_frame"
   }
 }

@@ -262,17 +262,17 @@ public class BuzzerScreen extends Screen {
      */
     private StickyPackets.EtaReply reply() {
         if (state == null)
-            return new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.ANTENNAE);
+            return new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.COMPASS_FRAME);
         if (BuzzerStock.anyReaches(state)) {
             Map<Integer, List<BigItemStack>> parts = BuzzerStock.split(state, order);
             return new StickyPackets.EtaReply(BuzzerStock.seconds(state, parts), HiveEta.Problem.NONE,
-                HiveUpgrade.ANTENNAE);
+                HiveUpgrade.COMPASS_FRAME);
         }
         BuzzerNetwork.Hive best = null;
         for (BuzzerNetwork.Hive hive : BuzzerStock.preferred(state.hives()))
             if (best == null || hive.problem().ordinal() > best.problem().ordinal())
                 best = hive;
-        return best == null ? new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.ANTENNAE)
+        return best == null ? new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.COMPASS_FRAME)
             : reply(best);
     }
 
@@ -581,9 +581,9 @@ public class BuzzerScreen extends Screen {
             x0, y0, x1, y1);
     }
 
-    /** Where an upgrade's icon sits: the wings side by side in the second cell, the antennae in the third. */
+    /** Where an upgrade's icon sits: the Blaze and Chorus Frames side by side in the second cell, the Compass Frame in the third. */
     private static int upgradeX(HiveUpgrade upgrade) {
-        return upgrade == HiveUpgrade.ANTENNAE ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
+        return upgrade == HiveUpgrade.COMPASS_FRAME ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
             : BEES_X + BEES_STEP + 2 + 18 * upgrade.ordinal();
     }
 

@@ -9,19 +9,20 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 - **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with a sight glass that shows the
   honey inside. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
-  Use it with an empty hand to open its screen: the address on top, the bee and upgrade slots (empty ones show
+  Use it with an empty hand to open its screen: the address on top, the bee and frame slots (empty ones show
   faintly what goes there), the honey, 9 slots of packages waiting for a bee and 9 slots of what bees brought in.
   Type the hive's address there, or name it with a name tag (or place a hive item renamed in an anvil). Its network
   is the one of the Stock Link on the packager next to it. Goggles show the address, network, bees home and out,
-  honey and upgrades. Breaking it drops everything in it.
+  honey and frames. Breaking it drops everything in it.
 - **Mechanical Bees.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
   Apiary (or put it in a bee slot) to move it in. A bee looks like the vanilla bee in brass and andesite, and you see
   the stack it carries hanging below it. Back from a trip, a bee rests 10 s before it flies again.
-- **Upgrades.** Use one on the Apiary (or put it in its slot) and it shows on the hive. They count for every bee of
-  that hive. Take one off in the screen.
-  - **Fire Resistant Wings** (2 brass sheets, 2 magma cream): bees fly to and from the Nether.
-  - **Low Gravity Wings** (2 brass sheets, 2 phantom membranes, popped chorus fruit): bees fly to and from the End.
-  - **Homing Antennae** (2 iron nuggets, a compass): bees find players, so the hive sends to `@PlayerName`.
+- **Hive frames.** The Apiary's upgrades: frames that go inside the hive, one in each frame slot. Use one on the
+  Apiary (or put it in its slot) and it shows on the hive. They count for every bee of that hive. Take one out in the
+  screen.
+  - **Blaze Frame** (2 brass sheets, 2 magma cream): bees fly to and from the Nether.
+  - **Chorus Frame** (2 brass sheets, 2 phantom membranes, popped chorus fruit): bees fly to and from the End.
+  - **Compass Frame** (2 iron nuggets, a compass): bees find players, so the hive sends to `@PlayerName`.
 - **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
 - **Recipe.** Honeycomb, a precision mechanism, brass ingots, a beehive and a brass casing: bees that fly anywhere
   are a brass-age machine.
@@ -31,8 +32,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   packager that holds part of it: for a package waiting at a packager on the hive's network that no hive is next
   to, the hive sends a bee there for each stack, and it flies on from there.
   - Address a package to another hive's address (`*` wildcards work as in Create). If several hives match, it
-    goes to one the sending hive's upgrades reach, then the nearest in the same dimension.
-  - Address it to `@PlayerName` to send it to a player (needs Homing Antennae). Hives only send to players, never
+    goes to one the sending hive's frames reach, then the nearest in the same dimension.
+  - Address it to `@PlayerName` to send it to a player (needs a Compass Frame). Hives only send to players, never
     take from them. A player who moved to a dimension the bee can't reach gets nothing: the bee takes it back.
 - **Flight.** A bee grows out of the hive as honey and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
@@ -40,9 +41,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   back. At a player it hovers in front of them, turned to them, and waits: right click it with an empty hand to take
   the stack (sneaking, from every bee waiting for you). Bees waiting together hover side by side and drift after the
   player. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
-  Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
-  with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
-  opens where a bee leaves for or comes from another dimension (to or from the Nether mostly flames). Growing and
+  Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
+  further away it goes out of sight in the sky in between. Bees from a hive with a Blaze Frame leave a trail of small
+  flames, with a Chorus Frame purple sparkles, and a portal swirl opens where a bee leaves for or comes from another
+  dimension (to or from the Nether mostly flames). Growing and
   shrinking (out of its hive, into it, into the sky or a portal) eases in and out hard.
   - **Coats.** In the Nether a bee's brass glows red hot, in the End it is purpur. Going through a portal it changes
     coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
@@ -64,8 +66,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - **Order tab:** one stock of every linked hive's network together (two hives on the same network count it once),
     the order, all their honey and bees, and Send to me with the flight time. You order items, not hives: each stack
     comes from the nearest hive that has it and can fly to you, same dimension first; if one doesn't have enough, the
-    next adds the rest. Items only hives that can't reach you have are greyed out, with the reason (no Homing
-    Antennae, no wings for the dimension you're in, no bee, the hive is gone or locked).
+    next adds the rest. Items only hives that can't reach you have are greyed out, with the reason (no Compass
+    Frame, no Blaze or Chorus Frame for the dimension you're in, no bee, the hive is gone or locked).
   - **Hives tab:** every linked hive with its name, distance (or dimension), upgrades, honey and bees, and a cross to
     unlink it from afar (or right click the row); hover a row for all of it.
   - While the screen is open, and a minute after, the hives and the blocks on their networks stay loaded, so ordering
@@ -142,10 +144,10 @@ delivers: the hive's chunk is loaded for a moment.
 | Trip | Time | Honey | Needs |
 |---|---|---|---|
 | Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks | - |
-| Into, out of or within the Nether | 30 s | 500 mB | Fire Resistant Wings |
-| Into, out of or within the End | 40 s | 500 mB | Low Gravity Wings |
+| Into, out of or within the Nether | 30 s | 500 mB | Blaze Frame |
+| Into, out of or within the End | 40 s | 500 mB | Chorus Frame |
 | Between two other dimensions (mods) | 30 s | 500 mB | - |
-| To a player | as above | as above | Homing Antennae too |
+| To a player | as above | as above | Compass Frame too |
 
 On top of the trip, the stack the bee carries costs 25 mB. Over long distances bees are slower than a train (about
 16 blocks a second against a train's 28) but need no track: trains win long hauls, bees win short trips and orders
@@ -165,10 +167,11 @@ The numbers are in `StickyConfig`.
   `ApiaryRenderer` draws the hive's inside: the comb walls 1 px in from the outer faces, with `apiary_inside.png`,
   and the honey 2 px in from the walls, from 2 px above the bottom to 3 px under the top. The comb faces look inward,
   so a see-through pixel anywhere shows the hive's far wall, never the world behind it.
-- Apiary upgrades on the hive: `models/block/apiary_{fire_wings,gravity_wings,antennae}.json` (parts of the
-  multipart `blockstates/apiary.json`) with `textures/block/apiary_{fire_wing,gravity_wing,antenna}.png`.
-- Mechanical Bee and the upgrade items: `textures/item/{mechanical_bee,fire_resistant_wings,low_gravity_wings,
-  homing_antennae}.png`. The Apiary screen: `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit
+- Apiary frames on the hive: `models/block/apiary_{blaze_frame,chorus_frame,compass_frame}.json` (parts of the
+  multipart `blockstates/apiary.json`) with `textures/block/apiary_{blaze_frame,chorus_frame,compass_frame}.png`
+  (still the old wings and antenna art).
+- Mechanical Bee and the upgrade items: `textures/item/{mechanical_bee,blaze_frame,chorus_frame,
+  compass_frame}.png`. The Apiary screen: `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit
   where `ApiaryMenu` puts them). All written by `tools/hive_textures.py`.
 - The flying Mechanical Bee is the vanilla bee recoloured as the game loads (`MechanicalBeeTextures`): every vanilla
   bee colour (`textures/palettes/bee_key.png`) becomes the one in `textures/palettes/bee_mechanical.png`, both from
@@ -186,7 +189,7 @@ The numbers are in `StickyConfig`.
   the network lights, a Hives tab row's wax plate and its unlink cross), listed at the top of the tool, used by
   `BuzzerScreen`. The screen draws the rest: Create's
   honey in the tank, moving as in the world, the drop running down the frame, a Mechanical Bee buzzing in the bee
-  cell (sitting still when none are at home) and the hive's upgrades.
+  cell (sitting still when none are at home) and the hives' frames.
 - Honey Blob: vanilla's slimeball recoloured to honey as the game loads (`paletted_permutations` in
   `assets/minecraft/atlases/items.json`, palettes `textures/palettes/slime_ball_key.png` and `honey_blob.png`). To draw
   your own, point `models/item/honey_blob.json` at `create_sticky:item/honey_blob` and add

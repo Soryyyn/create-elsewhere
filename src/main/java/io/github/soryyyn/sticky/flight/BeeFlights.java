@@ -339,9 +339,9 @@ public class BeeFlights extends SavedData {
             flags |= FlightPath.OTHER_WORLD;
         int needs = FlightTimes.plan(flight.fromDimension, flight.from, to,
             destination == null ? flight.from : destination.pos).needs();
-        if (HiveUpgrade.FIRE_WINGS.in(needs))
+        if (HiveUpgrade.BLAZE_FRAME.in(needs))
             flags |= FlightPath.FIRE;
-        if (HiveUpgrade.GRAVITY_WINGS.in(needs))
+        if (HiveUpgrade.CHORUS_FRAME.in(needs))
             flags |= FlightPath.GRAVITY;
         return flags;
     }
