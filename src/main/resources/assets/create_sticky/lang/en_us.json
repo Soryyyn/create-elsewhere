@@ -168,5 +168,11 @@
   "create_sticky.ticker.no_upgrade_short": "no %s",
   "create_sticky.upgrade.fire_wings.short": "fire wings",
   "create_sticky.upgrade.gravity_wings.short": "gravity wings",
-  "create_sticky.upgrade.antennae.short": "antennae"
+  "create_sticky.upgrade.antennae.short": "antennae",
+  "create_sticky.display_source.apiary_flights": "Bee Flights",
+  "create_sticky.display_source.apiary_flights.now": "now",
+  "create_sticky.display_source.apiary_flights.seconds": "%ss",
+  "create_sticky.display_source.apiary_flights.minutes": "%sm",
+  "create_sticky.display_source.apiary_flights.home": "Home",
+  "create_sticky.display_source.apiary_flights.pickup": "Pickup"
 }

@@ -12,6 +12,7 @@ import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.registry.StickyMenuTypes;
+import io.github.soryyyn.sticky.registry.StickyDisplaySources;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
 import io.github.soryyyn.sticky.link.HiveLinkNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
@@ -39,6 +40,7 @@ public class CreateSticky implements ModInitializer {
         StickyEntityTypes.register();
         StickyCreativeTab.register();
         StickyTransfers.register();
+        StickyDisplaySources.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);

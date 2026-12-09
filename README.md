@@ -40,6 +40,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   over. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
   with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
   opens where a bee leaves for or comes from another dimension.
+- **Flight board.** A Display Link on an Apiary has the source Bee Flights: its bees out, soonest landing first, like
+  Create's train departure boards. On a Display Board each bee is a row: when it lands, where it flies (a hive's
+  address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per bee.
 - **Receiving.** What bees bring goes into the hive's arrived slots; funnels, hoppers and chutes take it out from
   there. A hive with no room left sends the bee home with the stack, and the sending hive tries again later.
   Redstone power closes a hive: it takes nothing while powered.

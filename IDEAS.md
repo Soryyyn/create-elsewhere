@@ -6,8 +6,8 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack~~ (built, see the README)
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
-3. Apiary and Mechanical Bees redesign (single-block Apiary, Mechanical Bee, upgrades, flight looks: built, see the
-   README), flight board, Buzzer
+3. Apiary and Mechanical Bees redesign (single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board:
+   built, see the README), Buzzer
 4. Honey harvest, Wax Grease
 5. Magma Burner, Magma Brulee, Heat Pipe
 6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
@@ -15,11 +15,9 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 ## Apiary and Mechanical Bees (redesign)
 
-The single-block Apiary, the Mechanical Bee, one-stack cargo, the hive upgrades and how flights look are built
-(see the README). Still to build:
+The single-block Apiary, the Mechanical Bee, one-stack cargo, the hive upgrades, how flights look and the flight
+board are built (see the README). Still to build:
 
-- **Flight board:** the Apiary is a Display Link source. A Display Board lists its bees out, where they fly, what
-  they carry and when they land, like Create's train departure boards.
 - **Buzzer** (renamed from the Hive Link: bees buzz, and a buzzer is a pager): a handheld remote for ordering from
   hives anywhere, in any dimension. Use it on a hive to link it, up to 8.
   - **One shared stock:** the order screen shows the stock of every linked hive's network together, like a Stock
