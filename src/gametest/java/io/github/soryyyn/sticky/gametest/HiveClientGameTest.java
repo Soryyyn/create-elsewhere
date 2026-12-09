@@ -14,6 +14,7 @@ import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerInteractionHandler;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
+import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.client.hive.ApiaryScreen;
 import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
@@ -287,7 +288,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
             }, 640, "the gold arrives in the Nether hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 590 && took <= 620, "Nether trip takes 30 s: " + took + " ticks");
+                int trip = StickyConfig.NETHER_TICKS;
+                check(took >= trip - 10 && took <= trip + 20, "Nether trip takes " + trip + " ticks: " + took);
             });
 
             // ordering to yourself at a stock ticker: the "@" button, what the hive lacks, the time, the delivery

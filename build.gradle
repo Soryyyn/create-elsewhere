@@ -43,8 +43,12 @@ fabricApi {
 }
 
 // The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
-// the Dock and from taking focus. -PonlyTest=<class> runs one test class.
+// the Dock and from taking focus. -PonlyTest=<class> runs one test class. Bees rest and cross dimensions fast in the
+// tests (StickyConfig.FAST_CLOCK); -PrealClock runs them at real speed.
 tasks.named("runClientGameTest") {
+    if (!project.hasProperty("realClock")) {
+        jvmArgs "-Dcreate_sticky.fastClock=true"
+    }
     if (project.hasProperty("onlyTest")) {
         jvmArgs "-Dcreate_sticky.onlyTest=${project.onlyTest}"
     }

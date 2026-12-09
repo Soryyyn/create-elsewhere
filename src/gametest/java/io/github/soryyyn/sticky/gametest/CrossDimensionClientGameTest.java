@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
@@ -125,7 +126,8 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 "the gold arrives in the End hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 790 && took <= 820, "End trip takes 40 s: " + took + " ticks");
+                int trip = StickyConfig.END_TICKS;
+                check(took >= trip - 10 && took <= trip + 20, "End trip takes " + trip + " ticks: " + took);
             });
             waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees() == 1, 840,
                 "the bee flies back out of the End");
@@ -155,7 +157,9 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 640, "the player in the Nether gets it");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
-                check(took >= 590 && took <= 620, "trip to the Nether player takes 30 s: " + took + " ticks");
+                int trip = StickyConfig.NETHER_TICKS;
+                check(took >= trip - 10 && took <= trip + 20, "trip to the Nether player takes " + trip + " ticks: "
+                    + took);
             });
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the bee flies home from the Nether");
 

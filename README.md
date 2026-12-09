@@ -201,6 +201,8 @@ The numbers are in `StickyConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Hive,FlightRoute   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PrealClock   # bees rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 ```
 
