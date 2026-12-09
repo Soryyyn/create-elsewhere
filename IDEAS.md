@@ -37,6 +37,8 @@ Replaces the multiblock hive and the living bee variants.
   - **Low Gravity Wings:** bees can fly to and from the End.
   - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Hive Link's
     Send to me). Real bees smell with their antennae, and honeybees can learn human faces.
+- **Flight board:** the Apiary is a Display Link source. A Display Board lists its bees out, where they fly, what
+  they carry and when they land, like Create's train departure boards.
 - **Stays:** the Hive Link.
 - **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
   and the flower and growth rules. Vanilla bees go back to plain vanilla.
@@ -75,3 +77,20 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   - Real-world precedent: geothermal plants pump hot fluid from deep underground, and district heating pipes heat
     across a whole city.
 - **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
+
+## Honey harvest & Molten Wax
+
+Honey and wax fuel most of the mod (Mechanical Bees, Honey Grease, Royal Jelly, Beeswax Polish, Wax Cylinders), but
+vanilla only gives honey a bottle at a time. This is how beekeepers really harvest: removable frames, a knife to cut
+the wax caps off, and a spinning extractor (invented in 1865).
+
+- **Frame Hive:** a beehive that vanilla bees live in. Instead of a honey level it fills its 4 frames with comb. Full
+  frames come out by funnel or Mechanical Arm; empty frames go back in.
+- **Uncapping:** Create's Mechanical Saw cuts the wax caps off a full frame: an uncapped frame and wax cappings.
+- **Extracting:** a mixer spins uncapped frames in a basin: honey (fluid) and the empty frame. No new machine.
+- Frames are reused, so a Frame Hive, a saw and a mixer make a loop on belts or with a Mechanical Arm.
+- **Molten Wax:** honeycomb or wax cappings melted in a heated mixer. Uses:
+  - fills the Beeswax Polish.
+  - **Candle dipping:** a spout pours Molten Wax onto string on a belt to make candles; dye them in a mixer. Real
+    candles are made by dipping wicks into wax.
+  - **Blank Wax Cylinders** are cast from Molten Wax at a spout.
