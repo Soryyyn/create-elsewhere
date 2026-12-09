@@ -55,3 +55,26 @@ polish, and patina solution that ages a copper roof in hours instead of decades.
 - **Works on:** everything that ages like copper: vanilla copper blocks, stairs, slabs, doors, trapdoors, grates,
   bulbs, chests, lanterns, the copper golem, and Create's copper shingles and tiles.
 - An axe still scrapes, as in vanilla, to remove the wax or go back a stage.
+
+## Ooze Well, Dowsing Rod & Magma Heater
+
+Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire resistance potions and magma blocks.
+
+- **Ooze Well:** a pumpjack driven by rotation. It pumps a fluid out of the ground, but only in two places:
+  - on a **slime chunk** (the chunks where slimes spawn): **Liquid Slime**. Compacting turns it into slimeballs and
+    slime blocks.
+  - in **basalt deltas** (where magma cubes spawn): **Liquid Magma**.
+  - Anywhere else it does nothing; goggles say there's no slime (or magma) under it.
+  - Real-world precedent: oil pumpjacks.
+- **Dowsing Rod:** a stick with a slimeball, for finding slime chunks. Held in hand, it bends toward the nearest
+  slime chunk and drips while you stand in one. Real dowsers searched for water and oil the same way.
+- **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it, so magma cube farms feed it as
+  well; compacting turns it back into magma cream.
+- **Magma Heater:** sits under a basin or a boiler and heats it like a fueled blaze burner, with no blaze needed.
+  It's fed Liquid Magma by pipe, so one tank heats a whole row of basins and boilers. Magma cream works as a solid
+  fuel too. Superheating stays with the blaze burner and blaze cake.
+  - Real-world precedent: geothermal plants pump hot fluid from deep underground, and district heating pipes heat
+    across a whole city.
+- **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
+- **Similar mods:** Slime Tech has a pump and a slime fluid, but not tied to slime chunks; Slimy Chunks has a slime
+  chunk sensor. No Create addon pipes heat as a fluid.
