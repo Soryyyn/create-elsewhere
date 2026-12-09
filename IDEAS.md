@@ -37,6 +37,8 @@ Replaces the multiblock hive and the living bee variants.
   - **Low Gravity Wings:** bees can fly to and from the End.
   - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Hive Link's
     Send to me). Real bees smell with their antennae, and honeybees can learn human faces.
+  - **Recipes:** Fire Resistant Wings: 2 brass sheets + 2 magma cream. Low Gravity Wings: 2 brass sheets + 2 phantom
+    membranes + popped chorus fruit. Homing Antennae: 2 iron nuggets + a compass.
 - **Flight board:** the Apiary is a Display Link source. A Display Board lists its bees out, where they fly, what
   they carry and when they land, like Create's train departure boards.
 - **Stays:** the Hive Link.
