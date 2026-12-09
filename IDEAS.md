@@ -35,13 +35,22 @@ Replaces the multiblock hive and the living bee variants.
   each once. They apply to every bee in that hive.
   - **Fire Resistant Wings:** bees can fly to and from the Nether.
   - **Low Gravity Wings:** bees can fly to and from the End.
-  - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Hive Link's
+  - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Buzzer's
     Send to me). Real bees smell with their antennae, and honeybees can learn human faces.
   - **Recipes:** Fire Resistant Wings: 2 brass sheets + 2 magma cream. Low Gravity Wings: 2 brass sheets + 2 phantom
     membranes + popped chorus fruit. Homing Antennae: 2 iron nuggets + a compass.
 - **Flight board:** the Apiary is a Display Link source. A Display Board lists its bees out, where they fly, what
   they carry and when they land, like Create's train departure boards.
-- **Stays:** the Hive Link.
+- **Buzzer** (renamed from the Hive Link: bees buzz, and a buzzer is a pager): a handheld remote for ordering from
+  hives anywhere, in any dimension. Use it on a hive to link it, up to 8.
+  - **One shared stock:** the order screen shows the stock of every linked hive's network together, like a Stock
+    Ticker shows one network. You order items, not hives: the Buzzer picks where each stack comes from (the nearest
+    hive that has it, same dimension first; if one hive doesn't have enough, the next nearest adds the rest). Two
+    linked hives on the same network count their stock once.
+  - **Only what can reach you:** items whose hives can't fly to you are greyed out with the reason (no Homing
+    Antennae, or no Fire Resistant / Low Gravity Wings for the dimension you're in).
+  - **Linked hives tab:** lists every linked hive with its address, dimension, distance, upgrades, bees and honey.
+    Unlink a hive there; no need to walk back to it.
 - **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
   and the flower and growth rules. Vanilla bees go back to plain vanilla.
 
