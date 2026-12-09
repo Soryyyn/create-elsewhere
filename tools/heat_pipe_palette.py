@@ -4,7 +4,8 @@ mod: this reads the pipe textures from the Create jar in the Gradle cache and wr
 
 - heat_pipe_key.png: every colour of the two copper pipe textures;
 - heat_iron.png: cold iron, dark grey-blue, dark inside its open ends, rust-stained along its seams;
-- heat_iron_hot.png: heated: dark red at the tube's edges and seams going orange to its middle;
+- heat_iron_hot.png: heated: dark red at the tube's edges and seams going a soft orange to its middle, as
+  strong as the superheated colours;
 - heat_iron_superheated.png: superheated, iron's last temper colours: purple in the shadows going blue where bright.
 
 Each colour takes the ramp's colour at its brightness among the copper colours. Hue-shifted as the other palettes:
@@ -30,8 +31,8 @@ OPENING, SEAM = 0.33, 0.38
 RAMPS = {
     'heat_iron': [(0.0, 0x12141C), (OPENING, 0x2C323E), (SEAM, 0x4C403C), (0.44, 0x363C4C), (0.71, 0x6C7486),
                   (1.0, 0xA4ABB8)],
-    'heat_iron_hot': [(0.0, 0x140604), (OPENING, 0x2E0C08), (SEAM, 0x48120C), (0.44, 0x5C1810), (0.49, 0x6E2012),
-                      (0.55, 0x822C14), (0.60, 0x943818), (0.65, 0xA6461C), (0.71, 0xB65420), (1.0, 0xE08C3C)],
+    'heat_iron_hot': [(0.0, 0x18080A), (OPENING, 0x341619), (SEAM, 0x38181C), (0.44, 0x622429), (0.55, 0x763534),
+                      (0.65, 0x8E4E46), (0.71, 0x98574A), (1.0, 0xCCA88C)],
     'heat_iron_superheated': [(0.0, 0x0E0818), (SEAM, 0x241838), (0.44, 0x3A2462), (0.55, 0x4A3476),
                               (0.65, 0x46488E), (0.71, 0x4A5498), (1.0, 0x8C9ACC)],
 }
