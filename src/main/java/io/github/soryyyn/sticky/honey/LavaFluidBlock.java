@@ -15,9 +15,9 @@ import net.minecraft.world.level.redstone.Orientation;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The block of a fluid that is lava ({@link LavaFluidEntry}): where water touches it from above or the side it hardens,
- * a source into obsidian and flowing into cobblestone, and over soul soil beside blue ice into basalt, as lava does.
- * Create's fluid block leaves that out.
+ * Liquid Magma's block, lava ({@link LavaFluidEntry}): where water touches it from above or the side it hardens, as lava
+ * does, but into magma: a source into a magma block, flowing into netherrack, and over soul soil beside blue ice into
+ * basalt. Create's fluid block leaves hardening out.
  */
 public class LavaFluidBlock extends FluidBlock {
     public LavaFluidBlock(FlowableFluid fluid, Properties properties) {
@@ -42,7 +42,7 @@ public class LavaFluidBlock extends FluidBlock {
         for (Direction direction : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
             BlockPos next = pos.relative(direction.getOpposite());
             Block becomes = level.getFluidState(next).is(FluidTags.WATER)
-                ? level.getFluidState(pos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE
+                ? level.getFluidState(pos).isSource() ? Blocks.MAGMA_BLOCK : Blocks.NETHERRACK
                 : soulSoil && level.getBlockState(next).is(Blocks.BLUE_ICE) ? Blocks.BASALT : null;
             if (becomes != null) {
                 level.setBlockAndUpdate(pos, becomes.defaultBlockState());

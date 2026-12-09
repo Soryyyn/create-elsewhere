@@ -146,8 +146,9 @@ A magma cube in a cage eats what a factory throws away and heats with it.
   value) is Heat or Disperse. Dispersing, it is a trash can: it takes whole stacks and destroys one item a second,
   with no heat and its fuel kept.
 - **Liquid Magma.** A heated mixer melts a magma cream into 100 mB; lava (100 mB) and a magma cream make 200 mB, no
-  heat needed. A press compacts 100 mB back into a magma cream. It is lava (it sets you on fire and burns, water
-  turns it to obsidian or cobblestone) but thick like Molten Wax: Slowness II, slow swimming, you sink very slowly.
+  heat needed. A press compacts 100 mB back into a magma cream. It is lava (it sets you on fire and burns you), but
+  water hardens it into a magma block from a source and netherrack from flowing. It is thick like Molten Wax:
+  Slowness II, slow swimming, and you sink very slowly.
 - **Brulee Base.** A mixer stirs a magma cream, an egg and a honey bottle into it (the bottle comes back). A spout
   burns its top with 250 mB of Liquid Magma: a Magma Brulee.
 - **Heat Pipe** (crafted as Create's fluid pipe, in iron: an iron ingot between two iron sheets, makes 4). Carries

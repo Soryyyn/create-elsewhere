@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 
 /**
  * Molten Wax is water like Create's honey (you swim in it, it puts fire out) and Liquid Magma is lava (it sets you on
- * fire and burns you, water hardens it); both are thick: Slowness II, and you sink very slowly.
+ * fire and burns you, water hardens it into magma blocks); both are thick: Slowness II, and you sink very slowly.
  */
 public class ThickFluidClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -88,11 +88,11 @@ public class ThickFluidClientGameTest implements FabricClientGameTest {
                 check(slownessII(magma), "Liquid Magma slows: " + magma.getEffect(MobEffects.SLOWNESS));
                 look(player(s), new Vec3(3.5, Y + 3.5, 7.5), new Vec3(3.5, Y - 1, 1.5));
             });
-            // water beside a source of it: obsidian, as with lava
+            // water beside a source of it: a magma block (lava would make obsidian)
             server.runCommand("setblock " + (MAGMA_X + 3) + " " + Y + " 1 minecraft:water");
             context.waitTicks(2);
             server.runOnServer(s -> check(s.overworld().getBlockState(new net.minecraft.core.BlockPos(MAGMA_X + 2, Y, 1))
-                .is(net.minecraft.world.level.block.Blocks.OBSIDIAN), "water hardens Liquid Magma into obsidian: "
+                .is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK), "water hardens Liquid Magma into a magma block: "
                 + s.overworld().getBlockState(new net.minecraft.core.BlockPos(MAGMA_X + 2, Y, 1))));
             context.waitTicks(10);
             context.takeScreenshot("thick_fluids");
