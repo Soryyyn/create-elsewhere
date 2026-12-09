@@ -40,3 +40,18 @@ Replaces the multiblock hive and the living bee variants.
 - **Stays:** the Hive Link.
 - **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
   and the flower and growth rules. Vanilla bees go back to plain vanilla.
+
+## Beeswax Polish & Patina Spray
+
+Wax and age copper without one honeycomb per block or waiting for days. Craftsmen do the same: beeswax furniture
+polish, and patina solution that ages a copper roof in hours instead of decades.
+
+- **Beeswax Polish:** a tin with a rag. Use it on a copper block to wax it; sneak to wax a 3x3 patch. Filled by a
+  spout with **Molten Wax**, a new fluid: honeycomb melted in a heated mixer.
+- **Patina Spray:** a spray bottle. Each spray makes copper one stage older; sneak for a 3x3 patch. Filled by a spout
+  with water.
+- **Uses:** 1000 mB fills either one, enough for 50 uses (20 mB each). One click is one use, single block or 3x3
+  patch. Refill at a spout, like the Grease Tube.
+- **Works on:** everything that ages like copper: vanilla copper blocks, stairs, slabs, doors, trapdoors, grates,
+  bulbs, chests, lanterns, the copper golem, and Create's copper shingles and tiles.
+- An axe still scrapes, as in vanilla, to remove the wax or go back a stage.
