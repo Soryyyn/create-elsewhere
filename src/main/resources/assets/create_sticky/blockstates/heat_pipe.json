@@ -1,0 +1,232 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "blaze": "none|smouldering"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "north": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm"
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "east": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "south": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "none|smouldering",
+        "plate": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_plate"
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_core_hot"
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "north": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot"
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "east": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "south": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_hot",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "fading|kindled",
+        "plate": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_plate_hot"
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_core_superheated"
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "north": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated"
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "east": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "south": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_arm_superheated",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "blaze": "seething",
+        "plate": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/heat_pipe_plate_superheated"
+      }
+    }
+  ]
+}

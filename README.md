@@ -148,6 +148,18 @@ A magma cube in a cage eats what a factory throws away and heats with it.
   heat needed. A press compacts 100 mB back into a magma cream.
 - **Brulee Base.** A mixer stirs a magma cream, an egg and a honey bottle into it (the bottle comes back). A spout
   burns its top with 250 mB of Liquid Magma: a Magma Brulee.
+- **Heat Pipe** (sequenced assembly, one per run: a copper sheet, 100 mB of Liquid Magma from a spout, a brass
+  nugget from a deployer, a press). Carries Magma Burners' heat to basins and boilers elsewhere, so the burners can
+  stay together in one boiler room. Pipes join each other and the burners beside them; a basin or boiler on a pipe
+  gets a plate under it. Like Create's stress:
+  - every lit burner on a network heats up to 4 basins or boilers sitting on its pipes (or on the burners
+    themselves); more burners add up. Goggles on a pipe or burner show the load ("Heat 7 / 8") and the heat.
+  - a burner burns its usual times whether it heats 1 target or 4.
+  - overloaded (more targets than the burners can heat), the whole network goes cold and the burners pause, keeping
+    their fuel and still taking items until full. A burner more or a target less and they carry on.
+  - the network is as hot as its coldest lit burner: superheating every target takes a Magma Brulee in every burner.
+    A burner without fuel, or dispersing, doesn't count.
+  - no length limit; the recipe makes long lines expensive enough.
 
 ## Honey sticks, slime bounces
 
@@ -270,6 +282,13 @@ The numbers are in `StickyConfig`.
   draws vanilla's magma cube in the cage, sized by how full it is and squishing faster the hotter it burns.
 - Brulee Base and Magma Brulee: `textures/item/{brulee_base,magma_brulee}.png`. All written by
   `tools/magma_textures.py`.
+- Heat Pipe: the multipart `blockstates/heat_pipe.json` builds it from `models/block/heat_pipe_{core,arm,plate}.json`
+  (the arm points north; the blockstate turns it to each side) and their `_hot` and `_superheated` copies, which only
+  swap the textures `textures/block/heat_pipe{,_hot,_superheated}.png` and `heat_pipe_plate{,_hot,_superheated}.png`.
+  The pipe texture is a plus: the models use it at their own place in the block, so rows 5-10 are a pipe seen from
+  the side, columns 5-10 one seen from above, the middle the joint. The plate's last two rows are its rim. The item is
+  `models/item/heat_pipe.json`, a straight piece; the Incomplete Heat Pipe `textures/item/incomplete_heat_pipe.png`.
+  All written by `tools/heat_textures.py`.
 - Liquid Magma (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles

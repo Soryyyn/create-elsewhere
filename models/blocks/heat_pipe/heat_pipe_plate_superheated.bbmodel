@@ -1,0 +1,245 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "box_uv": false,
+  "model_format": "java_block"
+ },
+ "name": "heat_pipe_plate_superheated",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": false,
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    5,
+    11,
+    5
+   ],
+   "to": [
+    11,
+    14,
+    11
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      2,
+      11,
+      5
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      5,
+      2,
+      11,
+      5
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      5,
+      2,
+      11,
+      5
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      5,
+      2,
+      11,
+      5
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    }
+   },
+   "type": "cube",
+   "uuid": "83eb1d40-c083-4fc7-9cd4-c267a7956d0c"
+  },
+  {
+   "name": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    1,
+    14,
+    1
+   ],
+   "to": [
+    15,
+    16,
+    15
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": 1
+    },
+    "east": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": 1
+    },
+    "south": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": 1
+    },
+    "west": {
+     "uv": [
+      1,
+      0,
+      15,
+      2
+     ],
+     "texture": 1
+    },
+    "up": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": 1
+    },
+    "down": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": 1
+    }
+   },
+   "type": "cube",
+   "uuid": "5c558010-4440-4f70-93dd-0d600cf4fe85"
+  }
+ ],
+ "outliner": [
+  "83eb1d40-c083-4fc7-9cd4-c267a7956d0c",
+  "5c558010-4440-4f70-93dd-0d600cf4fe85"
+ ],
+ "textures": [
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/heat_pipe/heat_pipe_superheated.png",
+   "name": "heat_pipe_superheated.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "pipe",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "4e28dc64-eae9-4cc0-8189-0a85840a3f97",
+   "relative_path": "heat_pipe_superheated.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiElEQVR4nGNgwALi1CT+70kz+7/iy///WltugNkgMWxqsYJhYgCfWwIKxmkASAIde8mJYMXY1DKAnIeMQbaBFFdZKPxfEWUAp0Fi6OpANAPIn8gYZgBIE8j/IAwyBCyGpg5EM8AUwTCyC2BiMBegqwPROL2A7HyYC7B6geJAHLwJiX4pkVIXAADHnEvEGW2fVQAAAABJRU5ErkJggg=="
+  },
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/heat_pipe/heat_pipe_plate_superheated.png",
+   "name": "heat_pipe_plate_superheated.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "plate",
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "010bd925-d62f-4e4e-91d2-55a380f84d25",
+   "relative_path": "heat_pipe_plate_superheated.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVR4nGOIU5P4TwlmABF70sz+87klgGkQ7nNSg/NBbJg8jA3jww0AcbS23ADTMEwMH8MF6DYQchH1vECsBnQLqB8GA+cFimOB4jAYeC9QlJlAJlKCKXYBAIN36rQWUVcRAAAAAElFTkSuQmCC"
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "box_uv": false,
+  "model_format": "java_block"
+ },
+ "name": "heat_pipe_core_hot",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": false,
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    5,
+    5,
+    5
+   ],
+   "to": [
+    11,
+    11,
+    11
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "9cb0763e-7a2f-409b-b825-cb00b75442d2"
+  }
+ ],
+ "outliner": [
+  "9cb0763e-7a2f-409b-b825-cb00b75442d2"
+ ],
+ "textures": [
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/heat_pipe/heat_pipe_hot.png",
+   "name": "heat_pipe_hot.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "pipe",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "1b716491-4c1c-463d-85dd-c980c53310b4",
+   "relative_path": "heat_pipe_hot.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR4nGNgwALi1CT+70kz+/9/g8P/ByFSYDZIDJtarGCYGNAlw4OCcRoAkkDHXnIiWDE2tQwg5yFjkG0gxVUWCv9XRBnAaZAYujoQzQDyJzKGGQDSBPI/CIMMAYmhqwPRDDBFMIzsApgYzAXo6kA0Ti8gOx/mAqxeoDgQB29Col9KpNQFAD0/OMRnlh9RAAAAAElFTkSuQmCC"
+  }
+ ]
+}

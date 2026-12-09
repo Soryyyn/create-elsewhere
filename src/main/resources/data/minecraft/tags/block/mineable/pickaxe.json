@@ -3,6 +3,7 @@
     "create_sticky:wax_recorder",
     "create_sticky:cylinder_player",
     "create_sticky:empty_magma_burner",
-    "create_sticky:magma_burner"
+    "create_sticky:magma_burner",
+    "create_sticky:heat_pipe"
   ]
 }

@@ -18,6 +18,11 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.magma.MagmaBurnerBlockEntity::new,
                 StickyBlocks.MAGMA_BURNER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.heat.HeatPipeBlockEntity> HEAT_PIPE =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("heat_pipe"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.heat.HeatPipeBlockEntity::new,
+                StickyBlocks.HEAT_PIPE).build());
+
     public static final BlockEntityType<SlimeRebounderBlockEntity> SLIME_REBOUNDER = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_rebounder"),
         FabricBlockEntityTypeBuilder.create(SlimeRebounderBlockEntity::new, StickyBlocks.SLIME_REBOUNDER).build());

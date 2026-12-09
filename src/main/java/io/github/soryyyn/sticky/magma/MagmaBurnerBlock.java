@@ -10,9 +10,11 @@ import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
+import io.github.soryyyn.sticky.heat.HeatNetworks;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -65,6 +68,22 @@ public class MagmaBurnerBlock extends Block implements IBE<MagmaBurnerBlockEntit
         super.onPlace(state, level, pos, old, moved);
         if (!level.isClientSide() && level.getBlockEntity(pos.above()) instanceof BasinBlockEntity basin)
             basin.notifyChangeOfContents();
+        if (!old.is(this))
+            HeatNetworks.markDirty(level, pos);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+        HeatNetworks.markDirty(level, pos);
+    }
+
+    /** A basin or boiler put on it or taken away: one target more or less on its network. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor,
+        @Nullable Orientation orientation, boolean moved) {
+        super.neighborChanged(state, level, pos, neighbor, orientation, moved);
+        HeatNetworks.markDirty(level, pos);
     }
 
     @Override

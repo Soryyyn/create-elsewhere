@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_sticky:item/incomplete_heat_pipe"
+  }
+}

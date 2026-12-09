@@ -57,6 +57,8 @@ public class CreateStickyClient implements ClientModInitializer {
             io.github.soryyyn.sticky.client.magma.MagmaBurnerTooltipBehaviour::new);
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.MAGMA_BURNER, io.github.soryyyn.sticky.client.magma.MagmaBurnerRenderer::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.HEAT_PIPE,
+            io.github.soryyyn.sticky.client.heat.HeatPipeTooltipBehaviour::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.sticky.registry.StickyMenuTypes.APIARY,
             io.github.soryyyn.sticky.client.hive.ApiaryScreen::new);
         // Molten Wax: the same honey textures recoloured creamy

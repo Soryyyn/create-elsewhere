@@ -9,8 +9,11 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
+import io.github.soryyyn.sticky.heat.HeatNetworks;
+import io.github.soryyyn.sticky.heat.HeatSummary;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Magma Burner: a caged magma cube that eats whatever it is fed and heats the basin or boiler above it, like a fueled
@@ -49,6 +53,10 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
     /** How big the cube is drawn (1 is a small magma cube), growing and shrinking to its size, on the client. */
     private float cubeScale = -1, cubeScaleO;
     private int animationTicks;
+    /** The heat network it is on (Heat Pipes beside it), as {@link HeatNetworks} last worked it out; null if none. */
+    private @Nullable HeatSummary network;
+    /** What it last gave its network, to tell it when that changes. */
+    private @Nullable HeatLevel contributed;
     /** The cube's scale for each size: small, medium, large. */
     private static final float[] CUBE_SCALES = {0.7f, 0.95f, 1.2f};
 
@@ -162,6 +170,41 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
         setChanged();
     }
 
+    /**
+     * What it gives a heat network: nothing when it has no fuel or disperses, else kindled, or seething while
+     * superheated.
+     */
+    public HeatLevel contribution() {
+        if (mode() == MagmaBurnerMode.DISPERSE || heat() == 0)
+            return HeatLevel.NONE;
+        return superheat > 0 ? HeatLevel.SEETHING : HeatLevel.KINDLED;
+    }
+
+    /** The heat network it is on; null if it touches no Heat Pipe. */
+    public @Nullable HeatSummary network() {
+        return network;
+    }
+
+    public void setNetwork(@Nullable HeatSummary value) {
+        if (Objects.equals(network, value))
+            return;
+        network = value;
+        updateHeat();
+        notifyUpdate();
+    }
+
+    /** Whether it burns its fuel: on a network while that works, else while it has something above to heat. */
+    public boolean working() {
+        return network != null ? network.working() : heatsSomething();
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        if (level != null && !level.isClientSide())
+            HeatNetworks.markDirty(level, worldPosition);
+    }
+
     /** Whether it has something to heat: a basin or a boiler (a fluid tank) above it. */
     public boolean heatsSomething() {
         if (level == null)
@@ -181,6 +224,14 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
             tickClient();
             return;
         }
+        // its network hears when it lights, goes out, is superheated or starts dispersing
+        HeatLevel contribution = contribution();
+        if (contribution != contributed) {
+            contributed = contribution;
+            HeatNetworks.markDirty(level, worldPosition);
+        } else if (network != null && (level.getGameTime() + worldPosition.asLong()) % 100 == 0)
+            // now and then anyway, should a change have slipped by
+            HeatNetworks.markDirty(level, worldPosition);
         if (mode() == MagmaBurnerMode.DISPERSE) {
             disperse();
             updateHeat();
@@ -199,7 +250,7 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
             burn += MagmaFuel.MAGMA_CREAM;
             setChanged();
         }
-        if (heatsSomething()) {
+        if (working()) {
             if (superheat > 0)
                 superheat--;
             else if (burn > 0)
@@ -275,6 +326,14 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
     public HeatLevel heatLevel() {
         if (mode() == MagmaBurnerMode.DISPERSE)
             return HeatLevel.NONE;
+        // on a network: as hot as the network, cold while it is overloaded
+        if (network != null) {
+            if (contribution() == HeatLevel.NONE || network.overloaded() || network.burners() == 0)
+                return HeatLevel.SMOULDERING;
+            if (network.level() == HeatLevel.KINDLED && superheat == 0 && burn < MagmaFuel.FADING)
+                return HeatLevel.FADING;
+            return network.level();
+        }
         if (superheat > 0)
             return HeatLevel.SEETHING;
         if (burn > 0)
@@ -300,6 +359,8 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
         view.putInt("Superheat", superheat);
         if (clientPacket) {
             sentFill = fill();
+            if (network != null)
+                network.write(view.child("Network"));
             return;
         }
         feed.write(view);
@@ -312,8 +373,10 @@ public class MagmaBurnerBlockEntity extends SmartBlockEntity {
         super.read(view, clientPacket);
         burn = view.getIntOr("Burn", 0);
         superheat = view.getIntOr("Superheat", 0);
-        if (clientPacket)
+        if (clientPacket) {
+            network = view.child("Network").map(HeatSummary::read).orElse(null);
             return;
+        }
         feed.read(view);
         view.child("Magma").ifPresent(magma::read);
         disperseIn = view.getIntOr("DisperseIn", DISPERSE_TICKS);

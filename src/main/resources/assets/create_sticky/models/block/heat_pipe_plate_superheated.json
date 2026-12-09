@@ -1,0 +1,7 @@
+{
+  "parent": "create_sticky:block/heat_pipe_plate",
+  "textures": {
+    "pipe": "create_sticky:block/heat_pipe_superheated",
+    "plate": "create_sticky:block/heat_pipe_plate_superheated"
+  }
+}

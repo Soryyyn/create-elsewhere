@@ -61,6 +61,10 @@ public class CreateSticky implements ModInitializer {
         // a boiler reads a Magma Burner's heat as it reads a blaze burner's
         com.zurrtum.create.api.boiler.BoilerHeater.REGISTRY.register(StickyBlocks.MAGMA_BURNER,
             com.zurrtum.create.api.boiler.BoilerHeater.BLAZE_BURNER);
+        // and a Heat Pipe's: its network's heat
+        com.zurrtum.create.api.boiler.BoilerHeater.REGISTRY.register(StickyBlocks.HEAT_PIPE,
+            com.zurrtum.create.api.boiler.BoilerHeater.BLAZE_BURNER);
+        io.github.soryyyn.sticky.heat.HeatNetworks.register();
         BeeFlights.register();
         StickyPackets.register();
         BuzzerNetwork.register();

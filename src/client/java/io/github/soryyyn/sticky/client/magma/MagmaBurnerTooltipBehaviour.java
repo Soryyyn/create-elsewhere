@@ -37,10 +37,15 @@ public class MagmaBurnerTooltipBehaviour extends TooltipBehaviour<MagmaBurnerBlo
                 .forGoggles(tooltip, 1);
         if (burner.heat() == 0)
             lang().translate("goggles.magma_burner.cold").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
-        else if (!burner.heatsSomething())
-            lang().translate("goggles.magma_burner.paused").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
+        else if (!burner.working())
+            lang().translate(burner.network() != null ? "goggles.magma_burner.network_paused"
+                : "goggles.magma_burner.paused").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
         lang().translate("goggles.magma_burner.full", Math.round(burner.fill() * 100)).style(ChatFormatting.GRAY)
             .forGoggles(tooltip, 1);
+        if (burner.network() != null) {
+            lang().translate("goggles.heat").forGoggles(tooltip);
+            io.github.soryyyn.sticky.client.heat.HeatNetworkGoggles.add(tooltip, burner.network());
+        }
         return true;
     }
 

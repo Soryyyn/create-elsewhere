@@ -237,5 +237,22 @@
   "create_sticky.goggles.magma_burner.heated": "Heated for %ss",
   "create_sticky.goggles.magma_burner.cold": "No fuel: it only smoulders",
   "create_sticky.goggles.magma_burner.paused": "Paused: nothing above to heat",
-  "create_sticky.goggles.magma_burner.full": "%s%% full"
+  "create_sticky.goggles.magma_burner.full": "%s%% full",
+  "block.create_sticky.heat_pipe": "Heat Pipe",
+  "block.create_sticky.heat_pipe.tooltip.summary": "Carries _Magma Burners'_ heat to the _basins_ and _boilers_ sitting on it, so burners can stay together in one boiler room.",
+  "block.create_sticky.heat_pipe.tooltip.condition1": "Heat network",
+  "block.create_sticky.heat_pipe.tooltip.behaviour1": "Every lit _Magma Burner_ touching the pipes heats up to _4_ basins or boilers on them; more burners add up. Burners burn their usual times however many they heat.",
+  "block.create_sticky.heat_pipe.tooltip.condition2": "Overloaded",
+  "block.create_sticky.heat_pipe.tooltip.behaviour2": "With more targets than the burners can heat, the _whole network goes cold_ and the burners pause, keeping their fuel.",
+  "block.create_sticky.heat_pipe.tooltip.condition3": "Superheating",
+  "block.create_sticky.heat_pipe.tooltip.behaviour3": "The network is as hot as its _coldest_ lit burner: superheating it takes a _Magma Brulee_ in every burner.",
+  "item.create_sticky.incomplete_heat_pipe": "Incomplete Heat Pipe",
+  "create_sticky.goggles.heat": "Heat Network",
+  "create_sticky.goggles.heat.load": "Heat %s / %s",
+  "create_sticky.goggles.heat.no_burner": "Cold: no lit Magma Burner on it",
+  "create_sticky.goggles.heat.overloaded": "Overloaded: too much to heat, all cold",
+  "create_sticky.goggles.heat.nothing": "Nothing on it to heat",
+  "create_sticky.goggles.heat.superheated": "Superheated",
+  "create_sticky.goggles.heat.heated": "Heated",
+  "create_sticky.goggles.magma_burner.network_paused": "Paused: its heat network is cold"
 }
