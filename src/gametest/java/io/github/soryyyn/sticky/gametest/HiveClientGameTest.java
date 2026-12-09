@@ -1,5 +1,10 @@
 package io.github.soryyyn.sticky.gametest;
 
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
@@ -417,9 +422,53 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 context.waitTick();
                 context.takeScreenshot("buzzer_buzz");
             }
+            // the player's own buttons: with Attack on the right button and Use on the left, a right click adds
+            // to the order and a left click takes away
+            String swapped = context.computeOnClient(mc -> {
+                if (!(mc.gui.screen() instanceof BuzzerScreen screen))
+                    return "no screen";
+                InputConstants.Key attack = KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack);
+                InputConstants.Key use = KeyMappingHelper.getBoundKeyOf(mc.options.keyUse);
+                mc.options.keyAttack.setKey(InputConstants.Type.MOUSE.getOrCreate(1));
+                mc.options.keyUse.setKey(InputConstants.Type.MOUSE.getOrCreate(0));
+                KeyMapping.resetMapping();
+                // the first stock slot, as the screen lays it out
+                double x = (screen.width - 256) / 2 + 39 + 8, y = (screen.height - 196 + 18) / 2 + 40 + 8;
+                ItemStack first = screen.shown().getFirst().stack();
+                int before = orderOf(screen, first);
+                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(1, 0)), false);
+                int added = orderOf(screen, first);
+                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+                int taken = orderOf(screen, first);
+                mc.options.keyAttack.setKey(attack);
+                mc.options.keyUse.setKey(use);
+                KeyMapping.resetMapping();
+                return before + " " + added + " " + taken;
+            });
+            String[] counts = swapped.split(" ");
+            check(counts.length == 3 && Integer.parseInt(counts[1]) == Integer.parseInt(counts[0]) + 1
+                && counts[2].equals(counts[0]), "clicks follow the Attack and Use bindings (before, right, left): "
+                + swapped);
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof BuzzerScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
             check(sent, "order of 3 emeralds sent from the screen");
+            // the In flight tab: the linked hives' bees out and what they carry
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() instanceof BuzzerScreen screen)
+                    screen.showTab(BuzzerScreen.FLIGHTS);
+            });
+            boolean listed = false;
+            for (int waited = 0; waited < 100 && !listed; waited += 2) {
+                listed = context.computeOnClient(mc -> mc.gui.screen() instanceof BuzzerScreen screen
+                    && screen.flights().stream().anyMatch(f -> f.cargo().is(Items.EMERALD) && f.cargo().getCount() == 3
+                    && f.hive().equals("Shop")));
+                if (!listed)
+                    context.waitTicks(2);
+            }
+            check(listed, "the In flight tab lists the Shop bee bringing 3 emeralds");
+            context.getInput().setCursorPos(427, 190);
+            context.waitTicks(3);
+            context.takeScreenshot("buzzer_flights");
             waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 500, "Buzzer order arrives by bee");
             context.runOnClient(mc -> {
                 if (mc.gui.screen() instanceof BuzzerScreen screen)
@@ -708,6 +757,12 @@ public class HiveClientGameTest implements FabricClientGameTest {
             context.waitTick();
         }
         context.takeScreenshot(name);
+    }
+
+    /** How many of {@code stack} the Buzzer screen's order has. */
+    private static int orderOf(BuzzerScreen screen, ItemStack stack) {
+        return screen.order().stream().filter(entry -> ItemStack.isSameItemSameComponents(entry.stack, stack))
+            .mapToInt(entry -> entry.count).sum();
     }
 
     private static ServerPlayer player(MinecraftServer server) {

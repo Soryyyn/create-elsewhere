@@ -49,6 +49,14 @@ public class CourierBee extends Bee {
      * after it stays all honey, and how long it then takes to set again.
      */
     private static final int MELT_TICKS = 16, MELTED_BEFORE = 6, MELTED_AFTER = 12, SET_TICKS = 16;
+    /**
+     * In front of the player: how far its spot may move away before it follows (a glance around leaves it where it
+     * is), and how much of the rest of the way it goes a tick. It trails far behind a walking player and catches up
+     * slowly, so it never sticks to their view.
+     */
+    private static final double FOLLOW_SLACK = 0.8, FOLLOW_RATE = 0.035;
+    /** How much of the jump to a new path (from where it was drawn) is still left after each tick. */
+    private static final double CARRY_KEEP = 0.85;
 
     private long drivenAt;
 
@@ -66,6 +74,13 @@ public class CourierBee extends Bee {
     /** How far it has changed from its path's {@link FlightPath#fromCoat} to its {@link FlightPath#toCoat}. */
     private float coatShift, coatShiftO;
     private int sinceOut = MELTED_AFTER + SET_TICKS;
+    /** Where it hovers in front of the player now, without its bob; null while it flies. */
+    private @Nullable Vec3 hoverAt;
+    /** The path it flew last tick, and how far it is still drawn from where its new one has it (eased away). */
+    private @Nullable FlightPath lastPath;
+    private Vec3 carry = Vec3.ZERO;
+    /** Ticks until the next seeping sound while it melts through a block. */
+    private int seep;
 
     public CourierBee(EntityType<? extends CourierBee> type, Level level) {
         super(type, level);
@@ -135,11 +150,33 @@ public class CourierBee extends Bee {
         float step = 1f / Math.max(1, path.duration());
         float t = path.progress(level.getGameTime(), 0);
         Vec3 pos = path.at(level, t);
-        if (placed && path.has(FlightPath.WAITING))
-            // waiting for the player: it drifts after them as they move and look around, not stuck to their view
-            pos = lastPos.lerp(pos, 0.2);
-        Vec3 before = path.at(level, Math.max(0, t - step));
-        Vec3 after = path.at(level, Math.min(1, t + step));
+        // a new path (it waits, or turns home from the player): it glides over from where it was drawn, no jump
+        if (!path.equals(lastPath)) {
+            if (placed && lastPath != null && lastPos.distanceToSqr(pos) < 6 * 6)
+                carry = lastPos.subtract(pos);
+            lastPath = path;
+        }
+        if (path.hovering(t)) {
+            // in front of the player: it drifts after its spot lazily, trailing behind as they walk and look round
+            Vec3 spot = path.end(level);
+            if (hoverAt == null)
+                hoverAt = placed ? lastPos : spot;
+            // it goes on from where it hovers: nothing to glide over
+            carry = Vec3.ZERO;
+            Vec3 gap = spot.subtract(hoverAt);
+            double length = gap.length(), over = length - FOLLOW_SLACK;
+            if (over > 0)
+                hoverAt = hoverAt.add(gap.scale(over * FOLLOW_RATE / length));
+            pos = hoverAt.add(0, path.bob(t), 0);
+        } else
+            hoverAt = null;
+        Vec3 offset = carry;
+        pos = pos.add(offset);
+        carry = carry.lengthSqr() > 1.0E-6 ? carry.scale(CARRY_KEEP) : Vec3.ZERO;
+        // how it moves: along its path, or (hovering) as it drifts
+        Vec3 drift = placed ? pos.subtract(lastPos) : Vec3.ZERO;
+        Vec3 before = hoverAt != null ? pos.subtract(drift) : path.at(level, Math.max(0, t - step)).add(offset);
+        Vec3 after = hoverAt != null ? pos.add(drift) : path.at(level, Math.min(1, t + step)).add(offset);
         Vec3 speed = after.subtract(before).scale(0.5);
         Vec3 accel = after.add(before).subtract(pos.scale(2));
 
@@ -149,7 +186,7 @@ public class CourierBee extends Bee {
         if (player != null) {
             // hovering in front of the player: it turns to face them
             Vec3 look = player.getEyePosition().subtract(pos);
-            yaw = Mth.rotLerp(0.3f, yaw, (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90);
+            yaw = Mth.rotLerp(0.1f, yaw, (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90);
         } else if (speed.horizontalDistanceSqr() > 0.03 * 0.03)
             yaw = Mth.rotLerp(0.4f, yaw, (float) (Mth.atan2(speed.z, speed.x) * Mth.RAD_TO_DEG) - 90);
         else if (!placed)
@@ -184,6 +221,12 @@ public class CourierBee extends Bee {
             splash(lastPos, pos, inside);
         if (inBlock && !inside)
             sinceOut = 0;
+        // inside: honey seeping through the block, a slow gurgle
+        if (placed && inside && --seep <= 0) {
+            seep = 5 + getRandom().nextInt(4);
+            level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 0.6f,
+                0.5f + getRandom().nextFloat() * 0.2f, false);
+        }
         inBlock = inside;
         lastPos = pos;
         float melted = inside ? 1
@@ -322,10 +365,16 @@ public class CourierBee extends Bee {
         for (int i = 0; i < 3; i++)
             level.addParticle(ParticleTypes.FALLING_HONEY, drops.x + random.nextGaussian() * 0.2,
                 drops.y + random.nextGaussian() * 0.15, drops.z + random.nextGaussian() * 0.2, 0, 0, 0);
-        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 0.9f,
-            (in ? 0.7f : 1.05f) + random.nextFloat() * 0.2f, false);
-        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 0.8f,
-            in ? 0.85f : 1.2f, false);
+        // a wet squelch, deep going in and higher coming out, loud enough to hear from a way off (16 blocks a volume)
+        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 1.5f,
+            (in ? 0.6f : 1.0f) + random.nextFloat() * 0.15f, false);
+        level.playLocalSound(at.x, at.y, at.z, in ? SoundEvents.HONEY_BLOCK_FALL : SoundEvents.HONEY_BLOCK_PLACE,
+            SoundSource.NEUTRAL, 1.2f, (in ? 0.7f : 1.15f) + random.nextFloat() * 0.1f, false);
+        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 1.0f,
+            in ? 0.8f : 1.2f, false);
+        if (!in)
+            level.playLocalSound(at.x, at.y, at.z, SoundEvents.BEEHIVE_DRIP, SoundSource.NEUTRAL, 1.0f,
+                0.9f + random.nextFloat() * 0.2f, false);
     }
 
     /** A stain of honey on the face {@code hit}, with a few smaller ones sprayed round it on the same face. */

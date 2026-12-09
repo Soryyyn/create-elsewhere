@@ -39,9 +39,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Flight.** A bee grows out of the hive as honey and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
   honey dripping. It comes in on a curve and slows down: on top of the target hive it drops the stack off and turns
-  back. At a player it hovers in front of them, turned to them, and waits: right click it with an empty hand to take
-  the stack (sneaking, from every bee waiting for you). Bees waiting together hover side by side and drift after the
-  player. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
+  back. At a player it hovers in front of them, turned to them, and waits ("Your order arrived" shows for a moment):
+  right click it with an empty hand to take the stack (sneaking, from every bee waiting for you). Bees waiting
+  together hover side by side. They drift after the player lazily, not stuck to their view: a glance around leaves
+  them where they are, and they trail well behind someone walking. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
   Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
   further away it goes out of sight in the sky in between. Bees from a hive with a Blaze Frame leave a trail of small
   flames, with a Chorus Frame purple sparkles, and a portal swirl opens where a bee leaves for or comes from another
@@ -55,7 +56,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     player in a shut room, something built in its way since it set off) it turns to honey just before, seeps through
     the block and stays honey a moment on the other side before it sets back into brass. While it is honey, specks of
     honey a pixel big come off it. It leaves a honey stain sprayed on the block's face where it went in and where it
-    came out (it fades after about 10 s), and a few drops. Bees always get there.
+    came out (it fades after about 10 s), and a few drops. It sounds like it too: a deep wet squelch going in, a
+    slow gurgle while it seeps through, a higher one and a drip coming out. Bees always get there.
 - **Flight board.** A Display Link on an Apiary has the source Bee Flights: its bees out, soonest landing first, like
   Create's train departure boards. On a Display Board each bee is a row: when it lands, where it flies (a hive's
   address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per bee.
@@ -71,6 +73,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     Frame, no Blaze or Chorus Frame for the dimension you're in, no bee, the hive is gone or locked).
   - **Hives tab:** every linked hive with its name, distance (or dimension), upgrades, honey and bees, and a cross to
     unlink it from afar (or right click the row); hover a row for all of it.
+  - **In flight tab:** every bee of the linked hives that is out, to anyone: what it carries, from which hive to
+    where (a hive, a player, a packager to fetch from, or home), and when it gets there or that it waits.
+  - Clicks follow your Attack and Use buttons (left and right click unless you bound them elsewhere).
   - While the screen is open, and a minute after, the hives and the blocks on their networks stay loaded, so ordering
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It

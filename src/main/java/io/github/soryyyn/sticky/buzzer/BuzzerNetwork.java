@@ -7,6 +7,7 @@ import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehav
 import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.flight.BeeFlight;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.BeeRoutes;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
@@ -14,6 +15,7 @@ import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.ticker.HiveEta;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,13 +100,47 @@ public final class BuzzerNetwork {
         }
     }
 
-    /** Every linked hive, in the order they were linked, and their networks' stock (one list a network). */
-    public record State(boolean open, List<Hive> hives, List<List<BigItemStack>> stocks) implements CustomPacketPayload {
+    /**
+     * A bee out of one of the linked hives, as the Buzzer lists it: what it carries, the hive it is from, where it
+     * flies (a hive's address, a player's name, or its own hive going home) and how many seconds it has left.
+     */
+    public record Flight(ItemStack cargo, String hive, String to, Kind kind, int seconds) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Flight> CODEC = StreamCodec.of((buf, f) -> {
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, f.cargo);
+            buf.writeUtf(f.hive);
+            buf.writeUtf(f.to);
+            buf.writeEnum(f.kind);
+            buf.writeVarInt(f.seconds);
+        }, buf -> new Flight(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readUtf(), buf.readUtf(),
+            buf.readEnum(Kind.class), buf.readVarInt()));
+
+        /** Bringing a stack somewhere, waiting at a player for them to take it, fetching one, flying home. */
+        public enum Kind {
+            DELIVER, WAITING, FETCH, HOME
+        }
+
+        static Flight of(BeeFlight flight, String hive, long now) {
+            String player = BeeRoutes.playerName(flight.address());
+            Kind kind = flight.returning() ? Kind.HOME : flight.waiting() ? Kind.WAITING
+                : flight.pickup() != null ? Kind.FETCH : Kind.DELIVER;
+            String to = kind == Kind.HOME ? hive : player != null ? player : flight.address();
+            int seconds = kind == Kind.WAITING ? 0 : (int) Math.max(0, (flight.end() - now + 19) / 20);
+            return new Flight(flight.cargo().copy(), hive, to, kind, seconds);
+        }
+    }
+
+    /**
+     * Every linked hive, in the order they were linked, their networks' stock (one list a network), and their bees
+     * out: those carrying something first, soonest there first.
+     */
+    public record State(boolean open, List<Hive> hives, List<List<BigItemStack>> stocks, List<Flight> flights)
+        implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(CreateSticky.asResource("buzzer_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, State::open,
             Hive.CODEC.apply(ByteBufCodecs.list()), State::hives,
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), State::stocks,
+            Flight.CODEC.apply(ByteBufCodecs.list()), State::flights,
             State::new);
 
         @Override
@@ -205,6 +241,8 @@ public final class BuzzerNetwork {
         MinecraftServer server = player.level().getServer();
         List<UUID> networks = new ArrayList<>();
         List<Hive> hives = new ArrayList<>();
+        List<Flight> flights = new ArrayList<>();
+        long now = BeeFlights.now(server);
         for (LinkedHive link : BuzzerItem.hives(held(player))) {
             Optional<HiveDirectory.Entry> found = HiveDirectory.get(server).get(link.pos());
             if (found.isEmpty()) {
@@ -229,7 +267,10 @@ public final class BuzzerNetwork {
             HiveEta.Estimate eta = HiveEta.estimate(hive, player);
             int distance = hive.pos().dimension() == player.level().dimension()
                 ? (int) Vec3.atCenterOf(hive.pos().pos()).distanceTo(player.position()) : -1;
-            hives.add(new Hive(hive.pos(), hive.address().isBlank() ? link.name() : hive.address(), network, locked,
+            String name = hive.address().isBlank() ? link.name() : hive.address();
+            for (BeeFlight flight : BeeFlights.get(server).from(hive.pos()))
+                flights.add(Flight.of(flight, name, now));
+            hives.add(new Hive(hive.pos(), name, network, locked,
                 hive.bees(), BeeFlights.get(server).from(hive.pos()).size(), hive.waiting(), hive.honeyMb(),
                 hive.capacityMb(), hive.upgrades(), eta.seconds(), eta.problem(), eta.needed(), distance));
         }
@@ -245,7 +286,9 @@ public final class BuzzerNetwork {
             }
             stocks.add(stock);
         }
-        return new Seen(new State(open, hives, stocks), networks);
+        // carrying something before empty, then soonest there (waiting bees are there already)
+        flights.sort(Comparator.comparing((Flight flight) -> flight.cargo().isEmpty()).thenComparingInt(Flight::seconds));
+        return new Seen(new State(open, hives, stocks, flights), networks);
     }
 
     private static void send(ServerPlayer player, boolean open) {

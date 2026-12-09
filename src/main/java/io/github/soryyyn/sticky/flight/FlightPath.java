@@ -245,6 +245,18 @@ public final class FlightPath {
         return hoversAtPlayer() && t > 1 - hoverShare() - 0.1;
     }
 
+    /** Whether the bee hovers in front of the player at {@code t} (not flying to them any more). */
+    public boolean hovering(float t) {
+        double hover = hoverShare();
+        return hover > 0 && t >= 1 - hover;
+    }
+
+    /** How far the bee bobs up or down at {@code t} while it hovers in front of the player. */
+    public double bob(float t) {
+        double ticks = (t - (1 - hoverShare())) * duration;
+        return 0.06 * Math.sin(ticks * 0.45);
+    }
+
     // ---- where the bee is ----
 
     /** Where the bee is at {@code t} of the time, in {@code level} (to find the player it flies to). */
@@ -252,11 +264,9 @@ public final class FlightPath {
         if (points.isEmpty())
             return Vec3.ZERO;
         Vec3 end = end(level);
+        if (hovering(t))
+            return end.add(0, bob(t), 0);
         double hover = hoverShare();
-        if (hover > 0 && t >= 1 - hover) {
-            double ticks = (t - (1 - hover)) * duration;
-            return end.add(0, 0.06 * Math.sin(ticks * 0.45), 0);
-        }
         double flying = hover > 0 ? t / (1 - hover) : t;
         double distance = distance(Mth.clamp(flying, 0, 1));
         Vec3 pos = along(distance);

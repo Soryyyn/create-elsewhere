@@ -22,7 +22,10 @@ import net.minecraft.world.item.ItemDisplayContext;
  * it, leaning into curves and drawn smaller where it pops out of a hive or shrinks away in the sky.
  */
 public class CourierBeeRenderer extends BeeRenderer {
-    private static final float CARGO_SCALE = 0.5f;
+    /** How big the stack is drawn: a block 40% of a block, an item as wide. */
+    private static final float CARGO_SCALE = 0.4f;
+    /** How far below where the string is tied the stack's top hangs, in blocks. */
+    private static final float CARGO_DROP = 0.05f;
     private final ItemModelResolver items;
 
     public CourierBeeRenderer(EntityRendererProvider.Context context) {
@@ -42,7 +45,7 @@ public class CourierBeeRenderer extends BeeRenderer {
             courier.cargo.clear();
             if (bee instanceof CourierBee carrier) {
                 if (!carrier.cargo().isEmpty())
-                    items.updateForNonLiving(courier.cargo, carrier.cargo(), ItemDisplayContext.GROUND, bee);
+                    items.updateForNonLiving(courier.cargo, carrier.cargo(), ItemDisplayContext.NONE, bee);
                 courier.roll = carrier.roll(partialTick);
                 courier.pitch = carrier.pitch(partialTick);
                 courier.swingX = carrier.swingX(partialTick);
@@ -89,7 +92,8 @@ public class CourierBeeRenderer extends BeeRenderer {
         ms.translate(0, 0.1, 0);
         ms.rotateDegrees(Axis.ZP, courier.swingX * Mth.RAD_TO_DEG);
         ms.rotateDegrees(Axis.XP, -courier.swingZ * Mth.RAD_TO_DEG);
-        ms.translate(0, -0.28, 0);
+        // its model as it is (no ground or hand transform), its middle half its size below its top
+        ms.translate(0, -0.1 - CARGO_DROP - CARGO_SCALE / 2, 0);
         ms.rotateDegrees(Axis.YP, -state.bodyRot);
         ms.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
         courier.cargo.submit(ms, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
