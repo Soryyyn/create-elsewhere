@@ -118,7 +118,8 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
   Sticker, Super Glue and Package Frogport, and a chassis side turns sticky with a Honey Blob in hand (or Super Glue,
   as before; a slimeball no longer does). Create's dough + lime dye slimeball is gone: slime only comes from slimes.
 - **Honey Look.** A built-in resource pack, on by default (switch it off in the Resource Packs screen): the sticky
-  piston face, the Sticker, Super Glue and the sticky chassis sides look like honey instead of slime.
+  piston face and the sticky chassis sides look like honey instead of slime, and the Sticker's sticky face is a honey
+  block. Super Glue stays green.
 
 ## Flight times
 
@@ -199,7 +200,8 @@ The numbers are in `StickyConfig`.
   `textures/item/honey_blob.png`.
 - Honey Look: `resourcepacks/honey_look/assets/create_sticky/honey_look.json` lists the textures it recolours and a
   ramp from slime brightness to honey colour (`HoneyLook`: every slime-green pixel takes the honey colour of its
-  brightness). Own textures win: put a honey PNG at the texture's own path in the pack (for example
+  brightness), and patches: squares it paints with other textures instead (the Sticker's face gets the honey block's
+  shell over its core, read from whatever packs are loaded). Own textures win: put a honey PNG at the texture's own path in the pack (for example
   `resourcepacks/honey_look/assets/minecraft/textures/block/piston_top_sticky.png`); with no slime-green left in it,
   nothing is recoloured. `tools/honey_look.py` writes the list, the ramp and the Honey Blob palettes.
 - `tools/placeholder_textures.py` writes the current placeholder textures.

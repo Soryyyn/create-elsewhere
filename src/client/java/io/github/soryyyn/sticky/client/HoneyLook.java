@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.CreateSticky;
+import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -21,14 +22,15 @@ import org.slf4j.Logger;
 /**
  * Honey sticks, slime bounces: the Honey Look pack (on by default, resourcepacks/honey_look) recolours the slime-green
  * on sticky things to honey as the atlases load. Its {@code assets/create_sticky/honey_look.json} names the textures
- * (vanilla's sticky piston face, the Sticker, Super Glue, the sticky chassis sides) and a ramp from slime brightness to
- * honey colour; every slime-green pixel takes the honey colour of its brightness. Switch the pack off and the file is
- * gone, so nothing is recoloured. Nothing of Create's or Minecraft's ships with the mod (tools/honey_look.py).
+ * (vanilla's sticky piston face, the Sticker, the sticky chassis sides) and a ramp from slime brightness to honey
+ * colour; every slime-green pixel takes the honey colour of its brightness. Its patches paint a face with other
+ * textures instead (the Sticker's sticky face gets the honey block, read from the loaded packs). Switch the pack off
+ * and the file is gone, so nothing changes. Nothing of Create's or Minecraft's ships with the mod (tools/honey_look.py).
  */
 public final class HoneyLook {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CONFIG = CreateSticky.asResource("honey_look.json");
-    private static final Look NONE = new Look(Set.of(), List.of(), new int[0], new int[0]);
+    private static final Look NONE = new Look(Set.of(), List.of(), new int[0], new int[0], List.of());
     private static volatile Look look = NONE;
 
     private HoneyLook() {
@@ -56,7 +58,19 @@ public final class HoneyLook {
                 keys[i] = stop.get("slime").getAsInt();
                 colors[i] = Integer.parseInt(stop.get("honey").getAsString().substring(1), 16);
             }
-            look = new Look(textures, folders, keys, colors);
+            List<Patch> patches = new ArrayList<>();
+            if (json.has("patches"))
+                for (JsonElement element : json.getAsJsonArray("patches")) {
+                    JsonObject patch = element.getAsJsonObject();
+                    List<int[][]> layers = new ArrayList<>();
+                    for (JsonElement layer : patch.getAsJsonArray("layers"))
+                        layers.add(pixels(resources, Identifier.parse(layer.getAsString())));
+                    patches.add(new Patch(Identifier.parse(patch.get("texture").getAsString()),
+                        patch.get("texture_size").getAsInt(), patch.get("x").getAsInt(), patch.get("y").getAsInt(),
+                        patch.get("size").getAsInt(), layers, patch.get("layer_size").getAsInt(),
+                        patch.get("from").getAsInt()));
+                }
+            look = new Look(textures, folders, keys, colors, patches);
         } catch (Exception e) {
             LOGGER.warn("Couldn't read {}: {}", CONFIG, e.toString());
             look = NONE;
@@ -68,17 +82,34 @@ public final class HoneyLook {
         return look != NONE;
     }
 
-    /** Turns the slime-green pixels of a sprite the pack names to honey, before its mipmaps are made. */
+    /** A texture's pixels (ARGB, rows of columns) as the loaded packs have it. */
+    private static int[][] pixels(ResourceManager resources, Identifier texture) throws java.io.IOException {
+        Identifier file = texture.withPath(path -> "textures/" + path + ".png");
+        try (InputStream in = resources.open(file); NativeImage image = NativeImage.read(in)) {
+            int[][] pixels = new int[image.getHeight()][image.getWidth()];
+            for (int y = 0; y < image.getHeight(); y++)
+                for (int x = 0; x < image.getWidth(); x++)
+                    pixels[y][x] = image.getPixel(x, y);
+            return pixels;
+        }
+    }
+
+    /**
+     * Turns the slime-green pixels of a sprite the pack names to honey and paints its patches, before its mipmaps are
+     * made.
+     */
     public static void recolor(Identifier sprite, NativeImage image) {
         Look current = look;
-        if (!current.covers(sprite))
-            return;
-        for (int y = 0; y < image.getHeight(); y++)
-            for (int x = 0; x < image.getWidth(); x++) {
-                int pixel = image.getPixel(x, y), alpha = ARGB.alpha(pixel);
-                if (alpha > 0 && slime(ARGB.red(pixel), ARGB.green(pixel), ARGB.blue(pixel)))
-                    image.setPixel(x, y, ARGB.color(alpha, current.honey(pixel)));
-            }
+        if (current.covers(sprite))
+            for (int y = 0; y < image.getHeight(); y++)
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getPixel(x, y), alpha = ARGB.alpha(pixel);
+                    if (alpha > 0 && slime(ARGB.red(pixel), ARGB.green(pixel), ARGB.blue(pixel)))
+                        image.setPixel(x, y, ARGB.color(alpha, current.honey(pixel)));
+                }
+        for (Patch patch : current.patches())
+            if (patch.texture().equals(sprite))
+                patch.paint(image);
     }
 
     /** Slime-green: a green hue (70 to 170 degrees), not grey and not near black. Same test as tools/honey_look.py. */
@@ -93,7 +124,41 @@ public final class HoneyLook {
         return hue >= 70 && hue <= 170;
     }
 
-    private record Look(Set<Identifier> textures, List<Identifier> folders, int[] keys, int[] colors) {
+    /**
+     * Paints the square at x, y (size wide, in pixels of a texture_size texture) with the layers stacked bottom to top,
+     * each read from its square at from (size wide, in pixels of a layer_size texture). Scales with the textures'
+     * real resolution; the painted face is opaque.
+     */
+    private record Patch(Identifier texture, int textureSize, int x, int y, int size, List<int[][]> layers,
+                         int layerSize, int from) {
+        void paint(NativeImage image) {
+            float scale = image.getWidth() / (float) textureSize;
+            int x0 = Math.round(x * scale), y0 = Math.round(y * scale), n = Math.round(size * scale);
+            for (int ty = 0; ty < n; ty++)
+                for (int tx = 0; tx < n; tx++) {
+                    float u = (tx + 0.5f) / n, v = (ty + 0.5f) / n;
+                    int color = 0xFF000000;
+                    for (int[][] layer : layers) {
+                        int width = layer[0].length;
+                        int lx = Math.min(width - 1, (int) ((from + u * size) * width / layerSize));
+                        int ly = Math.min(width - 1, (int) ((from + v * size) * width / layerSize));
+                        color = over(layer[ly][lx], color);
+                    }
+                    if (x0 + tx < image.getWidth() && y0 + ty < image.getHeight())
+                        image.setPixel(x0 + tx, y0 + ty, color | 0xFF000000);
+                }
+        }
+
+        private static int over(int top, int below) {
+            float a = ARGB.alpha(top) / 255f;
+            return ARGB.color(255, Math.round(ARGB.red(top) * a + ARGB.red(below) * (1 - a)),
+                Math.round(ARGB.green(top) * a + ARGB.green(below) * (1 - a)),
+                Math.round(ARGB.blue(top) * a + ARGB.blue(below) * (1 - a)));
+        }
+    }
+
+    private record Look(Set<Identifier> textures, List<Identifier> folders, int[] keys, int[] colors,
+                        List<Patch> patches) {
         boolean covers(Identifier sprite) {
             if (textures.contains(sprite))
                 return true;

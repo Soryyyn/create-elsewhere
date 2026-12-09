@@ -2,8 +2,9 @@
 
 Writes:
 - resourcepacks/honey_look/assets/create_sticky/honey_look.json: the textures the Honey Look pack recolours in place
-  (HoneyLook.java: every slime-green pixel takes the honey colour of the same brightness from this ramp). The pack is
-  on by default and can be switched off in the Resource Packs screen.
+  (HoneyLook.java: every slime-green pixel takes the honey colour of the same brightness from this ramp), and the faces
+  it paints with the honey block instead. The pack is on by default and can be switched off in the Resource Packs
+  screen.
 - textures/palettes/slime_ball_key.png and honey_blob.png: the Honey Blob is vanilla's slimeball recoloured with the same
   ramp (paletted_permutations in assets/minecraft/atlases/items.json), so it looks like honey with the pack off too.
 
@@ -28,12 +29,19 @@ RESOURCES = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resour
 PALETTES = os.path.join(RESOURCES, 'assets', 'create_sticky', 'textures', 'palettes')
 LOOK = os.path.join(RESOURCES, 'resourcepacks', 'honey_look', 'assets', 'create_sticky', 'honey_look.json')
 
-# The sticky faces: vanilla's sticky piston (Create's Sticky Mechanical Piston uses the same face), the Sticker, Super
-# Glue and the sticky sides of Create's chassis. A name ending in / takes every texture in that folder (the chassis'
-# connected textures).
-TEXTURES = ['minecraft:block/piston_top_sticky', 'create:block/sticker', 'create:item/super_glue',
-            'create:block/linear_chassis_end_sticky', 'create:block/linear_chassis_end_sticky_connected/',
-            'create:block/radial_chassis_side_sticky']
+# The sticky faces: vanilla's sticky piston (Create's Sticky Mechanical Piston uses the same face), the Sticker and the
+# sticky sides of Create's chassis. A name ending in / takes every texture in that folder (the chassis' connected
+# textures). Super Glue stays green (user's call).
+TEXTURES = ['minecraft:block/piston_top_sticky', 'create:block/sticker', 'create:block/linear_chassis_end_sticky',
+            'create:block/linear_chassis_end_sticky_connected/', 'create:block/radial_chassis_side_sticky']
+
+# Faces painted with the honey block instead: the Sticker's sticky face (the 14x14 square at 17,17 of its 32x32
+# texture) shows a honey block as it looks in the world, its outer shell (honey_block_bottom) over the core
+# (honey_block_top), both from 1,1 of the 16x16 honey textures. Sizes are in the textures' own pixels, so higher
+# resolution packs scale along.
+PATCHES = [{'texture': 'create:block/sticker', 'texture_size': 32, 'x': 17, 'y': 17, 'size': 14,
+            'layers': ['minecraft:block/honey_block_top', 'minecraft:block/honey_block_bottom'], 'layer_size': 16,
+            'from': 1}]
 
 # Honey by brightness, from vanilla's honey bottle, honey block and honeycomb, hue-shifted like them: the deep shades
 # lean red, the light ones yellow. Keys are the brightness of the slime pixel (0.3 r + 0.59 g + 0.11 b); slime is a bit
@@ -79,7 +87,7 @@ def main():
     write_palette(os.path.join(PALETTES, 'honey_blob.png'), [honey(c) for c in key])
     os.makedirs(os.path.dirname(LOOK), exist_ok=True)
     with open(LOOK, 'w') as f:
-        json.dump({'textures': TEXTURES,
+        json.dump({'textures': TEXTURES, 'patches': PATCHES,
                    'ramp': [{'slime': lum, 'honey': '#%02x%02x%02x' % color} for lum, color in RAMP]}, f, indent=2)
         f.write('\n')
     print('slimeball colours:', len(key))

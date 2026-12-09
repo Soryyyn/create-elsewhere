@@ -140,6 +140,14 @@ public class HoneyLookClientGameTest implements FabricClientGameTest {
             clearScreen(context);
             check(failures, context.computeOnClient(mc -> HoneyLook.active()), "Honey Look is on by default");
             context.takeScreenshot("honey_look_on");
+            // the Sticker up close: its sticky face is a honey block
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 0.6, 2.3,
+                Set.of(), 180, 20, true));
+            context.waitTicks(10);
+            context.takeScreenshot("honey_look_sticker");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 1.2, 6.5,
+                Set.of(), 180, 14, true));
+            context.waitTicks(10);
 
             // switch the pack off: everything sticky is slime-green again, the Honey Blob stays honey
             AtomicReference<CompletableFuture<Void>> reload = new AtomicReference<>();

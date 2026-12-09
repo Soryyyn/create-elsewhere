@@ -2,10 +2,24 @@
   "textures": [
     "minecraft:block/piston_top_sticky",
     "create:block/sticker",
-    "create:item/super_glue",
     "create:block/linear_chassis_end_sticky",
     "create:block/linear_chassis_end_sticky_connected/",
     "create:block/radial_chassis_side_sticky"
+  ],
+  "patches": [
+    {
+      "texture": "create:block/sticker",
+      "texture_size": 32,
+      "x": 17,
+      "y": 17,
+      "size": 14,
+      "layers": [
+        "minecraft:block/honey_block_top",
+        "minecraft:block/honey_block_bottom"
+      ],
+      "layer_size": 16,
+      "from": 1
+    }
   ],
   "ramp": [
     {
