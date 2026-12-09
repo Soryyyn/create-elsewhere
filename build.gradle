@@ -67,6 +67,9 @@ tasks.named("runClientGameTest") {
 tasks.register("exportEntityModel", JavaExec) {
     classpath = sourceSets.gametest.runtimeClasspath
     mainClass = "io.github.soryyyn.sticky.gametest.EntityModelExport"
+    // the game's log goes to logs/ in the working folder: keep it out of the project
+    workingDir = layout.buildDirectory.dir("entityExport").get().asFile
+    doFirst { workingDir.mkdirs() }
 }
 
 dependencies {
