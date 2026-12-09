@@ -94,6 +94,13 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
     It holds up to 500 s of heat, like a blaze burner; the cube is small up to a third full, medium up to two thirds,
     large above.
   - **Or Liquid Magma by pipe,** so one tank heats a whole row of basins and boilers.
+  - **Two modes,** switched on its side like a brass tunnel's mode (scroll with a wrench):
+    - **Heat:** everything above (burn times, Heat Pipes, the Magma Brulee). A burner that heats nothing pauses and
+      keeps its fuel.
+    - **Disperse:** a trash can. It destroys every item in 5 s, whatever the item, and gives no heat (it doesn't count
+      on a heat network).
+  - **Filter slot,** like a funnel's, in both modes: only matching items go in, everything else stays out (and can
+    go elsewhere).
   - **Its size is the fuel gauge:** the cube grows from small to medium to large as it's fed and shrinks as it burns.
     Once it's full it takes nothing more, so funnels back up and overflow can go elsewhere.
   - Real-world precedent: waste-to-energy plants (Copenhagen's Copenhill burns the city's trash for heat and power),
