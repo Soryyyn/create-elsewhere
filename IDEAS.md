@@ -163,3 +163,15 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
   - Create's and Minecraft's textures can't be shipped edited. The pack recolors their slime-green pixels to honey
     while the game loads (`paletted_permutations`), so it ships only our own palettes and models. New textures
     painted from scratch work too.
+
+## Wax Grease (replaces Honey Grease)
+
+Honey sticks, so it doesn't belong in a bearing; wax does. Woodworkers wax drawer runners and saw blades, and cyclists
+hot-wax their chains so they run cleaner and longer than with oil.
+
+- Works like Honey Grease today: a Grease Tube holds 5 coats; a coated machine needs a quarter less stress until it
+  has turned 10,000 times, and takes a new coat once less than a quarter is left. A Mechanical Arm can still grease.
+- Works on every machine that takes stress, chain drives and Chain Conveyors included.
+- **Refill:** a spout fills an empty tube with 250 mB of Molten Wax, or craft it with a honeycomb.
+- Greased machines show a waxy shine instead of dripping honey; goggles show the lower stress and the wax left.
+- Gives Molten Wax a big, steady use, which ties the honey harvest back to the factory's machines.
