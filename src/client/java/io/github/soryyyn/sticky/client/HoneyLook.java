@@ -23,14 +23,16 @@ import org.slf4j.Logger;
  * Honey sticks, slime bounces: the Honey Look pack (on by default, resourcepacks/honey_look) recolours the slime-green
  * on sticky things to honey as the atlases load. Its {@code assets/create_sticky/honey_look.json} names the textures
  * (vanilla's sticky piston face, the Sticker, the sticky chassis sides) and a ramp from slime brightness to honey
- * colour; every slime-green pixel takes the honey colour of its brightness. Its patches paint a face with other
+ * colour; every slime-green pixel takes the honey colour of its brightness. Its regions do the same inside one
+ * rectangle of a texture (the Frogport's tongue tip, whose texture also has greenish frog parts). Its patches paint a
+ * face with other
  * textures instead (the Sticker's sticky face gets the honey block, read from the loaded packs). Switch the pack off
  * and the file is gone, so nothing changes. Nothing of Create's or Minecraft's ships with the mod (tools/honey_look.py).
  */
 public final class HoneyLook {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CONFIG = CreateSticky.asResource("honey_look.json");
-    private static final Look NONE = new Look(Set.of(), List.of(), new int[0], new int[0], List.of());
+    private static final Look NONE = new Look(Set.of(), List.of(), new int[0], new int[0], List.of(), List.of());
     private static volatile Look look = NONE;
 
     private HoneyLook() {
@@ -70,7 +72,15 @@ public final class HoneyLook {
                         patch.get("size").getAsInt(), layers, patch.get("layer_size").getAsInt(),
                         patch.get("from").getAsInt()));
                 }
-            look = new Look(textures, folders, keys, colors, patches);
+            List<Region> regions = new ArrayList<>();
+            if (json.has("regions"))
+                for (JsonElement element : json.getAsJsonArray("regions")) {
+                    JsonObject region = element.getAsJsonObject();
+                    regions.add(new Region(Identifier.parse(region.get("texture").getAsString()),
+                        region.get("texture_size").getAsInt(), region.get("x").getAsInt(), region.get("y").getAsInt(),
+                        region.get("width").getAsInt(), region.get("height").getAsInt()));
+                }
+            look = new Look(textures, folders, keys, colors, regions, patches);
         } catch (Exception e) {
             LOGGER.warn("Couldn't read {}: {}", CONFIG, e.toString());
             look = NONE;
@@ -101,12 +111,14 @@ public final class HoneyLook {
     public static void recolor(Identifier sprite, NativeImage image) {
         Look current = look;
         if (current.covers(sprite))
-            for (int y = 0; y < image.getHeight(); y++)
-                for (int x = 0; x < image.getWidth(); x++) {
-                    int pixel = image.getPixel(x, y), alpha = ARGB.alpha(pixel);
-                    if (alpha > 0 && slime(ARGB.red(pixel), ARGB.green(pixel), ARGB.blue(pixel)))
-                        image.setPixel(x, y, ARGB.color(alpha, current.honey(pixel)));
-                }
+            current.recolor(image, 0, 0, image.getWidth(), image.getHeight());
+        for (Region region : current.regions())
+            if (region.texture().equals(sprite)) {
+                float scale = image.getWidth() / (float) region.textureSize();
+                int x0 = Math.round(region.x() * scale), y0 = Math.round(region.y() * scale);
+                current.recolor(image, x0, y0, Math.min(image.getWidth(), x0 + Math.round(region.width() * scale)),
+                    Math.min(image.getHeight(), y0 + Math.round(region.height() * scale)));
+            }
         for (Patch patch : current.patches())
             if (patch.texture().equals(sprite))
                 patch.paint(image);
@@ -157,8 +169,22 @@ public final class HoneyLook {
         }
     }
 
+    /** A rectangle (in pixels of a texture_size texture) whose slime-green pixels turn to honey. */
+    private record Region(Identifier texture, int textureSize, int x, int y, int width, int height) {
+    }
+
     private record Look(Set<Identifier> textures, List<Identifier> folders, int[] keys, int[] colors,
-                        List<Patch> patches) {
+                        List<Region> regions, List<Patch> patches) {
+        /** Turns the slime-green pixels from x0, y0 up to (not including) x1, y1 to honey. */
+        void recolor(NativeImage image, int x0, int y0, int x1, int y1) {
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++) {
+                    int pixel = image.getPixel(x, y), alpha = ARGB.alpha(pixel);
+                    if (alpha > 0 && slime(ARGB.red(pixel), ARGB.green(pixel), ARGB.blue(pixel)))
+                        image.setPixel(x, y, ARGB.color(alpha, honey(pixel)));
+                }
+        }
+
         boolean covers(Identifier sprite) {
             if (textures.contains(sprite))
                 return true;

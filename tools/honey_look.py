@@ -35,6 +35,11 @@ LOOK = os.path.join(RESOURCES, 'resourcepacks', 'honey_look', 'assets', 'create_
 TEXTURES = ['minecraft:block/piston_top_sticky', 'create:block/sticker', 'create:block/linear_chassis_end_sticky',
             'create:block/linear_chassis_end_sticky_connected/', 'create:block/radial_chassis_side_sticky']
 
+# Rectangles (in pixels of a texture_size texture) whose slime-green turns to honey, for textures that also have green
+# that isn't slime: the Frogport's tongue tip is the 4x4 at 12,3 of its 32x32 port2 texture (the frog's dark parts are
+# a greenish grey).
+REGIONS = [{'texture': 'create:block/port2', 'texture_size': 32, 'x': 12, 'y': 3, 'width': 4, 'height': 4}]
+
 # Faces painted with the honey block instead: the Sticker's sticky face (the 14x14 square at 17,17 of its 32x32
 # texture) shows a honey block as it looks in the world, its outer shell (honey_block_bottom) over the core
 # (honey_block_top), both from 1,1 of the 16x16 honey textures. Sizes are in the textures' own pixels, so higher
@@ -87,7 +92,7 @@ def main():
     write_palette(os.path.join(PALETTES, 'honey_blob.png'), [honey(c) for c in key])
     os.makedirs(os.path.dirname(LOOK), exist_ok=True)
     with open(LOOK, 'w') as f:
-        json.dump({'textures': TEXTURES, 'patches': PATCHES,
+        json.dump({'textures': TEXTURES, 'regions': REGIONS, 'patches': PATCHES,
                    'ramp': [{'slime': lum, 'honey': '#%02x%02x%02x' % color} for lum, color in RAMP]}, f, indent=2)
         f.write('\n')
     print('slimeball colours:', len(key))

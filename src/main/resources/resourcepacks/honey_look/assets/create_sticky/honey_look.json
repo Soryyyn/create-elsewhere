@@ -6,6 +6,16 @@
     "create:block/linear_chassis_end_sticky_connected/",
     "create:block/radial_chassis_side_sticky"
   ],
+  "regions": [
+    {
+      "texture": "create:block/port2",
+      "texture_size": 32,
+      "x": 12,
+      "y": 3,
+      "width": 4,
+      "height": 4
+    }
+  ],
   "patches": [
     {
       "texture": "create:block/sticker",
