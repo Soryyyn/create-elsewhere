@@ -20,12 +20,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +35,8 @@ import org.slf4j.Logger;
 
 /**
  * How a Mechanical Bee flight looks, filmed: a screenshot every tick ({@code flight_<scene>_<n>}) for a video. Takeoff
- * from a hive, landing at another, a delivery to the player (seen through their eyes), and takeoffs into the Nether
- * and the End. Only for looking at (it checks just that the bees flew), so it runs only with
+ * from a hive, landing at another, a delivery to the player (seen through their eyes), and trips into the Nether
+ * and the End: the takeoff here, and the bee coming out of the portal there, in that world's coat. Only for looking at (it checks just that the bees flew), so it runs only with
  * {@code -PonlyTest=FlightLook}.
  */
 public class FlightLookClientGameTest implements FabricClientGameTest {
@@ -70,13 +72,12 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
                 "tp @a 5 " + Y1 + " 10"))
                 server.runCommand(command);
             server.runOnServer(s -> {
+                // open air round the hives there, on a floor, so the bees can be seen coming
                 ServerLevel nether = s.getLevel(Level.NETHER);
-                nether.getChunk(NETHER);
-                nether.setBlockAndUpdate(NETHER.below(), Blocks.NETHERRACK.defaultBlockState());
+                clearing(nether, NETHER, Blocks.NETHERRACK.defaultBlockState());
                 nether.setBlockAndUpdate(NETHER, StickyBlocks.APIARY.defaultBlockState());
                 ServerLevel end = s.getLevel(Level.END);
-                end.getChunk(END);
-                end.setBlockAndUpdate(END.below(), Blocks.END_STONE.defaultBlockState());
+                clearing(end, END, Blocks.END_STONE.defaultBlockState());
                 end.setBlockAndUpdate(END, StickyBlocks.APIARY.defaultBlockState());
             });
             context.waitTicks(20);
@@ -109,15 +110,54 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
             untilLanding(context, server, 75);
             film(context, server, "player", 95, feet, new Vec3(0.5, Y + 5, 0.5), false);
 
-            // out of the world: into the Nether, into the End
-            send(context, server, "Fortress", new ItemStack(Items.GOLD_INGOT, 64));
-            film(context, server, "nether", 90, SIDE_FEET, HIVE_TOP, true);
-            send(context, server, "Outpost", new ItemStack(Items.ENDER_PEARL, 16));
-            film(context, server, "end", 90, SIDE_FEET, HIVE_TOP, true);
+            // out of the world: into the Nether, into the End, and out of the portal on the other side
+            otherWorld(context, server, "nether", "Fortress", Level.NETHER, NETHER, new ItemStack(Items.GOLD_INGOT, 64));
+            otherWorld(context, server, "end", "Outpost", Level.END, END, new ItemStack(Items.ENDER_PEARL, 16));
         }
         if (!failures.isEmpty())
             throw new AssertionError("Flight look test failed: " + String.join("; ", failures));
         LOGGER.info("Flight look test done");
+    }
+
+    /**
+     * A trip to the hive {@code address} at {@code pos} in {@code world}: the takeoff here ({@code scene}), then the
+     * landing there ({@code scene_arrive}), seen from beside that hive.
+     */
+    private void otherWorld(ClientGameTestContext context, TestServerContext server, String scene, String address,
+        ResourceKey<Level> world, BlockPos pos, ItemStack stack) {
+        server.runCommand("execute in minecraft:overworld run tp @a 5 " + Y1 + " 10");
+        context.waitTicks(5);
+        // a long lens, to see the bee change coat far off; night vision for the dark worlds
+        context.runOnClient(mc -> mc.options.fov().set(40));
+        server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
+        send(context, server, address, stack);
+        film(context, server, scene, 110, SIDE_FEET, HIVE_TOP, true);
+        // a second bee, watched from the other world: the home hive stays loaded to send it
+        server.runCommand("execute in minecraft:overworld run forceload add -16 -16 16 16");
+        Vec3 feet = Vec3.atBottomCenterOf(pos).add(-4, 0, 4);
+        server.runCommand("execute in " + world.identifier() + " run tp @a " + feet.x + " " + feet.y + " " + feet.z);
+        context.waitFor(mc -> mc.level != null && mc.level.dimension() == world && mc.gui.screen() == null, 200);
+        context.waitTicks(5);
+        // the hive has four bees: wait for one to come home
+        waitUntil(context, server, s -> hive(s.overworld(), HOME).bees() > 0, 900, "a bee is home");
+        server.runOnServer(s -> hive(s.overworld(), HOME).honey().fill(4000));
+        send(context, server, address, stack.copy());
+        int left = server.computeOnServer(s -> {
+            List<BeeFlight> out = outbound(s);
+            return out.isEmpty() ? 0 : (int) (out.getLast().end() - BeeFlights.now(s));
+        });
+        film(context, server, scene + "_arrive", Math.min(320, left + 15), feet, Vec3.atBottomCenterOf(pos).add(0, 1.2, 0),
+            true);
+        server.runCommand("execute in minecraft:overworld run forceload remove all");
+        context.runOnClient(mc -> mc.options.fov().set(70));
+        server.runCommand("effect clear @a");
+    }
+
+    /** Air round {@code pos} in {@code level}, 28 blocks wide and 24 high, on a floor of {@code floor}. */
+    private static void clearing(ServerLevel level, BlockPos pos, BlockState floor) {
+        level.getChunk(pos);
+        for (BlockPos at : BlockPos.betweenClosed(pos.offset(-14, -1, -14), pos.offset(14, 22, 14)))
+            level.setBlock(at, at.getY() < pos.getY() ? floor : Blocks.AIR.defaultBlockState(), 2);
     }
 
     /** Puts a package for {@code address} in the home hive and waits for its bee to leave. */
@@ -156,7 +196,7 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
         for (int i = 0; i < frames; i++) {
             if (follow)
                 server.runOnServer(s -> {
-                    List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class,
+                    List<CourierBee> bees = player(s).level().getEntitiesOfClass(CourierBee.class,
                         new AABB(feet, feet).inflate(40));
                     if (bees.isEmpty())
                         return;

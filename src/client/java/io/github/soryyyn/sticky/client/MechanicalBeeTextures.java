@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.flight.BeeCoat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -18,36 +19,47 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Mechanical Bee's texture: the vanilla bee's own texture (whichever the resource packs give) with its colours
- * swapped to brass and andesite as the game loads, so no Mojang art ships with the mod. As honey (melting through a
- * block, going in and out of a hive) its colours are honey's, with {@link #HONEY_STEPS} steps in between.
+ * swapped to brass and andesite as the game loads, so no Mojang art ships with the mod. In the Nether its coat is red
+ * hot, in the End purpur ({@link BeeCoat}); going through a portal it changes from one coat to the other in
+ * {@link #COAT_STEPS} steps. As honey (melting through a block, going in and out of a hive) its colours are honey's,
+ * with {@link #HONEY_STEPS} steps in between.
  *
- * <p>The swap: {@code textures/palettes/bee_key.png} lists the vanilla bee colours in a row,
- * {@code bee_mechanical.png} and {@code bee_honey.png} what each becomes; all written by {@code tools/bee_palette.py}.
- * A colour not in the key (a resource pack's bee) takes the nearest key colour's place. A texture of its own at
- * {@code create_sticky:textures/entity/mechanical_bee/<vanilla name>} (for example {@code bee_angry.png}) wins, and one
- * at {@code mechanical_bee/honey/<vanilla name>} for the bee as honey.
+ * <p>The swap: {@code textures/palettes/bee_key.png} lists the vanilla bee colours in a row, {@code bee_mechanical.png},
+ * {@code bee_nether.png}, {@code bee_end.png} and {@code bee_honey.png} what each becomes; all written by
+ * {@code tools/bee_palette.py}. A colour not in the key (a resource pack's bee) takes the nearest key colour's place. A
+ * texture of its own at {@code create_sticky:textures/entity/mechanical_bee/<vanilla name>} (for example
+ * {@code bee_angry.png}) wins, and one at {@code mechanical_bee/nether/}, {@code end/} or {@code honey/<vanilla name>}
+ * for the other coats and the bee as honey.
  */
 public final class MechanicalBeeTextures {
     /** How many steps the bee takes from brass to honey. */
     public static final int HONEY_STEPS = 4;
+    /** How many steps the bee takes from one coat to another. */
+    public static final int COAT_STEPS = 6;
     private static final Identifier KEY = CreateSticky.asResource("textures/palettes/bee_key.png");
-    private static final Identifier BRASS = CreateSticky.asResource("textures/palettes/bee_mechanical.png");
-    private static final Identifier HONEY = CreateSticky.asResource("textures/palettes/bee_honey.png");
+    private static final String HONEY = "honey";
     private static final Map<String, Identifier> CACHE = new HashMap<>();
     private static final Map<Identifier, int @Nullable []> PALETTES = new HashMap<>();
 
     private MechanicalBeeTextures() {
     }
 
-    /** The Mechanical Bee's take on the vanilla bee texture {@code vanilla}. */
+    /** The Mechanical Bee's take on the vanilla bee texture {@code vanilla}, in brass. */
     public static Identifier get(Identifier vanilla) {
-        return get(vanilla, 0);
+        return get(vanilla, BeeCoat.BRASS, BeeCoat.BRASS, 0, 0);
     }
 
-    /** The same, {@code step} of {@link #HONEY_STEPS} of the way to honey. */
-    public static Identifier get(Identifier vanilla, int step) {
-        int honey = Mth.clamp(step, 0, HONEY_STEPS);
-        return CACHE.computeIfAbsent(name(vanilla) + "#" + honey, k -> make(vanilla, honey));
+    /**
+     * The same in the coat {@code from}, {@code shift} of {@link #COAT_STEPS} of the way to the coat {@code to}, and
+     * then {@code honey} of {@link #HONEY_STEPS} of the way to honey.
+     */
+    public static Identifier get(Identifier vanilla, BeeCoat from, BeeCoat to, int shift, int honey) {
+        int h = Mth.clamp(honey, 0, HONEY_STEPS);
+        int k = from == to ? 0 : Mth.clamp(shift, 0, COAT_STEPS);
+        BeeCoat first = k == COAT_STEPS ? to : from;
+        int steps = k == COAT_STEPS ? 0 : k;
+        return CACHE.computeIfAbsent(name(vanilla) + "#" + first.id() + ">" + to.id() + "@" + steps + "#" + h,
+            key -> make(vanilla, first, to, steps, h));
     }
 
     /** Forgets the made textures and palettes, so resource pack changes show (called on resource reload). */
@@ -56,39 +68,58 @@ public final class MechanicalBeeTextures {
         PALETTES.clear();
     }
 
-    private static Identifier make(Identifier vanilla, int step) {
+    private static Identifier make(Identifier vanilla, BeeCoat from, BeeCoat to, int shift, int honey) {
         ResourceManager resources = Minecraft.getInstance().getResourceManager();
         String name = name(vanilla);
-        Identifier ownBrass = CreateSticky.asResource("textures/entity/mechanical_bee/" + name + ".png");
-        Identifier ownHoney = CreateSticky.asResource("textures/entity/mechanical_bee/honey/" + name + ".png");
-        if (step == 0 && resources.getResource(ownBrass).isPresent())
-            return ownBrass;
-        if (step == HONEY_STEPS && resources.getResource(ownHoney).isPresent())
-            return ownHoney;
-        NativeImage brass = step == HONEY_STEPS ? null : image(resources, ownBrass, vanilla, BRASS);
-        NativeImage honey = step == 0 ? null : image(resources, ownHoney, vanilla, HONEY);
-        NativeImage made;
-        if (honey == null)
-            made = brass;
-        else if (brass == null)
-            made = honey;
-        else if (brass.getWidth() != honey.getWidth() || brass.getHeight() != honey.getHeight()) {
-            // a repainted texture of another size: no mixing, the nearer of the two
-            made = step * 2 < HONEY_STEPS ? brass : honey;
-            (made == brass ? honey : brass).close();
-        } else {
-            float k = step / (float) HONEY_STEPS;
-            for (int y = 0; y < brass.getHeight(); y++)
-                for (int x = 0; x < brass.getWidth(); x++)
-                    brass.setPixel(x, y, ARGB.srgbLerp(k, brass.getPixel(x, y), honey.getPixel(x, y)));
-            honey.close();
-            made = brass;
+        // a whole texture of its own: as it is
+        if (shift == 0 && (honey == 0 || honey == HONEY_STEPS)) {
+            Identifier own = own(honey == 0 ? from.id() : HONEY, name);
+            if (resources.getResource(own).isPresent())
+                return own;
         }
+        NativeImage made = null;
+        if (honey < HONEY_STEPS) {
+            made = image(resources, from.id(), name, vanilla);
+            if (shift > 0)
+                made = mix(made, image(resources, to.id(), name, vanilla), shift / (float) COAT_STEPS);
+        }
+        if (honey > 0)
+            made = mix(made, image(resources, HONEY, name, vanilla), honey / (float) HONEY_STEPS);
         if (made == null)
             return vanilla;
-        Identifier id = CreateSticky.asResource("dynamic/mechanical_bee/" + name + (step == 0 ? "" : "_honey_" + step));
+        Identifier id = CreateSticky.asResource("dynamic/mechanical_bee/" + name + "_" + from.id()
+            + (shift == 0 ? "" : "_" + to.id() + "_" + shift) + (honey == 0 ? "" : "_honey_" + honey));
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, made));
         return id;
+    }
+
+    /** {@code a} blended {@code k} of the way to {@code b}; if their sizes differ (repainted), the nearer of the two. */
+    private static @Nullable NativeImage mix(@Nullable NativeImage a, @Nullable NativeImage b, float k) {
+        if (a == null || b == null)
+            return a == null ? b : a;
+        if (a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight()) {
+            NativeImage nearer = k < 0.5f ? a : b;
+            (nearer == a ? b : a).close();
+            return nearer;
+        }
+        for (int y = 0; y < a.getHeight(); y++)
+            for (int x = 0; x < a.getWidth(); x++)
+                a.setPixel(x, y, ARGB.srgbLerp(k, a.getPixel(x, y), b.getPixel(x, y)));
+        b.close();
+        return a;
+    }
+
+    /** A texture of its own for the look {@code look} (brass, nether, end, honey) of the vanilla texture {@code name}. */
+    private static Identifier own(String look, String name) {
+        return CreateSticky.asResource("textures/entity/mechanical_bee/" + (look.equals("brass") ? "" : look + "/")
+            + name + ".png");
+    }
+
+    /** The look {@code look} of the vanilla texture: a texture of its own, or the vanilla one recoloured. */
+    private static @Nullable NativeImage image(ResourceManager resources, String look, String name,
+        Identifier vanilla) {
+        return image(resources, own(look, name), vanilla, CreateSticky.asResource("textures/palettes/bee_"
+            + (look.equals("brass") ? "mechanical" : look) + ".png"));
     }
 
     /** The texture {@code own} if a resource pack has one, else {@code vanilla} in the colours of {@code palette}. */

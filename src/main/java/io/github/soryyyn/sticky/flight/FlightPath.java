@@ -7,6 +7,7 @@ import java.util.Objects;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -38,17 +39,24 @@ public final class FlightPath {
     public static final int FIRE = 32;
     /** Low Gravity Wings carry it: a trail of purple sparkles. */
     public static final int GRAVITY = 64;
+    /** Where in the flags the coat ({@link BeeCoat}) of the world the bee flies from is, and of the one it flies to. */
+    private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;
 
     /** How fast a bee flies, in blocks a tick. */
     public static final double SPEED = 0.28;
     /** How long a bee hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
-    /** How many ticks a bee is (partly) honey after coming out of a hive, and before going into one. */
     /**
      * How many ticks a bee is all honey coming out of a hive (or going into one), and how long it takes to set into
      * brass after (or to melt before); how long it takes to grow out of a hive (or shrink into one).
      */
     private static final float HIVE_HONEY_HOLD = 12, HIVE_HONEY_TICKS = 16, HIVE_SCALE_TICKS = 10;
+    /** How many ticks a bee takes to shrink away in the sky (or into a portal), and to grow back into sight. */
+    private static final float SKY_SCALE_TICKS = 8;
+    /** How many ticks a bee takes to change coat on each side of a portal. */
+    private static final float COAT_TICKS = 18;
+    /** The handles of the easing curve sizes change by, as in CSS cubic-bezier(EASE_IN, 0, EASE_OUT, 1). */
+    private static final float EASE_IN = 0.75f, EASE_OUT = 0.25f;
     /** Steps of the curve between two of its points, to measure it. */
     private static final int STEPS = 8;
 
@@ -111,7 +119,7 @@ public final class FlightPath {
      * @param start    the level's game time the curve starts at
      * @param duration in ticks
      * @param flags    {@link #FROM_HIVE}, {@link #INTO_HIVE}, {@link #FADE_IN}, {@link #FADE_OUT},
-     *                 {@link #OTHER_WORLD}, {@link #FIRE}, {@link #GRAVITY}
+     *                 {@link #OTHER_WORLD}, {@link #FIRE}, {@link #GRAVITY}, and the coats ({@link #coats})
      * @param follow   the entity id of the player the curve ends at, or -1
      */
     public FlightPath(List<Vec3> points, long start, int duration, int flags, int follow) {
@@ -393,12 +401,41 @@ public final class FlightPath {
         if (has(FROM_HIVE))
             scale = Math.min(scale, ease(t * duration / HIVE_SCALE_TICKS));
         if (has(FADE_OUT))
-            scale = Math.min(scale, (1 - t) * duration / 8f);
+            scale = Math.min(scale, ease((1 - t) * duration / SKY_SCALE_TICKS));
         if (has(FADE_IN))
-            scale = Math.min(scale, t * duration / 8f);
+            scale = Math.min(scale, ease(t * duration / SKY_SCALE_TICKS));
         if (has(INTO_HIVE))
             scale = Math.min(scale, ease((1 - t) * duration / HIVE_SCALE_TICKS));
         return Mth.clamp(scale, 0, 1);
+    }
+
+    /** The flags for a flight from {@code from} to {@code to}: the coats a bee wears in each. */
+    public static int coats(ResourceKey<Level> from, ResourceKey<Level> to) {
+        return BeeCoat.of(from).ordinal() << COAT_FROM | BeeCoat.of(to).ordinal() << COAT_TO;
+    }
+
+    /** The coat the bee wears in the world it flies from. */
+    public BeeCoat fromCoat() {
+        return BeeCoat.byIndex(flags >> COAT_FROM & COAT_BITS);
+    }
+
+    /** The coat the bee wears in the world it flies to. */
+    public BeeCoat toCoat() {
+        return BeeCoat.byIndex(flags >> COAT_TO & COAT_BITS);
+    }
+
+    /**
+     * How far the bee has changed from its {@link #fromCoat} to its {@link #toCoat} at {@code t}, 0 to 1: half way
+     * by the time it shrinks into a portal, the rest after it has grown out of the one on the other side.
+     */
+    public float coatShift(float t) {
+        if (!has(OTHER_WORLD))
+            return 0;
+        if (has(FADE_OUT))
+            return 0.5f * ease(1 - ((1 - t) * duration - SKY_SCALE_TICKS) / COAT_TICKS);
+        if (has(FADE_IN))
+            return 0.5f + 0.5f * ease((t * duration - SKY_SCALE_TICKS) / COAT_TICKS);
+        return 0;
     }
 
     /** Whether a portal swirls around the bee at {@code t}: where it leaves for or comes from another world. */
@@ -406,11 +443,28 @@ public final class FlightPath {
         return has(OTHER_WORLD) && (has(FADE_IN) && t * duration < 14 || has(FADE_OUT) && (1 - t) * duration < 14);
     }
 
-    /** Grows past full size a little and back: 0 at 0, 1 from 1 on. */
-    /** Eased in and out: slow from 0, quicker, and slow into 1. */
-    private static float ease(float x) {
+    /**
+     * Eased in and out hard, like CSS cubic-bezier(0.75, 0, 0.25, 1): slow from 0, quick through the middle, slow
+     * into 1.
+     */
+    static float ease(float x) {
         x = Mth.clamp(x, 0, 1);
-        return x * x * (3 - 2 * x);
+        // the curve's x only grows with u: find the u where it is x, then its y there
+        float lo = 0, hi = 1, u = x;
+        for (int i = 0; i < 18; i++) {
+            u = (lo + hi) / 2;
+            if (bezier(u, EASE_IN, EASE_OUT) < x)
+                lo = u;
+            else
+                hi = u;
+        }
+        return bezier(u, 0, 1);
+    }
+
+    /** A cubic bezier from 0 to 1 with handles {@code a} and {@code b}, at {@code u}. */
+    private static float bezier(float u, float a, float b) {
+        float v = 1 - u;
+        return 3 * v * v * u * a + 3 * v * u * u * b + u * u * u;
     }
 
     private static double smooth(double x) {

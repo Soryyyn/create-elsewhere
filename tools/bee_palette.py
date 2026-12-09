@@ -1,13 +1,14 @@
 """The Mechanical Bee's palette: the vanilla bee's textures are recoloured as the game loads (MechanicalBeeTextures),
 every vanilla colour swapped for a brass or andesite one, so the Mechanical Bee is the vanilla bee in other colours.
-Writes textures/palettes/bee_key.png (the vanilla colours, one row), bee_mechanical.png (the colour each becomes) and
-bee_honey.png (the bee as honey: melting through a block, going in and out of a hive).
+Writes textures/palettes/bee_key.png (the vanilla colours, one row), bee_mechanical.png (the colour each becomes),
+bee_honey.png (the bee as honey: melting through a block, going in and out of a hive), bee_nether.png and bee_end.png
+(the bee in the Nether, red hot, and in the End, purpur).
 
 Run it after a Minecraft update, or after changing the palette here:
 python3 -I tools/bee_palette.py [--preview out.png]
-With --bees DIR, also writes the bee's textures as the game recolours them (vanilla.png, mechanical.png, honey.png)
-to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the game's bee
-model (tools/entity_preview.py), a row each, from the front and the back.
+With --bees DIR, also writes the bee's textures as the game recolours them (vanilla.png, mechanical.png, honey.png,
+nether.png, end.png) to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey, in the Nether and
+in the End on the game's bee model (tools/entity_preview.py), a row each, from the front and the back.
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
 """
@@ -87,6 +88,33 @@ HONEY = {
 }
 
 
+# The bee in the Nether: brass glowing red hot. Highlights lean orange, shadows deep crimson; the bands nether brick,
+# a lens glint like an ember.
+NETHER = {
+    'fur': [(0, (16, .70, 1)), (.35, (6, .82, .96)), (.7, (358, .88, .80)), (1, (348, .92, .60))],
+    'band': [(0, (356, .42, .46)), (.4, (352, .50, .34)), (.75, (346, .58, .22)), (1, (340, .64, .12))],
+    'pollen': [(0, (28, .35, 1)), (1, (14, .62, .92))],
+    'wing': [(0, (14, .10, 1)), (1, (6, .20, .94))],
+    'outline': [(0, (342, .62, .15))],
+    'eye': [(0, (338, .60, .09))],
+    'shine': [(0, (36, .70, 1))],
+    'angry': [(0, (48, .90, 1)), (1, (34, .95, .90))],
+}
+
+# The bee in the End: purpur and chorus. Light shades lean pink, dark ones blue; the bands deep indigo like obsidian,
+# a lens glint the teal of an ender pearl.
+END = {
+    'fur': [(0, (296, .22, 1)), (.35, (286, .40, .90)), (.7, (274, .52, .74)), (1, (260, .60, .54))],
+    'band': [(0, (256, .28, .50)), (.4, (252, .36, .36)), (.75, (246, .44, .24)), (1, (240, .52, .12))],
+    'pollen': [(0, (300, .14, 1)), (1, (286, .38, .90))],
+    'wing': [(0, (276, .07, 1)), (1, (266, .15, .95))],
+    'outline': [(0, (246, .45, .14))],
+    'eye': [(0, (240, .50, .09))],
+    'shine': [(0, (172, .58, .92))],
+    'angry': [(0, (322, .80, 1)), (1, (308, .86, .80))],
+}
+
+
 def lum(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
@@ -129,10 +157,12 @@ def vanilla():
 
 
 def bee_files(textures, folder):
-    """Writes the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey to {@code folder}: their paths."""
+    """Writes the vanilla bee, the Mechanical Bee, and it as honey, in the Nether and in the End to {@code folder}:
+    their paths."""
     paths = []
     for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
-                          ('honey', dict(zip(key(), palette(HONEY))))):
+                          ('honey', dict(zip(key(), palette(HONEY)))), ('nether', dict(zip(key(), palette(NETHER)))),
+                          ('end', dict(zip(key(), palette(END))))):
         path = os.path.join(folder, name + '.png')
         write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
                                for row in textures['bee']]))
@@ -148,6 +178,8 @@ def main():
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
     write(os.path.join(PALETTES, 'bee_mechanical.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
     write(os.path.join(PALETTES, 'bee_honey.png'), png_bytes([[c + (255,) for c in palette(HONEY)]]))
+    write(os.path.join(PALETTES, 'bee_nether.png'), png_bytes([[c + (255,) for c in palette(NETHER)]]))
+    write(os.path.join(PALETTES, 'bee_end.png'), png_bytes([[c + (255,) for c in palette(END)]]))
     if '--bees' in sys.argv:
         bee_files(textures, sys.argv[sys.argv.index('--bees') + 1])
     if '--preview' in sys.argv:

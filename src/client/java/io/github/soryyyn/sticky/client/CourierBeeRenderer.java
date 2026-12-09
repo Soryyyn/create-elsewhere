@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.soryyyn.sticky.flight.BeeCoat;
 import io.github.soryyyn.sticky.flight.CourierBee;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.BeeRenderer;
@@ -47,6 +48,9 @@ public class CourierBeeRenderer extends BeeRenderer {
                 courier.swingX = carrier.swingX(partialTick);
                 courier.swingZ = carrier.swingZ(partialTick);
                 courier.honey = carrier.honey(partialTick);
+                courier.from = carrier.coat(true);
+                courier.to = carrier.coat(false);
+                courier.coatShift = carrier.coatShift(partialTick);
                 state.scale *= Math.max(0.01f, carrier.drawScale(partialTick));
             }
         }
@@ -54,10 +58,12 @@ public class CourierBeeRenderer extends BeeRenderer {
 
     @Override
     public Identifier getTextureLocation(BeeRenderState state) {
-        // turning to honey: melting through a block, going in and out of a hive
-        int honey = state instanceof State courier
-            ? Math.round(courier.honey * MechanicalBeeTextures.HONEY_STEPS) : 0;
-        return MechanicalBeeTextures.get(super.getTextureLocation(state), honey);
+        if (!(state instanceof State courier))
+            return MechanicalBeeTextures.get(super.getTextureLocation(state));
+        // changing coat through a portal; turning to honey: melting through a block, going in and out of a hive
+        return MechanicalBeeTextures.get(super.getTextureLocation(state), courier.from, courier.to,
+            Math.round(courier.coatShift * MechanicalBeeTextures.COAT_STEPS),
+            Math.round(courier.honey * MechanicalBeeTextures.HONEY_STEPS));
     }
 
     @Override
@@ -92,6 +98,7 @@ public class CourierBeeRenderer extends BeeRenderer {
 
     public static class State extends BeeRenderState {
         final ItemStackRenderState cargo = new ItemStackRenderState();
-        float roll, pitch, swingX, swingZ, honey;
+        float roll, pitch, swingX, swingZ, honey, coatShift;
+        BeeCoat from = BeeCoat.BRASS, to = BeeCoat.BRASS;
     }
 }

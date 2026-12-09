@@ -39,7 +39,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   honey dripping. It comes in on a curve, slows down, melts and shrinks into the target hive, or hovers in front of the player, turns to them and hands the stack
   over. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
   with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
-  opens where a bee leaves for or comes from another dimension.
+  opens where a bee leaves for or comes from another dimension (to or from the Nether mostly flames). Growing and
+  shrinking (out of a hive, into one, into the sky or a portal) eases in and out hard.
+  - **Coats.** In the Nether a bee's brass glows red hot, in the End it is purpur. Going through a portal it changes
+    coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
   - **Around what is built.** If a block is in the way, the bee tries a higher arc, curving the other way, and
     without the loop or the swoop. A hive (or packager) with its top covered lets bees out and in at an open side.
   - **Through it, as honey.** Mechanical Bees run on honey: where nothing gets the bee clear (a hive under a roof, a

@@ -62,6 +62,8 @@ public class CourierBee extends Bee {
     private Vec3 lastPos = Vec3.ZERO;
     /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
     private float honey, honeyO;
+    /** How far it has changed from its path's {@link FlightPath#fromCoat} to its {@link FlightPath#toCoat}. */
+    private float coatShift, coatShiftO;
     private int sinceOut = MELTED_AFTER + SET_TICKS;
 
     public CourierBee(EntityType<? extends CourierBee> type, Level level) {
@@ -187,6 +189,8 @@ public class CourierBee extends Bee {
             sinceOut++;
         honeyO = honey;
         honey = Math.max(melted, path.honey(t));
+        coatShiftO = placed ? coatShift : path.coatShift(t);
+        coatShift = path.coatShift(t);
         if (meltIn > 0 && getRandom().nextFloat() < 0.25f)
             level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + getRandom().nextGaussian() * 0.12, pos.y + 0.1,
                 pos.z + getRandom().nextGaussian() * 0.12, 0, 0, 0);
@@ -251,15 +255,36 @@ public class CourierBee extends Bee {
                 level.addParticle(ParticleTypes.END_ROD, behind.x, behind.y, behind.z,
                     random.nextGaussian() * 0.01, random.nextGaussian() * 0.01, random.nextGaussian() * 0.01);
         }
-        // a portal opens where it leaves this world, or comes into it
-        if (path.portal(t))
-            for (int i = 0; i < 6; i++) {
+        // a portal opens where it leaves this world, or comes into it: to or from the Nether mostly fire
+        if (path.portal(t)) {
+            boolean nether = path.fromCoat() == BeeCoat.NETHER || path.toCoat() == BeeCoat.NETHER;
+            for (int i = 0; i < (nether ? 2 : 6); i++) {
                 double angle = random.nextDouble() * Math.PI * 2;
                 double radius = 0.6 + random.nextDouble() * 0.5;
                 level.addParticle(ParticleTypes.PORTAL, pos.x + Math.cos(angle) * radius, pos.y + 0.3
                     + random.nextGaussian() * 0.3, pos.z + Math.sin(angle) * radius, -Math.cos(angle) * 0.6,
                     0, -Math.sin(angle) * 0.6);
             }
+            if (nether)
+                fireSwirl(pos, random);
+        }
+    }
+
+    /** Flames swirling in round the bee, for a portal to or from the Nether, and now and then a pop of lava. */
+    private void fireSwirl(Vec3 pos, RandomSource random) {
+        Level level = level();
+        for (int i = 0; i < 7; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double radius = 0.45 + random.nextDouble() * 0.45;
+            double x = Math.cos(angle), z = Math.sin(angle);
+            // in towards the bee and round it
+            double in = 0.03 + random.nextDouble() * 0.03, round = 0.05;
+            level.addParticle(i < 5 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, pos.x + x * radius,
+                pos.y + 0.3 + random.nextGaussian() * 0.25, pos.z + z * radius, -x * in - z * round,
+                0.01 + random.nextDouble() * 0.02, -z * in + x * round);
+        }
+        if (random.nextFloat() < 0.12f)
+            level.addParticle(ParticleTypes.LAVA, pos.x, pos.y + 0.3, pos.z, 0, 0, 0);
     }
 
     /**
@@ -327,6 +352,19 @@ public class CourierBee extends Bee {
     /** How much of it is honey, 0 to 1. */
     public float honey(float partial) {
         return Mth.lerp(partial, honeyO, honey);
+    }
+
+    /** How far it has changed coat, 0 to 1, from the one it wore where it set off to the one where it is going. */
+    public float coatShift(float partial) {
+        return Mth.lerp(partial, coatShiftO, coatShift);
+    }
+
+    /** The coat it wore where it set off ({@code from}), or wears where it is going. */
+    public BeeCoat coat(boolean from) {
+        FlightPath path = path();
+        if (path == null)
+            return BeeCoat.of(level().dimension());
+        return from ? path.fromCoat() : path.toCoat();
     }
 
     /** How much the bee leans into a curve, in degrees, {@code partial} of the way from the last tick to this one. */

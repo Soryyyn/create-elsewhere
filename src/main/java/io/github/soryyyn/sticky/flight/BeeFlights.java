@@ -325,10 +325,10 @@ public class BeeFlights extends SavedData {
         return (flight.id.getMostSignificantBits() & 1) == 0 ? 1 : -1;
     }
 
-    /** What takeoff and landing of a leg share: another dimension, the wings it needs. */
+    /** What takeoff and landing of a leg share: another dimension, the wings it needs, the coats it wears. */
     private static int sharedFlags(BeeFlight flight, @Nullable Destination destination) {
         ResourceKey<Level> to = destination == null ? flight.fromDimension : destination.level.dimension();
-        int flags = 0;
+        int flags = FlightPath.coats(flight.fromDimension, to);
         if (to != flight.fromDimension)
             flags |= FlightPath.OTHER_WORLD;
         int needs = FlightTimes.plan(flight.fromDimension, flight.from, to,
