@@ -210,6 +210,8 @@ python3 -I tools/block_preview.py out.png create_sticky:apiary create:mechanical
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
 python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
+python3 -I tools/block_preview.py out.png create_sticky:apiary --views all            # every side, top and bottom
+python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
 python3 -I tools/bee_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
 ```
 

@@ -1,10 +1,21 @@
 """Renders Minecraft block models offline, as the game draws them, for a quick look without launching the game.
 
-python3 -I tools/block_preview.py out.png MODEL [MODEL ...] [--views front,back,top,side] [--size 240]
+python3 -I tools/block_preview.py out.png MODEL [MODEL ...] [--views front,back] [--size 240]
                                   [--state key=value,...] [--jar some.jar] [--assets dir]
-python3 -I tools/block_preview.py out.mp4 MODEL [MODEL ...] [--frames 40] [--fps 20]    (or out.gif)
+python3 -I tools/block_preview.py out.mp4 MODEL [MODEL ...] [--frames 40] [--fps 20] [--turntable [--turns 1]]
 
-Each MODEL is a row of the sheet, one picture per view:
+Each MODEL is a row of the sheet, one picture per view. --views takes names and angles, comma separated:
+  front, back                         from the north-west and the south-east, a little above (the default)
+  north, east, south, west            straight at that side; top, bottom straight down and up
+  nw, ne, se, sw                      from that corner, a little above
+  YAW/PITCH                           any angle: yaw 0 looks at the north side, 90 at the east, pitch 90 down from
+                                      above, -30 from below (e.g. 200/-30)
+  all                                 nw, ne, se, sw, the four sides, top and bottom
+  around                              8 views round it, every 45 degrees, a little above
+  sides                               the four sides, top and bottom, straight on
+--turntable turns the camera round the model through the clip (--turns how often), for every view. Views wrap after
+--columns (default 5), each model on rows of its own; named views are labelled.
+
   create_sticky:apiary                a block: its blockstate (the variant not turned, or the multipart parts that
                                       apply)
   create_sticky:block/apiary          a model by id
@@ -42,7 +53,12 @@ from png_read import decode  # noqa: E402
 
 BACKGROUND = (46, 44, 52)
 # where the camera looks from: yaw (0 looks at the north side) and pitch, in degrees
-VIEWS = {'front': (-45, 30), 'back': (135, 30), 'top': (-45, 70), 'side': (0, 10)}
+VIEWS = {'front': (-45, 30), 'back': (135, 30)}
+# views every model has: yaw 0 looks at the north side (from the north), 90 at the east side; pitch 90 is from above
+COMPASS = {'north': (0, 0), 'east': (90, 0), 'south': (180, 0), 'west': (270, 0), 'top': (0, 90),
+           'bottom': (0, -90), 'nw': (-45, 30), 'ne': (45, 30), 'se': (135, 30), 'sw': (225, 30)}
+GROUPS = {'all': 'nw,ne,se,sw,north,east,south,west,top,bottom', 'sides': 'north,east,south,west,top,bottom',
+          'around': ','.join(f'{yaw}/30' for yaw in range(0, 360, 45))}
 SHADE = {'up': 1.0, 'down': 0.5, 'north': 0.8, 'south': 0.8, 'east': 0.6, 'west': 0.6}
 
 
@@ -368,13 +384,30 @@ def cross(a, b):
 
 # ---- drawing ----
 
+def views_of(text, own=VIEWS):
+    """The views {@code text} names (names, YAW/PITCH angles and groups, comma separated): (label, (yaw, pitch))."""
+    table = dict(COMPASS, **own)
+    out = []
+    for name in text.split(','):
+        name = name.strip().lower()
+        if name in GROUPS:
+            out += views_of(GROUPS[name], own)
+        elif name in table:
+            out.append((name, table[name]))
+        elif '/' in name:
+            yaw, pitch = name.split('/', 1)
+            out.append((name, (float(yaw), max(-90.0, min(90.0, float(pitch))))))
+        else:
+            sys.exit(f'unknown view {name}: {", ".join(sorted(table) + sorted(GROUPS))} or YAW/PITCH')
+    return out
+
+
 def camera(yaw, pitch):
-    y, p = math.radians(yaw), math.radians(pitch)
+    y, p = math.radians(yaw), math.radians(max(-90.0, min(90.0, pitch)))
     # from the camera towards the block; yaw 0 looks south, at the block's north side
     fwd = [-math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p)]
-    right = cross(fwd, [0, 1, 0])
-    ln = math.sqrt(sum(k * k for k in right)) or 1
-    right = [k / ln for k in right]
+    # the screen's right only turns with the yaw, so straight down and up work too
+    right = [-math.cos(y), 0, -math.sin(y)]
     up = cross(right, fwd)
     return fwd, right, up
 
@@ -386,8 +419,9 @@ def project(p, cam, middle=(8, 8, 8)):
             sum(c[i] * fwd[i] for i in range(3)))
 
 
-def render(assets, faces, view, size, scale, tick=0, middle=(8, 8, 8), views=VIEWS):
-    cam = camera(*views[view])
+def render(assets, faces, angles, size, scale, tick=0, middle=(8, 8, 8), label=None):
+    """The faces seen from {@code angles} (yaw, pitch), {@code size} pixels square, {@code label} in the corner."""
+    cam = camera(*angles)
     img = [[BACKGROUND] * size for _ in range(size)]
     depth = [[1e9] * size for _ in range(size)]
     translucent = []
@@ -412,7 +446,35 @@ def render(assets, faces, view, size, scale, tick=0, middle=(8, 8, 8), views=VIE
             a = color[3] / 255
             img[y][x] = (round(color[0] * a + r * (1 - a)), round(color[1] * a + g * (1 - a)),
                          round(color[2] * a + b * (1 - a)))
+    if label:
+        write_label(img, label)
     return img
+
+
+# a 3x5 pixel font for the view labels
+FONT = dict(zip('abcdefghijklmnopqrstuvwxyz0123456789/-. ', [g.split(',') for g in (
+    '.#.,#.#,###,#.#,#.#|##.,#.#,##.,#.#,##.|.##,#..,#..,#..,.##|##.,#.#,#.#,#.#,##.|###,#..,##.,#..,###|'
+    '###,#..,##.,#..,#..|.##,#..,#.#,#.#,.##|#.#,#.#,###,#.#,#.#|###,.#.,.#.,.#.,###|..#,..#,..#,#.#,.#.|'
+    '#.#,#.#,##.,#.#,#.#|#..,#..,#..,#..,###|#.#,###,###,#.#,#.#|##.,#.#,#.#,#.#,#.#|.#.,#.#,#.#,#.#,.#.|'
+    '##.,#.#,##.,#..,#..|.#.,#.#,#.#,##.,.##|##.,#.#,##.,#.#,#.#|.##,#..,.#.,..#,##.|###,.#.,.#.,.#.,.#.|'
+    '#.#,#.#,#.#,#.#,###|#.#,#.#,#.#,#.#,.#.|#.#,#.#,###,###,#.#|#.#,#.#,.#.,#.#,#.#|#.#,#.#,.#.,.#.,.#.|'
+    '###,..#,.#.,#..,###|###,#.#,#.#,#.#,###|.#.,##.,.#.,.#.,###|##.,..#,.#.,#..,###|##.,..#,.#.,..#,##.|'
+    '#.#,#.#,###,..#,..#|###,#..,##.,..#,##.|.##,#..,###,#.#,###|###,..#,.#.,.#.,.#.|###,#.#,###,#.#,###|'
+    '###,#.#,###,..#,##.|..#,..#,.#.,#..,#..|...,...,###,...,...|...,...,...,...,.#.|...,...,...,...,...'
+).split('|')]))
+
+
+def write_label(img, text, colour=(150, 146, 162), scale=2):
+    x0 = y0 = 4
+    for i, char in enumerate(text.lower()):
+        for gy, row in enumerate(FONT.get(char, FONT[' '])):
+            for gx, bit in enumerate(row):
+                if bit == '#':
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            x, y = x0 + (i * 4 + gx) * scale + dx, y0 + gy * scale + dy
+                            if 0 <= y < len(img) and 0 <= x < len(img[0]):
+                                img[y][x] = colour
 
 
 def raster(tri, tex, glow, img, depth, w, h, translucent):
@@ -460,11 +522,21 @@ def sheet(views, cols):
     return out
 
 
-def fit(faces, views, size, middle=(8, 8, 8), table=VIEWS, least=8.0):
-    """One scale for every view of the model, so it fills the picture with a margin."""
+def layout(models, columns):
+    """Each model's pictures (a list per model), wrapped after {@code columns}, every model on rows of its own."""
+    height, width = len(models[0][0]), len(models[0][0][0])
+    blank = [[BACKGROUND] * width for _ in range(height)]
+    pictures = []
+    for drawn in models:
+        pictures += drawn + [blank] * (-len(drawn) % columns)
+    return sheet(pictures, columns)
+
+
+def fit(faces, angles, size, middle=(8, 8, 8), least=8.0):
+    """One scale for every view ({@code angles}: (yaw, pitch) each), so the model fills the picture with a margin."""
     extent = least
-    for view in views:
-        cam = camera(*table[view])
+    for view in angles:
+        cam = camera(*view)
         for pts, _, _, _ in faces:
             for p in pts:
                 x, y, _ = project(p, cam, middle)
@@ -504,14 +576,32 @@ def option(args, name, default=None, many=False):
     return values if many else (values[-1] if values else default)
 
 
+def turntable(args):
+    """How many times the camera goes round the model in the clip (--turntable, --turns), 0 for not at all."""
+    if '--turntable' not in args:
+        return 0
+    args.remove('--turntable')
+    return float(option(args, '--turns', '1'))
+
+
+def angles_for(views, turns):
+    """Every angle a view is seen from in the clip: the views, and with a turntable every 30 degrees round too."""
+    if not turns:
+        return [angles for _, angles in views]
+    return [(yaw + offset, pitch) for _, (yaw, pitch) in views for offset in range(0, 360, 30)]
+
+
 def main():
     args = sys.argv[1:]
-    views = option(args, '--views', 'front,back').split(',')
+    named = '--views' in args
+    views = views_of(option(args, '--views', 'front,back'))
+    turns = turntable(args)
+    columns = min(len(views), int(option(args, '--columns', '5')))
     size = int(option(args, '--size', '240'))
     state = dict(p.split('=', 1) for p in option(args, '--state', '').split(',') if '=' in p)
     extra_jars = option(args, '--jar', many=True)
     extra_assets = option(args, '--assets', many=True)
-    animated = '--frames' in args or args and args[0].endswith(('.mp4', '.gif'))
+    animated = turns or '--frames' in args or args and args[0].endswith(('.mp4', '.gif'))
     frames = int(option(args, '--frames', '40')) if animated else 1
     fps = float(option(args, '--fps', '20'))
     if len(args) < 2:
@@ -527,16 +617,18 @@ def main():
         if not any(faces for faces, _ in pieces):
             print(f'{spec}: nothing to draw', file=sys.stderr)
         # one scale for the whole clip, so nothing grows or shrinks as it moves
-        scale = min(fit(at_time(pieces, t), views, size) for t in (0, 0.25, 0.5, 0.75))
+        scale = min(fit(at_time(pieces, t), angles_for(views, turns), size) for t in (0, 0.25, 0.5, 0.75))
         rows.append((pieces, scale))
     pictures = []
     for frame in range(frames):
         t, tick = frame / frames, frame * 20 / fps
-        views_drawn = []
+        drawn = []
         for pieces, scale in rows:
             faces = at_time(pieces, t)
-            views_drawn += [render(assets, faces, view, size, scale, tick) for view in views]
-        pictures.append(png_bytes(sheet(views_drawn, len(views))))
+            spin = 360 * turns * t
+            drawn.append([render(assets, faces, (yaw + spin, pitch), size, scale, tick,
+                                 label=name if named else None) for name, (yaw, pitch) in views])
+        pictures.append(png_bytes(layout(drawn, columns)))
     if not animated:
         with open(out, 'wb') as f:
             f.write(pictures[0])

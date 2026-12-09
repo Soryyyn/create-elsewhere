@@ -12,6 +12,33 @@ a clip a few seconds. Reach for them first, and launch the game (a client game t
 Write output to `$CLAUDE_JOB_DIR/tmp` (or `$TMPDIR`), never into the project. Show the result with `show_image` or
 `show_video`, then send the same file with `SendUserFile`. Run either tool without arguments for its full help.
 
+## Views (both tools)
+
+`--views` takes names, angles and groups, comma separated. Named views are labelled in the picture's corner, and
+views wrap after `--columns` (default 5), each model on rows of its own.
+
+| View | Seen from |
+|---|---|
+| `front`, `back` (default) | blocks: north-west and south-east; entities face south, so south-east and north-west |
+| `north`, `east`, `south`, `west` | straight at that side |
+| `top`, `bottom` | straight down, straight up |
+| `nw`, `ne`, `se`, `sw` | that corner, a little above |
+| `YAW/PITCH` | any angle: yaw 0 looks at the north side, 90 at the east; pitch 90 from above, `-30` from below |
+| `all` | the 4 corners, the 4 sides, top and bottom (10 pictures) |
+| `around` | 8 views every 45 degrees, a little above |
+| `sides` | the 4 sides, top and bottom, straight on (like a texture net) |
+
+`--turntable` (with `--turns N`, default 1) turns the camera round the model through a clip, for every view.
+Combine it with animation, e.g. a walking mob seen from all round:
+
+```bash
+python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/zombie.mp4" minecraft:zombie --walk 0.6 --turntable --frames 60
+python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/apiary.png" create_sticky:apiary --views all
+```
+
+For a quick look, use the default pair. To check every side of a new model or texture, use `all`. To show the user
+something in 3D, use a turntable.
+
 ## Blocks: `tools/block_preview.py`
 
 ```bash
@@ -30,7 +57,7 @@ Each model argument is a row; each view is a column (default `front,back`).
 Options:
 
 - `--state facing=east,antennae=true`: pick a variant or multipart parts.
-- `--views front,back,top,side`, `--size 240`.
+- `--views`, `--columns`, `--turntable`, `--size 240`: see Views above.
 - `--jar x.jar`, `--assets dir`: more places to look for assets.
 
 Models, textures and blockstates come from the project's `src/*/resources` and `src/*/generated` assets. After
@@ -82,7 +109,7 @@ builds the model layer, poses it with the model's own `setupAnim`, and writes th
 - `--walk 0.8`: walk speed, 0 to 1.
 - `--set isAngry=true`: a render state field, every frame (numbers, true/false, enums).
 - `--start idleAnimationState`: run one of the state's `AnimationState`s (keyframe-animated mobs).
-- `--frames`, `--fps`, `--views front,back,side,top`, `--size`.
+- `--frames`, `--fps`, and `--views`, `--turntable`, `--size` as above.
 
 Not drawn: layers that renderers add on top (armour, held items, saddles, glowing eyes) and tints (sheep wool). The
 stderr line says which model class and texture were used: check it when something looks off.

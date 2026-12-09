@@ -1,9 +1,9 @@
 """Renders Minecraft entity models offline, as the game builds, poses and draws them, for a quick look without launching
 the game: any vanilla mob, or a model from this project's code, standing still or moving (.mp4 or .gif).
 
-python3 -I tools/entity_preview.py out.png ENTITY [ENTITY ...] [--views front,back,side,top] [--size 240]
+python3 -I tools/entity_preview.py out.png ENTITY [ENTITY ...] [--views front,back] [--size 240]
 python3 -I tools/entity_preview.py out.mp4 ENTITY [ENTITY ...] [--frames 40] [--fps 20] [--walk 0.8]
-                                   [--set field=value] [--start field] [--model a.b.SomeModel]
+                                   [--set field=value] [--start field] [--model a.b.SomeModel] [--turntable]
 
 Each ENTITY is a row of the sheet, one picture per view:
   minecraft:bee                       a vanilla model layer (its #main layer; minecraft:zombie#helmet for another)
@@ -11,7 +11,8 @@ Each ENTITY is a row of the sheet, one picture per view:
                                       a .png file works too, e.g. a texture being painted
   code:io.github.x.SomeModel#createBodyLayer=ns:entity/some    a model from this project's code: the static method
                                       giving its LayerDefinition, and its texture
---list prints every vanilla model layer.
+--list prints every vanilla model layer. --views and --turntable work as in tools/block_preview.py; the entity faces
+south, so front (the default, with back) is from the south-east and south is straight at its face.
 
 The model is built and posed by the game's own code (tools run src/gametest/.../EntityModelExport.java through
 Gradle, without starting the game): the model class that poses a vanilla layer is found from its name (AdultBeeModel
@@ -28,11 +29,12 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from block_preview import Assets, encode, fit, gradle_jars, option, png_bytes, render, sheet, split  # noqa: E402
+from block_preview import (Assets, angles_for, encode, fit, gradle_jars, layout, option, png_bytes, render,  # noqa: E402
+                           split, turntable, views_of)
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # where the camera looks from (yaw, pitch): the entity faces south, so the front is seen from the south-east
-VIEWS = {'front': (135, 20), 'back': (-45, 20), 'side': (90, 5), 'top': (135, 60)}
+VIEWS = {'front': (135, 20), 'back': (-45, 20), 'side': (90, 5)}
 # the two lights the game shades entities with, and how much light there is anyway
 LIGHTS = [(0.2, 1.0, -0.7), (-0.2, 1.0, 0.7)]
 
@@ -100,9 +102,12 @@ def main():
     if '--list' in args:
         print(export(['--list']), end='')
         return
-    views = option(args, '--views', 'front,back').split(',')
+    named = '--views' in args
+    views = views_of(option(args, '--views', 'front,back'), VIEWS)
+    turns = turntable(args)
+    columns = min(len(views), int(option(args, '--columns', '5')))
     size = int(option(args, '--size', '240'))
-    animated = '--frames' in args or args and args[0].endswith(('.mp4', '.gif'))
+    animated = turns or '--frames' in args or args and args[0].endswith(('.mp4', '.gif'))
     frames = int(option(args, '--frames', '40')) if animated else 1
     fps = float(option(args, '--fps', '20'))
     passed = []
@@ -139,17 +144,19 @@ def main():
         posed = [faces_of(frame, texture) for frame in data['frames']]
         points = [p for pts, _, _, _ in posed[0] for p in pts]
         middle = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(3)]
-        scale = min(fit(faces, views, size, middle, VIEWS, least=1.0) for faces in posed[::max(1, len(posed) // 4)])
+        scale = min(fit(faces, angles_for(views, turns), size, middle, least=1.0)
+                    for faces in posed[::max(1, len(posed) // 4)])
         rows.append((posed, middle, scale))
 
     pictures = []
     for frame in range(frames):
-        tick = frame * 20 / fps
+        tick, spin = frame * 20 / fps, 360 * turns * frame / frames
         drawn = []
         for posed, middle, scale in rows:
             faces = posed[min(frame, len(posed) - 1)]
-            drawn += [render(assets, faces, view, size, scale, tick, middle, VIEWS) for view in views]
-        pictures.append(png_bytes(sheet(drawn, len(views))))
+            drawn.append([render(assets, faces, (yaw + spin, pitch), size, scale, tick, middle,
+                                 name if named else None) for name, (yaw, pitch) in views])
+        pictures.append(png_bytes(layout(drawn, columns)))
     if not animated:
         with open(out, 'wb') as f:
             f.write(pictures[0])
