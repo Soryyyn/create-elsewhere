@@ -62,6 +62,13 @@ tasks.named("runClientGameTest") {
     }
 }
 
+// Entity models as the game builds and poses them, for tools/entity_preview.py: runs Minecraft's model code (layer
+// definitions, setupAnim) without starting the game. bash gradlew -q exportEntityModel --args="--list"
+tasks.register("exportEntityModel", JavaExec) {
+    classpath = sourceSets.gametest.runtimeClasspath
+    mainClass = "io.github.soryyyn.sticky.gametest.EntityModelExport"
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"

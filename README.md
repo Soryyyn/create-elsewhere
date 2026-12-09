@@ -206,7 +206,20 @@ bash gradlew runClientGameTest -PhiddenTests         # scripted test + screensho
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Hive,FlightRoute   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # bees rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
+python3 -I tools/block_preview.py out.png create_sticky:apiary create:mechanical_press   # draw blocks, no game
+python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
+python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
+python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
+python3 -I tools/bee_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
 ```
+
+`tools/block_preview.py` draws block models as the game does (blockstates, parents, rotations, UVs, side shading,
+animated textures), from this project's assets, the mod jars `build.gradle` depends on and Minecraft's; parts a
+block entity renderer moves are added with `+` and moved with `@spin`, `@bob`, `@turn` and `@move`.
+`tools/entity_preview.py` draws entity models built and posed by the game's own code (`EntityModelExport` in the
+game test sources, run by `bash gradlew exportEntityModel` without starting the game): any vanilla layer, or a
+model from code, walking or with its render state set. Run either without arguments for all options; the project
+skill `minecraft-block-entity-preview` says when to use which.
 
 Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under
 `<item key>.tooltip.summary`, `.tooltip.condition1`, `.tooltip.behaviour1` and so on (`_word_` is highlighted), and

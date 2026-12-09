@@ -5,8 +5,8 @@ bee_honey.png (the bee as honey: melting through a block, going in and out of a 
 
 Run it after a Minecraft update, or after changing the palette here:
 python3 -I tools/bee_palette.py [--preview out.png]
-With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the bee model
-(tools/bee_preview.py), a row each, from the front and the back.
+With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the game's bee
+model (tools/entity_preview.py), a row each, from the front and the back.
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
 """
@@ -136,15 +136,19 @@ def main():
     write(os.path.join(PALETTES, 'bee_mechanical.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
     write(os.path.join(PALETTES, 'bee_honey.png'), png_bytes([[c + (255,) for c in palette(HONEY)]]))
     if '--preview' in sys.argv:
-        import math
-        from bee_preview import render, sheet
-        views = []
-        for mapping in ({}, dict(zip(key(), palette(MECHANICAL))), dict(zip(key(), palette(HONEY)))):
-            tex = [[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row] for row in textures['bee']]
-            dark = [[(0, 0, 0, 0)] * len(row) for row in tex]  # nothing glows
-            for yaw in (215, 35):
-                views.append(render(tex, dark, math.radians(yaw), math.radians(22), scale=9, size=(230, 180)))
-        write(sys.argv[sys.argv.index('--preview') + 1], png_bytes(sheet(views, 2)))
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            bees = []
+            for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
+                                  ('honey', dict(zip(key(), palette(HONEY))))):
+                path = os.path.join(folder, name + '.png')
+                write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
+                                       for row in textures['bee']]))
+                bees.append('minecraft:bee=' + path)
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                               'entity_preview.py'),
+                            sys.argv[sys.argv.index('--preview') + 1], *bees, '--size', '230'], check=True)
 
 
 if __name__ == '__main__':
