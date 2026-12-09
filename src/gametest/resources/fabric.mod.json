@@ -15,6 +15,7 @@
       "io.github.soryyyn.sticky.gametest.RebounderClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.WaxClientGameTest",
+      "io.github.soryyyn.sticky.gametest.HarvestClientGameTest",
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",

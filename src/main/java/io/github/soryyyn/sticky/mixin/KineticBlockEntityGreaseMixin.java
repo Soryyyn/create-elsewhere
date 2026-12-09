@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Every Create machine can hold honey grease: kept with the block, sent to the client, worn by turning. Hooked at the
+ * Every Create machine can hold wax grease: kept with the block, sent to the client, worn by turning. Hooked at the
  * head: Create's read and tick return early on some paths (tick always on the client).
  */
 @Mixin(KineticBlockEntity.class)

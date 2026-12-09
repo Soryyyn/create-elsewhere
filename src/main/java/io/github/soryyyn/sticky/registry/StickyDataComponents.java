@@ -15,7 +15,7 @@ public final class StickyDataComponents {
         DataComponentType.<List<LinkedHive>>builder().persistent(LinkedHive.CODEC.listOf())
             .networkSynchronized(LinkedHive.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
-    /** Coats left in a Honey Grease tube. */
+    /** Coats left in a Wax Grease tube. */
     public static final DataComponentType<Integer> GREASE_USES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("grease_uses"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))

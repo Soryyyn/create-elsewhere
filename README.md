@@ -84,8 +84,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   - Players and mobs an ejector throws at it bounce on too. Anything else that falls on it only lands softly, without
     fall damage, and walking over it does nothing.
   - To aim it elsewhere, break it and place it again (Create's wrench re-aiming is for ejectors only).
-- **Ponder.** Hold W over Honey Grease, a Grease Tube, the Slime Rebounder, a Honeycomb Block or an Encased Fan for
-  scenes on bulk waxing, Honey Grease and the rebounder. The Apiary and Buzzer are in Create's High Logistics
+- **Ponder.** Hold W over Wax Grease, a Grease Tube, the Slime Rebounder, a Honeycomb Block or an Encased Fan for
+  scenes on bulk waxing, Wax Grease and the rebounder. The Apiary and Buzzer are in Create's High Logistics
   tag, the Slime Rebounder in Item Transportation. (The Apiary's scenes come back after its redesign.)
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
@@ -96,13 +96,29 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   goes through its cells) waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything
   else a honeycomb can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky
   and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
-- **Honey Grease.** A tube of honey grease, like Create's super glue, holds 5 coats. Use it on a machine (sneak if
+- **Wax Grease.** A tube of wax grease, like Create's super glue, holds 5 coats. Use it on a machine (sneak if
   the machine takes items from your hand) and it needs a quarter less stress until it has turned 10,000 times: about
   39 minutes at 256 RPM, 10 hours at 16 RPM, never while it stands still. It takes a new coat once less than a
-  quarter is left. Goggles show the lower stress and the grease left; greased machines drip honey. The last coat
-  leaves an empty tube: fill it with 250 mB of honey in a spout, or craft it with a honey bottle (empty tube: iron
-  sheet + iron nugget). A Mechanical Arm can grease too: give it the tube from a chest and the machines as outputs
+  quarter is left. Goggles show the lower stress and the grease left; greased machines glint with wax. The last
+  coat leaves an empty tube: fill it with 250 mB of Molten Wax in a spout, or craft it with a honeycomb (empty
+  tube: iron sheet + iron nugget). Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the tube from a chest and the machines as outputs
   (with "Prefer First Target" and a chest last, the tube comes back once nothing needs grease).
+
+## Honey harvest
+
+How beekeepers really do it: removable combs, a knife for the wax caps, a spinning extractor.
+
+- **Comb Hive** (planks, 3 Empty Combs, planks). A beehive for vanilla bees that holds up to 4 combs instead of a
+  honey level. Every 4 loads of nectar the bees bring in cap the next Empty Comb; the comb tops stick out of the lid,
+  bare wood when empty, golden when capped. Use it with an Empty Comb to put one in; with an empty hand it gives a
+  Capped Comb (sneak: an empty one). As with a beehive, the bees get angry unless a campfire smokes them from below.
+  Hoppers, funnels and Mechanical Arms put Empty Combs in and take Capped Combs out; a comparator reads the capped
+  ones.
+- **Empty Comb** (8 sticks round a honeycomb, makes 2): a frame of wax foundation.
+- **Uncapping.** A Mechanical Saw cuts a Capped Comb into an Uncapped Comb and Wax Cappings.
+- **Extracting.** A mixer spins 250 mB of honey out of an Uncapped Comb in a basin and leaves the Empty Comb, so the
+  combs go round: hive, saw, mixer, hive.
+- **Wax Cappings.** A heated mixer melts them into 100 mB of Molten Wax.
 
 ## Honey sticks, slime bounces
 
@@ -182,7 +198,12 @@ The numbers are in `StickyConfig`.
   `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
-- Honey Grease and the empty tube: `textures/item/honey_grease.png`, `textures/item/grease_tube.png`.
+- Wax Grease and the empty tube: `textures/item/wax_grease.png`, `textures/item/grease_tube.png`.
+- Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops
+  in the lid are `models/block/comb_hive_comb[_capped]_{1..4}.json` (parts of the multipart
+  `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3
+  the top). The combs and cappings: `textures/item/{empty,capped,uncapped}_comb.png`, `textures/item/wax_cappings.png`.
+  All written by `tools/harvest_textures.py`.
 - Slime Rebounder: `models/block/slime_rebounder.json`, built from Create's andesite casing and the vanilla slime
   block textures (by reference, nothing copied): a casing base, a backboard on the side opposite the throw and a
   slime cube with an inner core like the slime block's. Facing north it throws north, so the backboard is south.

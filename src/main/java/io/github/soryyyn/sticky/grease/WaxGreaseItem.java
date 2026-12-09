@@ -16,13 +16,13 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * A tube of honey grease, like Create's super glue: use it on a machine to grease it (see {@link Grease}). It holds
- * {@link #USES} coats; the last one leaves an empty tube for a spout (or a honey bottle) to fill again.
+ * A tube of wax grease, like Create's super glue: use it on a machine to grease it (see {@link Grease}). It holds
+ * {@link #USES} coats; the last one leaves an empty tube for a spout (Molten Wax) or a honeycomb to fill again.
  */
-public class HoneyGreaseItem extends Item {
+public class WaxGreaseItem extends Item {
     public static final int USES = 5;
 
-    public HoneyGreaseItem(Properties properties) {
+    public WaxGreaseItem(Properties properties) {
         super(properties.stacksTo(1).component(StickyDataComponents.GREASE_USES, USES));
     }
 
@@ -73,13 +73,13 @@ public class HoneyGreaseItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return 0xF2B627;
+        return 0xE8C860;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("item.create_sticky.honey_grease.uses", uses(stack), USES)
+        tooltip.accept(Component.translatable("item.create_sticky.wax_grease.uses", uses(stack), USES)
             .withStyle(ChatFormatting.GOLD));
     }
 }

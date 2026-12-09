@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LevelEvent;
 
 /**
- * Honey grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
- * through it quicker, a stopped one keeps it. Applied with a Honey Grease tube, by hand or by a Mechanical Arm.
+ * Wax grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
+ * through it quicker, a stopped one keeps it. Applied with a Wax Grease tube, by hand or by a Mechanical Arm.
  */
 public final class Grease {
     /** Turns a fresh coat lasts. */
@@ -67,7 +67,7 @@ public final class Grease {
         machine.setChanged();
     }
 
-    /** Every tick, on both sides: wear the grease by the turns made; honey drips off greased machines. */
+    /** Every tick, on both sides: wear the grease by the turns made; greased machines glint with wax. */
     public static void tick(KineticBlockEntity machine) {
         float left = left(machine);
         Level level = machine.getLevel();
@@ -75,7 +75,7 @@ public final class Grease {
             return;
         float speed = Math.abs(machine.getSpeed());
         if (level.isClientSide()) {
-            drip(level, machine.getBlockPos());
+            shine(level, machine.getBlockPos());
             if (speed > 0)
                 ((GreasedMachine) machine).create_sticky$setGrease(Math.max(0, left - speed / 1200));
             return;
@@ -95,11 +95,12 @@ public final class Grease {
             machine.sendData();
     }
 
-    private static void drip(Level level, BlockPos pos) {
+    /** Now and then a waxy glint somewhere on the machine. */
+    private static void shine(Level level, BlockPos pos) {
         RandomSource random = level.getRandom();
-        if (random.nextFloat() > 0.02f)
+        if (random.nextFloat() > 0.03f)
             return;
-        level.addParticle(ParticleTypes.DRIPPING_HONEY, pos.getX() + 0.2 + random.nextDouble() * 0.6,
-            pos.getY() - 0.02, pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0, 0);
+        level.addParticle(ParticleTypes.WAX_ON, pos.getX() - 0.05 + random.nextDouble() * 1.1,
+            pos.getY() - 0.05 + random.nextDouble() * 1.1, pos.getZ() - 0.05 + random.nextDouble() * 1.1, 0, 0, 0);
     }
 }

@@ -3,10 +3,10 @@
   "category": "misc",
   "ingredients": [
     "create_sticky:grease_tube",
-    "minecraft:honey_bottle"
+    "minecraft:honeycomb"
   ],
   "result": {
     "count": 1,
-    "id": "create_sticky:honey_grease"
+    "id": "create_sticky:wax_grease"
   }
 }

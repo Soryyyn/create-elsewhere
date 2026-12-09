@@ -8,7 +8,7 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
 3. ~~Apiary and Mechanical Bees redesign: single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board,
    Buzzer~~ (built, see the README)
-4. Honey harvest, Wax Grease
+4. ~~Honey harvest, Wax Grease~~ (built, see the README)
 5. Magma Burner, Magma Brulee, Heat Pipe
 6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
 7. Detonation Chamber, Mining Charges, Brimstone Glass
@@ -84,31 +84,6 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   - Real-world precedent: laptops carry heat from the chip to the fan in copper heat pipes, and district heating runs
     a whole town from a few boiler houses.
 - **Blaze Frame** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
-
-## Honey harvest & Molten Wax
-
-Honey and wax fuel most of the mod (Mechanical Bees, Honey Grease, Royal Jelly, Beeswax Polish, Wax Cylinders), but
-vanilla only gives honey a bottle at a time. This is how beekeepers really harvest: removable frames, a knife to cut
-the wax caps off, and a spinning extractor (invented in 1865).
-
-- **Frame Hive:** a beehive that vanilla bees live in. Instead of a honey level it fills its 4 frames with comb. Full
-  frames come out by funnel or Mechanical Arm; empty frames go back in.
-- **Uncapping:** Create's Mechanical Saw cuts the wax caps off a full frame: an uncapped frame and wax cappings.
-- **Extracting:** a mixer spins uncapped frames in a basin: honey (fluid) and the empty frame. No new machine.
-- Frames are reused, so a Frame Hive, a saw and a mixer make a loop on belts or with a Mechanical Arm.
-- **Molten Wax** (built: honeycomb in a heated mixer): wax cappings melt into it too.
-
-## Wax Grease (replaces Honey Grease)
-
-Honey sticks, so it doesn't belong in a bearing; wax does. Woodworkers wax drawer runners and saw blades, and cyclists
-hot-wax their chains so they run cleaner and longer than with oil.
-
-- Works like Honey Grease today: a Grease Tube holds 5 coats; a coated machine needs a quarter less stress until it
-  has turned 10,000 times, and takes a new coat once less than a quarter is left. A Mechanical Arm can still grease.
-- Works on every machine that takes stress, chain drives and Chain Conveyors included.
-- **Refill:** a spout fills an empty tube with 250 mB of Molten Wax, or craft it with a honeycomb.
-- Greased machines show a waxy shine instead of dripping honey; goggles show the lower stress and the wax left.
-- Gives Molten Wax a big, steady use, which ties the honey harvest back to the factory's machines.
 
 ## Slime Bumper
 

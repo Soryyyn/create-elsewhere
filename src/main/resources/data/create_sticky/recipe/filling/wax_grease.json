@@ -2,11 +2,11 @@
   "type": "create:filling",
   "ingredient": "create_sticky:grease_tube",
   "fluid_ingredient": {
-    "type": "fluid_tag",
+    "type": "fluid_stack",
     "amount": 20250,
-    "fluid_tag": "#c:honey"
+    "fluid": "create_sticky:molten_wax"
   },
   "result": {
-    "id": "create_sticky:honey_grease"
+    "id": "create_sticky:wax_grease"
   }
 }

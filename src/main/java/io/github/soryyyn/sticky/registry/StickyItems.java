@@ -1,6 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
-import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
+import io.github.soryyyn.sticky.grease.WaxGreaseItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.buzzer.BuzzerItem;
 import java.util.function.Function;
@@ -46,9 +46,20 @@ public final class StickyItems {
         io.github.soryyyn.sticky.wax.PatinaSprayItem::new);
     public static final Item SPRAY_BOTTLE = register("spray_bottle", properties -> new Item(properties.stacksTo(16)));
     /** Greases a machine for less stress; 5 coats, then it's an empty tube. */
-    public static final HoneyGreaseItem HONEY_GREASE = register("honey_grease", HoneyGreaseItem::new);
-    /** An empty Honey Grease tube: fill it with honey (spout, or a honey bottle). */
+    public static final WaxGreaseItem WAX_GREASE = register("wax_grease", WaxGreaseItem::new);
+    /** An empty Wax Grease tube: fill it with Molten Wax (spout, or a honeycomb). */
     public static final Item GREASE_TUBE = register("grease_tube", Item::new);
+
+    /** A hive for vanilla bees that fills combs. */
+    public static final BlockItem COMB_HIVE = registerBlock("comb_hive", StickyBlocks.COMB_HIVE);
+    /** A comb frame without honey: goes into a Comb Hive. */
+    public static final Item EMPTY_COMB = register("empty_comb", properties -> new Item(properties.stacksTo(16)));
+    /** A comb full of honey under wax caps, out of a Comb Hive; a Mechanical Saw uncaps it. */
+    public static final Item CAPPED_COMB = register("capped_comb", properties -> new Item(properties.stacksTo(16)));
+    /** A comb with its caps cut off; a mixer spins the honey out of it. */
+    public static final Item UNCAPPED_COMB = register("uncapped_comb", properties -> new Item(properties.stacksTo(16)));
+    /** The wax caps a saw cuts off a comb; a heated mixer melts them into Molten Wax. */
+    public static final Item WAX_CAPPINGS = register("wax_cappings", Item::new);
 
     private StickyItems() {
     }

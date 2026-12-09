@@ -9,7 +9,7 @@ import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPointType
 import io.github.soryyyn.sticky.grease.Grease;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.grease.GreasedMachine;
-import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
+import io.github.soryyyn.sticky.grease.WaxGreaseItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -53,7 +53,7 @@ import org.slf4j.Logger;
 
 /**
  * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
- * turns string into candles; mobs in the stream get slow), and Honey Grease: a greased machine puts a quarter less
+ * turns string into candles; mobs in the stream get slow), and Wax Grease: a greased machine puts a quarter less
  * stress on its network until it wears off; a Mechanical Arm can bring the tube.
  */
 public class HoneyClientGameTest implements FabricClientGameTest {
@@ -131,7 +131,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             });
             context.takeScreenshot("bulk_waxing_done");
 
-            // Honey Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time
+            // Wax Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time
             float[] stress = new float[1];
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(GREASE_MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
@@ -144,21 +144,21 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(stress[0] > 0 && !Grease.greased(mixer), "the mixer loads its network: " + stress[0]);
                 ServerPlayer player = player(s);
                 player.setGameMode(GameType.SURVIVAL);
-                InteractionResult first = use(s, GREASE_MIXER, new ItemStack(StickyItems.HONEY_GREASE));
+                InteractionResult first = use(s, GREASE_MIXER, new ItemStack(StickyItems.WAX_GREASE));
                 float greased = mixer.getOrCreateNetwork().calculateStress();
                 check(first.consumesAction() && Grease.greased(mixer), "the tube greases the mixer: " + first);
                 check(Math.abs(greased - stress[0] * 0.75f) < 0.01f, "a quarter less stress: " + stress[0] + " -> "
                     + greased);
-                check(HoneyGreaseItem.uses(player.getMainHandItem()) == 4, "one coat used: "
-                    + HoneyGreaseItem.uses(player.getMainHandItem()));
+                check(WaxGreaseItem.uses(player.getMainHandItem()) == 4, "one coat used: "
+                    + WaxGreaseItem.uses(player.getMainHandItem()));
                 InteractionResult second = player.gameMode.useItemOn(player, s.overworld(), player.getMainHandItem(),
                     InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(GREASE_MIXER), Direction.NORTH,
                         GREASE_MIXER, false));
-                check(!second.consumesAction() && HoneyGreaseItem.uses(player.getMainHandItem()) == 4,
+                check(!second.consumesAction() && WaxGreaseItem.uses(player.getMainHandItem()) == 4,
                     "no second coat while greased: " + second);
-                ItemStack last = new ItemStack(StickyItems.HONEY_GREASE);
+                ItemStack last = new ItemStack(StickyItems.WAX_GREASE);
                 last.set(io.github.soryyyn.sticky.registry.StickyDataComponents.GREASE_USES, 1);
-                check(HoneyGreaseItem.useUp(last).is(StickyItems.GREASE_TUBE), "the last coat leaves an empty tube");
+                check(WaxGreaseItem.useUp(last).is(StickyItems.GREASE_TUBE), "the last coat leaves an empty tube");
                 player.setGameMode(GameType.CREATIVE);
                 // nearly worn: at 256 RPM a turn takes under 5 ticks
                 ((GreasedMachine) mixer).create_sticky$setGrease(5);
@@ -177,12 +177,12 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(point instanceof GreaseArmPoint, "the arm sees the mixer as a grease target: " + point);
                 check(ArmInteractionPointType.getPrimaryType(level, GREASE_MILLSTONE,
                     level.getBlockState(GREASE_MILLSTONE)) != GreaseArmPoint.TYPE, "the millstone stays a millstone");
-                ItemStack tube = new ItemStack(StickyItems.HONEY_GREASE);
+                ItemStack tube = new ItemStack(StickyItems.WAX_GREASE);
                 ItemStack apple = new ItemStack(Items.APPLE);
                 check(point.insert(null, apple, true) == apple, "the arm only greases with a tube");
                 ItemStack back = point.insert(null, tube, false);
-                check(Grease.greased(kinetic(s, GREASE_MIXER)) && HoneyGreaseItem.uses(back) == 4,
-                    "the arm greases and keeps the tube: " + HoneyGreaseItem.uses(back));
+                check(Grease.greased(kinetic(s, GREASE_MIXER)) && WaxGreaseItem.uses(back) == 4,
+                    "the arm greases and keeps the tube: " + WaxGreaseItem.uses(back));
                 check(point.insert(null, back, true) == back, "and refuses a second coat");
             });
 

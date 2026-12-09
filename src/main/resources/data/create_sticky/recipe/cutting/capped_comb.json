@@ -1,0 +1,13 @@
+{
+  "type": "create:cutting",
+  "ingredient": "create_sticky:capped_comb",
+  "processing_time": 60,
+  "results": [
+    {
+      "id": "create_sticky:uncapped_comb"
+    },
+    {
+      "id": "create_sticky:wax_cappings"
+    }
+  ]
+}

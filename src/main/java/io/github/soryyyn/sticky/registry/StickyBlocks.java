@@ -46,6 +46,14 @@ public final class StickyBlocks {
             .strength(2.0F)
             .noOcclusion());
 
+    /** A beehive for vanilla bees that fills combs instead of a honey level. */
+    public static final io.github.soryyyn.sticky.harvest.CombHiveBlock COMB_HIVE = register("comb_hive",
+        io.github.soryyyn.sticky.harvest.CombHiveBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .sound(SoundType.WOOD)
+            .strength(0.6F)
+            .ignitedByLava());
+
     private StickyBlocks() {
     }
 

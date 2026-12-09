@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:item/honey_grease"
+    "model": "create_sticky:item/wax_grease"
   }
 }

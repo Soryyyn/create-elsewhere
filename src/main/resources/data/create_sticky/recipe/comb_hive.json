@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "CCC",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "create_sticky:empty_comb"
+  },
+  "result": {
+    "count": 1,
+    "id": "create_sticky:comb_hive"
+  }
+}

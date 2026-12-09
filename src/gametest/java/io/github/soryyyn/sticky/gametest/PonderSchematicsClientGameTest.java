@@ -60,7 +60,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(o.offset(4, 1, 2), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.WEST));
             }),
-            new Schematic("honey_grease", new Vec3i(5, 3, 5), (level, o) -> {
+            new Schematic("wax_grease", new Vec3i(5, 3, 5), (level, o) -> {
                 plate(level, o, 5, null);
                 level.setBlockAndUpdate(o.offset(2, 1, 2), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.UP));

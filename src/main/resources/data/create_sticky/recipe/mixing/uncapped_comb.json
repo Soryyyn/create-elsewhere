@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "create_sticky:uncapped_comb"
+  ],
+  "results": [
+    {
+      "id": "create_sticky:empty_comb"
+    }
+  ],
+  "fluid_results": [
+    {
+      "amount": 20250,
+      "id": "create:honey"
+    }
+  ]
+}

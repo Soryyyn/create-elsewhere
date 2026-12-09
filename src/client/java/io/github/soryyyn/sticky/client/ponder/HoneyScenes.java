@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** Ponder scenes of the honey things: Bulk Waxing and Honey Grease. */
+/** Ponder scenes of the honey things: Bulk Waxing and Wax Grease. */
 final class HoneyScenes {
     private HoneyScenes() {
     }
@@ -88,10 +88,10 @@ final class HoneyScenes {
             scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.WAX_ON, Vec3.ZERO), 3, 3);
     }
 
-    /** honey_grease: a creative motor (2, 1, 2) facing up, driving a millstone (2, 2, 2). */
+    /** wax_grease: a creative motor (2, 1, 2) facing up, driving a millstone (2, 2, 2). */
     static void grease(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("honey_grease", "Greasing machines with Honey Grease");
+        scene.title("wax_grease", "Greasing machines with Wax Grease");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(10);
@@ -105,10 +105,10 @@ final class HoneyScenes {
 
         Vec3 side = util.vector().blockSurface(machine, Direction.WEST);
         scene.overlay().showControls(side, Pointing.LEFT, 40).rightClick().whileSneaking()
-            .withItem(new ItemStack(StickyItems.HONEY_GREASE));
+            .withItem(new ItemStack(StickyItems.WAX_GREASE));
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("Use Honey Grease on a machine (sneak if it takes items)")
+            .text("Use Wax Grease on a machine (sneak if it takes items)")
             .pointAt(side)
             .placeNearTarget()
             .attachKeyFrame();
@@ -124,7 +124,7 @@ final class HoneyScenes {
             .attachKeyFrame();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("Refill it with honey in a spout, or with a honey bottle")
+            .text("Refill it with Molten Wax in a spout, or with a honeycomb")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
@@ -134,12 +134,12 @@ final class HoneyScenes {
         scene.markAsFinished();
     }
 
-    /** Honey dripping off a greased machine for {@code ticks}. */
+    /** The waxy shine on a greased machine for {@code ticks}. */
     private static void drip(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos machine, int ticks) {
         for (int t = 0; t < ticks; t += 20) {
-            scene.effects().emitParticles(util.vector().of(machine.getX() + 0.5, machine.getY() + 0.1,
+            scene.effects().emitParticles(util.vector().of(machine.getX() + 0.5, machine.getY() + 0.9,
                     machine.getZ() + 0.5),
-                scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.DRIPPING_HONEY, Vec3.ZERO), 1, 1);
+                scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.WAX_ON, Vec3.ZERO), 1, 1);
             scene.idle(20);
         }
     }

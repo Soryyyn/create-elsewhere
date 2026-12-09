@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SHS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "H": "minecraft:honeycomb"
+  },
+  "result": {
+    "count": 2,
+    "id": "create_sticky:empty_comb"
+  }
+}

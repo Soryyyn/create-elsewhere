@@ -1,0 +1,215 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "box_uv": false,
+  "model_format": "java_block"
+ },
+ "name": "comb_hive",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": false,
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0,
+     "cullface": "north"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1,
+     "cullface": "east"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1,
+     "cullface": "south"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1,
+     "cullface": "west"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 2,
+     "cullface": "up"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 3,
+     "cullface": "down"
+    }
+   },
+   "type": "cube",
+   "uuid": "18c84a24-dc63-48cb-8c6f-ab1111e53489"
+  }
+ ],
+ "outliner": [
+  "18c84a24-dc63-48cb-8c6f-ab1111e53489"
+ ],
+ "textures": [
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/comb_hive/comb_hive_front.png",
+   "name": "comb_hive_front.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "front",
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "9565bb95-ac65-4ef4-85b6-309c243640ec",
+   "relative_path": "comb_hive_front.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR4nGN4tKfmPyWY4cSsqP+UYIYsK7n/lGCGGD2J/10hBiimLsiwAjsPn80gPSC9cANAmkjBWA3AZyO6izAMIBRYMAtgBpFsAMEwwOZMfN6ifiBisxVfVOI0QEuICy+GWUC2AQRdQCjzwNRQNxApwQAtTU6/lgGGCwAAAABJRU5ErkJggg=="
+  },
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/comb_hive/comb_hive_side.png",
+   "name": "comb_hive_side.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "side",
+   "particle": true,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "ed563d44-91db-43c6-af4f-0ec705518342",
+   "relative_path": "comb_hive_side.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nGN4tKfmPyWY4cSsqP+UYIYsK7n/lGCGGD2J/10hBiimLsiwAjsPn80gPSC9cANAmkjBWA3AZyO6izAMIBRYMAtgBpFsAMEwwOZMfN6ifiBisxVfVJIUBsgGwSwgKxCRDSLJAPTABBlE3UCkBAMAiyNjcU6QSG4AAAAASUVORK5CYII="
+  },
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/comb_hive/comb_hive_top.png",
+   "name": "comb_hive_top.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "top",
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "f8b7e6fa-8aa6-4b89-bd66-f3743d5d52e5",
+   "relative_path": "comb_hive_top.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR4nGOI0ZP4TwlmABEnZkX91xLiAuMFGVZw9qM9NShy6OrgBoAUYjMApIEoA3C5ACSObDhZBlDsgoE3AJ2P1QBkRTT1Anp0D5FAxCVHHxcQnZkowQD66choeClNHAAAAABJRU5ErkJggg=="
+  },
+  {
+   "path": "/Users/soryn/projects/private/create-sticky-situation/models/blocks/comb_hive/comb_hive_bottom.png",
+   "name": "comb_hive_bottom.png",
+   "folder": "block",
+   "namespace": "create_sticky",
+   "id": "bottom",
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "396e83ad-408c-4a23-a090-fded905b162c",
+   "relative_path": "comb_hive_bottom.png",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR4nGOI0ZP4TwlmABFdIQZwvCDDCoWPTw5uACmasBpAiiZkORQDyHEFThcQayCGAaS6Aq8LiDFwNBqHVzRSggEgBvlwrxEOpwAAAABJRU5ErkJggg=="
+  }
+ ]
+}

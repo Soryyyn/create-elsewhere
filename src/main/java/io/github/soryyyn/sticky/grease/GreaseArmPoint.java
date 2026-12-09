@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A Mechanical Arm can carry a Honey Grease tube to machines: a machine that wants grease takes a coat and hands the
+ * A Mechanical Arm can carry a Wax Grease tube to machines: a machine that wants grease takes a coat and hands the
  * tube back; one that doesn't refuses it, so the arm takes the tube on (back to a chest, once nothing needs grease).
  * Machines that are already an arm target of their own (millstone, saw, ...) stay that.
  */
@@ -47,11 +47,11 @@ public final class GreaseArmPoint extends AllArmInteractionPointTypes.DepositOnl
 
     @Override
     public ItemStack insert(ArmBlockEntity arm, ItemStack stack, boolean simulate) {
-        if (!stack.is(StickyItems.HONEY_GREASE) || !(level.getBlockEntity(pos) instanceof KineticBlockEntity machine)
+        if (!stack.is(StickyItems.WAX_GREASE) || !(level.getBlockEntity(pos) instanceof KineticBlockEntity machine)
             || !Grease.wantsGrease(machine))
             return stack;
         if (!simulate)
             Grease.apply(machine);
-        return HoneyGreaseItem.useUp(stack);
+        return WaxGreaseItem.useUp(stack);
     }
 }

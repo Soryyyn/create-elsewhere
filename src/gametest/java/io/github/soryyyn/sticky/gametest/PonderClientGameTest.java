@@ -47,7 +47,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
 
     static {
         SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
-        SCREENS.put(StickyItems.HONEY_GREASE, 1);
+        SCREENS.put(StickyItems.WAX_GREASE, 1);
         SCREENS.put(StickyItems.SLIME_REBOUNDER, 1);
     }
 

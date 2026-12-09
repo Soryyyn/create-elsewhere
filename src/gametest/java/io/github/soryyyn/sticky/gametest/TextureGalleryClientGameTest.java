@@ -37,8 +37,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -4 12 " + (Y + 8) + " 30 minecraft:air",
-                "fill -12 " + (Y - 1) + " -4 12 " + Y + " 30 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 12 " + (Y + 8) + " 36 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 12 " + Y + " 36 minecraft:smooth_stone",
                 // step 1, Honey Look: the back row (z 0)
                 "setblock -6 " + row + " 0 minecraft:sticky_piston[facing=south]",
                 "setblock -4 " + row + " -1 minecraft:sticky_piston[facing=south,extended=true]",
@@ -67,7 +67,14 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 2 " + row + " 16 create_sticky:apiary[facing=south,blaze_frame=true,chorus_frame=true,"
                     + "compass_frame=true]",
                 item(4, row, "mechanical_bee"), item(6, row, "blaze_frame"),
-                item(8, row, "chorus_frame"), item(10, row, "compass_frame")))
+                item(8, row, "chorus_frame"), item(10, row, "compass_frame"),
+                // step 4, harvest: the fourth row (z 24), Comb Hives with more and more combs in them
+                "setblock -6 " + row + " 24 create_sticky:comb_hive[facing=south]",
+                "setblock -4 " + row + " 24 create_sticky:comb_hive[facing=south,combs=2]",
+                "setblock -2 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=2]",
+                "setblock 0 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=4]",
+                item(2, row, 24, "empty_comb"), item(4, row, 24, "capped_comb"), item(6, row, 24, "uncapped_comb"),
+                item(8, row, 24, "wax_cappings"), item(10, row, 24, "wax_grease")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -78,7 +85,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {7.5, Y, 8, "Molten Wax flowing"},
                 {-6, row, 16, "Apiary"}, {-4, row, 16, "Blaze Frame"}, {-2, row, 16, "Chorus Frame"},
                 {0, row, 16, "Compass Frame"}, {2, row, 16, "All upgrades"}, {4, row, 16, "Mechanical Bee"},
-                {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"}})
+                {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"},
+                {-6, row, 24, "Comb Hive"}, {-4, row, 24, "2 empty combs"}, {-2, row, 24, "2 capped, 2 empty"},
+                {0, row, 24, "4 capped"}, {2, row, 24, "Empty Comb"}, {4, row, 24, "Capped Comb"},
+                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Wax Grease"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -94,7 +104,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 player.getInventory().clearContent();
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(s.overworld(), 0.5, Y + 6.0, 26.5, Set.of(), 180, 22, true);
+                player.teleportTo(s.overworld(), 0.5, Y + 8.0, 34.5, Set.of(), 180, 24, true);
             });
             context.runOnClient(mc -> {
                 // no hotbar or hand: only the blocks
@@ -139,6 +149,15 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 2.4, Set.of(), 180, 36, true));
             settle(context);
             context.takeScreenshot("gallery_frogport");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 2.0, Y + 1.0,
+                30.6, Set.of(), 180, 14, true));
+            settle(context);
+            context.takeScreenshot("gallery_harvest_row");
+            // the Comb Hives from above their front: the comb tops in the lids
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -2.5, Y + 2.4,
+                27.6, Set.of(), 180, 40, true));
+            settle(context);
+            context.takeScreenshot("gallery_harvest_close");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
@@ -149,7 +168,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
 
     /** An item shown floating over the floor at x, z 16, turned to the camera. */
     private static String item(int x, int y, String id) {
-        return "summon minecraft:item_display " + (x + 0.5) + " " + (y + 0.5) + " 16.5 {item:{id:\"create_sticky:" + id
+        return item(x, y, 16, id);
+    }
+
+    /** An item shown floating over the floor at x, z, turned to the camera. */
+    private static String item(int x, int y, int z, String id) {
+        return "summon minecraft:item_display " + (x + 0.5) + " " + (y + 0.5) + " " + (z + 0.5) + " {item:{id:\"create_sticky:" + id
             + "\",count:1},billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
             + "translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}";
     }

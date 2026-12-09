@@ -71,7 +71,7 @@ def grease_tube(fill):
     return rows
 
 
-png(os.path.join(ROOT, 'item', 'honey_grease.png'), grease_tube(True))
+png(os.path.join(ROOT, 'item', 'wax_grease.png'), grease_tube(True))
 png(os.path.join(ROOT, 'item', 'grease_tube.png'), grease_tube(False))
 
 

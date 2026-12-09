@@ -44,8 +44,13 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.WAX_RECORDER);
                 output.accept(StickyItems.CYLINDER_PLAYER);
                 output.accept(StickyItems.SLIME_REBOUNDER);
-                output.accept(StickyItems.HONEY_GREASE);
+                output.accept(StickyItems.WAX_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);
+                output.accept(StickyItems.COMB_HIVE);
+                output.accept(StickyItems.EMPTY_COMB);
+                output.accept(StickyItems.CAPPED_COMB);
+                output.accept(StickyItems.UNCAPPED_COMB);
+                output.accept(StickyItems.WAX_CAPPINGS);
                 // and what the mod works with: what bees make
                 output.accept(Items.HONEY_BOTTLE);
                 output.accept(AllItems.HONEY_BUCKET);
