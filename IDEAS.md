@@ -75,16 +75,29 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   well; compacting turns it back into magma cream. Can also combine lava and magma cream in a mixer to get liquid magma
 - **Magma Burner:** a caged magma cube, Create's Blaze Burner for magma cubes. Use the empty Magma Burner on a magma
   cube to catch it, like an empty blaze burner catches a blaze. It heats the basin or boiler above it like a fueled
-  blaze burner, with no blaze needed. Superheating stays with the blaze burner and blaze cake.
-  - **It eats any item,** by hand, funnel, chute or belt: overflow, cobblestone, rotten flesh, seeds, dirt. Furnace
-    fuels burn for their furnace time, anything else for about 2 s. So it destroys a factory's junk and turns it into
-    heat at the same time.
+  blaze burner, with no blaze needed. A Magma Brulee superheats it, like a blaze cake does a blaze burner.
+  - **It eats any item,** by hand, funnel, chute or belt: overflow, cobblestone, rotten flesh, seeds, dirt. So it
+    destroys a factory's junk and turns it into heat at the same time. Every item heats to the same level; what it's
+    fed only changes how long the heat lasts:
+    - junk (anything that isn't fuel): 5 s
+    - wood (logs, planks, sticks, wooden items): 15 s
+    - coal and charcoal: 30 s (a block of coal 270 s)
+    - lava bucket: 60 s
+    - magma cream: 90 s, the cube's favourite
   - **Or Liquid Magma by pipe,** so one tank heats a whole row of basins and boilers.
   - **Its size is the fuel gauge:** the cube grows from small to medium to large as it's fed and shrinks as it burns.
     Once it's full it takes nothing more, so funnels back up and overflow can go elsewhere.
   - Real-world precedent: waste-to-energy plants (Copenhagen's Copenhill burns the city's trash for heat and power),
     and geothermal plants that pump hot fluid up from deep underground.
   - Similar mods: Create: Blaze Burner Fuels and Burn Everything add a few fuels; nothing takes any item or voids junk.
+- **Magma Brulee:** the Magma Burner's blaze cake. Creme brulee means "burnt cream": magma cream is the cream. Mix
+  magma cream, an egg and a honey bottle into a Brulee Base, then a spout pours 250 mB of Liquid Magma over it to burn
+  the top, like the torched sugar on a real creme brulee. Fed to a Magma Burner it superheats it for a while.
+- **Heat Pipe:** a copper pipe from the side of a Magma Burner or a Blaze Burner. The basin or boiler on its far end is
+  heated as if the burner sat under it, so burners can stay together in one boiler room and big boilers no longer
+  need a burner under every block. No free heat: every extra block a burner heats makes it burn fuel that much faster
+  (two targets, twice the fuel). Real-world precedent: laptops carry heat from the chip to the fan in copper heat
+  pipes, and boiler houses heat whole factories.
 - **Fire Resistant Wings** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
 
 ## Honey harvest & Molten Wax
