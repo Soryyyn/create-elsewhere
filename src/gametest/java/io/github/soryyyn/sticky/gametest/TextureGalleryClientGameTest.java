@@ -5,6 +5,9 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.animatedContainer.AnimatedContainerBehaviour;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.magma.MagmaBurnerBlockEntity;
+import io.github.soryyyn.sticky.magma.MagmaBurnerMode;
+import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -12,6 +15,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 
 /**
@@ -37,8 +42,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -4 12 " + (Y + 8) + " 36 minecraft:air",
-                "fill -12 " + (Y - 1) + " -4 12 " + Y + " 36 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 10) + " 44 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 44 minecraft:smooth_stone",
                 // step 1, Honey Look: the back row (z 0)
                 "setblock -6 " + row + " 0 minecraft:sticky_piston[facing=south]",
                 "setblock -4 " + row + " -1 minecraft:sticky_piston[facing=south,extended=true]",
@@ -74,7 +79,16 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock -2 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=2]",
                 "setblock 0 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=4]",
                 item(2, row, 24, "empty_comb"), item(4, row, 24, "capped_comb"), item(6, row, 24, "uncapped_comb"),
-                item(8, row, 24, "wax_cappings"), item(10, row, 24, "wax_grease")))
+                item(8, row, 24, "wax_cappings"), item(10, row, 24, "wax_grease"),
+                // step 5, magma: the fifth row (z 32), burners empty, cold, heated, superheated and dispersing
+                "setblock -6 " + row + " 32 create_sticky:empty_magma_burner",
+                "setblock -4 " + row + " 32 create_sticky:magma_burner",
+                "setblock -2 " + row + " 32 create_sticky:magma_burner",
+                "setblock 0 " + row + " 32 create_sticky:magma_burner",
+                "setblock 2 " + row + " 32 create_sticky:magma_burner",
+                item(4, row, 32, "liquid_magma_bucket"), item(6, row, 32, "brulee_base"),
+                item(8, row, 32, "magma_brulee"),
+                "fill 10 " + Y + " 32 11 " + Y + " 33 create_sticky:liquid_magma"))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -88,7 +102,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"},
                 {-6, row, 24, "Comb Hive"}, {-4, row, 24, "2 empty combs"}, {-2, row, 24, "2 capped, 2 empty"},
                 {0, row, 24, "4 capped"}, {2, row, 24, "Empty Comb"}, {4, row, 24, "Capped Comb"},
-                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Wax Grease"}})
+                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Wax Grease"},
+                {-6, row, 32, "Empty Magma Burner"}, {-4, row, 32, "Cold, small"}, {-2, row, 32, "Heated, medium"},
+                {0, row, 32, "Superheated, large"}, {2, row, 32, "Dispersing"}, {4, row, 32, "Liquid Magma Bucket"},
+                {6, row, 32, "Brulee Base"}, {8, row, 32, "Magma Brulee"}, {10.5, Y, 32.5, "Liquid Magma"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -99,12 +116,23 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof ApiaryBlockEntity hive)
                         hive.honey().fill(hive.honey().capacityMillibuckets() * i / 4);
             });
+            // the burners: no fuel (small cube), a block of coal (medium), coal blocks and a brulee (large, superheated)
+            server.runOnServer(s -> {
+                if (s.overworld().getBlockEntity(new BlockPos(-2, Y + 1, 32)) instanceof MagmaBurnerBlockEntity heated)
+                    heated.feedByHand(new ItemStack(Items.COAL_BLOCK));
+                if (s.overworld().getBlockEntity(new BlockPos(0, Y + 1, 32)) instanceof MagmaBurnerBlockEntity hot) {
+                    hot.feedByHand(new ItemStack(Items.COAL_BLOCK));
+                    hot.feedByHand(new ItemStack(StickyItems.MAGMA_BRULEE));
+                }
+                if (s.overworld().getBlockEntity(new BlockPos(2, Y + 1, 32)) instanceof MagmaBurnerBlockEntity trash)
+                    trash.setMode(MagmaBurnerMode.DISPERSE);
+            });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 player.getInventory().clearContent();
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(s.overworld(), 0.5, Y + 8.0, 34.5, Set.of(), 180, 24, true);
+                player.teleportTo(s.overworld(), 0.5, Y + 10.0, 43.5, Set.of(), 180, 26, true);
             });
             context.runOnClient(mc -> {
                 // no hotbar or hand: only the blocks
@@ -158,6 +186,15 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 27.6, Set.of(), 180, 40, true));
             settle(context);
             context.takeScreenshot("gallery_harvest_close");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 2.0, Y + 1.0,
+                38.6, Set.of(), 180, 14, true));
+            settle(context);
+            context.takeScreenshot("gallery_magma_row");
+            // the burners close, from above their front: the cubes in their cages
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -2.0, Y + 2.2,
+                35.4, Set.of(), 180, 38, true));
+            settle(context);
+            context.takeScreenshot("gallery_magma_close");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

@@ -1,0 +1,19 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "minecraft:magma_cream"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 8100,
+      "fluid": "minecraft:lava"
+    }
+  ],
+  "fluid_results": [
+    {
+      "amount": 16200,
+      "id": "create_sticky:liquid_magma"
+    }
+  ]
+}

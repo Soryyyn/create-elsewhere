@@ -54,6 +54,24 @@ public final class StickyBlocks {
             .strength(0.6F)
             .ignitedByLava());
 
+    /** A Magma Burner's cage without a cube. */
+    public static final io.github.soryyyn.sticky.magma.EmptyMagmaBurnerBlock EMPTY_MAGMA_BURNER = register(
+        "empty_magma_burner", io.github.soryyyn.sticky.magma.EmptyMagmaBurnerBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(2.0F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion());
+    /** A caged magma cube: Create's blaze burner for magma cubes, eating whatever it is fed. */
+    public static final io.github.soryyyn.sticky.magma.MagmaBurnerBlock MAGMA_BURNER = register("magma_burner",
+        io.github.soryyyn.sticky.magma.MagmaBurnerBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(2.0F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .lightLevel(io.github.soryyyn.sticky.magma.MagmaBurnerBlock::light));
+
     private StickyBlocks() {
     }
 

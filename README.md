@@ -127,6 +127,28 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
   combs go round: hive, saw, mixer, hive.
 - **Wax Cappings.** A heated mixer melts them into 100 mB of Molten Wax.
 
+## Magma
+
+A magma cube in a cage eats what a factory throws away and heats with it.
+
+- **Empty Magma Burner** (mechanical crafting: an Empty Blaze Burner between sturdy sheets, two magma blocks on top, a
+  precision mechanism below). Use it on a magma cube of any size to catch it: a **Magma Burner**.
+- **Heat.** Under a basin it heats like a blaze burner, and Create's boilers take its heat too. It eats anything,
+  one item at a time, by hand, funnel, chute, belt or hopper (anything without a better use is junk):
+  junk 5 s, wood and other furnace fuel 15 s, coal 30 s, a lava bucket 60 s (the bucket comes back), magma cream
+  90 s, a block of coal 270 s. Liquid Magma comes in by pipe: 100 mB is worth a magma cream. It holds 500 s; what
+  doesn't fit is used as against any block (a block is placed). The cube in the cage grows as it fills: small up to a
+  third, medium up to two thirds, large above. With no fuel it smoulders; with nothing above to heat it pauses and
+  keeps its fuel.
+- **Magma Brulee.** Fed one, it superheats for 160 s (soul flames), as a blaze cake does a blaze burner.
+- **Filter and mode** on its sides: the filter lets only matching items in; the mode (Wrench, like any scroll
+  value) is Heat or Disperse. Dispersing, it is a trash can: it takes whole stacks and destroys one item a second,
+  with no heat and its fuel kept.
+- **Liquid Magma.** A heated mixer melts a magma cream into 100 mB; lava (100 mB) and a magma cream make 200 mB, no
+  heat needed. A press compacts 100 mB back into a magma cream.
+- **Brulee Base.** A mixer stirs a magma cream, an egg and a honey bottle into it (the bottle comes back). A spout
+  burns its top with 250 mB of Liquid Magma: a Magma Brulee.
+
 ## Honey sticks, slime bounces
 
 One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
@@ -242,6 +264,14 @@ The numbers are in `StickyConfig`.
 - `tools/wax_textures.py` writes the wax placeholders.
 - Honey Look regions: rectangles of a texture whose slime-green turns to honey, for textures that also have green
   that isn't slime (the Frogport's tongue tip on `create:block/port2`).
+- Magma Burner and Empty Magma Burner: `models/block/magma_burner_cage.json` (a blackstone floor with glowing
+  cracks, corner posts, bars and a rim), `textures/block/magma_burner_{cage,floor}.png`; the burner's item adds a cube
+  (`models/block/magma_burner_item.json`, `textures/block/magma_burner_cube.png`). In the world `MagmaBurnerRenderer`
+  draws vanilla's magma cube in the cage, sized by how full it is and squishing faster the hotter it burns.
+- Brulee Base and Magma Brulee: `textures/item/{brulee_base,magma_brulee}.png`. All written by
+  `tools/magma_textures.py`.
+- Liquid Magma (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
+  `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

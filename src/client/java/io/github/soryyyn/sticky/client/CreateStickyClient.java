@@ -47,6 +47,16 @@ public class CreateStickyClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(BuzzerNetwork.State.TYPE,
             (state, context) -> BuzzerScreen.receive(state));
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);
+        // Magma Burner: its filter and mode on its sides, goggles, and the cube in its cage
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.MAGMA_BURNER, burner ->
+            new com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour<>(burner,
+                io.github.soryyyn.sticky.client.magma.MagmaBurnerSlots.filter()));
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.MAGMA_BURNER,
+            io.github.soryyyn.sticky.client.magma.MagmaBurnerModeBehaviour::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.MAGMA_BURNER,
+            io.github.soryyyn.sticky.client.magma.MagmaBurnerTooltipBehaviour::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.MAGMA_BURNER, io.github.soryyyn.sticky.client.magma.MagmaBurnerRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.sticky.registry.StickyMenuTypes.APIARY,
             io.github.soryyyn.sticky.client.hive.ApiaryScreen::new);
         // Molten Wax: the same honey textures recoloured creamy
@@ -60,6 +70,17 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MOLTEN_WAX || fluid == StickyFluids.FLOWING_MOLTEN_WAX ? wax : model);
         AllFluidConfigs.fog(StickyFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
+        // Liquid Magma: the honey textures recoloured to glowing magma
+        AllFluidConfigs.model(StickyFluids.LIQUID_MAGMA);
+        net.minecraft.client.renderer.block.FluidModel.Unbaked magma = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_liquid_magma")),
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_liquid_magma")),
+            null, null);
+        AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
+            fluid == StickyFluids.LIQUID_MAGMA || fluid == StickyFluids.FLOWING_LIQUID_MAGMA ? magma : model);
+        AllFluidConfigs.fog(StickyFluids.LIQUID_MAGMA, ARGB.vector3fFromRGB24(0xB8360F), () -> 1 / 8f);
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);

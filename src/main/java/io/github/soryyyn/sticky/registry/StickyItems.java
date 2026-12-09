@@ -60,6 +60,15 @@ public final class StickyItems {
     public static final Item UNCAPPED_COMB = register("uncapped_comb", properties -> new Item(properties.stacksTo(16)));
     /** The wax caps a saw cuts off a comb; a heated mixer melts them into Molten Wax. */
     public static final Item WAX_CAPPINGS = register("wax_cappings", Item::new);
+    /** A Magma Burner's cage: use it on a magma cube to catch it. */
+    public static final BlockItem EMPTY_MAGMA_BURNER = register("empty_magma_burner",
+        properties -> new io.github.soryyyn.sticky.magma.EmptyMagmaBurnerItem(StickyBlocks.EMPTY_MAGMA_BURNER,
+            properties.useBlockDescriptionPrefix()));
+    public static final BlockItem MAGMA_BURNER = registerBlock("magma_burner", StickyBlocks.MAGMA_BURNER);
+    /** Magma cream, an egg and honey mixed: a spout burns its top with Liquid Magma into a Magma Brulee. */
+    public static final Item BRULEE_BASE = register("brulee_base", Item::new);
+    /** The Magma Burner's blaze cake: fed to one it superheats it for 160 s. */
+    public static final Item MAGMA_BRULEE = register("magma_brulee", Item::new);
 
     private StickyItems() {
     }

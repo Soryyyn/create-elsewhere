@@ -23,6 +23,9 @@ To put a block back in the game: export it as a Java Block model to
   Keep the window (x 2..14, y 3..13 on the front and back) or tell me where it moves.
 - `wax_recorder/`, `cylinder_player/`: one project per look (empty, loaded, recording).
 - `slime_rebounder/`
+- `magma_burner/`: `magma_burner_cage.bbmodel` is the cage, shared by both burners; `magma_burner_item.bbmodel` is
+  the burner's item, the cage with a cube in it. In the world the game draws vanilla's magma cube in the cage, its
+  feet on the floor (y 3), 0.7 to 1.2 times a small magma cube: keep the inside (x and z 3..13, y 3..12) clear.
 
 ## entities/
 

@@ -1,0 +1,13 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    "minecraft:magma_cream"
+  ],
+  "fluid_results": [
+    {
+      "amount": 8100,
+      "id": "create_sticky:liquid_magma"
+    }
+  ]
+}

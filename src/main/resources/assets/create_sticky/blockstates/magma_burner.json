@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_sticky:block/magma_burner_cage"
+      }
+    }
+  ]
+}

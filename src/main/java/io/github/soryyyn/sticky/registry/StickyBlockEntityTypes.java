@@ -13,6 +13,11 @@ public final class StickyBlockEntityTypes {
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("apiary"),
         FabricBlockEntityTypeBuilder.create(ApiaryBlockEntity::new, StickyBlocks.APIARY).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.magma.MagmaBurnerBlockEntity> MAGMA_BURNER =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("magma_burner"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.magma.MagmaBurnerBlockEntity::new,
+                StickyBlocks.MAGMA_BURNER).build());
+
     public static final BlockEntityType<SlimeRebounderBlockEntity> SLIME_REBOUNDER = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_rebounder"),
         FabricBlockEntityTypeBuilder.create(SlimeRebounderBlockEntity::new, StickyBlocks.SLIME_REBOUNDER).build());

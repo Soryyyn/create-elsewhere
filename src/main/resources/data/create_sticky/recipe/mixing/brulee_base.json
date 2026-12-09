@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "minecraft:magma_cream",
+    "minecraft:egg",
+    "minecraft:honey_bottle"
+  ],
+  "results": [
+    {
+      "id": "create_sticky:brulee_base"
+    },
+    {
+      "id": "minecraft:glass_bottle"
+    }
+  ]
+}

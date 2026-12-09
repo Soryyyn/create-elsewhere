@@ -51,6 +51,11 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.CAPPED_COMB);
                 output.accept(StickyItems.UNCAPPED_COMB);
                 output.accept(StickyItems.WAX_CAPPINGS);
+                output.accept(StickyItems.EMPTY_MAGMA_BURNER);
+                output.accept(StickyItems.MAGMA_BURNER);
+                output.accept(StickyFluids.LIQUID_MAGMA_BUCKET);
+                output.accept(StickyItems.BRULEE_BASE);
+                output.accept(StickyItems.MAGMA_BRULEE);
                 // and what the mod works with: what bees make
                 output.accept(Items.HONEY_BOTTLE);
                 output.accept(AllItems.HONEY_BUCKET);
