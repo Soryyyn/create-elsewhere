@@ -154,8 +154,8 @@ A magma cube in a cage eats what a factory throws away and heats with it.
 - **Heat Pipe** (crafted as Create's fluid pipe, in iron: an iron ingot between two iron sheets, makes 4). Carries
   Magma Burners' heat to basins and boilers elsewhere, so the burners can stay together in one boiler room. It is
   shaped like Create's fluid pipe: pipes join each other, open with a rim up into the burners standing on them and under a
-  basin or boiler on top, and a junction gets a casing. Iron, dark and a little rusty; red hot when heated, blue and
-  purple (steel's temper colours) when superheated. Like Create's stress:
+  basin or boiler on top, and a junction gets a casing. Iron, dark and a little rusty; dark red going orange when
+  heated, blue and purple (steel's temper colours) when superheated. Like Create's stress:
   - every lit burner on a network heats up to 4 basins or boilers sitting on its pipes (or on the burners
     themselves); more burners add up. Goggles on a pipe or burner show the load ("Heat 7 / 8") and the heat.
   - a burner burns its usual times whether it heats 1 target or 4.
@@ -163,7 +163,25 @@ A magma cube in a cage eats what a factory throws away and heats with it.
     their fuel and still taking items until full. A burner more or a target less and they carry on.
   - the network is as hot as its coldest lit burner: superheating every target takes a Magma Brulee in every burner.
     A burner without fuel, or dispersing, doesn't count.
-  - no length limit; the recipe makes long lines expensive enough.
+  - no length limit.
+
+## Ooze
+
+Slime chunks and the basalt deltas get a use beyond mob farms.
+
+- **Ooze Well** (iron sheet, shaft, iron sheet over a Mechanical Pump over a fluid pipe). A pumpjack 3 blocks long
+  and 2 tall: placed, it reaches away from you, so it needs that room. The shaft goes in at the back of its crank box,
+  its beam rocks over the samson post once a turn, and the horse head bobs over the wellhead in front. Breaking any of
+  its blocks breaks all of it. On a slime chunk (where slimes spawn) it pumps **Liquid Slime**, in the basalt deltas
+  **Liquid Magma**; anywhere else it finds nothing. It pumps 1 mB a tick for every 16 RPM (256 RPM: 320 mB a second)
+  into its own 1000 mB tank; a Mechanical Pump and pipes take it out at the wellhead. Stress 8 per RPM. Goggles on
+  any of its blocks show what it pumps and how fast, or that there is nothing below.
+- **Liquid Slime.** Water, like Create's honey, but thick (Slowness II, slow swimming, you sink very slowly). A press
+  compacts 100 mB into a slimeball (and slimeballs into slime blocks, as Create compacts any 3x3 recipe). A heated
+  mixer turns 100 mB and a blaze powder into 100 mB of Liquid Magma, as a slimeball and blaze powder make magma
+  cream, so a slime well also feeds the Magma Burner.
+- **Dowsing Rod** (two slimeballs on a Y of three sticks). Use it to learn whether you stand on a slime chunk, in the
+  basalt deltas or on nothing: the sticks twitch, a squish, and a line over the hotbar. One use a second.
 
 ## Honey sticks, slime bounces
 

@@ -1,0 +1,287 @@
+{
+  "textures": {
+    "casing": "create:block/andesite_casing",
+    "frame": "minecraft:block/stripped_dark_oak_log",
+    "pipe": "minecraft:block/iron_block",
+    "slime": "minecraft:block/slime_block",
+    "particle": "create:block/andesite_casing"
+  },
+  "elements": [
+    {
+      "name": "beam",
+      "from": [
+        6.5,
+        10,
+        -15
+      ],
+      "to": [
+        9.5,
+        13,
+        31
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            3.0,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            3.0,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            3.0,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            3.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        5.5,
+        2,
+        -16
+      ],
+      "to": [
+        10.5,
+        15,
+        -11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5.0,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5.0,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5.0,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#slime",
+          "uv": [
+            0,
+            0,
+            5.0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "rod",
+      "from": [
+        7.5,
+        -7,
+        -14
+      ],
+      "to": [
+        8.5,
+        2,
+        -13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1.0,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1.0,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "counterweight",
+      "from": [
+        5,
+        4,
+        24
+      ],
+      "to": [
+        11,
+        13,
+        31
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            6,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            6,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            7,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            7,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#casing",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        }
+      }
+    }
+  ]
+}

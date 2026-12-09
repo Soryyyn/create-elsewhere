@@ -58,6 +58,7 @@ public class CreateSticky implements ModInitializer {
         PoiHelper.register(asResource("comb_hive"), 0, 1, StickyBlocks.COMB_HIVE);
         CombHiveArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
+        BlockStressValues.IMPACTS.register(StickyBlocks.OOZE_WELL, () -> 8.0);
         // a boiler reads a Magma Burner's heat as it reads a blaze burner's
         com.zurrtum.create.api.boiler.BoilerHeater.REGISTRY.register(StickyBlocks.MAGMA_BURNER,
             com.zurrtum.create.api.boiler.BoilerHeater.BLAZE_BURNER);

@@ -3,6 +3,8 @@
     "create_sticky:molten_wax",
     "create_sticky:flowing_molten_wax",
     "create_sticky:liquid_magma",
-    "create_sticky:flowing_liquid_magma"
+    "create_sticky:flowing_liquid_magma",
+    "create_sticky:liquid_slime",
+    "create_sticky:flowing_liquid_slime"
   ]
 }

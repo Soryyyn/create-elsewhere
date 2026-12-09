@@ -8,7 +8,8 @@
       "palette_key": "create_sticky:honey_key",
       "permutations": {
         "molten_wax": "create_sticky:molten_wax",
-        "liquid_magma": "create_sticky:liquid_magma"
+        "liquid_magma": "create_sticky:liquid_magma",
+        "liquid_slime": "create_sticky:liquid_slime"
       }
     },
     {

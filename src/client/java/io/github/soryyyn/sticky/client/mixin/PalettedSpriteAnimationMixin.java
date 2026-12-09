@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /**
  * Molten Wax is honey recoloured as the atlas loads (paletted_permutations), but that source makes one still frame
  * of the whole image, so Create's animated honey_flow would show as one tall squashed frame. For our recoloured sprites
- * ({@code ..._molten_wax}, {@code ..._liquid_magma}), keep the animation of the texture they come from.
+ * ({@code ..._molten_wax}, {@code ..._liquid_magma}, {@code ..._liquid_slime}), keep the animation of the texture they come from.
  */
 @Mixin(targets = "net.minecraft.client.renderer.texture.atlas.sources.PalettedPermutations$PalettedSpriteSupplier")
 public abstract class PalettedSpriteAnimationMixin {
@@ -30,7 +30,8 @@ public abstract class PalettedSpriteAnimationMixin {
         + "Lnet/minecraft/client/resources/metadata/animation/FrameSize;Lcom/mojang/blaze3d/platform/NativeImage;)"
         + "Lnet/minecraft/client/renderer/texture/SpriteContents;"))
     private SpriteContents createSticky$keepAnimation(Identifier id, FrameSize size, NativeImage image) {
-        if (id.getPath().endsWith("_molten_wax") || id.getPath().endsWith("_liquid_magma")) {
+        if (id.getPath().endsWith("_molten_wax") || id.getPath().endsWith("_liquid_magma")
+            || id.getPath().endsWith("_liquid_slime")) {
             try {
                 Optional<AnimationMetadataSection> animation = ((LazyLoadedImageAccessor) baseImage).createSticky$resource()
                     .metadata().getSection(AnimationMetadataSection.TYPE);

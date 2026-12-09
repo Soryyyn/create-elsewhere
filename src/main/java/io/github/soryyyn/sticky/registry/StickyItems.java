@@ -67,10 +67,15 @@ public final class StickyItems {
     public static final BlockItem MAGMA_BURNER = registerBlock("magma_burner", StickyBlocks.MAGMA_BURNER);
     /** Magma cream, an egg and honey mixed: a spout burns its top with Liquid Magma into a Magma Brulee. */
     public static final Item BRULEE_BASE = register("brulee_base", Item::new);
-    /** The Magma Burner's blaze cake: fed to one it superheats it for 160 s. */
+    /** The Magma Burner's blaze cake: fed to one it superheats it for 320 s. */
     public static final Item MAGMA_BRULEE = register("magma_brulee", Item::new);
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final BlockItem HEAT_PIPE = registerBlock("heat_pipe", StickyBlocks.HEAT_PIPE);
+    /** A pumpjack: pumps Liquid Slime up on a slime chunk, Liquid Magma in the basalt deltas. */
+    public static final BlockItem OOZE_WELL = registerBlock("ooze_well", StickyBlocks.OOZE_WELL);
+    /** Tells whether there is slime or magma under you. */
+    public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",
+        properties -> new io.github.soryyyn.sticky.ooze.DowsingRodItem(properties.stacksTo(1)));
 
     private StickyItems() {
     }

@@ -37,6 +37,11 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity::new,
                 StickyBlocks.CYLINDER_PLAYER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.ooze.OozeWellBlockEntity> OOZE_WELL =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("ooze_well"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.OozeWellBlockEntity::new,
+                StickyBlocks.OOZE_WELL).build());
+
     private StickyBlockEntityTypes() {
     }
 

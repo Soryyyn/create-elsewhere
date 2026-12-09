@@ -20,8 +20,8 @@ import net.minecraft.world.level.material.MapColor;
 /**
  * Molten Wax: a Create fluid (pipes, tanks, spouts, buckets), honeycomb melted in a heated mixer. Fills Beeswax Polish
  * and casts blank Wax Cylinders; it is water, as Create's honey is. Liquid Magma: magma cream melted in a heated mixer;
- * it fuels the Magma Burner by pipe and burns the top of a Magma Brulee; it is lava. Both are thick ({@link
- * ThickFluids}).
+ * it fuels the Magma Burner by pipe and burns the top of a Magma Brulee; it is lava. Liquid Slime: what an Ooze Well
+ * pumps up on a slime chunk; it is water. All three are thick ({@link ThickFluids}).
  */
 public final class StickyFluids {
     private static final FluidEntry MOLTEN_WAX_ENTRY = new FluidEntry();
@@ -38,7 +38,15 @@ public final class StickyFluids {
     public static final FluidBlock LIQUID_MAGMA_BLOCK = block("liquid_magma", LIQUID_MAGMA, MapColor.NETHER, 12, true);
     public static final BucketItem LIQUID_MAGMA_BUCKET = bucket("liquid_magma_bucket", LIQUID_MAGMA);
 
+    private static final FluidEntry LIQUID_SLIME_ENTRY = new FluidEntry();
+    public static final FlowableFluid LIQUID_SLIME = fluid("liquid_slime", LIQUID_SLIME_ENTRY.still);
+    public static final FlowableFluid FLOWING_LIQUID_SLIME = fluid("flowing_liquid_slime", LIQUID_SLIME_ENTRY.flowing);
+    public static final FluidBlock LIQUID_SLIME_BLOCK = block("liquid_slime", LIQUID_SLIME, MapColor.GRASS, 0, false);
+    public static final BucketItem LIQUID_SLIME_BUCKET = bucket("liquid_slime_bucket", LIQUID_SLIME);
+
     static {
+        LIQUID_SLIME_ENTRY.block = LIQUID_SLIME_BLOCK;
+        LIQUID_SLIME_ENTRY.bucket = LIQUID_SLIME_BUCKET;
         MOLTEN_WAX_ENTRY.block = MOLTEN_WAX_BLOCK;
         MOLTEN_WAX_ENTRY.bucket = MOLTEN_WAX_BUCKET;
         LIQUID_MAGMA_ENTRY.block = LIQUID_MAGMA_BLOCK;

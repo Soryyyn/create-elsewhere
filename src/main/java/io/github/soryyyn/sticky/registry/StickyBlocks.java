@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -71,6 +72,33 @@ public final class StickyBlocks {
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .lightLevel(io.github.soryyyn.sticky.magma.MagmaBurnerBlock::light));
+    /** A pumpjack: pumps Liquid Slime up on a slime chunk, Liquid Magma in the basalt deltas. */
+    public static final io.github.soryyyn.sticky.ooze.OozeWellBlock OOZE_WELL = register("ooze_well",
+        io.github.soryyyn.sticky.ooze.OozeWellBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .requiresCorrectToolForDrops()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .noOcclusion());
+    /** The Ooze Well's samson post and the space its beam swings through. */
+    public static final io.github.soryyyn.sticky.ooze.OozeWellPartBlock OOZE_WELL_PART = register("ooze_well_part",
+        io.github.soryyyn.sticky.ooze.OozeWellPartBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .noLootTable()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .noOcclusion());
+    /** The Ooze Well's wellhead, where pumps take what it pumped. */
+    public static final io.github.soryyyn.sticky.ooze.OozeWellheadBlock OOZE_WELLHEAD = register("ooze_wellhead",
+        io.github.soryyyn.sticky.ooze.OozeWellheadBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .sound(SoundType.METAL)
+            .strength(2.0F)
+            .noLootTable()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .noOcclusion());
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final io.github.soryyyn.sticky.heat.HeatPipeBlock HEAT_PIPE = register("heat_pipe",
         io.github.soryyyn.sticky.heat.HeatPipeBlock::new, BlockBehaviour.Properties.of()
