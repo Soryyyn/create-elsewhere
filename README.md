@@ -36,11 +36,14 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     take from them. A player who moved to a dimension the bee can't reach gets nothing: the bee takes it back.
 - **Flight.** A bee grows out of the hive as honey and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
-  honey dripping. It comes in on a curve, slows down, melts and shrinks into the target hive, or hovers in front of the player, turns to them and hands the stack
-  over. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
+  honey dripping. It comes in on a curve and slows down: on top of the target hive it drops the stack off and turns
+  back. At a player it hovers in front of them, turned to them, and waits: right click it with an empty hand to take
+  the stack (sneaking, from every bee waiting for you). Bees waiting together hover side by side and drift after the
+  player. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
+  Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way; further away it goes out of sight in the sky in between. Bees
   with Fire Resistant Wings leave a trail of small flames, with Low Gravity Wings purple sparkles, and a portal swirl
   opens where a bee leaves for or comes from another dimension (to or from the Nether mostly flames). Growing and
-  shrinking (out of a hive, into one, into the sky or a portal) eases in and out hard.
+  shrinking (out of its hive, into it, into the sky or a portal) eases in and out hard.
   - **Coats.** In the Nether a bee's brass glows red hot, in the End it is purpur. Going through a portal it changes
     coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
   - **Around what is built.** If a block is in the way, the bee tries a higher arc, curving the other way, and

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -146,6 +147,10 @@ public class BeeFlights extends SavedData {
     }
 
     private void tick(MinecraftServer server, BeeFlight flight, long now) {
+        if (flight.waiting()) {
+            waiting(server, flight, now);
+            return;
+        }
         long sinceStart = now - flight.start;
         long untilEnd = flight.end - now;
         if (untilEnd <= 0) {
@@ -238,8 +243,9 @@ public class BeeFlights extends SavedData {
     }
 
     /** Into a hive, unless it lands at a player (it hovers in front of them) or at a packager (on top of it). */
+    /** Only its own hive takes the bee in: at another it drops the stack off on top and turns back. */
     private static int landingFlags(BeeFlight flight, Destination destination) {
-        return destination.player == null && flight.pickup == null ? FlightPath.INTO_HIVE : 0;
+        return flight.returning ? FlightPath.INTO_HIVE : 0;
     }
 
     // ---- where the bee is ----
@@ -389,19 +395,134 @@ public class BeeFlights extends SavedData {
             return;
         }
         Destination destination = destination(server, flight);
+        if (destination != null && destination.player != null && !flight.cargo.isEmpty()) {
+            startWaiting(server, flight, destination, now);
+            return;
+        }
         if (destination == null)
             turnedBack(server, flight);
         if (destination != null)
             deliver(flight, destination);
-        // turn around: from the hive the bee entered (it's out of sight) or from right where it gave the player
-        // the package (the same bee flies off)
+        // turn around: the same bee flies off from right where it dropped the stack (on top of a hive, or in front
+        // of the player); out of sight if it never got there
         ResourceKey<Level> here = destination == null ? flight.fromDimension : destination.level.dimension();
         Vec3 herePos = destination == null ? flight.from : destination.pos;
-        if (destination == null || destination.player == null)
+        if (destination == null)
             hide(server, flight);
         else
             showCargo(destination.level, flight);
         flyHome(server, flight, here, herePos, now);
+    }
+
+    // ---- waiting for the player to take the stack ----
+
+    /** The bee is at the player: it hovers in front of them until they take the stack, or it gives it to them. */
+    private void startWaiting(MinecraftServer server, BeeFlight flight, Destination destination, long now) {
+        flight.waitUntil = now + StickyConfig.PLAYER_WAIT_TICKS;
+        flight.waitSlot = -1;
+        flight.fromDimension = destination.level.dimension();
+        flight.from = destination.pos;
+        destination.player.sendOverlayMessage(Component.translatable("create_sticky.flight.waiting",
+            flight.cargo.getCount(), flight.cargo.getHoverName()));
+        setDirty();
+        waiting(server, flight, now);
+    }
+
+    /**
+     * A bee waiting for the player: it follows them around; after them through a portal if it can fly there, home with
+     * the stack if they left for where it can't or left the game; and it gives them the stack once it has waited long
+     * enough.
+     */
+    private void waiting(MinecraftServer server, BeeFlight flight, long now) {
+        Destination destination = destination(server, flight);
+        if (destination == null || destination.player == null) {
+            Vec3 here = waitingAt(server, flight);
+            flight.waitUntil = 0;
+            turnedBack(server, flight);
+            hide(server, flight);
+            flyHome(server, flight, flight.fromDimension, here, now);
+            return;
+        }
+        if (destination.level.dimension() != flight.fromDimension) {
+            // after them, from where it waited: it arrives (and waits) again
+            Vec3 here = waitingAt(server, flight);
+            flight.waitUntil = 0;
+            FlightTimes.Trip on = FlightTimes.plan(flight.fromDimension, here, destination.level.dimension(),
+                destination.pos).toPlayer();
+            flight.from = here;
+            flight.heading = null;
+            flight.leg = null;
+            flight.start = now;
+            flight.end = now + on.ticks();
+            setDirty();
+            return;
+        }
+        if (now >= flight.waitUntil) {
+            handOver(server, flight, destination, now);
+            return;
+        }
+        if (flight.waitSlot < 0)
+            flight.waitSlot = freeSlot(flight);
+        long start = destination.level.getGameTime() - (now - (flight.waitUntil - StickyConfig.PLAYER_WAIT_TICKS));
+        ResourceKey<Level> here = destination.level.dimension();
+        show(destination.level, flight, FlightPath.waiting(flight.from, start, StickyConfig.PLAYER_WAIT_TICKS,
+            FlightPath.coats(here, here), flight.waitSlot, destination.player.getId()));
+    }
+
+    /** The first place in front of the player no other bee waiting for them has. */
+    private int freeSlot(BeeFlight flight) {
+        int slot = 0;
+        boolean taken = true;
+        while (taken) {
+            taken = false;
+            for (BeeFlight other : flights.values())
+                if (other != flight && other.waiting() && other.waitSlot == slot
+                    && Objects.equals(other.targetPlayer, flight.targetPlayer)) {
+                    taken = true;
+                    slot++;
+                    break;
+                }
+        }
+        return slot;
+    }
+
+    /** Where the waiting bee is now: the bee seen, or where it arrived. */
+    private Vec3 waitingAt(MinecraftServer server, BeeFlight flight) {
+        ServerLevel level = flight.visualDimension == null ? null : server.getLevel(flight.visualDimension);
+        if (level != null && flight.visual != null && level.getEntity(flight.visual) instanceof CourierBee bee)
+            return bee.position();
+        return flight.from;
+    }
+
+    /** The player gets the stack (in their inventory, or at their feet if it is full) and the bee flies home. */
+    private void handOver(MinecraftServer server, BeeFlight flight, Destination destination, long now) {
+        Vec3 here = waitingAt(server, flight);
+        flight.waitUntil = 0;
+        flight.waitSlot = -1;
+        deliver(flight, destination);
+        showCargo(destination.level, flight);
+        flyHome(server, flight, destination.level.dimension(), here, now);
+    }
+
+    /**
+     * {@code player} takes the stack from {@code bee} with an empty hand; sneaking, from every bee waiting for them.
+     * Whether a bee was waiting for them.
+     */
+    public boolean collect(ServerPlayer player, CourierBee bee) {
+        MinecraftServer server = player.level().getServer();
+        long now = now(server);
+        boolean any = false;
+        for (BeeFlight flight : List.copyOf(flights.values())) {
+            if (!flight.waiting() || !player.getUUID().equals(flight.targetPlayer)
+                || !player.isShiftKeyDown() && !bee.getUUID().equals(flight.visual))
+                continue;
+            Destination destination = destination(server, flight);
+            if (destination == null || destination.player != player)
+                continue;
+            handOver(server, flight, destination, now);
+            any = true;
+        }
+        return any;
     }
 
     /**
@@ -501,7 +622,7 @@ public class BeeFlights extends SavedData {
         int before = flight.cargo.getCount();
         flight.cargo = hive.receive(flight.cargo);
         if (flight.cargo.getCount() < before)
-            level.playSound(null, target.pos(), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
+            level.playSound(null, target.pos(), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1, 1.2f);
     }
 
     /**

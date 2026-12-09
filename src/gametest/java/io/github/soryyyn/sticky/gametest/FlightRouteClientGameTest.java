@@ -18,12 +18,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -130,13 +132,15 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
     /** Puts a package for {@code address} in the hive at {@code from} and waits for its bee to leave. */
     private void send(ClientGameTestContext context, TestServerContext server, BlockPos from, String address,
         ItemStack stack) {
-        int before = server.computeOnServer(s -> BeeFlights.get(s).size());
+        // its own hive's flights: another hive's bee may land meanwhile
+        GlobalPos hive = GlobalPos.of(Level.OVERWORLD, from);
+        int before = server.computeOnServer(s -> BeeFlights.get(s).from(hive).size());
         server.runOnServer(s -> {
             ItemStack box = PackageItem.containing(List.of(stack));
             PackageItem.addAddress(box, address);
             hive(s.overworld(), from).inventory.wait(box);
         });
-        waitUntil(context, server, s -> BeeFlights.get(s).size() > before, 300, "a bee leaves for " + address);
+        waitUntil(context, server, s -> BeeFlights.get(s).from(hive).size() > before, 300, "a bee leaves for " + address);
     }
 
     /**

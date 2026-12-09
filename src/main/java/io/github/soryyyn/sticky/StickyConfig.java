@@ -26,6 +26,11 @@ public final class StickyConfig {
     public static final int END_HONEY_MB = 500;
     /** Honey for every item stack the bee carries, on top of the trip's. */
     public static final int HONEY_PER_STACK_MB = 25;
+    /**
+     * How long a bee waits in front of a player for them to take the stack (right click, empty hand), before it puts
+     * it in their inventory itself.
+     */
+    public static final int PLAYER_WAIT_TICKS = FAST_CLOCK ? 60 : 400;
     /** How long a bee rests in the hive after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 

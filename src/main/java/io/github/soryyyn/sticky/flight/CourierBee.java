@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -134,6 +135,9 @@ public class CourierBee extends Bee {
         float step = 1f / Math.max(1, path.duration());
         float t = path.progress(level.getGameTime(), 0);
         Vec3 pos = path.at(level, t);
+        if (placed && path.has(FlightPath.WAITING))
+            // waiting for the player: it drifts after them as they move and look around, not stuck to their view
+            pos = lastPos.lerp(pos, 0.2);
         Vec3 before = path.at(level, Math.max(0, t - step));
         Vec3 after = path.at(level, Math.min(1, t + step));
         Vec3 speed = after.subtract(before).scale(0.5);
@@ -421,9 +425,16 @@ public class CourierBee extends Bee {
         return false;
     }
 
+    /** The player it waits for takes the stack with an empty hand; sneaking, from all the bees waiting for them. */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        FlightPath path = path();
+        if (hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty() || cargo().isEmpty()
+            || path == null || !path.has(FlightPath.WAITING) || path.follow() != player.getId())
+            return InteractionResult.PASS;
+        if (player instanceof ServerPlayer server)
+            BeeFlights.get(server.level().getServer()).collect(server, this);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

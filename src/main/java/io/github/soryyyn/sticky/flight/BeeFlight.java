@@ -30,12 +30,14 @@ public final class BeeFlight {
         Codec.BOOL.fieldOf("returning").forGetter(f -> f.returning),
         Codec.LONG.fieldOf("start").forGetter(f -> f.start),
         Codec.LONG.fieldOf("end").forGetter(f -> f.end),
-        GlobalPos.CODEC.optionalFieldOf("pickup").forGetter(f -> Optional.ofNullable(f.pickup))
+        GlobalPos.CODEC.optionalFieldOf("pickup").forGetter(f -> Optional.ofNullable(f.pickup)),
+        Codec.LONG.optionalFieldOf("wait_until", 0L).forGetter(f -> f.waitUntil)
     ).apply(i, (id, cargo, address, home, upgrades, hive, player, fromDimension, from, returning, start, end,
-        pickup) -> {
+        pickup, waitUntil) -> {
         BeeFlight flight = new BeeFlight(id, cargo, address, home, upgrades, hive.orElse(null), player.orElse(null),
             fromDimension, from, returning, start, end);
         flight.pickup = pickup.orElse(null);
+        flight.waitUntil = waitUntil;
         return flight;
     }));
 
@@ -56,12 +58,19 @@ public final class BeeFlight {
     boolean returning;
     long start;
     long end;
+    /**
+     * While the bee waits in front of the player for them to take the stack (in {@link #fromDimension}, where it
+     * arrived at {@link #from}): until when, then it puts it in their inventory itself. 0 when not waiting.
+     */
+    long waitUntil;
 
     // not saved: the bee entity seen right now, the direction it flies in this leg, and how it flies it
     @Nullable UUID visual;
     @Nullable ResourceKey<Level> visualDimension;
     @Nullable Vec3 heading;
     BeeFlights.@Nullable Leg leg;
+    /** Where among the bees waiting for the same player this one hovers, -1 until it is given a place. */
+    int waitSlot = -1;
 
     BeeFlight(UUID id, ItemStack cargo, String address, GlobalPos home, int upgrades, @Nullable GlobalPos targetHive,
         @Nullable UUID targetPlayer, ResourceKey<Level> fromDimension, Vec3 from, boolean returning, long start,
@@ -107,5 +116,10 @@ public final class BeeFlight {
 
     public @Nullable GlobalPos pickup() {
         return pickup;
+    }
+
+    /** Whether the bee is waiting in front of the player for them to take the stack. */
+    public boolean waiting() {
+        return waitUntil > 0;
     }
 }

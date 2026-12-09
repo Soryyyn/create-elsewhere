@@ -257,7 +257,23 @@ public class HiveClientGameTest implements FabricClientGameTest {
             // the bee flies to the player, so the camera stays where the player stands
             beeShot(context, server, new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3), new Vec3(10.5, Y1, 12.5),
                 "landing");
-            waitUntil(context, server, s -> count(player(s), Items.DIAMOND) == 3, 60, "player gets the diamonds");
+            // it waits in front of the player until they take the stack with an empty hand
+            AABB atPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(4, 5, 4);
+            waitUntil(context, server, s -> waitingBee(s, atPlayer) != null, 60, "the bee waits in front of the player");
+            context.waitTicks(8);
+            context.takeScreenshot("bee_waiting");
+            server.runOnServer(s -> {
+                ServerPlayer p = player(s);
+                CourierBee bee = waitingBee(s, atPlayer);
+                check(count(p, Items.DIAMOND) == 0, "the bee keeps the diamonds until they are taken");
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+                check(bee.mobInteract(p, InteractionHand.MAIN_HAND) == InteractionResult.PASS
+                    && count(p, Items.DIAMOND) == 0, "not with something in hand");
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                check(bee.mobInteract(p, InteractionHand.MAIN_HAND).consumesAction(), "the bee takes the click");
+                check(count(p, Items.DIAMOND) == 3, "an empty hand takes the diamonds from the bee: "
+                    + count(p, Items.DIAMOND));
+            });
             waitUntil(context, server, s -> hive(s, MAIN).bees() == 2, 160, "bee flies home from the player");
 
             // into the Nether, to a hive nobody is near: not without Fire Resistant Wings
@@ -357,7 +373,8 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 LogisticallyLinkedBehaviour.RequestType.PLAYER,
                 PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.EMERALD), 5))), null,
                 "@" + player(s).getGameProfile().name()));
-            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 5, 200, "ordered emeralds arrive by bee");
+            // left alone, the bee puts the stack in the player's inventory itself
+            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 5, 300, "ordered emeralds arrive by bee");
 
             // the Buzzer links hives, shows their network's stock and orders from it
             server.runOnServer(s -> {
@@ -626,6 +643,14 @@ public class HiveClientGameTest implements FabricClientGameTest {
     }
 
     /** How many of {@code item} the player has, loose or in packages. */
+    /** A bee waiting in {@code box} for a player to take its stack, or null. */
+    private static CourierBee waitingBee(MinecraftServer server, AABB box) {
+        for (CourierBee bee : server.overworld().getEntitiesOfClass(CourierBee.class, box))
+            if (bee.path() != null && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING))
+                return bee;
+        return null;
+    }
+
     private static int count(ServerPlayer player, Item item) {
         int count = 0;
         for (ItemStack stack : player.getInventory())

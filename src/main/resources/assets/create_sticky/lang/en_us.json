@@ -78,6 +78,7 @@
   "create_sticky.buzzer.locked": "This hive's network is locked by its owner",
   "create_sticky.buzzer.unlink_hint": "Click the cross or right click: unlink",
   "create_sticky.goggles.closed": "Closed: redstone power keeps packages out",
+  "create_sticky.flight.waiting": "A bee brings %s %s: right click it with an empty hand",
   "create_sticky.flight.turned_back": "The bee couldn't follow you there and took the stack back home",
   "item.create_sticky.honey_blob": "Honey Blob",
   "item.create_sticky.honey_blob.tooltip.summary": "Honey's slimeball. Whatever _sticks or glues_ takes it: _sticky pistons_, the _Sticker_, _Super Glue_, the _Frogport_. Hold it on a _chassis_ side to make it sticky.",

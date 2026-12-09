@@ -6,6 +6,7 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
+import io.github.soryyyn.sticky.flight.BeeFlight;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.hive.ApiaryInventory;
@@ -154,13 +155,17 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             // the bee may still rest from the End trip (10 s)
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "the bee leaves for the Nether");
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 640, "the player in the Nether gets it");
+            waitUntil(context, server, s -> BeeFlights.get(s).from(GlobalPos.of(Level.OVERWORLD, HOME)).stream()
+                .anyMatch(BeeFlight::waiting), 640, "the bee waits in front of the player in the Nether");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
                 int trip = StickyConfig.NETHER_TICKS;
                 check(took >= trip - 10 && took <= trip + 20, "trip to the Nether player takes " + trip + " ticks: "
                     + took);
             });
+            // left alone, it gives them the stack after waiting
+            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), StickyConfig.PLAYER_WAIT_TICKS + 20,
+                "the player in the Nether gets it");
             waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the bee flies home from the Nether");
 
             // ordering from the Nether with a Buzzer, nobody near the Overworld base any more

@@ -41,6 +41,12 @@ public final class FlightPath {
     public static final int GRAVITY = 64;
     /** Where in the flags the coat ({@link BeeCoat}) of the world the bee flies from is, and of the one it flies to. */
     private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;
+    /** The bee waits in front of the player it brought something to, for them to take it: all the curve long. */
+    public static final int WAITING = 1 << 11;
+    /** Where in the flags the place of a waiting bee is, among the bees waiting for the same player. */
+    private static final int SLOT = 12, SLOT_BITS = 7;
+    /** How far apart bees waiting for the same player hover, side by side. */
+    private static final double SLOT_SPACING = 0.8;
 
     /** How fast a bee flies, in blocks a tick. */
     public static final double SPEED = 0.28;
@@ -140,6 +146,20 @@ public final class FlightPath {
         return new FlightPath(points, start, duration, flags, follow);
     }
 
+    /**
+     * A bee waiting in front of the player {@code follow} (slot {@code slot} of the bees waiting for them) from
+     * {@code start} for {@code duration} ticks. {@code at} is only where it started waiting: it stays with the player.
+     */
+    public static FlightPath waiting(Vec3 at, long start, int duration, int flags, int slot, int follow) {
+        return new FlightPath(List.of(at), start, duration,
+            flags | WAITING | Math.min(slot, SLOT_BITS) << SLOT, follow);
+    }
+
+    /** Where among the bees waiting for the same player this one hovers: 0 in the middle, then right, left... */
+    public int slot() {
+        return flags >> SLOT & SLOT_BITS;
+    }
+
     /** The same curve with other flags. */
     public FlightPath withFlags(int flags) {
         return new FlightPath(points, start, duration, flags, follow);
@@ -213,8 +233,10 @@ public final class FlightPath {
         return follow >= 0;
     }
 
-    /** Part of the time the bee hovers in front of the player, at the end. */
+    /** Part of the time the bee hovers in front of the player, at the end (all of it while waiting). */
     private double hoverShare() {
+        if (has(WAITING))
+            return 1;
         return hoversAtPlayer() ? Math.min(0.35, PLAYER_HOVER_TICKS / (double) duration) : 0;
     }
 
@@ -253,7 +275,7 @@ public final class FlightPath {
         if (follow >= 0) {
             Entity player = level.getEntity(follow);
             if (player != null)
-                return hoverPoint(player);
+                return hoverPoint(player, slot());
         }
         return points.isEmpty() ? Vec3.ZERO : points.getLast();
     }
@@ -263,17 +285,26 @@ public final class FlightPath {
      * above their head, if a block is in the way.
      */
     public static Vec3 hoverPoint(Entity player) {
+        return hoverPoint(player, 0);
+    }
+
+    /**
+     * Where the bee in {@code slot} of those waiting for a player hovers: the first in front of them, the others side
+     * by side next to it, right, left, further right...; stacked above their head where there's no room.
+     */
+    public static Vec3 hoverPoint(Entity player, int slot) {
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+        Vec3 across = new Vec3(-ahead.z, 0, ahead.x).scale((slot + 1) / 2 * SLOT_SPACING * (slot % 2 == 1 ? 1 : -1));
         Vec3 face = player.getEyePosition().add(0, -0.5, 0);
         Level level = player.level();
         for (double distance : new double[]{2.1, 1.6, 1.2}) {
-            Vec3 spot = face.add(ahead.scale(distance));
+            Vec3 spot = face.add(ahead.scale(distance)).add(across);
             if (FlightSpace.clear(level, spot) && clearLine(level, face, spot))
                 return spot;
         }
-        Vec3 above = player.position().add(0, player.getBbHeight() + 0.3, 0);
-        return FlightSpace.clear(level, above) ? above : face.add(ahead.scale(1.2));
+        Vec3 above = player.position().add(0, player.getBbHeight() + 0.3 + slot * 0.6, 0);
+        return FlightSpace.clear(level, above) ? above : face.add(ahead.scale(1.2)).add(across);
     }
 
     private static boolean clearLine(Level level, Vec3 from, Vec3 to) {
