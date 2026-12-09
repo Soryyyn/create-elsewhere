@@ -212,6 +212,8 @@ python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie       
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
 python3 -I tools/block_preview.py out.png create_sticky:apiary --views all            # every side, top and bottom
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
+python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_sticky:honey_bit'
+                                                                    # a scene: entity, item and particles
 python3 -I tools/bee_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
 ```
 
@@ -220,7 +222,8 @@ animated textures), from this project's assets, the mod jars `build.gradle` depe
 block entity renderer moves are added with `+` and moved with `@spin`, `@bob`, `@turn` and `@move`.
 `tools/entity_preview.py` draws entity models built and posed by the game's own code (`EntityModelExport` in the
 game test sources, run by `bash gradlew exportEntityModel` without starting the game): any vanilla layer, or a
-model from code, walking or with its render state set. Run either without arguments for all options; the project
+model from code, walking or with its render state set; a row can be a scene of entities, items, blocks and a mod's
+particles together, with keyframed moves and texture blends. Run either without arguments for all options; the project
 skill `minecraft-block-entity-preview` says when to use which.
 
 Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under

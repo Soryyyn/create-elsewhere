@@ -5,7 +5,8 @@ bee_honey.png (the bee as honey: melting through a block, going in and out of a 
 
 Run it after a Minecraft update, or after changing the palette here:
 python3 -I tools/bee_palette.py [--preview out.png]
-With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the game's bee
+With --bees DIR, also writes the bee's textures as the game recolours them (vanilla.png, mechanical.png, honey.png)
+to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey on the game's bee
 model (tools/entity_preview.py), a row each, from the front and the back.
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
@@ -127,6 +128,18 @@ def vanilla():
         return {name: decode(jar.read(f'assets/minecraft/textures/entity/bee/{name}.png'))[2] for name in TEXTURES}
 
 
+def bee_files(textures, folder):
+    """Writes the vanilla bee, the Mechanical Bee and the Mechanical Bee as honey to {@code folder}: their paths."""
+    paths = []
+    for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
+                          ('honey', dict(zip(key(), palette(HONEY))))):
+        path = os.path.join(folder, name + '.png')
+        write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
+                               for row in textures['bee']]))
+        paths.append(path)
+    return paths
+
+
 def main():
     textures = vanilla()
     used = {px[:3] for rows in textures.values() for row in rows for px in row if px[3]}
@@ -135,17 +148,13 @@ def main():
     write(os.path.join(PALETTES, 'bee_key.png'), png_bytes([[c + (255,) for c in key()]]))
     write(os.path.join(PALETTES, 'bee_mechanical.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
     write(os.path.join(PALETTES, 'bee_honey.png'), png_bytes([[c + (255,) for c in palette(HONEY)]]))
+    if '--bees' in sys.argv:
+        bee_files(textures, sys.argv[sys.argv.index('--bees') + 1])
     if '--preview' in sys.argv:
         import subprocess
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
-            bees = []
-            for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
-                                  ('honey', dict(zip(key(), palette(HONEY))))):
-                path = os.path.join(folder, name + '.png')
-                write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
-                                       for row in textures['bee']]))
-                bees.append('minecraft:bee=' + path)
+            bees = ['minecraft:bee=' + path for path in bee_files(textures, folder)]
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                                'entity_preview.py'),
                             sys.argv[sys.argv.index('--preview') + 1], *bees, '--size', '230'], check=True)

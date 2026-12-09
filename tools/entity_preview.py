@@ -5,7 +5,19 @@ python3 -I tools/entity_preview.py out.png ENTITY [ENTITY ...] [--views front,ba
 python3 -I tools/entity_preview.py out.mp4 ENTITY [ENTITY ...] [--frames 40] [--fps 20] [--walk 0.8]
                                    [--set field=value] [--start field] [--model a.b.SomeModel] [--turntable]
 
-Each ENTITY is a row of the sheet, one picture per view:
+Each ENTITY is a row of the sheet, one picture per view. A row can be a scene: pieces joined with +, each with
+moves after it (@turn, @spin, @sway, @bob, @move, @scale, @keys, @pivot, as in tools/block_preview.py, in pixels
+round the entity's feet; turns go about the entity's middle unless @pivot says otherwise):
+  minecraft:bee@sway:z:20             an entity rocking side to side
+  item:minecraft:wheat[:ground]       an item as the game shows it there (ground, gui, fixed, head, ...)
+  block:minecraft:stone, model:ns:block/x    a block or a model, standing on the feet's spot
+  fx:create_sticky:honey_bit:rate=1.5:at=0,5,0    particles (see below)
+  A>B as a texture blends A into B and back through the clip (e.g. brass>honey); @keys:blend:0=0,0.5=1 times it
+Particles (fx): the sprites are the particle's own (particles/NAME.json), the motion is the game's (gravity, friction)
+with these settings, in the units the particle's Java code uses: rate (a tick), at and spread (pixels), speed and
+up (blocks a tick), gravity, friction, life (ticks, 8-18), size (half size in blocks, 0.028-0.04), shrink (last ticks
+it shrinks in), fade, seed, sprite=age (sprites in turn over its life, else one at random). The emitter's spot
+follows its moves.
   minecraft:bee                       a vanilla model layer (its #main layer; minecraft:zombie#helmet for another)
   minecraft:bee=minecraft:entity/bee/bee_angry       with that texture (else it is looked for by the entity's name);
                                       a .png file works too, e.g. a texture being painted
@@ -29,8 +41,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from block_preview import (Assets, angles_for, encode, fit, gradle_jars, layout, option, png_bytes, render,  # noqa: E402
-                           split, turntable, views_of)
+from block_preview import (Assets, angles_for, billboards, blockstate_models, cross, encode, fit,  # noqa: E402
+                           gradle_jars, item_quads, keyed, layout, moved, option, parse_emitter, parse_moves, png_bytes,
+                           quads, render, simulate, split, sub as minus, turntable, views_of)
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # where the camera looks from (yaw, pitch): the entity faces south, so the front is seen from the south-east
@@ -87,14 +100,85 @@ def shade(normal):
 
 
 def faces_of(frame, texture):
-    """A frame of the export as faces the block renderer draws: in pixels, y up, the feet at 0, facing south."""
+    """A frame of the export as faces: in pixels, y up, the feet at 0, facing south; (corners, uvs, texture, normal)."""
     out = []
     for face in frame:
         normal, corners = face[0], face[1:]
         pts = [(x * 16, 24 - y * 16, -z * 16) for x, y, z, _, _ in corners]
         uvs = [(u * 16, v * 16) for _, _, _, u, v in corners]
-        out.append((pts, uvs, texture, shade((normal[0], -normal[1], -normal[2]))))
+        out.append((pts, uvs, texture, (normal[0], -normal[1], -normal[2])))
     return out
+
+
+def with_normals(faces, offset=(0, 0, 0)):
+    """Model faces ((corners, uvs, texture, shaded) each, from block_preview) moved by {@code offset}, with the normal
+    pointing out of each (None where the model says not to shade it)."""
+    out = []
+    for pts, uvs, tex, shaded in faces:
+        pts = [[p[i] + offset[i] for i in range(3)] for p in pts]
+        n = cross(minus(pts[1], pts[0]), minus(pts[2], pts[0]))
+        length = sum(k * k for k in n) ** 0.5 or 1
+        out.append((pts, uvs, tex, [-k / length for k in n] if shaded else None))
+    return out
+
+
+def blend_step(texture, moves, t):
+    """{@code texture}, or for a blend A>B the step of it at {@code t}: as @keys:blend says, else A at the start and
+    end and B halfway."""
+    if '>' not in texture:
+        return texture
+    import math
+    keys = [args[1] for kind, args in moves if kind == 'keys' and args[0] == 'blend']
+    amount = keyed(keys[0], t) if keys else (1 - math.cos(2 * math.pi * t)) / 2
+    return f'{texture}%{round(16 * max(0.0, min(1.0, amount)))}'
+
+
+class Piece:
+    """A part of a scene: an entity (a pose a frame), an item or block (standing still) or particles, with its moves."""
+
+    def __init__(self, posed, moves, pivot, texture=None, particles=None):
+        self.posed, self.moves, self.pivot, self.texture, self.particles = posed, moves, pivot, texture, particles
+
+    def faces(self, frame, t):
+        if self.particles is not None:
+            return []
+        out = []
+        for pts, uvs, tex, normal in self.posed[min(frame, len(self.posed) - 1)]:
+            pts = [moved(p, self.moves, t, self.pivot) for p in pts] if self.moves else pts
+            light = shade(moved(normal, self.moves, t, direction=True)) if normal is not None else 1.0
+            out.append((pts, uvs, blend_step(tex, self.moves, t) if self.texture else tex, light))
+        return out
+
+
+def piece_of(assets, text, frames, fps, passed, ticks):
+    """One piece of a scene, from its text (see the top of this file)."""
+    base, moves = text.split('@')[0], parse_moves(text)
+    if base.startswith('fx:'):
+        emitter = parse_emitter(assets, text)
+        return Piece(None, [], (0, 0, 0), particles=simulate(emitter, ticks, (0, 0, 0)))
+    if base.startswith('item:'):
+        ns, name, *context = base[len('item:'):].split(':')
+        faces = item_quads(assets, f'{ns}:{name}', context[0] if context else 'ground')
+        return Piece([with_normals(faces)], moves, (0, 0, 0))
+    if base.startswith(('block:', 'model:')):
+        ref = base.split(':', 1)[1]
+        parts = blockstate_models(assets, ref, {}) if base.startswith('block:') else None
+        faces = quads(assets, parts if parts is not None else [(ref, 0, 0)])
+        return Piece([with_normals(faces, (-8, 0, -8))], moves, (0, 8, 0))
+    source, _, texture = base.partition('=')
+    with tempfile.TemporaryDirectory() as folder:
+        target = os.path.join(folder, 'model.json')
+        where = ['--definition', source[len('code:'):]] if source.startswith('code:') else ['--layer', source]
+        export(where + ['--frames', str(frames), '--fps', str(fps), '--out', target] + passed)
+        data = json.load(open(target, encoding='utf-8'))
+    if not texture:
+        texture = guess_texture(assets, data['layer']) if not source.startswith('code:') else None
+        if texture is None:
+            sys.exit(f'no texture found for {source}: give one, {source}=namespace:entity/...')
+    print(f'{data["layer"]}: {data["model"] or "standing still"}, texture {texture}', file=sys.stderr)
+    posed = [faces_of(frame, texture) for frame in data['frames']]
+    ys = [p[1] for pts, _, _, _ in posed[0] for p in pts]
+    return Piece(posed, moves, (0, (min(ys) + max(ys)) / 2, 0), texture='>' in texture)
 
 
 def main():
@@ -105,6 +189,8 @@ def main():
     named = '--views' in args
     views = views_of(option(args, '--views', 'front,back'), VIEWS)
     turns = turntable(args)
+    # a view's name says where the camera is: not while it goes round
+    named = named and not turns
     columns = min(len(views), int(option(args, '--columns', '5')))
     size = int(option(args, '--size', '240'))
     animated = turns or '--frames' in args or args and args[0].endswith(('.mp4', '.gif'))
@@ -128,34 +214,34 @@ def main():
         glob.glob(os.path.join(PROJECT, 'src', '*', 'generated', 'assets'))) + extra_assets
     assets = Assets(PROJECT, folders, extra_jars + gradle_jars(PROJECT))
 
+    ticks = max(1, round(frames * 20 / fps))
     rows = []
-    for entity in entities:
-        source, _, texture = entity.partition('=')
-        with tempfile.TemporaryDirectory() as folder:
-            target = os.path.join(folder, 'model.json')
-            where = ['--definition', source[len('code:'):]] if source.startswith('code:') else ['--layer', source]
-            export(where + ['--frames', str(frames), '--fps', str(fps), '--out', target] + passed)
-            data = json.load(open(target, encoding='utf-8'))
-        if not texture:
-            texture = guess_texture(assets, data['layer']) if not source.startswith('code:') else None
-            if texture is None:
-                sys.exit(f'no texture found for {entity}: give one, {source}=namespace:entity/...')
-        print(f'{data["layer"]}: {data["model"] or "standing still"}, texture {texture}', file=sys.stderr)
-        posed = [faces_of(frame, texture) for frame in data['frames']]
-        points = [p for pts, _, _, _ in posed[0] for p in pts]
-        middle = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(3)]
-        scale = min(fit(faces, angles_for(views, turns), size, middle, least=1.0)
-                    for faces in posed[::max(1, len(posed) // 4)])
-        rows.append((posed, middle, scale))
+    for scene in entities:
+        pieces = [piece_of(assets, text, frames, fps, passed, ticks) for text in scene.split('+')]
+        solid = [p for piece in pieces for pts, _, _, _ in piece.faces(0, 0) for p in pts]
+        if not solid:
+            sys.exit(f'{scene}: nothing to draw')
+        middle = [(min(p[i] for p in solid) + max(p[i] for p in solid)) / 2 for i in range(3)]
+        samples = range(0, frames, max(1, frames // 4))
+        scale = min(fit([f for piece in pieces for f in piece.faces(frame, frame / frames)], angles_for(views, turns),
+                        size, middle, least=1.0) for frame in samples)
+        rows.append((pieces, middle, scale))
 
     pictures = []
     for frame in range(frames):
-        tick, spin = frame * 20 / fps, 360 * turns * frame / frames
+        t = frame / frames
+        tick, spin = frame * 20 / fps, 360 * turns * t
         drawn = []
-        for posed, middle, scale in rows:
-            faces = posed[min(frame, len(posed) - 1)]
-            drawn.append([render(assets, faces, (yaw + spin, pitch), size, scale, tick, middle,
-                                 name if named else None) for name, (yaw, pitch) in views])
+        for pieces, middle, scale in rows:
+            faces = [f for piece in pieces for f in piece.faces(frame, t)]
+            sparks = [p for piece in pieces if piece.particles is not None
+                      for p in piece.particles[min(int(tick), len(piece.particles) - 1)]]
+            pictures_row = []
+            for name, (yaw, pitch) in views:
+                angles = (yaw + spin, pitch)
+                pictures_row.append(render(assets, faces + billboards(sparks, angles), angles, size, scale, tick,
+                                           middle, name if named else None))
+            drawn.append(pictures_row)
         pictures.append(png_bytes(layout(drawn, columns)))
     if not animated:
         with open(out, 'wb') as f:

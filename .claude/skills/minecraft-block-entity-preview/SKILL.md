@@ -1,6 +1,6 @@
 ---
 name: minecraft-block-entity-preview
-description: Render Minecraft blocks and entities to a PNG, MP4 or GIF offline, in seconds, instead of launching the game. Any block model or blockstate (this mod's, Create's, vanilla's) and any entity model (vanilla mobs or models from this project's code), standing still or animated (spinning shafts and cogs, a press head, walking and flying mobs, animated textures). Use when you want to see or show what a block, model, texture, mob or recolor looks like, compare variants, or check a before and after.
+description: Render Minecraft blocks, items, entities and particles to a PNG, MP4 or GIF offline, in seconds, instead of launching the game. Any block model or blockstate (this mod's, Create's, vanilla's), any item, any entity model (vanilla mobs or models from this project's code) and a mod's particles, standing still or animated (spinning shafts and cogs, a press head, walking and flying mobs, keyframed moves, texture blends, animated textures), alone or together in a scene. Use when you want to see or show what a block, model, texture, mob, particle effect or recolor looks like, or how something will move, compare variants, or check a before and after.
 ---
 
 # Preview blocks and entities without the game
@@ -72,8 +72,15 @@ Block entity renderers move parts in code, so you say how each part moves, with 
 |---|---|
 | `@turn:AXIS:DEG` | turned about the block's middle, standing still (lay a vertical shaft along x: `@turn:z:90`) |
 | `@spin:AXIS[:TURNS[:START]]` | spins about the block's middle, TURNS a clip (default 1, minus reverses), from START degrees |
+| `@sway:AXIS:DEG[:CYCLES[:PHASE]]` | rocks DEG either way about AXIS, CYCLES times a clip (default 1), PHASE (0 to 1) later |
 | `@bob:AXIS:PX` | moves PX pixels along AXIS and back, once a clip |
 | `@move:X,Y,Z` | moved by pixels, standing still |
+| `@scale:K` | K times as big, standing still |
+| `@keys:WHAT:T=V,T=V,...` | keyframes, T from 0 to 1 of the clip, eased in and out between them: WHAT is `rx`, `ry`, `rz` (degrees), `x`, `y`, `z` (pixels), `s` (scale) or, for entities, `blend` (see Scenes) |
+| `@pivot:X,Y,Z` | turns and scales after it go about this point (pixels) instead of the middle |
+
+Moves apply in order, each to where the one before left the part, so `@move:0,-5,0@pivot:0,2,0@sway:z:20` hangs a part
+5 pixels lower and swings it from a point above it.
 
 ```bash
 python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/press.mp4" \
@@ -111,11 +118,41 @@ builds the model layer, poses it with the model's own `setupAnim`, and writes th
 - `--start idleAnimationState`: run one of the state's `AnimationState`s (keyframe-animated mobs).
 - `--frames`, `--fps`, and `--views`, `--turntable`, `--size` as above.
 
-Not drawn: layers that renderers add on top (armour, held items, saddles, glowing eyes) and tints (sheep wool). The
-stderr line says which model class and texture were used: check it when something looks off.
+Not drawn: layers that renderers add on top (armour, held items, saddles, glowing eyes) and tints (sheep wool); put
+those in as scene pieces. The stderr line says which model class and texture were used: check it when something
+looks off.
+
+### Scenes: entities, items, blocks and particles together
+
+A row of `entity_preview.py` can be a scene: pieces joined with `+`, each with its own moves (the moves above; on an
+entity they go about its middle, in pixels round its feet). Use scenes to show how something will look in motion
+before building it in the game: a bee carrying cargo, a block with its particles, an item spinning on a display.
+
+| Piece | Draws |
+|---|---|
+| `minecraft:bee=TEX` | an entity, as above |
+| `minecraft:bee=A>B` | its texture blending from A into B (two textures of one size, e.g. two recolors); `@keys:blend:0=0,0.5=1,1=0` times it, else B is reached halfway and back |
+| `item:create:cardboard_package_12x12[:CONTEXT]` | an item as the game shows it: its item model and display transform for CONTEXT (`ground` default, `gui`, `fixed`, `head`, `thirdperson_righthand`...); flat sprites are made solid like the game does |
+| `block:create_sticky:apiary`, `model:create:block/shaft` | a block (its blockstate) or one model, standing on the feet's spot |
+| `fx:NS:NAME[:key=value...]` | a particle emitter: the particle's sprites (`particles/NAME.json`) moving as the game moves particles |
+
+Particle settings take the numbers from the particle's Java code: `rate` (a tick; `rate=0=0,0.4=3` follows keyframes
+over the clip), `at` and `spread` (pixels), `speed` and `up` (blocks a tick), `gravity`, `friction`, `life` (ticks,
+`8-17`), `size` (the quad size: half the width in blocks, `0.028-0.04`), `shrink` and `fade` (last ticks), `seed`,
+`sprite=age` (sprites in turn over a particle's life, else one at random). The emitter follows its own moves, so give
+it the same `@bob` as the entity it comes off. The clip starts full: particles run a lifetime before the first frame.
+
+```bash
+B="$CLAUDE_JOB_DIR/tmp/bees"; python3 -I tools/bee_palette.py --bees "$B"
+python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/bee.mp4" \
+  "minecraft:bee=$B/mechanical.png>$B/honey.png@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_sticky:honey_bit:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
+  --views front --turntable --frames 80 --size 360
+```
+
+Put long scenes in a script file: bash 3.2 refuses some long command lines.
 
 The bee palettes: `python3 -I tools/bee_palette.py --preview out.png` draws the vanilla, Mechanical and honey bee
-through `entity_preview.py`.
+through `entity_preview.py`; `--bees DIR` writes those textures for scenes.
 
 ## In another mod project
 
@@ -125,8 +162,9 @@ source set that has the client classes, such as the client game test one) and th
 
 ## When to launch the game instead
 
-Use a client game test for what only shows in the world: flights, particles, lighting and glow, light levels, how
-things look next to each other in a build, videos of the mod at work. Run only the tests involved, hidden:
+Use a client game test for what only shows in the world: real flights along their paths, particles the code spawns
+where it spawns them, lighting and glow, light levels, how things look next to each other in a build, videos of the
+mod at work. A scene shows how a part looks and moves; the game shows that the code does it. Run only the tests involved, hidden:
 
 ```bash
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=FlightRoute

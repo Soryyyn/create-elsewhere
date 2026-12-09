@@ -106,7 +106,16 @@ class Assets:
         return None if data is None else json.loads(data)
 
     def texture(self, ref, tick=0):
-        """The texture {@code ref} (namespace:path) as rows of RGBA: the frame shown at {@code tick}, if animated."""
+        """The texture {@code ref} (namespace:path) as rows of RGBA: the frame shown at {@code tick}, if animated.
+        {@code A>B%n} is A blended n sixteenths of the way to B (same size)."""
+        if '>' in ref and '%' in ref:
+            first, rest = ref.split('>', 1)
+            second, step = rest.rsplit('%', 1)
+            a, b, w = self.texture(first, tick), self.texture(second, tick), int(step) / 16
+            if len(a) != len(b) or len(a[0]) != len(b[0]):
+                return a
+            return [[tuple(round(x + (y - x) * w) for x, y in zip(pa, pb)) for pa, pb in zip(ra, rb)]
+                    for ra, rb in zip(a, b)]
         if ref not in self.textures:
             self.textures[ref] = self.frames(ref)
         frames, order = self.textures[ref]
@@ -181,7 +190,14 @@ def gradle_jars(project):
 
 def load_model(assets, ref):
     """The model {@code ref} (an id or a .json file) with its parents merged in: (elements, textures)."""
-    textures, elements = {}, None
+    model = load_model_full(assets, ref)
+    return model['elements'], model['textures']
+
+
+def load_model_full(assets, ref):
+    """The model {@code ref} with its parents merged in: elements, textures, display transforms, and whether it is a
+    flat item sprite made solid (builtin/generated)."""
+    textures, elements, display, generated = {}, None, {}, False
     seen = 0
     while ref and seen < 32:
         seen += 1
@@ -196,10 +212,81 @@ def load_model(assets, ref):
                 break
         for key, value in model.get('textures', {}).items():
             textures.setdefault(key, value)
+        for key, value in model.get('display', {}).items():
+            display.setdefault(key, value)
         if elements is None and 'elements' in model:
             elements = model['elements']
         ref = model.get('parent')
-    return elements or [], textures
+        if ref and split(ref)[1] == 'builtin/generated':
+            generated = True
+    return {'elements': elements or [], 'textures': textures, 'display': display, 'generated': generated}
+
+
+def item_model(assets, ref):
+    """The model the item {@code ref} (namespace:id) shows, from its items/ definition (the first plain model in it)."""
+    ns, path = split(ref)
+    data = assets.json(f'{ns}/items/{path}.json')
+
+    def find(node):
+        if isinstance(node, dict):
+            if node.get('type') in ('minecraft:model', 'model') and isinstance(node.get('model'), str):
+                return node['model']
+            return next((r for r in map(find, node.values()) if r), None)
+        if isinstance(node, list):
+            return next((r for r in map(find, node) if r), None)
+        return None
+
+    return (find(data) if data else None) or f'{ns}:item/{path}'
+
+
+def generated_quads(assets, textures):
+    """A flat item sprite made solid, as the game does: front and back, and a side for every edge pixel."""
+    out = []
+    for layer in range(8):
+        ref = resolve(textures, textures.get(f'layer{layer}', ''))
+        if not ref or ref.startswith('#'):
+            break
+        tex = assets.texture(ref)
+        h, w = len(tex), len(tex[0])
+        f, t = (0, 0, 7.5), (16, 16, 8.5)
+        for face in ('south', 'north'):
+            u0, v0, u1, v1 = default_uv(face, f, t)
+            out.append((corners(face, f, t), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], ref, True))
+        solid = lambda x, y: 0 <= x < w and 0 <= y < h and tex[y][x][3] > 0
+        for y in range(h):
+            for x in range(w):
+                if not solid(x, y):
+                    continue
+                x0, x1 = x * 16 / w, (x + 1) * 16 / w
+                y1, y0 = 16 - y * 16 / h, 16 - (y + 1) * 16 / h
+                box = [(x * 16 / w, y * 16 / h), ((x + 1) * 16 / w, y * 16 / h),
+                       ((x + 1) * 16 / w, (y + 1) * 16 / h), (x * 16 / w, (y + 1) * 16 / h)]
+                for face, (dx, dy) in (('west', (-1, 0)), ('east', (1, 0)), ('up', (0, -1)), ('down', (0, 1))):
+                    if not solid(x + dx, y + dy):
+                        out.append((corners(face, (x0, y0, 7.5), (x1, y1, 8.5)), box, ref, True))
+    return out
+
+
+def item_quads(assets, ref, context='ground'):
+    """The item {@code ref} as the game shows it {@code context} (ground, gui, fixed, head, thirdperson_righthand...):
+    its faces in pixels about its middle, (corners, uvs, texture, shaded) each."""
+    model = load_model_full(assets, item_model(assets, ref))
+    faces = generated_quads(assets, model['textures']) if model['generated'] and not model['elements'] \
+        else quads_of(assets, model['elements'], model['textures'], 0, 0)
+    display = model['display'].get(context, {})
+    rx, ry, rz = display.get('rotation', [0, 0, 0])
+    tx, ty, tz = display.get('translation', [0, 0, 0])
+    sx, sy, sz = display.get('scale', [1, 1, 1])
+    # the game: translate, then rotate x, y, z, then scale, about the item's middle
+    turn = matmul(matmul(rot_axis('x', rx), rot_axis('y', ry)), rot_axis('z', rz))
+    out = []
+    for pts, uvs, tex, shaded in faces:
+        placed = []
+        for p in pts:
+            q = [(p[0] - 8) * sx, (p[1] - 8) * sy, (p[2] - 8) * sz]
+            placed.append([v + o for v, o in zip(mul(turn, q), (tx, ty, tz))])
+        out.append((placed, uvs, tex, shaded))
+    return out
 
 
 def resolve(textures, name):
@@ -285,6 +372,14 @@ def quads(assets, parts):
     out = []
     for ref, rx, ry in parts:
         elements, textures = load_model(assets, ref)
+        out += quads_of(assets, elements, textures, rx, ry)
+    return out
+
+
+def quads_of(assets, elements, textures, rx, ry):
+    """The faces of a model's {@code elements}, turned like a blockstate (x, then y)."""
+    out = []
+    if True:
         # blockstate rotation: x, then y, both clockwise, about the block's middle
         state = matmul(rot_axis('y', -ry), rot_axis('x', -rx))
         for element in elements:
@@ -332,36 +427,163 @@ def shade_of(pts, shaded):
 
 # ---- animation ----
 
+MOVES = ('turn', 'spin', 'sway', 'bob', 'move', 'scale', 'keys', 'pivot')
+
+
 def parse_moves(text):
     moves = []
     for move in text.split('@')[1:]:
         kind, *args = move.split(':')
-        if kind not in ('turn', 'spin', 'bob', 'move'):
-            sys.exit(f'unknown move @{move}: turn, spin, bob or move')
+        if kind not in MOVES:
+            sys.exit(f'unknown move @{move}: {", ".join(MOVES)}')
         moves.append((kind, args))
     return moves
 
 
-def moved(p, moves, t):
-    """Where the point {@code p} is at {@code t} (0 to 1 of the clip) after {@code moves}."""
+def keyed(spec, t):
+    """The value the keyframes {@code spec} (T=V,T=V,... with T from 0 to 1 of the clip) give at {@code t}: eased in
+    and out from each key to the next, held before the first and after the last."""
+    keys = sorted((float(a), float(b)) for a, b in (k.split('=', 1) for k in spec.split(',')))
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+        if t <= t1:
+            x = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
+            return v0 + (v1 - v0) * x * x * (3 - 2 * x)
+    return keys[-1][1]
+
+
+def moved(p, moves, t, pivot=(8, 8, 8), direction=False):
+    """Where the point {@code p} is at {@code t} (0 to 1 of the clip) after {@code moves}, each applied to what the
+    one before gave; turns and scales go about {@code pivot} (@pivot changes it). A {@code direction} (a normal)
+    only turns."""
+    p, pivot = list(p), list(pivot)
     for kind, args in moves:
-        if kind in ('turn', 'spin'):
-            axis = args[0]
-            if kind == 'turn':
-                degrees = float(args[1])
-            else:
-                turns = float(args[1]) if len(args) > 1 else 1
-                degrees = (float(args[2]) if len(args) > 2 else 0) + 360 * turns * t
-            m = rot_axis(axis, degrees)
-            p = [v + 8 for v in mul(m, [c - 8 for c in p])]
+        turn, offset, scale = None, None, None
+        if kind == 'pivot':
+            pivot = [float(v) for v in args[0].split(',')]
+        elif kind == 'turn':
+            turn = (args[0], float(args[1]))
+        elif kind == 'spin':
+            turns = float(args[1]) if len(args) > 1 else 1
+            turn = (args[0], (float(args[2]) if len(args) > 2 else 0) + 360 * turns * t)
+        elif kind == 'sway':
+            cycles = float(args[2]) if len(args) > 2 else 1
+            phase = float(args[3]) if len(args) > 3 else 0
+            turn = (args[0], float(args[1]) * math.sin(2 * math.pi * (cycles * t + phase)))
         elif kind == 'bob':
-            axis, pixels = 'xyz'.index(args[0]), float(args[1])
-            p = list(p)
-            p[axis] += pixels * (1 - math.cos(2 * math.pi * t)) / 2
-        else:
+            offset = [0.0, 0.0, 0.0]
+            offset['xyz'.index(args[0])] = float(args[1]) * (1 - math.cos(2 * math.pi * t)) / 2
+        elif kind == 'move':
             offset = [float(v) for v in args[0].split(',')]
+        elif kind == 'scale':
+            scale = float(args[0])
+        elif kind == 'keys':
+            what, value = args[0], keyed(args[1], t)
+            if what in ('rx', 'ry', 'rz'):
+                turn = (what[1], value)
+            elif what in ('x', 'y', 'z'):
+                offset = [0.0, 0.0, 0.0]
+                offset['xyz'.index(what)] = value
+            elif what == 's':
+                scale = value
+            elif what != 'blend':
+                sys.exit(f'@keys:{what}: rx, ry, rz (degrees), x, y, z (pixels), s (scale) or blend (0 to 1)')
+        if turn:
+            m = rot_axis(*turn)
+            p = mul(m, p) if direction else [v + o for v, o in zip(mul(m, [c - o for c, o in zip(p, pivot)]), pivot)]
+        elif offset and not direction:
             p = [p[i] + offset[i] for i in range(3)]
+        elif scale is not None and not direction:
+            p = [o + (c - o) * scale for c, o in zip(p, pivot)]
     return p
+
+
+# ---- particles ----
+
+PARTICLE_KEYS = {'rate': '1', 'at': '0,0,0', 'spread': '2,2,2', 'speed': '0.03', 'up': '0', 'gravity': '0',
+                 'friction': '0.98', 'life': '20-40', 'size': '0.05-0.1', 'shrink': '0', 'fade': '0', 'seed': '1',
+                 'sprite': 'random'}
+
+
+def parse_emitter(assets, text):
+    """A particle emitter: fx:NS:NAME[:key=value...] (the sprites from the particle's particles/NAME.json); the rate
+    may be keyframes, rate=0=0,0.5=3 (how many a tick through the clip)."""
+    base = text.split('@')[0]
+    _, ns, name, *rest = base.split(':')
+    options = dict(PARTICLE_KEYS)
+    for item in rest:
+        key, _, value = item.partition('=')
+        if key not in PARTICLE_KEYS:
+            sys.exit(f'fx {name}: unknown {key}, one of {", ".join(PARTICLE_KEYS)}')
+        options[key] = value
+    data = assets.json(f'{ns}/particles/{name}.json')
+    if data is None:
+        sys.exit(f'no particle {ns}:{name} (particles/{name}.json)')
+    sprites = [f'{split(ref)[0]}:particle/{split(ref)[1]}' for ref in data.get('textures', [])]
+    vec = lambda key: [float(v) for v in options[key].split(',')]
+    span = lambda key: [float(v) for v in options[key].split('-', 1)] * (1 if '-' in options[key] else 2)
+    rate = options['rate']
+    return {'sprites': sprites, 'rate': (lambda t: keyed(rate, t)) if '=' in rate else (lambda t: float(rate)), 'at': vec('at'), 'spread': vec('spread'),
+            'speed': float(options['speed']), 'up': float(options['up']), 'gravity': float(options['gravity']),
+            'friction': float(options['friction']), 'life': span('life'), 'size': span('size'),
+            'shrink': int(options['shrink']), 'fade': int(options['fade']), 'seed': int(options['seed']),
+            'by_age': options['sprite'] == 'age', 'moves': parse_moves(text)}
+
+
+def simulate(emitter, ticks, pivot):
+    """The emitter's particles at every tick of the clip ({@code ticks} of them), as the game moves particles: spawned
+    round its spot (which follows its moves), falling with gravity, slowed by friction, shrinking at the end of their
+    life. It runs a lifetime first, so the clip starts full. Each: (where in pixels, half size in pixels, sprite)."""
+    import random
+    rng = random.Random(emitter['seed'])
+    warm = int(emitter['life'][1]) + 1
+    alive, out = [], []
+    for tick in range(-warm, ticks):
+        t = (tick % ticks) / ticks
+        origin = moved(emitter['at'], emitter['moves'], t, pivot)
+        count = max(0.0, emitter['rate'](t))
+        for _ in range(int(count) + (1 if rng.random() < count % 1 else 0)):
+            pos = [origin[i] + rng.gauss(0, 1) * emitter['spread'][i] / 2 for i in range(3)]
+            vel = [rng.gauss(0, 1) * emitter['speed'] * 16 for _ in range(3)]
+            vel[1] += emitter['up'] * 16
+            life = rng.randint(int(emitter['life'][0]), int(emitter['life'][1]))
+            size = rng.uniform(*emitter['size']) * 16
+            alive.append({'pos': pos, 'vel': vel, 'age': 0, 'life': life, 'size': size,
+                          'sprite': rng.randrange(max(1, len(emitter['sprites'])))})
+        for part in alive:
+            part['vel'][1] -= 0.04 * emitter['gravity'] * 16
+            part['pos'] = [part['pos'][i] + part['vel'][i] for i in range(3)]
+            part['vel'] = [v * emitter['friction'] for v in part['vel']]
+            part['age'] += 1
+            if part['life'] - part['age'] < emitter['shrink']:
+                part['size'] *= 0.75
+        alive = [part for part in alive if part['age'] < part['life']]
+        if tick >= 0:
+            shown = []
+            for part in alive:
+                size = part['size']
+                if emitter['fade'] and part['life'] - part['age'] < emitter['fade']:
+                    size *= (part['life'] - part['age']) / emitter['fade']
+                sprite = part['sprite'] if not emitter['by_age'] else min(
+                    len(emitter['sprites']) - 1, part['age'] * len(emitter['sprites']) // part['life'])
+                shown.append((part['pos'], size, emitter['sprites'][sprite] if emitter['sprites'] else None))
+            out.append(shown)
+    return out
+
+
+def billboards(particles, angles):
+    """The particles as squares turned to the camera at {@code angles}, unshaded."""
+    _, right, up = camera(*angles)
+    out = []
+    for pos, half, sprite in particles:
+        if sprite is None or half <= 0:
+            continue
+        r, u = [k * half for k in right], [k * half for k in up]
+        pts = [[pos[i] - r[i] + u[i] for i in range(3)], [pos[i] + r[i] + u[i] for i in range(3)],
+               [pos[i] + r[i] - u[i] for i in range(3)], [pos[i] - r[i] - u[i] for i in range(3)]]
+        out.append((pts, [(0, 0), (16, 0), (16, 16), (0, 16)], sprite, 1.0))
+    return out
 
 
 def at_time(pieces, t):
@@ -596,6 +818,8 @@ def main():
     named = '--views' in args
     views = views_of(option(args, '--views', 'front,back'))
     turns = turntable(args)
+    # a view's name says where the camera is: not while it goes round
+    named = named and not turns
     columns = min(len(views), int(option(args, '--columns', '5')))
     size = int(option(args, '--size', '240'))
     state = dict(p.split('=', 1) for p in option(args, '--state', '').split(',') if '=' in p)
