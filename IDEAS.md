@@ -214,3 +214,24 @@ here the sheath is slime.
 - Costs a little stress for friction, like a real flex shaft.
 - One Coil Shaft item per 4 blocks of length, like Create's belts. Blocks in the way stop it being placed, like a
   chain conveyor. A wrench on either end takes it down and gives the items back.
+
+## Detonation Chamber & Mining Charges
+
+The sulfur cube is rigid and hard to kill, and in vanilla one that swallows TNT turns into a ticking bomb. These put
+that to work, and give the new sulfur blocks a use.
+
+- **Detonation Chamber:** a sealed chamber built from sulfur bricks with a sulfur cube living inside. Feed it TNT and
+  the cube swallows it like in vanilla; the fuse runs, it blows, the cube survives and takes the blast, and the batch
+  inside is processed. A new Create processing type, 1 TNT per blast (Create already makes gunpowder renewably):
+  - coal block: a chance of diamond dust; 9 dust compact into a diamond.
+  - ingots: a whole stack of sheets in one blast (the press makes one at a time).
+  - stone and cobblestone: gravel, and gravel: sand, a whole stack per blast (crushing wheels do it one at a time).
+  - Real-world precedent: industry makes diamond powder from carbon with explosions in sealed chambers, and shapes
+    metal parts with them.
+- **Mining Charges:** placed by hand or by a Deployer, set off with redstone. They clear exactly their shape, drop
+  every block as an item and never harm anything outside it, contraptions included.
+  - **Tunnel Charge:** 3x3, 16 blocks deep in the direction it faces.
+  - **Layer Charge:** a flat 9x9 layer.
+  - The Create world eater: a gantry sets a Layer Charge, it blows, the gantry moves down, a moving funnel collects.
+    No TNT-duping exploit: every charge costs gunpowder and sulfur.
+  - Real-world precedent: quarries blast rock away in flat steps ("benches").
