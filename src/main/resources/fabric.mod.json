@@ -19,7 +19,6 @@
   },
   "mixins": [
     "create_sticky.mixins.json",
-    "create_sticky.carryon.mixins.json",
     {
       "config": "create_sticky.client.mixins.json",
       "environment": "client"

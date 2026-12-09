@@ -29,9 +29,11 @@ public final class StickyCreativeTab {
             .icon(() -> new ItemStack(StickyItems.APIARY))
             .displayItems((parameters, output) -> {
                 output.accept(StickyItems.APIARY);
+                output.accept(StickyItems.MECHANICAL_BEE);
+                output.accept(StickyItems.FIRE_RESISTANT_WINGS);
+                output.accept(StickyItems.LOW_GRAVITY_WINGS);
+                output.accept(StickyItems.HOMING_ANTENNAE);
                 output.accept(StickyItems.HIVE_LINK);
-                output.accept(StickyItems.POLLEN_DUSTER);
-                output.accept(StickyItems.POLLEN);
                 output.accept(StickyItems.HONEY_BLOB);
                 output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
                 output.accept(StickyItems.BEESWAX_POLISH);
@@ -44,22 +46,12 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.SLIME_REBOUNDER);
                 output.accept(StickyItems.HONEY_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);
-                output.accept(StickyFluids.ROYAL_JELLY_BUCKET);
-                output.accept(StickyItems.ROYAL_JELLY_BLOCK);
-                output.accept(StickyItems.BEE_CAGE);
-                // and what the mod works with: bees, their homes and what they make
-                output.accept(Items.BEE_SPAWN_EGG);
-                StickyItems.BEE_SPAWN_EGGS.values().forEach(output::accept);
-                output.accept(Items.BEE_NEST);
-                output.accept(Items.BEEHIVE);
+                // and what the mod works with: what bees make
                 output.accept(Items.HONEY_BOTTLE);
                 output.accept(AllItems.HONEY_BUCKET);
                 output.accept(Items.HONEY_BLOCK);
                 output.accept(Items.HONEYCOMB_BLOCK);
             })
             .build());
-        // the bee spawn eggs also next to vanilla's
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output ->
-            output.insertAfter(Items.BEE_SPAWN_EGG, StickyItems.BEE_SPAWN_EGGS.values().toArray(new ItemLike[0])));
     }
 }

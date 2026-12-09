@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/honey_block",
-  "textures": {
-    "particle": "minecraft:block/honey_block_top_royal_jelly",
-    "down": "minecraft:block/honey_block_bottom_royal_jelly",
-    "up": "minecraft:block/honey_block_top_royal_jelly",
-    "side": "minecraft:block/honey_block_side_royal_jelly"
-  }
-}

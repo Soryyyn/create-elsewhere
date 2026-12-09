@@ -4,7 +4,7 @@ import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
-import io.github.soryyyn.sticky.bee.BeeVariant;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.flight.BeeFlight;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.FlightTimes;
@@ -19,7 +19,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * How long a bee takes to bring an order from a stock ticker's network to the player: from the hives next to the
- * network's packagers, the quickest one that can make the trip.
+ * network's packagers, the quickest one that can make the trip (it needs Homing Antennae, and wings to cross into the
+ * Nether or the End).
  */
 public final class HiveEta {
     private HiveEta() {
@@ -27,14 +28,12 @@ public final class HiveEta {
 
     /** What stops the quickest hive, in order from worst to best. */
     public enum Problem {
-        NO_HIVE, NO_BEE, NO_HONEY, NONE,
-        /** Picked up with Carry On (only on the Hive Link screen). */
-        CARRIED
+        NO_HIVE, NO_BEE, NO_UPGRADE, NO_HONEY, NONE
     }
 
-    /** @param needed the bee the trip needs (for NO_BEE) */
-    public record Estimate(int seconds, Problem problem, BeeVariant needed) {
-        static final Estimate NO_HIVE = new Estimate(0, Problem.NO_HIVE, BeeVariant.COMMON);
+    /** @param needed the upgrade the hive lacks for the trip (for NO_UPGRADE) */
+    public record Estimate(int seconds, Problem problem, HiveUpgrade needed) {
+        static final Estimate NO_HIVE = new Estimate(0, Problem.NO_HIVE, HiveUpgrade.ANTENNAE);
     }
 
     public static Estimate forTicker(ServerPlayer player, BlockPos tickerPos) {
@@ -65,11 +64,8 @@ public final class HiveEta {
                 continue;
             for (Direction side : Direction.values()) {
                 if (packager.getLevel().getBlockEntity(packager.getBlockPos().relative(side))
-                    instanceof ApiaryBlockEntity part) {
-                    ApiaryBlockEntity hive = part.getControllerBE();
-                    if (hive != null && !hives.contains(hive))
-                        hives.add(hive);
-                }
+                    instanceof ApiaryBlockEntity hive && !hives.contains(hive))
+                    hives.add(hive);
             }
         }
         return hives;
@@ -84,17 +80,15 @@ public final class HiveEta {
     /** From what is known of the hive, also while it is unloaded. */
     public static Estimate estimate(HiveDirectory.Entry hive, ServerPlayer player) {
         FlightTimes.Trip trip = FlightTimes.plan(hive.pos().dimension(), hive.launchPoint(),
-            player.level().dimension(), player.position());
-        if (hive.royal())
-            trip = trip.royal();
-        BeeVariant needed = trip.bees().getFirst();
+            player.level().dimension(), player.position()).toPlayer();
         List<BeeFlight> out = BeeFlights.get(player.level().getServer()).from(hive.pos());
-        boolean bee = trip.bees().stream().anyMatch(variant -> hive.bees(variant) > 0
-            || out.stream().anyMatch(flight -> flight.variant() == variant));
-        if (!bee)
-            return new Estimate(trip.seconds(), Problem.NO_BEE, needed);
+        if (hive.bees() == 0 && out.isEmpty())
+            return new Estimate(trip.seconds(), Problem.NO_BEE, HiveUpgrade.ANTENNAE);
+        HiveUpgrade missing = trip.missing(hive.upgrades());
+        if (missing != null)
+            return new Estimate(trip.seconds(), Problem.NO_UPGRADE, missing);
         if (hive.honeyMb() < trip.honeyMb(1))
-            return new Estimate(trip.seconds(), Problem.NO_HONEY, needed);
-        return new Estimate(trip.seconds(), Problem.NONE, needed);
+            return new Estimate(trip.seconds(), Problem.NO_HONEY, HiveUpgrade.ANTENNAE);
+        return new Estimate(trip.seconds(), Problem.NONE, HiveUpgrade.ANTENNAE);
     }
 }

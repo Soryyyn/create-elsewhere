@@ -2,7 +2,6 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import io.github.soryyyn.sticky.rebound.SlimeRebounderBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import java.io.IOException;
@@ -52,42 +51,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
         List<Schematic> schematics = List.of(
-            new Schematic("apiary/intro", new Vec3i(5, 3, 5), (level, o) -> {
-                plate(level, o, 5, null);
-                for (BlockPos pos : BlockPos.betweenClosed(o.offset(1, 1, 1), o.offset(3, 2, 3)))
-                    level.setBlockAndUpdate(pos, StickyBlocks.APIARY.defaultBlockState());
-            }),
-            new Schematic("apiary/sending", new Vec3i(7, 3, 7), (level, o) -> {
-                plate(level, o, 7, null);
-                // sending side, on the left of the view: chest, packager (with a Stock Link) and hive along x
-                level.setBlockAndUpdate(o.offset(6, 1, 1), Blocks.CHEST.defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-                level.setBlockAndUpdate(o.offset(5, 1, 1), block("create:packager").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.WEST));
-                level.setBlockAndUpdate(o.offset(5, 2, 1), block("create:stock_link").defaultBlockState()
-                    .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-                level.setBlockAndUpdate(o.offset(4, 1, 1), StickyBlocks.APIARY.defaultBlockState());
-                // receiving side, on the right: hive, packager and chest along z
-                level.setBlockAndUpdate(o.offset(1, 1, 4), StickyBlocks.APIARY.defaultBlockState());
-                level.setBlockAndUpdate(o.offset(1, 1, 5), block("create:packager").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.NORTH));
-                level.setBlockAndUpdate(o.offset(1, 1, 6), Blocks.CHEST.defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-            }),
-            new Schematic("pollen_duster", new Vec3i(5, 6, 5), (level, o) -> {
-                plate(level, o, 5, Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
-                Block[] crops = {Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES};
-                for (int x = 0; x < 5; x++)
-                    for (int z = 0; z < 5; z++)
-                        level.setBlock(o.offset(x, 1, z), crops[(x + 2 * z) % 3].defaultBlockState()
-                            .setValue(BlockStateProperties.AGE_7, (x * 3 + z) % 3), Block.UPDATE_CLIENTS);
-                level.setBlockAndUpdate(o.offset(2, 3, 2), StickyBlocks.POLLEN_DUSTER.defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.DOWN));
-                level.setBlockAndUpdate(o.offset(2, 4, 2), block("create:shaft").defaultBlockState()
-                    .setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
-                level.setBlockAndUpdate(o.offset(2, 5, 2), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.DOWN));
-            }),
             new Schematic("bulk_waxing", new Vec3i(5, 2, 5), (level, o) -> {
                 plate(level, o, 5, null);
                 level.setBlockAndUpdate(o.offset(1, 1, 2), block("create:depot").defaultBlockState());
@@ -127,13 +90,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 context.waitTicks(30);
                 server.runOnServer(s -> {
                     ServerLevel level = s.overworld();
-                    if (schematic.name().equals("apiary/intro")
-                        && !(level.getBlockEntity(origin.offset(1, 1, 1)) instanceof ApiaryBlockEntity hive
-                        && hive.isController() && hive.getWidth() == 3 && hive.getHeight() == 2))
-                        failures.add("apiary/intro: the hive didn't join into 3x3x2");
-                    // the field may have dried out meanwhile: build it again just before saving
-                    if (schematic.name().equals("pollen_duster"))
-                        schematic.build().accept(level, origin);
                     save(level, origin, schematic);
                 });
             }

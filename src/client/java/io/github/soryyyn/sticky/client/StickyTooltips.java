@@ -18,9 +18,9 @@ public final class StickyTooltips {
     }
 
     public static void register() {
-        for (Item item : List.of(StickyItems.APIARY, StickyItems.POLLEN_DUSTER, StickyItems.SLIME_REBOUNDER,
-            StickyItems.BEE_CAGE, StickyItems.CAGED_BEE, StickyItems.HIVE_LINK,
-            StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.POLLEN, StickyItems.HONEY_BLOB,
+        for (Item item : List.of(StickyItems.APIARY, StickyItems.MECHANICAL_BEE, StickyItems.FIRE_RESISTANT_WINGS,
+            StickyItems.LOW_GRAVITY_WINGS, StickyItems.HOMING_ANTENNAE, StickyItems.SLIME_REBOUNDER, StickyItems.HIVE_LINK,
+            StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE, StickyItems.HONEY_BLOB,
             StickyItems.BEESWAX_POLISH, StickyItems.POLISH_TIN, StickyItems.PATINA_SPRAY, StickyItems.SPRAY_BOTTLE,
             StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_CYLINDER, StickyItems.WAX_RECORDER,
             StickyItems.CYLINDER_PLAYER))

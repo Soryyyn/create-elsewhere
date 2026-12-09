@@ -2,8 +2,8 @@ package io.github.soryyyn.sticky.client.link;
 
 import com.zurrtum.create.content.logistics.BigItemStack;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.bee.BeeVariant;
-import io.github.soryyyn.sticky.bee.Bees;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
 import io.github.soryyyn.sticky.link.HiveLinkItem;
 import io.github.soryyyn.sticky.link.HiveLinkNetwork;
@@ -12,7 +12,6 @@ import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.ticker.HiveEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +38,6 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
@@ -59,18 +57,16 @@ public class HiveLinkScreen extends Screen {
     private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
     /** The plaque under Send to me where the flight time goes. */
     private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
-    /** The bee cells, one per {@link BeeVariant.Kind}, each with a live bee of that kind buzzing in it. */
+    /** The bee cell, with a Mechanical Bee buzzing in it, then the hive's upgrades. */
     private static final int BEES_X = 36, BEES_STEP = 40, BEES_W = 38;
     /**
      * The bees' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a bee
      * hovers above its hitbox, wings and antennae higher still).
      */
     private static final float BEE_SCALE = 17, BEE_MIDDLE = 0.43F;
-    /** What the tank shows: Create's honey, or the Royal Jelly recoloured from it, both animated. */
+    /** What the tank shows: Create's honey, animated. */
     private static final SpriteId HONEY = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
         Identifier.fromNamespaceAndPath("create", "block/honey_still"));
-    private static final SpriteId ROYAL_JELLY = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
-        Identifier.fromNamespaceAndPath("create", "block/honey_still_royal_jelly"));
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
     private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A;
@@ -83,8 +79,8 @@ public class HiveLinkScreen extends Screen {
     private GlobalPos hive;
     private @Nullable EditBox search;
     private int scroll, ticks, left, top;
-    /** The bees drawn in the bee cells, made on the client once per variant: never in the world. */
-    private final Map<BeeVariant, Bee> beeModels = new EnumMap<>(BeeVariant.class);
+    /** The bee drawn in the bee cell, made on the client once: never in the world. */
+    private @Nullable Bee beeModel;
 
     public HiveLinkScreen(HiveLinkNetwork.State state) {
         super(Component.translatable("item.create_sticky.hive_link"));
@@ -195,13 +191,19 @@ public class HiveLinkScreen extends Screen {
             .ifPresentOrElse(this::select, this::onClose);
     }
 
-    /** The hive is gone, or carried (Carry On): no stock, a dark tab. */
+    /** Where an upgrade's icon sits: the wings side by side in the second cell, the antennae in the third. */
+    private static int upgradeX(HiveUpgrade upgrade) {
+        return upgrade == HiveUpgrade.ANTENNAE ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
+            : BEES_X + BEES_STEP + 2 + 18 * upgrade.ordinal();
+    }
+
+    /** The hive is gone: no stock, a dark tab. */
     private boolean gone(HiveLinkNetwork.@Nullable State state) {
-        return state != null && (state.problem() == HiveEta.Problem.NO_HIVE || state.problem() == HiveEta.Problem.CARRIED);
+        return state != null && state.problem() == HiveEta.Problem.NO_HIVE;
     }
 
     private static String goneKey(HiveLinkNetwork.State state) {
-        return state.problem() == HiveEta.Problem.CARRIED ? "create_sticky.hive_link.carried" : "create_sticky.hive_link.gone";
+        return "create_sticky.hive_link.gone";
     }
 
     /** The network stock matching the search. */
@@ -257,7 +259,7 @@ public class HiveLinkScreen extends Screen {
             return Component.translatable("create_sticky.hive_link.loading");
         if (!state.hasNetwork())
             return Component.translatable("create_sticky.hive_link.no_network");
-        if (state.problem() == HiveEta.Problem.NO_BEE || gone(state))
+        if (state.problem() == HiveEta.Problem.NO_BEE || state.problem() == HiveEta.Problem.NO_UPGRADE || gone(state))
             return eta(state);
         if (order.isEmpty())
             return Component.translatable("create_sticky.hive_link.empty_order");
@@ -398,7 +400,7 @@ public class HiveLinkScreen extends Screen {
         // honey
         int tank = TANK_BOTTOM - TANK_TOP;
         int filled = state.capacityMb() <= 0 ? 0 : Math.round(tank * Math.min(1f, state.honeyMb() / (float) state.capacityMb()));
-        tank(graphics, filled, state.royal());
+        tank(graphics, filled);
 
         // stock
         List<BigItemStack> shown = shown();
@@ -432,17 +434,15 @@ public class HiveLinkScreen extends Screen {
                 graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
         }
 
-        // bees at home, by kind (crimson and warped bees both count as Nether bees): a bee of the kind buzzes in its
-        // cell, the variant the hive has most of; with none at home it sits still
-        for (BeeVariant.Kind kind : BeeVariant.Kind.values()) {
-            int k = kind.ordinal(), x = left + BEES_X + BEES_STEP * k, y = top + 156;
-            int count = bees(state, kind);
-            BeeVariant look = kind.variants().getFirst();
-            for (BeeVariant variant : kind.variants())
-                if (state.bees(variant) > state.bees(look))
-                    look = variant;
-            bee(graphics, look, count > 0, x + 2, y - 1, x + 22, y + 19, ticks + delta + k * 13, mx, my);
-            graphics.text(font, String.valueOf(count), x + 23, y + 5, DARK_TEXT, false);
+        // Mechanical Bees at home: one buzzes in the cell, or sits still with none home; then the upgrades
+        int bx = left + BEES_X, by = top + 156;
+        bee(graphics, state.bees() > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
+        graphics.text(font, String.valueOf(state.bees()), bx + 23, by + 5, DARK_TEXT, false);
+        for (HiveUpgrade upgrade : HiveUpgrade.values()) {
+            int ux = left + upgradeX(upgrade), uy = by + 1;
+            graphics.item(new ItemStack(upgrade.item()), ux, uy);
+            if (!upgrade.in(state.upgrades()))
+                graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0302418);
         }
 
         // send
@@ -461,20 +461,18 @@ public class HiveLinkScreen extends Screen {
     }
 
     /**
-     * A bee of {@code variant} in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the
-     * inventory): flying (wings beating, bobbing) when {@code home}, otherwise sitting still with its wings down.
+     * A Mechanical Bee in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the inventory): flying
+     * (wings beating, bobbing) when {@code home}, otherwise sitting still with its wings down.
      */
-    private void bee(GuiGraphicsExtractor graphics, BeeVariant variant, boolean home, int x0, int y0, int x1, int y1,
+    private void bee(GuiGraphicsExtractor graphics, boolean home, int x0, int y0, int x1, int y1,
                      float time, int mx, int my) {
-        Bee bee = beeModels.computeIfAbsent(variant, v -> {
-            Bee made = minecraft.level == null ? null : EntityTypes.BEE.create(minecraft.level, EntitySpawnReason.LOAD);
-            if (made != null) {
-                // never added to the level, but rendering asks for an id: one no real entity has
-                made.setId(-4200 - v.ordinal());
-                Bees.setVariant(made, v);
-            }
-            return made;
-        });
+        if (beeModel == null && minecraft.level != null) {
+            beeModel = StickyEntityTypes.COURIER_BEE.create(minecraft.level, EntitySpawnReason.LOAD);
+            // never added to the level, but rendering asks for an id: one no real entity has
+            if (beeModel != null)
+                beeModel.setId(-4200);
+        }
+        Bee bee = beeModel;
         if (bee == null)
             return;
         EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(bee).createRenderState(bee, 1);
@@ -495,13 +493,13 @@ public class HiveLinkScreen extends Screen {
     }
 
     /**
-     * The honey in the tank, {@code filled} pixels high: Create's honey itself (or Royal Jelly), moving as it does in
+     * The honey in the tank, {@code filled} pixels high: Create's honey itself, moving as it does in
      * the world, with the glass's light down its left, shade down its right and a bright surface. Then the marks.
      */
-    private void tank(GuiGraphicsExtractor graphics, int filled, boolean royal) {
+    private void tank(GuiGraphicsExtractor graphics, int filled) {
         int x0 = left + TANK_X, x1 = x0 + TANK_W, bottom = top + TANK_BOTTOM, surface = bottom - filled;
         if (filled > 0) {
-            TextureAtlasSprite fluid = graphics.getSprite(royal ? ROYAL_JELLY : HONEY);
+            TextureAtlasSprite fluid = graphics.getSprite(HONEY);
             graphics.enableScissor(x0, surface, x1, bottom);
             for (int y = bottom - 16; y > surface - 16; y -= 16)
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluid, x0 - 1, y, 16, 16);
@@ -591,30 +589,28 @@ public class HiveLinkScreen extends Screen {
             return;
         }
         if (in(mx, my, left + TANK_X - 3, top + TANK_TOP - 2, TANK_W + 6, TANK_BOTTOM - TANK_TOP + 4)) {
-            tooltip(graphics, List.of(Component.translatable(state.royal() ? "create_sticky.hive_link.royal_jelly"
-                : "create_sticky.hive_link.honey", state.honeyMb(), state.capacityMb())), mx, my);
+            tooltip(graphics, List.of(Component.translatable("create_sticky.hive_link.honey", state.honeyMb(),
+                state.capacityMb())), mx, my);
             return;
         }
-        for (BeeVariant.Kind kind : BeeVariant.Kind.values())
-            if (in(mx, my, left + BEES_X + BEES_STEP * kind.ordinal(), top + 156, BEES_W, 18)) {
-                List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable("create_sticky.hive_link.bees", kind.displayName(), bees(state, kind)));
-                if (kind.variants().size() > 1)
-                    for (BeeVariant variant : kind.variants())
-                        if (state.bees(variant) > 0)
-                            lines.add(Component.translatable("create_sticky.hive_link.bees", variant.displayName(),
-                                state.bees(variant)).withStyle(ChatFormatting.GRAY));
-                if (state.out() > 0)
-                    lines.add(Component.translatable("create_sticky.hive_link.out", state.out())
-                        .withStyle(ChatFormatting.GRAY));
-                tooltip(graphics, lines, mx, my);
+        if (in(mx, my, left + BEES_X, top + 156, BEES_W, 18)) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("create_sticky.hive_link.bees", state.bees()));
+            if (state.out() > 0)
+                lines.add(Component.translatable("create_sticky.hive_link.out", state.out())
+                    .withStyle(ChatFormatting.GRAY));
+            tooltip(graphics, lines, mx, my);
+            return;
+        }
+        for (HiveUpgrade upgrade : HiveUpgrade.values())
+            if (in(mx, my, left + upgradeX(upgrade), top + 157, 16, 16)) {
+                tooltip(graphics, List.of(upgrade.displayName(), Component.translatable(upgrade.in(state.upgrades())
+                    ? "create_sticky.hive_link.fitted" : "create_sticky.hive_link.not_fitted")
+                    .withStyle(ChatFormatting.GRAY)), mx, my);
                 return;
             }
     }
 
-    private static int bees(HiveLinkNetwork.State state, BeeVariant.Kind kind) {
-        return kind.variants().stream().mapToInt(state::bees).sum();
-    }
 
     private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mx, int my) {
         graphics.setTooltipForNextFrame(font, lines, Optional.empty(), mx, my);

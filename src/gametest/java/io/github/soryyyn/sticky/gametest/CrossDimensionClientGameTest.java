@@ -4,11 +4,11 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
-import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
 import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.hive.ApiaryInventory;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.link.LinkedHive;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
@@ -46,9 +46,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Bees between dimensions. A hive in the Overworld sends a package to a hive in the End (only an End bee goes, it
- * takes 20 s, and it comes back), then to its player standing in the Nether (only a Nether bee goes, 15 s). From the
- * Nether, the player orders from the Overworld network through a Hive Link, while nobody is near the Overworld hive.
+ * Bees between dimensions. A hive in the Overworld sends a stack to a hive in the End (only with Low Gravity Wings,
+ * in 40 s, and the bee comes back), then to its player standing in the Nether (only with Fire Resistant Wings, 30 s).
+ * From the Nether, the player orders from the Overworld network through a Hive Link, while nobody is near the
+ * Overworld hive.
  */
 public class CrossDimensionClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -81,7 +82,8 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             context.waitTicks(10);
 
-            // the Overworld base: emeralds in a chest, a packager with a stock link, the Home hive with a common bee
+            // the Overworld base: emeralds in a chest, a packager with a stock link, the Home hive with a bee that
+            // finds players
             UUID network = UUID.randomUUID();
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
@@ -100,36 +102,35 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ((PackagerLinkBlockEntity) s.overworld().getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
                 ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
-                home.addressFilter = "Home";
-                home.filterChanged();
-                home.addBee(BeeVariant.COMMON);
+                home.setAddress("Home");
+                home.inventory.putBee();
+                fit(home, HiveUpgrade.ANTENNAE);
                 home.honey().fill(2000);
                 ApiaryBlockEntity outpost = hive(s, Level.END, OUTPOST);
                 check(outpost != null, "End hive placed");
-                outpost.addressFilter = "Outpost";
-                outpost.filterChanged();
-                HiveDirectory.get(s).update(outpost);
-                home.receive(box(new ItemStack(Items.GOLD_INGOT, 5), "Outpost"), true);
+                outpost.setAddress("Outpost");
+                home.inventory.wait(box(new ItemStack(Items.GOLD_INGOT, 5), "Outpost"));
             });
 
-            // into the End: a common bee can't, an End bee can, in 20 s, and back out
+            // into the End: not without Low Gravity Wings, with them in 40 s, and back out
             context.waitTicks(40);
-            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0 && packages(hive(s, Level.OVERWORLD, HOME)) == 1,
-                "common bees don't fly to the End: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> hive(s, Level.OVERWORLD, HOME).addBee(BeeVariant.END));
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the End bee leaves");
+            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0
+                && hive(s, Level.OVERWORLD, HOME).packagesWaiting() == 1,
+                "no bee flies to the End without Low Gravity Wings: flights " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.GRAVITY_WINGS));
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the bee leaves for the End");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> packages(hive(s, Level.END, OUTPOST)) == 1, 840,
-                "package arrives in the End hive");
+            waitUntil(context, server, s -> arrived(hive(s, Level.END, OUTPOST), Items.GOLD_INGOT) == 5, 840,
+                "the gold arrives in the End hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
                 check(took >= 790 && took <= 820, "End trip takes 40 s: " + took + " ticks");
             });
-            waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees(BeeVariant.END) == 1, 840,
-                "the End bee flies back out of the End");
+            waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees() == 1, 840,
+                "the bee flies back out of the End");
 
-            // the player goes to the Nether (the base stays loaded for now): a package to them needs a Nether bee
+            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Fire Resistant Wings
             server.runCommand("forceload add -16 -16 16 16");
             server.runCommand("execute in minecraft:the_nether run tp @a " + NETHER_SPOT.getX() + " " + NETHER_SPOT.getY()
                 + " " + NETHER_SPOT.getZ());
@@ -139,23 +140,24 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 check(player.level().dimension() == Level.NETHER, "player is in the Nether");
                 ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
                 home.honey().fill(2000);
-                home.receive(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()), true);
+                home.inventory.wait(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()));
                 HiveEta.Estimate eta = HiveEta.estimate(home, player);
-                check(eta.problem() == HiveEta.Problem.NO_BEE && eta.needed().kind() == BeeVariant.Kind.NETHER,
-                    "the time shown asks for a Nether bee: " + eta);
+                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.FIRE_WINGS,
+                    "the time shown asks for Fire Resistant Wings: " + eta);
             });
             context.waitTicks(40);
             server.runOnServer(s -> check(BeeFlights.get(s).size() == 0,
-                "no bee flies to a player in the Nether without a Nether bee: " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> hive(s, Level.OVERWORLD, HOME).addBee(BeeVariant.CRIMSON));
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the Nether bee leaves");
+                "no bee flies to a player in the Nether without Fire Resistant Wings: " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.FIRE_WINGS));
+            // the bee may still rest from the End trip (10 s)
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "the bee leaves for the Nether");
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 640, "the player in the Nether gets it");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
                 check(took >= 590 && took <= 620, "trip to the Nether player takes 30 s: " + took + " ticks");
             });
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the Nether bee flies home");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the bee flies home from the Nether");
 
             // ordering from the Nether with a Hive Link, nobody near the Overworld base any more
             server.runCommand("forceload remove all");
@@ -231,13 +233,18 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return box;
     }
 
-    private static int packages(ApiaryBlockEntity hive) {
+    private static void fit(ApiaryBlockEntity hive, HiveUpgrade upgrade) {
+        hive.inventory.setItem(ApiaryInventory.slotOf(upgrade), new ItemStack(upgrade.item()));
+    }
+
+    /** How many of {@code item} arrived at {@code hive}; -1 without a hive. */
+    private static int arrived(ApiaryBlockEntity hive, Item item) {
         if (hive == null)
             return -1;
         int count = 0;
-        for (int slot = 0; slot < hive.inventory.getContainerSize(); slot++)
-            if (PackageItem.isPackage(hive.inventory.getItem(slot)))
-                count++;
+        for (int slot = ApiaryInventory.ARRIVED; slot < ApiaryInventory.SIZE; slot++)
+            if (hive.inventory.getItem(slot).is(item))
+                count += hive.inventory.getItem(slot).getCount();
         return count;
     }
 
@@ -245,11 +252,13 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return count(player, item) > 0;
     }
 
-    /** How many of {@code item} the player has in packages. */
+    /** How many of {@code item} the player has, loose or in packages. */
     private static int count(ServerPlayer player, Item item) {
         int count = 0;
         for (ItemStack stack : player.getInventory())
-            if (PackageItem.isPackage(stack))
+            if (stack.is(item))
+                count += stack.getCount();
+            else if (PackageItem.isPackage(stack))
                 for (ItemStack inside : stack.getOrDefault(AllDataComponents.PACKAGE_CONTENTS,
                     ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList())
                     if (inside.is(item))

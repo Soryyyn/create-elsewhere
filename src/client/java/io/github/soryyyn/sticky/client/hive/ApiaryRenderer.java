@@ -26,9 +26,8 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The inside of an apiary, seen through the sight glasses: dark comb walls, and the honey (or Royal Jelly) like the
- * fluid in Create's tanks, a fluid box from the bottom board up to the fill level. Drawn by the controller for the
- * whole apiary. The comb is a box turned inside out (its faces look inward), so through a sight glass you see the far
+ * The inside of an apiary, seen through the sight glasses: dark comb walls, and the honey like the fluid in Create's
+ * tanks, a fluid box from the bottom board up to the fill level. The comb is a box turned inside out (its faces look inward), so through a sight glass you see the far
  * wall of the hive, never the world behind it.
  */
 public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, ApiaryRenderer.State> {
@@ -65,20 +64,20 @@ public class ApiaryRenderer implements BlockEntityRenderer<ApiaryBlockEntity, Ap
         BlockEntityRenderer.super.extractRenderState(apiary, state, partialTick, camera, crumbling);
         state.fluid = null;
         state.inside = false;
-        if (!(apiary.getLevel() instanceof ClientLevel level) || !apiary.isController())
+        if (!(apiary.getLevel() instanceof ClientLevel level))
             return;
         state.inside = true;
-        state.width = apiary.getWidth();
-        state.height = apiary.getHeight();
-        state.light = LightCoordsUtil.getLightCoords(level, apiary.getBlockPos().above(apiary.getHeight()));
+        state.width = 1;
+        state.height = 1;
+        state.light = LightCoordsUtil.getLightCoords(level, apiary.getBlockPos().above());
         HoneyTank tank = apiary.honey();
         FluidStack stack = tank.getFluid();
         int capacity = tank.capacityMillibuckets();
         if (stack.isEmpty() || capacity <= 0)
             return;
         float fill = Math.clamp(tank.millibuckets() / (float) capacity, 0, 1);
-        int width = apiary.getWidth();
-        float top = FLOOR + fill * (apiary.getHeight() - FLOOR - LID);
+        int width = 1;
+        float top = FLOOR + fill * (1 - FLOOR - LID);
         if (top <= FLOOR + 0.01f)
             return;
         state.fluid = FluidRenderHelper.extractFluidRenderState(level, apiary.getBlockPos(),

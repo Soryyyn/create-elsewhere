@@ -1,8 +1,6 @@
 package io.github.soryyyn.sticky.link;
 
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import net.minecraft.core.GlobalPos;
-import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,24 +38,16 @@ public class HiveLinkItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ApiaryBlockEntity part))
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ApiaryBlockEntity hive))
             return super.useOn(context);
-        ApiaryBlockEntity hive = part.getControllerBE();
-        if (hive == null)
-            return InteractionResult.PASS;
         if (!context.getLevel().isClientSide()) {
             ItemStack stack = context.getItemInHand();
             List<LinkedHive> hives = new ArrayList<>(hives(stack));
             LinkedHive link = new LinkedHive(hive.globalPos(), hive.ownAddress());
-            // a hive carried here since it was linked (Carry On) is the same hive: its link moves along
-            HiveDirectory directory = context.getLevel().getServer() == null ? null
-                : HiveDirectory.get(context.getLevel().getServer());
             int index = -1;
-            for (int i = 0; i < hives.size(); i++) {
-                GlobalPos linked = hives.get(i).pos();
-                if (linked.equals(link.pos()) || (directory != null && directory.current(linked).equals(link.pos())))
+            for (int i = 0; i < hives.size(); i++)
+                if (hives.get(i).pos().equals(link.pos()))
                     index = i;
-            }
             Component message;
             if (context.isSecondaryUseActive()) {
                 if (index >= 0)

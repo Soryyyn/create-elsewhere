@@ -18,17 +18,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Royal Jelly: a Create fluid (pipes, tanks, spouts, buckets) mixed from honey, pollen and glow berries over a
- * superheated blaze burner. Bees of a hive running on it fly 1.5 times as fast.
- * Molten Wax: honeycomb melted in a heated mixer. Fills Beeswax Polish and casts blank Wax Cylinders.
+ * Molten Wax: a Create fluid (pipes, tanks, spouts, buckets), honeycomb melted in a heated mixer. Fills Beeswax Polish and casts blank Wax Cylinders.
  */
 public final class StickyFluids {
-    private static final FluidEntry ROYAL_JELLY_ENTRY = new FluidEntry();
-    public static final FlowableFluid ROYAL_JELLY = fluid("royal_jelly", ROYAL_JELLY_ENTRY.still);
-    public static final FlowableFluid FLOWING_ROYAL_JELLY = fluid("flowing_royal_jelly", ROYAL_JELLY_ENTRY.flowing);
-    public static final FluidBlock ROYAL_JELLY_BLOCK = block("royal_jelly", ROYAL_JELLY, MapColor.COLOR_ORANGE);
-    public static final BucketItem ROYAL_JELLY_BUCKET = bucket("royal_jelly_bucket", ROYAL_JELLY);
-
     private static final FluidEntry MOLTEN_WAX_ENTRY = new FluidEntry();
     public static final FlowableFluid MOLTEN_WAX = fluid("molten_wax", MOLTEN_WAX_ENTRY.still);
     public static final FlowableFluid FLOWING_MOLTEN_WAX = fluid("flowing_molten_wax", MOLTEN_WAX_ENTRY.flowing);
@@ -36,8 +28,6 @@ public final class StickyFluids {
     public static final BucketItem MOLTEN_WAX_BUCKET = bucket("molten_wax_bucket", MOLTEN_WAX);
 
     static {
-        ROYAL_JELLY_ENTRY.block = ROYAL_JELLY_BLOCK;
-        ROYAL_JELLY_ENTRY.bucket = ROYAL_JELLY_BUCKET;
         MOLTEN_WAX_ENTRY.block = MOLTEN_WAX_BLOCK;
         MOLTEN_WAX_ENTRY.bucket = MOLTEN_WAX_BUCKET;
     }
@@ -63,9 +53,5 @@ public final class StickyFluids {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, CreateSticky.asResource(name));
         return Registry.register(BuiltInRegistries.ITEM, key, new BucketItem(fluid,
             new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).setId(key)));
-    }
-
-    public static boolean isRoyalJelly(Fluid fluid) {
-        return fluid.isSame(ROYAL_JELLY);
     }
 }

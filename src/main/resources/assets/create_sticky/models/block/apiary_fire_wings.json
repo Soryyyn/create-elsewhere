@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "wing": "create_sticky:block/apiary_fire_wing",
+    "particle": "create_sticky:block/apiary_fire_wing"
+  },
+  "elements": [
+    {
+      "from": [16, 10, 3], "to": [22, 11, 13],
+      "rotation": { "angle": 22.5, "axis": "z", "origin": [16, 10, 8] },
+      "faces": {
+        "up": { "uv": [0, 0, 6, 10], "texture": "#wing" },
+        "down": { "uv": [0, 0, 6, 10], "texture": "#wing" },
+        "east": { "uv": [0, 0, 10, 1], "texture": "#wing" },
+        "north": { "uv": [0, 0, 6, 1], "texture": "#wing" },
+        "south": { "uv": [0, 0, 6, 1], "texture": "#wing" }
+      }
+    },
+    {
+      "from": [-6, 10, 3], "to": [0, 11, 13],
+      "rotation": { "angle": -22.5, "axis": "z", "origin": [0, 10, 8] },
+      "faces": {
+        "up": { "uv": [6, 0, 0, 10], "texture": "#wing" },
+        "down": { "uv": [6, 0, 0, 10], "texture": "#wing" },
+        "west": { "uv": [0, 0, 10, 1], "texture": "#wing" },
+        "north": { "uv": [6, 0, 0, 1], "texture": "#wing" },
+        "south": { "uv": [6, 0, 0, 1], "texture": "#wing" }
+      }
+    }
+  ]
+}

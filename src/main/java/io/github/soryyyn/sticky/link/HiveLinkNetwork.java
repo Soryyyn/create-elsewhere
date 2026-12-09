@@ -14,7 +14,7 @@ import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehav
 import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.bee.BeeVariant;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
 import io.github.soryyyn.sticky.flight.BeeFlights;
 import io.github.soryyyn.sticky.flight.BeeRoutes;
 import io.github.soryyyn.sticky.hive.HiveDirectory;
@@ -55,8 +55,8 @@ public final class HiveLinkNetwork {
     }
 
     public record State(GlobalPos hive, String name, boolean open, boolean hasNetwork, List<BigItemStack> stock,
-                        List<Integer> bees, int out, int waiting, int honeyMb, int capacityMb, boolean royal, int seconds,
-                        HiveEta.Problem problem, BeeVariant needed) implements CustomPacketPayload {
+                        int bees, int out, int waiting, int honeyMb, int capacityMb, int upgrades, int seconds,
+                        HiveEta.Problem problem, HiveUpgrade needed) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(CreateSticky.asResource("hive_link_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
             GlobalPos.STREAM_CODEC.encode(buf, s.hive);
@@ -64,24 +64,20 @@ public final class HiveLinkNetwork {
             buf.writeBoolean(s.open);
             buf.writeBoolean(s.hasNetwork);
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, s.stock);
-            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).encode(buf, s.bees);
+            buf.writeVarInt(s.bees);
             buf.writeVarInt(s.out);
             buf.writeVarInt(s.waiting);
             buf.writeVarInt(s.honeyMb);
             buf.writeVarInt(s.capacityMb);
-            buf.writeBoolean(s.royal);
+            buf.writeVarInt(s.upgrades);
             buf.writeVarInt(s.seconds);
             buf.writeEnum(s.problem);
-            BeeVariant.STREAM_CODEC.encode(buf, s.needed);
+            HiveUpgrade.STREAM_CODEC.encode(buf, s.needed);
         }, buf -> new State(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readBoolean(), buf.readBoolean(),
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
-            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).decode(buf), buf.readVarInt(), buf.readVarInt(),
-            buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readEnum(HiveEta.Problem.class),
-            BeeVariant.STREAM_CODEC.decode(buf)));
-
-        public int bees(BeeVariant variant) {
-            return variant.ordinal() < bees.size() ? bees.get(variant.ordinal()) : 0;
-        }
+            buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+            buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readEnum(HiveEta.Problem.class),
+            HiveUpgrade.STREAM_CODEC.decode(buf)));
 
         @Override
         public Type<State> type() {
@@ -183,21 +179,18 @@ public final class HiveLinkNetwork {
         return null;
     }
 
-    /** The directory entry of the linked hive, wherever it was carried to since it was linked. */
+    /** The directory entry of the linked hive. */
     private static Optional<HiveDirectory.Entry> find(MinecraftServer server, LinkedHive link) {
-        HiveDirectory directory = HiveDirectory.get(server);
-        return directory.get(directory.current(link.pos()));
+        return HiveDirectory.get(server).get(link.pos());
     }
 
     private static void send(ServerPlayer player, LinkedHive link, boolean open) {
         MinecraftServer server = player.level().getServer();
         Optional<HiveDirectory.Entry> found = find(server, link);
         if (found.isEmpty()) {
-            // the hive is gone, or in someone's arms (Carry On): say so on its tab
-            HiveEta.Problem problem = HiveDirectory.get(server).carriedSince(link.pos()).isPresent()
-                ? HiveEta.Problem.CARRIED : HiveEta.Problem.NO_HIVE;
-            ServerPlayNetworking.send(player, new State(link.pos(), link.name(), open, false, List.of(), List.of(), 0,
-                0, 0, 0, false, 0, problem, BeeVariant.COMMON));
+            // the hive is gone: say so on its tab
+            ServerPlayNetworking.send(player, new State(link.pos(), link.name(), open, false, List.of(), 0, 0,
+                0, 0, 0, 0, 0, HiveEta.Problem.NO_HIVE, HiveUpgrade.ANTENNAE));
             return;
         }
         HiveDirectory.Entry hive = found.get();
@@ -211,10 +204,10 @@ public final class HiveLinkNetwork {
                     stock.add(new BigItemStack(entry.stack.copyWithCount(1), entry.count));
             }
         HiveEta.Estimate eta = HiveEta.estimate(hive, player);
-        // the client knows the hive by where it was linked, even if it was carried somewhere else since
         ServerPlayNetworking.send(player, new State(link.pos(), hive.address().isBlank() ? link.name() : hive.address(),
             open, hive.network().isPresent(), stock, hive.bees(), BeeFlights.get(player.level().getServer())
-            .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), hive.royal(), eta.seconds(), eta.problem(), eta.needed()));
+            .from(hive.pos()).size(), hive.waiting(), hive.honeyMb(), hive.capacityMb(), hive.upgrades(), eta.seconds(),
+            eta.problem(), eta.needed()));
     }
 
     /** A network locked by its owner (Create's lock on a Stock Link) stays theirs, from afar too. */

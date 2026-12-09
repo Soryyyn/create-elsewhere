@@ -1,10 +1,9 @@
 """Writes the Apiary's placeholder textures (plain shapes, to be replaced by real art). Run: python3 -I tools/apiary_textures.py
 
-A beehive gone mechanical: every block is one wooden box of boards, held by brass corner straps, under an andesite rim,
-with a brass-framed sight glass in which the honey shows. Joined boxes run on into one hive: the straps, rim, sight
-glasses, entrance slit and landing board only sit on the hive's outer edges (client/hive/HiveCTBehaviour picks the
-tile). Behind the sight glass is the hive's inside (apiary_inside.png, drawn by client/hive/ApiaryRenderer), never the
-world behind the hive. Shades lean red as they darken (warm) or blue (cool andesite).
+A beehive gone mechanical: one wooden box of boards, held by brass corner straps, under an andesite rim, with a
+brass-framed sight glass in which the honey shows. Behind the sight glass is the hive's inside (apiary_inside.png,
+drawn by client/hive/ApiaryRenderer), never the world behind the hive. Shades lean red as they darken (warm) or blue
+(cool andesite). (The joined-edge code is from the old multiblock hive; only the lone block's tiles are written.)
 """
 import os
 import struct
@@ -179,11 +178,4 @@ if __name__ == '__main__':
     png(os.path.join(ROOT, 'apiary_top.png'), apiary_top(entrance=True))
     png(os.path.join(ROOT, 'apiary_bottom.png'), apiary_bottom())
     png(os.path.join(ROOT, 'apiary_inside.png'), apiary_inside())
-    # sides join any way, top and bottom as a square; the roof's middle keeps the entrance
-    for n, joined in enumerate(RECTANGLE, 1):
-        png(os.path.join(ROOT, 'apiary_side_connected', f'{n}.png'), apiary_side(joined))
-    for n, joined in enumerate(RECTANGLE_WITHOUT_SINGLE, 1):
-        png(os.path.join(ROOT, 'apiary_top_connected', f'{n}.png'),
-            apiary_top(joined, entrance=joined == UP | DOWN | LEFT | RIGHT))
-        png(os.path.join(ROOT, 'apiary_bottom_connected', f'{n}.png'), apiary_bottom(joined))
     print('wrote the apiary textures')

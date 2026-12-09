@@ -63,6 +63,13 @@ public final class DeliverToMe {
                 Font font = Minecraft.getInstance().font;
                 Component text = shortText(last);
                 int color = last.problem() == HiveEta.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
+                int nameEnd = address.getX() + 6 + font.width(address.getValue());
+                // too long to fit after the name: a "!" for a problem (the tooltip says what), nothing for a time
+                if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd) {
+                    if (last.problem() == HiveEta.Problem.NONE)
+                        return;
+                    text = Component.literal("!");
+                }
                 int x = address.getX() + address.getWidth() - FIELD_ICON - font.width(text);
                 int y = address.getY() + (address.getHeight() - font.lineHeight) / 2 + 1;
                 graphics.text(font, text, x, y, color, false);
@@ -90,9 +97,10 @@ public final class DeliverToMe {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_sticky.ticker.eta_short", FlightTimes.format(reply.seconds()));
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey_short");
-            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee_short", reply.needed().kind().displayName());
+            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee_short");
+            case NO_UPGRADE -> Component.translatable("create_sticky.ticker.no_upgrade_short",
+                Component.translatable("create_sticky.upgrade." + reply.needed().getSerializedName() + ".short"));
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive_short");
-            case CARRIED -> Component.translatable("create_sticky.ticker.carried_short");
         };
     }
 
@@ -100,9 +108,9 @@ public final class DeliverToMe {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_sticky.ticker.eta", FlightTimes.format(reply.seconds()));
             case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey");
-            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee", reply.needed().kind().displayName());
+            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee");
+            case NO_UPGRADE -> Component.translatable("create_sticky.ticker.no_upgrade", reply.needed().displayName());
             case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive");
-            case CARRIED -> Component.translatable("create_sticky.ticker.carried");
         };
     }
 }

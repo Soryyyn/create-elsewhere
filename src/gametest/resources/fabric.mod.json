@@ -7,17 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "io.github.soryyyn.sticky.gametest.HiveClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CarryOnClientGameTest",
       "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
-      "io.github.soryyyn.sticky.gametest.HiveLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
-      "io.github.soryyyn.sticky.gametest.JellyLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.BeeLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.BeeBiomeClientGameTest",
-      "io.github.soryyyn.sticky.gametest.FreshAnimationsClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CageLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SculkBeeClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SpawnEggClientGameTest",
       "io.github.soryyyn.sticky.gametest.RebounderClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.WaxClientGameTest",

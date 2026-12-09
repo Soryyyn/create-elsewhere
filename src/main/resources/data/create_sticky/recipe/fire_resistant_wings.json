@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:brass_sheet",
+    "create:brass_sheet",
+    "minecraft:magma_cream",
+    "minecraft:magma_cream"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_sticky:fire_resistant_wings"
+  }
+}

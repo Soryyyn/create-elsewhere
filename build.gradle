@@ -56,9 +56,6 @@ tasks.named("runClientGameTest") {
     if (project.hasProperty("ponderSchematics")) {
         jvmArgs "-Dcreate_sticky.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_sticky/ponder"
     }
-    if (project.hasProperty("freshAnimations")) {
-        jvmArgs "-Dcreate_sticky.freshAnimationsPack=${project.freshAnimations}"
-    }
 }
 
 dependencies {
@@ -67,20 +64,6 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     implementation "maven.modrinth:create-fly:${project.create_fly_version}"
 
-    // Carry On (LGPL-3.0): carrying an Apiary (compat/carryon mixins, only applied with it installed).
-    // Its compat check: runClient / runClientGameTest -Pcarryon
-    compileOnly "maven.modrinth:carry-on:${project.carryon_version}"
-    gametestCompileOnly "maven.modrinth:carry-on:${project.carryon_version}"
-    if (project.hasProperty("carryon")) {
-        runtimeOnly "maven.modrinth:carry-on:${project.carryon_version}"
-    }
-
-    // Fresh Animations look check, with Entity Model Features and Entity Texture Features (resource packs aren't on
-    // Maven, so the pack's zip is passed in): runClientGameTest -PfreshAnimations=/path/to/FreshAnimations.zip
-    if (project.hasProperty("freshAnimations")) {
-        runtimeOnly "maven.modrinth:entity-model-features:${project.emf_version}"
-        runtimeOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
-    }
 }
 
 processResources {

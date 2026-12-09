@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "wing": "create_sticky:block/apiary_gravity_wing",
+    "particle": "create_sticky:block/apiary_gravity_wing"
+  },
+  "elements": [
+    {
+      "from": [3, 9, 16], "to": [13, 10, 22],
+      "rotation": { "angle": 22.5, "axis": "x", "origin": [8, 10, 16] },
+      "faces": {
+        "up": { "uv": [0, 0, 6, 10], "rotation": 90, "texture": "#wing" },
+        "down": { "uv": [0, 0, 6, 10], "rotation": 90, "texture": "#wing" },
+        "south": { "uv": [0, 0, 10, 1], "texture": "#wing" },
+        "east": { "uv": [0, 0, 6, 1], "texture": "#wing" },
+        "west": { "uv": [0, 0, 6, 1], "texture": "#wing" }
+      }
+    },
+    {
+      "from": [3, 9, -6], "to": [13, 10, 0],
+      "rotation": { "angle": -22.5, "axis": "x", "origin": [8, 10, 0] },
+      "faces": {
+        "up": { "uv": [0, 0, 6, 10], "rotation": 270, "texture": "#wing" },
+        "down": { "uv": [0, 0, 6, 10], "rotation": 270, "texture": "#wing" },
+        "north": { "uv": [0, 0, 10, 1], "texture": "#wing" },
+        "east": { "uv": [0, 0, 6, 1], "texture": "#wing" },
+        "west": { "uv": [0, 0, 6, 1], "texture": "#wing" }
+      }
+    }
+  ]
+}

@@ -1,8 +1,0 @@
-{
-  "parent": "create:block/encased_fan/item",
-  "textures": {
-    "fan_side": "create_sticky:block/pollen_duster_side",
-    "fan_casing": "create_sticky:block/pollen_duster_grill",
-    "particle": "create_sticky:block/pollen_duster_side"
-  }
-}

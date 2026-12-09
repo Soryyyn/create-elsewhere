@@ -1,19 +1,17 @@
 package io.github.soryyyn.sticky;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import io.github.soryyyn.sticky.registry.StickyParticles;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
-import io.github.soryyyn.sticky.bee.BeeInteractions;
 import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.registry.StickyAttachments;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyCreativeTab;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
+import io.github.soryyyn.sticky.registry.StickyMenuTypes;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
 import io.github.soryyyn.sticky.link.HiveLinkNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
@@ -34,20 +32,15 @@ public class CreateSticky implements ModInitializer {
     public void onInitialize() {
         StickyDataComponents.register();
         StickyFluids.register();
-        StickyAttachments.register();
         StickyBlocks.register();
         StickyBlockEntityTypes.register();
         StickyItems.register();
-        StickyParticles.register();
+        StickyMenuTypes.register();
         StickyEntityTypes.register();
         StickyCreativeTab.register();
         StickyTransfers.register();
-        BeeInteractions.register();
-        io.github.soryyyn.sticky.bee.BeeBiomes.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
-        // like an encased fan
-        BlockStressValues.IMPACTS.register(StickyBlocks.POLLEN_DUSTER, () -> 2.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BeeFlights.register();
         StickyPackets.register();

@@ -1,7 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.bee.BeeVariant;
 import io.github.soryyyn.sticky.link.LinkedHive;
 import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -10,12 +9,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class StickyDataComponents {
-    /** The bee in a caged bee. */
-    public static final DataComponentType<BeeVariant> BEE_VARIANT = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("bee_variant"),
-        DataComponentType.<BeeVariant>builder().persistent(BeeVariant.CODEC)
-            .networkSynchronized(BeeVariant.STREAM_CODEC).build());
-
     /** The hives a Hive Link is linked to. */
     public static final DataComponentType<List<LinkedHive>> LINKED_HIVES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("linked_hives"),

@@ -1,7 +1,8 @@
 {
-  "variants": {
-    "": {
-      "model": "create_sticky:block/apiary"
-    }
-  }
+  "multipart": [
+    { "apply": { "model": "create_sticky:block/apiary" } },
+    { "when": { "fire_wings": "true" }, "apply": { "model": "create_sticky:block/apiary_fire_wings" } },
+    { "when": { "gravity_wings": "true" }, "apply": { "model": "create_sticky:block/apiary_gravity_wings" } },
+    { "when": { "antennae": "true" }, "apply": { "model": "create_sticky:block/apiary_antennae" } }
+  ]
 }

@@ -2,9 +2,7 @@ package io.github.soryyyn.sticky.gametest;
 
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
-import io.github.soryyyn.sticky.duster.PollenDusterBlockEntity;
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
@@ -12,24 +10,14 @@ import io.github.soryyyn.sticky.grease.Grease;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.grease.GreasedMachine;
 import io.github.soryyyn.sticky.grease.HoneyGreaseItem;
-import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
-import com.zurrtum.create.content.logistics.box.PackageItem;
-import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
-import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
-import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.bee.BeeVariant;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
-import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import com.zurrtum.create.content.kinetics.fan.EncasedFanBlockEntity;
@@ -65,27 +53,16 @@ import org.slf4j.Logger;
 
 /**
  * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
- * turns string into candles; mobs in the stream get slow), and Royal Jelly: pollen sheared off bees full of nectar (by
- * hand and by a deployer), mixed with honey and glow berries over a superheated blaze burner, and a hive running on it
- * whose bees fly 1.5 times as fast. Honey Grease: a greased machine puts a quarter less stress on its network until
- * it wears off; a Mechanical Arm can bring the tube.
+ * turns string into candles; mobs in the stream get slow), and Honey Grease: a greased machine puts a quarter less
+ * stress on its network until it wears off; a Mechanical Arm can bring the tube.
  */
 public class HoneyClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
     private static final BlockPos FAN = new BlockPos(0, Y1, 0);
-    private static final BlockPos SHEAR_BEE = new BlockPos(-6, Y1, -5);
-    private static final BlockPos DEPLOYER = new BlockPos(2, Y1, -6);
-    private static final BlockPos BURNER = new BlockPos(-6, Y1, 4);
-    private static final BlockPos BASIN = BURNER.above();
-    private static final BlockPos MIXER = BURNER.above(3);
-    private static final BlockPos HIVE_A = new BlockPos(-8, Y1, 7);
-    private static final BlockPos HIVE_B = new BlockPos(8, Y1, 7);
     private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
-    private static final BlockPos JELLY_PISTON = new BlockPos(-12, Y1, -6);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
-    private static final BlockPos DUSTER = new BlockPos(-8, Y1 + 3, -2);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -154,141 +131,6 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             });
             context.takeScreenshot("bulk_waxing_done");
 
-            // pollen: shears on a bee full of nectar, once; then it needs a flower again
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                Bee bee = nectarBee(level, Vec3.atBottomCenterOf(SHEAR_BEE).add(0, 0.3, 0));
-                ServerPlayer player = player(s);
-                player.teleportTo(SHEAR_BEE.getX() + 0.5, Y1, SHEAR_BEE.getZ() + 2.5);
-                // in creative, tools don't wear
-                player.setGameMode(GameType.SURVIVAL);
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
-                InteractionResult first = player.interactOn(bee, InteractionHand.MAIN_HAND, bee.position());
-                check(first.consumesAction() && !bee.hasNectar(), "shears take the pollen: " + first);
-                InteractionResult second = player.interactOn(bee, InteractionHand.MAIN_HAND, bee.position());
-                check(!second.consumesAction(), "no nectar, no pollen: " + second);
-                check(player.getMainHandItem().getDamageValue() == 1, "shears worn once: "
-                    + player.getMainHandItem().getDamageValue());
-                player.setGameMode(GameType.CREATIVE);
-            });
-            context.waitTicks(5);
-            server.runOnServer(s -> check(found(s, new AABB(SHEAR_BEE).inflate(3), StickyItems.POLLEN) == 1,
-                "one pollen dropped: " + found(s, new AABB(SHEAR_BEE).inflate(3), StickyItems.POLLEN)));
-
-            // honeycomb holds stored pollen: crushing wheels get it out
-            server.runOnServer(s -> {
-                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
-                    CreateSticky.asResource("crushing/honeycomb"));
-                check(s.getRecipeManager().byKey(key).isPresent(), "honeycomb crushes into pollen");
-            });
-
-            // a deployer with shears does it too
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                if (level.getBlockEntity(DEPLOYER.north()) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(64);
-                if (level.getBlockEntity(DEPLOYER) instanceof DeployerBlockEntity deployer) {
-                    deployer.mode = DeployerBlockEntity.Mode.USE;
-                    // the deployer holds what its player holds
-                    deployer.getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
-                    deployer.heldItem = deployer.getPlayer().cast().getMainHandItem();
-                    deployer.notifyUpdate();
-                }
-                nectarBee(level, Vec3.atBottomCenterOf(DEPLOYER.east(2)).add(0, 0.3, 0));
-            });
-            AABB reach = new AABB(DEPLOYER).inflate(4);
-            waitUntil(context, server, s -> s.overworld().getEntitiesOfClass(Bee.class, reach).stream()
-                .noneMatch(Bee::hasNectar), 200, "the deployer shears the bee");
-            context.waitTicks(10);
-            server.runOnServer(s -> {
-                int kept = s.overworld().getBlockEntity(DEPLOYER) instanceof DeployerBlockEntity deployer
-                    ? deployer.overflowItems.stream().filter(stack -> stack.is(StickyItems.POLLEN))
-                    .mapToInt(ItemStack::getCount).sum()
-                    + deployer.getPlayer().cast().getInventory().countItem(StickyItems.POLLEN) : 0;
-                check(found(s, reach, StickyItems.POLLEN) + kept == 1, "the deployer's bee gave one pollen: "
-                    + found(s, reach, StickyItems.POLLEN) + " dropped, " + kept + " in the deployer");
-            });
-            shot(context, server, "pollen_deployer", Vec3.atBottomCenterOf(DEPLOYER.east()).add(0, 0.5, 4),
-                Vec3.atCenterOf(DEPLOYER.east()));
-
-            // Royal Jelly: honey, 4 pollen and a glow berry in a basin, mixed over a superheated blaze burner
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                // a blaze cake superheats the burner
-                check(use(s, BURNER, new ItemStack(com.zurrtum.create.AllItems.BLAZE_CAKE)).consumesAction()
-                    && level.getBlockEntity(BURNER) instanceof BlazeBurnerBlockEntity burner
-                    && burner.getActiveFuel() == BlazeBurnerBlockEntity.FuelType.SPECIAL, "the burner takes a blaze cake");
-                if (level.getBlockEntity(MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(128);
-                if (level.getBlockEntity(BASIN) instanceof BasinBlockEntity basin)
-                    check(basin.fluidCapability.insert(new FluidStack(AllFluids.HONEY, 81000)) == 81000,
-                        "1000 mB honey in the basin");
-                for (ItemStack stack : List.of(new ItemStack(StickyItems.POLLEN, 4), new ItemStack(Items.GLOW_BERRIES))) {
-                    ItemEntity entity = new ItemEntity(level, BASIN.getX() + 0.5, BASIN.getY() + 0.9,
-                        BASIN.getZ() + 0.5, stack);
-                    entity.setDeltaMovement(Vec3.ZERO);
-                    level.addFreshEntity(entity);
-                }
-            });
-            waitUntil(context, server, s -> jelly(s) >= 20250, 600, "the mixer makes Royal Jelly");
-            server.runOnServer(s -> check(jelly(s) == 20250, "250 mB of Royal Jelly: " + jelly(s) / 81 + " mB"));
-            shot(context, server, "royal_jelly_mixing", Vec3.atBottomCenterOf(BASIN).add(2.5, 0.5, 2.5),
-                Vec3.atCenterOf(BASIN.above()));
-
-            // a hive on Royal Jelly: bucket in, honey refused while jelly is in, bees fly 1.5 times as fast
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                level.setBlockAndUpdate(HIVE_A, StickyBlocks.APIARY.defaultBlockState());
-                level.setBlockAndUpdate(HIVE_B, StickyBlocks.APIARY.defaultBlockState());
-            });
-            context.waitTicks(5);
-            long[] left = new long[1];
-            server.runOnServer(s -> {
-                ApiaryBlockEntity a = hive(s, HIVE_A);
-                ApiaryBlockEntity b = hive(s, HIVE_B);
-                ServerPlayer player = player(s);
-                player.setGameMode(GameType.SURVIVAL);
-                InteractionResult bucket = use(s, HIVE_A, new ItemStack(StickyFluids.ROYAL_JELLY_BUCKET));
-                check(bucket.consumesAction() && a.honey().royalJelly() && a.honey().millibuckets() == 1000,
-                    "Royal Jelly bucket fills the hive: " + a.honey().millibuckets() + " mB");
-                check(player.getMainHandItem().is(Items.BUCKET), "empty bucket comes back");
-                InteractionResult honey = use(s, HIVE_A, new ItemStack(Items.HONEY_BOTTLE));
-                check(!honey.consumesAction() && a.honey().millibuckets() == 1000, "no honey on top of jelly: " + honey);
-                player.setGameMode(GameType.CREATIVE);
-                a.addBee(BeeVariant.COMMON);
-                a.addressFilter = "Jelly A";
-                a.filterChanged();
-                b.addressFilter = "Jelly B";
-                b.filterChanged();
-                a.receive(box(List.of(new ItemStack(Items.APPLE, 3)), "Jelly B"), true);
-            });
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "a bee leaves the jelly hive");
-            server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> packages(hive(s, HIVE_B)) == 1, 120, "the package arrives");
-            server.runOnServer(s -> {
-                long took = BeeFlights.now(s) - left[0];
-                // 16 blocks: 2 s + 1 s per 16 blocks = 60 ticks on honey, 40 on jelly (1.5 times as fast)
-                check(took >= 36 && took <= 46, "on jelly the trip takes 40 ticks: " + took + " ticks");
-            });
-
-            // a Royal Jelly Block is a honey block: a piston drags what sticks to it, but not slime
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                level.setBlockAndUpdate(JELLY_PISTON, Blocks.PISTON.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.EAST));
-                level.setBlockAndUpdate(JELLY_PISTON.east(), StickyBlocks.ROYAL_JELLY_BLOCK.defaultBlockState());
-                level.setBlockAndUpdate(JELLY_PISTON.east().south(), Blocks.STONE.defaultBlockState());
-                level.setBlockAndUpdate(JELLY_PISTON.east().above(), Blocks.SLIME_BLOCK.defaultBlockState());
-                level.setBlockAndUpdate(JELLY_PISTON.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-            });
-            context.waitTicks(10);
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                check(level.getBlockState(JELLY_PISTON.east(2)).is(StickyBlocks.ROYAL_JELLY_BLOCK), "jelly pushed");
-                check(level.getBlockState(JELLY_PISTON.east(2).south()).is(Blocks.STONE), "stone stuck to it moved");
-                check(level.getBlockState(JELLY_PISTON.east().above()).is(Blocks.SLIME_BLOCK), "slime stayed");
-            });
-
             // Honey Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time
             float[] stress = new float[1];
             server.runOnServer(s -> {
@@ -344,98 +186,14 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(point.insert(null, back, true) == back, "and refuses a second coat");
             });
 
-            // Pollen Duster: hung 3 blocks above a field, facing down, it grows the crops in the 5x5x5 under it
-            BlockPos field = DUSTER.below(3);
-            List<BlockPos> inside = List.of(field.offset(-2, 0, -2), field.offset(2, 0, 2), field);
-            BlockPos outside = field.offset(3, 0, 0);
-            server.runCommand("gamerule random_tick_speed 0");
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                for (int dx = -2; dx <= 3; dx++)
-                    for (int dz = -2; dz <= 2; dz++)
-                        level.setBlockAndUpdate(field.offset(dx, -1, dz), Blocks.FARMLAND.defaultBlockState());
-                for (BlockPos crop : inside)
-                    level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState());
-                level.setBlockAndUpdate(outside, Blocks.WHEAT.defaultBlockState());
-                if (level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity duster) {
-                    duster.pollen.setItem(0, new ItemStack(StickyItems.POLLEN, 3));
-                    duster.pollen.setChanged();
-                }
-                if (level.getBlockEntity(DUSTER.above()) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(64);
-                check(PollenDusterBlockEntity.interval(16) == 120 && PollenDusterBlockEntity.interval(64) == 30
-                    && PollenDusterBlockEntity.interval(256) == 10, "faster shafts dust more often");
-            });
-            waitUntil(context, server, s -> inside.stream().anyMatch(crop -> wheatAge(s, crop) > 0), 200,
-                "the duster grows a crop under it");
-            server.runOnServer(s -> {
-                PollenDusterBlockEntity duster = (PollenDusterBlockEntity) s.overworld().getBlockEntity(DUSTER);
-                check(duster.pollenCount() == 2, "the first pollen dusts several times: " + duster.pollenCount() + " left");
-                if (s.overworld().getBlockEntity(DUSTER.above()) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(128);
-            });
-            context.waitTicks(10);
-            check(context.computeOnClient(mc -> mc.level.getBlockEntity(DUSTER) instanceof PollenDusterBlockEntity seen
-                && seen.dusting()), "the client knows it blows pollen");
-            shot(context, server, "pollen_duster", Vec3.atBottomCenterOf(field).add(0, 1, 7),
-                Vec3.atBottomCenterOf(field).add(0, 1.2, 0));
-            waitUntil(context, server, s -> inside.stream().allMatch(crop -> wheatAge(s, crop) > 0), 900,
-                "it reaches the corners of its 5x5");
-            server.runOnServer(s -> check(wheatAge(s, outside) == 0, "it leaves the wheat outside its 5x5 alone"));
-            server.runCommand("gamerule random_tick_speed 3");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Honey test failed: " + failures);
         LOGGER.info("Honey test passed");
     }
 
-    private static Bee nectarBee(ServerLevel level, Vec3 pos) {
-        Bee bee = EntityTypes.BEE.create(level, EntitySpawnReason.COMMAND);
-        bee.snapTo(pos.x, pos.y, pos.z, 0, 0);
-        bee.setNoAi(true);
-        bee.setNoGravity(true);
-        level.addFreshEntity(bee);
-        // a bee back from a flower (nectar is private: set it the way a saved bee loads)
-        net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput
-            .createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
-        bee.saveWithoutId(out);
-        net.minecraft.nbt.CompoundTag tag = out.buildResult();
-        tag.putBoolean(Bee.TAG_HAS_NECTAR, true);
-        bee.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
-            level.registryAccess(), tag));
-        return bee;
-    }
-
-    private static int wheatAge(MinecraftServer s, BlockPos pos) {
-        BlockState state = s.overworld().getBlockState(pos);
-        return state.is(Blocks.WHEAT) ? state.getValue(BlockStateProperties.AGE_7) : -1;
-    }
-
     private static KineticBlockEntity kinetic(MinecraftServer s, BlockPos pos) {
         return (KineticBlockEntity) s.overworld().getBlockEntity(pos);
-    }
-
-    private static int jelly(MinecraftServer s) {
-        return s.overworld().getBlockEntity(BASIN) instanceof BasinBlockEntity basin
-            ? basin.fluidCapability.count(stack -> StickyFluids.isRoyalJelly(stack.getFluid())).getAmount() : 0;
-    }
-
-    private static ApiaryBlockEntity hive(MinecraftServer s, BlockPos pos) {
-        return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
-    }
-
-    private static int packages(ApiaryBlockEntity hive) {
-        int count = 0;
-        for (int slot = 0; hive != null && slot < hive.inventory.getContainerSize(); slot++)
-            if (PackageItem.isPackage(hive.inventory.getItem(slot)))
-                count++;
-        return count;
-    }
-
-    private static ItemStack box(List<ItemStack> stacks, String address) {
-        ItemStack box = PackageItem.containing(stacks);
-        PackageItem.addAddress(box, address);
-        return box;
     }
 
     private static InteractionResult use(MinecraftServer s, BlockPos pos, ItemStack stack) {
@@ -486,21 +244,11 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             "fill -10 " + Y1 + " -8 10 " + (Y + 10) + " 8 minecraft:air",
             "setblock " + (FAN.getX() - 1) + " " + Y1 + " " + FAN.getZ() + " create:creative_motor[facing=east]",
             "setblock " + FAN.getX() + " " + Y1 + " " + FAN.getZ() + " create:encased_fan[facing=east]",
-            // a deployer takes its shaft from the side (along z when it faces east)
-            setblock(DEPLOYER.north(), "create:creative_motor[facing=south]"),
-            setblock(DEPLOYER, "create:deployer[facing=east,axis_along_first=false]"),
-            setblock(BURNER, "create:blaze_burner[blaze=seething]"),
-            setblock(BASIN, "create:basin"),
-            setblock(MIXER, "create:mechanical_mixer"),
             // a mixer is a cog: it turns with a cogwheel beside it, not a shaft above
-            setblock(MIXER.east(), "create:cogwheel[axis=y]"),
-            setblock(MIXER.east().above(), "create:creative_motor[facing=down]"),
             setblock(GREASE_MIXER, "create:mechanical_mixer"),
             setblock(GREASE_MIXER.east(), "create:cogwheel[axis=y]"),
             setblock(GREASE_MIXER.east().above(), "create:creative_motor[facing=down]"),
             setblock(GREASE_MILLSTONE, "create:millstone"),
-            setblock(DUSTER.above(), "create:creative_motor[facing=down]"),
-            setblock(DUSTER, "create_sticky:pollen_duster[facing=down]"),
             "tp @a 0 " + Y1 + " 6");
     }
 

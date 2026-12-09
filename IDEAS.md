@@ -6,7 +6,8 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack~~ (built, see the README)
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
-3. Apiary and Mechanical Bees redesign, Buzzer
+3. Apiary and Mechanical Bees redesign (single-block Apiary, Mechanical Bee, upgrades: built, see the README),
+   flight board, Buzzer
 4. Honey harvest, Wax Grease
 5. Magma Burner, Magma Brulee, Heat Pipe
 6. Slime Bumper, Coil Shaft, Ooze Well, Dowsing Rod
@@ -14,25 +15,9 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 ## Apiary and Mechanical Bees (redesign)
 
-Replaces the multiblock hive and the living bee variants.
+The single-block Apiary, the Mechanical Bee, one-stack cargo and the hive upgrades are built (see the README).
+Still to build:
 
-- **Apiary:** a single block, not a multiblock. It houses 4 Mechanical Bees and holds 4000 mB of honey. More
-  throughput means more Apiaries.
-- **Mechanical Bee:** one kind of bee, crafted from 2 brass sheets (wings), a cogwheel, andesite alloy and a
-  honeycomb. Put it into an Apiary to give the hive a bee.
-- **Cargo:** a bee carries at most 1 stack of 1 item type, and you see it carrying that item. The Apiary still takes
-  Create packages (from a packager, a funnel or a Stock Ticker order), opens them and sends one bee per stack. On
-  arrival the items go into the inventory next to the target hive, or straight into the player's inventory.
-- **Flight:** visible takeoff and landing with a timer in between, so it works across unloaded chunks and
-  dimensions. Every flight costs honey.
-- **Hive upgrades:** used on the Apiary, shown on its model, taken off with a wrench. An Apiary can hold all three,
-  each once. They apply to every bee in that hive.
-  - **Fire Resistant Wings:** bees can fly to and from the Nether.
-  - **Low Gravity Wings:** bees can fly to and from the End.
-  - **Homing Antennae:** the hive can send to players (`@PlayerName`, the Stock Ticker's `@` button, the Buzzer's
-    Send to me). Real bees smell with their antennae, and honeybees can learn human faces.
-  - **Recipes:** Fire Resistant Wings: 2 brass sheets + 2 magma cream. Low Gravity Wings: 2 brass sheets + 2 phantom
-    membranes + popped chorus fruit. Homing Antennae: 2 iron nuggets + a compass.
 - **Flight board:** the Apiary is a Display Link source. A Display Board lists its bees out, where they fly, what
   they carry and when they land, like Create's train departure boards.
 - **Buzzer** (renamed from the Hive Link: bees buzz, and a buzzer is a pager): a handheld remote for ordering from
@@ -45,8 +30,6 @@ Replaces the multiblock hive and the living bee variants.
     Antennae, or no Fire Resistant / Low Gravity Wings for the dimension you're in).
   - **Linked hives tab:** lists every linked hive with its address, dimension, distance, upgrades, bees and honey.
     Unlink a hive there; no need to walk back to it.
-- **Goes:** all bee variants (crimson, warped, End, Sculk, biome looks), their spawn eggs, the Bee Cage and Caged Bee,
-  and the flower and growth rules. Vanilla bees go back to plain vanilla.
 
 ## Ooze Well, Dowsing Rod & Magma Burner
 

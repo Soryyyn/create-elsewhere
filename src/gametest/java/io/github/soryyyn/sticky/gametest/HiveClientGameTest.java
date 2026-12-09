@@ -1,81 +1,85 @@
 package io.github.soryyyn.sticky.gametest;
 
-import com.zurrtum.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
-import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
-import io.github.soryyyn.sticky.link.LinkedHive;
-import io.github.soryyyn.sticky.link.HiveLinkItem;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.network.chat.Component;
-import net.minecraft.core.component.DataComponents;
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.zurrtum.create.content.logistics.BigItemStack;
-import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import com.zurrtum.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerInteractionHandler;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
+import io.github.soryyyn.sticky.client.hive.ApiaryScreen;
+import io.github.soryyyn.sticky.client.link.HiveLinkScreen;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
-import java.util.UUID;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import com.zurrtum.create.AllDataComponents;
-import com.zurrtum.create.content.logistics.box.PackageItem;
-import io.github.soryyyn.sticky.bee.BeeVariant;
-import io.github.soryyyn.sticky.bee.Bees;
-import io.github.soryyyn.sticky.bee.CagedBeeItem;
 import io.github.soryyyn.sticky.flight.BeeFlights;
+import io.github.soryyyn.sticky.flight.BeeRoutes;
 import io.github.soryyyn.sticky.flight.CourierBee;
-import io.github.soryyyn.sticky.hive.HiveDirectory;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import io.github.soryyyn.sticky.honey.StickyFluids;
-import io.github.soryyyn.sticky.hive.HoneyTank;
+import io.github.soryyyn.sticky.hive.ApiaryInventory;
+import io.github.soryyyn.sticky.hive.ApiaryMenu;
+import io.github.soryyyn.sticky.hive.HiveDirectory;
+import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.link.HiveLinkItem;
+import io.github.soryyyn.sticky.link.LinkedHive;
+import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyItems;
+import io.github.soryyyn.sticky.ticker.HiveEta;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Apiary end to end: hive blocks join into one hive, bees go in and out in bottles, fungus and chorus
- * fruit change bees, honey goes in, and bees fly packages to another hive (splitting a big one), to the player, and
- * into the Nether (to a hive whose chunk isn't loaded). Screenshots of the hive, bees and a delivery.
+ * The Apiary end to end: Mechanical Bees and upgrades go in (and show on the hive), honey goes in, the screen names
+ * the hive, and bees fly one stack each: to another hive (a package bigger than the bees waits for them), back home
+ * when that hive is full, to the player (with Homing Antennae), into the Nether (with Fire Resistant Wings). Then the
+ * stock ticker's "@" button, the Hive Link, a redstone requester, a pickup from a far packager, redstone closing a
+ * hive, goggles, the screen with everything in it and breaking a hive. Screenshots along the way.
  */
 public class HiveClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -105,177 +109,188 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             context.waitTicks(20);
 
-            // a 2x2x2 hive and a single one join up as two hives
             server.runOnServer(s -> {
                 ApiaryBlockEntity main = hive(s, MAIN);
-                check(main != null && main.isController(), "main hive controller at its corner");
-                check(main != null && main.getWidth() == 2 && main.getHeight() == 2,
-                    "main hive is 2x2x2: " + (main == null ? "none" : main.getWidth() + "x" + main.getHeight()));
-                check(main != null && main.beeCapacity() == 24, "8 blocks house 24 bees: "
-                    + (main == null ? 0 : main.beeCapacity()));
-                check(main != null && main.honey().capacityMillibuckets() == 16000, "8 blocks hold 16000 mB honey: "
-                    + (main == null ? 0 : main.honey().capacityMillibuckets()));
-                ApiaryBlockEntity top = hive(s, MAIN.offset(1, 1, 1));
-                check(top != null && top.getControllerBE() == main, "top corner belongs to the main hive");
-                ApiaryBlockEntity storage = hive(s, STORAGE);
-                check(storage != null && storage.isController() && storage.getWidth() == 1, "storage hive alone");
+                check(main != null && main.bees() == 0 && main.honey().millibuckets() == 0
+                    && main.honey().capacityMillibuckets() == ApiaryBlockEntity.HONEY_MB, "a new hive is empty");
             });
 
-            // bees: in from a cage, out into a cage; fungus and chorus fruit change them (in survival, where
-            // cages are used up and given back)
+            // in survival: bees move in (4 at most), honey from a bottle, each upgrade fits its slot once and shows
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.SURVIVAL);
-                InteractionResult in = use(s, MAIN, CagedBeeItem.of(BeeVariant.COMMON), Direction.UP);
-                check(in.consumesAction() && hive(s, MAIN).bees(null) == 1, "caged bee moves in: " + in);
-                check(player(s).getMainHandItem().is(StickyItems.BEE_CAGE), "cage comes back: "
-                    + player(s).getMainHandItem());
-                use(s, MAIN.offset(1, 1, 0), new ItemStack(StickyItems.BEE_CAGE), Direction.EAST);
-                check(hive(s, MAIN).bees(null) == 0 && player(s).getMainHandItem().is(StickyItems.CAGED_BEE),
-                    "a bee cage takes the bee out: " + player(s).getMainHandItem());
-                use(s, MAIN.offset(1, 1, 0), new ItemStack(Items.GLASS_BOTTLE), Direction.EAST);
-                check(player(s).getMainHandItem().is(Items.GLASS_BOTTLE), "a glass bottle doesn't take a bee: "
-                    + player(s).getMainHandItem());
+                ItemStack bees = new ItemStack(StickyItems.MECHANICAL_BEE, 6);
+                InteractionResult last = InteractionResult.PASS;
+                for (int i = 0; i < 5; i++)
+                    last = use(s, STORAGE, bees, Direction.UP);
+                check(hive(s, STORAGE).bees() == 4 && bees.getCount() == 2 && !last.consumesAction(),
+                    "4 bees move in, the 5th doesn't: home " + hive(s, STORAGE).bees() + ", left " + bees.getCount());
+                ItemStack two = new ItemStack(StickyItems.MECHANICAL_BEE, 2);
+                use(s, MAIN, two, Direction.UP);
+                use(s, MAIN, two, Direction.UP);
+                check(hive(s, MAIN).bees() == 2 && two.isEmpty(), "2 bees move into the main hive");
 
-                ServerLevel level = s.overworld();
-                Bee nether = spawnBee(level, new Vec3(6, Y + 2, 6));
-                Bee end = spawnBee(level, new Vec3(7, Y + 2, 6));
-                Bee plain = spawnBee(level, new Vec3(8, Y + 2, 6));
-                Bee warped = spawnBee(level, new Vec3(9, Y + 2, 6));
-                feed(s, nether, new ItemStack(Items.CRIMSON_FUNGUS));
-                feed(s, end, new ItemStack(Items.CHORUS_FRUIT));
-                feed(s, warped, new ItemStack(Items.WARPED_FUNGUS));
-                check(Bees.variant(nether) == BeeVariant.CRIMSON, "crimson fungus makes a crimson bee");
-                check(Bees.variant(warped) == BeeVariant.WARPED && BeeVariant.WARPED.kind() == BeeVariant.Kind.NETHER,
-                    "warped fungus makes a warped bee, a Nether bee too");
-                check(Bees.variant(end) == BeeVariant.END, "chorus fruit makes an End bee");
-                check(Bees.variant(plain) == BeeVariant.COMMON, "unfed bee stays common");
-                feed(s, plain, new ItemStack(Items.GLASS_BOTTLE));
-                check(!plain.isRemoved(), "a glass bottle doesn't catch a bee");
-                feed(s, nether, new ItemStack(StickyItems.BEE_CAGE));
-                check(nether.isRemoved() && CagedBeeItem.variant(player(s).getMainHandItem()) == BeeVariant.CRIMSON,
-                    "caging a Nether bee keeps it one: " + player(s).getMainHandItem());
-
-                // honey from a bottle
                 use(s, MAIN, new ItemStack(Items.HONEY_BOTTLE), Direction.UP);
                 check(hive(s, MAIN).honey().millibuckets() == 250, "honey bottle: " + hive(s, MAIN).honey().millibuckets());
                 check(player(s).getMainHandItem().is(Items.GLASS_BOTTLE), "honey bottle comes back empty");
-                player(s).setGameMode(GameType.CREATIVE);
-            });
-            context.waitTicks(10);
-            shot(context, server, "hive", new Vec3(5.5, Y + 3, 9), new Vec3(4, Y + 2, 3));
 
-            // hive to hive, with a package too big for one bee
+                for (HiveUpgrade upgrade : HiveUpgrade.values()) {
+                    ItemStack item = new ItemStack(upgrade.item());
+                    InteractionResult fitted = use(s, STORAGE, item, Direction.UP);
+                    check(fitted.consumesAction() && item.isEmpty() && hive(s, STORAGE).has(upgrade)
+                        && s.overworld().getBlockState(STORAGE).getValue(upgrade.property()),
+                        upgrade + " fits and shows on the hive");
+                    ItemStack again = new ItemStack(upgrade.item());
+                    use(s, STORAGE, again, Direction.UP);
+                    check(again.getCount() == 1, upgrade + " fits only once");
+                }
+                // a named name tag names a hive
+                ItemStack tag = new ItemStack(Items.NAME_TAG);
+                tag.set(DataComponents.CUSTOM_NAME, Component.literal("Storage"));
+                use(s, STORAGE, tag, Direction.UP);
+                check("Storage".equals(hive(s, STORAGE).ownAddress()), "name tag names the hive");
+                player(s).setGameMode(GameType.CREATIVE);
+                player(s).getInventory().clearContent();
+            });
+            shot(context, server, "hive_upgrades", new Vec3(22.6, Y1, 3.1), new Vec3(20.5, Y1 + 0.7, 0.5));
+
+            // the screen: an empty hand opens it, the address typed in names the hive
+            // (within reach: the menu closes when the player is too far from the hive)
+            server.runOnServer(s -> {
+                look(player(s), new Vec3(0.5, Y1, 3.5), new Vec3(0.5, Y1 + 0.5, 0.5));
+                use(s, MAIN, ItemStack.EMPTY, Direction.UP);
+            });
+            waitUntilClient(context, mc -> mc.gui.screen() instanceof ApiaryScreen, 20, "an empty hand opens the screen");
+            boolean typed = context.computeOnClient(mc -> {
+                if (!(mc.gui.screen() instanceof ApiaryScreen screen))
+                    return false;
+                for (var widget : Screens.getWidgets(screen))
+                    if (widget instanceof EditBox box) {
+                        box.setValue("Main");
+                        screen.onClose();
+                        return true;
+                    }
+                return false;
+            });
+            check(typed, "the screen has an address box");
+            waitUntil(context, server, s -> "Main".equals(hive(s, MAIN).ownAddress()), 20,
+                "the address typed in the screen names the hive");
+
+            // hive to hive: 4 stacks, 2 bees: each bee takes one stack, the rest waits for them
             server.runOnServer(s -> {
                 ApiaryBlockEntity main = hive(s, MAIN);
-                main.addBee(BeeVariant.COMMON);
-                main.addBee(BeeVariant.COMMON);
                 main.honey().fill(4000);
-                main.addressFilter = "Main";
-                main.filterChanged();
-                ApiaryBlockEntity storage = hive(s, STORAGE);
-                storage.addressFilter = "Storage";
-                storage.filterChanged();
                 check(HiveDirectory.get(s).find("Storage", main.globalPos()).isPresent(), "directory finds Storage");
                 List<ItemStack> stacks = new ArrayList<>();
                 for (int i = 0; i < 4; i++)
                     stacks.add(new ItemStack(Items.COBBLESTONE, 64));
-                main.receive(box(stacks, "Storage"), true);
+                main.inventory.wait(box(stacks, "Storage"));
             });
             server.runOnServer(s -> look(player(s), new Vec3(-7, Y + 4, 14), new Vec3(1, Y + 7, 1)));
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 2, 40, "two bees leave with the split package");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 2, 40, "two bees leave");
             context.waitTicks(10);
             server.runOnServer(s -> {
+                ApiaryBlockEntity main = hive(s, MAIN);
                 List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class, new AABB(MAIN).inflate(20));
-                check(bees.size() == 2, "two courier bees taking off: " + bees.size());
-                check(bees.stream().allMatch(bee -> PackageItem.isPackage(bee.cargo())), "both carry a package");
-                // each bee: 25 mB for under 200 blocks, 25 mB for each of its 2 stacks
-                check(hive(s, MAIN).honey().millibuckets() == 4250 - 150, "honey paid: " + hive(s, MAIN).honey().millibuckets());
+                check(bees.size() == 2, "two Mechanical Bees taking off: " + bees.size());
+                check(bees.stream().allMatch(bee -> bee.cargo().is(Items.COBBLESTONE) && bee.cargo().getCount() == 64),
+                    "each carries one stack");
+                check(main.packagesWaiting() == 1 && waiting(main) == 2, "the other 2 stacks wait: " + waiting(main));
+                int cost = BeeRoutes.resolve(s.overworld(), main, "Storage").trip(Level.OVERWORLD, main.launchPoint())
+                    .honeyMb(1);
+                check(main.honey().millibuckets() == 4000 - 2 * cost, "honey paid, " + cost + " mB a bee: "
+                    + main.honey().millibuckets());
+                check(main.bees() == 0, "both bees out: home " + main.bees());
             });
             context.takeScreenshot("takeoff");
             server.runOnServer(s -> look(player(s), new Vec3(17.2, Y + 3.5, 4.2), new Vec3(20.5, Y + 5, 0.5)));
             context.waitTicks(16);
             context.takeScreenshot("carry");
-            waitUntil(context, server, s -> packages(hive(s, STORAGE)) == 2, 160, "both halves arrive at Storage");
+            waitUntil(context, server, s -> arrived(hive(s, STORAGE), Items.COBBLESTONE) == 128, 160,
+                "the first two stacks arrive at Storage");
+            waitUntil(context, server, s -> hive(s, MAIN).bees() == 2, 160, "both bees fly home");
+            server.runOnServer(s -> check(hive(s, MAIN).readyBees() == 0, "bees home rest before flying again"));
+            waitUntil(context, server, s -> arrived(hive(s, STORAGE), Items.COBBLESTONE) == 256, 520,
+                "the rest follows once the bees rested");
+            server.runOnServer(s -> check(hive(s, MAIN).packagesWaiting() == 0, "nothing left waiting"));
+            waitUntil(context, server, s -> hive(s, MAIN).readyBees() == 2, 400, "bees home and rested");
+
+            // a full hive: the bee takes the stack home, and it goes again later
             server.runOnServer(s -> {
                 ApiaryBlockEntity storage = hive(s, STORAGE);
-                int stacks = 0;
-                for (int slot = 0; slot < storage.inventory.getContainerSize(); slot++) {
-                    ItemStack box = storage.inventory.getItem(slot);
-                    if (PackageItem.isPackage(box))
-                        stacks += contents(box).size();
-                }
-                check(stacks == 4, "all 4 stacks arrived: " + stacks);
-                check(packages(hive(s, MAIN)) == 0, "main hive sent everything");
+                for (int slot = ApiaryInventory.ARRIVED; slot < ApiaryInventory.SIZE; slot++)
+                    if (storage.inventory.getItem(slot).isEmpty())
+                        storage.inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+                hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.APPLE, 5)), "Storage"));
             });
-            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 160, "both bees fly home");
-            server.runOnServer(s -> check(hive(s, MAIN).readyBees(null) == 0 && hive(s, MAIN).restingBees() == 2,
-                "bees home rest before flying again: ready " + hive(s, MAIN).readyBees(null)));
-            waitUntil(context, server, s -> hive(s, MAIN).readyBees(null) == 2, 220, "bees rested");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "a bee leaves for the full hive");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0 && hive(s, MAIN).packagesWaiting() == 1, 320,
+                "the bee brings the stack back home");
+            server.runOnServer(s -> {
+                check(waitingItem(hive(s, MAIN), Items.APPLE) == 5, "the apples wait at home again, addressed as before");
+                ApiaryBlockEntity storage = hive(s, STORAGE);
+                for (int slot = ApiaryInventory.ARRIVED; slot < ApiaryInventory.SIZE; slot++)
+                    storage.inventory.setItem(slot, ItemStack.EMPTY);
+            });
+            waitUntil(context, server, s -> arrived(hive(s, STORAGE), Items.APPLE) == 5, 600,
+                "once there is room, they go again");
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 200, "the bee is back home");
 
-            // to the player, who stands a bit away
+            // to the player: not without Homing Antennae
             server.runOnServer(s -> {
                 look(player(s), new Vec3(10.5, Y1, 12.5), new Vec3(10.5, Y + 12, 6));
-                hive(s, MAIN).receive(box(List.of(new ItemStack(Items.DIAMOND, 3)), "@" + player(s).getGameProfile().name()), true);
+                hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.DIAMOND, 3)),
+                    "@" + player(s).getGameProfile().name()));
             });
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "a bee leaves for the player");
+            context.waitTicks(40);
+            server.runOnServer(s -> {
+                check(BeeFlights.get(s).size() == 0 && hive(s, MAIN).packagesWaiting() == 1,
+                    "no bee flies to a player without Homing Antennae");
+                HiveEta.Estimate eta = HiveEta.estimate(hive(s, MAIN), player(s));
+                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.ANTENNAE,
+                    "the time shown asks for Homing Antennae: " + eta);
+                use(s, MAIN, new ItemStack(StickyItems.HOMING_ANTENNAE), Direction.UP);
+            });
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "with them, a bee leaves for the player");
             waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(CourierBee.class,
-                new AABB(new BlockPos(10, Y1, 12)).inflate(6, 16, 6)).isEmpty(), 120, "bee comes down to the player");
-            context.waitTicks(10);
-            context.takeScreenshot("landing");
-            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 60, "player gets the package");
-            waitUntil(context, server, s -> hive(s, MAIN).bees(null) == 2, 160, "bee flies home from the player");
+                new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3)).isEmpty(), 160, "bee comes down to the player");
+            // the bee flies to the player, so the camera stays where the player stands
+            beeShot(context, server, new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3), new Vec3(10.5, Y1, 12.5),
+                "landing");
+            waitUntil(context, server, s -> count(player(s), Items.DIAMOND) == 3, 60, "player gets the diamonds");
+            waitUntil(context, server, s -> hive(s, MAIN).bees() == 2, 160, "bee flies home from the player");
 
-            // into the Nether: a common bee can't, a Nether bee can, to a hive nobody is near
+            // into the Nether, to a hive nobody is near: not without Fire Resistant Wings
             server.runOnServer(s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
-                nether.setBlockAndUpdate(NETHER.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
-                nether.setBlockAndUpdate(NETHER, io.github.soryyyn.sticky.registry.StickyBlocks.APIARY.defaultBlockState());
+                nether.setBlockAndUpdate(NETHER.below(), Blocks.NETHERRACK.defaultBlockState());
+                nether.setBlockAndUpdate(NETHER, StickyBlocks.APIARY.defaultBlockState());
                 ApiaryBlockEntity far = nether.getBlockEntity(NETHER) instanceof ApiaryBlockEntity h ? h : null;
                 check(far != null, "nether hive placed");
-                if (far != null) {
-                    far.addressFilter = "Fortress";
-                    far.filterChanged();
-                    HiveDirectory.get(s).update(far);
-                }
-                hive(s, MAIN).receive(box(List.of(new ItemStack(Items.GOLD_INGOT, 5)), "Fortress"), true);
+                if (far != null)
+                    far.setAddress("Fortress");
+                hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.GOLD_INGOT, 5)), "Fortress"));
+                look(player(s), new Vec3(2.6, Y1 + 0.6, 2.6), new Vec3(0.5, Y1 + 1.4, 0.5));
             });
             context.waitTicks(40);
-            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0 && packages(hive(s, MAIN)) == 1,
-                "common bees don't fly to the Nether: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> hive(s, MAIN).addBee(BeeVariant.WARPED));
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the Nether bee leaves");
+            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0 && hive(s, MAIN).packagesWaiting() == 1,
+                "no bee flies to the Nether without Fire Resistant Wings: flights " + BeeFlights.get(s).size()));
+            server.runOnServer(s -> use(s, MAIN, new ItemStack(StickyItems.FIRE_RESISTANT_WINGS), Direction.UP));
+            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "with them, a bee leaves for the Nether");
             long[] left = new long[1];
             server.runOnServer(s -> left[0] = BeeFlights.now(s));
+            beeShot(context, server, new AABB(MAIN).inflate(8, 30, 8), null, "bee_close");
             waitUntil(context, server, s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
-                return nether.getBlockEntity(NETHER) instanceof ApiaryBlockEntity h && packages(h) == 1;
-            }, 640, "package arrives in the Nether hive");
+                return nether.getBlockEntity(NETHER) instanceof ApiaryBlockEntity h && arrived(h, Items.GOLD_INGOT) == 5;
+            }, 640, "the gold arrives in the Nether hive");
             server.runOnServer(s -> {
                 long took = BeeFlights.now(s) - left[0];
                 check(took >= 590 && took <= 620, "Nether trip takes 30 s: " + took + " ticks");
             });
 
-            // the bee looks: plain, Nether and End bees side by side
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                for (Bee bee : level.getEntitiesOfClass(Bee.class, new AABB(new BlockPos(6, Y1, 6)).inflate(8)))
-                    if (!(bee instanceof CourierBee))
-                        bee.discard();
-                BeeVariant[] variants = BeeVariant.values();
-                for (int i = 0; i < variants.length; i++) {
-                    Bee bee = spawnBee(level, new Vec3(13.5 + i * 1.2, Y1 + 0.2, 6.5));
-                    bee.setNoAi(true);
-                    bee.setYRot(180);
-                    bee.yBodyRot = 180;
-                    bee.yHeadRot = 180;
-                    Bees.setVariant(bee, variants[i]);
-                }
-            });
-            shot(context, server, "bee_variants", new Vec3(14.7, Y1, 3.2), new Vec3(14.7, Y1 + 0.4, 6.5));
-
-            // ordering to yourself at a stock ticker: the "@" button, the time shown, and the bee bringing it
+            // ordering to yourself at a stock ticker: the "@" button, what the hive lacks, the time, the delivery
             UUID network = UUID.randomUUID();
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
@@ -290,15 +305,14 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 // the request screen stays open only with a keeper at the ticker: a seated mob or a blaze burner
                 level.setBlockAndUpdate(TICKER.east(), block("create:blaze_burner").defaultBlockState()
                     .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
-                level.setBlockAndUpdate(SHOP_HIVE, io.github.soryyyn.sticky.registry.StickyBlocks.APIARY.defaultBlockState());
+                level.setBlockAndUpdate(SHOP_HIVE, StickyBlocks.APIARY.defaultBlockState());
             });
             context.waitTicks(4);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ((PackagerLinkBlockEntity) level.getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
                 ((StockTickerBlockEntity) level.getBlockEntity(TICKER)).getBehaviour(LogisticallyLinkedBehaviour.TYPE).freqId = network;
-                ApiaryBlockEntity shop = hive(s, SHOP_HIVE);
-                shop.honey().fill(1000);
+                hive(s, SHOP_HIVE).honey().fill(1000);
             });
             context.waitTicks(30);
             server.runOnServer(s -> {
@@ -326,7 +340,12 @@ public class HiveClientGameTest implements FabricClientGameTest {
             check(shown[0].equals("@" + context.computeOnClient(mc -> mc.getUser().getName())),
                 "@ button addresses the order to me: " + shown[0]);
             context.takeScreenshot("ticker_no_bee");
-            server.runOnServer(s -> hive(s, SHOP_HIVE).addBee(BeeVariant.COMMON));
+            server.runOnServer(s -> hive(s, SHOP_HIVE).inventory.putBee());
+            context.waitTicks(30);
+            String needs = context.computeOnClient(mc -> DeliverToMe.lastText());
+            check(needs.contains("Homing Antennae"), "screen says the hive needs Homing Antennae: " + needs);
+            context.takeScreenshot("ticker_no_upgrade");
+            server.runOnServer(s -> fit(hive(s, SHOP_HIVE), HiveUpgrade.ANTENNAE));
             context.waitTicks(30);
             context.takeScreenshot("ticker");
             String eta = context.computeOnClient(mc -> DeliverToMe.lastText());
@@ -336,21 +355,14 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 LogisticallyLinkedBehaviour.RequestType.PLAYER,
                 PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.EMERALD), 5))), null,
                 "@" + player(s).getGameProfile().name()));
-            waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 200, "ordered emeralds arrive by bee");
+            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 5, 200, "ordered emeralds arrive by bee");
 
-            // the hive has no screen: a name tag names it, a Hive Link links it (and another) and orders from it
+            // the Hive Link links hives, shows their network's stock and orders from it
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);
                 p.getInventory().clearContent();
-                ItemStack tag = new ItemStack(Items.NAME_TAG);
-                tag.set(DataComponents.CUSTOM_NAME, Component.literal("Shop"));
-                p.setItemInHand(InteractionHand.MAIN_HAND, tag);
-                hive(s, SHOP_HIVE).useItem(p, InteractionHand.MAIN_HAND, tag);
-                // a bee of each kind at home, so each of the screen's bee cells has a bee buzzing in it
-                for (BeeVariant variant : List.of(BeeVariant.COMMON, BeeVariant.CRIMSON, BeeVariant.END))
-                    hive(s, SHOP_HIVE).addBee(variant);
-                check("Shop".equals(hive(s, SHOP_HIVE).ownAddress()), "name tag names the hive: "
-                    + hive(s, SHOP_HIVE).ownAddress());
+                hive(s, SHOP_HIVE).setAddress("Shop");
+                hive(s, SHOP_HIVE).inventory.putBee();
                 ItemStack link = new ItemStack(StickyItems.HIVE_LINK);
                 p.setItemInHand(InteractionHand.MAIN_HAND, link);
                 for (BlockPos pos : List.of(SHOP_HIVE, STORAGE, SHOP_HIVE))
@@ -377,9 +389,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "it lists the network stock: " + link[1]);
             check(link[2].contains("arrives"), "it shows when the bee arrives: " + link[2]);
             context.takeScreenshot("hive_link");
-            // the bees buzz and turn toward the mouse as it circles the screen (frames for a look at it moving)
-            for (int i = 0; i < 30; i++) {
-                double angle = i * Math.PI * 2 / 30;
+            // the bee buzzes and turns toward the mouse as it circles the screen
+            for (int i = 0; i < 12; i++) {
+                double angle = i * Math.PI * 2 / 12;
                 context.getInput().setCursorPos(427 + 300 * Math.cos(angle), 250 + 170 * Math.sin(angle));
                 context.waitTick();
                 context.takeScreenshot("hive_link_buzz");
@@ -387,7 +399,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
             boolean sent = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
                 && screen.order().size() == 1 && screen.order().getFirst().count == 3 && screen.send());
             check(sent, "order of 3 emeralds sent from the screen");
-            waitUntil(context, server, s -> holds(player(s), Items.EMERALD), 500, "Hive Link order arrives by bee");
+            waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 500, "Hive Link order arrives by bee");
             context.runOnClient(mc -> {
                 if (mc.gui.screen() instanceof HiveLinkScreen screen)
                     screen.select(GlobalPos.of(Level.OVERWORLD, STORAGE));
@@ -407,29 +419,10 @@ public class HiveClientGameTest implements FabricClientGameTest {
             boolean back = context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
                 && screen.hive().pos().equals(SHOP_HIVE));
             check(back, "screen moves back to the Shop hive");
-            // Royal Jelly in the hive: the tank shows it (then the honey goes back)
-            int[] honey = new int[1];
-            server.runOnServer(s -> {
-                HoneyTank tank = hive(s, SHOP_HIVE).honey();
-                honey[0] = tank.millibuckets();
-                tank.drain(honey[0]);
-                tank.fill(StickyFluids.ROYAL_JELLY, tank.capacityMillibuckets() * 2 / 3);
-            });
-            context.waitTicks(45);
-            check(context.computeOnClient(mc -> mc.gui.screen() instanceof HiveLinkScreen screen
-                && screen.state() != null && screen.state().royal()), "the screen sees the Royal Jelly");
-            context.takeScreenshot("hive_link_jelly");
-            server.runOnServer(s -> {
-                HoneyTank tank = hive(s, SHOP_HIVE).honey();
-                tank.drain(tank.millibuckets());
-                tank.fill(honey[0]);
-            });
             context.runOnClient(mc -> mc.gui.setScreen(null));
 
             // worker bees on a schedule: a redstone requester sends a fixed order to a hive on each pulse
-            int[] before = new int[1];
             server.runOnServer(s -> {
-                before[0] = packages(hive(s, STORAGE));
                 ServerLevel level = s.overworld();
                 BlockPos requester = TICKER.south(2);
                 level.setBlockAndUpdate(requester, block("create:redstone_requester").defaultBlockState());
@@ -440,7 +433,7 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 }
                 level.setBlockAndUpdate(requester.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
             });
-            waitUntil(context, server, s -> packages(hive(s, STORAGE)) > before[0], 600,
+            waitUntil(context, server, s -> arrived(hive(s, STORAGE), Items.EMERALD) > 0, 600,
                 "redstone requester's order flies to the Storage hive");
 
             // stock at a packager no hive is next to: a bee flies there to pick it up, then on to the player
@@ -467,13 +460,13 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 PackageOrderWithCrafts.simple(List.of(new BigItemStack(new ItemStack(Items.DIAMOND), 4))), null,
                 "@" + player(s).getGameProfile().name()));
             // up to 10 s: the hive's bees may still rest from the last order
-            waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)), 260,
-                "a bee flies to the far packager to pick up");
+            waitUntil(context, server, s -> BeeFlights.get(s).fetching(GlobalPos.of(Level.OVERWORLD, farPackager)) > 0,
+                260, "a bee flies to the far packager to pick up");
             context.takeScreenshot("pickup");
-            waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), 700,
-                "the picked up package reaches the player");
+            waitUntil(context, server, s -> count(player(s), Items.DIAMOND) == 4, 700,
+                "the picked up diamonds reach the player");
 
-            // redstone power closes a hive to packages coming in
+            // redstone power closes a hive to what bees bring
             server.runOnServer(s -> s.overworld().setBlockAndUpdate(STORAGE.east(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
             waitUntil(context, server, s -> HiveDirectory.get(s).find("Storage", hive(s, MAIN).globalPos()).isEmpty(), 60,
                 "a powered hive takes no packages");
@@ -481,9 +474,9 @@ public class HiveClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> HiveDirectory.get(s).find("Storage", hive(s, MAIN).globalPos()).isPresent(), 60,
                 "unpowered, it takes them again");
 
-            // goggles on the main hive: bees, honey
+            // goggles on the main hive: bees, honey, upgrades
             List<String> goggles = context.computeOnClient(mc -> {
-                List<Component> lines = new java.util.ArrayList<>();
+                List<Component> lines = new ArrayList<>();
                 if (com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, MAIN,
                     com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE)
                     instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation info)
@@ -491,26 +484,50 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 return lines.stream().map(Component::getString).toList();
             });
             check(goggles.stream().anyMatch(l -> l.contains("Bees home:"))
-                && goggles.stream().anyMatch(l -> l.contains("Honey:")), "goggles on the hive " + goggles);
+                && goggles.stream().anyMatch(l -> l.contains("Honey:"))
+                && goggles.stream().anyMatch(l -> l.contains("Homing Antennae")), "goggles on the hive " + goggles);
 
-            // breaking the controller keeps the hive's packages and address in what's left
+            // the screen with everything in it: bees, upgrades, honey, a package waiting, what arrived
             server.runOnServer(s -> {
-                hive(s, MAIN).receive(box(List.of(new ItemStack(Items.APPLE)), "Nowhere"), true);
+                ApiaryBlockEntity storage = hive(s, STORAGE);
+                storage.honey().fill(2600);
+                storage.inventory.wait(box(List.of(new ItemStack(Items.IRON_INGOT, 16)), "Nowhere"));
+                storage.inventory.arrive(new ItemStack(Items.OAK_LOG, 48));
+                look(player(s), new Vec3(20.5, Y1, 3.5), new Vec3(20.5, Y1 + 0.5, 0.5));
+                player(s).openMenu(storage);
+            });
+            waitUntilClient(context, mc -> mc.gui.screen() instanceof ApiaryScreen, 20, "the Storage screen opens");
+            context.getInput().setCursorPos(10, 10);
+            context.waitTicks(10);
+            String slots = context.computeOnClient(mc -> {
+                if (!(mc.player.containerMenu instanceof ApiaryMenu menu))
+                    return "no menu";
+                int bees = 0, upgrades = 0;
+                for (int slot = ApiaryInventory.BEES; slot < ApiaryInventory.WAITING; slot++)
+                    if (menu.getSlot(slot).getItem().is(StickyItems.MECHANICAL_BEE))
+                        bees++;
+                    else if (!menu.getSlot(slot).getItem().isEmpty())
+                        upgrades++;
+                return bees + " bees, " + upgrades + " upgrades, " + menu.honeyMb() + " mB";
+            });
+            check(slots.equals("4 bees, 3 upgrades, 2600 mB"), "the screen shows the hive: " + slots);
+            context.takeScreenshot("apiary_screen");
+            context.runOnClient(mc -> mc.player.closeContainer());
+
+            // breaking a hive drops its bees, upgrades and packages
+            server.runOnServer(s -> {
+                hive(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.APPLE)), "Nowhere"));
                 s.overworld().destroyBlock(MAIN, false);
             });
             context.waitTicks(4);
             server.runOnServer(s -> {
-                int found = 0;
-                boolean address = false;
-                for (BlockPos pos : BlockPos.betweenClosed(MAIN, MAIN.offset(1, 1, 1))) {
-                    ApiaryBlockEntity part = hive(s, pos);
-                    if (part == null)
-                        continue;
-                    found += packages(part);
-                    address |= part.isController() && "Main".equals(part.ownAddress());
-                }
-                check(found == 1, "package kept after breaking the controller: " + found);
-                check(address, "address kept after breaking the controller");
+                List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(MAIN).inflate(3));
+                // packages drop as Create's package entities, not item entities
+                int boxes = s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(MAIN).inflate(3)).size();
+                check(drops.stream().anyMatch(e -> e.getItem().is(StickyItems.MECHANICAL_BEE))
+                    && drops.stream().anyMatch(e -> e.getItem().is(StickyItems.HOMING_ANTENNAE)) && boxes == 1,
+                    "breaking the hive drops what it held: " + drops.stream().map(e -> e.getItem().toString()).toList()
+                    + ", packages " + boxes);
             });
         }
         if (!failures.isEmpty())
@@ -539,17 +556,27 @@ public class HiveClientGameTest implements FabricClientGameTest {
         check(false, what + " (not within " + maxTicks + " ticks)");
     }
 
+    private void waitUntilClient(ClientGameTestContext context, Function<Minecraft, Boolean> condition, int maxTicks,
+        String what) {
+        for (int waited = 0; waited <= maxTicks; waited += 2) {
+            if (context.computeOnClient(condition::apply)) {
+                check(true, what + " (" + waited + " ticks)");
+                return;
+            }
+            context.waitTicks(2);
+        }
+        check(false, what + " (not within " + maxTicks + " ticks)");
+    }
+
     private static List<String> scene() {
-        List<String> c = new ArrayList<>(List.of(
+        return List.of(
             "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
             "gamemode creative @a",
             "fill -6 " + Y + " -6 30 " + Y + " 20 minecraft:smooth_stone",
-            "fill -6 " + Y1 + " -6 30 " + (Y + 16) + " 20 minecraft:air"));
-        for (BlockPos pos : BlockPos.betweenClosed(MAIN, MAIN.offset(1, 1, 1)))
-            c.add("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " create_sticky:apiary");
-        c.add("setblock " + STORAGE.getX() + " " + STORAGE.getY() + " " + STORAGE.getZ() + " create_sticky:apiary");
-        c.add("tp @a 5 " + Y1 + " 10");
-        return c;
+            "fill -6 " + Y1 + " -6 30 " + (Y + 16) + " 20 minecraft:air",
+            "setblock " + MAIN.getX() + " " + MAIN.getY() + " " + MAIN.getZ() + " create_sticky:apiary",
+            "setblock " + STORAGE.getX() + " " + STORAGE.getY() + " " + STORAGE.getZ() + " create_sticky:apiary",
+            "tp @a 5 " + Y1 + " 10");
     }
 
     private static ItemStack box(List<ItemStack> stacks, String address) {
@@ -558,19 +585,48 @@ public class HiveClientGameTest implements FabricClientGameTest {
         return box;
     }
 
-    private static int packages(ApiaryBlockEntity hive) {
+    private static void fit(ApiaryBlockEntity hive, HiveUpgrade upgrade) {
+        hive.inventory.setItem(ApiaryInventory.slotOf(upgrade), new ItemStack(upgrade.item()));
+    }
+
+    /** How many of {@code item} are in the hive's arrived slots. */
+    private static int arrived(ApiaryBlockEntity hive, Item item) {
         int count = 0;
-        for (int slot = 0; slot < hive.inventory.getContainerSize(); slot++)
-            if (PackageItem.isPackage(hive.inventory.getItem(slot)))
-                count++;
+        for (int slot = ApiaryInventory.ARRIVED; slot < ApiaryInventory.SIZE; slot++)
+            if (hive.inventory.getItem(slot).is(item))
+                count += hive.inventory.getItem(slot).getCount();
         return count;
     }
 
-    private static boolean holds(ServerPlayer player, Item item) {
+    /** How many stacks wait in the hive's packages. */
+    private static int waiting(ApiaryBlockEntity hive) {
+        int stacks = 0;
+        for (int slot = ApiaryInventory.WAITING; slot < ApiaryInventory.ARRIVED; slot++)
+            stacks += contents(hive.inventory.getItem(slot)).size();
+        return stacks;
+    }
+
+    /** How many of {@code item} wait in the hive's packages. */
+    private static int waitingItem(ApiaryBlockEntity hive, Item item) {
+        int count = 0;
+        for (int slot = ApiaryInventory.WAITING; slot < ApiaryInventory.ARRIVED; slot++)
+            for (ItemStack stack : contents(hive.inventory.getItem(slot)))
+                if (stack.is(item))
+                    count += stack.getCount();
+        return count;
+    }
+
+    /** How many of {@code item} the player has, loose or in packages. */
+    private static int count(ServerPlayer player, Item item) {
+        int count = 0;
         for (ItemStack stack : player.getInventory())
-            if (PackageItem.isPackage(stack) && contents(stack).stream().anyMatch(s -> s.is(item)))
-                return true;
-        return false;
+            if (stack.is(item))
+                count += stack.getCount();
+            else if (PackageItem.isPackage(stack))
+                for (ItemStack inside : contents(stack))
+                    if (inside.is(item))
+                        count += inside.getCount();
+        return count;
     }
 
     private static List<ItemStack> contents(ItemStack box) {
@@ -586,19 +642,6 @@ public class HiveClientGameTest implements FabricClientGameTest {
         return s.overworld().getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
     }
 
-    private static Bee spawnBee(ServerLevel level, Vec3 pos) {
-        Bee bee = EntityTypes.BEE.create(level, EntitySpawnReason.COMMAND);
-        bee.snapTo(pos.x, pos.y, pos.z, 0, 0);
-        level.addFreshEntity(bee);
-        return bee;
-    }
-
-    private static void feed(MinecraftServer s, Bee bee, ItemStack stack) {
-        ServerPlayer player = player(s);
-        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, bee, null);
-    }
-
     private static InteractionResult use(MinecraftServer s, BlockPos pos, ItemStack stack, Direction face) {
         ServerPlayer player = player(s);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -611,6 +654,25 @@ public class HiveClientGameTest implements FabricClientGameTest {
         Vec3 target) {
         server.runOnServer(s -> look(player(s), feet, target));
         context.waitTicks(30);
+        context.takeScreenshot(name);
+    }
+
+    /**
+     * The camera on a flying bee in {@code area} for a few ticks, then a screenshot: from {@code feet}, or (null) close
+     * beside the bee, following it.
+     */
+    private static void beeShot(ClientGameTestContext context, TestServerContext server, AABB area, Vec3 feet,
+        String name) {
+        for (int i = 0; i < 4; i++) {
+            server.runOnServer(s -> {
+                List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class, area);
+                if (bees.isEmpty())
+                    return;
+                Vec3 bee = bees.getFirst().position().add(0, 0.25, 0);
+                look(player(s), feet != null ? feet : bee.add(1.6, -1.9, 1.6), bee);
+            });
+            context.waitTick();
+        }
         context.takeScreenshot(name);
     }
 

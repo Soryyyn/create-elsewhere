@@ -6,7 +6,7 @@ public final class StickyConfig {
     public static final int OVERWORLD_BASE_TICKS = 40;
     /** ...plus a second for every this many blocks (bees are slower than a train over long distances). */
     public static final int OVERWORLD_BLOCKS_PER_SECOND = 16;
-    /** A trip between two overworld-like dimensions (from mods), any bee. */
+    /** A trip between two overworld-like dimensions (from mods): no upgrade needed. */
     public static final int OTHER_DIMENSION_TICKS = 600;
     /** Any trip into, out of or within the Nether. */
     public static final int NETHER_TICKS = 600;
@@ -21,8 +21,6 @@ public final class StickyConfig {
     public static final int END_HONEY_MB = 500;
     /** Honey for every item stack the bee carries, on top of the trip's. */
     public static final int HONEY_PER_STACK_MB = 25;
-    /** Most item stacks a bee carries in one package; larger packages are split. */
-    public static final int STACKS_PER_BEE = 2;
     /** How long a bee rests in the hive after coming home before it flies again. */
     public static final int REST_TICKS = 200;
 

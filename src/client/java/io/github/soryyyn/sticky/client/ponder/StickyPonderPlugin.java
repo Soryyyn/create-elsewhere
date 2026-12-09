@@ -26,14 +26,6 @@ public class StickyPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
         PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
-        items.forComponents(StickyItems.APIARY, StickyItems.BEE_CAGE, StickyItems.CAGED_BEE)
-            .addStoryBoard("apiary/intro", HiveScenes::intro);
-        items.forComponents(StickyItems.APIARY)
-            .addStoryBoard("apiary/sending", HiveScenes::sending);
-        items.forComponents(StickyItems.HIVE_LINK)
-            .addStoryBoard("apiary/intro", HiveScenes::hiveLink);
-        items.forComponents(StickyItems.POLLEN_DUSTER, StickyItems.POLLEN)
-            .addStoryBoard("pollen_duster", DusterScenes::dusting);
         items.forComponents(Items.HONEYCOMB_BLOCK, AllItems.ENCASED_FAN)
             .addStoryBoard("bulk_waxing", HoneyScenes::bulkWaxing);
         items.forComponents(StickyItems.HONEY_GREASE, StickyItems.GREASE_TUBE)
@@ -46,7 +38,6 @@ public class StickyPonderPlugin implements PonderPlugin {
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(StickyItems.APIARY).add(StickyItems.HIVE_LINK);
-        items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(StickyItems.POLLEN_DUSTER);
         items.addToTag(AllCreatePonderTags.LOGISTICS).add(StickyItems.SLIME_REBOUNDER);
     }
 
