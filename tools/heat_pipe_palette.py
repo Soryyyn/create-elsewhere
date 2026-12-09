@@ -4,11 +4,11 @@ mod: this reads the pipe textures from the Create jar in the Gradle cache and wr
 
 - heat_pipe_key.png: every colour of the two copper pipe textures;
 - heat_iron.png: cold iron, dark grey-blue, dark inside its open ends, rust-stained along its seams;
-- heat_iron_hot.png: heated, warmer: the straw and bronze of iron's first temper colours;
+- heat_iron_hot.png: heated, glowing: deep red at the tube's edges and seams going orange to its middle;
 - heat_iron_superheated.png: superheated, iron's last temper colours: purple in the shadows going blue where bright.
 
 Each colour takes the ramp's colour at its brightness among the copper colours. Hue-shifted as the other palettes:
-the cool iron leans blue as it darkens, the warm bronze leans red. A palette already there is kept (it may
+the cool iron leans blue as it darkens, the glow red. A palette already there is kept (it may
 have been repainted); delete it to write it again.
 Run: python3 -I tools/heat_pipe_palette.py
 """
@@ -30,8 +30,8 @@ OPENING, SEAM = 0.33, 0.38
 RAMPS = {
     'heat_iron': [(0.0, 0x12141C), (OPENING, 0x2C323E), (SEAM, 0x4C403C), (0.44, 0x363C4C), (0.71, 0x6C7486),
                   (1.0, 0xA4ABB8)],
-    'heat_iron_hot': [(0.0, 0x160E0A), (OPENING, 0x2E2018), (SEAM, 0x3E2C1E), (0.44, 0x4A3826), (0.71, 0x8A6A44),
-                      (1.0, 0xC8A66A)],
+    'heat_iron_hot': [(0.0, 0x120404), (OPENING, 0x2E0A06), (SEAM, 0x4A0E0A), (0.44, 0x6A140C), (0.49, 0x80200E),
+                      (0.55, 0x9C3010), (0.60, 0xB44214), (0.65, 0xCC5A1A), (0.71, 0xE0761E), (1.0, 0xFFB850)],
     'heat_iron_superheated': [(0.0, 0x0E0818), (SEAM, 0x241838), (0.44, 0x3A2462), (0.55, 0x4A3476),
                               (0.65, 0x46488E), (0.71, 0x4A5498), (1.0, 0x8C9ACC)],
 }
