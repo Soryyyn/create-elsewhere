@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Coil Shaft: a slime-sheathed cable that carries rotation like a shaft, but bends. Click the free end of one shaft,
- * then the end of another up to 16 blocks away: the cable hangs between them and both turn at the same speed. It costs
- * one item per 4 blocks of cable.
+ * then the end of another: the cable hangs between them and both turn at the same speed. Up to 8 blocks of cable, one
+ * item per 2 blocks; the more it bends, the slower it may turn before it tears.
  */
 public class CoilShaftItem extends Item {
     private static final String FIRST = "create_sticky:first_end";
@@ -90,19 +90,22 @@ public class CoilShaftItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        CoilShaftCable cable = CoilShaftCable.between(first.pos(), first.face(), pos, face);
-        if (!cable.inReach()) {
-            tell(player, "too_far", ChatFormatting.RED);
+        CoilShaftCable.Fit fit = CoilShaftCable.Fit.of(first.pos(), first.face(), pos, face);
+        if (fit.tooLong()) {
+            if (player != null && !level.isClientSide())
+                player.sendOverlayMessage(Component.translatable("create_sticky.coil_shaft.too_long",
+                    String.format(java.util.Locale.ROOT, "%.1f", fit.length()),
+                    (int) CoilShaftCable.MAX_LENGTH).withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
-        if (cable.blockedAt(level, first.pos(), pos) != null) {
+        if (CoilShaftCable.between(first.pos(), first.face(), pos, face).blockedAt(level, first.pos(), pos) != null) {
             tell(player, "blocked", ChatFormatting.RED);
             return InteractionResult.FAIL;
         }
-        int items = cable.items();
+        int items = fit.items();
         boolean creative = player != null && player.isCreative();
         if (!creative && stack.getCount() < items) {
-            if (player != null)
+            if (player != null && !level.isClientSide())
                 player.sendOverlayMessage(Component.translatable("create_sticky.coil_shaft.needs_items", items)
                     .withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;

@@ -186,18 +186,23 @@ Slime chunks and the basalt deltas get a use beyond mob farms.
 
 ## Coil Shaft
 
-A flexible shaft: rotation between two shafts at any angle, where belts only join parallel shafts and gearboxes need
-a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here the sheath is slime.
+A flexible shaft: rotation between two shafts round a bend, where belts only join parallel shafts and gearboxes need
+a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here it is a shaft wound in slime.
 
-- **Coil Shaft** (an iron sheet and a slimeball; or a Spout fills an iron sheet with 100 mB of Liquid Slime). Click
-  the free end of a plain shaft (nothing turning on it), then the end of another up to 16 blocks away: both shafts
-  become ends with a cuff, and the cable hangs between them, sagging a little, turning with them. A line shows where it
-  would hang while you pick the second end, green if it fits, red if not. Sneak-use the item to forget a first end.
-- Both shafts turn at the same speed: looking along the cable they turn the same way, so a cable that bends back on
-  itself turns the far shaft the other way round its axis. Stress 0.25 per RPM at each end.
-- It takes one Coil Shaft per 4 blocks of cable. Blocks in the way stop it, like a chain conveyor. A wrench on either
-  end takes it down and gives the items back; breaking an end drops them and the shaft, and the other end turns back
-  into a shaft.
+- **Coil Shaft** (a shaft, an iron sheet and two slimeballs). Click the free end of a plain shaft (nothing turning
+  on it), then the end of another: both get a blob of slime on their end, and the cable hangs between them: a shaft
+  turning inside a sagging sheath of slime that wobbles as it turns and now and then drips. Up to 8 blocks of cable,
+  one Coil Shaft per 2 blocks; blocks in the way stop it, like a chain conveyor. Stress 0.5 per RPM at each end.
+- **The far shaft turns the same way at the same speed.**
+- **The more it bends, the slower it may turn.** Bent up to 30° in all it turns at any speed, up to 60° at 128 RPM,
+  up to 90° at 64 RPM. Turned faster, bent further (a U-turn) or curved tighter than a block's radius, it tears: the
+  goo bursts, its Coil Shafts drop at its middle, and both ends turn back into shafts. The bend counts the whole
+  curve, so an S-bend between offset shafts counts both of its bends; the sag doesn't count.
+- While you pick the second end a line shows where the cable would hang: green turns at any speed, yellow is limited,
+  red can't hang (too long, in the way) or would tear as soon as it turns; a line over the hotbar says the bend, the
+  fastest it may turn and the cost. Goggles on an end say the same. Sneak-use the item to forget a first end.
+- A wrench on either end takes it down and gives the items back; breaking an end drops them and the shaft, and the
+  other end turns back into a shaft.
 
 ## Honey sticks, slime bounces
 
@@ -329,10 +334,11 @@ The numbers are in `StickyConfig`.
   `tools/heat_pipe_models.py` (texture `0` of each model; the cores use the `_connected` texture).
 - Liquid Magma (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
-- Coil Shaft: the item `textures/item/coil_shaft.png` and the cable's sheath `textures/block/coil_shaft/cable.png`
-  (16x16: across is round the cable, four faces of 4 px; down is one block of its length), written by
-  `tools/coil_textures.py`. The cuff on each end is `models/block/coil_coupling/cuff.json` (modelled on the top end,
-  turned onto the end the cable leaves); the shaft through it is Create's.
+- Coil Shaft: the item `textures/item/coil_shaft.png`, written by `tools/coil_textures.py`. The cable is drawn
+  with Create's axle (`create:block/axis`, its middle 4 px) inside vanilla's slime (`minecraft:block/slime_block`,
+  its middle 10 px); paint `textures/block/coil_shaft/core.png` or `goo.png` (16x16, along the cable top to bottom,
+  a block of it per texture) and they are used instead. The blob on each end is `models/block/coil_coupling/cuff.json`
+  (modelled on the top end, drawn see-through); the shaft through it is Create's.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

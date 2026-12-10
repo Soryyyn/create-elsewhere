@@ -1,6 +1,6 @@
-"""Placeholder art for step 6c, to repaint: the Coil Shaft item (a coiled slime-sheathed cable with iron ends) and the
-cable's sheath (slime green wound with a darker helix, so it shows turning). Skips files already there. The coupling's
-placeholder cuff uses Create's own textures."""
+"""Placeholder art for step 6c, to repaint: the Coil Shaft item (a coiled slime-sheathed cable with iron ends). Skips
+files already there. The cable itself is drawn with Create's axle and vanilla's slime textures unless
+textures/block/coil_shaft/{core,goo}.png are painted."""
 import math
 import os
 import sys
@@ -16,19 +16,6 @@ SLIME_DEEP, SLIME_DARK = (0x1F, 0x4E, 0x3E, 255), (0x2E, 0x6B, 0x46, 255)
 SLIME, SLIME_LIGHT = (0x5F, 0xA6, 0x4A, 255), (0xA4, 0xDA, 0x6C, 255)
 # iron greys, cool: the shadow leans blue
 IRON_DARK, IRON, IRON_LIGHT = (0x4A, 0x50, 0x5E, 255), (0x9A, 0xA0, 0xA8, 255), (0xD8, 0xDC, 0xDE, 255)
-
-
-def cable():
-    """16 wide (round the cable: four faces of 4) by 16 long (a block of cable): a helix wound along it."""
-    img = [[SLIME] * 16 for _ in range(16)]
-    for v in range(16):
-        for u in range(16):
-            k = (u + v) % 8
-            if k < 2:
-                img[v][u] = SLIME_DARK if k == 0 else SLIME_DEEP
-            elif k == 2:
-                img[v][u] = SLIME_LIGHT
-    return img
 
 
 def item():
@@ -60,7 +47,7 @@ def item():
 
 
 def main():
-    for rel, make in (('item/coil_shaft.png', item), ('block/coil_shaft/cable.png', cable)):
+    for rel, make in (('item/coil_shaft.png', item),):
         path = os.path.join(OUT, rel)
         if os.path.exists(path):
             print('kept', path)

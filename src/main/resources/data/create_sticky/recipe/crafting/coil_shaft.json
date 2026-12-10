@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
   "ingredients": [
+    "create:shaft",
     "create:iron_sheet",
+    "minecraft:slime_ball",
     "minecraft:slime_ball"
   ],
   "result": {

@@ -5,6 +5,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.sticky.coil.CoilCouplingBlock;
 import io.github.soryyyn.sticky.coil.CoilCouplingBlockEntity;
 import io.github.soryyyn.sticky.coil.CoilShaftCable;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -36,18 +38,23 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Coil Shaft: placed with the item between two shaft ends, it turns the far shaft at the same speed (round a bend
- * up, and round a U-turn, where the far shaft turns the other way along its axis). Too far, in the way or not a free
- * shaft end and it isn't placed. A wrench takes it down and gives the items back; breaking an end drops them.
+ * The Coil Shaft: placed with the item between two shaft ends, the far shaft turns the same way at the same speed. In
+ * line it turns at any speed; bent 90° it holds 64 RPM and tears when sped past that; a U-turn tears as soon as it
+ * turns. Too long or in the way and it isn't placed. A wrench takes it down and gives the items back; breaking an end
+ * drops them. Goggles and the placing preview say how far it bends and how fast it may turn.
  */
 public class CoilShaftClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
-    /** Up and across: a shaft's east end to the bottom end of an upright shaft, with another shaft on top of it. */
-    private static final BlockPos BEND_A = new BlockPos(3, Y1, 4), BEND_B = new BlockPos(10, Y1 + 3, 8);
+    /** In line: a shaft's east end to the west end of a shaft 5 blocks on, with another shaft behind it. */
+    private static final BlockPos LINE_A = new BlockPos(3, Y1, 2), LINE_B = new BlockPos(9, Y1, 2);
+    /** Bent 90°: a shaft's east end up to the bottom end of an upright shaft, with another shaft on top. */
+    private static final BlockPos BEND_A = new BlockPos(3, Y1, 7), BEND_B = new BlockPos(9, Y1 + 4, 7);
     /** A U-turn: two shafts side by side, both east ends. */
     private static final BlockPos TURN_A = new BlockPos(3, Y1, 12), TURN_B = new BlockPos(3, Y1, 15);
+    /** No motor: to break. */
+    private static final BlockPos LOOSE_A = new BlockPos(16, Y1, 10), LOOSE_B = new BlockPos(21, Y1, 10);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -66,132 +73,182 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 "gamemode survival @a", "tp @a 12 " + (Y + 3) + " 10"))
                 server.runCommand(command);
             context.waitTicks(20);
-            for (String command : List.of(
+            List<String> commands = new ArrayList<>(List.of(
                 "fill -2 " + (Y - 1) + " -2 40 " + Y + " 20 minecraft:smooth_stone",
                 "fill -2 " + Y1 + " -2 40 " + (Y + 8) + " 20 minecraft:air",
-                setblock(BEND_A.west(), "create:creative_motor[facing=east]"),
-                setblock(BEND_A, "create:shaft[axis=x]"),
-                setblock(BEND_B, "create:shaft[axis=y]"),
-                setblock(BEND_B.above(), "create:shaft[axis=y]"),
-                setblock(TURN_A.west(), "create:creative_motor[facing=east]"),
-                setblock(TURN_A, "create:shaft[axis=x]"),
-                setblock(TURN_B, "create:shaft[axis=x]"),
-                setblock(TURN_B.west(), "create:shaft[axis=x]"),
-                // too far apart: 17 blocks
+                setblock(LINE_B, "create:shaft[axis=x]"), setblock(LINE_B.east(), "create:shaft[axis=x]"),
+                setblock(BEND_B, "create:shaft[axis=y]"), setblock(BEND_B.above(), "create:shaft[axis=y]"),
+                setblock(TURN_B, "create:shaft[axis=x]"), setblock(TURN_B.west(), "create:shaft[axis=x]"),
+                setblock(LOOSE_A, "create:shaft[axis=x]"), setblock(LOOSE_B, "create:shaft[axis=x]"),
+                // too long: 9 blocks between the ends
                 setblock(new BlockPos(16, Y1, 2), "create:shaft[axis=x]"),
-                setblock(new BlockPos(34, Y1, 2), "create:shaft[axis=x]"),
+                setblock(new BlockPos(26, Y1, 2), "create:shaft[axis=x]"),
                 // a block in the way
                 setblock(new BlockPos(16, Y1, 6), "create:shaft[axis=x]"),
-                setblock(new BlockPos(24, Y1, 6), "create:shaft[axis=x]"),
-                setblock(new BlockPos(20, Y1, 6), "minecraft:stone")))
-                server.runCommand(command);
+                setblock(new BlockPos(22, Y1, 6), "create:shaft[axis=x]"),
+                setblock(new BlockPos(19, Y1, 6), "minecraft:stone"),
+                // for the preview: one first end, three second ends
+                setblock(new BlockPos(28, Y1, 14), "create:shaft[axis=x]"),
+                setblock(new BlockPos(34, Y1, 14), "create:shaft[axis=x]"),
+                setblock(new BlockPos(33, Y1 + 3, 14), "create:shaft[axis=y]"),
+                setblock(new BlockPos(28, Y1, 17), "create:shaft[axis=x]")));
+            for (BlockPos a : List.of(LINE_A, BEND_A, TURN_A)) {
+                commands.add(setblock(a.west(), "create:creative_motor[facing=east]"));
+                commands.add(setblock(a, "create:shaft[axis=x]"));
+            }
+            commands.forEach(server::runCommand);
             context.waitTicks(5);
 
-            int bendItems = CoilShaftCable.between(BEND_A, Direction.EAST, BEND_B, Direction.DOWN).items();
-            int turnItems = CoilShaftCable.between(TURN_A, Direction.EAST, TURN_B, Direction.EAST).items();
+            CoilShaftCable.Fit line = CoilShaftCable.Fit.of(LINE_A, Direction.EAST, LINE_B, Direction.WEST);
+            CoilShaftCable.Fit bend = CoilShaftCable.Fit.of(BEND_A, Direction.EAST, BEND_B, Direction.DOWN);
+            CoilShaftCable.Fit turn = CoilShaftCable.Fit.of(TURN_A, Direction.EAST, TURN_B, Direction.EAST);
+            check(line.maxRpm() == 256 && line.bend() < 1, "in line: no bend, any speed: " + line);
+            check(bend.maxRpm() == 64 && bend.bend() > 80 && bend.bend() < 95, "a 90° bend holds 64 RPM: " + bend);
+            check(turn.tears() && turn.bend() > 170, "a U-turn tears as soon as it turns: " + turn);
+            int[] turnItems = new int[1];
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 ItemStack stack = new ItemStack(StickyItems.COIL_SHAFT, 16);
                 player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                check(s.getRecipeManager().byKey(recipe("crafting/coil_shaft")).isPresent()
-                    && s.getRecipeManager().byKey(recipe("filling/coil_shaft")).isPresent(), "both recipes load");
+                check(s.getRecipeManager().byKey(recipe("crafting/coil_shaft")).isPresent(), "the recipe loads");
 
-                // not a free shaft end: the side of a shaft
-                check(!use(player, BEND_A, Direction.NORTH) && CoilShaftItem.firstEnd(stack) == null,
+                check(!use(player, LINE_A, Direction.NORTH) && CoilShaftItem.firstEnd(stack) == null,
                     "the side of a shaft is no shaft end");
-                // the motor is on the west end: not free either
-                check(!use(player, BEND_A, Direction.WEST), "a shaft end with a motor on it is not free");
-
-                check(use(player, BEND_A, Direction.EAST) && CoilShaftItem.firstEnd(stack) != null,
+                check(!use(player, LINE_A, Direction.WEST), "a shaft end with a motor on it is not free");
+                check(use(player, LINE_A, Direction.EAST) && CoilShaftItem.firstEnd(stack) != null,
                     "the first end is picked");
-                check(use(player, BEND_B, Direction.DOWN), "the second end joins them");
-                check(coupling(s, BEND_A, Direction.EAST) && coupling(s, BEND_B, Direction.DOWN),
+                check(use(player, LINE_B, Direction.WEST), "the second end joins them");
+                check(coupling(s, LINE_A, Direction.EAST) && coupling(s, LINE_B, Direction.WEST),
                     "both shafts turned into couplings");
-                check(stack.getCount() == 16 - bendItems, "it took " + bendItems + " Coil Shafts for "
-                    + String.format("%.1f", CoilShaftCable.between(BEND_A, Direction.EAST, BEND_B, Direction.DOWN)
-                    .length()) + " blocks of cable, " + stack.getCount() + " left");
+                check(stack.getCount() == 16 - line.items(), "it took " + line.items() + " Coil Shafts for "
+                    + String.format("%.1f", line.length()) + " blocks of cable, " + stack.getCount() + " left");
                 check(CoilShaftItem.firstEnd(stack) == null, "the item forgot the first end");
 
+                use(player, BEND_A, Direction.EAST);
+                check(use(player, BEND_B, Direction.DOWN), "a bend joins a shaft to an upright one");
                 use(player, TURN_A, Direction.EAST);
-                check(use(player, TURN_B, Direction.EAST), "a U-turn joins two shafts side by side");
+                check(use(player, TURN_B, Direction.EAST), "a U-turn can be placed");
+                turnItems[0] = turn.items();
+                use(player, LOOSE_A, Direction.EAST);
+                use(player, LOOSE_B, Direction.WEST);
 
                 int before = stack.getCount();
                 use(player, new BlockPos(16, Y1, 2), Direction.EAST);
-                check(!use(player, new BlockPos(34, Y1, 2), Direction.WEST)
-                    && s.overworld().getBlockState(new BlockPos(16, Y1, 2)).is(AllBlocks.SHAFT),
-                    "17 blocks apart is too far");
+                check(!use(player, new BlockPos(26, Y1, 2), Direction.WEST)
+                    && s.overworld().getBlockState(new BlockPos(16, Y1, 2)).is(AllBlocks.SHAFT), "9 blocks is too long");
                 player.setShiftKeyDown(true);
                 use(player, new BlockPos(16, Y1, 2), Direction.EAST);
                 player.setShiftKeyDown(false);
                 check(CoilShaftItem.firstEnd(stack) == null, "sneak-use forgets the first end");
                 use(player, new BlockPos(16, Y1, 6), Direction.EAST);
-                check(!use(player, new BlockPos(24, Y1, 6), Direction.WEST)
-                    && s.overworld().getBlockState(new BlockPos(24, Y1, 6)).is(AllBlocks.SHAFT),
+                check(!use(player, new BlockPos(22, Y1, 6), Direction.WEST)
+                    && s.overworld().getBlockState(new BlockPos(22, Y1, 6)).is(AllBlocks.SHAFT),
                     "a block in the way stops it");
                 check(stack.getCount() == before, "failed tries cost nothing");
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                motor(s, BEND_A, 32);
             });
             context.waitTicks(20);
 
             server.runOnServer(s -> {
+                float lineA = speed(s, LINE_A), lineB = speed(s, LINE_B), behind = speed(s, LINE_B.east());
+                check(lineA != 0 && lineB == lineA && behind == lineB, "in line the far shafts turn the same way: "
+                    + lineA + " -> " + lineB + " -> " + behind);
                 float bendA = speed(s, BEND_A), bendB = speed(s, BEND_B), top = speed(s, BEND_B.above());
-                check(bendA != 0 && bendB == bendA && top == bendB, "round the bend the shafts turn alike: "
-                    + bendA + " -> " + bendB + " -> " + top);
-                float turnA = speed(s, TURN_A), turnB = speed(s, TURN_B), behind = speed(s, TURN_B.west());
-                check(turnA != 0 && turnB == -turnA && behind == turnB, "round a U-turn the far shaft turns back: "
-                    + turnA + " -> " + turnB + " -> " + behind);
-                check(s.overworld().getBlockEntity(BEND_A) instanceof KineticBlockEntity kinetic
-                    && kinetic.calculateStressApplied() > 0, "it costs a little stress");
+                check(bendA == 32 && bendB == bendA && top == bendB, "round the bend at 32 RPM: " + bendA + " -> "
+                    + bendB + " -> " + top);
+                check(shaft(s, TURN_A, Direction.Axis.X) && shaft(s, TURN_B, Direction.Axis.X),
+                    "the U-turn tore as soon as it turned: both ends are shafts again");
+                check(dropped(s, new AABB(TURN_A).minmax(new AABB(TURN_B)).inflate(3)) == turnItems[0],
+                    "the U-turn dropped its " + turnItems[0] + " Coil Shafts");
+                check(s.overworld().getBlockEntity(LINE_A) instanceof KineticBlockEntity kinetic
+                    && kinetic.calculateStressApplied() > 0, "it costs stress");
             });
 
-            // the pictures: the cable over the bend and the U-turn, and the preview of the next one
-            server.runOnServer(s -> look(player(s), new Vec3(1.5, Y1 + 3.5, 18.5), new Vec3(6.5, Y1 + 1.2, 9.5)));
+            // goggles on the bend
+            List<String> goggles = context.computeOnClient(mc -> {
+                List<Component> lines = new ArrayList<>();
+                if (com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, BEND_A,
+                    com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE)
+                    instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation info)
+                    info.addToGoggleTooltip(lines, false);
+                return lines.stream().map(Component::getString).toList();
+            });
+            check(goggles.stream().anyMatch(l -> l.contains("tears above 64 RPM")), "goggles on the bend " + goggles);
+
+            // the pictures: both cables, then a close look at the goo, then the bend turning and tearing when sped up
+            server.runOnServer(s -> look(player(s), new Vec3(13.5, Y1 + 3.0, 13.5), new Vec3(6.0, Y1 + 1.0, 4.5)));
             context.waitTicks(20);
             context.takeScreenshot("coil_shaft");
-            server.runOnServer(s -> look(player(s), new Vec3(13.5, Y1 + 1.8, 1.0), new Vec3(8.0, Y1 + 1.5, 6.5)));
+            server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 0.2, 0.2), new Vec3(6.5, Y1 + 0.5, 2.5)));
+            context.waitTicks(10);
+            context.takeScreenshot("coil_shaft_close");
+            server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 1.0, 0.8), new Vec3(6.8, Y1 + 2.0, 7.0)));
             context.waitTicks(10);
             context.takeScreenshot("coil_shaft_bend");
-            // a film of it turning: 3 s, a frame a tick
             for (int frame = 0; frame < 60; frame++) {
                 context.takeScreenshot(String.format("coil_film_%03d", frame));
                 context.waitTick();
             }
-            server.runCommand(setblock(new BlockPos(16, Y1, 10), "create:shaft[axis=x]"));
-            server.runCommand(setblock(new BlockPos(23, Y1 + 2, 12), "create:shaft[axis=z]"));
+            server.runOnServer(s -> motor(s, BEND_A, 96));
+            for (int frame = 60; frame < 90; frame++) {
+                context.takeScreenshot(String.format("coil_film_%03d", frame));
+                context.waitTick();
+            }
+            server.runOnServer(s -> {
+                check(shaft(s, BEND_A, Direction.Axis.X) && shaft(s, BEND_B, Direction.Axis.Y),
+                    "sped up to 96 RPM the bend tore: both ends are shafts again");
+                check(dropped(s, new AABB(BEND_A).minmax(new AABB(BEND_B)).inflate(3)) == bend.items(),
+                    "the bend dropped its " + bend.items() + " Coil Shafts");
+            });
+
+            // the preview while picking the second end: green in line, yellow round a bend, red for a U-turn
+            context.runOnClient(mc -> {
+                if (mc.gui.hud.isHidden())
+                    mc.gui.hud.toggle();
+            });
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                ItemStack stack = new ItemStack(StickyItems.COIL_SHAFT, 4);
-                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                use(player, new BlockPos(16, Y1, 10), Direction.EAST);
-                look(player, new Vec3(21.0, Y1 + 0.6, 16.0), new Vec3(23.5, Y1 + 2.5, 13.0));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.COIL_SHAFT, 8));
+                use(player, new BlockPos(28, Y1, 14), Direction.EAST);
             });
-            context.waitTicks(10);
-            context.takeScreenshot("coil_shaft_preview");
+            for (Object[] shot : new Object[][] {
+                {"coil_preview_line", new Vec3(32.0, Y1 + 0.2, 11.5), new Vec3(34.0, Y1 + 0.5, 14.5)},
+                {"coil_preview_bend", new Vec3(31.5, Y1 + 1.2, 11.8), new Vec3(33.5, Y1 + 3.0, 14.5)},
+                {"coil_preview_turn", new Vec3(30.5, Y1 + 0.2, 19.5), new Vec3(29.0, Y1 + 0.5, 17.5)}}) {
+                server.runOnServer(s -> look(player(s), (Vec3) shot[1], (Vec3) shot[2]));
+                context.waitTicks(8);
+                context.takeScreenshot((String) shot[0]);
+            }
+            context.runOnClient(mc -> {
+                if (!mc.gui.hud.isHidden())
+                    mc.gui.hud.toggle();
+            });
 
-            // a wrench on the U-turn takes it down and gives the items back
+            // a wrench on the line takes it down and gives the items back
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AllItems.WRENCH));
                 int had = count(player);
-                use(player, TURN_B, Direction.UP);
-                check(shaft(s, TURN_A, Direction.Axis.X) && shaft(s, TURN_B, Direction.Axis.X),
+                use(player, LINE_B, Direction.UP);
+                check(shaft(s, LINE_A, Direction.Axis.X) && shaft(s, LINE_B, Direction.Axis.X),
                     "wrenched, both ends are shafts again");
-                check(count(player) - had == turnItems, "the wrench gave " + (count(player) - had) + " of "
-                    + turnItems + " Coil Shafts back");
+                check(count(player) - had == line.items(), "the wrench gave " + (count(player) - had) + " of "
+                    + line.items() + " Coil Shafts back");
                 // breaking an end drops the cable there, and the other end turns back into a shaft
-                s.overworld().destroyBlock(BEND_B, true, player);
+                s.overworld().destroyBlock(LOOSE_B, true, player);
             });
             context.waitTicks(5);
             server.runOnServer(s -> {
-                check(shaft(s, BEND_A, Direction.Axis.X), "broken at one end, the other is a shaft again");
+                check(shaft(s, LOOSE_A, Direction.Axis.X), "broken at one end, the other is a shaft again");
+                int loose = CoilShaftCable.Fit.of(LOOSE_A, Direction.EAST, LOOSE_B, Direction.WEST).items();
                 List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class,
-                    new AABB(BEND_B).inflate(2));
-                int cable = drops.stream().filter(e -> e.getItem().is(StickyItems.COIL_SHAFT))
-                    .mapToInt(e -> e.getItem().getCount()).sum();
+                    new AABB(LOOSE_B).inflate(2));
                 int shafts = drops.stream().filter(e -> e.getItem().is(AllBlocks.SHAFT.asItem()))
                     .mapToInt(e -> e.getItem().getCount()).sum();
-                check(cable == bendItems && shafts == 1, "it dropped " + cable + " of " + bendItems
-                    + " Coil Shafts and " + shafts + " shaft");
+                check(dropped(s, new AABB(LOOSE_B).inflate(2)) == loose && shafts == 1, "it dropped "
+                    + dropped(s, new AABB(LOOSE_B).inflate(2)) + " of " + loose + " Coil Shafts and " + shafts
+                    + " shaft");
             });
         }
         if (!failures.isEmpty())
@@ -205,6 +262,15 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
         Vec3 at = Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5));
         return player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
             new BlockHitResult(at, face, pos, false)).consumesAction();
+    }
+
+    private static void motor(MinecraftServer s, BlockPos shaft, int rpm) {
+        ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(shaft.west())).generatedSpeed.setValue(rpm);
+    }
+
+    private static int dropped(MinecraftServer s, AABB box) {
+        return s.overworld().getEntitiesOfClass(ItemEntity.class, box).stream()
+            .filter(e -> e.getItem().is(StickyItems.COIL_SHAFT)).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
     private static boolean coupling(MinecraftServer s, BlockPos pos, Direction facing) {

@@ -104,6 +104,9 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.COIL_COUPLING, io.github.soryyyn.sticky.client.coil.CoilCouplingRenderer::new);
         io.github.soryyyn.sticky.client.coil.CoilShaftPreview.register();
+        io.github.soryyyn.sticky.client.coil.CoilCouplingRenderer.init();
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.COIL_COUPLING,
+            io.github.soryyyn.sticky.client.coil.CoilCouplingTooltipBehaviour::new);
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);

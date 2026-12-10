@@ -141,7 +141,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 new io.github.soryyyn.sticky.coil.CoilShaftItem.End(new BlockPos(10, Y + 1, 48),
                     net.minecraft.core.Direction.EAST),
                 new io.github.soryyyn.sticky.coil.CoilShaftItem.End(new BlockPos(14, Y + 3, 48),
-                    net.minecraft.core.Direction.DOWN), 2));
+                    net.minecraft.core.Direction.DOWN), 3));
             // the hives fill up from left to right: empty, a quarter, half, three quarters, full
             server.runOnServer(s -> {
                 for (int i = 0; i < 5; i++)
