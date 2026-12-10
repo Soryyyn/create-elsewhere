@@ -1,7 +1,6 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
-import io.github.soryyyn.sticky.client.mixin.AbstractContainerScreenAccessor;
 import io.github.soryyyn.sticky.client.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.soryyyn.sticky.registry.StickyCreativeTab;
 import io.github.soryyyn.sticky.registry.StickyItems;
@@ -19,8 +18,7 @@ import org.slf4j.Logger;
 
 /**
  * The banner over the mod's creative tab: the tab's first row is left empty for it and the items start on the second,
- * other tabs are left as they are. Screenshots: creative_banner, and creative_banner_hover_NN while the mouse is
- * over it (it plays).
+ * other tabs are left as they are. Screenshot: creative_banner.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -40,19 +38,6 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, items.size() > 9 && items.get(9).is(StickyItems.APIARY),
                 "the items start on the second row: " + (items.size() > 9 ? items.get(9) : "none"));
             context.takeScreenshot("creative_banner");
-            // hovered, it plays: a frame every 3 ticks
-            double[] at = context.computeOnClient(mc -> {
-                AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) mc.gui.screen();
-                double scale = mc.getWindow().getGuiScale();
-                return new double[] {(screen.createSticky$leftPos() + 8 + 120) * scale,
-                    (screen.createSticky$topPos() + 17 + 9) * scale};
-            });
-            context.getInput().setCursorPos(at[0], at[1]);
-            for (int frame = 0; frame < 16; frame++) {
-                context.waitTicks(frame == 0 ? 1 : 2);
-                context.takeScreenshot("creative_banner_hover_" + String.format("%02d", frame));
-            }
-            context.getInput().setCursorPos(0, 0);
             // open it again: still one empty row, not two
             items = open(context, ours);
             check(failures, items.size() > 9 && !items.get(9).isEmpty(), "one empty row after reopening");

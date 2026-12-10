@@ -15,8 +15,7 @@ public class CreativeBannerScreenMixin {
     private void createSticky$banner(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
         if (CreativeBanner.isOurTab(CreativeModeInventoryScreenAccessor.createSticky$selectedTab())) {
             AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) this;
-            CreativeBanner.draw(graphics, screen.createSticky$leftPos(), screen.createSticky$topPos(), mouseX,
-                mouseY);
+            CreativeBanner.draw(graphics, screen.createSticky$leftPos(), screen.createSticky$topPos());
         }
     }
 }

@@ -3,9 +3,8 @@ calm left side for the title, the scene on the right. Honey on the left meets sl
 slime and falls, slime cubes bounce, one cube is stuck in the honey and only squashes. CreativeBanner draws the title
 over the left side, so the art has no text. Warm shades lean red as they darken, cool ones blue.
 
-Writes textures/gui/creative_banner.png: FRAMES frames of 162x18 (the width of the 9 item slots, a row high) stacked
-top to bottom. The first frame shows while the banner sits still; hovering it plays them all (CreativeBanner reads how
-many from the height). And textures/gui/creative_banner_border.png, 162x18, drawn over the art: a pixel wide bevel
+Writes textures/gui/creative_banner.png, 162x18 (the width of the 9 item slots, a row high): the scene's first frame.
+The banner doesn't move for now; frame(f) still draws the others (drips falling, cubes bouncing) for when it does. And textures/gui/creative_banner_border.png, 162x18, drawn over the art: a pixel wide bevel
 sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have, so the art can
 be repainted to its edges. It skips a file that is already there (it may have been repainted); --force writes it
 anyway.
@@ -169,7 +168,7 @@ def write(path, rows):
 
 
 def main():
-    write(OUT, [row for f in range(FRAMES) for row in frame(f)])
+    write(OUT, frame(0))
     write(BORDER_OUT, border())
 
 
