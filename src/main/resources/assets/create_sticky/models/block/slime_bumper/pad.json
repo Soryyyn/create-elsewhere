@@ -1,0 +1,146 @@
+{
+  "textures": {
+    "slime": "minecraft:block/slime_block",
+    "particle": "minecraft:block/slime_block"
+  },
+  "elements": [
+    {
+      "name": "pad_core",
+      "from": [
+        3,
+        11,
+        3
+      ],
+      "to": [
+        13,
+        15,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            7
+          ],
+          "texture": "#slime"
+        },
+        "east": {
+          "uv": [
+            3,
+            3,
+            13,
+            7
+          ],
+          "texture": "#slime"
+        },
+        "south": {
+          "uv": [
+            3,
+            3,
+            13,
+            7
+          ],
+          "texture": "#slime"
+        },
+        "west": {
+          "uv": [
+            3,
+            3,
+            13,
+            7
+          ],
+          "texture": "#slime"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#slime"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#slime"
+        }
+      }
+    },
+    {
+      "name": "pad",
+      "from": [
+        1,
+        10,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            15,
+            6
+          ],
+          "texture": "#slime"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            15,
+            6
+          ],
+          "texture": "#slime"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            15,
+            6
+          ],
+          "texture": "#slime"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            15,
+            6
+          ],
+          "texture": "#slime"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#slime"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#slime"
+        }
+      }
+    }
+  ]
+}

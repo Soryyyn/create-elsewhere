@@ -98,6 +98,8 @@ public class CreateStickyClient implements ClientModInitializer {
         // Ooze Well: its shaft and rocking beam, and what goggles show
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.OOZE_WELL, io.github.soryyyn.sticky.client.ooze.OozeWellRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.SLIME_BUMPER, io.github.soryyyn.sticky.client.bumper.SlimeBumperRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_WELL,
             io.github.soryyyn.sticky.client.ooze.OozeWellTooltipBehaviour::new);
         // Cylinder Player: the half shaft at its back

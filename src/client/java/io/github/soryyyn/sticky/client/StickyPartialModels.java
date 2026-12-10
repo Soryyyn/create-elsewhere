@@ -7,6 +7,7 @@ import io.github.soryyyn.sticky.CreateSticky;
 public final class StickyPartialModels {
     /** The Ooze Well's pump chamber: copper posts, glass and lid, stroking up and down. */
     public static final PartialModel OOZE_WELL_CHAMBER = PartialModel.of(CreateSticky.asResource("block/ooze_well/chamber"));
+    public static final PartialModel SLIME_BUMPER_PAD = PartialModel.of(CreateSticky.asResource("block/slime_bumper/pad"));
 
     private StickyPartialModels() {
     }

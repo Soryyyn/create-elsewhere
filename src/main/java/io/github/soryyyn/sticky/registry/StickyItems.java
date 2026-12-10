@@ -77,6 +77,9 @@ public final class StickyItems {
     public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",
         properties -> new io.github.soryyyn.sticky.ooze.DowsingRodItem(properties.stacksTo(1)));
 
+    /** A slime pad on a casing: contraptions that run into it bounce back. */
+    public static final BlockItem SLIME_BUMPER = registerBlock("slime_bumper", StickyBlocks.SLIME_BUMPER);
+
     private StickyItems() {
     }
 

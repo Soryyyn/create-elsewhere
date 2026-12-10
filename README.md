@@ -184,6 +184,22 @@ Slime chunks and the basalt deltas get a use beyond mob farms.
 - **Dowsing Rod** (two slimeballs on a Y of three sticks). Use it to learn whether you stand on a slime chunk, in the
   basalt deltas or on nothing: the sticks twitch, a squish, and a line over the hotbar. One use a second.
 
+## Slime Bumper
+
+Back-and-forth contraptions without Redstone Contacts, a Gearshift and wiring.
+
+- **Slime Bumper** (slimeball, slime block, slimeball over an Andesite Casing; or a Spout fills an Andesite Casing
+  with 500 mB of Liquid Slime). A slime pad on a casing; the pad faces you when you place it, a wrench turns it.
+- **Pistons, Rope Pulleys and Gantries** that run into the pad bounce back: their machine drives the contraption the
+  other way although the shaft keeps turning the same way. Coming back, it also turns at the end of its run (the
+  piston fully in, the pulley at the top, the end of the gantry shaft), so one bumper makes endless back and forth;
+  two work too. The bumper's back and sides are like any block (a piston pushes it on). Changing the shaft's speed
+  or direction, or stopping it, ends the bouncing. Elevators don't bounce.
+- **Mechanical Bearings** swing back when any block of the contraption touches a bumper, on any side: two bumpers
+  make a windshield wiper, one makes it swing all the way round and back.
+- **Mobs, players, items and minecarts** that run into the pad bounce off; one facing up throws you up and takes no
+  fall damage. Sneak to stand on it. The pad squishes with a boing.
+
 ## Honey sticks, slime bounces
 
 One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
