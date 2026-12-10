@@ -4,7 +4,8 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 
 ## Build order
 
-1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps, resource pack~~ (built, see the README)
+1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps~~ (built, see the README; the Honey Look resource pack
+   dropped 2026-12-10)
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped)
 3. ~~Apiary and Mechanical Bees redesign: single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board,
    Buzzer~~ (built, see the README)

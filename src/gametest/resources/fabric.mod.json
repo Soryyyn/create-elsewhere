@@ -12,7 +12,6 @@
       "io.github.soryyyn.sticky.gametest.FlightRouteClientGameTest",
       "io.github.soryyyn.sticky.gametest.FlightBoardClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
-      "io.github.soryyyn.sticky.gametest.HoneyLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.WaxClientGameTest",
       "io.github.soryyyn.sticky.gametest.HarvestClientGameTest",
       "io.github.soryyyn.sticky.gametest.ThickFluidClientGameTest",

@@ -1,9 +1,14 @@
-"""Placeholder art for step 3 (Mechanical Bee, Apiary upgrades, the Apiary screen): plain shapes to be replaced by real
+"""Placeholder art for step 3 (Mechanical Bee, the Apiary's frame items, the Apiary screen): plain shapes to be replaced by real
 art. Warm shades lean red as they darken, cool ones blue.
 Run: python3 -I tools/hive_textures.py"""
 import os
 import struct
+import sys
 import zlib
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(__file__))
+from png_read import decode  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_sticky', 'textures')
@@ -32,9 +37,6 @@ BRASS = [hexc(0x6A3A16), hexc(0x9A6A1E), hexc(0xE0B24A), hexc(0xF8DC86)]
 ANDESITE = [hexc(0x2C2F3A), hexc(0x4F5563), hexc(0x7D8490), hexc(0xA9AFB6)]
 IRON = [hexc(0x3E3A48), hexc(0x6B6878), hexc(0x9C9CAA), hexc(0xD8DCE4)]
 GLASS = [hexc(0x7C9AA6, 210), hexc(0xB4D0D8, 190), hexc(0xE4F4F6, 170)]
-MAGMA = [hexc(0x6E1408), hexc(0xB8320E), hexc(0xF06A1C), hexc(0xFFB43C)]
-PHANTOM = [hexc(0x2E1E5A), hexc(0x4E3A8E), hexc(0x8A6CC8), hexc(0xC8B4F0)]
-RED = [hexc(0x7A0E14), hexc(0xC42A22), hexc(0xF26450)]
 OUTLINE = hexc(0x1E1620)
 
 
@@ -89,44 +91,23 @@ def mechanical_bee():
     return outline(img)
 
 
-def wings(membrane):
-    """Two wings on a brass bar: the frame in brass, the membrane between."""
+def frame_item(kind):
+    """A hive frame held face-on: its block face (textures/block/hive_frame_<kind>.png, the frame seen through the
+    Apiary's glass) cut down so the top bar's lugs stick out on both sides, as on a real frame. Read from the block
+    face, so a repainted face carries over when this runs again."""
+    _, _, face = decode(open(os.path.join(ROOT, 'block', f'hive_frame_{kind}.png'), 'rb').read())
+    face = [[tuple(p) for p in row] for row in face]
     img = blank()
-    for y in range(2, 14):
-        for x in range(1, 15):
-            left = inside(x, y, 4.5, 7, 3.6, 5.4)
-            right = inside(x, y, 11.5, 7, 3.6, 5.4)
-            if left or right:
-                cx = 4.5 if left else 11.5
-                edge = not inside(x, y, cx, 7, 2.4, 4.2)
-                img[y][x] = BRASS[2] if edge else membrane[3] if y < 6 else membrane[2] if y < 10 else membrane[1]
-    for x in range(3, 13):
-        img[12][x] = BRASS[1]
-        img[13][x] = BRASS[0]
-    for y in range(4, 12):
-        img[y][4] = BRASS[1] if img[y][4][3] else img[y][4]
-        img[y][11] = BRASS[1] if img[y][11][3] else img[y][11]
-    return outline(img)
-
-
-def antennae():
-    """Two iron rods with red tips, on a small compass base."""
-    img = blank()
-    for y in range(3, 11):
-        img[y][5 - (10 - y) // 4] = IRON[2]
-        img[y][10 + (10 - y) // 4] = IRON[2]
-    for (cx, cy) in ((3.5, 2.5), (11.5, 2.5)):
-        for y in range(0, 6):
-            for x in range(0, 16):
-                if inside(x, y, cx, cy, 1.8, 1.8):
-                    img[y][x] = RED[2] if y < cy else RED[1]
-    for y in range(10, 15):
-        for x in range(3, 13):
-            if inside(x, y, 7.5, 12.3, 4.6, 2.6):
-                img[y][x] = BRASS[3] if y < 12 else BRASS[2]
-    img[12][7] = RED[1]
-    img[12][8] = IRON[3]
-    return outline(img)
+    for x in range(16):
+        img[1][x] = face[0][x]
+        img[2][x] = face[1][x]
+    # the body: the face's side bars (columns 0-1 and 14-15) round the middle of its comb (columns 4-11)
+    columns = [0, 1] + list(range(4, 12)) + [14, 15]
+    # and its rows: the comb (3-12), then the bottom bar (14-15)
+    for y, row in zip(range(3, 15), list(range(3, 13)) + [14, 15]):
+        for x, column in zip(range(2, 14), columns):
+            img[y][x] = face[row][column]
+    return img
 
 
 def gui():
@@ -195,9 +176,8 @@ def gui():
 def main():
     item = os.path.join(ROOT, 'item')
     png(os.path.join(item, 'mechanical_bee.png'), mechanical_bee())
-    png(os.path.join(item, 'blaze_frame.png'), wings(MAGMA))
-    png(os.path.join(item, 'chorus_frame.png'), wings(PHANTOM))
-    png(os.path.join(item, 'compass_frame.png'), antennae())
+    for kind in ('blaze', 'chorus', 'compass'):
+        png(os.path.join(item, f'{kind}_frame.png'), frame_item(kind))
     png(os.path.join(ROOT, 'gui', 'apiary.png'), gui())
 
 

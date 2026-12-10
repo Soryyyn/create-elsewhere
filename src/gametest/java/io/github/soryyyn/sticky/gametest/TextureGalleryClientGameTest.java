@@ -1,9 +1,6 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
-import com.zurrtum.create.foundation.blockEntity.behaviour.animatedContainer.AnimatedContainerBehaviour;
 import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
 import java.util.List;
 import java.util.Set;
@@ -15,17 +12,15 @@ import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;
 
 /**
- * Every block whose look the mod changed or added in the current build steps, labelled, in one place: the Honey Look
- * blocks (step 1: sticky piston and its head, Sticky Mechanical Piston, Sticker, sticky chassis, the Frogport with its
- * mouth open so its honey tongue shows) and the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder
- * Player empty and loaded, Molten Wax still and flowing) and the hive (step 3: the Apiary bare and with each frame,
- * filling with honey from left to right, the Mechanical Bee and the frame items). Screenshots: everything, each row up
- * close, the full and the half-full hive close, the Frogport. Each build step adds its blocks here.
+ * Every block and item the mod added in the current build steps, labelled, in one place: the Honey Blob (step 1), the
+ * wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
+ * flowing), the hive (step 3: the Apiary bare and with each frame, filling with honey from left to right, the
+ * Mechanical Bee and the frame items) and the harvest (step 4). Screenshots: everything, each row up close, the full
+ * and the half-full hive close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
-    private static final BlockPos FROG = new BlockPos(6, Y + 1, 0);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -39,15 +34,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
                 "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
-                // step 1, Honey Look: the back row (z 0)
-                "setblock -6 " + row + " 0 minecraft:sticky_piston[facing=south]",
-                "setblock -4 " + row + " -1 minecraft:sticky_piston[facing=south,extended=true]",
-                "setblock -4 " + row + " 0 minecraft:piston_head[facing=south,type=sticky]",
-                "setblock -2 " + row + " 0 create:sticky_mechanical_piston[facing=south]",
-                "setblock 0 " + row + " 0 create:sticker[facing=south]",
-                "setblock 2 " + row + " 0 create:linear_chassis[axis=z,sticky_top=true,sticky_bottom=true]",
-                "setblock 4 " + row + " 0 create:radial_chassis[axis=y,sticky_south=true,sticky_west=true]",
-                "setblock " + FROG.getX() + " " + row + " " + FROG.getZ() + " create:package_frogport",
+                // step 1: the back row (z 0)
+                item(-6, row, 0, "honey_blob"),
                 // step 2, wax: the front row (z 8)
                 "setblock -6 " + row + " 8 create_sticky:wax_recorder[facing=south]",
                 "setblock -4 " + row + " 8 create_sticky:wax_recorder[facing=south,loaded=true]",
@@ -77,9 +65,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(8, row, 24, "wax_cappings"), item(10, row, 24, "wax_grease")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
-                {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
-                {0, row, 0, "Sticker"}, {2, row, 0, "Linear Chassis"}, {4, row, 0, "Radial Chassis"},
-                {6, row, 0, "Frogport (mouth open)"},
+                {-6, row, 0, "Honey Blob"},
                 {-6, row, 8, "Recorder"}, {-4, row, 8, "Recorder loaded"}, {-2, row, 8, "Recorder recording"},
                 {0, row, 8, "Player"}, {2, row, 8, "Player loaded"}, {4.5, Y, 8.5, "Molten Wax"},
                 {7.5, Y, 8, "Molten Wax flowing"},
@@ -111,13 +97,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 if (!mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
-            // the Frogport opens its mouth (as when someone looks inside), facing the camera
-            for (int tick = 0; tick < 40; tick++) {
-                openFrogs(context);
-                context.waitTick();
-            }
+            context.waitTicks(40);
             clearScreen(context);
-            openFrogs(context);
             context.takeScreenshot("gallery_all");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 1.0,
                 6.4, Set.of(), 180, 14, true));
@@ -145,10 +126,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 19.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_hive_items");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 6.5, Y + 1.0,
-                2.4, Set.of(), 180, 36, true));
-            settle(context);
-            context.takeScreenshot("gallery_frogport");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 2.0, Y + 1.0,
                 30.6, Set.of(), 180, 14, true));
             settle(context);
@@ -179,22 +156,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
     }
 
     private static void settle(ClientGameTestContext context) {
-        for (int tick = 0; tick < 12; tick++) {
-            openFrogs(context);
-            context.waitTick();
-        }
-    }
-
-    /** Client side only: the mouth open (as with a player inside), facing south (yaw 180), at the camera. */
-    private static void openFrogs(ClientGameTestContext context) {
-        context.runOnClient(mc -> {
-            if (mc.level.getBlockEntity(FROG) instanceof FrogportBlockEntity frog) {
-                AnimatedContainerBehaviour<?> tracker = BlockEntityBehaviour.get(frog, AnimatedContainerBehaviour.TYPE);
-                if (tracker != null)
-                    tracker.openCount = 1;
-                frog.passiveYaw = 180;
-            }
-        });
+        context.waitTicks(12);
     }
 
     private static void clearScreen(ClientGameTestContext context) {

@@ -127,9 +127,6 @@ One rule for the whole mod: whatever sticks or glues is honey, whatever bounces 
 - **What sticks takes a Honey Blob, not a slimeball:** the sticky piston, Create's Sticky Mechanical Piston,
   Sticker, Super Glue and Package Frogport, and a chassis side turns sticky with a Honey Blob in hand (or Super Glue,
   as before; a slimeball no longer does). Create's dough + lime dye slimeball is gone: slime only comes from slimes.
-- **Honey Look.** A built-in resource pack, on by default (switch it off in the Resource Packs screen): the sticky
-  piston face and the sticky chassis sides look like honey instead of slime, and the Sticker's sticky face is a honey
-  block. Super Glue stays green. The Frogport's tongue tip is honey too.
 
 ## Wax
 
@@ -189,9 +186,11 @@ The numbers are in `StickyConfig`.
   `blockstates/apiary.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
   with `textures/block/hive_frame_{blaze,chorus,compass}.png`: the frame face on, its first two columns also its
   ends seen through the glass.
-- Mechanical Bee and the upgrade items: `textures/item/{mechanical_bee,blaze_frame,chorus_frame,
-  compass_frame}.png`. The Apiary screen: `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit
-  where `ApiaryMenu` puts them). All written by `tools/hive_textures.py`.
+- Mechanical Bee: `textures/item/mechanical_bee.png`. The frame items: `textures/item/{blaze,chorus,compass}_frame.png`,
+  each its frame's block face (`hive_frame_<kind>.png`) held face-on with the top bar's lugs sticking out; after
+  repainting a face, `frame_item` in `tools/hive_textures.py` makes its item again. The Apiary screen:
+  `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit where `ApiaryMenu` puts them). All written by
+  `tools/hive_textures.py`.
 - The flying Mechanical Bee is the vanilla bee recoloured as the game loads (`MechanicalBeeTextures`): every vanilla
   bee colour (`textures/palettes/bee_key.png`) becomes the one in `textures/palettes/bee_mechanical.png`, both from
   `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
@@ -214,13 +213,7 @@ The numbers are in `StickyConfig`.
 - Honey Blob: vanilla's slimeball recoloured to honey as the game loads (`paletted_permutations` in
   `assets/minecraft/atlases/items.json`, palettes `textures/palettes/slime_ball_key.png` and `honey_blob.png`). To draw
   your own, point `models/item/honey_blob.json` at `create_sticky:item/honey_blob` and add
-  `textures/item/honey_blob.png`.
-- Honey Look: `resourcepacks/honey_look/assets/create_sticky/honey_look.json` lists the textures it recolours and a
-  ramp from slime brightness to honey colour (`HoneyLook`: every slime-green pixel takes the honey colour of its
-  brightness), and patches: squares it paints with other textures instead (the Sticker's face gets the honey block's
-  shell over its core, read from whatever packs are loaded). Own textures win: put a honey PNG at the texture's own path in the pack (for example
-  `resourcepacks/honey_look/assets/minecraft/textures/block/piston_top_sticky.png`); with no slime-green left in it,
-  nothing is recoloured. `tools/honey_look.py` writes the list, the ramp and the Honey Blob palettes.
+  `textures/item/honey_blob.png`. `tools/honey_blob_palette.py` writes the palettes.
 - Molten Wax (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`.
 - Beeswax Polish, Polish Tin, Patina Spray, Spray Bottle, Blank Wax Cylinder, Wax Cylinder:
@@ -229,8 +222,6 @@ The numbers are in `StickyConfig`.
   `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
   Player's half shaft at the back is Create's.
 - `tools/wax_textures.py` writes the wax placeholders.
-- Honey Look regions: rectangles of a texture whose slime-green turns to honey, for textures that also have green
-  that isn't slime (the Frogport's tongue tip on `create:block/port2`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

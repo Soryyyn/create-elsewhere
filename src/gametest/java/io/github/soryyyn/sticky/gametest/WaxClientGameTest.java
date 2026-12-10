@@ -312,21 +312,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 + cylinderPlayer(s).mask());
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
-            // the Frogport's tongue tip is honey (Honey Look): save its texture as the game loaded it
-            String saved = context.computeOnClient(mc -> {
-                net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = mc.getAtlasManager()
-                    .getAtlasOrThrow(Identifier.withDefaultNamespace("blocks"))
-                    .getSprite(Identifier.fromNamespaceAndPath("create", "block/port2"));
-                java.nio.file.Path file = mc.gameDirectory.toPath().resolve("screenshots").resolve("port2_in_game.png");
-                try {
-                    ((io.github.soryyyn.sticky.gametest.mixin.SpriteContentsAccessor) sprite.contents())
-                        .createStickyTest$originalImage().writeToFile(file);
-                    return file.toString();
-                } catch (java.io.IOException e) {
-                    return "failed: " + e;
-                }
-            });
-            check(failures, !saved.startsWith("failed"), "saved the loaded Frogport texture: " + saved);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Wax test failed: " + failures);

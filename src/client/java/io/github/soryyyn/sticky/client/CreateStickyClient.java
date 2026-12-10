@@ -18,13 +18,6 @@ public class CreateStickyClient implements ClientModInitializer {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
-        // Honey sticks, slime bounces: sticky things look like honey (HoneyLook); on by default, can be switched off
-        net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
-            io.github.soryyyn.sticky.CreateSticky.asResource("honey_look"),
-            net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(io.github.soryyyn.sticky.CreateSticky.ID)
-                .orElseThrow(),
-            net.minecraft.network.chat.Component.translatable("pack.create_sticky.honey_look"),
-            net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED);
         DeliverToMe.register();
         // Mechanical Bees buzz as they fly (vanilla's buzz follows motion they don't have)
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {

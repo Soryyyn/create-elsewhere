@@ -6,9 +6,7 @@
     "StockKeeperRequestScreenAccessor",
     "KineticTooltipGreaseMixin",
     "PalettedSpriteAnimationMixin",
-    "LazyLoadedImageAccessor",
-    "SpriteLoaderHoneyLookMixin",
-    "SpriteContentsHoneyLookMixin"
+    "LazyLoadedImageAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -192,8 +192,8 @@ FRAMES = {
 
 def hive_frame(kind):
     """A hive frame side on, as it stands in the Apiary: a top bar, side bars and a bottom bar in the frame's colour
-    (blaze rods, purpur, green), comb cells inside (embers, pale chorus, moss), the Compass Frame with a compass in
-    the middle. The bars' pixels also colour the frame's edges, seen end on through the glass."""
+    (blaze rods, purpur, green), comb cells inside (embers, pale chorus, moss). The bars' pixels also colour the
+    frame's edges, seen end on through the glass."""
     bars, comb = FRAMES[kind]
     rows = [[None] * 16 for _ in range(16)]
     for y in range(16):
@@ -213,18 +213,6 @@ def hive_frame(kind):
     for y in range(2, 15):
         rows[y][0] = bars[0] if y in (2, 14) else bars[2]
         rows[y][1] = bars[0]
-    if kind == 'compass':
-        for y in range(4, 12):
-            for x in range(4, 12):
-                d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-                if 2.6 <= d < 3.7:
-                    rows[y][x] = hexc(0xD8DCE4) if y < 7 else hexc(0x9C9CAA)
-                elif d < 2.6:
-                    rows[y][x] = hexc(0xF4ECD8)
-        for x, y in ((9, 6), (8, 7)):
-            rows[y][x] = hexc(0xF26450)
-        for x, y in ((7, 8), (6, 9)):
-            rows[y][x] = hexc(0x6B6878)
     return rows
 
 
