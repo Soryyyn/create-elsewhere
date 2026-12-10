@@ -9,20 +9,23 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a Coil Shaft's cable runs: it leaves each shaft end straight out along the shaft, then bends on the way between
- * them (a cubic curve). Drawn, it also sags a little under its own goo; how far it bends and how tight it curves are
- * measured without the sag, so a straight run counts as straight.
+ * them (a cubic curve). Drawn, it also sags a little under its own goo; how far it bends is measured without the sag,
+ * so a straight run counts as straight. How far it may bend grows with its length: it is the bend per block of cable
+ * that counts, so a long cable may turn round where a short one tears at a right angle.
  */
 public record CoilShaftCable(Vec3 start, Vec3 out1, Vec3 out2, Vec3 end) {
     /** The longest cable, in blocks along it. */
     public static final double MAX_LENGTH = 8;
     /** How many blocks of cable one Coil Shaft item makes. */
     public static final double BLOCKS_PER_ITEM = 2;
-    /** A curve tighter than this (its radius, in blocks) kinks: the cable tears as soon as it turns. */
-    public static final double MIN_RADIUS = 1;
-    /** The most it can bend in all, in degrees: more and it tears as soon as it turns. */
-    public static final float MAX_BEND = 90;
-    /** Degrees past each step that still count as that step, for ends a hair off. */
-    private static final float GRACE = 5;
+    /** Bent up to this many degrees per block of cable, it turns at any speed. */
+    public static final float FREE_PER_BLOCK = 10;
+    /** Up to this many per block it turns at up to 128 RPM. */
+    public static final float FAST_PER_BLOCK = 20;
+    /** Up to this many per block it turns at up to 64 RPM; bent tighter it tears as soon as it turns. */
+    public static final float MAX_PER_BLOCK = 30;
+    /** Degrees per block past each step that still count as that step, for ends a hair off. */
+    private static final float GRACE = 1;
     private static final int SAMPLES = 64;
 
     /** The cable as drawn, sagging, from the end face {@code faceA} of the shaft at a to the face {@code faceB} at b. */
@@ -80,24 +83,6 @@ public record CoilShaftCable(Vec3 start, Vec3 out1, Vec3 out2, Vec3 end) {
         return (float) Math.toDegrees(bend);
     }
 
-    /** The radius of its tightest curve, in blocks (very large when straight). */
-    public double tightestRadius() {
-        double tightest = Double.MAX_VALUE;
-        Vec3 last = start;
-        Vec3 before = at(1.0 / SAMPLES).subtract(start);
-        for (int i = 1; i < SAMPLES; i++) {
-            Vec3 point = at(i / (double) SAMPLES);
-            Vec3 next = at((i + 1) / (double) SAMPLES).subtract(point);
-            double turn = Math.acos(Mth.clamp(before.normalize().dot(next.normalize()), -1, 1));
-            double step = (before.length() + next.length()) / 2;
-            if (turn > 1e-4)
-                tightest = Math.min(tightest, step / turn);
-            before = next;
-            last = point;
-        }
-        return tightest;
-    }
-
     /** How many Coil Shaft items a cable this long takes: one per 2 blocks, started ones counted. */
     public static int items(double length) {
         return Math.max(1, Mth.ceil(length / BLOCKS_PER_ITEM - 1e-6));
@@ -118,32 +103,29 @@ public record CoilShaftCable(Vec3 start, Vec3 out1, Vec3 out2, Vec3 end) {
     }
 
     /**
-     * How a cable between these ends would fare: its length, bend and tightest curve, and the fastest it turns before
-     * it tears (0: it tears as soon as it turns).
+     * How a cable between these ends would fare: its length, how far it bends in all and per block of its length, and
+     * the fastest it turns before it tears (0: it tears as soon as it turns).
      */
-    public record Fit(double length, float bend, double radius, int maxRpm) {
+    public record Fit(double length, float bend, float bendPerBlock, int maxRpm) {
         public static Fit of(BlockPos a, Direction faceA, BlockPos b, Direction faceB) {
             CoilShaftCable path = path(a, faceA, b, faceB);
+            double length = path.length();
             float bend = path.bend();
-            double radius = path.tightestRadius();
+            float perBlock = length > 1e-6 ? (float) (bend / length) : 0;
             int maxRpm;
-            if (radius < MIN_RADIUS || bend > MAX_BEND + GRACE)
-                maxRpm = 0;
-            else if (bend <= 30 + GRACE)
+            if (perBlock <= FREE_PER_BLOCK + GRACE)
                 maxRpm = 256;
-            else if (bend <= 60 + GRACE)
+            else if (perBlock <= FAST_PER_BLOCK + GRACE)
                 maxRpm = 128;
-            else
+            else if (perBlock <= MAX_PER_BLOCK + GRACE)
                 maxRpm = 64;
-            return new Fit(path.length(), bend, radius, maxRpm);
+            else
+                maxRpm = 0;
+            return new Fit(length, bend, perBlock, maxRpm);
         }
 
         public boolean tooLong() {
             return length > MAX_LENGTH + 1e-6;
-        }
-
-        public boolean kinked() {
-            return radius < MIN_RADIUS;
         }
 
         public boolean tears() {
@@ -152,6 +134,11 @@ public record CoilShaftCable(Vec3 start, Vec3 out1, Vec3 out2, Vec3 end) {
 
         public int items() {
             return CoilShaftCable.items(length);
+        }
+
+        /** Its length to a tenth of a block, for messages. */
+        public String lengthText() {
+            return String.format(java.util.Locale.ROOT, "%.1f", length);
         }
 
         /** Whether turning this fast tears it. */

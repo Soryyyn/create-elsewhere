@@ -25,12 +25,15 @@ public class CoilCouplingTooltipBehaviour extends KineticTooltipBehaviour<CoilCo
         if (fit != null) {
             lang().translate("goggles.coil_shaft").forGoggles(tooltip);
             int bend = Math.round(fit.bend());
+            String length = fit.lengthText();
             if (fit.tears())
-                lang().translate("goggles.coil_shaft.tears", bend).style(ChatFormatting.RED).forGoggles(tooltip, 1);
+                lang().translate("goggles.coil_shaft.tears", bend, length).style(ChatFormatting.RED)
+                    .forGoggles(tooltip, 1);
             else if (fit.maxRpm() >= 256)
-                lang().translate("goggles.coil_shaft.free", bend).style(ChatFormatting.GREEN).forGoggles(tooltip, 1);
+                lang().translate("goggles.coil_shaft.free", bend, length).style(ChatFormatting.GREEN)
+                    .forGoggles(tooltip, 1);
             else
-                lang().translate("goggles.coil_shaft.limited", bend, fit.maxRpm()).style(ChatFormatting.GOLD)
+                lang().translate("goggles.coil_shaft.limited", bend, length, fit.maxRpm()).style(ChatFormatting.GOLD)
                     .forGoggles(tooltip, 1);
         }
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);

@@ -38,9 +38,10 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Coil Shaft: placed with the item between two shaft ends, the far shaft turns the same way at the same speed. In
- * line it turns at any speed; bent 90° it holds 64 RPM and tears when sped past that; a U-turn tears as soon as it
- * turns. Too long or in the way and it isn't placed. A wrench takes it down and gives the items back; breaking an end
+ * The Coil Shaft: placed with the item between two shaft ends, the far shaft turns the same way at the same speed. How
+ * far it may bend grows with its length: in line it turns at any speed; bent 90° over 7 blocks it holds 128 RPM and
+ * tears when sped past that; turned round over 7 blocks it holds 64 RPM; bent 90° over 2 blocks it tears as soon as
+ * it turns. Too long or in the way and it isn't placed. A wrench takes it down and gives the items back; breaking an end
  * drops them. Goggles and the placing preview say how far it bends and how fast it may turn.
  */
 public class CoilShaftClientGameTest implements FabricClientGameTest {
@@ -51,8 +52,10 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
     private static final BlockPos LINE_A = new BlockPos(3, Y1, 2), LINE_B = new BlockPos(9, Y1, 2);
     /** Bent 90°: a shaft's east end up to the bottom end of an upright shaft, with another shaft on top. */
     private static final BlockPos BEND_A = new BlockPos(3, Y1, 7), BEND_B = new BlockPos(9, Y1 + 4, 7);
-    /** A U-turn: two shafts side by side, both east ends. */
-    private static final BlockPos TURN_A = new BlockPos(3, Y1, 12), TURN_B = new BlockPos(3, Y1, 15);
+    /** Turned round: two shafts 6 apart side by side, both east ends. */
+    private static final BlockPos LOOP_A = new BlockPos(3, Y1, 12), LOOP_B = new BlockPos(3, Y1, 18);
+    /** The same right angle as the bend, over 2 blocks: too tight. */
+    private static final BlockPos KINK_A = new BlockPos(3, Y1, 23), KINK_B = new BlockPos(5, Y1 + 2, 23);
     /** No motor: to break. */
     private static final BlockPos LOOSE_A = new BlockPos(16, Y1, 10), LOOSE_B = new BlockPos(21, Y1, 10);
 
@@ -74,11 +77,12 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             context.waitTicks(20);
             List<String> commands = new ArrayList<>(List.of(
-                "fill -2 " + (Y - 1) + " -2 40 " + Y + " 20 minecraft:smooth_stone",
-                "fill -2 " + Y1 + " -2 40 " + (Y + 8) + " 20 minecraft:air",
+                "fill -2 " + (Y - 1) + " -2 40 " + Y + " 28 minecraft:smooth_stone",
+                "fill -2 " + Y1 + " -2 40 " + (Y + 8) + " 28 minecraft:air",
                 setblock(LINE_B, "create:shaft[axis=x]"), setblock(LINE_B.east(), "create:shaft[axis=x]"),
                 setblock(BEND_B, "create:shaft[axis=y]"), setblock(BEND_B.above(), "create:shaft[axis=y]"),
-                setblock(TURN_B, "create:shaft[axis=x]"), setblock(TURN_B.west(), "create:shaft[axis=x]"),
+                setblock(LOOP_B, "create:shaft[axis=x]"), setblock(LOOP_B.west(), "create:shaft[axis=x]"),
+                setblock(KINK_B, "create:shaft[axis=y]"),
                 setblock(LOOSE_A, "create:shaft[axis=x]"), setblock(LOOSE_B, "create:shaft[axis=x]"),
                 // too long: 9 blocks between the ends
                 setblock(new BlockPos(16, Y1, 2), "create:shaft[axis=x]"),
@@ -92,7 +96,7 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 setblock(new BlockPos(34, Y1, 14), "create:shaft[axis=x]"),
                 setblock(new BlockPos(33, Y1 + 3, 14), "create:shaft[axis=y]"),
                 setblock(new BlockPos(28, Y1, 17), "create:shaft[axis=x]")));
-            for (BlockPos a : List.of(LINE_A, BEND_A, TURN_A)) {
+            for (BlockPos a : List.of(LINE_A, BEND_A, LOOP_A, KINK_A)) {
                 commands.add(setblock(a.west(), "create:creative_motor[facing=east]"));
                 commands.add(setblock(a, "create:shaft[axis=x]"));
             }
@@ -101,11 +105,17 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
 
             CoilShaftCable.Fit line = CoilShaftCable.Fit.of(LINE_A, Direction.EAST, LINE_B, Direction.WEST);
             CoilShaftCable.Fit bend = CoilShaftCable.Fit.of(BEND_A, Direction.EAST, BEND_B, Direction.DOWN);
-            CoilShaftCable.Fit turn = CoilShaftCable.Fit.of(TURN_A, Direction.EAST, TURN_B, Direction.EAST);
+            CoilShaftCable.Fit loop = CoilShaftCable.Fit.of(LOOP_A, Direction.EAST, LOOP_B, Direction.EAST);
+            CoilShaftCable.Fit kink = CoilShaftCable.Fit.of(KINK_A, Direction.EAST, KINK_B, Direction.DOWN);
+            CoilShaftCable.Fit turn = CoilShaftCable.Fit.of(new BlockPos(28, Y1, 14), Direction.EAST,
+                new BlockPos(28, Y1, 17), Direction.EAST);
             check(line.maxRpm() == 256 && line.bend() < 1, "in line: no bend, any speed: " + line);
-            check(bend.maxRpm() == 64 && bend.bend() > 80 && bend.bend() < 95, "a 90° bend holds 64 RPM: " + bend);
-            check(turn.tears() && turn.bend() > 170, "a U-turn tears as soon as it turns: " + turn);
-            int[] turnItems = new int[1];
+            check(bend.maxRpm() == 128 && bend.bend() > 80 && bend.bend() < 95,
+                "a right angle over 7 blocks holds 128 RPM: " + bend);
+            check(loop.maxRpm() == 64 && loop.bend() > 170, "turned round over 7 blocks holds 64 RPM: " + loop);
+            check(kink.tears() && kink.bend() > 80, "a right angle over 2 blocks tears as soon as it turns: " + kink);
+            check(turn.tears(), "turned round over 4 blocks tears as soon as it turns: " + turn);
+            int[] kinkItems = new int[1];
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 ItemStack stack = new ItemStack(StickyItems.COIL_SHAFT, 16);
@@ -126,9 +136,11 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
 
                 use(player, BEND_A, Direction.EAST);
                 check(use(player, BEND_B, Direction.DOWN), "a bend joins a shaft to an upright one");
-                use(player, TURN_A, Direction.EAST);
-                check(use(player, TURN_B, Direction.EAST), "a U-turn can be placed");
-                turnItems[0] = turn.items();
+                use(player, LOOP_A, Direction.EAST);
+                check(use(player, LOOP_B, Direction.EAST), "it can be turned round");
+                use(player, KINK_A, Direction.EAST);
+                check(use(player, KINK_B, Direction.DOWN), "a too tight bend can be placed");
+                kinkItems[0] = kink.items();
                 use(player, LOOSE_A, Direction.EAST);
                 use(player, LOOSE_B, Direction.WEST);
 
@@ -146,7 +158,7 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                     "a block in the way stops it");
                 check(stack.getCount() == before, "failed tries cost nothing");
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                motor(s, BEND_A, 32);
+                motor(s, BEND_A, 96);
             });
             context.waitTicks(20);
 
@@ -155,14 +167,18 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 check(lineA != 0 && lineB == lineA && behind == lineB, "in line the far shafts turn the same way: "
                     + lineA + " -> " + lineB + " -> " + behind);
                 float bendA = speed(s, BEND_A), bendB = speed(s, BEND_B), top = speed(s, BEND_B.above());
-                check(bendA == 32 && bendB == bendA && top == bendB, "round the bend at 32 RPM: " + bendA + " -> "
+                check(bendA == 96 && bendB == bendA && top == bendB, "round the bend at 96 RPM: " + bendA + " -> "
                     + bendB + " -> " + top);
-                check(shaft(s, TURN_A, Direction.Axis.X) && shaft(s, TURN_B, Direction.Axis.X),
-                    "the U-turn tore as soon as it turned: both ends are shafts again");
-                check(dropped(s, new AABB(TURN_A).minmax(new AABB(TURN_B)).inflate(3)) == turnItems[0],
-                    "the U-turn dropped its " + turnItems[0] + " Coil Shafts");
+                float loopA = speed(s, LOOP_A), loopB = speed(s, LOOP_B), loopBehind = speed(s, LOOP_B.west());
+                check(loopA == 16 && loopB == loopA && loopBehind == loopB, "turned round, the far shafts turn the "
+                    + "same way: " + loopA + " -> " + loopB + " -> " + loopBehind);
+                check(shaft(s, KINK_A, Direction.Axis.X) && shaft(s, KINK_B, Direction.Axis.Y),
+                    "the tight bend tore as soon as it turned: both ends are shafts again");
+                check(dropped(s, new AABB(KINK_A).minmax(new AABB(KINK_B)).inflate(3)) == kinkItems[0],
+                    "the tight bend dropped its " + kinkItems[0] + " Coil Shafts");
                 check(s.overworld().getBlockEntity(LINE_A) instanceof KineticBlockEntity kinetic
                     && kinetic.calculateStressApplied() > 0, "it costs stress");
+                motor(s, BEND_A, 32);
             });
 
             // goggles on the bend
@@ -174,12 +190,16 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                     info.addToGoggleTooltip(lines, false);
                 return lines.stream().map(Component::getString).toList();
             });
-            check(goggles.stream().anyMatch(l -> l.contains("tears above 64 RPM")), "goggles on the bend " + goggles);
+            check(goggles.stream().anyMatch(l -> l.contains("over 7.1 blocks: tears above 128 RPM")),
+                "goggles on the bend " + goggles);
 
             // the pictures: both cables, then a close look at the goo, then the bend turning and tearing when sped up
-            server.runOnServer(s -> look(player(s), new Vec3(13.5, Y1 + 3.0, 13.5), new Vec3(6.0, Y1 + 1.0, 4.5)));
+            server.runOnServer(s -> look(player(s), new Vec3(15.5, Y1 + 4.0, 21.5), new Vec3(5.0, Y1 + 1.0, 9.0)));
             context.waitTicks(20);
             context.takeScreenshot("coil_shaft");
+            server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 1.5, 15.0), new Vec3(4.0, Y1 + 0.5, 15.0)));
+            context.waitTicks(10);
+            context.takeScreenshot("coil_shaft_loop");
             server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 0.2, 0.2), new Vec3(6.5, Y1 + 0.5, 2.5)));
             context.waitTicks(10);
             context.takeScreenshot("coil_shaft_close");
@@ -190,14 +210,14 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 context.takeScreenshot(String.format("coil_film_%03d", frame));
                 context.waitTick();
             }
-            server.runOnServer(s -> motor(s, BEND_A, 96));
+            server.runOnServer(s -> motor(s, BEND_A, 192));
             for (int frame = 60; frame < 90; frame++) {
                 context.takeScreenshot(String.format("coil_film_%03d", frame));
                 context.waitTick();
             }
             server.runOnServer(s -> {
                 check(shaft(s, BEND_A, Direction.Axis.X) && shaft(s, BEND_B, Direction.Axis.Y),
-                    "sped up to 96 RPM the bend tore: both ends are shafts again");
+                    "sped up to 192 RPM the bend tore: both ends are shafts again");
                 check(dropped(s, new AABB(BEND_A).minmax(new AABB(BEND_B)).inflate(3)) == bend.items(),
                     "the bend dropped its " + bend.items() + " Coil Shafts");
             });

@@ -5,28 +5,16 @@
   },
   "elements": [
     {
-      "name": "blob",
-      "from": [3, 10, 3],
+      "name": "collar",
+      "from": [3, 12, 3],
       "to": [13, 16, 13],
       "faces": {
-        "north": {"uv": [3, 3, 13, 9], "texture": "#goo"},
-        "east": {"uv": [3, 3, 13, 9], "texture": "#goo"},
-        "south": {"uv": [3, 3, 13, 9], "texture": "#goo"},
-        "west": {"uv": [3, 3, 13, 9], "texture": "#goo"},
+        "north": {"uv": [3, 6, 13, 10], "texture": "#goo"},
+        "east": {"uv": [3, 6, 13, 10], "texture": "#goo"},
+        "south": {"uv": [3, 6, 13, 10], "texture": "#goo"},
+        "west": {"uv": [3, 6, 13, 10], "texture": "#goo"},
         "up": {"uv": [3, 3, 13, 13], "texture": "#goo"},
         "down": {"uv": [3, 3, 13, 13], "texture": "#goo"}
-      }
-    },
-    {
-      "name": "lip",
-      "from": [4, 7.5, 4],
-      "to": [12, 10, 12],
-      "faces": {
-        "north": {"uv": [4, 4, 12, 6.5], "texture": "#goo"},
-        "east": {"uv": [4, 4, 12, 6.5], "texture": "#goo"},
-        "south": {"uv": [4, 4, 12, 6.5], "texture": "#goo"},
-        "west": {"uv": [4, 4, 12, 6.5], "texture": "#goo"},
-        "down": {"uv": [4, 4, 12, 12], "texture": "#goo"}
       }
     }
   ]

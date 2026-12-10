@@ -66,14 +66,11 @@ public final class CoilShaftPreview {
         } else if (cable.blockedAt(mc.level, first.pos(), hit.getBlockPos()) != null) {
             line = Component.translatable("create_sticky.coil_shaft.blocked");
             color = NOT_OK;
-        } else if (fit.tears()) {
-            line = Component.translatable(fit.kinked() ? "create_sticky.coil_shaft.fit.kinked"
-                : "create_sticky.coil_shaft.fit.tears", Math.round(fit.bend()));
-            color = NOT_OK;
         } else {
-            line = Component.translatable(fit.maxRpm() >= 256 ? "create_sticky.coil_shaft.fit.free"
-                : "create_sticky.coil_shaft.fit.limited", Math.round(fit.bend()), fit.maxRpm(), fit.items());
-            color = fit.maxRpm() >= 256 ? OK : LIMITED;
+            String key = fit.tears() ? "fit.tears" : fit.maxRpm() >= 256 ? "fit.free" : "fit.limited";
+            line = Component.translatable("create_sticky.coil_shaft." + key, Math.round(fit.bend()), fit.lengthText(),
+                fit.maxRpm(), fit.items());
+            color = fit.tears() ? NOT_OK : fit.maxRpm() >= 256 ? OK : LIMITED;
         }
         mc.gui.hud.setOverlayMessage(line.copy().withColor(color), false);
         Vec3 last = cable.at(0);

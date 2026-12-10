@@ -33,16 +33,15 @@ import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import java.util.ArrayList;
-import java.util.List;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Coil Shaft end: Create's shaft turning through it, a blob of slime clinging to its end, and, from the end that
- * draws it, the cable to the other end: a shaft (Create's axle texture) turning inside a sagging sheath of slime that
- * turns with it, wobbles as it goes and hangs heavy underneath, with drops of goo stretching off it until they let go.
+ * A Coil Shaft end: Create's shaft turning through it with a square collar of slime on its end, and, from the end that
+ * draws it, the cable to the other end: a shaft drawn out of a slime block, Create's axle inside a square shell of
+ * slime, both turning together. The shell swells and thins in slow waves and hangs a little below the shaft in the
+ * middle. The cable is twisted a little along its length so it meets the far shaft square on.
  */
 public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlockEntity, CoilCouplingRenderer.State> {
     /** The shaft inside: Create's axle, unless {@code create_sticky:block/coil_shaft/core} is painted. */
@@ -53,15 +52,12 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
     private static final StitchedSprite GOO = new StitchedSprite(CreateSticky.asResource("block/coil_shaft/goo"));
     /** Half the shaft's width: 4 px across, as Create's shaft. */
     private static final float CORE_HALF = 2f / 16;
-    /** The goo's radius: a coat about 7 px across, thicker in globs. */
-    private static final float GOO_RADIUS = 3.5f / 16;
-    private static final int GOO_SIDES = 8;
-    /** How much of what's behind the goo shows through it, out of 255, over slime's own (255: as slime). */
-    private static final int GOO_ALPHA = 0xA0;
-    /** A glob of goo sits on the cable every this many blocks, a drop hanging from it until it lets go. */
-    private static final double GLOB_EVERY = 2.4;
-    /** Ticks from a drop starting to hang until it lets go. */
-    private static final float DRIP_TICKS = 90;
+    /** Half the slime shell's width: 8 px across. */
+    private static final float SHELL_HALF = 4f / 16;
+    /** How much the shell swells and thins as slow waves run along it, as a share of its width. */
+    private static final float WOBBLE = 0.06f;
+    /** How far the shell hangs below the shaft in the middle of the cable. */
+    private static final float DROOP = 0.6f / 16;
     /** Cable pieces per block of length: each piece shows a quarter of the textures. */
     private static final int PIECES_PER_BLOCK = 4;
 
@@ -114,9 +110,22 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
         state.angle = (KineticBlockEntityRenderer.getProgress(time, coupling.getSpeed()) + offset) % 360;
         state.cable = null;
         CoilShaftCable cable = coupling.drawsCable() ? coupling.cable() : null;
-        if (cable != null && level != null)
+        if (cable != null && level != null && coupling.other() != null) {
+            // the far shaft's angle, to meet it square on: only where it turns the same way about the cable, as it
+            // does unless both shafts face the same way
+            BlockPos farPos = coupling.other();
+            BlockState far = level.getBlockState(farPos);
+            Direction farFace = null;
+            float farAngle = 0;
+            if (level.getBlockEntity(farPos) instanceof CoilCouplingBlockEntity farEnd
+                && far.hasProperty(CoilCouplingBlock.FACING) && far.getValue(CoilCouplingBlock.FACING) != state.facing) {
+                farFace = far.getValue(CoilCouplingBlock.FACING);
+                farAngle = KineticBlockEntityRenderer.getProgress(time, farEnd.getSpeed())
+                    + KineticBlockEntityVisual.rotationOffset(far, farFace.getAxis(), farPos);
+            }
             state.cable = Cable.of(cable, coupling.getBlockPos(), level,
-                state.angle * state.facing.getAxisDirection().getStep(), time);
+                state.angle * state.facing.getAxisDirection().getStep(), time, farFace, farAngle);
+        }
     }
 
     @Override
@@ -139,8 +148,7 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
         poseStack.popPose();
         if (state.cable != null) {
             collector.submitCustomGeometry(poseStack, RenderTypes.solidMovingBlock(), state.cable.core());
-            for (Tube goo : state.cable.goo())
-                collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), goo);
+            collector.submitCustomGeometry(poseStack, RenderTypes.translucentMovingBlock(), state.cable.shell());
         }
     }
 
@@ -156,113 +164,86 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
     }
 
     /**
-     * The cable as rings along it: each ring is turned about the cable by the shafts' angle, and its sides follow the
-     * curve without twisting (each ring's are carried on from the last).
+     * The cable as square rings along it: each ring is turned about the cable by the shafts' angle, and its sides follow
+     * the curve without twisting (each ring's are carried on from the last), then twisted by up to an eighth of a turn
+     * along the way to meet the far shaft's square.
      */
-    record Cable(Tube core, List<Tube> goo) {
-        static Cable of(CoilShaftCable cable, BlockPos origin, Level level, float spinDegrees, float time) {
+    record Cable(Tube core, Tube shell) {
+        static Cable of(CoilShaftCable cable, BlockPos origin, Level level, float spinDegrees, float time,
+            @Nullable Direction farFace, float farDegrees) {
             int pieces = Math.max(4, Mth.ceil(cable.length() * PIECES_PER_BLOCK));
             Vec3 base = Vec3.atLowerCornerOf(origin);
             Vec3[] points = new Vec3[pieces + 1];
             for (int i = 0; i <= pieces; i++)
                 points[i] = cable.at(i / (double) pieces);
-            Vector3f[][] coreRings = new Vector3f[pieces + 1][4];
-            Vector3f[][] coreNormals = new Vector3f[pieces + 1][4];
-            Vector3f[][] gooRings = new Vector3f[pieces + 1][GOO_SIDES];
-            Vector3f[][] gooNormals = new Vector3f[pieces + 1][GOO_SIDES];
-            int[] lights = new int[pieces + 1];
-            Vec3[] bottoms = new Vec3[pieces + 1];
-            double[] alongs = new double[pieces + 1];
-            Vec3 side = null;
-            float spin = spinDegrees * Mth.DEG_TO_RAD;
-            double along = 0;
+            Vec3[] tangents = new Vec3[pieces + 1];
+            Vec3[] sides = new Vec3[pieces + 1];
             for (int i = 0; i <= pieces; i++) {
                 Vec3 tangent = points[Math.min(pieces, i + 1)].subtract(points[Math.max(0, i - 1)]).normalize();
-                if (side == null) {
+                Vec3 side;
+                if (i == 0) {
                     Vec3 ref = Math.abs(tangent.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
                     side = ref.subtract(tangent.scale(ref.dot(tangent))).normalize();
                 } else {
-                    side = side.subtract(tangent.scale(side.dot(tangent))).normalize();
+                    side = sides[i - 1].subtract(tangent.scale(sides[i - 1].dot(tangent))).normalize();
                 }
-                Vec3 other = tangent.cross(side);
-                // turned with the shaft
-                Vec3 a = side.scale(Mth.cos(spin)).add(other.scale(Mth.sin(spin)));
+                tangents[i] = tangent;
+                sides[i] = side;
+            }
+            float spin = spinDegrees * Mth.DEG_TO_RAD;
+            double twist = 0;
+            if (farFace != null) {
+                Vec3 tangent = tangents[pieces];
+                Vec3 end = turned(sides[pieces], tangent, spin);
+                Vec3 square = farSquare(farFace.getAxis(), farDegrees * Mth.DEG_TO_RAD);
+                double mismatch = Math.atan2(end.cross(square).dot(tangent), end.dot(square));
+                // a square looks the same every quarter turn: twist by the least that lines them up
+                twist = mismatch - Math.round(mismatch / (Math.PI / 2)) * (Math.PI / 2);
+            }
+            Vector3f[][] coreRings = new Vector3f[pieces + 1][4];
+            Vector3f[][] coreNormals = new Vector3f[pieces + 1][4];
+            Vector3f[][] shellRings = new Vector3f[pieces + 1][4];
+            Vector3f[][] shellNormals = new Vector3f[pieces + 1][4];
+            int[] lights = new int[pieces + 1];
+            double along = 0;
+            for (int i = 0; i <= pieces; i++) {
+                Vec3 tangent = tangents[i];
+                Vec3 a = turned(sides[i], tangent, spin + twist * i / pieces);
                 Vec3 b = tangent.cross(a);
                 if (i > 0)
                     along += points[i].distanceTo(points[i - 1]);
                 Vec3 centre = points[i].subtract(base);
+                // the shell: as the shaft, with slow waves running along it and a little droop, none at the ends
+                double ends = Math.min(1, Math.min(i, pieces - i) / (double) PIECES_PER_BLOCK);
+                double shellHalf = SHELL_HALF * (1 + ends * WOBBLE * Math.sin(along * 2.4 - time * 0.08));
+                Vec3 shellCentre = centre.add(0, -DROOP * ends, 0);
                 for (int k = 0; k < 4; k++) {
                     double phi = Math.PI / 4 + k * Math.PI / 2;
-                    Vec3 out = a.scale(Math.cos(phi)).add(b.scale(Math.sin(phi)));
-                    coreRings[i][k] = vec(centre.add(out.scale(CORE_HALF * Math.sqrt(2))));
+                    Vec3 corner = a.scale(Math.cos(phi)).add(b.scale(Math.sin(phi))).scale(Math.sqrt(2));
                     double mid = phi + Math.PI / 4;
-                    coreNormals[i][k] = vec(a.scale(Math.cos(mid)).add(b.scale(Math.sin(mid))));
+                    Vector3f normal = vec(a.scale(Math.cos(mid)).add(b.scale(Math.sin(mid))));
+                    coreRings[i][k] = vec(centre.add(corner.scale(CORE_HALF)));
+                    coreNormals[i][k] = normal;
+                    shellRings[i][k] = vec(shellCentre.add(corner.scale(shellHalf)));
+                    shellNormals[i][k] = normal;
                 }
-                // the goo: swells and thins in slow waves along it, lumpy round it, and droops; thinner at the ends
-                double ends = Math.min(1, Math.min(i, pieces - i) / (double) PIECES_PER_BLOCK);
-                Vec3 droop = new Vec3(0, -1.0 / 16 * ends, 0);
-                for (int k = 0; k < GOO_SIDES; k++) {
-                    double phi = k * Math.PI * 2 / GOO_SIDES;
-                    Vec3 out = a.scale(Math.cos(phi)).add(b.scale(Math.sin(phi)));
-                    // heavier underneath: the goo hangs off the shaft; globs swell it here and there
-                    double under = Math.max(0, -out.y) * 0.3 * ends;
-                    double swell = 0.85 + 0.15 * ends + ends * (0.75 * glob(along)
-                        + 0.07 * Math.sin(phi * 3 + along * 5.3 + time * 0.04)
-                        + 0.05 * Math.sin(along * 3.1 - time * 0.09)) + under;
-                    gooRings[i][k] = vec(centre.add(droop).add(out.scale(GOO_RADIUS * swell)));
-                    gooNormals[i][k] = vec(out);
-                }
-                bottoms[i] = centre.add(droop).add(0, -GOO_RADIUS * (1.05 + 0.75 * glob(along) + 0.3), 0);
-                alongs[i] = along;
                 lights[i] = LightCoordsUtil.getLightCoords(level, BlockPos.containing(points[i]));
             }
-            TextureAtlasSprite core = sprite(CORE, AXLE);
-            TextureAtlasSprite goo = sprite(GOO, SLIME);
-            int gooColor = GOO_ALPHA << 24 | 0xFFFFFF;
-            List<Tube> gooParts = new ArrayList<>();
-            // the axle's side is the middle 4 px of Create's texture; the goo uses slime's inner 10 px
-            gooParts.add(new Tube(gooRings, gooNormals, lights, goo, 3 / 16f, 13 / 16f, gooColor, true));
-            // a drop of goo hanging from each glob, stretching until it lets go and starting again
-            double length = alongs[pieces];
-            for (double at = GLOB_EVERY / 2; at < length - 0.5; at += GLOB_EVERY) {
-                int i = 0;
-                while (i < pieces && alongs[i + 1] < at)
-                    i++;
-                float grown = Mth.frac(time / DRIP_TICKS + (float) Mth.frac(at * 0.37 + 0.13));
-                gooParts.add(drip(bottoms[i], lights[i], goo, gooColor, grown));
-            }
-            return new Cable(new Tube(coreRings, coreNormals, lights, core, 6 / 16f, 10 / 16f, -1, false), gooParts);
+            // the axle's side is the middle 4 px of Create's texture; the shell's sides the middle 8 px of slime's
+            return new Cable(new Tube(coreRings, coreNormals, lights, sprite(CORE, AXLE), 6 / 16f, 10 / 16f, -1, false),
+                new Tube(shellRings, shellNormals, lights, sprite(GOO, SLIME), 4 / 16f, 12 / 16f, -1, false));
         }
 
-        /** A drop hanging from top: a neck that thins as it stretches, a round drop at its end. */
-        private static Tube drip(Vec3 top, int light, TextureAtlasSprite sprite, int color, float grown) {
-            float stretch = grown * grown;
-            double length = 1.5 / 16 + stretch * 5.5 / 16;
-            double[] downs = {-0.8 / 16, 0, length * 0.55, length * 0.8, length, length + 1.2 / 16};
-            double[] radii = {2.2 / 16, 1.6 / 16, (1.0 - 0.45 * stretch) / 16, (1.6 + 0.4 * stretch) / 16,
-                (1.4 + 0.4 * stretch) / 16, 0};
-            int sides = 6;
-            Vector3f[][] rings = new Vector3f[downs.length][sides];
-            Vector3f[][] normals = new Vector3f[downs.length][sides];
-            int[] lights = new int[downs.length];
-            for (int r = 0; r < downs.length; r++) {
-                for (int k = 0; k < sides; k++) {
-                    // round the ring the way that faces the quads outwards, going down
-                    double phi = k * Math.PI * 2 / sides;
-                    double x = Math.cos(phi), z = Math.sin(phi);
-                    rings[r][k] = new Vector3f((float) (top.x + x * radii[r]), (float) (top.y - downs[r]),
-                        (float) (top.z + z * radii[r]));
-                    normals[r][k] = new Vector3f((float) x, r == downs.length - 1 ? -1 : 0, (float) z).normalize();
-                }
-                lights[r] = light;
-            }
-            return new Tube(rings, normals, lights, sprite, 5 / 16f, 11 / 16f, color, true);
+        /** side turned by angle (radians) about tangent, the way a shaft turns about it. */
+        private static Vec3 turned(Vec3 side, Vec3 tangent, double angle) {
+            return side.scale(Math.cos(angle)).add(tangent.cross(side).scale(Math.sin(angle)));
         }
 
-        /** How swollen the goo is this far along: a glob every {@link #GLOB_EVERY} blocks, 0 between, 1 at its middle. */
-        private static double glob(double along) {
-            double c = Math.cos((along / GLOB_EVERY - 0.5) * Math.PI * 2);
-            return c > 0 ? c * c * c : 0;
+        /** One side of a Create shaft's square along axis, turned by angle (radians) the way it turns. */
+        private static Vec3 farSquare(Direction.Axis axis, double angle) {
+            Vec3 along = Vec3.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i());
+            Vec3 side = axis == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+            return turned(side, along, angle);
         }
 
         private static Vector3f vec(Vec3 v) {

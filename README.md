@@ -190,17 +190,20 @@ A flexible shaft: rotation between two shafts round a bend, where belts only joi
 a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here it is a shaft wound in slime.
 
 - **Coil Shaft** (a shaft, an iron sheet and two slimeballs). Click the free end of a plain shaft (nothing turning
-  on it), then the end of another: both get a blob of slime on their end, and the cable hangs between them: a shaft
-  turning inside a sagging sheath of slime that wobbles as it turns and now and then drips. Up to 8 blocks of cable,
+  on it), then the end of another: both get a square collar of slime, and the cable hangs between them: a shaft
+  drawn out of a slime block, Create's axle inside a square slime shell, both turning together; the shell swells in
+  slow waves, hangs a little below the shaft and now and then drips. Up to 8 blocks of cable,
   one Coil Shaft per 2 blocks; blocks in the way stop it, like a chain conveyor. Stress 0.5 per RPM at each end.
 - **The far shaft turns the same way at the same speed.**
-- **The more it bends, the slower it may turn.** Bent up to 30° in all it turns at any speed, up to 60° at 128 RPM,
-  up to 90° at 64 RPM. Turned faster, bent further (a U-turn) or curved tighter than a block's radius, it tears: the
-  goo bursts, its Coil Shafts drop at its middle, and both ends turn back into shafts. The bend counts the whole
-  curve, so an S-bend between offset shafts counts both of its bends; the sag doesn't count.
+- **The tighter it bends, the slower it may turn**, and the longer the cable, the further it may bend: what counts is
+  the bend per block of cable. Up to 10° per block it turns at any speed, up to 20° at 128 RPM, up to 30° at 64 RPM.
+  So a right angle over 7 blocks turns at 128 RPM and over 3 at 64, but over 2 it tears; turning round takes 6 blocks.
+  Turned faster or bent tighter, it tears: the goo bursts, its Coil Shafts drop at its middle, and both ends turn back
+  into shafts. The bend counts the whole curve, so an S-bend between offset shafts counts both of its bends; the sag
+  doesn't count.
 - While you pick the second end a line shows where the cable would hang: green turns at any speed, yellow is limited,
   red can't hang (too long, in the way) or would tear as soon as it turns; a line over the hotbar says the bend, the
-  fastest it may turn and the cost. Goggles on an end say the same. Sneak-use the item to forget a first end.
+  length, the fastest it may turn and the cost. Goggles on an end say the same. Sneak-use the item to forget a first end.
 - A wrench on either end takes it down and gives the items back; breaking an end drops them and the shaft, and the
   other end turns back into a shaft.
 
@@ -336,9 +339,10 @@ The numbers are in `StickyConfig`.
   `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
 - Coil Shaft: the item `textures/item/coil_shaft.png`, written by `tools/coil_textures.py`. The cable is drawn
   with Create's axle (`create:block/axis`, its middle 4 px) inside vanilla's slime (`minecraft:block/slime_block`,
-  its middle 10 px); paint `textures/block/coil_shaft/core.png` or `goo.png` (16x16, along the cable top to bottom,
-  a block of it per texture) and they are used instead. The blob on each end is `models/block/coil_coupling/cuff.json`
-  (modelled on the top end, drawn see-through); the shaft through it is Create's.
+  its middle 8 px); paint `textures/block/coil_shaft/core.png` or `goo.png` (16x16, along the cable top to bottom,
+  a block of it per texture; the cable shows the middle 4 or 8 px across) and they are used instead. The collar on
+  each end is `models/block/coil_coupling/cuff.json` (modelled on the top end, drawn see-through, turning with the
+  shaft); the shaft through it is Create's.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 
