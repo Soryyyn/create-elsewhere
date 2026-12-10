@@ -201,8 +201,8 @@ The numbers are in `StickyConfig`.
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
-- Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/`, e.g. `palettes/molten_wax.gpl` for the
-  hot wax liquid.
+- Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
+  `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops
   in the lid are `models/block/comb_hive_comb[_capped]_{1..4}.json` (parts of the multipart
   `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3
