@@ -1,0 +1,12 @@
+{
+  "type": "create:filling",
+  "ingredient": "create:iron_sheet",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "amount": 8100,
+    "fluid": "create_sticky:liquid_slime"
+  },
+  "result": {
+    "id": "create_sticky:coil_shaft"
+  }
+}

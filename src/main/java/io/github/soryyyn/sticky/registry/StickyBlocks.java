@@ -81,6 +81,14 @@ public final class StickyBlocks {
             .requiresCorrectToolForDrops()
             .pushReaction(PushReaction.IMMOVEABLE)
             .noOcclusion());
+
+    /** A shaft end a Coil Shaft hangs from; the Coil Shaft item makes it from a plain shaft. */
+    public static final io.github.soryyyn.sticky.coil.CoilCouplingBlock COIL_COUPLING = register("coil_coupling",
+        io.github.soryyyn.sticky.coil.CoilCouplingBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .sound(SoundType.SLIME_BLOCK)
+            .strength(1.5F)
+            .noOcclusion());
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final io.github.soryyyn.sticky.heat.HeatPipeBlock HEAT_PIPE = register("heat_pipe",
         io.github.soryyyn.sticky.heat.HeatPipeBlock::new, BlockBehaviour.Properties.of()

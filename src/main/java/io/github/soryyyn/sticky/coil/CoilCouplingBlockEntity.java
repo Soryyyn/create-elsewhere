@@ -1,0 +1,166 @@
+package io.github.soryyyn.sticky.coil;
+
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
+import io.github.soryyyn.sticky.registry.StickyItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * One end of a Coil Shaft. Both ends know the other; rotation goes between them as along a shaft (see
+ * {@link CoilShaftCable#ratio}). The end that was clicked first draws the cable and keeps how many items it cost.
+ */
+public class CoilCouplingBlockEntity extends KineticBlockEntity {
+    /** Where the other end is, from here. */
+    private @Nullable BlockPos other;
+    /** Whether this end draws the cable. */
+    private boolean drawsCable;
+    /** How many Coil Shaft items the cable cost: given back when it comes down. */
+    private int items;
+
+    public CoilCouplingBlockEntity(BlockPos pos, BlockState state) {
+        super(StickyBlockEntityTypes.COIL_COUPLING, pos, state);
+    }
+
+    public @Nullable BlockPos other() {
+        return other == null ? null : worldPosition.offset(other);
+    }
+
+    public boolean drawsCable() {
+        return drawsCable;
+    }
+
+    public int items() {
+        return items;
+    }
+
+    public Direction facing() {
+        return getBlockState().getValue(CoilCouplingBlock.FACING);
+    }
+
+    /** The cable from this end to the other, if both are known. */
+    public @Nullable CoilShaftCable cable() {
+        BlockPos far = other();
+        if (far == null || level == null || !(level.getBlockEntity(far) instanceof CoilCouplingBlockEntity end))
+            return null;
+        return CoilShaftCable.between(worldPosition, facing(), far, end.facing());
+    }
+
+    /** Joins this end to the coupling at far. */
+    void link(BlockPos far, boolean drawsCable, int items) {
+        other = far.subtract(worldPosition);
+        this.drawsCable = drawsCable;
+        this.items = items;
+        notifyUpdate();
+        // the network gets this end's new neighbour on the next tick
+        detachKinetics();
+        updateSpeed = true;
+    }
+
+    @Override
+    public List<BlockPos> addPropagationLocations(IRotate block, BlockState state, List<BlockPos> neighbours) {
+        BlockPos far = other();
+        if (far != null)
+            neighbours.add(far);
+        return super.addPropagationLocations(block, state, neighbours);
+    }
+
+    @Override
+    public float propagateRotationTo(KineticBlockEntity target, BlockState stateFrom, BlockState stateTo,
+        BlockPos diff, boolean connectedViaAxes, boolean connectedViaCogs) {
+        if (other != null && other.equals(diff) && target instanceof CoilCouplingBlockEntity end
+            && worldPosition.equals(end.other()))
+            return CoilShaftCable.ratio(facing(), end.facing());
+        return super.propagateRotationTo(target, stateFrom, stateTo, diff, connectedViaAxes, connectedViaCogs);
+    }
+
+    /** The far end is gone or no longer joined to this one: this end turns back into a shaft. */
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        BlockPos far = other();
+        if (level == null || level.isClientSide() || far == null || !level.isLoaded(far))
+            return;
+        if (!(level.getBlockEntity(far) instanceof CoilCouplingBlockEntity end) || !worldPosition.equals(end.other()))
+            unlink(null);
+    }
+
+    /** Takes the cable down by wrench: both ends become shafts, the items go to the player (or drop). */
+    public void takeDown(@Nullable Player player) {
+        BlockPos far = other();
+        int cost = items;
+        if (far != null && level.getBlockEntity(far) instanceof CoilCouplingBlockEntity end)
+            cost = Math.max(cost, end.items);
+        giveBack(player, cost);
+        if (far != null && level.getBlockEntity(far) instanceof CoilCouplingBlockEntity end)
+            end.unlink(null);
+        unlink(null);
+        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 1);
+    }
+
+    /** Forgets the other end and turns back into a shaft. */
+    private void unlink(@Nullable Player player) {
+        other = null;
+        items = 0;
+        KineticBlockEntity.switchToBlockState(level, worldPosition, CoilCouplingBlock.shaft(getBlockState()));
+    }
+
+    private void giveBack(@Nullable Player player, int count) {
+        if (count <= 0 || (player != null && player.isCreative()))
+            return;
+        ItemStack stack = new ItemStack(StickyItems.COIL_SHAFT, count);
+        if (player != null)
+            player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+        else
+            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                worldPosition.getZ() + 0.5, stack);
+    }
+
+    /** Broken: the cable drops here, the other end turns back into a shaft. */
+    @Override
+    public void remove() {
+        BlockPos far = other();
+        if (level != null && !level.isClientSide() && far != null) {
+            int cost = items;
+            other = null;
+            if (level.isLoaded(far) && level.getBlockEntity(far) instanceof CoilCouplingBlockEntity end
+                && worldPosition.equals(end.other())) {
+                cost = Math.max(cost, end.items);
+                end.unlink(null);
+            }
+            giveBack(null, cost);
+        }
+        super.remove();
+    }
+
+    @Override
+    protected void write(ValueOutput view, boolean clientPacket) {
+        super.write(view, clientPacket);
+        if (other != null) {
+            view.store("Other", BlockPos.CODEC, other);
+            view.putBoolean("DrawsCable", drawsCable);
+            view.putInt("Items", items);
+        }
+    }
+
+    @Override
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        other = view.read("Other", BlockPos.CODEC).orElse(null);
+        drawsCable = view.getBooleanOr("DrawsCable", false);
+        items = view.getIntOr("Items", 0);
+    }
+}

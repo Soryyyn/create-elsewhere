@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "casing": "create:block/andesite_casing",
+    "particle": "create:block/andesite_casing"
+  },
+  "elements": [
+    {
+      "name": "cuff",
+      "from": [4, 11, 4],
+      "to": [12, 16, 12],
+      "faces": {
+        "north": {"uv": [4, 0, 12, 5], "texture": "#casing"},
+        "east": {"uv": [4, 0, 12, 5], "texture": "#casing"},
+        "south": {"uv": [4, 0, 12, 5], "texture": "#casing"},
+        "west": {"uv": [4, 0, 12, 5], "texture": "#casing"},
+        "up": {"uv": [4, 4, 12, 12], "texture": "#casing"},
+        "down": {"uv": [4, 4, 12, 12], "texture": "#casing"}
+      }
+    }
+  ]
+}

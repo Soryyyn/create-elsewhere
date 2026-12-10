@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "create:iron_sheet",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "create_sticky:coil_shaft",
+    "count": 1
+  }
+}

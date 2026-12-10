@@ -184,6 +184,21 @@ Slime chunks and the basalt deltas get a use beyond mob farms.
 - **Dowsing Rod** (two slimeballs on a Y of three sticks). Use it to learn whether you stand on a slime chunk, in the
   basalt deltas or on nothing: the sticks twitch, a squish, and a line over the hotbar. One use a second.
 
+## Coil Shaft
+
+A flexible shaft: rotation between two shafts at any angle, where belts only join parallel shafts and gearboxes need
+a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here the sheath is slime.
+
+- **Coil Shaft** (an iron sheet and a slimeball; or a Spout fills an iron sheet with 100 mB of Liquid Slime). Click
+  the free end of a plain shaft (nothing turning on it), then the end of another up to 16 blocks away: both shafts
+  become ends with a cuff, and the cable hangs between them, sagging a little, turning with them. A line shows where it
+  would hang while you pick the second end, green if it fits, red if not. Sneak-use the item to forget a first end.
+- Both shafts turn at the same speed: looking along the cable they turn the same way, so a cable that bends back on
+  itself turns the far shaft the other way round its axis. Stress 0.25 per RPM at each end.
+- It takes one Coil Shaft per 4 blocks of cable. Blocks in the way stop it, like a chain conveyor. A wrench on either
+  end takes it down and gives the items back; breaking an end drops them and the shaft, and the other end turns back
+  into a shaft.
+
 ## Honey sticks, slime bounces
 
 One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
@@ -314,6 +329,10 @@ The numbers are in `StickyConfig`.
   `tools/heat_pipe_models.py` (texture `0` of each model; the cores use the `_connected` texture).
 - Liquid Magma (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
+- Coil Shaft: the item `textures/item/coil_shaft.png` and the cable's sheath `textures/block/coil_shaft/cable.png`
+  (16x16: across is round the cable, four faces of 4 px; down is one block of its length), written by
+  `tools/coil_textures.py`. The cuff on each end is `models/block/coil_coupling/cuff.json` (modelled on the top end,
+  turned onto the end the cable leaves); the shaft through it is Create's.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

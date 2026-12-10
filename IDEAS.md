@@ -10,7 +10,7 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
    Buzzer~~ (built, see the README)
 4. ~~Honey harvest, Wax Grease~~ (built, see the README)
 5. Magma Burner, Magma Brulee, Heat Pipe
-6. Coil Shaft, ~~Ooze Well, Dowsing Rod~~ (built, see the README), ~~Slime Bumper~~ (dropped)
+6. ~~Ooze Well, Dowsing Rod, Coil Shaft~~ (built, see the README), ~~Slime Bumper~~ (dropped)
 7. Detonation Chamber, Mining Charges, Brimstone Glass
 
 ## Ooze Well, Dowsing Rod & Magma Burner
