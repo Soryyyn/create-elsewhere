@@ -4,10 +4,9 @@ slime and falls, slime cubes bounce, one cube is stuck in the honey and only squ
 over the left side, so the art has no text. Warm shades lean red as they darken, cool ones blue.
 
 Writes textures/gui/creative_banner.png, 162x18 (the width of the 9 item slots, a row high): the scene's first frame.
-The banner doesn't move for now; frame(f) still draws the others (drips falling, cubes bouncing) for when it does. And textures/gui/creative_banner_border.png, 162x18, drawn over the art: a pixel wide bevel
-sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have, so the art can
-be repainted to its edges. It skips a file that is already there (it may have been repainted); --force writes it
-anyway.
+The banner doesn't move for now; frame(f) still draws the others (drips falling, cubes bouncing) for when it does.
+Round it a pixel wide bevel sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics'
+banners have. It skips a banner that is already there (it may have been repainted); --force writes it anyway.
 Run: python3 -I tools/banner_texture.py [--force]"""
 import math
 import os
@@ -19,7 +18,6 @@ from hive_textures import hexc, png  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                    'create_sticky', 'textures', 'gui', 'creative_banner.png')
-BORDER_OUT = os.path.join(os.path.dirname(OUT), 'creative_banner_border.png')
 W, H, FRAMES = 162, 18, 8
 
 # dark -> light
@@ -143,11 +141,9 @@ def frame(f):
     return img
 
 
-def border():
+def border(img):
     """The bevel of a slot, as the creative inventory's own: shade from the top left, light from the bottom right."""
-    clear = (0, 0, 0, 0)
     dark, light, corner = hexc(0x373737), hexc(0xFFFFFF), hexc(0x8B8B8B)
-    img = [[clear] * W for _ in range(H)]
     for x in range(W):
         img[0][x] = dark
         img[H - 1][x] = light
@@ -168,8 +164,7 @@ def write(path, rows):
 
 
 def main():
-    write(OUT, frame(0))
-    write(BORDER_OUT, border())
+    write(OUT, border(frame(0)))
 
 
 if __name__ == '__main__':

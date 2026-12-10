@@ -16,12 +16,11 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The banner over the first row of the mod's creative tab: honey and slime meeting, "Sticky" in honey and "Situation"
  * in slime. The row under it is kept empty (CreativeBannerPickerMixin), the banner drawn over it
- * (CreativeBannerScreenMixin); it scrolls away with the row. Art: {@code textures/gui/creative_banner.png}, 162x18.
+ * (CreativeBannerScreenMixin); it scrolls away with the row. Art: {@code textures/gui/creative_banner.png}, 162x18,
+ * its slot-like border painted in.
  */
 public final class CreativeBanner {
     private static final Identifier TEXTURE = CreateSticky.asResource("textures/gui/creative_banner.png");
-    /** The slot-like bevel round it, over the art: {@code textures/gui/creative_banner_border.png}. */
-    private static final Identifier BORDER = CreateSticky.asResource("textures/gui/creative_banner_border.png");
     private static final int ROW = 9, WIDTH = 9 * 18, HEIGHT = 18;
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
     public static int scrolledRow;
@@ -48,7 +47,6 @@ public final class CreativeBanner {
         int x = left + 8;
         int y = top + 17;
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BORDER, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         Font font = Minecraft.getInstance().font;
         Component honey = Component.translatable("create_sticky.creative_banner.honey");
         Component slime = Component.translatable("create_sticky.creative_banner.slime");
