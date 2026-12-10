@@ -71,7 +71,7 @@ public final class StickyItems {
     public static final Item MAGMA_BRULEE = register("magma_brulee", Item::new);
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final BlockItem HEAT_PIPE = registerBlock("heat_pipe", StickyBlocks.HEAT_PIPE);
-    /** A pumpjack: pumps Liquid Slime up on a slime chunk, Liquid Magma in the basalt deltas. */
+    /** A well pump: pumps Liquid Slime up on a slime chunk, Liquid Magma in the basalt deltas. */
     public static final BlockItem OOZE_WELL = registerBlock("ooze_well", StickyBlocks.OOZE_WELL);
     /** Tells whether there is slime or magma under you. */
     public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",

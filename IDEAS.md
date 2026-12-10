@@ -24,6 +24,7 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
   - Anywhere else it does nothing; goggles say there's no slime (or magma) under it.
   - Real-world precedent: oil pumpjacks.
 - **Dowsing Rod:** two sticks with sticky (slime green) tips, for finding slime chunks. When clicked it checks if user is in slimechunk. Real dowsers searched for water and oil the same way.
+  - TODO (user, 2026-12-10): needs a 3D model and a better look; the flat placeholder sprite is temporary.
 - **Liquid Magma:** molten magma cream. A heated mixer melts magma cream into it (100 mB each), so magma cube farms feed it as
   well; compacting turns it back into magma cream. Can also combine lava and magma cream in a mixer to get liquid magma
   Like vanilla's magma cream (slimeball + blaze powder), a heated mixer also turns Liquid Slime and blaze powder into

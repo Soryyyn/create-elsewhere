@@ -33,6 +33,9 @@ public class OozeWellTooltipBehaviour extends KineticTooltipBehaviour<OozeWellBl
             lang().translate("goggles.ooze_well.pumping", Math.round(blockEntity.rate()), fluid.defaultFluidState()
                 .createLegacyBlock().getBlock().getName()).style(blockEntity.source() == OozeSource.SLIME
                 ? ChatFormatting.GREEN : ChatFormatting.GOLD).forGoggles(tooltip, 1);
+        if (fluid != null && blockEntity.getSpeed() != 0 && blockEntity.share() < 0.995f)
+            lang().translate("goggles.ooze_well.shared", Math.round(blockEntity.share() * 100))
+                .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         containedFluidTooltip(tooltip, isPlayerSneaking, blockEntity.tank);
         return true;

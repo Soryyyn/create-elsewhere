@@ -98,10 +98,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 2 " + (row + 1) + " 40 create_sticky:magma_burner",
                 "setblock 4 " + (row + 1) + " 40 create:basin",
                 item(10, row, 40, "heat_pipe"),
-                // step 6a, ooze: the seventh row (z 48), an Ooze Well standing and one turned by a motor behind it,
-                // both reaching 3 blocks towards the camera
-                "setblock -6 " + row + " 48 create_sticky:ooze_well[facing=south]",
-                "setblock -3 " + row + " 48 create_sticky:ooze_well[facing=south]",
+                // step 6a, ooze: the seventh row (z 48), an Ooze Well standing and one turned by a motor behind it
+                "setblock -6 " + row + " 48 create_sticky:ooze_well[axis=z]",
+                "setblock -3 " + row + " 48 create_sticky:ooze_well[axis=z]",
                 "setblock -3 " + row + " 47 create:creative_motor[facing=south]",
                 item(0, row, 48, "ooze_well"), item(2, row, 48, "dowsing_rod"), item(4, row, 48, "liquid_slime_bucket"),
                 "fill 6 " + Y + " 48 7 " + Y + " 49 create_sticky:liquid_slime"))
@@ -124,7 +123,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {6, row, 32, "Brulee Base"}, {8, row, 32, "Magma Brulee"}, {10.5, Y, 32.5, "Liquid Magma"},
                 {-5, row, 40, "Heat Pipe, cold"}, {-1, row, 40, "Heated"}, {3, row, 40, "Superheated"},
                 {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"},
-                {-6, row + 1, 48, "Ooze Well"}, {-3, row + 1, 48, "Turning"}, {0, row, 48, "Ooze Well item"},
+                {-6, row, 48, "Ooze Well"}, {-3, row, 48, "Turning"}, {0, row, 48, "Ooze Well item"},
                 {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
@@ -235,8 +234,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 44.0, Set.of(), 180, 36, true));
             settle(context);
             context.takeScreenshot("gallery_heat_close");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.0, Y + 2.6,
-                56.5, Set.of(), 180, 20, true));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.0, Y + 1.8,
+                53.5, Set.of(), 180, 18, true));
             settle(context);
             context.takeScreenshot("gallery_ooze_row");
             context.runOnClient(mc -> {

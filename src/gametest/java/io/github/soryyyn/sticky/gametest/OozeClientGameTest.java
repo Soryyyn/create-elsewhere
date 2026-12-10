@@ -4,8 +4,6 @@ import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.ThickFluids;
 import io.github.soryyyn.sticky.ooze.OozeSource;
-import io.github.soryyyn.sticky.ooze.OozeWellBlock;
-import io.github.soryyyn.sticky.ooze.OozeWellPart;
 import io.github.soryyyn.sticky.ooze.OozeTank;
 import io.github.soryyyn.sticky.ooze.OozeWellBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyItems;
@@ -71,8 +69,7 @@ public class OozeClientGameTest implements FabricClientGameTest {
             if (chunks[0] == null)
                 throw new AssertionError("no slime chunk near spawn");
             int x0 = chunks[0].getMinBlockX(), z0 = chunks[0].getMinBlockZ();
-            // the wells face south, 3 long from their crank boxes; their shafts go in at the back (north), turned by
-            // creative motors
+            // the wells' shafts run north-south, turned by creative motors north of them
             BlockPos slimeWell = new BlockPos(x0 + 8, Y1, z0 + 8);
             BlockPos plainWell = new BlockPos(x0 + 19, Y1, z0 + 8);
             BlockPos magmaWell = new BlockPos(x0 + 28, Y1, z0 + 8);
@@ -89,7 +86,7 @@ public class OozeClientGameTest implements FabricClientGameTest {
                     + (magmaWell.getX() + 2) + " " + (Y + 4) + " " + (magmaWell.getZ() + 2) + " minecraft:basalt_deltas"))
                 server.runCommand(command);
             for (BlockPos well : List.of(slimeWell, plainWell, magmaWell)) {
-                server.runCommand(setblock(well, "create_sticky:ooze_well[facing=south]"));
+                server.runCommand(setblock(well, "create_sticky:ooze_well[axis=z]"));
                 server.runCommand(setblock(well.north(), "create:creative_motor[facing=south]"));
             }
             // a pool of Liquid Slime to look at
@@ -98,18 +95,6 @@ public class OozeClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
 
             server.runOnServer(s -> {
-                for (BlockPos well : List.of(slimeWell, plainWell, magmaWell))
-                    for (OozeWellPart part : OozeWellPart.values())
-                        if (part != OozeWellPart.CRANK)
-                            check(s.overworld().getBlockState(part.from(well, Direction.SOUTH))
-                                == OozeWellBlock.structure(part, Direction.SOUTH), "the well fills in its " + part);
-                BlockPos crank = slimeWell.west(4);
-                s.overworld().setBlockAndUpdate(crank.south(2).above(), net.minecraft.world.level.block.Blocks.STONE
-                    .defaultBlockState());
-                check(!OozeWellBlock.fits(s.overworld(), crank, Direction.SOUTH)
-                    && OozeWellBlock.fits(s.overworld(), crank, Direction.NORTH), "a well needs room: not into a "
-                    + "block 2 ahead and 1 up, but the other way");
-                s.overworld().removeBlock(crank.south(2).above(), false);
                 check(well(s, slimeWell).source() == OozeSource.SLIME, "on a slime chunk: slime below");
                 check(well(s, plainWell).source() == OozeSource.NONE, "next door: nothing below");
                 check(well(s, magmaWell).source() == OozeSource.MAGMA, "in the basalt deltas: magma below");
@@ -133,11 +118,38 @@ public class OozeClientGameTest implements FabricClientGameTest {
                     + "Liquid Magma: " + holds(well(s, magmaWell), StickyFluids.LIQUID_MAGMA));
                 check(slime.tank.canExtract(0, slime.tank.getFluid(), Direction.UP)
                     && !slime.tank.canInsert(0, slime.tank.getFluid(), Direction.UP), "pumps take from it, none put in");
-                check(com.zurrtum.create.foundation.fluid.FluidHelper.getFluidInventory(s.overworld(),
-                    OozeWellPart.WELLHEAD.from(slimeWell, Direction.SOUTH), Direction.UP) == slime.tank
-                    && com.zurrtum.create.foundation.fluid.FluidHelper.getFluidInventory(s.overworld(),
-                    OozeWellPart.POST.from(slimeWell, Direction.SOUTH), Direction.UP) == null,
-                    "pumps take it at the wellhead, not elsewhere");
+                check(fluidAt(s, slimeWell, Direction.EAST) && fluidAt(s, slimeWell, Direction.WEST)
+                    && !fluidAt(s, slimeWell, Direction.UP) && !fluidAt(s, slimeWell, Direction.NORTH)
+                    && !fluidAt(s, slimeWell, Direction.DOWN), "pipes take it at the flanges across the shaft only");
+                var taken = com.zurrtum.create.foundation.fluid.FluidHelper.getFluidInventory(s.overworld(), slimeWell,
+                    Direction.EAST);
+                int before = slime.tank.getFluid().getAmount();
+                check(taken != null && taken.extract(slime.tank.getFluid().copyWithAmount(OozeTank.MB * 10)) > 0
+                    && slime.tank.getFluid().getAmount() < before, "and draining it there empties the tank");
+            });
+
+            // a chunk gives its wells 4 mB a tick in all: a second well at 256 RPM next to the first makes them share
+            BlockPos fastWell = slimeWell.west(4);
+            server.runCommand(setblock(fastWell, "create_sticky:ooze_well[axis=z]"));
+            server.runCommand(setblock(fastWell.north(), "create:creative_motor[facing=south]"));
+            context.waitTicks(2);
+            server.runOnServer(s -> ((com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity) s.overworld()
+                .getBlockEntity(fastWell.north())).generatedSpeed.setValue(256));
+            context.waitTicks(30);
+            int[] start = new int[2];
+            server.runOnServer(s -> {
+                float shared = OozeWellBlockEntity.CHUNK_MB_PER_TICK / (1 + 16);
+                check(Math.abs(well(s, slimeWell).share() - shared) < 0.02f && Math.abs(well(s, fastWell).share()
+                    - shared) < 0.02f, "both pump at " + shared + " of their pace: " + well(s, slimeWell).share()
+                    + ", " + well(s, fastWell).share());
+                start[0] = holds(well(s, slimeWell), StickyFluids.LIQUID_SLIME);
+                start[1] = holds(well(s, fastWell), StickyFluids.LIQUID_SLIME);
+            });
+            context.waitTicks(100);
+            server.runOnServer(s -> {
+                int pumped = holds(well(s, slimeWell), StickyFluids.LIQUID_SLIME) - start[0]
+                    + holds(well(s, fastWell), StickyFluids.LIQUID_SLIME) - start[1];
+                check(pumped >= 340 && pumped <= 420, "together they pump the chunk's 400 mB in 5 s: " + pumped);
             });
 
             // the Dowsing Rod on the slime chunk, then next door
@@ -165,15 +177,14 @@ public class OozeClientGameTest implements FabricClientGameTest {
                     info.addToGoggleTooltip(lines, false);
                 return lines.stream().map(net.minecraft.network.chat.Component::getString).toList();
             });
-            check(goggles.stream().anyMatch(l -> l.contains("Pumping 20 mB/s of Liquid Slime"))
-                && goggles.stream().anyMatch(l -> l.contains("Liquid Slime")), "goggles on the well " + goggles);
+            check(goggles.stream().anyMatch(l -> l.contains("Pumping 5 mB/s of Liquid Slime"))
+                && goggles.stream().anyMatch(l -> l.contains("tapped out: 24%")), "goggles on the well " + goggles);
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                     new ItemStack(com.zurrtum.create.AllItems.GOGGLES));
-                // at the post: goggles on any of its blocks show the well
-                look(player, new Vec3(slimeWell.getX() + 3.5, Y1 + 0.6, slimeWell.getZ() + 4.2),
-                    new Vec3(slimeWell.getX() + 0.5, Y1 + 0.6, slimeWell.getZ() + 1.5));
+                look(player, new Vec3(slimeWell.getX() + 2.8, Y1 + 0.9, slimeWell.getZ() + 2.6),
+                    Vec3.atCenterOf(slimeWell));
             });
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
@@ -181,30 +192,18 @@ public class OozeClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(20);
             context.takeScreenshot("ooze_well_goggles");
-            // the beam rocking: three frames a sixth of a turn apart (a turn is 75 ticks at 16 RPM)
+            // the chamber stroking: three frames a sixth of a turn apart (a turn is 75 ticks at 16 RPM)
             context.runOnClient(mc -> {
                 if (!mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
-            server.runOnServer(s -> look(player(s), new Vec3(slimeWell.getX() + 4.5, Y1 + 0.8, slimeWell.getZ() + 1.5),
-                new Vec3(slimeWell.getX() + 0.5, Y1 + 0.9, slimeWell.getZ() + 1.5)));
+            server.runOnServer(s -> look(player(s), new Vec3(slimeWell.getX() + 2.6, Y1 + 0.4, slimeWell.getZ() + 0.5),
+                Vec3.atCenterOf(slimeWell)));
             context.waitTicks(10);
             for (int frame = 0; frame < 3; frame++) {
-                context.takeScreenshot("ooze_well_beam_" + frame);
+                context.takeScreenshot("ooze_well_stroke_" + frame);
                 context.waitTicks(12);
             }
-            // breaking any block of a well breaks all of it, and it drops itself
-            server.runOnServer(s -> {
-                s.overworld().destroyBlock(OozeWellPart.POST_TOP.from(plainWell, Direction.SOUTH), true);
-                boolean gone = true;
-                for (OozeWellPart part : OozeWellPart.values())
-                    gone &= s.overworld().getBlockState(part.from(plainWell, Direction.SOUTH)).isAir();
-                check(gone, "breaking the post's top breaks the whole well");
-            });
-            context.waitTicks(2);
-            server.runOnServer(s -> check(!s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                new net.minecraft.world.phys.AABB(plainWell).inflate(4), e -> e.getItem().is(StickyItems.OOZE_WELL))
-                .isEmpty(), "and drops an Ooze Well"));
         }
         if (!failures.isEmpty())
             throw new AssertionError("Ooze test failed: " + failures);
@@ -222,6 +221,11 @@ public class OozeClientGameTest implements FabricClientGameTest {
     /** Millibuckets of {@code fluid} in the well's tank. */
     private static int holds(OozeWellBlockEntity well, Fluid fluid) {
         return well.tank.getFluid().getFluid().isSame(fluid) ? well.tank.getFluid().getAmount() / OozeTank.MB : 0;
+    }
+
+    /** Whether pipes find a fluid inventory at the well from {@code side}. */
+    private static boolean fluidAt(MinecraftServer s, BlockPos well, Direction side) {
+        return com.zurrtum.create.foundation.fluid.FluidHelper.getFluidInventory(s.overworld(), well, side) != null;
     }
 
     private static ServerPlayer player(MinecraftServer server) {

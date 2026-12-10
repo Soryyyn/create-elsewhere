@@ -1,19 +1,11 @@
 {
   "variants": {
-    "facing=north": {
+    "axis=x": {
       "model": "create_sticky:block/ooze_well/block"
     },
-    "facing=east": {
+    "axis=z": {
       "model": "create_sticky:block/ooze_well/block",
       "y": 90
-    },
-    "facing=south": {
-      "model": "create_sticky:block/ooze_well/block",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "create_sticky:block/ooze_well/block",
-      "y": 270
     }
   }
 }

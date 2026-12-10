@@ -255,9 +255,9 @@
   "create_sticky.goggles.heat.heated": "Heated",
   "create_sticky.goggles.magma_burner.network_paused": "Paused: its heat network is cold",
   "block.create_sticky.ooze_well": "Ooze Well",
-  "block.create_sticky.ooze_well.tooltip.summary": "A _pumpjack_, 3 blocks long and 2 tall, reaching away from you. It pumps _Liquid Slime_ up on a _slime chunk_ and _Liquid Magma_ in the _basalt deltas_; anywhere else it finds nothing.",
+  "block.create_sticky.ooze_well.tooltip.summary": "A _well pump_: on a _slime chunk_ it pumps up _Liquid Slime_, in the _basalt deltas_ _Liquid Magma_; anywhere else it finds nothing. Its glass chamber strokes once a turn.",
   "block.create_sticky.ooze_well.tooltip.condition1": "When turned",
-  "block.create_sticky.ooze_well.tooltip.behaviour1": "Turned by a shaft at the back of its _crank box_, it pumps _1 mB_ a tick for every _16 RPM_ into a _1000 mB_ tank. Take it out at the _wellhead_ in front with a _Mechanical Pump_ and pipes.",
+  "block.create_sticky.ooze_well.tooltip.behaviour1": "Pumps _1 mB_ a tick for every _16 RPM_ into a _1000 mB_ tank; pipes take it at the _flanges_ on its sides. A chunk gives its wells _80 mB/s_ in all: more wells share it.",
   "item.create_sticky.dowsing_rod": "Dowsing Rod",
   "item.create_sticky.dowsing_rod.tooltip.summary": "Two sticks with sticky tips that twitch over _slime_ and _magma_, where an _Ooze Well_ would pump.",
   "item.create_sticky.dowsing_rod.tooltip.condition1": "When used",
@@ -272,6 +272,5 @@
   "create_sticky.goggles.ooze_well.pumping": "Pumping %s mB/s of %s",
   "create_sticky.goggles.ooze_well.still": "Still: turn it to pump %s",
   "create_sticky.goggles.ooze_well.nothing": "Nothing below: no slime chunk or basalt deltas",
-  "block.create_sticky.ooze_well_part": "Ooze Well",
-  "block.create_sticky.ooze_wellhead": "Ooze Well"
+  "create_sticky.goggles.ooze_well.shared": "The chunk is tapped out: %s%% of its pace"
 }

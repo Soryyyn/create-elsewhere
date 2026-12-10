@@ -1,63 +1,218 @@
 {
   "textures": {
     "casing": "create:block/andesite_casing",
-    "frame": "minecraft:block/stripped_dark_oak_log",
-    "pipe": "minecraft:block/iron_block",
-    "slime": "minecraft:block/slime_block",
+    "gearbox": "create:block/gearbox",
+    "copper": "create:block/copper_casing",
+    "flange": "minecraft:block/copper_block",
+    "glass": "create_sticky:block/apiary_glass",
+    "iron": "minecraft:block/iron_block",
     "particle": "create:block/andesite_casing"
   },
   "elements": [
     {
-      "name": "base",
+      "name": "housing",
       "from": [
+        1,
         0,
+        0.5
+      ],
+      "to": [
+        15,
+        10.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing",
+          "uv": [
+            1,
+            5.5,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#casing",
+          "uv": [
+            1,
+            5.5,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#casing",
+          "uv": [
+            1,
+            0.5,
+            15,
+            15.5
+          ]
+        },
+        "down": {
+          "texture": "#casing",
+          "uv": [
+            1,
+            0.5,
+            15,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "housing_ends",
+      "from": [
+        1,
         0,
+        0.5
+      ],
+      "to": [
+        15,
+        10.5,
+        15.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            0.5,
+            5.5,
+            15.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#gearbox",
+          "uv": [
+            0.5,
+            5.5,
+            15.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "flange_n",
+      "from": [
+        4.5,
+        2,
         0
       ],
       "to": [
-        16,
-        3,
+        11.5,
+        9,
+        0.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#flange",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "flange_s",
+      "from": [
+        4.5,
+        2,
+        15.5
+      ],
+      "to": [
+        11.5,
+        9,
         16
       ],
       "faces": {
         "north": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ]
         },
         "south": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ]
         },
         "east": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ]
         },
         "west": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
             16,
-            3
+            16
           ]
         },
         "up": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
@@ -66,7 +221,7 @@
           ]
         },
         "down": {
-          "texture": "#casing",
+          "texture": "#flange",
           "uv": [
             0,
             0,
@@ -77,208 +232,139 @@
       }
     },
     {
-      "name": "crank_box",
+      "name": "stem",
       "from": [
-        4,
-        3,
-        2
+        7,
+        10.5,
+        7
       ],
       "to": [
+        9,
         12,
-        10,
-        14
+        9
       ],
       "faces": {
         "north": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            7
+            7,
+            4,
+            9,
+            5.5
           ]
         },
         "south": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            7
+            7,
+            4,
+            9,
+            5.5
           ]
         },
         "east": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            12,
-            7
+            7,
+            4,
+            9,
+            5.5
           ]
         },
         "west": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            12,
-            7
+            7,
+            4,
+            9,
+            5.5
           ]
         },
         "up": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            12
+            7,
+            7,
+            9,
+            9
           ]
         },
         "down": {
-          "texture": "#casing",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            12
+            7,
+            7,
+            9,
+            9
           ]
         }
       }
     },
     {
-      "name": "crank_left",
+      "name": "plunger",
       "from": [
-        3,
-        3,
-        4
-      ],
-      "to": [
         4,
-        11,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            1,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            1,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            1,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#frame",
-          "uv": [
-            0,
-            0,
-            1,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "crank_right",
-      "from": [
         12,
-        3,
         4
       ],
       "to": [
-        13,
-        11,
+        12,
+        13.5,
         12
       ],
       "faces": {
         "north": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            1,
-            8
+            4,
+            2.5,
+            12,
+            4
           ]
         },
         "south": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            1,
-            8
+            4,
+            2.5,
+            12,
+            4
           ]
         },
         "east": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            4,
+            2.5,
+            12,
+            4
           ]
         },
         "west": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            4,
+            2.5,
+            12,
+            4
           ]
         },
         "up": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            1,
-            8
+            4,
+            4,
+            12,
+            12
           ]
         },
         "down": {
-          "texture": "#frame",
+          "texture": "#iron",
           "uv": [
-            0,
-            0,
-            1,
-            8
+            4,
+            4,
+            12,
+            12
           ]
         }
       }

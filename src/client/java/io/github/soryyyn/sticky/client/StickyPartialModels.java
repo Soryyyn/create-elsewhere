@@ -5,8 +5,8 @@ import io.github.soryyyn.sticky.CreateSticky;
 
 /** Models drawn moving by block entity renderers; made before the models load, so they are baked with the rest. */
 public final class StickyPartialModels {
-    /** The Ooze Well's rocking beam, with its head and counterweight. */
-    public static final PartialModel OOZE_WELL_BEAM = PartialModel.of(CreateSticky.asResource("block/ooze_well/beam"));
+    /** The Ooze Well's pump chamber: copper posts, glass and lid, stroking up and down. */
+    public static final PartialModel OOZE_WELL_CHAMBER = PartialModel.of(CreateSticky.asResource("block/ooze_well/chamber"));
 
     private StickyPartialModels() {
     }

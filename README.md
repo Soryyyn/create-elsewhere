@@ -169,13 +169,14 @@ A magma cube in a cage eats what a factory throws away and heats with it.
 
 Slime chunks and the basalt deltas get a use beyond mob farms.
 
-- **Ooze Well** (iron sheet, shaft, iron sheet over a Mechanical Pump over a fluid pipe). A pumpjack 3 blocks long
-  and 2 tall: placed, it reaches away from you, so it needs that room. The shaft goes in at the back of its crank box,
-  its beam rocks over the samson post once a turn, and the horse head bobs over the wellhead in front. Breaking any of
-  its blocks breaks all of it. On a slime chunk (where slimes spawn) it pumps **Liquid Slime**, in the basalt deltas
-  **Liquid Magma**; anywhere else it finds nothing. It pumps 1 mB a tick for every 16 RPM (256 RPM: 320 mB a second)
-  into its own 1000 mB tank; a Mechanical Pump and pipes take it out at the wellhead. Stress 8 per RPM. Goggles on
-  any of its blocks show what it pumps and how fast, or that there is nothing below.
+- **Ooze Well** (iron sheet, shaft, iron sheet over a Mechanical Pump over a fluid pipe). A well pump: a gearbox with
+  the shaft through it and, on top, a glass pump chamber in copper that strokes up and down over a plunger once a
+  turn, rising a fifth of a block over the well, with what it pumped showing inside. On a slime chunk (where slimes
+  spawn) it pumps **Liquid Slime**, in the basalt deltas **Liquid Magma**; anywhere else it finds nothing. It pumps
+  1 mB a tick for every 16 RPM into its own 1000 mB tank; pipes take it at the copper flanges on its two sides across
+  the shaft. Stress 8 per RPM. A chunk gives all its wells together 80 mB a second (one well at 64 RPM): when more
+  would pump more, each slows alike. Goggles show what it pumps and how fast, or that there is nothing below, and
+  how tapped out the chunk is.
 - **Liquid Slime.** Water, like Create's honey, but thick (Slowness II, slow swimming, you sink very slowly). A press
   compacts 100 mB into a slimeball (and slimeballs into slime blocks, as Create compacts any 3x3 recipe). A heated
   mixer turns 100 mB and a blaze powder into 100 mB of Liquid Magma, as a slimeball and blaze powder make magma
