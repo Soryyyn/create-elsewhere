@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_sticky:item/coil_shaft"
+    "layer0": "create_sticky:item/bendy_shaft"
   }
 }

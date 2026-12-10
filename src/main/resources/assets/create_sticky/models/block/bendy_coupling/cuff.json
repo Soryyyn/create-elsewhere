@@ -1,8 +1,8 @@
 {
   "textures": {
     "goo": "minecraft:block/slime_block",
-    "cage_side": "create_sticky:block/coil_shaft/cage_side",
-    "cage_end": "create_sticky:block/coil_shaft/cage_end",
+    "cage_side": "create_sticky:block/bendy_shaft/cage_side",
+    "cage_end": "create_sticky:block/bendy_shaft/cage_end",
     "particle": "minecraft:block/slime_block"
   },
   "elements": [

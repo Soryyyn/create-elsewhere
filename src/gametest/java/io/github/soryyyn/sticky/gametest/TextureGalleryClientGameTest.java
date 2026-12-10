@@ -104,12 +104,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock -3 " + row + " 47 create:creative_motor[facing=south]",
                 item(0, row, 48, "ooze_well"), item(2, row, 48, "dowsing_rod"), item(4, row, 48, "liquid_slime_bucket"),
                 "fill 6 " + Y + " 48 7 " + Y + " 49 create_sticky:liquid_slime",
-                // step 6c, the Coil Shaft on the same row: a motor's shaft up to an upright shaft, and the item
+                // step 6c, the Bendy Shaft on the same row: a motor's shaft up to an upright shaft, and the item
                 "setblock 9 " + row + " 48 create:creative_motor[facing=east]",
                 "setblock 10 " + row + " 48 create:shaft[axis=x]",
                 "setblock 14 " + (row + 2) + " 48 create:shaft[axis=y]",
                 "setblock 14 " + (row + 3) + " 48 create:shaft[axis=y]",
-                item(16, row, 48, "coil_shaft")))
+                item(16, row, 48, "bendy_shaft")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -131,16 +131,16 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"},
                 {-6, row, 48, "Ooze Well"}, {-3, row, 48, "Turning"}, {0, row, 48, "Ooze Well item"},
                 {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"},
-                {10, row, 48, "Coil Shaft"}, {16, row, 48, "Coil Shaft item"}})
+                {10, row, 48, "Bendy Shaft"}, {16, row, 48, "Bendy Shaft item"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
                     + "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}");
-            // the Coil Shaft hangs from the motor's shaft up to the upright one
-            server.runOnServer(s -> io.github.soryyyn.sticky.coil.CoilShaftItem.join(s.overworld(),
-                new io.github.soryyyn.sticky.coil.CoilShaftItem.End(new BlockPos(10, Y + 1, 48),
+            // the Bendy Shaft hangs from the motor's shaft up to the upright one
+            server.runOnServer(s -> io.github.soryyyn.sticky.bendy.BendyShaftItem.join(s.overworld(),
+                new io.github.soryyyn.sticky.bendy.BendyShaftItem.End(new BlockPos(10, Y + 1, 48),
                     net.minecraft.core.Direction.EAST),
-                new io.github.soryyyn.sticky.coil.CoilShaftItem.End(new BlockPos(14, Y + 3, 48),
+                new io.github.soryyyn.sticky.bendy.BendyShaftItem.End(new BlockPos(14, Y + 3, 48),
                     net.minecraft.core.Direction.DOWN), 3));
             // the hives fill up from left to right: empty, a quarter, half, three quarters, full
             server.runOnServer(s -> {
@@ -254,7 +254,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 13.0, Y + 2.2,
                 54.5, Set.of(), 180, 16, true));
             settle(context);
-            context.takeScreenshot("gallery_coil_row");
+            context.takeScreenshot("gallery_bendy_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

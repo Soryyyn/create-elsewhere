@@ -6,10 +6,10 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.sticky.coil.CoilCouplingBlock;
-import io.github.soryyyn.sticky.coil.CoilCouplingBlockEntity;
-import io.github.soryyyn.sticky.coil.CoilShaftCable;
-import io.github.soryyyn.sticky.coil.CoilShaftItem;
+import io.github.soryyyn.sticky.bendy.BendyCouplingBlock;
+import io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity;
+import io.github.soryyyn.sticky.bendy.BendyShaftCable;
+import io.github.soryyyn.sticky.bendy.BendyShaftItem;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.ArrayList;
@@ -38,13 +38,13 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Coil Shaft: placed with the item between two shaft ends, the far shaft turns the same way at the same speed. How
+ * The Bendy Shaft: placed with the item between two shaft ends, the far shaft turns the same way at the same speed. How
  * far it may bend grows with its length: in line it turns at any speed; bent 90° over 7 blocks it holds 128 RPM and
  * tears when sped past that; turned round over 7 blocks it holds 64 RPM; bent 90° over 2 blocks it tears as soon as
  * it turns. Too long or in the way and it isn't placed. A wrench takes it down and gives the items back; breaking an end
  * drops them. Goggles and the placing preview say how far it bends and how fast it may turn.
  */
-public class CoilShaftClientGameTest implements FabricClientGameTest {
+public class BendyShaftClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final int Y1 = Y + 1;
@@ -103,11 +103,11 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
             commands.forEach(server::runCommand);
             context.waitTicks(5);
 
-            CoilShaftCable.Fit line = CoilShaftCable.Fit.of(LINE_A, Direction.EAST, LINE_B, Direction.WEST);
-            CoilShaftCable.Fit bend = CoilShaftCable.Fit.of(BEND_A, Direction.EAST, BEND_B, Direction.DOWN);
-            CoilShaftCable.Fit loop = CoilShaftCable.Fit.of(LOOP_A, Direction.EAST, LOOP_B, Direction.EAST);
-            CoilShaftCable.Fit kink = CoilShaftCable.Fit.of(KINK_A, Direction.EAST, KINK_B, Direction.DOWN);
-            CoilShaftCable.Fit turn = CoilShaftCable.Fit.of(new BlockPos(28, Y1, 14), Direction.EAST,
+            BendyShaftCable.Fit line = BendyShaftCable.Fit.of(LINE_A, Direction.EAST, LINE_B, Direction.WEST);
+            BendyShaftCable.Fit bend = BendyShaftCable.Fit.of(BEND_A, Direction.EAST, BEND_B, Direction.DOWN);
+            BendyShaftCable.Fit loop = BendyShaftCable.Fit.of(LOOP_A, Direction.EAST, LOOP_B, Direction.EAST);
+            BendyShaftCable.Fit kink = BendyShaftCable.Fit.of(KINK_A, Direction.EAST, KINK_B, Direction.DOWN);
+            BendyShaftCable.Fit turn = BendyShaftCable.Fit.of(new BlockPos(28, Y1, 14), Direction.EAST,
                 new BlockPos(28, Y1, 17), Direction.EAST);
             check(line.maxRpm() == 256 && line.bend() < 1, "in line: no bend, any speed: " + line);
             check(bend.maxRpm() == 128 && bend.bend() > 80 && bend.bend() < 95,
@@ -118,21 +118,21 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
             int[] kinkItems = new int[1];
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                ItemStack stack = new ItemStack(StickyItems.COIL_SHAFT, 16);
+                ItemStack stack = new ItemStack(StickyItems.BENDY_SHAFT, 16);
                 player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                check(s.getRecipeManager().byKey(recipe("crafting/coil_shaft")).isPresent(), "the recipe loads");
+                check(s.getRecipeManager().byKey(recipe("crafting/bendy_shaft")).isPresent(), "the recipe loads");
 
-                check(!use(player, LINE_A, Direction.NORTH) && CoilShaftItem.firstEnd(stack) == null,
+                check(!use(player, LINE_A, Direction.NORTH) && BendyShaftItem.firstEnd(stack) == null,
                     "the side of a shaft is no shaft end");
                 check(!use(player, LINE_A, Direction.WEST), "a shaft end with a motor on it is not free");
-                check(use(player, LINE_A, Direction.EAST) && CoilShaftItem.firstEnd(stack) != null,
+                check(use(player, LINE_A, Direction.EAST) && BendyShaftItem.firstEnd(stack) != null,
                     "the first end is picked");
                 check(use(player, LINE_B, Direction.WEST), "the second end joins them");
                 check(coupling(s, LINE_A, Direction.EAST) && coupling(s, LINE_B, Direction.WEST),
                     "both shafts turned into couplings");
-                check(stack.getCount() == 16 - line.items(), "it took " + line.items() + " Coil Shafts for "
+                check(stack.getCount() == 16 - line.items(), "it took " + line.items() + " Bendy Shafts for "
                     + String.format("%.1f", line.length()) + " blocks of cable, " + stack.getCount() + " left");
-                check(CoilShaftItem.firstEnd(stack) == null, "the item forgot the first end");
+                check(BendyShaftItem.firstEnd(stack) == null, "the item forgot the first end");
 
                 use(player, BEND_A, Direction.EAST);
                 check(use(player, BEND_B, Direction.DOWN), "a bend joins a shaft to an upright one");
@@ -151,7 +151,7 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 player.setShiftKeyDown(true);
                 use(player, new BlockPos(16, Y1, 2), Direction.EAST);
                 player.setShiftKeyDown(false);
-                check(CoilShaftItem.firstEnd(stack) == null, "sneak-use forgets the first end");
+                check(BendyShaftItem.firstEnd(stack) == null, "sneak-use forgets the first end");
                 use(player, new BlockPos(16, Y1, 6), Direction.EAST);
                 check(!use(player, new BlockPos(22, Y1, 6), Direction.WEST)
                     && s.overworld().getBlockState(new BlockPos(22, Y1, 6)).is(AllBlocks.SHAFT),
@@ -175,7 +175,7 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 check(shaft(s, KINK_A, Direction.Axis.X) && shaft(s, KINK_B, Direction.Axis.Y),
                     "the tight bend tore as soon as it turned: both ends are shafts again");
                 check(dropped(s, new AABB(KINK_A).minmax(new AABB(KINK_B)).inflate(3)) == kinkItems[0],
-                    "the tight bend dropped its " + kinkItems[0] + " Coil Shafts");
+                    "the tight bend dropped its " + kinkItems[0] + " Bendy Shafts");
                 check(s.overworld().getBlockEntity(LINE_A) instanceof KineticBlockEntity kinetic
                     && kinetic.calculateStressApplied() > 0, "it costs stress");
                 motor(s, BEND_A, 32);
@@ -196,33 +196,33 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
             // the pictures: both cables, then a close look at the goo, then the bend turning and tearing when sped up
             server.runOnServer(s -> look(player(s), new Vec3(15.5, Y1 + 4.0, 21.5), new Vec3(5.0, Y1 + 1.0, 9.0)));
             context.waitTicks(20);
-            context.takeScreenshot("coil_shaft");
+            context.takeScreenshot("bendy_shaft");
             server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 1.5, 15.0), new Vec3(4.0, Y1 + 0.5, 15.0)));
             context.waitTicks(10);
-            context.takeScreenshot("coil_shaft_loop");
+            context.takeScreenshot("bendy_shaft_loop");
             server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 0.2, 0.2), new Vec3(6.5, Y1 + 0.5, 2.5)));
             context.waitTicks(10);
-            context.takeScreenshot("coil_shaft_close");
+            context.takeScreenshot("bendy_shaft_close");
             server.runOnServer(s -> look(player(s), new Vec3(5.6, Y1 - 0.4, 0.6), new Vec3(4.1, Y1 + 0.5, 2.5)));
             context.waitTicks(10);
-            context.takeScreenshot("coil_cage");
+            context.takeScreenshot("bendy_cage");
             server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 1.0, 0.8), new Vec3(6.8, Y1 + 2.0, 7.0)));
             context.waitTicks(10);
-            context.takeScreenshot("coil_shaft_bend");
+            context.takeScreenshot("bendy_shaft_bend");
             for (int frame = 0; frame < 60; frame++) {
-                context.takeScreenshot(String.format("coil_film_%03d", frame));
+                context.takeScreenshot(String.format("bendy_film_%03d", frame));
                 context.waitTick();
             }
             server.runOnServer(s -> motor(s, BEND_A, 192));
             for (int frame = 60; frame < 90; frame++) {
-                context.takeScreenshot(String.format("coil_film_%03d", frame));
+                context.takeScreenshot(String.format("bendy_film_%03d", frame));
                 context.waitTick();
             }
             server.runOnServer(s -> {
                 check(shaft(s, BEND_A, Direction.Axis.X) && shaft(s, BEND_B, Direction.Axis.Y),
                     "sped up to 192 RPM the bend tore: both ends are shafts again");
                 check(dropped(s, new AABB(BEND_A).minmax(new AABB(BEND_B)).inflate(3)) == bend.items(),
-                    "the bend dropped its " + bend.items() + " Coil Shafts");
+                    "the bend dropped its " + bend.items() + " Bendy Shafts");
             });
 
             // the preview while picking the second end: green in line, yellow round a bend, red for a U-turn
@@ -232,13 +232,13 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
             });
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.COIL_SHAFT, 8));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.BENDY_SHAFT, 8));
                 use(player, new BlockPos(28, Y1, 14), Direction.EAST);
             });
             for (Object[] shot : new Object[][] {
-                {"coil_preview_line", new Vec3(32.0, Y1 + 0.2, 11.5), new Vec3(34.0, Y1 + 0.5, 14.5)},
-                {"coil_preview_bend", new Vec3(31.5, Y1 + 1.2, 11.8), new Vec3(33.5, Y1 + 3.0, 14.5)},
-                {"coil_preview_turn", new Vec3(30.5, Y1 + 0.2, 19.5), new Vec3(29.0, Y1 + 0.5, 17.5)}}) {
+                {"bendy_preview_line", new Vec3(32.0, Y1 + 0.2, 11.5), new Vec3(34.0, Y1 + 0.5, 14.5)},
+                {"bendy_preview_bend", new Vec3(31.5, Y1 + 1.2, 11.8), new Vec3(33.5, Y1 + 3.0, 14.5)},
+                {"bendy_preview_turn", new Vec3(30.5, Y1 + 0.2, 19.5), new Vec3(29.0, Y1 + 0.5, 17.5)}}) {
                 server.runOnServer(s -> look(player(s), (Vec3) shot[1], (Vec3) shot[2]));
                 context.waitTicks(8);
                 context.takeScreenshot((String) shot[0]);
@@ -257,26 +257,26 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
                 check(shaft(s, LINE_A, Direction.Axis.X) && shaft(s, LINE_B, Direction.Axis.X),
                     "wrenched, both ends are shafts again");
                 check(count(player) - had == line.items(), "the wrench gave " + (count(player) - had) + " of "
-                    + line.items() + " Coil Shafts back");
+                    + line.items() + " Bendy Shafts back");
                 // breaking an end drops the cable there, and the other end turns back into a shaft
                 s.overworld().destroyBlock(LOOSE_B, true, player);
             });
             context.waitTicks(5);
             server.runOnServer(s -> {
                 check(shaft(s, LOOSE_A, Direction.Axis.X), "broken at one end, the other is a shaft again");
-                int loose = CoilShaftCable.Fit.of(LOOSE_A, Direction.EAST, LOOSE_B, Direction.WEST).items();
+                int loose = BendyShaftCable.Fit.of(LOOSE_A, Direction.EAST, LOOSE_B, Direction.WEST).items();
                 List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class,
                     new AABB(LOOSE_B).inflate(2));
                 int shafts = drops.stream().filter(e -> e.getItem().is(AllBlocks.SHAFT.asItem()))
                     .mapToInt(e -> e.getItem().getCount()).sum();
                 check(dropped(s, new AABB(LOOSE_B).inflate(2)) == loose && shafts == 1, "it dropped "
-                    + dropped(s, new AABB(LOOSE_B).inflate(2)) + " of " + loose + " Coil Shafts and " + shafts
+                    + dropped(s, new AABB(LOOSE_B).inflate(2)) + " of " + loose + " Bendy Shafts and " + shafts
                     + " shaft");
             });
         }
         if (!failures.isEmpty())
-            throw new AssertionError("Coil Shaft test failed: " + failures);
-        LOGGER.info("Coil Shaft test done");
+            throw new AssertionError("Bendy Shaft test failed: " + failures);
+        LOGGER.info("Bendy Shaft test done");
     }
 
     /** Uses the held item on the face of the block at pos, as a click would; whether it did something. */
@@ -293,13 +293,13 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
 
     private static int dropped(MinecraftServer s, AABB box) {
         return s.overworld().getEntitiesOfClass(ItemEntity.class, box).stream()
-            .filter(e -> e.getItem().is(StickyItems.COIL_SHAFT)).mapToInt(e -> e.getItem().getCount()).sum();
+            .filter(e -> e.getItem().is(StickyItems.BENDY_SHAFT)).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
     private static boolean coupling(MinecraftServer s, BlockPos pos, Direction facing) {
         BlockState state = s.overworld().getBlockState(pos);
-        return state.is(StickyBlocks.COIL_COUPLING) && state.getValue(CoilCouplingBlock.FACING) == facing
-            && s.overworld().getBlockEntity(pos) instanceof CoilCouplingBlockEntity end && end.other() != null;
+        return state.is(StickyBlocks.BENDY_COUPLING) && state.getValue(BendyCouplingBlock.FACING) == facing
+            && s.overworld().getBlockEntity(pos) instanceof BendyCouplingBlockEntity end && end.other() != null;
     }
 
     private static boolean shaft(MinecraftServer s, BlockPos pos, Direction.Axis axis) {
@@ -312,7 +312,7 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
     }
 
     private static int count(ServerPlayer player) {
-        return player.getInventory().countItem(StickyItems.COIL_SHAFT);
+        return player.getInventory().countItem(StickyItems.BENDY_SHAFT);
     }
 
     private static ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipe(String path) {

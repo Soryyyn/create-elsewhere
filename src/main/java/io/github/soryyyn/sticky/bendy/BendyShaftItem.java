@@ -1,4 +1,4 @@
-package io.github.soryyyn.sticky.coil;
+package io.github.soryyyn.sticky.bendy;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
@@ -21,14 +21,14 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Coil Shaft: a slime-sheathed cable that carries rotation like a shaft, but bends. Click the free end of one shaft,
+ * The Bendy Shaft: a slime-sheathed cable that carries rotation like a shaft, but bends. Click the free end of one shaft,
  * then the end of another: the cable hangs between them and both turn at the same speed. Up to 8 blocks of cable, one
  * item per 2 blocks; the more it bends, the slower it may turn before it tears.
  */
-public class CoilShaftItem extends Item {
+public class BendyShaftItem extends Item {
     private static final String FIRST = "create_sticky:first_end";
 
-    public CoilShaftItem(Properties properties) {
+    public BendyShaftItem(Properties properties) {
         super(properties);
     }
 
@@ -74,7 +74,7 @@ public class CoilShaftItem extends Item {
             tell(player, "cleared", ChatFormatting.GRAY);
             return InteractionResult.SUCCESS;
         }
-        if (!CoilCouplingBlock.isFreeShaftEnd(level, pos, face)) {
+        if (!BendyCouplingBlock.isFreeShaftEnd(level, pos, face)) {
             tell(player, "needs_shaft_end", ChatFormatting.RED);
             return InteractionResult.FAIL;
         }
@@ -84,21 +84,21 @@ public class CoilShaftItem extends Item {
             level.playSound(player, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.6f, 1.2f);
             return InteractionResult.SUCCESS;
         }
-        if (!CoilCouplingBlock.isFreeShaftEnd(level, first.pos(), first.face())) {
+        if (!BendyCouplingBlock.isFreeShaftEnd(level, first.pos(), first.face())) {
             pick(stack, null);
             tell(player, "first_end_gone", ChatFormatting.RED);
             return InteractionResult.FAIL;
         }
 
-        CoilShaftCable.Fit fit = CoilShaftCable.Fit.of(first.pos(), first.face(), pos, face);
+        BendyShaftCable.Fit fit = BendyShaftCable.Fit.of(first.pos(), first.face(), pos, face);
         if (fit.tooLong()) {
             if (player != null && !level.isClientSide())
-                player.sendOverlayMessage(Component.translatable("create_sticky.coil_shaft.too_long",
+                player.sendOverlayMessage(Component.translatable("create_sticky.bendy_shaft.too_long",
                     String.format(java.util.Locale.ROOT, "%.1f", fit.length()),
-                    (int) CoilShaftCable.MAX_LENGTH).withStyle(ChatFormatting.RED));
+                    (int) BendyShaftCable.MAX_LENGTH).withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
-        if (CoilShaftCable.between(first.pos(), first.face(), pos, face).blockedAt(level, first.pos(), pos) != null) {
+        if (BendyShaftCable.between(first.pos(), first.face(), pos, face).blockedAt(level, first.pos(), pos) != null) {
             tell(player, "blocked", ChatFormatting.RED);
             return InteractionResult.FAIL;
         }
@@ -106,7 +106,7 @@ public class CoilShaftItem extends Item {
         boolean creative = player != null && player.isCreative();
         if (!creative && stack.getCount() < items) {
             if (player != null && !level.isClientSide())
-                player.sendOverlayMessage(Component.translatable("create_sticky.coil_shaft.needs_items", items)
+                player.sendOverlayMessage(Component.translatable("create_sticky.bendy_shaft.needs_items", items)
                     .withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
@@ -125,11 +125,11 @@ public class CoilShaftItem extends Item {
     /** Turns both shafts into couplings and joins them; the first end draws the cable. */
     public static void join(Level level, End a, End b, int items) {
         KineticBlockEntity.switchToBlockState(level, a.pos(),
-            StickyBlocks.COIL_COUPLING.defaultBlockState().setValue(CoilCouplingBlock.FACING, a.face()));
+            StickyBlocks.BENDY_COUPLING.defaultBlockState().setValue(BendyCouplingBlock.FACING, a.face()));
         KineticBlockEntity.switchToBlockState(level, b.pos(),
-            StickyBlocks.COIL_COUPLING.defaultBlockState().setValue(CoilCouplingBlock.FACING, b.face()));
-        if (level.getBlockEntity(a.pos()) instanceof CoilCouplingBlockEntity endA
-            && level.getBlockEntity(b.pos()) instanceof CoilCouplingBlockEntity endB) {
+            StickyBlocks.BENDY_COUPLING.defaultBlockState().setValue(BendyCouplingBlock.FACING, b.face()));
+        if (level.getBlockEntity(a.pos()) instanceof BendyCouplingBlockEntity endA
+            && level.getBlockEntity(b.pos()) instanceof BendyCouplingBlockEntity endB) {
             endA.link(b.pos(), true, items);
             endB.link(a.pos(), false, items);
         }
@@ -137,7 +137,7 @@ public class CoilShaftItem extends Item {
 
     private static void tell(@Nullable Player player, String key, ChatFormatting color) {
         if (player != null && !player.level().isClientSide())
-            player.sendOverlayMessage(Component.translatable("create_sticky.coil_shaft." + key).withStyle(color));
+            player.sendOverlayMessage(Component.translatable("create_sticky.bendy_shaft." + key).withStyle(color));
     }
 
     @Override

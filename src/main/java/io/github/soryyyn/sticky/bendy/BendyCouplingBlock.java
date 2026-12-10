@@ -1,4 +1,4 @@
-package io.github.soryyyn.sticky.coil;
+package io.github.soryyyn.sticky.bendy;
 
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllShapes;
@@ -28,11 +28,11 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A shaft end a Coil Shaft hangs from: the shaft with a caged collar of slime on the end the cable leaves from ({@code FACING}). It turns
+ * A shaft end a Bendy Shaft hangs from: the shaft with a caged collar of slime on the end the cable leaves from ({@code FACING}). It turns
  * with the shaft behind it and with the coupling at the cable's other end. A wrench takes the cable down and turns
  * both ends back into plain shafts; breaking one end does the same and drops the cable.
  */
-public class CoilCouplingBlock extends DirectionalKineticBlock implements IBE<CoilCouplingBlockEntity> {
+public class BendyCouplingBlock extends DirectionalKineticBlock implements IBE<BendyCouplingBlockEntity> {
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
@@ -48,11 +48,11 @@ public class CoilCouplingBlock extends DirectionalKineticBlock implements IBE<Co
         }
     }
 
-    public CoilCouplingBlock(Properties properties) {
+    public BendyCouplingBlock(Properties properties) {
         super(properties);
     }
 
-    /** Whether a Coil Shaft can hang from this face of the block at pos: a plain shaft's end with nothing turning on it. */
+    /** Whether a Bendy Shaft can hang from this face of the block at pos: a plain shaft's end with nothing turning on it. */
     public static boolean isFreeShaftEnd(LevelReader level, BlockPos pos, Direction face) {
         BlockState state = level.getBlockState(pos);
         if (!state.is(AllBlocks.SHAFT) || state.getValue(RotatedPillarKineticBlock.AXIS) != face.getAxis())
@@ -93,14 +93,14 @@ public class CoilCouplingBlock extends DirectionalKineticBlock implements IBE<Co
 
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(StickyItems.COIL_SHAFT);
+        return new ItemStack(StickyItems.BENDY_SHAFT);
     }
 
     /** Takes the cable down: both ends turn back into shafts, the cable goes back to the player. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
-        if (!level.isClientSide() && level.getBlockEntity(context.getClickedPos()) instanceof CoilCouplingBlockEntity
+        if (!level.isClientSide() && level.getBlockEntity(context.getClickedPos()) instanceof BendyCouplingBlockEntity
             coupling)
             coupling.takeDown(context.getPlayer());
         return InteractionResult.SUCCESS;
@@ -112,12 +112,12 @@ public class CoilCouplingBlock extends DirectionalKineticBlock implements IBE<Co
     }
 
     @Override
-    public Class<CoilCouplingBlockEntity> getBlockEntityClass() {
-        return CoilCouplingBlockEntity.class;
+    public Class<BendyCouplingBlockEntity> getBlockEntityClass() {
+        return BendyCouplingBlockEntity.class;
     }
 
     @Override
-    public BlockEntityType<? extends CoilCouplingBlockEntity> getBlockEntityType() {
-        return StickyBlockEntityTypes.COIL_COUPLING;
+    public BlockEntityType<? extends BendyCouplingBlockEntity> getBlockEntityType() {
+        return StickyBlockEntityTypes.BENDY_COUPLING;
     }
 }

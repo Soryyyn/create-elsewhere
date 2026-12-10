@@ -1,4 +1,4 @@
-package io.github.soryyyn.sticky.client.coil;
+package io.github.soryyyn.sticky.client.bendy;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,9 +12,9 @@ import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityVisual;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.client.StickyPartialModels;
-import io.github.soryyyn.sticky.coil.CoilCouplingBlock;
-import io.github.soryyyn.sticky.coil.CoilCouplingBlockEntity;
-import io.github.soryyyn.sticky.coil.CoilShaftCable;
+import io.github.soryyyn.sticky.bendy.BendyCouplingBlock;
+import io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity;
+import io.github.soryyyn.sticky.bendy.BendyShaftCable;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -38,18 +38,18 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Coil Shaft end: Create's shaft turning through it with a square collar of slime on its end, and, from the end that
+ * A Bendy Shaft end: Create's shaft turning through it with a square collar of slime on its end, and, from the end that
  * draws it, the cable to the other end: a shaft drawn out of a slime block, Create's axle inside a square shell of
  * slime, both turning together. The shell swells and thins in slow waves and hangs a little below the shaft in the
  * middle. The cable is twisted a little along its length so it meets the far shaft square on.
  */
-public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlockEntity, CoilCouplingRenderer.State> {
-    /** The shaft inside: Create's axle, unless {@code create_sticky:block/coil_shaft/core} is painted. */
+public class BendyCouplingRenderer implements BlockEntityRenderer<BendyCouplingBlockEntity, BendyCouplingRenderer.State> {
+    /** The shaft inside: Create's axle, unless {@code create_sticky:block/bendy_shaft/core} is painted. */
     private static final StitchedSprite AXLE = new StitchedSprite(Identifier.parse("create:block/axis"));
-    private static final StitchedSprite CORE = new StitchedSprite(CreateSticky.asResource("block/coil_shaft/core"));
-    /** The goo round it: slime, unless {@code create_sticky:block/coil_shaft/goo} is painted. */
+    private static final StitchedSprite CORE = new StitchedSprite(CreateSticky.asResource("block/bendy_shaft/core"));
+    /** The goo round it: slime, unless {@code create_sticky:block/bendy_shaft/goo} is painted. */
     private static final StitchedSprite SLIME = new StitchedSprite(Identifier.parse("minecraft:block/slime_block"));
-    private static final StitchedSprite GOO = new StitchedSprite(CreateSticky.asResource("block/coil_shaft/goo"));
+    private static final StitchedSprite GOO = new StitchedSprite(CreateSticky.asResource("block/bendy_shaft/goo"));
     /** Half the shaft's width: 4 px across, as Create's shaft. */
     private static final float CORE_HALF = 2f / 16;
     /** Half the slime shell's width: 8 px across. */
@@ -61,7 +61,7 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
     /** Cable pieces per block of length: each piece shows a quarter of the textures. */
     private static final int PIECES_PER_BLOCK = 4;
 
-    public CoilCouplingRenderer(BlockEntityRendererProvider.Context context) {
+    public BendyCouplingRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     /** Loads the sprites' class before the atlases are stitched. */
@@ -89,12 +89,12 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
     }
 
     @Override
-    public void extractRenderState(CoilCouplingBlockEntity coupling, State state, float partialTick, Vec3 camera,
+    public void extractRenderState(BendyCouplingBlockEntity coupling, State state, float partialTick, Vec3 camera,
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         Level level = SmartBlockEntityRenderer.extractBase(coupling, state, crumbling);
         CardinalLighting lighting = SmartBlockEntityRenderer.getCardinalLighting(level);
         BlockState blockState = coupling.getBlockState();
-        state.facing = blockState.getValue(CoilCouplingBlock.FACING);
+        state.facing = blockState.getValue(BendyCouplingBlock.FACING);
         int light = level != null ? LightCoordsUtil.getLightCoords(level, coupling.getBlockPos())
             : LightCoordsUtil.FULL_BRIGHT;
         int tint = KineticBlockEntityRenderer.getTintColor(coupling);
@@ -102,14 +102,14 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
             .cardinalLighting(lighting).light(light).color(tint).extractRenderState();
         state.shaftFront = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, blockState, state.facing)
             .cardinalLighting(lighting).light(light).color(tint).extractRenderState();
-        state.blob = CachedBuffers.partial(StickyPartialModels.COIL_COUPLING_CUFF, blockState).cardinalLighting(lighting)
+        state.blob = CachedBuffers.partial(StickyPartialModels.BENDY_COUPLING_CUFF, blockState).cardinalLighting(lighting)
             .light(light).extractRenderState();
         float time = AnimationTickHolder.getRenderTime(level);
         Direction.Axis axis = state.facing.getAxis();
         float offset = KineticBlockEntityVisual.rotationOffset(blockState, axis, coupling.getBlockPos());
         state.angle = (KineticBlockEntityRenderer.getProgress(time, coupling.getSpeed()) + offset) % 360;
         state.cable = null;
-        CoilShaftCable cable = coupling.drawsCable() ? coupling.cable() : null;
+        BendyShaftCable cable = coupling.drawsCable() ? coupling.cable() : null;
         if (cable != null && level != null && coupling.other() != null) {
             // the far shaft's angle, to meet it square on: only where it turns the same way about the cable, as it
             // does unless both shafts face the same way
@@ -117,9 +117,9 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
             BlockState far = level.getBlockState(farPos);
             Direction farFace = null;
             float farAngle = 0;
-            if (level.getBlockEntity(farPos) instanceof CoilCouplingBlockEntity farEnd
-                && far.hasProperty(CoilCouplingBlock.FACING) && far.getValue(CoilCouplingBlock.FACING) != state.facing) {
-                farFace = far.getValue(CoilCouplingBlock.FACING);
+            if (level.getBlockEntity(farPos) instanceof BendyCouplingBlockEntity farEnd
+                && far.hasProperty(BendyCouplingBlock.FACING) && far.getValue(BendyCouplingBlock.FACING) != state.facing) {
+                farFace = far.getValue(BendyCouplingBlock.FACING);
                 farAngle = KineticBlockEntityRenderer.getProgress(time, farEnd.getSpeed())
                     + KineticBlockEntityVisual.rotationOffset(far, farFace.getAxis(), farPos);
             }
@@ -169,7 +169,7 @@ public class CoilCouplingRenderer implements BlockEntityRenderer<CoilCouplingBlo
      * along the way to meet the far shaft's square.
      */
     record Cable(Tube core, Tube shell) {
-        static Cable of(CoilShaftCable cable, BlockPos origin, Level level, float spinDegrees, float time,
+        static Cable of(BendyShaftCable cable, BlockPos origin, Level level, float spinDegrees, float time,
             @Nullable Direction farFace, float farDegrees) {
             int pieces = Math.max(4, Mth.ceil(cable.length() * PIECES_PER_BLOCK));
             Vec3 base = Vec3.atLowerCornerOf(origin);

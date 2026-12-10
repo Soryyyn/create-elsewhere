@@ -100,13 +100,13 @@ public class CreateStickyClient implements ClientModInitializer {
             StickyBlockEntityTypes.OOZE_WELL, io.github.soryyyn.sticky.client.ooze.OozeWellRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_WELL,
             io.github.soryyyn.sticky.client.ooze.OozeWellTooltipBehaviour::new);
-        // Coil Shaft: the turning shaft and cuff at each end, and the cable hanging between them
+        // Bendy Shaft: the turning shaft and cuff at each end, and the cable hanging between them
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.COIL_COUPLING, io.github.soryyyn.sticky.client.coil.CoilCouplingRenderer::new);
-        io.github.soryyyn.sticky.client.coil.CoilShaftPreview.register();
-        io.github.soryyyn.sticky.client.coil.CoilCouplingRenderer.init();
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.COIL_COUPLING,
-            io.github.soryyyn.sticky.client.coil.CoilCouplingTooltipBehaviour::new);
+            StickyBlockEntityTypes.BENDY_COUPLING, io.github.soryyyn.sticky.client.bendy.BendyCouplingRenderer::new);
+        io.github.soryyyn.sticky.client.bendy.BendyShaftPreview.register();
+        io.github.soryyyn.sticky.client.bendy.BendyCouplingRenderer.init();
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.BENDY_COUPLING,
+            io.github.soryyyn.sticky.client.bendy.BendyCouplingTooltipBehaviour::new);
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);

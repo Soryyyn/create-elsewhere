@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:item/coil_shaft"
+    "model": "create_sticky:item/bendy_shaft"
   }
 }

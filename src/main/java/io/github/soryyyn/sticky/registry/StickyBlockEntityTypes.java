@@ -42,10 +42,10 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.OozeWellBlockEntity::new,
                 StickyBlocks.OOZE_WELL).build());
 
-    public static final BlockEntityType<io.github.soryyyn.sticky.coil.CoilCouplingBlockEntity> COIL_COUPLING =
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("coil_coupling"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.coil.CoilCouplingBlockEntity::new,
-                StickyBlocks.COIL_COUPLING).build());
+    public static final BlockEntityType<io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity> BENDY_COUPLING =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("bendy_coupling"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity::new,
+                StickyBlocks.BENDY_COUPLING).build());
 
     private StickyBlockEntityTypes() {
     }

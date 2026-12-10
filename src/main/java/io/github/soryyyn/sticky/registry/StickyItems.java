@@ -77,8 +77,8 @@ public final class StickyItems {
     public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",
         properties -> new io.github.soryyyn.sticky.ooze.DowsingRodItem(properties.stacksTo(1)));
     /** A bendy shaft: click two shaft ends up to 16 blocks apart, one item per 4 blocks of cable. */
-    public static final io.github.soryyyn.sticky.coil.CoilShaftItem COIL_SHAFT = register("coil_shaft",
-        io.github.soryyyn.sticky.coil.CoilShaftItem::new);
+    public static final io.github.soryyyn.sticky.bendy.BendyShaftItem BENDY_SHAFT = register("bendy_shaft",
+        io.github.soryyyn.sticky.bendy.BendyShaftItem::new);
 
     private StickyItems() {
     }

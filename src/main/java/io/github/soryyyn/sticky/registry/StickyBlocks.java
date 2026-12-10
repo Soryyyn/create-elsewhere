@@ -82,9 +82,9 @@ public final class StickyBlocks {
             .pushReaction(PushReaction.IMMOVEABLE)
             .noOcclusion());
 
-    /** A shaft end a Coil Shaft hangs from; the Coil Shaft item makes it from a plain shaft. */
-    public static final io.github.soryyyn.sticky.coil.CoilCouplingBlock COIL_COUPLING = register("coil_coupling",
-        io.github.soryyyn.sticky.coil.CoilCouplingBlock::new, BlockBehaviour.Properties.of()
+    /** A shaft end a Bendy Shaft hangs from; the Bendy Shaft item makes it from a plain shaft. */
+    public static final io.github.soryyyn.sticky.bendy.BendyCouplingBlock BENDY_COUPLING = register("bendy_coupling",
+        io.github.soryyyn.sticky.bendy.BendyCouplingBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)
             .sound(SoundType.SLIME_BLOCK)
             .strength(1.5F)

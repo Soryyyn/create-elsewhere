@@ -1,7 +1,7 @@
-"""Placeholder art for step 6c, to repaint: the Coil Shaft item (a coiled slime-sheathed cable with iron ends) and the
+"""Placeholder art for step 6c, to repaint: the Bendy Shaft item (a coiled slime-sheathed cable with iron ends) and the
 iron cage round the slime collar on each end (cage_side: the band, bars and posts, 12 x 7 px in the middle top;
 cage_end: the ring round the cable, 12 x 12 px in the middle). Skips files already there. The cable itself is drawn
-with Create's axle and vanilla's slime textures unless textures/block/coil_shaft/{core,goo}.png are painted."""
+with Create's axle and vanilla's slime textures unless textures/block/bendy_shaft/{core,goo}.png are painted."""
 import math
 import os
 import sys
@@ -86,8 +86,8 @@ def cage_end():
 
 
 def main():
-    for rel, make in (('item/coil_shaft.png', item), ('block/coil_shaft/cage_side.png', cage_side),
-                      ('block/coil_shaft/cage_end.png', cage_end)):
+    for rel, make in (('item/bendy_shaft.png', item), ('block/bendy_shaft/cage_side.png', cage_side),
+                      ('block/bendy_shaft/cage_end.png', cage_end)):
         path = os.path.join(OUT, rel)
         if os.path.exists(path):
             print('kept', path)
