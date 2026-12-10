@@ -1,7 +1,0 @@
-{
-  "parent": "create:block/fluid_pipe/connection/west",
-  "textures": {
-    "0": "create:block/pipes_heat_iron",
-    "particle": "create:block/pipes_heat_iron"
-  }
-}

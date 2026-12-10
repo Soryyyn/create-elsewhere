@@ -40,15 +40,13 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final int MAX_SCENE_TICKS = 6000;
     private static final int SHOT_EVERY = 100;
     /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a bee in flight. */
-    private static final Map<String, List<Integer>> EXTRA_SHOTS = Map.of(
-        "slime_rebounder", List.of(380, 392, 405, 418));
+    private static final Map<String, List<Integer>> EXTRA_SHOTS = Map.of();
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
         SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
         SCREENS.put(StickyItems.WAX_GREASE, 1);
-        SCREENS.put(StickyItems.SLIME_REBOUNDER, 1);
     }
 
     private final List<String> failures = new ArrayList<>();

@@ -6,9 +6,6 @@
     "ChassisHoneyMixin",
     "CopperGolemAccessor",
     "DeployerCylinderCopyMixin",
-    "EjectorPlacementMixin",
-    "EntityEjectorFlightMixin",
-    "EntityLauncherMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
     "ThickFluidMixin"

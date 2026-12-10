@@ -7,7 +7,6 @@
     "KineticTooltipGreaseMixin",
     "PalettedSpriteAnimationMixin",
     "LazyLoadedImageAccessor",
-    "EjectorTargetHandlerMixin",
     "SpriteLoaderHoneyLookMixin",
     "SpriteContentsHoneyLookMixin"
   ],

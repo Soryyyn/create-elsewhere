@@ -8,22 +8,7 @@
       ],
       "palette_key": "create_sticky:honey_key",
       "permutations": {
-        "molten_wax": "create_sticky:molten_wax",
-        "liquid_magma": "create_sticky:liquid_magma",
-        "liquid_slime": "create_sticky:liquid_slime"
-      }
-    },
-    {
-      "type": "minecraft:paletted_permutations",
-      "textures": [
-        "create:block/pipes",
-        "create:block/pipes_connected"
-      ],
-      "palette_key": "create_sticky:heat_pipe_key",
-      "permutations": {
-        "heat_iron": "create_sticky:heat_iron",
-        "heat_iron_hot": "create_sticky:heat_iron_hot",
-        "heat_iron_superheated": "create_sticky:heat_iron_superheated"
+        "molten_wax": "create_sticky:molten_wax"
       }
     }
   ]

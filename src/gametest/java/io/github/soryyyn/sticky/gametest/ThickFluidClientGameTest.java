@@ -21,14 +21,14 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Molten Wax is water like Create's honey (you swim in it, it puts fire out) and Liquid Magma is lava (it sets you on
- * fire and burns you, water hardens it into magma blocks); both are thick: Slowness II, and you sink very slowly.
+ * Molten Wax is water like Create's honey (you swim in it, it puts fire out), and thick: Slowness II, and you sink very
+ * slowly.
  */
 public class ThickFluidClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
-    /** The pools: 3 by 3, 4 deep, their top level with the floor; wax at x 0..2, magma at x 5..7. */
-    private static final int WAX_X = 0, MAGMA_X = 5;
+    /** The pool: 3 by 3, 4 deep, its top level with the floor, at x 0..2. */
+    private static final int WAX_X = 0;
 
     private final List<String> failures = new ArrayList<>();
 
@@ -47,20 +47,16 @@ public class ThickFluidClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -3 " + (Y - 5) + " -3 10 " + Y + " 5 minecraft:smooth_stone",
                 "fill -3 " + (Y + 1) + " -3 10 " + (Y + 8) + " 5 minecraft:air",
-                pool(WAX_X, "create_sticky:molten_wax"), pool(MAGMA_X, "create_sticky:liquid_magma"),
+                pool(WAX_X, "create_sticky:molten_wax"),
                 "tp @a 3 " + (Y + 1) + " 8"))
                 server.runCommand(command);
             server.runOnServer(s -> {
                 check(StickyFluids.MOLTEN_WAX.defaultFluidState().is(FluidTags.WATER)
                     && StickyFluids.FLOWING_MOLTEN_WAX.defaultFluidState().is(FluidTags.WATER),
                     "Molten Wax is water, like Create's honey");
-                check(StickyFluids.LIQUID_MAGMA.defaultFluidState().is(FluidTags.LAVA)
-                    && StickyFluids.FLOWING_LIQUID_MAGMA.defaultFluidState().is(FluidTags.LAVA),
-                    "Liquid Magma is lava");
             });
-            // a zombie in each, under the surface (zombies don't swim up)
+            // a zombie in it, under the surface (zombies don't swim up)
             server.runCommand("summon minecraft:zombie " + (WAX_X + 1.5) + " " + (Y - 2) + " 1.5 {PersistenceRequired:1b}");
-            server.runCommand("summon minecraft:zombie " + (MAGMA_X + 1.5) + " " + (Y - 2) + " 1.5 {PersistenceRequired:1b}");
             context.waitTicks(10);
 
             double[] waxY = new double[1];
@@ -68,12 +64,10 @@ public class ThickFluidClientGameTest implements FabricClientGameTest {
             for (int i = 0; i < 10; i++) {
                 context.waitTicks(1);
                 server.runOnServer(s -> {
-                    for (int x : new int[] {WAX_X, MAGMA_X}) {
-                        Zombie zombie = zombie(s, x);
-                        if (zombie.getDeltaMovement().y < -ThickFluids.SINK - 1e-6)
-                            check(false, "sinks no faster than " + ThickFluids.SINK + " a tick: "
-                                + zombie.getDeltaMovement().y + " at x " + x);
-                    }
+                    Zombie zombie = zombie(s, WAX_X);
+                    if (zombie.getDeltaMovement().y < -ThickFluids.SINK - 1e-6)
+                        check(false, "sinks no faster than " + ThickFluids.SINK + " a tick: "
+                            + zombie.getDeltaMovement().y);
                 });
             }
             server.runOnServer(s -> {
@@ -82,18 +76,8 @@ public class ThickFluidClientGameTest implements FabricClientGameTest {
                 check(slownessII(wax), "Molten Wax slows: " + wax.getEffect(MobEffects.SLOWNESS));
                 check(waxY[0] - wax.getY() <= 10 * ThickFluids.SINK + 0.05, "sinks very slowly: "
                     + waxY[0] + " -> " + wax.getY());
-                Zombie magma = zombie(s, MAGMA_X);
-                check(magma.isInLava() && magma.isOnFire(), "in Liquid Magma: in lava and on fire");
-                check(magma.getHealth() < magma.getMaxHealth(), "Liquid Magma burns: " + magma.getHealth());
-                check(slownessII(magma), "Liquid Magma slows: " + magma.getEffect(MobEffects.SLOWNESS));
-                look(player(s), new Vec3(3.5, Y + 3.5, 7.5), new Vec3(3.5, Y - 1, 1.5));
+                look(player(s), new Vec3(1.5, Y + 3.5, 7.5), new Vec3(1.5, Y - 1, 1.5));
             });
-            // water beside a source of it: a magma block (lava would make obsidian)
-            server.runCommand("setblock " + (MAGMA_X + 3) + " " + Y + " 1 minecraft:water");
-            context.waitTicks(2);
-            server.runOnServer(s -> check(s.overworld().getBlockState(new net.minecraft.core.BlockPos(MAGMA_X + 2, Y, 1))
-                .is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK), "water hardens Liquid Magma into a magma block: "
-                + s.overworld().getBlockState(new net.minecraft.core.BlockPos(MAGMA_X + 2, Y, 1))));
             context.waitTicks(10);
             context.takeScreenshot("thick_fluids");
         }

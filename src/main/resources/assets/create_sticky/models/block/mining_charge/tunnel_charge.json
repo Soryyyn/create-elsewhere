@@ -1,8 +1,0 @@
-{
-  "parent": "create_sticky:block/mining_charge/base",
-  "textures": {
-    "front": "create_sticky:block/mining_charge/tunnel_front",
-    "side": "create_sticky:block/mining_charge/side",
-    "back": "create_sticky:block/mining_charge/back"
-  }
-}

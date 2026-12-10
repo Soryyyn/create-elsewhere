@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Swimming in Molten Wax or Liquid Magma is slow, and it slows you ({@link ThickFluids}). */
+/** Swimming in Molten Wax is slow, and it slows you ({@link ThickFluids}). */
 @Mixin(LivingEntity.class)
 public class ThickFluidMixin {
     @Inject(method = "travelInFluid", at = @At("TAIL"))

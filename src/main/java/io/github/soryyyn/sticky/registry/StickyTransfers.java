@@ -9,9 +9,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 
 /**
- * Exposes the Apiary's slots (packages in, arrived items out) and honey, and the Detonation Chamber's slots (TNT and
- * batches in, what blasts made out), to Fabric Transfer users (Create Fly itself
- * finds them through the hive block's inventory providers), and the Ooze Well's tank at its flanges to everyone.
+ * Exposes the Apiary's slots (packages in, arrived items out) and honey to Fabric Transfer users (Create Fly itself
+ * finds them through the hive block's inventory providers).
  */
 public final class StickyTransfers {
     private StickyTransfers() {
@@ -24,9 +23,5 @@ public final class StickyTransfers {
             ContainerStorage.of(hive.inventory, side == null ? Direction.UP : side), StickyBlockEntityTypes.APIARY);
         FluidStorage.SIDED.registerForBlockEntity((hive, side) -> FluidInventoryStorage.of(hive.honey(), side),
             StickyBlockEntityTypes.APIARY);
-        // the Ooze Well only at its flanges: Create finds it here too, the block not being an inventory provider
-        FluidStorage.SIDED.registerForBlockEntity((well, side) -> side != null
-                && io.github.soryyyn.sticky.ooze.OozeWellBlock.isOutlet(well.getBlockState(), side)
-                ? FluidInventoryStorage.of(well.tank, side) : null, StickyBlockEntityTypes.OOZE_WELL);
     }
 }

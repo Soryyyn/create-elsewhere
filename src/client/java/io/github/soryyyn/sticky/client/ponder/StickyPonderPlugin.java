@@ -30,15 +30,12 @@ public class StickyPonderPlugin implements PonderPlugin {
             .addStoryBoard("bulk_waxing", HoneyScenes::bulkWaxing);
         items.forComponents(StickyItems.WAX_GREASE, StickyItems.GREASE_TUBE)
             .addStoryBoard("wax_grease", HoneyScenes::grease);
-        items.forComponents(StickyItems.SLIME_REBOUNDER)
-            .addStoryBoard("slime_rebounder", ReboundScenes::rebounding);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(StickyItems.APIARY).add(StickyItems.BUZZER);
-        items.addToTag(AllCreatePonderTags.LOGISTICS).add(StickyItems.SLIME_REBOUNDER);
     }
 
     private static Identifier id(ItemLike item) {

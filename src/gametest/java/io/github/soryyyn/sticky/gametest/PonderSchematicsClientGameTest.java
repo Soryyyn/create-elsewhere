@@ -1,8 +1,6 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
-import io.github.soryyyn.sticky.rebound.SlimeRebounderBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -65,20 +63,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(o.offset(2, 1, 2), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.UP));
                 level.setBlockAndUpdate(o.offset(2, 2, 2), block("create:millstone").defaultBlockState());
-            }),
-            new Schematic("slime_rebounder", new Vec3i(7, 2, 7), (level, o) -> {
-                plate(level, o, 7, null);
-                level.setBlockAndUpdate(o.offset(0, 1, 3), block("create:depot").defaultBlockState());
-                level.setBlockAndUpdate(o.offset(3, 1, 3), StickyBlocks.SLIME_REBOUNDER.defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-                if (level.getBlockEntity(o.offset(3, 1, 3)) instanceof SlimeRebounderBlockEntity rebounder)
-                    rebounder.setTarget(3, 0, Direction.WEST);
-                level.setBlockAndUpdate(o.offset(6, 1, 3), block("create:weighted_ejector").defaultBlockState()
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-                if (level.getBlockEntity(o.offset(6, 1, 3)) instanceof EjectorBlockEntity ejector)
-                    ejector.setTarget(3, 0);
-                level.setBlockAndUpdate(o.offset(6, 1, 4), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.NORTH));
             }));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {

@@ -8,16 +8,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import io.github.soryyyn.sticky.rebound.SlimeRebounderItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class StickyItems {
     public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
-    /** Create's ejector item: sneak-click a block to pick the target before placing it. */
-    public static final SlimeRebounderItem SLIME_REBOUNDER = register("slime_rebounder",
-        properties -> new SlimeRebounderItem(StickyBlocks.SLIME_REBOUNDER, properties.useBlockDescriptionPrefix()));
     /** Lives in an Apiary (4 at most) and flies one stack at a time. */
     public static final Item MECHANICAL_BEE = register("mechanical_bee", properties -> new Item(properties.stacksTo(16)));
     /** Apiary upgrade: its bees fly into, out of and within the Nether. */
@@ -60,32 +56,6 @@ public final class StickyItems {
     public static final Item UNCAPPED_COMB = register("uncapped_comb", properties -> new Item(properties.stacksTo(16)));
     /** The wax caps a saw cuts off a comb; a heated mixer melts them into Molten Wax. */
     public static final Item WAX_CAPPINGS = register("wax_cappings", Item::new);
-    /** A Magma Burner's cage: use it on a magma cube to catch it. */
-    public static final BlockItem EMPTY_MAGMA_BURNER = register("empty_magma_burner",
-        properties -> new io.github.soryyyn.sticky.magma.EmptyMagmaBurnerItem(StickyBlocks.EMPTY_MAGMA_BURNER,
-            properties.useBlockDescriptionPrefix()));
-    public static final BlockItem MAGMA_BURNER = registerBlock("magma_burner", StickyBlocks.MAGMA_BURNER);
-    /** Magma cream, an egg and honey mixed: a spout burns its top with Liquid Magma into a Magma Brulee. */
-    public static final Item BRULEE_BASE = register("brulee_base", Item::new);
-    /** The Magma Burner's blaze cake: fed to one it superheats it for 320 s. */
-    public static final Item MAGMA_BRULEE = register("magma_brulee", Item::new);
-    /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
-    public static final BlockItem HEAT_PIPE = registerBlock("heat_pipe", StickyBlocks.HEAT_PIPE);
-    /** A well pump: pumps Liquid Slime up on a slime chunk, Liquid Magma in the basalt deltas. */
-    public static final BlockItem OOZE_WELL = registerBlock("ooze_well", StickyBlocks.OOZE_WELL);
-    /** Tells whether there is slime or magma under you. */
-    public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",
-        properties -> new io.github.soryyyn.sticky.ooze.DowsingRodItem(properties.stacksTo(1)));
-    /** A bendy shaft: click two shaft ends up to 8 blocks apart, one item per 2 blocks of cable. */
-    public static final io.github.soryyyn.sticky.bendy.BendyShaftItem BENDY_SHAFT = register("bendy_shaft",
-        io.github.soryyyn.sticky.bendy.BendyShaftItem::new);
-
-    /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
-    public static final BlockItem DETONATION_HOOD = registerBlock("detonation_hood", StickyBlocks.DETONATION_HOOD);
-    public static final BlockItem TUNNEL_CHARGE = registerBlock("tunnel_charge", StickyBlocks.TUNNEL_CHARGE);
-    public static final BlockItem LAYER_CHARGE = registerBlock("layer_charge", StickyBlocks.LAYER_CHARGE);
-    /** Blasted out of coal blocks in a Detonation Chamber; nine make a diamond. */
-    public static final Item DIAMOND_DUST = register("diamond_dust", Item::new);
 
     private StickyItems() {
     }

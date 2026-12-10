@@ -43,7 +43,6 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.BLANK_WAX_CYLINDER);
                 output.accept(StickyItems.WAX_RECORDER);
                 output.accept(StickyItems.CYLINDER_PLAYER);
-                output.accept(StickyItems.SLIME_REBOUNDER);
                 output.accept(StickyItems.WAX_GREASE);
                 output.accept(StickyItems.GREASE_TUBE);
                 output.accept(StickyItems.COMB_HIVE);
@@ -51,20 +50,6 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.CAPPED_COMB);
                 output.accept(StickyItems.UNCAPPED_COMB);
                 output.accept(StickyItems.WAX_CAPPINGS);
-                output.accept(StickyItems.EMPTY_MAGMA_BURNER);
-                output.accept(StickyItems.MAGMA_BURNER);
-                output.accept(StickyFluids.LIQUID_MAGMA_BUCKET);
-                output.accept(StickyItems.BRULEE_BASE);
-                output.accept(StickyItems.MAGMA_BRULEE);
-                output.accept(StickyItems.HEAT_PIPE);
-                output.accept(StickyItems.OOZE_WELL);
-                output.accept(StickyItems.DOWSING_ROD);
-                output.accept(StickyFluids.LIQUID_SLIME_BUCKET);
-                output.accept(StickyItems.BENDY_SHAFT);
-                output.accept(StickyItems.DETONATION_HOOD);
-                output.accept(StickyItems.TUNNEL_CHARGE);
-                output.accept(StickyItems.LAYER_CHARGE);
-                output.accept(StickyItems.DIAMOND_DUST);
                 // and what the mod works with: what bees make
                 output.accept(Items.HONEY_BOTTLE);
                 output.accept(AllItems.HONEY_BUCKET);

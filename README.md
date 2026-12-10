@@ -82,18 +82,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
-- **Slime Rebounder.** A slime pad on an andesite casing (a slime block over an andesite casing) that throws on what
-  a Weighted Ejector throws at it, so throws can go further than an ejector's 32 blocks or around corners. Aim it like
-  an ejector: hold it, sneak-click the target, then place it (each throw is at most 32 blocks, on a straight line).
-  It needs no rotation.
-  - Items an ejector (or another rebounder) throws at it fly on to its target. Belts, funnels and chutes can't feed
-    it: it only throws on what is thrown at it.
-  - Players and mobs an ejector throws at it bounce on too. Anything else that falls on it only lands softly, without
-    fall damage, and walking over it does nothing.
-  - To aim it elsewhere, break it and place it again (Create's wrench re-aiming is for ejectors only).
-- **Ponder.** Hold W over Wax Grease, a Grease Tube, the Slime Rebounder, a Honeycomb Block or an Encased Fan for
-  scenes on bulk waxing, Wax Grease and the rebounder. The Apiary and Buzzer are in Create's High Logistics
-  tag, the Slime Rebounder in Item Transportation. (The Apiary's scenes come back after its redesign.)
+- **Ponder.** Hold W over Wax Grease, a Grease Tube, a Honeycomb Block or an Encased Fan for scenes on bulk waxing
+  and Wax Grease. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
+  redesign.)
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 
@@ -126,127 +117,6 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
 - **Extracting.** A mixer spins 250 mB of honey out of an Uncapped Comb in a basin and leaves the Empty Comb, so the
   combs go round: hive, saw, mixer, hive.
 - **Wax Cappings.** A heated mixer melts them into 100 mB of Molten Wax.
-
-## Magma
-
-A magma cube in a cage eats what a factory throws away and heats with it.
-
-- **Empty Magma Burner** (mechanical crafting: an Empty Blaze Burner between sturdy sheets, two magma blocks on top, a
-  precision mechanism below). Use it on a magma cube of any size to catch it: a **Magma Burner**.
-- **Heat.** Under a basin it heats like a blaze burner, only longer, and Create's boilers take its heat too. It eats anything,
-  one item at a time, by hand, funnel, chute, belt or hopper (anything without a better use is junk):
-  junk 5 s, wood and other furnace fuel 22.5 s, coal 120 s, magma cream 180 s (half again a blaze burner's times);
-  a lava bucket (the bucket comes back) or a block of coal fills it. Liquid Magma comes in by pipe: 100 mB is worth a
-  magma cream. It holds 1000 s and takes only what fits, except nearly out, when it takes anything and fills to the
-  top; what it won't take is used as against any block (a block is placed). The cube in the cage grows as it fills: small up to a
-  third, medium up to two thirds, large above. With no fuel it smoulders; with nothing above to heat it pauses and
-  keeps its fuel.
-- **Magma Brulee.** Fed one, it superheats for 320 s (soul flames), twice as long as a blaze cake does a blaze burner.
-- **Filter and mode** on its sides: the filter lets only matching items in; the mode (Wrench, like any scroll
-  value) is Heat or Disperse. Dispersing, it is a trash can: it takes whole stacks and destroys one item a second,
-  with no heat and its fuel kept.
-- **Liquid Magma.** A heated mixer melts a magma cream into 100 mB; lava (100 mB) and a magma cream make 200 mB, no
-  heat needed. A press compacts 100 mB back into a magma cream. It is lava (it sets you on fire and burns you), but
-  water hardens it into a magma block from a source and netherrack from flowing. It is thick like Molten Wax:
-  Slowness II, slow swimming, and you sink very slowly.
-- **Brulee Base.** A mixer stirs a magma cream, an egg and a honey bottle into it (the bottle comes back). A spout
-  burns its top with 250 mB of Liquid Magma: a Magma Brulee.
-- **Heat Pipe** (crafted as Create's fluid pipe, in iron: an iron ingot between two iron sheets, makes 4). Carries
-  Magma Burners' heat to basins and boilers elsewhere, so the burners can stay together in one boiler room. It is
-  shaped like Create's fluid pipe: pipes join each other, open with a rim up into the burners standing on them and under a
-  basin or boiler on top, and a junction gets a casing. Iron, dark and a little rusty; dark red going orange when
-  heated, blue and purple (steel's temper colours) when superheated. Like Create's stress:
-  - every lit burner on a network heats up to 4 basins or boilers sitting on its pipes (or on the burners
-    themselves); more burners add up. Goggles on a pipe or burner show the load ("Heat 7 / 8") and the heat.
-  - a burner burns its usual times whether it heats 1 target or 4.
-  - overloaded (more targets than the burners can heat), the whole network goes cold and the burners pause, keeping
-    their fuel and still taking items until full. A burner more or a target less and they carry on.
-  - the network is as hot as its coldest lit burner: superheating every target takes a Magma Brulee in every burner.
-    A burner without fuel, or dispersing, doesn't count.
-  - no length limit.
-
-## Ooze
-
-Slime chunks and the basalt deltas get a use beyond mob farms.
-
-- **Ooze Well** (iron sheet, shaft, iron sheet over a Mechanical Pump over a fluid pipe). A well pump: a gearbox with
-  the shaft through it and, on top, a glass pump chamber in copper that strokes up and down over a plunger once a
-  turn, rising a fifth of a block over the well, with what it pumped showing inside. On a slime chunk (where slimes
-  spawn) it pumps **Liquid Slime**, in the basalt deltas **Liquid Magma**; anywhere else it finds nothing. It pumps
-  1 mB a tick for every 16 RPM into its own 1000 mB tank; pipes take it at the copper flanges on its two sides across
-  the shaft. Stress 8 per RPM. A chunk gives all its wells together 80 mB a second (one well at 64 RPM): when more
-  would pump more, each slows alike. Goggles show what it pumps and how fast, or that there is nothing below, and
-  how tapped out the chunk is.
-- **Liquid Slime.** Water, like Create's honey, but thick (Slowness II, slow swimming, you sink very slowly). A press
-  compacts 100 mB into a slimeball (and slimeballs into slime blocks, as Create compacts any 3x3 recipe). A heated
-  mixer turns 100 mB and a blaze powder into 100 mB of Liquid Magma, as a slimeball and blaze powder make magma
-  cream, so a slime well also feeds the Magma Burner.
-- **Dowsing Rod** (two slimeballs on a Y of three sticks). Use it to learn whether you stand on a slime chunk, in the
-  basalt deltas or on nothing: the sticks twitch, a squish, and a line over the hotbar. One use a second.
-
-## Bendy Shaft
-
-A flexible shaft: rotation between two shafts round a bend, where belts only join parallel shafts and gearboxes need
-a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here it is a shaft wound in slime.
-
-- **Bendy Shaft** (a shaft, an iron sheet and two slimeballs). Click the free end of a plain shaft (nothing turning
-  on it), then the end of another: both get a square collar of slime held in an iron cage, and the cable hangs
-  between them: a shaft
-  drawn out of a slime block, Create's axle inside a square slime shell, both turning together; the shell swells in
-  slow waves, hangs a little below the shaft and now and then drips. Up to 8 blocks of cable,
-  one Bendy Shaft per 2 blocks; blocks in the way stop it, like a chain conveyor. Stress 0.5 per RPM at each end.
-- **The far shaft turns the same way at the same speed.**
-- **The tighter it bends, the slower it may turn**, and the longer the cable, the further it may bend: what counts is
-  the bend per block of cable. Up to 10° per block it turns at any speed, up to 20° at 128 RPM, up to 30° at 64 RPM.
-  So a right angle over 7 blocks turns at 128 RPM and over 3 at 64, but over 2 it tears; turning round takes 6 blocks.
-  Turned faster or bent tighter, it tears: the goo bursts, its Bendy Shafts drop at its middle, and both ends turn back
-  into shafts. The bend counts the whole curve, so an S-bend between offset shafts counts both of its bends; the sag
-  doesn't count.
-- While you pick the second end a line shows where the cable would hang: green turns at any speed, yellow is limited,
-  red can't hang (too long, in the way) or would tear as soon as it turns; a line over the hotbar says the bend, the
-  length, the fastest it may turn and the cost. Goggles on an end say the same. Sneak-use the item to forget a first end.
-- A wrench on either end takes it down and gives the items back; breaking an end drops them and the shaft, and the
-  other end turns back into a shaft.
-
-## Detonation Hood
-
-The sulfur cube takes blasts that kill everything else, and one that swallows TNT turns into a ticking bomb. The
-Detonation Hood puts that to work over a Create basin: industry really does make diamond powder from carbon and shape
-metal parts with explosions in sealed chambers.
-
-- **Detonation Hood** (a shaft over sulfur bricks round an andesite casing, sulfur bricks and glass under it). It sits
-  two blocks over a basin like a press or mixer, turned by a shaft (4 stress units per RPM). Under it hangs a glass
-  bell on a rod. Use a **Sulfur Cube Bucket** on the hood to put a grown cube into the bell (babies can't swallow
-  TNT), an empty bucket to take it out again (not while the bell is down). Breaking the hood lets the cube out alive.
-- **TNT and a batch go into the basin**, by hand, funnel, chute or hopper. When the basin holds something a blast
-  works on and TNT, the bell comes down onto the basin (faster the faster it turns), the cube swallows one TNT, the
-  fuse runs 4 s, the cube swells and it blows: smoke bursts out under the bell's rim, the cube is squashed flat and
-  wobbles back, and the recipe is done **up to 64 times at once**, as often as the basin holds the ingredients and
-  has room for the results. Then the bell rises. Nothing outside is hurt and no block breaks.
-- **What a blast makes**, per item: iron, gold, copper and brass ingots into their sheets; stone and cobblestone into
-  gravel, gravel into sand; coal blocks into **Diamond Dust**, one in five on average. Nine Diamond Dust craft a
-  diamond.
-- Results come out of the basin the Create way: its spout onto a belt or depot, or a funnel. Goggles on the hood say
-  why it is or isn't blasting (no basin, no cube, not turning, nothing to blast, waiting for TNT) and its stress.
-- More blasts are data: `data/<namespace>/recipe/*.json` with `"type": "create_sticky:detonating"`, written like
-  Create's mixing (`ingredients`, `fluid_ingredients`, `results`, `fluid_results`, `heat_requirement`) for one go.
-
-## Mining Charges
-
-Quarries blast rock away in flat steps. These do it the Create way: exactly their shape, every block kept.
-
-- **Tunnel Charge** clears a 3x3 tunnel 16 blocks deep in the direction it faces. **Layer Charge** clears a flat
-  9x9 layer in front of it. Both: sulfur, gunpowder and paper.
-- A charge faces **away from whoever placed it**: into the wall you look at, or down into the floor when placed
-  looking down. A Deployer places it facing the Deployer's way. Look at a placed charge, or hold one, to see the
-  outline of what it will clear (red once lit).
-- **Redstone** lights the fuse (smoke and sparks at its back) and it blows 3 s later. Every block in the shape drops
-  what a netherite pickaxe would mine from it (stone as cobblestone, ores as their drops, containers with their
-  contents), gathered as a few stacks in the middle of the shape. **Nothing outside the shape is touched** and no
-  mob, player or contraption is hurt. Fluids, bedrock and what TNT can't break (obsidian and the like) stay.
-- **Charges in the shape go off after it**: a Layer Charge in the layer another one clears sets off and clears the
-  next layer down. A Create world eater: a gantry with a Deployer sets a Layer Charge, it blows, the gantry moves
-  down, a moving funnel picks up.
 
 ## Honey sticks, slime bounces
 
@@ -333,9 +203,6 @@ The numbers are in `StickyConfig`.
   `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3
   the top). The combs and cappings: `textures/item/{empty,capped,uncapped}_comb.png`, `textures/item/wax_cappings.png`.
   All written by `tools/harvest_textures.py`.
-- Slime Rebounder: `models/block/slime_rebounder.json`, built from Create's andesite casing and the vanilla slime
-  block textures (by reference, nothing copied): a casing base, a backboard on the side opposite the throw and a
-  slime cube with an inner core like the slime block's. Facing north it throws north, so the backboard is south.
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a hive box: wooden
   frame with brass corners, honey-glazed wax banner, the dark hive with a faint honeycomb for the stock, a wax shelf
   for the order, wax cells for the bees, a honey Send button over a plaque for the flight time, the entrance at the
@@ -364,34 +231,6 @@ The numbers are in `StickyConfig`.
 - `tools/wax_textures.py` writes the wax placeholders.
 - Honey Look regions: rectangles of a texture whose slime-green turns to honey, for textures that also have green
   that isn't slime (the Frogport's tongue tip on `create:block/port2`).
-- Magma Burner and Empty Magma Burner: `models/block/magma_burner_cage.json` (a blackstone floor with glowing
-  cracks, corner posts, bars and a rim), `textures/block/magma_burner_{cage,floor}.png`; the burner's item adds a cube
-  (`models/block/magma_burner_item.json`, `textures/block/magma_burner_cube.png`). In the world `MagmaBurnerRenderer`
-  draws vanilla's magma cube in the cage, sized by how full it is and squishing faster the hotter it burns.
-- Brulee Base and Magma Brulee: `textures/item/{brulee_base,magma_brulee}.png`. All written by
-  `tools/magma_textures.py`.
-- Heat Pipe: Create's fluid pipe models (as parents) with Create's pipe textures recoloured to iron as the game loads
-  (`paletted_permutations` of `create:block/pipes` and `pipes_connected`): key `textures/palettes/heat_pipe_key.png`,
-  palettes `heat_iron.png` (cold), `heat_iron_hot.png` and `heat_iron_superheated.png`, written by
-  `tools/heat_pipe_palette.py`. Repaint a palette to recolour, or draw own textures and point the models at them:
-  `blockstates/heat_pipe.json` and `models/block/heat_pipe/{cold,hot,superheated}/` are written by
-  `tools/heat_pipe_models.py` (texture `0` of each model; the cores use the `_connected` texture).
-- Liquid Magma (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
-  `textures/palettes/liquid_magma.png`, written by `tools/magma_palette.py`.
-- Bendy Shaft: the item `textures/item/bendy_shaft.png`, written by `tools/bendy_textures.py`. The cable is drawn
-  with Create's axle (`create:block/axis`, its middle 4 px) inside vanilla's slime (`minecraft:block/slime_block`,
-  its middle 8 px); paint `textures/block/bendy_shaft/core.png` or `goo.png` (16x16, along the cable top to bottom,
-  a block of it per texture; the cable shows the middle 4 or 8 px across) and they are used instead. The collar on
-  each end is `models/block/bendy_coupling/cuff.json` (modelled on the top end, drawn see-through, turning with the
-  shaft); the shaft through it is Create's. Its iron cage is `textures/block/bendy_shaft/cage_side.png` (the band,
-  bars and posts, 12 x 7 px in the middle top; the cable's side on top) and `cage_end.png` (the ring round the cable,
-  12 x 12 px in the middle), written by `tools/bendy_textures.py`.
-- Detonation Hood: `models/block/detonation_hood/{block,bell,item}.json`, drawn with vanilla's sulfur bricks,
-  polished and chiseled sulfur and glass and Create's andesite casing; the bell and its rod are the moving part. The
-  cube inside is vanilla's sulfur cube. Diamond Dust is `textures/item/diamond_dust.png`, written by
-  `tools/detonation_textures.py`.
-- Mining Charges: `textures/block/mining_charge/{side,back,back_lit,tunnel_front,layer_front}.png`, written by
-  `tools/charge_textures.py`; one model for both, `models/block/mining_charge/base.json` (front north, back south).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

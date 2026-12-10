@@ -13,15 +13,14 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Molten Wax and Liquid Magma are thick ({@link #THICK}): in them you get Slowness, swim slowly and sink very slowly.
- * Otherwise Molten Wax is water, as Create's honey is (you swim and can drown in it, it puts fires out), and Liquid
- * Magma is lava (it sets you on fire and burns you); their fluid tags say so.
+ * Molten Wax is thick ({@link #THICK}): in it you get Slowness, swim slowly and sink very slowly. Otherwise it is
+ * water, as Create's honey is (you swim and can drown in it, it puts fires out); its fluid tags say so.
  */
 public final class ThickFluids {
     public static final TagKey<Fluid> THICK = TagKey.create(Registries.FLUID, CreateSticky.asResource("thick"));
-    /** How much of its sideways speed a swimmer keeps each tick, on top of the water's or lava's own drag. */
+    /** How much of its sideways speed a swimmer keeps each tick, on top of the water's own drag. */
     private static final double DRAG = 0.75;
-    /** The fastest it sinks, in blocks a tick (in water or lava about 0.02, diving 0.1). */
+    /** The fastest it sinks, in blocks a tick (in water about 0.02, diving 0.1). */
     public static final double SINK = 0.01;
     /** How much of its speed up a swimmer keeps each tick: a jump out at the edge (0.3) is left alone. */
     private static final double RISE = 0.6;
