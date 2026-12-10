@@ -33,8 +33,8 @@ import org.slf4j.Logger;
  */
 public class SlimeBumperClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int Y = 200;
-    private static final int Y1 = Y + 1;
+    static final int Y = 200;
+    static final int Y1 = Y + 1;
     /** How long each machine is watched, in ticks. */
     private static final int WATCH = 240;
 
@@ -50,89 +50,12 @@ public class SlimeBumperClientGameTest implements FabricClientGameTest {
                 if (!mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
-            for (String command : List.of(
-                "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
-                "gamemode creative @a", "tp @a 16 " + (Y + 14) + " 26"))
-                server.runCommand(command);
-            context.waitTicks(20);
-            server.runCommand("fill -2 " + (Y - 1) + " -2 34 " + Y + " 28 minecraft:smooth_stone");
-            server.runCommand("fill -2 " + Y1 + " -2 34 " + (Y + 10) + " 28 minecraft:air");
-
-            // a piston pushing a casing into a bumper's pad, and one pushing into a bumper's back (which it pushes on)
-            BlockPos piston = new BlockPos(5, Y1, 2);
-            BlockPos backwardsPiston = new BlockPos(5, Y1, 5);
-            for (BlockPos p : List.of(piston, backwardsPiston)) {
-                server.runCommand("fill 1 " + Y1 + " " + p.getZ() + " 4 " + Y1 + " " + p.getZ()
-                    + " create:piston_extension_pole[facing=east]");
-                server.runCommand(setblock(p, "create:mechanical_piston[facing=east,axis_along_first=true]"));
-                server.runCommand(setblock(p.east(), "create:andesite_casing"));
-            }
-            server.runCommand(setblock(piston.east(5), "create_sticky:slime_bumper[facing=west]"));
-            server.runCommand(setblock(backwardsPiston.east(5), "create_sticky:slime_bumper[facing=east]"));
-            // a rope pulley lowering a casing onto a bumper facing up
-            BlockPos pulley = new BlockPos(14, Y1 + 6, 2);
-            server.runCommand(setblock(pulley, "create:rope_pulley[axis=x]"));
-            server.runCommand(setblock(pulley.below(), "create:andesite_casing"));
-            server.runCommand(setblock(new BlockPos(14, Y1, 2), "create_sticky:slime_bumper[facing=up]"));
-            // a gantry carriage between two bumpers
-            server.runCommand("fill 1 " + Y1 + " 10 13 " + Y1 + " 10 create:gantry_shaft[facing=east]");
-            BlockPos carriage = new BlockPos(7, Y1 + 1, 10);
-            server.runCommand(setblock(carriage, "create:gantry_carriage[facing=up,axis_along_first=false]"));
-            server.runCommand(setblock(carriage.above(), "create:andesite_casing"));
-            server.runCommand(setblock(new BlockPos(11, Y1 + 2, 10), "create_sticky:slime_bumper[facing=west]"));
-            server.runCommand(setblock(new BlockPos(3, Y1 + 2, 10), "create_sticky:slime_bumper[facing=east]"));
-            server.runOnServer(s -> {
-                ServerLevel level = s.overworld();
-                for (int x = 1; x <= 13; x++) {
-                    BlockPos pos = new BlockPos(x, Y1, 10);
-                    level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), 3);
-                }
-            });
-            // a bearing swinging a slime arm between two bumpers
-            BlockPos bearing = new BlockPos(24, Y1, 12);
-            server.runCommand(setblock(bearing, "create:mechanical_bearing[facing=up]"));
-            server.runCommand("fill 24 " + (Y1 + 1) + " 12 27 " + (Y1 + 1) + " 12 minecraft:slime_block");
-            server.runCommand(setblock(new BlockPos(24, Y1 + 1, 15), "create_sticky:slime_bumper[facing=north]"));
-            server.runCommand(setblock(new BlockPos(24, Y1 + 1, 9), "create_sticky:slime_bumper[facing=south]"));
-            // a rail running into a bumper
-            server.runCommand("fill 22 " + Y1 + " 20 30 " + Y1 + " 20 minecraft:rail[shape=east_west]");
-            server.runCommand(setblock(new BlockPos(31, Y1, 20), "create_sticky:slime_bumper[facing=west]"));
-            context.waitTicks(5);
-
+            build(context, server);
+            BlockPos piston = PISTON, backwardsPiston = BACKWARDS_PISTON, pulley = PULLEY, bearing = BEARING;
             server.runOnServer(s -> {
                 for (String id : List.of("crafting/slime_bumper", "filling/slime_bumper"))
                     check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
                         Identifier.parse("create_sticky:" + id))).isPresent(), "recipe " + id + " is there");
-            });
-
-            // the motors, last, so everything assembles once it turns
-            List<BlockPos> motors = List.of(piston.below(), backwardsPiston.below(), pulley.west(),
-                new BlockPos(0, Y1, 10), bearing.below());
-            server.runCommand(setblock(piston.below(), "create:creative_motor[facing=up]"));
-            server.runCommand(setblock(backwardsPiston.below(), "create:creative_motor[facing=up]"));
-            server.runCommand(setblock(pulley.west(), "create:creative_motor[facing=east]"));
-            server.runCommand(setblock(new BlockPos(0, Y1, 10), "create:creative_motor[facing=east]"));
-            server.runCommand(setblock(bearing.below(), "create:creative_motor[facing=up]"));
-            context.waitTicks(2);
-            server.runOnServer(s -> {
-                for (BlockPos motor : motors)
-                    ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(motor)).generatedSpeed.setValue(
-                        motor.equals(bearing.below()) ? 32 : 64);
-                s.overworld().getEntitiesOfClass(AbstractMinecart.class, new AABB(20, Y, 18, 34, Y + 4, 22))
-                    .forEach(cart -> cart.discard());
-            });
-            context.waitTicks(30);
-            // pistons push and pulleys lower one way of turning: any that didn't move gets its motor turned around
-            server.runOnServer(s -> {
-                for (BlockPos machine : List.of(piston, backwardsPiston, pulley)) {
-                    LinearActuatorBlockEntity actuator = actuator(s, machine);
-                    LOGGER.info("{} at 30 ticks: speed {}, offset {}, running {}", machine, actuator.getSpeed(),
-                        actuator.offset, actuator.running);
-                    if (actuator.offset <= 0.01f) {
-                        BlockPos motor = machine.equals(pulley) ? pulley.west() : machine.below();
-                        ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(motor)).generatedSpeed.setValue(-64);
-                    }
-                }
             });
             server.runCommand("summon minecraft:minecart 26.5 " + Y1 + " 20.5 {Motion:[0.5d,0.0d,0.0d]}");
 
@@ -191,6 +114,93 @@ public class SlimeBumperClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Slime Bumper test failed: " + failures);
         LOGGER.info("Slime Bumper test done");
+    }
+
+    static final BlockPos PISTON = new BlockPos(5, Y1, 2);
+    static final BlockPos BACKWARDS_PISTON = new BlockPos(5, Y1, 5);
+    static final BlockPos PULLEY = new BlockPos(14, Y1 + 6, 2);
+    static final BlockPos BEARING = new BlockPos(24, Y1, 12);
+
+    /**
+     * Builds the machines and starts them: a piston and a rope pulley, each with one bumper, a piston running into a
+     * bumper's back, a gantry and a bearing between two bumpers, and a rail ending at a bumper.
+     */
+    static void build(ClientGameTestContext context, TestServerContext server) {
+        for (String command : List.of(
+            "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
+            "gamemode creative @a", "tp @a 16 " + (Y + 14) + " 26"))
+            server.runCommand(command);
+        context.waitTicks(20);
+        server.runCommand("fill -2 " + (Y - 1) + " -2 34 " + Y + " 28 minecraft:smooth_stone");
+        server.runCommand("fill -2 " + Y1 + " -2 34 " + (Y + 10) + " 28 minecraft:air");
+
+        // a piston pushing a casing into a bumper's pad, and one pushing into a bumper's back (which it pushes on)
+        for (BlockPos p : List.of(PISTON, BACKWARDS_PISTON)) {
+            server.runCommand("fill 1 " + Y1 + " " + p.getZ() + " 4 " + Y1 + " " + p.getZ()
+                + " create:piston_extension_pole[facing=east]");
+            server.runCommand(setblock(p, "create:mechanical_piston[facing=east,axis_along_first=true]"));
+            server.runCommand(setblock(p.east(), "create:andesite_casing"));
+        }
+        server.runCommand(setblock(PISTON.east(5), "create_sticky:slime_bumper[facing=west]"));
+        server.runCommand(setblock(BACKWARDS_PISTON.east(5), "create_sticky:slime_bumper[facing=east]"));
+        // a rope pulley lowering a casing onto a bumper facing up
+        server.runCommand(setblock(PULLEY, "create:rope_pulley[axis=x]"));
+        server.runCommand(setblock(PULLEY.below(), "create:andesite_casing"));
+        server.runCommand(setblock(new BlockPos(14, Y1, 2), "create_sticky:slime_bumper[facing=up]"));
+        // a gantry carriage between two bumpers
+        server.runCommand("fill 1 " + Y1 + " 10 13 " + Y1 + " 10 create:gantry_shaft[facing=east]");
+        BlockPos carriage = new BlockPos(7, Y1 + 1, 10);
+        server.runCommand(setblock(carriage, "create:gantry_carriage[facing=up,axis_along_first=false]"));
+        server.runCommand(setblock(carriage.above(), "create:andesite_casing"));
+        server.runCommand(setblock(new BlockPos(11, Y1 + 2, 10), "create_sticky:slime_bumper[facing=west]"));
+        server.runCommand(setblock(new BlockPos(3, Y1 + 2, 10), "create_sticky:slime_bumper[facing=east]"));
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int x = 1; x <= 13; x++) {
+                BlockPos pos = new BlockPos(x, Y1, 10);
+                level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), 3);
+            }
+        });
+        // a bearing swinging a slime arm between two bumpers
+        server.runCommand(setblock(BEARING, "create:mechanical_bearing[facing=up]"));
+        server.runCommand("fill 24 " + (Y1 + 1) + " 12 27 " + (Y1 + 1) + " 12 minecraft:slime_block");
+        server.runCommand(setblock(new BlockPos(24, Y1 + 1, 15), "create_sticky:slime_bumper[facing=north]"));
+        server.runCommand(setblock(new BlockPos(24, Y1 + 1, 9), "create_sticky:slime_bumper[facing=south]"));
+        // a rail running into a bumper
+        server.runCommand("fill 22 " + Y1 + " 20 30 " + Y1 + " 20 minecraft:rail[shape=east_west]");
+        server.runCommand(setblock(new BlockPos(31, Y1, 20), "create_sticky:slime_bumper[facing=west]"));
+        context.waitTicks(5);
+
+
+        // the motors, last, so everything assembles once it turns
+        List<BlockPos> motors = List.of(PISTON.below(), BACKWARDS_PISTON.below(), PULLEY.west(),
+            new BlockPos(0, Y1, 10), BEARING.below());
+        server.runCommand(setblock(PISTON.below(), "create:creative_motor[facing=up]"));
+        server.runCommand(setblock(BACKWARDS_PISTON.below(), "create:creative_motor[facing=up]"));
+        server.runCommand(setblock(PULLEY.west(), "create:creative_motor[facing=east]"));
+        server.runCommand(setblock(new BlockPos(0, Y1, 10), "create:creative_motor[facing=east]"));
+        server.runCommand(setblock(BEARING.below(), "create:creative_motor[facing=up]"));
+        context.waitTicks(2);
+        server.runOnServer(s -> {
+            for (BlockPos motor : motors)
+                ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(motor)).generatedSpeed.setValue(
+                    motor.equals(BEARING.below()) ? 32 : 64);
+            s.overworld().getEntitiesOfClass(AbstractMinecart.class, new AABB(20, Y, 18, 34, Y + 4, 22))
+                .forEach(cart -> cart.discard());
+        });
+        context.waitTicks(30);
+        // pistons push and pulleys lower one way of turning: any that didn't move gets its motor turned around
+        server.runOnServer(s -> {
+            for (BlockPos machine : List.of(PISTON, BACKWARDS_PISTON, PULLEY)) {
+                LinearActuatorBlockEntity actuator = actuator(s, machine);
+                LOGGER.info("{} at 30 ticks: speed {}, offset {}, running {}", machine, actuator.getSpeed(),
+                    actuator.offset, actuator.running);
+                if (actuator.offset <= 0.01f) {
+                    BlockPos motor = machine.equals(PULLEY) ? PULLEY.west() : machine.below();
+                    ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(motor)).generatedSpeed.setValue(-64);
+                }
+            }
+        });
     }
 
     private static void overview(ClientGameTestContext context, TestServerContext server) {
@@ -265,11 +275,11 @@ public class SlimeBumperClientGameTest implements FabricClientGameTest {
         return "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block;
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    static ServerPlayer player(MinecraftServer server) {
         return server.getPlayerList().getPlayers().getFirst();
     }
 
-    private static void look(ServerPlayer player, Vec3 feet, Vec3 target) {
+    static void look(ServerPlayer player, Vec3 feet, Vec3 target) {
         Vec3 eye = feet.add(0, player.getEyeHeight(), 0);
         Vec3 d = target.subtract(eye);
         float yaw = (float) (Math.atan2(-d.x, d.z) * 180 / Math.PI);
