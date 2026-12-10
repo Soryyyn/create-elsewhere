@@ -24,9 +24,6 @@ public final class StickyTransfers {
             ContainerStorage.of(hive.inventory, side == null ? Direction.UP : side), StickyBlockEntityTypes.APIARY);
         FluidStorage.SIDED.registerForBlockEntity((hive, side) -> FluidInventoryStorage.of(hive.honey(), side),
             StickyBlockEntityTypes.APIARY);
-        ItemStorage.SIDED.registerForBlockEntity((chamber, side) ->
-            ContainerStorage.of(chamber.inventory, side == null ? Direction.UP : side),
-            StickyBlockEntityTypes.DETONATION_CHAMBER);
         // the Ooze Well only at its flanges: Create finds it here too, the block not being an inventory provider
         FluidStorage.SIDED.registerForBlockEntity((well, side) -> side != null
                 && io.github.soryyyn.sticky.ooze.OozeWellBlock.isOutlet(well.getBlockState(), side)

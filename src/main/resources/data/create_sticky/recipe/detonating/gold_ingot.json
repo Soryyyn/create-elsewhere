@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "minecraft:gold_ingot",
+  "ingredients": [
+    "minecraft:gold_ingot"
+  ],
   "results": [
     {
       "id": "create:golden_sheet"

@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "minecraft:coal_block",
+  "ingredients": [
+    "minecraft:coal_block"
+  ],
   "results": [
     {
       "id": "create_sticky:diamond_dust",

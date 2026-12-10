@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "minecraft:copper_ingot",
+  "ingredients": [
+    "minecraft:copper_ingot"
+  ],
   "results": [
     {
       "id": "create:copper_sheet"

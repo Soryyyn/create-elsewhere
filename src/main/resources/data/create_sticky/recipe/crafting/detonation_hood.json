@@ -2,17 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "S": "create:shaft",
     "B": "minecraft:sulfur_bricks",
-    "G": "minecraft:glass",
-    "C": "create:andesite_casing"
+    "C": "create:andesite_casing",
+    "G": "minecraft:glass"
   },
   "pattern": [
-    "BBB",
-    "GCG",
-    "BBB"
+    " S ",
+    "BCB",
+    "BGB"
   ],
   "result": {
     "count": 1,
-    "id": "create_sticky:detonation_chamber"
+    "id": "create_sticky:detonation_hood"
   }
 }

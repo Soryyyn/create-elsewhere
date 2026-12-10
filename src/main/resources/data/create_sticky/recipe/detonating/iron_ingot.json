@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "minecraft:iron_ingot",
+  "ingredients": [
+    "minecraft:iron_ingot"
+  ],
   "results": [
     {
       "id": "create:iron_sheet"

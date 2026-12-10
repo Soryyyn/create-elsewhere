@@ -47,10 +47,10 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity::new,
                 StickyBlocks.BENDY_COUPLING).build());
 
-    public static final BlockEntityType<io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity>
-        DETONATION_CHAMBER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-            CreateSticky.asResource("detonation_chamber"), FabricBlockEntityTypeBuilder.create(
-                io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity::new, StickyBlocks.DETONATION_CHAMBER)
+    public static final BlockEntityType<io.github.soryyyn.sticky.detonation.DetonationHoodBlockEntity>
+        DETONATION_HOOD = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            CreateSticky.asResource("detonation_hood"), FabricBlockEntityTypeBuilder.create(
+                io.github.soryyyn.sticky.detonation.DetonationHoodBlockEntity::new, StickyBlocks.DETONATION_HOOD)
                 .build());
 
     private StickyBlockEntityTypes() {

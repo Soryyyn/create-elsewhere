@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "create:brass_ingot",
+  "ingredients": [
+    "create:brass_ingot"
+  ],
   "results": [
     {
       "id": "create:brass_sheet"

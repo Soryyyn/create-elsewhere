@@ -89,9 +89,9 @@ public final class StickyBlocks {
             .sound(SoundType.SLIME_BLOCK)
             .strength(1.5F)
             .noOcclusion());
-    /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
-    public static final io.github.soryyyn.sticky.detonation.DetonationChamberBlock DETONATION_CHAMBER = register(
-        "detonation_chamber", io.github.soryyyn.sticky.detonation.DetonationChamberBlock::new,
+    /** A sulfur brick hood over a basin with a sulfur cube in its bell: blasts what is in the basin with TNT. */
+    public static final io.github.soryyyn.sticky.detonation.DetonationHoodBlock DETONATION_HOOD = register(
+        "detonation_hood", io.github.soryyyn.sticky.detonation.DetonationHoodBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .sound(SoundType.STONE)

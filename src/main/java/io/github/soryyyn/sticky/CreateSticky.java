@@ -60,6 +60,7 @@ public class CreateSticky implements ModInitializer {
         CombHiveArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.OOZE_WELL, () -> 8.0);
+        BlockStressValues.IMPACTS.register(StickyBlocks.DETONATION_HOOD, () -> 4.0);
         // a Bendy Shaft rubs in its goo
         BlockStressValues.IMPACTS.register(StickyBlocks.BENDY_COUPLING, () -> 0.5);
         // a boiler reads a Magma Burner's heat as it reads a blaze burner's

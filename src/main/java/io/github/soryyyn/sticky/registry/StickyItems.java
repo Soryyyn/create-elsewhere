@@ -81,7 +81,7 @@ public final class StickyItems {
         io.github.soryyyn.sticky.bendy.BendyShaftItem::new);
 
     /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
-    public static final BlockItem DETONATION_CHAMBER = registerBlock("detonation_chamber", StickyBlocks.DETONATION_CHAMBER);
+    public static final BlockItem DETONATION_HOOD = registerBlock("detonation_hood", StickyBlocks.DETONATION_HOOD);
     /** Blasted out of coal blocks in a Detonation Chamber; nine make a diamond. */
     public static final Item DIAMOND_DUST = register("diamond_dust", Item::new);
 

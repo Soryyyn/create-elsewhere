@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "create_sticky:block/detonation_hood/block"
+    },
+    "axis=z": {
+      "model": "create_sticky:block/detonation_hood/block",
+      "y": 90
+    }
+  }
+}

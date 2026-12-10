@@ -1,6 +1,8 @@
 {
   "type": "create_sticky:detonating",
-  "ingredient": "minecraft:gravel",
+  "ingredients": [
+    "minecraft:gravel"
+  ],
   "results": [
     {
       "id": "minecraft:sand"

@@ -10,6 +10,9 @@ public final class StickyPartialModels {
     /** The Bendy Shaft's cuff on the end of a shaft, turning with it. */
     public static final PartialModel BENDY_COUPLING_CUFF = PartialModel.of(CreateSticky.asResource("block/bendy_coupling/cuff"));
 
+    /** The Detonation Hood's glass bell and the rod it hangs from, lowered onto the basin. */
+    public static final PartialModel DETONATION_HOOD_BELL = PartialModel.of(CreateSticky.asResource("block/detonation_hood/bell"));
+
     private StickyPartialModels() {
     }
 
