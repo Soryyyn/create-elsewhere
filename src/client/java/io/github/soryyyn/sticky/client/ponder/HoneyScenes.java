@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** Ponder scenes of the honey things: Bulk Waxing and Wax Grease. */
+/** Ponder scenes of the honey things: Bulk Waxing and the Grease Syringe. */
 final class HoneyScenes {
     private HoneyScenes() {
     }
@@ -91,7 +91,7 @@ final class HoneyScenes {
     /** wax_grease: a creative motor (2, 1, 2) facing up, driving a millstone (2, 2, 2). */
     static void grease(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("wax_grease", "Greasing machines with Wax Grease");
+        scene.title("wax_grease", "Greasing machines with the Grease Syringe");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(10);
@@ -105,10 +105,10 @@ final class HoneyScenes {
 
         Vec3 side = util.vector().blockSurface(machine, Direction.WEST);
         scene.overlay().showControls(side, Pointing.LEFT, 40).rightClick().whileSneaking()
-            .withItem(new ItemStack(StickyItems.WAX_GREASE));
+            .withItem(new ItemStack(StickyItems.GREASE_SYRINGE));
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("Use Wax Grease on a machine (sneak if it takes items)")
+            .text("Use the Grease Syringe on a machine (sneak if it takes items)")
             .pointAt(side)
             .placeNearTarget()
             .attachKeyFrame();
@@ -119,16 +119,16 @@ final class HoneyScenes {
             .placeNearTarget();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("A tube holds 5 coats. Goggles show what is left")
+            .text("A syringe holds 5 coats. Goggles show the grease left on a machine")
             .independent(40)
             .attachKeyFrame();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("Refill it with Molten Wax in a spout, or with a honeycomb")
+            .text("Refill an empty one with Molten Wax in a spout, or with a honeycomb")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("Mechanical Arms grease too: tube in, machines as outputs")
+            .text("Mechanical Arms grease too: syringe in, machines as outputs")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.markAsFinished();

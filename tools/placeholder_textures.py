@@ -71,8 +71,7 @@ def grease_tube(fill):
     return rows
 
 
-png(os.path.join(ROOT, 'item', 'wax_grease.png'), grease_tube(True))
-png(os.path.join(ROOT, 'item', 'grease_tube.png'), grease_tube(False))
+png(os.path.join(ROOT, 'item', 'grease_syringe.png'), grease_tube(True))
 
 
 # honey splats: blobs of honey a Mechanical Bee throws about as it squelches through a block (particles)

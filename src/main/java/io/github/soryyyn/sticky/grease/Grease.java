@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.LevelEvent;
 
 /**
  * Wax grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
- * through it quicker, a stopped one keeps it. Applied with a Wax Grease tube, by hand or by a Mechanical Arm.
+ * through it quicker, a stopped one keeps it. Applied with a Grease Syringe, by hand or by a Mechanical Arm.
  */
 public final class Grease {
     /** Turns a fresh coat lasts. */

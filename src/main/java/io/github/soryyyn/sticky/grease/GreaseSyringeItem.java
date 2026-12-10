@@ -16,13 +16,14 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * A tube of wax grease, like Create's super glue: use it on a machine to grease it (see {@link Grease}). It holds
- * {@link #USES} coats; the last one leaves an empty tube for a spout (Molten Wax) or a honeycomb to fill again.
+ * A syringe of wax grease, like Create's super glue: use it on a machine to grease it (see {@link Grease}). It holds
+ * {@link #USES} coats, its bar shows how many are left; an empty one fills again at a spout (Molten Wax) or with a
+ * honeycomb (recipes that take only an empty syringe).
  */
-public class WaxGreaseItem extends Item {
+public class GreaseSyringeItem extends Item {
     public static final int USES = 5;
 
-    public WaxGreaseItem(Properties properties) {
+    public GreaseSyringeItem(Properties properties) {
         super(properties.stacksTo(1).component(StickyDataComponents.GREASE_USES, USES));
     }
 
@@ -30,20 +31,25 @@ public class WaxGreaseItem extends Item {
         return stack.getOrDefault(StickyDataComponents.GREASE_USES, USES);
     }
 
-    /** The tube after one coat: one use less, or the empty tube after the last. */
+    /** The syringe after one coat: one less, empty after the last. */
     public static ItemStack useUp(ItemStack stack) {
-        int left = uses(stack) - 1;
-        if (left <= 0)
-            return new ItemStack(StickyItems.GREASE_TUBE);
         ItemStack used = stack.copy();
-        used.set(StickyDataComponents.GREASE_USES, left);
+        used.set(StickyDataComponents.GREASE_USES, Math.max(0, uses(stack) - 1));
         return used;
+    }
+
+    /** An empty syringe, as crafted: it greases nothing until filled. */
+    public static ItemStack empty() {
+        ItemStack stack = new ItemStack(StickyItems.GREASE_SYRINGE);
+        stack.set(StickyDataComponents.GREASE_USES, 0);
+        return stack;
     }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
-        if (!(level.getBlockEntity(context.getClickedPos()) instanceof KineticBlockEntity machine)
+        if (uses(context.getItemInHand()) <= 0
+            || !(level.getBlockEntity(context.getClickedPos()) instanceof KineticBlockEntity machine)
             || !Grease.greasable(machine))
             return InteractionResult.PASS;
         Player player = context.getPlayer();
@@ -79,7 +85,7 @@ public class WaxGreaseItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("item.create_sticky.wax_grease.uses", uses(stack), USES)
+        tooltip.accept(Component.translatable("item.create_sticky.grease_syringe.uses", uses(stack), USES)
             .withStyle(ChatFormatting.GOLD));
     }
 }

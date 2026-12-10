@@ -1,6 +1,6 @@
 package io.github.soryyyn.sticky.registry;
 
-import io.github.soryyyn.sticky.grease.WaxGreaseItem;
+import io.github.soryyyn.sticky.grease.GreaseSyringeItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.buzzer.BuzzerItem;
 import java.util.function.Function;
@@ -41,10 +41,8 @@ public final class StickyItems {
     public static final io.github.soryyyn.sticky.wax.PatinaSprayItem PATINA_SPRAY = register("patina_spray",
         io.github.soryyyn.sticky.wax.PatinaSprayItem::new);
     public static final Item SPRAY_BOTTLE = register("spray_bottle", properties -> new Item(properties.stacksTo(16)));
-    /** Greases a machine for less stress; 5 coats, then it's an empty tube. */
-    public static final WaxGreaseItem WAX_GREASE = register("wax_grease", WaxGreaseItem::new);
-    /** An empty Wax Grease tube: fill it with Molten Wax (spout, or a honeycomb). */
-    public static final Item GREASE_TUBE = register("grease_tube", Item::new);
+    /** Greases a machine for less stress; 5 coats, its bar shows what is left. Refill it empty with Molten Wax. */
+    public static final GreaseSyringeItem GREASE_SYRINGE = register("grease_syringe", GreaseSyringeItem::new);
 
     /** A hive for vanilla bees that fills combs. */
     public static final BlockItem COMB_HIVE = registerBlock("comb_hive", StickyBlocks.COMB_HIVE);

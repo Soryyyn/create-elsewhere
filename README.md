@@ -82,8 +82,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
-- **Ponder.** Hold W over Wax Grease, a Grease Tube, a Honeycomb Block or an Encased Fan for scenes on bulk waxing
-  and Wax Grease. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
+- **Ponder.** Hold W over the Grease Syringe, a Honeycomb Block or an Encased Fan for scenes on bulk waxing and
+  greasing. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
   redesign.)
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
   left empty; the items start on the second row.
@@ -96,13 +96,15 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   goes through its cells) waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything
   else a honeycomb can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky
   and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
-- **Wax Grease.** A tube of wax grease, like Create's super glue, holds 5 coats. Use it on a machine (sneak if
+- **Grease Syringe.** A syringe of wax grease, like Create's super glue, holds 5 coats; its bar shows how many are
+  left. Use it on a machine (sneak if
   the machine takes items from your hand) and it needs a quarter less stress until it has turned 10,000 times: about
   39 minutes at 256 RPM, 10 hours at 16 RPM, never while it stands still. It takes a new coat once less than a
-  quarter is left. Goggles show the lower stress and the grease left; greased machines glint with wax. The last
-  coat leaves an empty tube: fill it with 250 mB of Molten Wax in a spout, or craft it with a honeycomb (empty
-  tube: iron sheet + iron nugget). Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the tube from a chest and the machines as outputs
-  (with "Prefer First Target" and a chest last, the tube comes back once nothing needs grease).
+  quarter is left. Goggles show the lower stress and the grease left; greased machines glint with wax. An empty
+  syringe (crafted on a diagonal, iron nugget top right, glass bottle in the middle, iron sheet bottom left; or
+  used up) fills with 250 mB of Molten Wax in a spout, or
+  crafted with a honeycomb; the refills only take an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
+  (with "Prefer First Target" and a chest last, the syringe comes back once nothing needs grease or it is empty).
 
 ## Honey harvest
 
@@ -198,7 +200,7 @@ The numbers are in `StickyConfig`.
   `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
-- Wax Grease and the empty tube: `textures/item/wax_grease.png`, `textures/item/grease_tube.png`.
+- Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
 - Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops
   in the lid are `models/block/comb_hive_comb[_capped]_{1..4}.json` (parts of the multipart
   `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3

@@ -62,7 +62,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock -2 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=2]",
                 "setblock 0 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=4]",
                 item(2, row, 24, "empty_comb"), item(4, row, 24, "capped_comb"), item(6, row, 24, "uncapped_comb"),
-                item(8, row, 24, "wax_cappings"), item(10, row, 24, "wax_grease")))
+                item(8, row, 24, "wax_cappings"), item(10, row, 24, "grease_syringe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Honey Blob"},
@@ -74,7 +74,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"},
                 {-6, row, 24, "Comb Hive"}, {-4, row, 24, "2 empty combs"}, {-2, row, 24, "2 capped, 2 empty"},
                 {0, row, 24, "4 capped"}, {2, row, 24, "Empty Comb"}, {4, row, 24, "Capped Comb"},
-                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Wax Grease"}})
+                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Grease Syringe"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"

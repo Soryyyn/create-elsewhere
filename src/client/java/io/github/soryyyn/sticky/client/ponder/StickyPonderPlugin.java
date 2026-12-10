@@ -28,7 +28,7 @@ public class StickyPonderPlugin implements PonderPlugin {
         PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
         items.forComponents(Items.HONEYCOMB_BLOCK, AllItems.ENCASED_FAN)
             .addStoryBoard("bulk_waxing", HoneyScenes::bulkWaxing);
-        items.forComponents(StickyItems.WAX_GREASE, StickyItems.GREASE_TUBE)
+        items.forComponents(StickyItems.GREASE_SYRINGE)
             .addStoryBoard("wax_grease", HoneyScenes::grease);
     }
 

@@ -9,7 +9,7 @@ import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPointType
 import io.github.soryyyn.sticky.grease.Grease;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.grease.GreasedMachine;
-import io.github.soryyyn.sticky.grease.WaxGreaseItem;
+import io.github.soryyyn.sticky.grease.GreaseSyringeItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -53,8 +53,8 @@ import org.slf4j.Logger;
 
 /**
  * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
- * turns string into candles; mobs in the stream get slow), and Wax Grease: a greased machine puts a quarter less
- * stress on its network until it wears off; a Mechanical Arm can bring the tube.
+ * turns string into candles; mobs in the stream get slow), and the Grease Syringe: a greased machine puts a quarter less
+ * stress on its network until it wears off; a Mechanical Arm can bring the syringe.
  */
 public class HoneyClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -131,7 +131,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             });
             context.takeScreenshot("bulk_waxing_done");
 
-            // Wax Grease: a quarter less stress until the machine has turned 10,000 times; one coat at a time
+            // the Grease Syringe: a quarter less stress until the machine has turned 10,000 times; one coat at a time
             float[] stress = new float[1];
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(GREASE_MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
@@ -144,21 +144,47 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(stress[0] > 0 && !Grease.greased(mixer), "the mixer loads its network: " + stress[0]);
                 ServerPlayer player = player(s);
                 player.setGameMode(GameType.SURVIVAL);
-                InteractionResult first = use(s, GREASE_MIXER, new ItemStack(StickyItems.WAX_GREASE));
+                InteractionResult first = use(s, GREASE_MIXER, new ItemStack(StickyItems.GREASE_SYRINGE));
                 float greased = mixer.getOrCreateNetwork().calculateStress();
-                check(first.consumesAction() && Grease.greased(mixer), "the tube greases the mixer: " + first);
+                check(first.consumesAction() && Grease.greased(mixer), "the syringe greases the mixer: " + first);
                 check(Math.abs(greased - stress[0] * 0.75f) < 0.01f, "a quarter less stress: " + stress[0] + " -> "
                     + greased);
-                check(WaxGreaseItem.uses(player.getMainHandItem()) == 4, "one coat used: "
-                    + WaxGreaseItem.uses(player.getMainHandItem()));
+                check(GreaseSyringeItem.uses(player.getMainHandItem()) == 4, "one coat used: "
+                    + GreaseSyringeItem.uses(player.getMainHandItem()));
                 InteractionResult second = player.gameMode.useItemOn(player, s.overworld(), player.getMainHandItem(),
                     InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(GREASE_MIXER), Direction.NORTH,
                         GREASE_MIXER, false));
-                check(!second.consumesAction() && WaxGreaseItem.uses(player.getMainHandItem()) == 4,
+                check(!second.consumesAction() && GreaseSyringeItem.uses(player.getMainHandItem()) == 4,
                     "no second coat while greased: " + second);
-                ItemStack last = new ItemStack(StickyItems.WAX_GREASE);
+                ItemStack last = new ItemStack(StickyItems.GREASE_SYRINGE);
                 last.set(io.github.soryyyn.sticky.registry.StickyDataComponents.GREASE_USES, 1);
-                check(WaxGreaseItem.useUp(last).is(StickyItems.GREASE_TUBE), "the last coat leaves an empty tube");
+                ItemStack empty = GreaseSyringeItem.useUp(last);
+                check(empty.is(StickyItems.GREASE_SYRINGE) && GreaseSyringeItem.uses(empty) == 0,
+                    "the last coat leaves an empty syringe: " + empty);
+                Item syringeItem = StickyItems.GREASE_SYRINGE;
+                check(syringeItem.isBarVisible(empty) && syringeItem.getBarWidth(empty) == 0
+                    && syringeItem.getBarWidth(player.getMainHandItem()) == 10
+                    && !syringeItem.isBarVisible(new ItemStack(syringeItem)),
+                    "the bar shows how full it is: none when full, 10/13 at 4 coats, 0 when empty");
+                ((GreasedMachine) mixer).create_sticky$setGrease(0);
+                check(!use(s, GREASE_MIXER, empty.copy()).consumesAction() && !Grease.greased(mixer),
+                    "an empty syringe greases nothing");
+                // refills take an empty syringe only: a spout (Molten Wax) or a honeycomb
+                Recipe<?> filling = s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+                    CreateSticky.asResource("filling/grease_syringe"))).map(recipe -> recipe.value()).orElse(null);
+                check(filling instanceof com.zurrtum.create.content.fluids.transfer.FillingRecipe fill
+                    && fill.ingredient().test(empty) && !fill.ingredient().test(last),
+                    "the spout fills an empty syringe only: " + filling);
+                check(GreaseSyringeItem.uses(craft(s, 2, 1, empty.copy(), new ItemStack(Items.HONEYCOMB)))
+                    == GreaseSyringeItem.USES
+                    && craft(s, 2, 1, last.copy(), new ItemStack(Items.HONEYCOMB)).isEmpty(),
+                    "a honeycomb fills an empty syringe only");
+                // nugget top right, bottle in the middle, sheet bottom left: the syringe as it lies in the grid
+                ItemStack crafted = craft(s, 3, 3, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(Items.IRON_NUGGET),
+                    ItemStack.EMPTY, new ItemStack(Items.GLASS_BOTTLE), ItemStack.EMPTY,
+                    new ItemStack(item("create:iron_sheet")), ItemStack.EMPTY, ItemStack.EMPTY);
+                check(crafted.is(StickyItems.GREASE_SYRINGE) && GreaseSyringeItem.uses(crafted) == 0,
+                    "a new syringe is crafted empty: " + crafted);
                 player.setGameMode(GameType.CREATIVE);
                 // nearly worn: at 256 RPM a turn takes under 5 ticks
                 ((GreasedMachine) mixer).create_sticky$setGrease(5);
@@ -169,7 +195,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(Math.abs(after - stress[0]) < 0.01f, "full stress again: " + after);
             });
 
-            // a Mechanical Arm brings the tube: the mixer is a grease target, the millstone keeps its own target
+            // a Mechanical Arm brings the syringe: the mixer is a grease target, the millstone keeps its own target
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ArmInteractionPoint point = ArmInteractionPoint.create(level, GREASE_MIXER,
@@ -177,15 +203,35 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(point instanceof GreaseArmPoint, "the arm sees the mixer as a grease target: " + point);
                 check(ArmInteractionPointType.getPrimaryType(level, GREASE_MILLSTONE,
                     level.getBlockState(GREASE_MILLSTONE)) != GreaseArmPoint.TYPE, "the millstone stays a millstone");
-                ItemStack tube = new ItemStack(StickyItems.WAX_GREASE);
+                ItemStack syringe = new ItemStack(StickyItems.GREASE_SYRINGE);
                 ItemStack apple = new ItemStack(Items.APPLE);
-                check(point.insert(null, apple, true) == apple, "the arm only greases with a tube");
-                ItemStack back = point.insert(null, tube, false);
-                check(Grease.greased(kinetic(s, GREASE_MIXER)) && WaxGreaseItem.uses(back) == 4,
-                    "the arm greases and keeps the tube: " + WaxGreaseItem.uses(back));
+                check(point.insert(null, apple, true) == apple, "the arm only greases with a syringe");
+                ItemStack back = point.insert(null, syringe, false);
+                check(Grease.greased(kinetic(s, GREASE_MIXER)) && GreaseSyringeItem.uses(back) == 4,
+                    "the arm greases and keeps the syringe: " + GreaseSyringeItem.uses(back));
                 check(point.insert(null, back, true) == back, "and refuses a second coat");
+                ItemStack none = GreaseSyringeItem.empty();
+                ((GreasedMachine) kinetic(s, GREASE_MIXER)).create_sticky$setGrease(0);
+                check(point.insert(null, none, true) == none, "and an empty syringe");
             });
 
+            // the bar in the hotbar: full (no bar), 4 coats, 2 coats, empty
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                player.setGameMode(GameType.SURVIVAL);
+                int slot = 0;
+                for (int coats : new int[] {5, 4, 2, 0}) {
+                    ItemStack syringe = new ItemStack(StickyItems.GREASE_SYRINGE);
+                    syringe.set(io.github.soryyyn.sticky.registry.StickyDataComponents.GREASE_USES, coats);
+                    player.getInventory().setItem(slot++, syringe);
+                }
+            });
+            context.waitTicks(5);
+            context.runOnClient(mc -> mc.gui.setScreen(
+                new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+            context.waitTicks(5);
+            context.takeScreenshot("grease_syringe_bars");
+            context.runOnClient(mc -> mc.gui.setScreen(null));
         }
         if (!failures.isEmpty())
             throw new AssertionError("Honey test failed: " + failures);
@@ -201,6 +247,13 @@ public class HoneyClientGameTest implements FabricClientGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
         return player.gameMode.useItemOn(player, s.overworld(), stack, InteractionHand.MAIN_HAND, hit);
+    }
+
+    private static ItemStack craft(MinecraftServer s, int width, int height, ItemStack... ingredients) {
+        net.minecraft.world.item.crafting.CraftingInput input = net.minecraft.world.item.crafting.CraftingInput.of(
+            width, height, List.of(ingredients));
+        return s.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input,
+            s.overworld()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
     }
 
     private static Item item(String id) {
