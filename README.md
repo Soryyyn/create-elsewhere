@@ -106,6 +106,18 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   crafted with a honeycomb; the refills only take an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
   (with "Prefer First Target" and a chest last, the syringe comes back once nothing needs grease or it is empty).
 
+## Ooze
+
+- **Ooze Syringe and Ooze Clutch.** A smart-fluid clutch, like the magnetorheological clutches in real machines.
+  Use the Ooze Syringe on a Create Clutch and it becomes an Ooze Clutch with one dose of ooze; each further dose adds
+  one, up to 5. Each dose lets a fifth of the speed through (one dose: 20%, five: all of it), on the side away from
+  the source. A redstone signal thins the ooze: each level takes away a fifteenth of that, so a full signal stops it
+  like a powered clutch, and a comparator or a weakening wire gives smooth speed control. Goggles show the doses, the
+  signal and how much speed gets through; a window on its side shows how full it is. The ooze stays; breaking the
+  clutch gives the plain clutch back. The syringe holds 5 doses, its bar shows how many are left; it is crafted
+  empty on a diagonal (copper nugget top right, glass bottle in the middle, copper sheet bottom left) and filled
+  with a slime ball (only an empty one).
+
 ## Honey harvest
 
 How beekeepers really do it: removable combs, a knife for the wax caps, a spinning extractor.
@@ -201,6 +213,9 @@ The numbers are in `StickyConfig`.
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
+- Ooze Syringe: `textures/item/ooze_syringe.png`. Ooze Clutch: Create's gearshift model with its side texture
+  replaced by `textures/block/ooze_clutch/side_<doses>.png` (1 to 5, the window filling up), placeholders from
+  `tools/ooze_textures.py` (which keeps repainted ones); models `models/block/ooze_clutch/block_<doses>.json`.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops

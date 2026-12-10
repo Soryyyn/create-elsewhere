@@ -18,6 +18,7 @@
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.CreativeBannerClientGameTest",
+      "io.github.soryyyn.sticky.gametest.OozeClutchClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderClientGameTest"
     ]

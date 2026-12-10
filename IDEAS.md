@@ -14,3 +14,6 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 Steps 5-7 (Magma Burner, Heat Pipe, Ooze Well, Dowsing Rod, Bendy Shaft, Detonation Hood, Mining Charges, Brimstone
 Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the theme. They are kept on the branch
 `archive/drift`. What comes next is decided fresh.
+
+5. ~~Ooze Syringe and Ooze Clutch~~ (built 2026-12-10, see the README): a smart-fluid clutch, doses set how much
+   speed it passes, redstone turns it down.

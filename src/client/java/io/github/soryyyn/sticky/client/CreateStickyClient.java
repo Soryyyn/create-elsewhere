@@ -53,6 +53,14 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MOLTEN_WAX || fluid == StickyFluids.FLOWING_MOLTEN_WAX ? wax : model);
         AllFluidConfigs.fog(StickyFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
+        // Ooze Clutch: Create's clutch halves, the far one turning at the speed the ooze lets through
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.OOZE_CLUTCH, context -> (net.minecraft.client.renderer.blockentity.BlockEntityRenderer)
+                new com.zurrtum.create.client.content.kinetics.transmission.SplitShaftRenderer(context));
+        com.zurrtum.create.api.behaviour.BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_CLUTCH,
+            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
+        com.zurrtum.create.api.behaviour.BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_CLUTCH,
+            io.github.soryyyn.sticky.client.ooze.OozeClutchTooltipBehaviour::new);
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);

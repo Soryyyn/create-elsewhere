@@ -1,0 +1,6 @@
+{
+  "parent": "create:block/gearshift/block",
+  "textures": {
+    "side": "create_sticky:block/ooze_clutch/side_2"
+  }
+}

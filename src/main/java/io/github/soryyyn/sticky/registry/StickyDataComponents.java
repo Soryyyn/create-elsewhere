@@ -21,6 +21,12 @@ public final class StickyDataComponents {
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
             .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** Doses left in an Ooze Syringe. */
+    public static final DataComponentType<Integer> OOZE_USES = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("ooze_uses"),
+        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
+            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     /** Uses left in a Beeswax Polish or Patina Spray. */
     public static final DataComponentType<Integer> TOOL_USES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("tool_uses"),

@@ -44,6 +44,7 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.WAX_RECORDER);
                 output.accept(StickyItems.CYLINDER_PLAYER);
                 output.accept(StickyItems.GREASE_SYRINGE);
+                output.accept(StickyItems.OOZE_SYRINGE);
                 output.accept(StickyItems.COMB_HIVE);
                 output.accept(StickyItems.EMPTY_COMB);
                 output.accept(StickyItems.CAPPED_COMB);

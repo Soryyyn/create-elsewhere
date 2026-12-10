@@ -3,15 +3,12 @@ package io.github.soryyyn.sticky.grease;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
-import java.util.function.Consumer;
+import io.github.soryyyn.sticky.syringe.SyringeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -20,29 +17,25 @@ import net.minecraft.world.level.Level;
  * {@link #USES} coats, its bar shows how many are left; an empty one fills again at a spout (Molten Wax) or with a
  * honeycomb (recipes that take only an empty syringe).
  */
-public class GreaseSyringeItem extends Item {
-    public static final int USES = 5;
+public class GreaseSyringeItem extends SyringeItem {
+    public static final int USES = DOSES;
 
     public GreaseSyringeItem(Properties properties) {
-        super(properties.stacksTo(1).component(StickyDataComponents.GREASE_USES, USES));
+        super(properties, StickyDataComponents.GREASE_USES, 0xE8C860, ChatFormatting.GOLD);
     }
 
     public static int uses(ItemStack stack) {
-        return stack.getOrDefault(StickyDataComponents.GREASE_USES, USES);
+        return StickyItems.GREASE_SYRINGE.dosesIn(stack);
     }
 
     /** The syringe after one coat: one less, empty after the last. */
     public static ItemStack useUp(ItemStack stack) {
-        ItemStack used = stack.copy();
-        used.set(StickyDataComponents.GREASE_USES, Math.max(0, uses(stack) - 1));
-        return used;
+        return StickyItems.GREASE_SYRINGE.lessOne(stack);
     }
 
     /** An empty syringe, as crafted: it greases nothing until filled. */
     public static ItemStack empty() {
-        ItemStack stack = new ItemStack(StickyItems.GREASE_SYRINGE);
-        stack.set(StickyDataComponents.GREASE_USES, 0);
-        return stack;
+        return StickyItems.GREASE_SYRINGE.emptyOne();
     }
 
     @Override
@@ -65,27 +58,5 @@ public class GreaseSyringeItem extends Item {
                 player.setItemInHand(context.getHand(), useUp(context.getItemInHand()));
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return uses(stack) < USES;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        return Math.round(13f * uses(stack) / USES);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return 0xE8C860;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-        Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("item.create_sticky.grease_syringe.uses", uses(stack), USES)
-            .withStyle(ChatFormatting.GOLD));
     }
 }

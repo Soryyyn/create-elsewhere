@@ -45,6 +45,11 @@ public final class StickyBlocks {
             .strength(0.6F)
             .ignitedByLava());
 
+    /** A Create Clutch with ooze in it: its doses and a redstone signal set how much speed gets through. */
+    public static final io.github.soryyyn.sticky.ooze.OozeClutchBlock OOZE_CLUTCH = register("ooze_clutch",
+        io.github.soryyyn.sticky.ooze.OozeClutchBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(com.zurrtum.create.AllBlocks.CLUTCH));
+
     private StickyBlocks() {
     }
 
