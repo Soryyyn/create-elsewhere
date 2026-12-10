@@ -45,6 +45,7 @@ public class CreateSticky implements ModInitializer {
         StickyBlocks.register();
         StickyBlockEntityTypes.register();
         StickyItems.register();
+        io.github.soryyyn.sticky.registry.StickyRecipes.register();
         StickyMenuTypes.register();
         StickyEntityTypes.register();
         StickyCreativeTab.register();

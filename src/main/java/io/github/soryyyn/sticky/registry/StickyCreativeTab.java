@@ -61,6 +61,8 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.DOWSING_ROD);
                 output.accept(StickyFluids.LIQUID_SLIME_BUCKET);
                 output.accept(StickyItems.BENDY_SHAFT);
+                output.accept(StickyItems.DETONATION_CHAMBER);
+                output.accept(StickyItems.DIAMOND_DUST);
                 // and what the mod works with: what bees make
                 output.accept(Items.HONEY_BOTTLE);
                 output.accept(AllItems.HONEY_BUCKET);

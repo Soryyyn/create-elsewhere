@@ -47,6 +47,12 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.bendy.BendyCouplingBlockEntity::new,
                 StickyBlocks.BENDY_COUPLING).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity>
+        DETONATION_CHAMBER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            CreateSticky.asResource("detonation_chamber"), FabricBlockEntityTypeBuilder.create(
+                io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity::new, StickyBlocks.DETONATION_CHAMBER)
+                .build());
+
     private StickyBlockEntityTypes() {
     }
 

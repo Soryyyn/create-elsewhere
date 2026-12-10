@@ -42,8 +42,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 60 minecraft:air",
-                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 60 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 62 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 62 minecraft:smooth_stone",
                 // step 1, Honey Look: the back row (z 0)
                 "setblock -6 " + row + " 0 minecraft:sticky_piston[facing=south]",
                 "setblock -4 " + row + " -1 minecraft:sticky_piston[facing=south,extended=true]",
@@ -109,7 +109,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 10 " + row + " 48 create:shaft[axis=x]",
                 "setblock 14 " + (row + 2) + " 48 create:shaft[axis=y]",
                 "setblock 14 " + (row + 3) + " 48 create:shaft[axis=y]",
-                item(16, row, 48, "bendy_shaft")))
+                item(16, row, 48, "bendy_shaft"),
+                // step 7a, detonation: the eighth row (z 56), a chamber empty, with a cube, with a cube and a batch
+                "setblock -6 " + row + " 56 create_sticky:detonation_chamber",
+                "setblock -4 " + row + " 56 create_sticky:detonation_chamber",
+                "setblock -2 " + row + " 56 create_sticky:detonation_chamber",
+                item(0, row, 56, "detonation_chamber"), item(2, row, 56, "diamond_dust")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -131,7 +136,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"},
                 {-6, row, 48, "Ooze Well"}, {-3, row, 48, "Turning"}, {0, row, 48, "Ooze Well item"},
                 {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"},
-                {10, row, 48, "Bendy Shaft"}, {16, row, 48, "Bendy Shaft item"}})
+                {10, row, 48, "Bendy Shaft"}, {16, row, 48, "Bendy Shaft item"},
+                {-6, row, 56, "Detonation Chamber"}, {-4, row, 56, "With a cube"}, {-2, row, 56, "Cube and iron"},
+                {0, row, 56, "Chamber item"}, {2, row, 56, "Diamond Dust"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -142,6 +149,22 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     net.minecraft.core.Direction.EAST),
                 new io.github.soryyyn.sticky.bendy.BendyShaftItem.End(new BlockPos(14, Y + 3, 48),
                     net.minecraft.core.Direction.DOWN), 3));
+            // the chambers: a grown sulfur cube in two, 64 iron ingots by the second (no TNT, so it waits)
+            server.runOnServer(s -> {
+                ItemStack bucket = new ItemStack(Items.SULFUR_CUBE_BUCKET);
+                net.minecraft.nbt.CompoundTag age = new net.minecraft.nbt.CompoundTag();
+                age.putInt("age", 0);
+                bucket.set(net.minecraft.core.component.DataComponents.BUCKET_ENTITY_DATA,
+                    net.minecraft.world.item.component.CustomData.of(age));
+                for (int x : new int[] {-4, -2})
+                    if (s.overworld().getBlockEntity(new BlockPos(x, Y + 1, 56))
+                        instanceof io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity chamber)
+                        chamber.putCube(bucket.copy());
+                if (s.overworld().getBlockEntity(new BlockPos(-2, Y + 1, 56))
+                    instanceof io.github.soryyyn.sticky.detonation.DetonationChamberBlockEntity chamber)
+                    chamber.inventory.setItem(io.github.soryyyn.sticky.detonation.DetonationChamberInventory.BATCH,
+                        new ItemStack(Items.IRON_INGOT, 64));
+            });
             // the hives fill up from left to right: empty, a quarter, half, three quarters, full
             server.runOnServer(s -> {
                 for (int i = 0; i < 5; i++)
@@ -255,6 +278,15 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 54.5, Set.of(), 180, 16, true));
             settle(context);
             context.takeScreenshot("gallery_bendy_row");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -2.5, Y + 1.8,
+                60.5, Set.of(), 180, 18, true));
+            settle(context);
+            context.takeScreenshot("gallery_detonation_row");
+            // the chambers close, from just above their front: the cubes and the ingots inside
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -3.0, Y + 1.0,
+                58.4, Set.of(), 180, 14, true));
+            settle(context);
+            context.takeScreenshot("gallery_detonation_close");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

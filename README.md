@@ -208,6 +208,27 @@ a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here 
 - A wrench on either end takes it down and gives the items back; breaking an end drops them and the shaft, and the
   other end turns back into a shaft.
 
+## Detonation Chamber
+
+The sulfur cube takes blasts that kill everything else, and one that swallows TNT turns into a ticking bomb. The
+Detonation Chamber puts that to work: industry really does make diamond powder from carbon and shape metal parts with
+explosions in sealed chambers.
+
+- **Detonation Chamber** (sulfur bricks round an andesite casing, glass on two sides). A sealed chamber with a window
+  on each side. Use a **Sulfur Cube Bucket** on it to put a grown cube in (babies can't swallow TNT), an empty bucket
+  to take it out again (not while its fuse runs). Breaking the chamber lets the cube out alive.
+- **TNT and a batch** go in by hand or from funnels, chutes and hoppers: the batch is one stack of one thing a blast
+  works on, lying on the floor round the cube. With both, the cube swallows a TNT (you see it inside), the fuse runs
+  4 s, the cube swells and it blows: the cube is squashed flat and wobbles back, and the **whole stack** is made
+  into its results at once. It rests 1 s before the next TNT. Nothing outside is hurt and no block breaks.
+- **What a blast makes**, one TNT a stack: iron, gold, copper and brass ingots into their sheets (a press does one at
+  a time); stone and cobblestone into gravel, gravel into sand (crushing wheels do them one at a time); coal blocks
+  into **Diamond Dust**, one in five on average, and nine Diamond Dust craft into a diamond.
+- The results come out of any side by funnel or hopper, or into an empty hand. Goggles show whether a cube lives in
+  it, its TNT, its batch, and why it is or isn't blasting.
+- More blasts are data: `data/<namespace>/recipe/*.json` with `"type": "create_sticky:detonating"`, written like
+  Create's processing recipes (`ingredient`, `results` with `id`, `count`, `chance`).
+
 ## Honey sticks, slime bounces
 
 One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
@@ -346,6 +367,9 @@ The numbers are in `StickyConfig`.
   shaft); the shaft through it is Create's. Its iron cage is `textures/block/bendy_shaft/cage_side.png` (the band,
   bars and posts, 12 x 7 px in the middle top; the cable's side on top) and `cage_end.png` (the ring round the cable,
   12 x 12 px in the middle), written by `tools/bendy_textures.py`.
+- Detonation Chamber: drawn with vanilla's sulfur bricks, polished and chiseled sulfur and glass
+  (`models/block/detonation_chamber.json`); the cube inside is vanilla's sulfur cube. Diamond Dust is
+  `textures/item/diamond_dust.png`, written by `tools/detonation_textures.py`.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

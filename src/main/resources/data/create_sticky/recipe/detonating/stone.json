@@ -1,0 +1,12 @@
+{
+  "type": "create_sticky:detonating",
+  "ingredient": [
+    "minecraft:stone",
+    "minecraft:cobblestone"
+  ],
+  "results": [
+    {
+      "id": "minecraft:gravel"
+    }
+  ]
+}

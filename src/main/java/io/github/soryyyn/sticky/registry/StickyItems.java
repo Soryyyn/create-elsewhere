@@ -76,9 +76,14 @@ public final class StickyItems {
     /** Tells whether there is slime or magma under you. */
     public static final io.github.soryyyn.sticky.ooze.DowsingRodItem DOWSING_ROD = register("dowsing_rod",
         properties -> new io.github.soryyyn.sticky.ooze.DowsingRodItem(properties.stacksTo(1)));
-    /** A bendy shaft: click two shaft ends up to 16 blocks apart, one item per 4 blocks of cable. */
+    /** A bendy shaft: click two shaft ends up to 8 blocks apart, one item per 2 blocks of cable. */
     public static final io.github.soryyyn.sticky.bendy.BendyShaftItem BENDY_SHAFT = register("bendy_shaft",
         io.github.soryyyn.sticky.bendy.BendyShaftItem::new);
+
+    /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
+    public static final BlockItem DETONATION_CHAMBER = registerBlock("detonation_chamber", StickyBlocks.DETONATION_CHAMBER);
+    /** Blasted out of coal blocks in a Detonation Chamber; nine make a diamond. */
+    public static final Item DIAMOND_DUST = register("diamond_dust", Item::new);
 
     private StickyItems() {
     }

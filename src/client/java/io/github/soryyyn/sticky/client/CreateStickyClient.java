@@ -104,6 +104,11 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.BENDY_COUPLING, io.github.soryyyn.sticky.client.bendy.BendyCouplingRenderer::new);
         io.github.soryyyn.sticky.client.bendy.BendyShaftPreview.register();
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.DETONATION_CHAMBER,
+            io.github.soryyyn.sticky.client.detonation.DetonationChamberRenderer::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.DETONATION_CHAMBER,
+            io.github.soryyyn.sticky.client.detonation.DetonationChamberTooltipBehaviour::new);
         io.github.soryyyn.sticky.client.bendy.BendyCouplingRenderer.init();
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.BENDY_COUPLING,
             io.github.soryyyn.sticky.client.bendy.BendyCouplingTooltipBehaviour::new);

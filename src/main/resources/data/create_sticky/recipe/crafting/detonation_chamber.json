@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:sulfur_bricks",
+    "G": "minecraft:glass",
+    "C": "create:andesite_casing"
+  },
+  "pattern": [
+    "BBB",
+    "GCG",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_sticky:detonation_chamber"
+  }
+}

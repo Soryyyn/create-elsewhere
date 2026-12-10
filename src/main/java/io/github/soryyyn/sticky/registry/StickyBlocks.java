@@ -89,6 +89,15 @@ public final class StickyBlocks {
             .sound(SoundType.SLIME_BLOCK)
             .strength(1.5F)
             .noOcclusion());
+    /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
+    public static final io.github.soryyyn.sticky.detonation.DetonationChamberBlock DETONATION_CHAMBER = register(
+        "detonation_chamber", io.github.soryyyn.sticky.detonation.DetonationChamberBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .sound(SoundType.STONE)
+            .strength(3.0F, 12.0F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion());
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final io.github.soryyyn.sticky.heat.HeatPipeBlock HEAT_PIPE = register("heat_pipe",
         io.github.soryyyn.sticky.heat.HeatPipeBlock::new, BlockBehaviour.Properties.of()
