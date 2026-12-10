@@ -95,6 +95,11 @@ processResources {
     }
 }
 
+// Aseprite sources sit next to the textures they make; they stay out of the jar
+tasks.withType(ProcessResources).configureEach {
+    exclude "**/*.ase", "**/*.aseprite"
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
