@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CreativeBanner {
     private static final Identifier TEXTURE = CreateSticky.asResource("textures/gui/creative_banner.png");
+    /** The slot-like bevel round it, over the art: {@code textures/gui/creative_banner_border.png}. */
+    private static final Identifier BORDER = CreateSticky.asResource("textures/gui/creative_banner_border.png");
     private static final int ROW = 9, WIDTH = 9 * 18, HEIGHT = 18;
     private static final long FRAME_MS = 150;
     /** How many frames the art has (read from its height), or 0 until read; the resource reload clears it. */
@@ -70,6 +72,7 @@ public final class CreativeBanner {
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, frame * HEIGHT, WIDTH, HEIGHT, WIDTH,
             HEIGHT * count);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BORDER, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         Font font = Minecraft.getInstance().font;
         Component honey = Component.translatable("create_sticky.creative_banner.honey");
         Component slime = Component.translatable("create_sticky.creative_banner.slime");

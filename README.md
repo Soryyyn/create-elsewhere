@@ -226,8 +226,9 @@ The numbers are in `StickyConfig`.
 - `tools/wax_textures.py` writes the wax placeholders.
 - Creative tab banner: `textures/gui/creative_banner.png`, frames of 162x18 (the width of the 9 item slots, a row
   high) stacked top to bottom, any number of them. The first shows while it sits still; hovering plays them all, 150 ms
-  a frame. Keep the left third calm, the title goes there. Written by `tools/banner_texture.py` (which keeps a
-  repainted one). The title is drawn over it by
+  a frame. Keep the left third calm, the title goes there. Its border, a slot-like bevel as Aeronautics' banners
+  have, is its own file drawn over it: `textures/gui/creative_banner_border.png`. Both written by
+  `tools/banner_texture.py` (which keeps repainted ones). The title is drawn over it by
   `CreativeBanner`, "Sticky" in honey and "Situation" in slime (`create_sticky.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).

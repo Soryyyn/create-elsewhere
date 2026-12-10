@@ -5,7 +5,10 @@ over the left side, so the art has no text. Warm shades lean red as they darken,
 
 Writes textures/gui/creative_banner.png: FRAMES frames of 162x18 (the width of the 9 item slots, a row high) stacked
 top to bottom. The first frame shows while the banner sits still; hovering it plays them all (CreativeBanner reads how
-many from the height). It skips a banner that is already there (it may have been repainted); --force writes it anyway.
+many from the height). And textures/gui/creative_banner_border.png, 162x18, drawn over the art: a pixel wide bevel
+sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have, so the art can
+be repainted to its edges. It skips a file that is already there (it may have been repainted); --force writes it
+anyway.
 Run: python3 -I tools/banner_texture.py [--force]"""
 import math
 import os
@@ -17,6 +20,7 @@ from hive_textures import hexc, png  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                    'create_sticky', 'textures', 'gui', 'creative_banner.png')
+BORDER_OUT = os.path.join(os.path.dirname(OUT), 'creative_banner_border.png')
 W, H, FRAMES = 162, 18, 8
 
 # dark -> light
@@ -137,23 +141,36 @@ def frame(f):
                     img[drop][x] = HONEY[3]
                 if drop + 1 < H - 2:
                     img[drop + 1][x] = HONEY[2]
-    # a dark rim round it all, a shade over the bottom
-    for x in range(W):
-        img[0][x] = (HONEY if x < EDGE[0] else SLIME)[0]
-        img[H - 1][x] = (HONEY if x < EDGE[H - 1] else SLIME)[0]
-        img[H - 2][x] = (HONEY if x < EDGE[H - 2] else SLIME)[1]
-    for y in range(H):
-        img[y][0] = HONEY[0]
-        img[y][W - 1] = SLIME[0]
     return img
 
 
-def main():
-    if os.path.exists(OUT) and '--force' not in sys.argv:
-        print('kept', OUT)
+def border():
+    """The bevel of a slot, as the creative inventory's own: shade from the top left, light from the bottom right."""
+    clear = (0, 0, 0, 0)
+    dark, light, corner = hexc(0x373737), hexc(0xFFFFFF), hexc(0x8B8B8B)
+    img = [[clear] * W for _ in range(H)]
+    for x in range(W):
+        img[0][x] = dark
+        img[H - 1][x] = light
+    for y in range(H):
+        img[y][0] = dark
+        img[y][W - 1] = light
+    img[0][W - 1] = corner
+    img[H - 1][0] = corner
+    return img
+
+
+def write(path, rows):
+    if os.path.exists(path) and '--force' not in sys.argv:
+        print('kept', path)
         return
-    png(OUT, [row for f in range(FRAMES) for row in frame(f)])
-    print('wrote', OUT)
+    png(path, rows)
+    print('wrote', path)
+
+
+def main():
+    write(OUT, [row for f in range(FRAMES) for row in frame(f)])
+    write(BORDER_OUT, border())
 
 
 if __name__ == '__main__':
