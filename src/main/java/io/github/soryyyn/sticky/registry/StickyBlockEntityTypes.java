@@ -42,11 +42,6 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.OozeWellBlockEntity::new,
                 StickyBlocks.OOZE_WELL).build());
 
-    public static final BlockEntityType<io.github.soryyyn.sticky.bumper.SlimeBumperBlockEntity> SLIME_BUMPER =
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_bumper"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.bumper.SlimeBumperBlockEntity::new,
-                StickyBlocks.SLIME_BUMPER).build());
-
     private StickyBlockEntityTypes() {
     }
 

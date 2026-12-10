@@ -10,7 +10,7 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
    Buzzer~~ (built, see the README)
 4. ~~Honey harvest, Wax Grease~~ (built, see the README)
 5. Magma Burner, Magma Brulee, Heat Pipe
-6. Coil Shaft, ~~Ooze Well, Dowsing Rod, Slime Bumper~~ (built, see the README)
+6. Coil Shaft, ~~Ooze Well, Dowsing Rod~~ (built, see the README), ~~Slime Bumper~~ (dropped)
 7. Detonation Chamber, Mining Charges, Brimstone Glass
 
 ## Ooze Well, Dowsing Rod & Magma Burner
@@ -87,7 +87,9 @@ Gives slime chunks a use beyond slime farms, and magma cream a use beyond fire r
     a whole town from a few boiler houses.
 - **Blaze Frame** (the Apiary upgrade) are crafted with magma cream, the same way it brews fire resistance.
 
-## Slime Bumper
+## Slime Bumper (dropped)
+
+Built, then taken out again: bouncing contraptions never looked right, a bearing wiper least of all.
 
 Slime bounces, so contraptions that hit it bounce back.
 

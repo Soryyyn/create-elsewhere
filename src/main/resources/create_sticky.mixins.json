@@ -9,12 +9,8 @@
     "EjectorPlacementMixin",
     "EntityEjectorFlightMixin",
     "EntityLauncherMixin",
-    "GantryContraptionBounceMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
-    "LinearActuatorBounceMixin",
-    "MechanicalBearingBounceMixin",
-    "MechanicalPistonBounceMixin",
     "ThickFluidMixin"
   ],
   "injectors": {

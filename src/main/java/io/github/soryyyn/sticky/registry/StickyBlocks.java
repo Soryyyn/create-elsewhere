@@ -91,14 +91,6 @@ public final class StickyBlocks {
             .noOcclusion()
             .lightLevel(io.github.soryyyn.sticky.heat.HeatPipeBlock::light));
 
-    /** A slime pad on a casing: contraptions that run into it bounce back. */
-    public static final io.github.soryyyn.sticky.bumper.SlimeBumperBlock SLIME_BUMPER = register("slime_bumper",
-        io.github.soryyyn.sticky.bumper.SlimeBumperBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.GRASS)
-            .sound(SoundType.SLIME_BLOCK)
-            .strength(1.5F)
-            .noOcclusion());
-
     private StickyBlocks() {
     }
 

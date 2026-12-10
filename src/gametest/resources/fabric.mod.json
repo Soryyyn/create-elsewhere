@@ -20,8 +20,6 @@
       "io.github.soryyyn.sticky.gametest.HeatClientGameTest",
       "io.github.soryyyn.sticky.gametest.ThickFluidClientGameTest",
       "io.github.soryyyn.sticky.gametest.OozeClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SlimeBumperClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SlimeBumperFilmClientGameTest",
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",

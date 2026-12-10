@@ -103,11 +103,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock -3 " + row + " 48 create_sticky:ooze_well[axis=z]",
                 "setblock -3 " + row + " 47 create:creative_motor[facing=south]",
                 item(0, row, 48, "ooze_well"), item(2, row, 48, "dowsing_rod"), item(4, row, 48, "liquid_slime_bucket"),
-                "fill 6 " + Y + " 48 7 " + Y + " 49 create_sticky:liquid_slime",
-                // step 6b, the Slime Bumper on the same row: facing up, facing the camera, and the item
-                "setblock 9 " + row + " 48 create_sticky:slime_bumper[facing=up]",
-                "setblock 11 " + row + " 48 create_sticky:slime_bumper[facing=south]",
-                item(13, row, 48, "slime_bumper")))
+                "fill 6 " + Y + " 48 7 " + Y + " 49 create_sticky:liquid_slime"))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -128,8 +124,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-5, row, 40, "Heat Pipe, cold"}, {-1, row, 40, "Heated"}, {3, row, 40, "Superheated"},
                 {7, row + 1, 40, "Pipe shapes"}, {10, row, 40, "Heat Pipe item"},
                 {-6, row, 48, "Ooze Well"}, {-3, row, 48, "Turning"}, {0, row, 48, "Ooze Well item"},
-                {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"},
-                {9, row, 48, "Slime Bumper"}, {11, row, 48, "Facing south"}, {13, row, 48, "Slime Bumper item"}})
+                {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -243,10 +238,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 53.5, Set.of(), 180, 18, true));
             settle(context);
             context.takeScreenshot("gallery_ooze_row");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 11.0, Y + 1.8,
-                52.5, Set.of(), 180, 18, true));
-            settle(context);
-            context.takeScreenshot("gallery_bumper_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
