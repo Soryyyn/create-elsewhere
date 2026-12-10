@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Mechanical Bearings bounce off Slime Bumpers: when a block of the contraption swings into a bumper (on any side)
- * the bearing swings it back, like a windshield wiper between two bumpers. Turning the shaft another way, or the
+ * Mechanical Bearings bounce off Slime Bumpers: when a block of the contraption swings into a bumper's pad the bearing
+ * swings it back, like a windshield wiper between two bumpers facing each other. Turning the shaft another way, or the
  * contraption stopping, ends the bouncing.
  */
 @Mixin(MechanicalBearingBlockEntity.class)

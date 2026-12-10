@@ -128,7 +128,7 @@
   "block.create_sticky.slime_bumper.tooltip.condition1": "Pistons, Pulleys and Gantries",
   "block.create_sticky.slime_bumper.tooltip.behaviour1": "Go back after hitting the pad, and turn again at the _end of their run_. One bumper makes _endless back and forth_, no redstone.",
   "block.create_sticky.slime_bumper.tooltip.condition2": "Mechanical Bearings",
-  "block.create_sticky.slime_bumper.tooltip.behaviour2": "Swing back when the contraption touches a bumper on _any side_. Two make a _windshield wiper_.",
+  "block.create_sticky.slime_bumper.tooltip.behaviour2": "Swing back when the contraption swings into the _pad_. Two bumpers facing each other make a _windshield wiper_.",
   "block.create_sticky.slime_bumper.tooltip.condition3": "Mobs, players, items and minecarts",
   "block.create_sticky.slime_bumper.tooltip.behaviour3": "Bounce off the pad. Sneak to stand on it.",
   "create_sticky.ponder.bulk_waxing.header": "Bulk Waxing",

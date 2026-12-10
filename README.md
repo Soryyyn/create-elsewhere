@@ -195,8 +195,9 @@ Back-and-forth contraptions without Redstone Contacts, a Gearshift and wiring.
   piston fully in, the pulley at the top, the end of the gantry shaft), so one bumper makes endless back and forth;
   two work too. The bumper's back and sides are like any block (a piston pushes it on). Changing the shaft's speed
   or direction, or stopping it, ends the bouncing. Elevators don't bounce.
-- **Mechanical Bearings** swing back when any block of the contraption touches a bumper, on any side: two bumpers
-  make a windshield wiper, one makes it swing all the way round and back.
+- **Mechanical Bearings** swing back when the contraption swings into a bumper's pad: two bumpers facing each other
+  across the swing make a windshield wiper, one makes it swing all the way round and back. It swings through a
+  bumper's back and sides, as bearing contraptions swing through any block.
 - **Mobs, players, items and minecarts** that run into the pad bounce off; one facing up throws you up and takes no
   fall damage. Sneak to stand on it. The pad squishes with a boing.
 

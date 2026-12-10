@@ -31,7 +31,7 @@ public class SlimeBumperFilmClientGameTest implements FabricClientGameTest {
             film(context, server, "piston", 140, new Vec3(7.5, Y1 + 1.6, -2.2), new Vec3(7.5, Y1 + 0.3, 2.5));
             film(context, server, "pulley", 120, new Vec3(18.8, Y1 + 2.8, -2.6), new Vec3(14.5, Y1 + 2.6, 2.5));
             film(context, server, "gantry", 140, new Vec3(7.0, Y1 + 3.2, 16.0), new Vec3(7.0, Y1 + 1.4, 10.5));
-            film(context, server, "bearing", 120, new Vec3(24.5, Y1 + 5.5, 18.0), new Vec3(24.5, Y1 + 0.8, 12.5));
+            film(context, server, "bearing", 120, new Vec3(30.5, Y1 + 4.5, 12.5), new Vec3(25.5, Y1 + 0.8, 12.5));
             server.runCommand("summon minecraft:minecart 25.5 " + Y1 + " 20.5 {Motion:[0.5d,0.0d,0.0d]}");
             film(context, server, "minecart", 70, new Vec3(26.5, Y1 + 2.4, 25.0), new Vec3(28.0, Y1 + 0.2, 20.5));
         }

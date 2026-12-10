@@ -96,7 +96,7 @@ public class SlimeBumperClientGameTest implements FabricClientGameTest {
                     "the pulley goes up and down between the bumper and the top: " + pulleyTrack);
                 check(gantryTrack.turns() >= 3 && gantryTrack.min() >= 3 && gantryTrack.max() <= 11,
                     "the gantry goes back and forth between its bumpers: " + gantryTrack);
-                check(bearingTrack.turns() >= 3 && bearingTrack.spread() < 200,
+                check(bearingTrack.turns() >= 3 && bearingTrack.spread() < 120,
                     "the bearing swings back and forth like a wiper: " + bearingTrack);
                 check(cartTrack.turns() >= 1 && cartTrack.max() < 31, "the minecart rolls back: " + cartTrack);
                 check(((Bouncing) actuator(s, piston)).create_sticky$bounce() != Bouncing.NONE,
@@ -161,11 +161,13 @@ public class SlimeBumperClientGameTest implements FabricClientGameTest {
                 level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), 3);
             }
         });
-        // a bearing swinging a slime arm between two bumpers
+        // a bearing swinging a glued arm between two bumpers facing each other across its swing, like a wiper
         server.runCommand(setblock(BEARING, "create:mechanical_bearing[facing=up]"));
-        server.runCommand("fill 24 " + (Y1 + 1) + " 12 27 " + (Y1 + 1) + " 12 minecraft:slime_block");
-        server.runCommand(setblock(new BlockPos(24, Y1 + 1, 15), "create_sticky:slime_bumper[facing=north]"));
-        server.runCommand(setblock(new BlockPos(24, Y1 + 1, 9), "create_sticky:slime_bumper[facing=south]"));
+        server.runCommand("fill 24 " + (Y1 + 1) + " 12 27 " + (Y1 + 1) + " 12 create:andesite_casing");
+        server.runCommand(setblock(new BlockPos(26, Y1 + 1, 14), "create_sticky:slime_bumper[facing=north]"));
+        server.runCommand(setblock(new BlockPos(26, Y1 + 1, 10), "create_sticky:slime_bumper[facing=south]"));
+        server.runOnServer(s -> s.overworld().addFreshEntity(new com.zurrtum.create.content.contraptions.glue
+            .SuperGlueEntity(s.overworld(), new AABB(24, Y1 + 1, 12, 28, Y1 + 2, 13))));
         // a rail running into a bumper
         server.runCommand("fill 22 " + Y1 + " 20 30 " + Y1 + " 20 minecraft:rail[shape=east_west]");
         server.runCommand(setblock(new BlockPos(31, Y1, 20), "create_sticky:slime_bumper[facing=west]"));

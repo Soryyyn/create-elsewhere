@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where contraptions meet Slime Bumpers. A contraption moving in a line (piston, pulley, gantry) bounces when it runs
- * into a bumper's pad; one swinging on a bearing bounces when any of its blocks swings into a bumper, on any side.
+ * into a bumper's pad; one swinging on a bearing bounces when one of its blocks swings into a pad, moving against it.
  * Bouncing makes its machine drive it the other way. Coming back, it also turns at the end of its run (a piston fully
  * in, a pulley at the top, the end of a gantry shaft), so one bumper is enough for endless back and forth.
  */
@@ -95,7 +95,8 @@ public final class SlimeBumpers {
 
     /**
      * The bumper a contraption swinging round the axis from one angle to the next swings into, if any: a block that
-     * enters a bumper's cell on the way.
+     * enters a bumper's cell on the way, moving into its pad. Blocks swinging past its back or sides go through, as
+     * bearing contraptions go through any block.
      */
     public static @Nullable BlockPos swept(AbstractContraptionEntity entity, Direction.Axis axis, float from, float to) {
         Contraption contraption = entity.getContraption();
@@ -117,14 +118,23 @@ public final class SlimeBumpers {
         int steps = Math.max(1, Mth.ceil(reach * Math.abs(turn) * Mth.DEG_TO_RAD / SWEEP_STEP));
         for (BlockPos block : contraption.getBlocks().keySet()) {
             Vec3 offset = Vec3.atLowerCornerOf(block);
-            BlockPos start = BlockPos.containing(centre.add(VecHelper.rotate(offset, from, axis)));
+            Vec3 before = centre.add(VecHelper.rotate(offset, from, axis));
+            BlockPos start = BlockPos.containing(before);
             for (int i = 1; i <= steps; i++) {
-                BlockPos cell = BlockPos.containing(centre.add(VecHelper.rotate(offset, from + turn * i / steps, axis)));
-                if (!cell.equals(start) && bumpers.contains(cell))
+                Vec3 at = centre.add(VecHelper.rotate(offset, from + turn * i / steps, axis));
+                BlockPos cell = BlockPos.containing(at);
+                if (!cell.equals(start) && bumpers.contains(cell) && intoPad(level.getBlockState(cell), at.subtract(before)))
                     return cell;
+                before = at;
             }
         }
         return null;
+    }
+
+    /** Whether something moving this way runs into the bumper's pad rather than past its back or sides. */
+    private static boolean intoPad(BlockState bumper, Vec3 motion) {
+        Vec3 pad = Vec3.atLowerCornerOf(bumper.getValue(SlimeBumperBlock.FACING).getUnitVec3i());
+        return motion.dot(pad) < -0.3 * motion.length();
     }
 
     /** The bumper at pos was bounced off: it squishes and boings, a few times a second at most. */

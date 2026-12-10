@@ -23,8 +23,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A slime pad on an andesite casing. A contraption that runs into the pad bounces back: its piston, pulley, gantry or
- * bearing drives it the other way although the shaft keeps turning the same way (see {@link SlimeBumpers}). Mobs,
+ * A slime pad on an andesite casing. A contraption that runs or swings into the pad bounces back: its piston, pulley,
+ * gantry or bearing drives it the other way although the shaft keeps turning the same way (see {@link SlimeBumpers}). Mobs,
  * players, items and minecarts that run into the pad bounce off too, and standing on one facing up throws you up.
  */
 public class SlimeBumperBlock extends WrenchableDirectionalBlock implements IBE<SlimeBumperBlockEntity> {
