@@ -6,7 +6,11 @@
     "StockKeeperRequestScreenAccessor",
     "KineticTooltipGreaseMixin",
     "PalettedSpriteAnimationMixin",
-    "LazyLoadedImageAccessor"
+    "LazyLoadedImageAccessor",
+    "CreativeModeInventoryScreenAccessor",
+    "AbstractContainerScreenAccessor",
+    "CreativeBannerScreenMixin",
+    "CreativeBannerPickerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

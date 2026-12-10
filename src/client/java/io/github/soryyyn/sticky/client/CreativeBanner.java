@@ -1,0 +1,68 @@
+package io.github.soryyyn.sticky.client;
+
+import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.registry.StickyCreativeTab;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The banner over the first row of the mod's creative tab: honey and slime meeting, "Sticky" in honey and "Situation"
+ * in slime. The row under it is kept empty (CreativeBannerPickerMixin), the banner drawn over it
+ * (CreativeBannerScreenMixin); it scrolls away with the row. Art: {@code textures/gui/sprites/creative_banner.png}.
+ */
+public final class CreativeBanner {
+    private static final Identifier SPRITE = CreateSticky.asResource("creative_banner");
+    private static final int ROW = 9, WIDTH = 9 * 18, HEIGHT = 18;
+    /** The row the tab is scrolled to, kept as the item picker scrolls. */
+    public static int scrolledRow;
+
+    private CreativeBanner() {
+    }
+
+    public static boolean isOurTab(CreativeModeTab tab) {
+        return tab == BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.MAIN);
+    }
+
+    /** Puts an empty row first, for the banner to cover; once, as the first item then is empty. */
+    public static void makeRoom(List<ItemStack> items) {
+        if (items.isEmpty() || items.getFirst().isEmpty())
+            return;
+        for (int i = 0; i < ROW; i++)
+            items.add(0, ItemStack.EMPTY);
+    }
+
+    /** Draws the banner over the slots' first row, while that row is in view. */
+    public static void draw(GuiGraphicsExtractor graphics, int left, int top) {
+        if (scrolledRow != 0)
+            return;
+        int x = left + 8;
+        int y = top + 17;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, x, y, WIDTH, HEIGHT);
+        Font font = Minecraft.getInstance().font;
+        Component honey = Component.translatable("create_sticky.creative_banner.honey");
+        Component slime = Component.translatable("create_sticky.creative_banner.slime");
+        int gap = font.width(" ");
+        int width = font.width(honey) + gap + font.width(slime);
+        int textX = x + (WIDTH - width) / 2;
+        graphics.fill(textX - 4, y + 3, textX + width + 4, y + HEIGHT - 3, 0x99000000);
+        twoTone(graphics, font, honey, textX, y + 5, 0xFFD9791A, 0xFFFFD25A);
+        twoTone(graphics, font, slime, textX + font.width(honey) + gap, y + 5, 0xFF4E9A48, 0xFFA8E070);
+    }
+
+    /** The text in its dark shade with a shadow, its top half in the light one: lit from above. */
+    private static void twoTone(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int dark,
+        int light) {
+        graphics.text(font, text, x, y, dark, true);
+        graphics.enableScissor(x, y, x + font.width(text), y + 4);
+        graphics.text(font, text, x, y, light, false);
+        graphics.disableScissor();
+    }
+}

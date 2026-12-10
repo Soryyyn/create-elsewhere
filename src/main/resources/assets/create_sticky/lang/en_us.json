@@ -1,5 +1,7 @@
 {
   "itemGroup.create_sticky": "Create: Sticky Situation",
+  "create_sticky.creative_banner.honey": "Sticky",
+  "create_sticky.creative_banner.slime": "Situation",
   "block.create_sticky.apiary": "Apiary",
   "block.create_sticky.apiary.tooltip.summary": "A hive for _Mechanical Bees_. Each bee flies _one stack_ to the _hive_ or _player_ on a package's address.",
   "block.create_sticky.apiary.tooltip.condition1": "Next to a packager",
