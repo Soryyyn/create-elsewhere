@@ -39,7 +39,7 @@ public final class CreativeBanner {
             items.add(0, ItemStack.EMPTY);
     }
 
-    /** Draws the banner over the slots' first row, while that row is in view. */
+    /** Draws the banner over the slots' first row, while that row is in view, its title on the left. */
     public static void draw(GuiGraphicsExtractor graphics, int left, int top) {
         if (scrolledRow != 0)
             return;
@@ -51,8 +51,8 @@ public final class CreativeBanner {
         Component slime = Component.translatable("create_sticky.creative_banner.slime");
         int gap = font.width(" ");
         int width = font.width(honey) + gap + font.width(slime);
-        int textX = x + (WIDTH - width) / 2;
-        graphics.fill(textX - 4, y + 3, textX + width + 4, y + HEIGHT - 3, 0x99000000);
+        int textX = x + 5;
+        graphics.fill(x + 2, y + 2, textX + width + 3, y + HEIGHT - 2, 0xAA000000);
         twoTone(graphics, font, honey, textX, y + 5, 0xFFD9791A, 0xFFFFD25A);
         twoTone(graphics, font, slime, textX + font.width(honey) + gap, y + 5, 0xFF4E9A48, 0xFFA8E070);
     }
