@@ -203,6 +203,9 @@ public class CoilShaftClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 0.2, 0.2), new Vec3(6.5, Y1 + 0.5, 2.5)));
             context.waitTicks(10);
             context.takeScreenshot("coil_shaft_close");
+            server.runOnServer(s -> look(player(s), new Vec3(5.6, Y1 - 0.4, 0.6), new Vec3(4.1, Y1 + 0.5, 2.5)));
+            context.waitTicks(10);
+            context.takeScreenshot("coil_cage");
             server.runOnServer(s -> look(player(s), new Vec3(6.5, Y1 + 1.0, 0.8), new Vec3(6.8, Y1 + 2.0, 7.0)));
             context.waitTicks(10);
             context.takeScreenshot("coil_shaft_bend");

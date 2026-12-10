@@ -190,7 +190,8 @@ A flexible shaft: rotation between two shafts round a bend, where belts only joi
 a staircase of parts. Real flex shafts are a wire coil in a rubber sheath; here it is a shaft wound in slime.
 
 - **Coil Shaft** (a shaft, an iron sheet and two slimeballs). Click the free end of a plain shaft (nothing turning
-  on it), then the end of another: both get a square collar of slime, and the cable hangs between them: a shaft
+  on it), then the end of another: both get a square collar of slime held in an iron cage, and the cable hangs
+  between them: a shaft
   drawn out of a slime block, Create's axle inside a square slime shell, both turning together; the shell swells in
   slow waves, hangs a little below the shaft and now and then drips. Up to 8 blocks of cable,
   one Coil Shaft per 2 blocks; blocks in the way stop it, like a chain conveyor. Stress 0.5 per RPM at each end.
@@ -342,7 +343,9 @@ The numbers are in `StickyConfig`.
   its middle 8 px); paint `textures/block/coil_shaft/core.png` or `goo.png` (16x16, along the cable top to bottom,
   a block of it per texture; the cable shows the middle 4 or 8 px across) and they are used instead. The collar on
   each end is `models/block/coil_coupling/cuff.json` (modelled on the top end, drawn see-through, turning with the
-  shaft); the shaft through it is Create's.
+  shaft); the shaft through it is Create's. Its iron cage is `textures/block/coil_shaft/cage_side.png` (the band,
+  bars and posts, 12 x 7 px in the middle top; the cable's side on top) and `cage_end.png` (the ring round the cable,
+  12 x 12 px in the middle), written by `tools/coil_textures.py`.
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 

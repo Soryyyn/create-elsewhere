@@ -1,6 +1,7 @@
-"""Placeholder art for step 6c, to repaint: the Coil Shaft item (a coiled slime-sheathed cable with iron ends). Skips
-files already there. The cable itself is drawn with Create's axle and vanilla's slime textures unless
-textures/block/coil_shaft/{core,goo}.png are painted."""
+"""Placeholder art for step 6c, to repaint: the Coil Shaft item (a coiled slime-sheathed cable with iron ends) and the
+iron cage round the slime collar on each end (cage_side: the band, bars and posts, 12 x 7 px in the middle top;
+cage_end: the ring round the cable, 12 x 12 px in the middle). Skips files already there. The cable itself is drawn
+with Create's axle and vanilla's slime textures unless textures/block/coil_shaft/{core,goo}.png are painted."""
 import math
 import os
 import sys
@@ -16,6 +17,8 @@ SLIME_DEEP, SLIME_DARK = (0x1F, 0x4E, 0x3E, 255), (0x2E, 0x6B, 0x46, 255)
 SLIME, SLIME_LIGHT = (0x5F, 0xA6, 0x4A, 255), (0xA4, 0xDA, 0x6C, 255)
 # iron greys, cool: the shadow leans blue
 IRON_DARK, IRON, IRON_LIGHT = (0x4A, 0x50, 0x5E, 255), (0x9A, 0xA0, 0xA8, 255), (0xD8, 0xDC, 0xDE, 255)
+# the cage's iron, darker, so it doesn't glare next to the slime
+CAGE_DARK, CAGE, CAGE_LIGHT = (0x3A, 0x3F, 0x4E, 255), (0x6E, 0x74, 0x80, 255), (0xA6, 0xAA, 0xB0, 255)
 
 
 def item():
@@ -46,8 +49,45 @@ def item():
     return img
 
 
+def cage_side():
+    """A side of the cage, 12 x 7 px from x 2, y 0: a band at each end (the cable's side on top), a post at each corner
+    and two bars between, the slime showing through the gaps."""
+    img = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(7):
+        for x in range(2, 14):
+            local = x - 2
+            if y in (0, 1, 5, 6):
+                # the bands: lit from above, a rivet over each bar
+                img[y][x] = CAGE_LIGHT if y in (0, 5) else CAGE_DARK if y == 6 else CAGE
+                if y in (0, 5) and local in (4, 7):
+                    img[y][x] = CAGE
+            elif local in (0, 11):
+                img[y][x] = CAGE_DARK if local == 11 else CAGE
+            elif local in (4, 7):
+                img[y][x] = CAGE_LIGHT if local == 4 else CAGE
+    return img
+
+
+def cage_end():
+    """An end of the cage, 12 x 12 px from 2, 2: a ring 2 px wide round the cable, lit from the top left."""
+    img = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if 4 <= x <= 11 and 4 <= y <= 11:
+                continue
+            outer = x in (2, 13) or y in (2, 13)
+            if outer:
+                img[y][x] = CAGE_LIGHT if (x == 2 or y == 2) and x != 13 and y != 13 else CAGE_DARK
+            else:
+                img[y][x] = CAGE
+    for (x, y) in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        img[y][x] = CAGE_LIGHT
+    return img
+
+
 def main():
-    for rel, make in (('item/coil_shaft.png', item),):
+    for rel, make in (('item/coil_shaft.png', item), ('block/coil_shaft/cage_side.png', cage_side),
+                      ('block/coil_shaft/cage_end.png', cage_end)):
         path = os.path.join(OUT, rel)
         if os.path.exists(path):
             print('kept', path)

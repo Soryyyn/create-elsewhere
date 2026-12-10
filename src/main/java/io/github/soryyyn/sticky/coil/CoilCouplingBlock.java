@@ -28,7 +28,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A shaft end a Coil Shaft hangs from: the shaft with a cuff on the end the cable leaves from ({@code FACING}). It turns
+ * A shaft end a Coil Shaft hangs from: the shaft with a caged collar of slime on the end the cable leaves from ({@code FACING}). It turns
  * with the shaft behind it and with the coupling at the cable's other end. A wrench takes the cable down and turns
  * both ends back into plain shafts; breaking one end does the same and drops the cable.
  */
@@ -37,12 +37,12 @@ public class CoilCouplingBlock extends DirectionalKineticBlock implements IBE<Co
 
     static {
         for (Direction facing : Direction.values()) {
-            // the cuff: 8 px across, the last 4 px of the block on the cable's side
-            double[] min = {4, 4, 4}, max = {12, 12, 12};
+            // the caged collar: 12 px across, the last 6.5 px of the block on the cable's side
+            double[] min = {2, 2, 2}, max = {14, 14, 14};
             int along = facing.getAxis().ordinal();
             boolean positive = facing.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-            min[along] = positive ? 12 : 0;
-            max[along] = positive ? 16 : 4;
+            min[along] = positive ? 9.5 : 0;
+            max[along] = positive ? 16 : 6.5;
             SHAPES.put(facing, Shapes.or(AllShapes.SIX_VOXEL_POLE.get(facing.getAxis()),
                 Block.box(min[0], min[1], min[2], max[0], max[1], max[2])));
         }
