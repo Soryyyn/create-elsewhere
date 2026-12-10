@@ -22,6 +22,7 @@
       "io.github.soryyyn.sticky.gametest.OozeClientGameTest",
       "io.github.soryyyn.sticky.gametest.BendyShaftClientGameTest",
       "io.github.soryyyn.sticky.gametest.DetonationHoodClientGameTest",
+      "io.github.soryyyn.sticky.gametest.MiningChargeClientGameTest",
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",

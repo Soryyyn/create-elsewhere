@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:sulfur",
+    "G": "minecraft:gunpowder",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "GSG",
+    "SPS",
+    "GSG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_sticky:layer_charge"
+  }
+}

@@ -98,6 +98,16 @@ public final class StickyBlocks {
             .strength(3.0F, 12.0F)
             .requiresCorrectToolForDrops()
             .noOcclusion());
+    /** Set off with redstone, clears a 3x3 tunnel 16 deep in front of it. */
+    public static final io.github.soryyyn.sticky.charge.MiningChargeBlock TUNNEL_CHARGE = register("tunnel_charge",
+        p -> new io.github.soryyyn.sticky.charge.MiningChargeBlock(
+            io.github.soryyyn.sticky.charge.MiningChargeBlock.Shape.TUNNEL, p),
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().sound(SoundType.GRASS));
+    /** Set off with redstone, clears a flat 9x9 layer in front of it. */
+    public static final io.github.soryyyn.sticky.charge.MiningChargeBlock LAYER_CHARGE = register("layer_charge",
+        p -> new io.github.soryyyn.sticky.charge.MiningChargeBlock(
+            io.github.soryyyn.sticky.charge.MiningChargeBlock.Shape.LAYER, p),
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().sound(SoundType.GRASS));
     /** Carries Magma Burners' heat to the basins and boilers sitting on it. */
     public static final io.github.soryyyn.sticky.heat.HeatPipeBlock HEAT_PIPE = register("heat_pipe",
         io.github.soryyyn.sticky.heat.HeatPipeBlock::new, BlockBehaviour.Properties.of()

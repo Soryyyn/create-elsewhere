@@ -82,6 +82,8 @@ public final class StickyItems {
 
     /** A sulfur brick chamber a sulfur cube lives in: blasts whole stacks with TNT. */
     public static final BlockItem DETONATION_HOOD = registerBlock("detonation_hood", StickyBlocks.DETONATION_HOOD);
+    public static final BlockItem TUNNEL_CHARGE = registerBlock("tunnel_charge", StickyBlocks.TUNNEL_CHARGE);
+    public static final BlockItem LAYER_CHARGE = registerBlock("layer_charge", StickyBlocks.LAYER_CHARGE);
     /** Blasted out of coal blocks in a Detonation Chamber; nine make a diamond. */
     public static final Item DIAMOND_DUST = register("diamond_dust", Item::new);
 

@@ -42,8 +42,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 62 minecraft:air",
-                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 62 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 70 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 70 minecraft:smooth_stone",
                 // step 1, Honey Look: the back row (z 0)
                 "setblock -6 " + row + " 0 minecraft:sticky_piston[facing=south]",
                 "setblock -4 " + row + " -1 minecraft:sticky_piston[facing=south,extended=true]",
@@ -118,7 +118,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock -4 " + (row + 2) + " 56 create_sticky:detonation_hood[axis=z]",
                 "setblock -2 " + row + " 56 create:basin",
                 "setblock -2 " + (row + 2) + " 56 create_sticky:detonation_hood[axis=z]",
-                item(0, row, 56, "detonation_hood"), item(2, row, 56, "diamond_dust")))
+                item(0, row, 56, "detonation_hood"), item(2, row, 56, "diamond_dust"),
+                // step 7b, charges: the ninth row (z 64), facing the camera, one lit
+                "setblock -6 " + row + " 64 create_sticky:tunnel_charge[facing=south]",
+                "setblock -4 " + row + " 64 create_sticky:layer_charge[facing=south]",
+                "setblock -2 " + row + " 64 create_sticky:tunnel_charge[facing=north,lit=true]",
+                item(0, row, 64, "tunnel_charge"), item(2, row, 64, "layer_charge")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Sticky Piston"}, {-4, row, 0, "Sticky Piston Head"}, {-2, row, 0, "Sticky Mech. Piston"},
@@ -142,7 +147,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {2, row, 48, "Dowsing Rod"}, {4, row, 48, "Liquid Slime Bucket"}, {6.5, Y, 48.5, "Liquid Slime"},
                 {10, row, 48, "Bendy Shaft"}, {16, row, 48, "Bendy Shaft item"},
                 {-6, row + 2, 56, "Detonation Hood"}, {-4, row + 2, 56, "With a cube"}, {-2, row + 2, 56, "Cube and iron"},
-                {0, row, 56, "Hood item"}, {2, row, 56, "Diamond Dust"}})
+                {0, row, 56, "Hood item"}, {2, row, 56, "Diamond Dust"},
+                {-6, row, 64, "Tunnel Charge"}, {-4, row, 64, "Layer Charge"}, {-2, row, 64, "Lit, from the back"},
+                {0, row, 64, "Tunnel Charge item"}, {2, row, 64, "Layer Charge item"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -292,6 +299,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 59.2, Set.of(), 180, 10, true));
             settle(context);
             context.takeScreenshot("gallery_detonation_close");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -2.5, Y + 1.8,
+                68.5, Set.of(), 180, 18, true));
+            settle(context);
+            context.takeScreenshot("gallery_charge_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

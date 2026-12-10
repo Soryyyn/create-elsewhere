@@ -231,6 +231,23 @@ metal parts with explosions in sealed chambers.
 - More blasts are data: `data/<namespace>/recipe/*.json` with `"type": "create_sticky:detonating"`, written like
   Create's mixing (`ingredients`, `fluid_ingredients`, `results`, `fluid_results`, `heat_requirement`) for one go.
 
+## Mining Charges
+
+Quarries blast rock away in flat steps. These do it the Create way: exactly their shape, every block kept.
+
+- **Tunnel Charge** clears a 3x3 tunnel 16 blocks deep in the direction it faces. **Layer Charge** clears a flat
+  9x9 layer in front of it. Both: sulfur, gunpowder and paper.
+- A charge faces **away from whoever placed it**: into the wall you look at, or down into the floor when placed
+  looking down. A Deployer places it facing the Deployer's way. Look at a placed charge, or hold one, to see the
+  outline of what it will clear (red once lit).
+- **Redstone** lights the fuse (smoke and sparks at its back) and it blows 3 s later. Every block in the shape drops
+  what a netherite pickaxe would mine from it (stone as cobblestone, ores as their drops, containers with their
+  contents), gathered as a few stacks in the middle of the shape. **Nothing outside the shape is touched** and no
+  mob, player or contraption is hurt. Fluids, bedrock and what TNT can't break (obsidian and the like) stay.
+- **Charges in the shape go off after it**: a Layer Charge in the layer another one clears sets off and clears the
+  next layer down. A Create world eater: a gantry with a Deployer sets a Layer Charge, it blows, the gantry moves
+  down, a moving funnel picks up.
+
 ## Honey sticks, slime bounces
 
 One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
@@ -373,6 +390,8 @@ The numbers are in `StickyConfig`.
   polished and chiseled sulfur and glass and Create's andesite casing; the bell and its rod are the moving part. The
   cube inside is vanilla's sulfur cube. Diamond Dust is `textures/item/diamond_dust.png`, written by
   `tools/detonation_textures.py`.
+- Mining Charges: `textures/block/mining_charge/{side,back,back_lit,tunnel_front,layer_front}.png`, written by
+  `tools/charge_textures.py`; one model for both, `models/block/mining_charge/base.json` (front north, back south).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 
