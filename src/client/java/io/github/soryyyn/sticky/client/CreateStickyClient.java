@@ -62,6 +62,9 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
             .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("bee_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> MechanicalBeeTextures.clear());
+        net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
+            .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("creative_banner"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> CreativeBanner.reload());
         EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));
     }
 }

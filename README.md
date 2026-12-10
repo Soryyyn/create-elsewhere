@@ -85,7 +85,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 - **Ponder.** Hold W over Wax Grease, a Grease Tube, a Honeycomb Block or an Encased Fan for scenes on bulk waxing
   and Wax Grease. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
   redesign.)
-- **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
+- **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation; hover it and it plays. The row under it is
   left empty; the items start on the second row.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
@@ -224,8 +224,10 @@ The numbers are in `StickyConfig`.
   `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
   Player's half shaft at the back is Create's.
 - `tools/wax_textures.py` writes the wax placeholders.
-- Creative tab banner: `textures/gui/sprites/creative_banner.png`, 162x18 (the width of the 9 item slots, a row
-  high), written by `tools/banner_texture.py` (which keeps a repainted one). The title is drawn over it by
+- Creative tab banner: `textures/gui/creative_banner.png`, frames of 162x18 (the width of the 9 item slots, a row
+  high) stacked top to bottom, any number of them. The first shows while it sits still; hovering plays them all, 150 ms
+  a frame. Keep the left third calm, the title goes there. Written by `tools/banner_texture.py` (which keeps a
+  repainted one). The title is drawn over it by
   `CreativeBanner`, "Sticky" in honey and "Situation" in slime (`create_sticky.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
