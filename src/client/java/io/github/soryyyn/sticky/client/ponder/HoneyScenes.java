@@ -115,7 +115,7 @@ final class HoneyScenes {
             .attachKeyFrame();
         drip(scene, util, machine, 90);
         scene.overlay().showText(90)
-            .text("It needs 25%% less stress for 10,000 turns")
+            .text("It needs 25%% less stress for 30,000 turns")
             .pointAt(util.vector().topOf(machine))
             .placeNearTarget();
         drip(scene, util, machine, 100);
@@ -125,7 +125,7 @@ final class HoneyScenes {
             .attachKeyFrame();
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)
-            .text("Refill an empty one with Molten Wax in a spout, or with a honeycomb")
+            .text("Refill an empty one with Molten Wax in a spout")
             .independent(40);
         drip(scene, util, machine, 100);
         scene.overlay().showText(90)

@@ -99,12 +99,11 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
 - **Grease Syringe.** A syringe of wax grease, like Create's super glue, holds 5 coats; its bar shows how many are
   left. Use it on a machine (sneak if
-  the machine takes items from your hand) and it needs a quarter less stress until it has turned 10,000 times: about
-  39 minutes at 256 RPM, 10 hours at 16 RPM, never while it stands still. It takes a new coat once less than a
-  quarter is left. Goggles show the lower stress and the grease left; greased machines twinkle with wax now and then (a small star in the wax palette, `textures/particle/grease_glint_*.png` from `tools/grease_particles.py`, on the faces that show), and a lot more while you hold a syringe; a fresh coat twinkles all over. An empty
+  the machine takes items from your hand) and it needs a quarter less stress until it has turned 30,000 times: about
+  2 hours at 256 RPM, 31 hours at 16 RPM, never while it stands still. A worn machine takes a new coat any time:
+  it costs a whole coat and fills it back to 30,000 turns (a Mechanical Arm only regreases below a quarter). Goggles show the lower stress and the grease left; greased machines twinkle with wax now and then (a small star in the wax palette, `textures/particle/grease_glint_*.png` from `tools/grease_particles.py`, on the faces that show), and a lot more while you hold a syringe; a fresh coat twinkles all over. An empty
   syringe (crafted on a diagonal, iron nugget top right, glass bottle in the middle, iron sheet bottom left; or
-  used up) fills with 250 mB of Molten Wax in a spout, or
-  crafted with a honeycomb; the refills only take an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
+  used up) fills with 250 mB of Molten Wax in a spout; the spout only takes an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
   (with "Prefer First Target" and a chest last, the syringe comes back once nothing needs grease or it is empty).
 
 ## Cloning

@@ -14,8 +14,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * A syringe of wax grease, like Create's super glue: use it on a machine to grease it (see {@link Grease}). It holds
- * {@link #USES} coats, its bar shows how many are left; an empty one fills again at a spout (Molten Wax) or with a
- * honeycomb (recipes that take only an empty syringe).
+ * {@link #USES} coats, its bar shows how many are left; an empty one fills again with Molten Wax at a spout (a recipe
+ * that takes only an empty syringe).
  */
 public class GreaseSyringeItem extends SyringeItem {
     public static final int USES = DOSES;
@@ -46,10 +46,10 @@ public class GreaseSyringeItem extends SyringeItem {
             || !Grease.greasable(machine))
             return InteractionResult.PASS;
         Player player = context.getPlayer();
-        if (!Grease.wantsGrease(machine)) {
+        // a worn coat can be topped up any time (a whole coat, back to full); a fresh one would be wasted
+        if (Grease.fresh(machine)) {
             if (player != null && !level.isClientSide())
-                player.sendOverlayMessage(Component.translatable("create_sticky.grease.still_greased",
-                    Math.round(Grease.fraction(machine) * 100)));
+                player.sendOverlayMessage(Component.translatable("create_sticky.grease.fresh"));
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide()) {

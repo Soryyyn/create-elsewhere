@@ -133,7 +133,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             });
             context.takeScreenshot("bulk_waxing_done");
 
-            // the Grease Syringe: a quarter less stress until the machine has turned 10,000 times; one coat at a time
+            // the Grease Syringe: a quarter less stress until the machine has turned 30,000 times; a worn coat can be
+            // topped up any time, a fresh one not
             float[] stress = new float[1];
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(GREASE_MIXER.east().above()) instanceof CreativeMotorBlockEntity motor)
@@ -157,7 +158,15 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                     InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(GREASE_MIXER), Direction.NORTH,
                         GREASE_MIXER, false));
                 check(!second.consumesAction() && GreaseSyringeItem.uses(player.getMainHandItem()) == 4,
-                    "no second coat while greased: " + second);
+                    "no second coat on a fresh one: " + second);
+                ((GreasedMachine) mixer).create_sticky$setGrease(Grease.FULL * 0.6f);
+                InteractionResult topUp = player.gameMode.useItemOn(player, s.overworld(), player.getMainHandItem(),
+                    InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(GREASE_MIXER), Direction.NORTH,
+                        GREASE_MIXER, false));
+                check(topUp.consumesAction() && Grease.fresh(mixer)
+                    && GreaseSyringeItem.uses(player.getMainHandItem()) == 3,
+                    "a worn coat tops up to full for a whole coat: " + topUp + ", "
+                        + GreaseSyringeItem.uses(player.getMainHandItem()) + " coats left");
                 ItemStack last = new ItemStack(StickyItems.GREASE_SYRINGE);
                 last.set(io.github.soryyyn.sticky.registry.StickyDataComponents.GREASE_USES, 1);
                 ItemStack empty = GreaseSyringeItem.useUp(last);
@@ -165,22 +174,20 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                     "the last coat leaves an empty syringe: " + empty);
                 Item syringeItem = StickyItems.GREASE_SYRINGE;
                 check(syringeItem.isBarVisible(empty) && syringeItem.getBarWidth(empty) == 0
-                    && syringeItem.getBarWidth(player.getMainHandItem()) == 10
+                    && syringeItem.getBarWidth(player.getMainHandItem()) == 8
                     && !syringeItem.isBarVisible(new ItemStack(syringeItem)),
-                    "the bar shows how full it is: none when full, 10/13 at 4 coats, 0 when empty");
+                    "the bar shows how full it is: none when full, 8/13 at 3 coats, 0 when empty");
                 ((GreasedMachine) mixer).create_sticky$setGrease(0);
                 check(!use(s, GREASE_MIXER, empty.copy()).consumesAction() && !Grease.greased(mixer),
                     "an empty syringe greases nothing");
-                // refills take an empty syringe only: a spout (Molten Wax) or a honeycomb
+                // the spout refills an empty syringe only, with Molten Wax; a honeycomb does not
                 Recipe<?> filling = s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
                     CreateSticky.asResource("filling/grease_syringe"))).map(recipe -> recipe.value()).orElse(null);
                 check(filling instanceof com.zurrtum.create.content.fluids.transfer.FillingRecipe fill
                     && fill.ingredient().test(empty) && !fill.ingredient().test(last),
                     "the spout fills an empty syringe only: " + filling);
-                check(GreaseSyringeItem.uses(craft(s, 2, 1, empty.copy(), new ItemStack(Items.HONEYCOMB)))
-                    == GreaseSyringeItem.USES
-                    && craft(s, 2, 1, last.copy(), new ItemStack(Items.HONEYCOMB)).isEmpty(),
-                    "a honeycomb fills an empty syringe only");
+                check(craft(s, 2, 1, empty.copy(), new ItemStack(Items.HONEYCOMB)).isEmpty(),
+                    "a honeycomb does not fill a syringe");
                 // nugget top right, bottle in the middle, sheet bottom left: the syringe as it lies in the grid
                 ItemStack crafted = craft(s, 3, 3, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(Items.IRON_NUGGET),
                     ItemStack.EMPTY, new ItemStack(Items.GLASS_BOTTLE), ItemStack.EMPTY,

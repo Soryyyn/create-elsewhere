@@ -18,10 +18,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Grease {
     /** Turns a fresh coat lasts. */
-    public static final float FULL = 10_000;
+    public static final float FULL = 30_000;
     /** What a greased machine's stress is multiplied by. */
     public static final float STRESS_FACTOR = 0.75f;
-    /** Below this much left (of a fresh coat) a machine takes new grease. */
+    /** Below this much left (of a fresh coat) a Mechanical Arm greases a machine again; by hand, any worn one. */
     public static final float REGREASE_BELOW = 0.25f;
     /** The faces a glint can show on: the sides and the top (the bottom is rarely seen). */
     private static final Direction[] GLINT_FACES = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST,
@@ -46,6 +46,11 @@ public final class Grease {
     /** Only machines that use stress take grease (not shafts, cogs or generators). */
     public static boolean greasable(KineticBlockEntity machine) {
         return machine.calculateStressApplied() > 0;
+    }
+
+    /** Not worn at all since its last coat (a new one would be wasted). */
+    public static boolean fresh(KineticBlockEntity machine) {
+        return left(machine) >= FULL;
     }
 
     public static boolean wantsGrease(KineticBlockEntity machine) {
