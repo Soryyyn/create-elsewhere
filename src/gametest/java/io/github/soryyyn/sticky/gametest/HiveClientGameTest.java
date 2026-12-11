@@ -308,7 +308,19 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "both bees buzz as they fly (volumes): " + buzzing);
             AABB twoAtPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(5, 5, 5);
             waitUntil(context, server, s -> waitingBees(s, twoAtPlayer).size() == 2, 400, "both bees wait at the player");
-            context.waitTicks(30);
+            // turning to a bee at the side leaves both where they hover: they don't slip away from the crosshair (quick:
+            // the test's bees wait only 3 seconds)
+            context.waitTicks(20);
+            String beforeTurn = hoverSpots(context);
+            server.runOnServer(s -> {
+                ServerPlayer p = player(s);
+                p.teleportTo(s.overworld(), p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot() + 35, p.getXRot(),
+                    true);
+            });
+            context.waitTicks(8);
+            String afterTurn = hoverSpots(context);
+            check(beforeTurn.equals(afterTurn) && beforeTurn.contains(","), "the bees hold still as the player turns: "
+                + beforeTurn + " -> " + afterTurn);
             context.takeScreenshot("bees_waiting_two");
             server.runOnServer(s -> {
                 List<CourierBee> bees = waitingBees(s, twoAtPlayer);
@@ -746,6 +758,20 @@ public class HiveClientGameTest implements FabricClientGameTest {
     private static List<CourierBee> waitingBees(MinecraftServer server, AABB box) {
         return server.overworld().getEntitiesOfClass(CourierBee.class, box, bee -> bee.path() != null
             && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING));
+    }
+
+    /** Where the waiting bees hover on the client, across (x, z, to a hundredth: they bob up and down). */
+    private static String hoverSpots(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> {
+            List<String> spots = new ArrayList<>();
+            for (var entity : mc.level.entitiesForRendering())
+                if (entity instanceof CourierBee bee && bee.path() != null
+                    && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING))
+                    spots.add(bee.getId() + String.format(java.util.Locale.ROOT, "@%.2f,%.2f", bee.getX(),
+                        bee.getZ()));
+            spots.sort(null);
+            return spots.toString();
+        });
     }
 
     private static CourierBee waitingBee(MinecraftServer server, AABB box) {

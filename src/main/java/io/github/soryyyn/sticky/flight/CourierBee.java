@@ -50,11 +50,13 @@ public class CourierBee extends Bee {
      */
     private static final int MELT_TICKS = 16, MELTED_BEFORE = 6, MELTED_AFTER = 12, SET_TICKS = 16;
     /**
-     * In front of the player: how far its spot may move away before it follows (a glance around leaves it where it
-     * is), and how much of the rest of the way it goes a tick. It trails far behind a walking player and catches up
-     * slowly, so it never sticks to their view.
+     * In front of the player: how far they walk from where they stood when it came to rest before it follows (looking
+     * round never moves it, so it holds still to be clicked), and how much of the rest of the way it goes a tick. It
+     * trails behind a walking player and catches up slowly, so it never sticks to their view.
      */
-    private static final double FOLLOW_SLACK = 0.8, FOLLOW_RATE = 0.035;
+    private static final double FOLLOW_WALK = 1.5, FOLLOW_RATE = 0.05;
+    /** How close to its spot a bee comes to rest. */
+    private static final double REST_GAP = 0.08;
     /** A bee given a new place (another curve) goes there, without the slack, this much of the way a tick. */
     private static final double SETTLE_RATE = 0.1;
     /** How much of the jump to a new path (from where it was drawn) is still left after each tick. */
@@ -71,8 +73,12 @@ public class CourierBee extends Bee {
     /** Whether it melts through a block: hidden, with a honey splash where it goes in and comes out. */
     private boolean inBlock;
     private Vec3 lastPos = Vec3.ZERO;
-    /** Going to its place after a new curve, before it hovers lazily again. */
+    /** Going to its place after a new curve, before it rests there. */
     private boolean settling;
+    /** Following the player after they walked off, before it rests again. */
+    private boolean following;
+    /** Where the player stood when it came to rest in front of them; null until it does. */
+    private @Nullable Vec3 restFrom;
     /** How far it moved last tick, on the client (for its buzz). */
     private float flightSpeed;
     /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
@@ -164,21 +170,31 @@ public class CourierBee extends Bee {
             settling = true;
         }
         if (path.hovering(t)) {
-            // in front of the player: it drifts after its spot lazily, trailing behind as they walk and look round
+            // in front of the player: it goes to its spot and rests there while they look round (so it can be clicked);
+            // once they walk off it follows lazily, trailing behind
             Vec3 spot = path.end(level);
             if (hoverAt == null)
                 hoverAt = placed ? lastPos : spot;
             // it goes on from where it hovers: nothing to glide over
             carry = Vec3.ZERO;
-            Vec3 gap = spot.subtract(hoverAt);
-            double length = gap.length(), over = length - (settling ? 0 : FOLLOW_SLACK);
-            if (over > 0)
-                hoverAt = hoverAt.add(gap.scale(over * (settling ? SETTLE_RATE : FOLLOW_RATE) / length));
-            if (length < 0.05)
-                settling = false;
+            Entity player = level.getEntity(path.follow());
+            if (!settling && !following && player != null
+                && (restFrom == null || player.position().distanceToSqr(restFrom) > FOLLOW_WALK * FOLLOW_WALK))
+                following = true;
+            if (settling || following) {
+                Vec3 gap = spot.subtract(hoverAt);
+                if (gap.length() < REST_GAP) {
+                    settling = following = false;
+                    restFrom = player != null ? player.position() : null;
+                } else
+                    hoverAt = hoverAt.add(gap.scale(settling ? SETTLE_RATE : FOLLOW_RATE));
+            }
             pos = hoverAt.add(0, path.bob(t), 0);
-        } else
+        } else {
             hoverAt = null;
+            restFrom = null;
+            following = false;
+        }
         Vec3 offset = carry;
         pos = pos.add(offset);
         carry = carry.lengthSqr() > 1.0E-6 ? carry.scale(CARRY_KEEP) : Vec3.ZERO;

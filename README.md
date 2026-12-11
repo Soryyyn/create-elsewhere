@@ -42,8 +42,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   or narrower than the next, so bees sent together don't fly one line. It comes in on a curve and slows down: on top of the target hive it drops the stack off and turns
   back. At a player it hovers in front of them, turned to them, and waits ("Your order arrived" shows for a moment):
   right click it with an empty hand to take the stack (sneaking, from every bee waiting for you). Bees for the same
-  player each fly to their own place in front of them and hover side by side. They drift after the player lazily, not stuck to their view: a glance around leaves
-  them where they are, and they trail well behind someone walking. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
+  player each fly to their own place in front of them and hover side by side. Once there a bee holds still while the player looks around, so it is easy to click;
+  it follows only once they walk off, trailing well behind. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
   Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
   further away it goes out of sight in the sky in between. Bees from a hive with a Blaze Frame leave a trail of small
   flames, with a Chorus Frame purple sparkles, and a portal swirl opens where a bee leaves for or comes from another
