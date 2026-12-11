@@ -22,10 +22,10 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity::new,
                 StickyBlocks.CYLINDER_PLAYER).build());
 
-    public static final BlockEntityType<io.github.soryyyn.sticky.ooze.OozeClutchBlockEntity> OOZE_CLUTCH =
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("ooze_clutch"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.OozeClutchBlockEntity::new,
-                StickyBlocks.OOZE_CLUTCH).build());
+    public static final BlockEntityType<io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity> CLONING_CHAMBER =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("cloning_chamber"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity::new,
+                StickyBlocks.CLONING_CHAMBER).build());
 
     private StickyBlockEntityTypes() {
     }

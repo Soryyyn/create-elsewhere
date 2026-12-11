@@ -58,6 +58,8 @@ public class CreateSticky implements ModInitializer {
         PoiHelper.register(asResource("comb_hive"), 0, 1, StickyBlocks.COMB_HIVE);
         CombHiveArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
+        BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
+        io.github.soryyyn.sticky.ooze.Cloning.register();
         BeeFlights.register();
         StickyPackets.register();
         BuzzerNetwork.register();

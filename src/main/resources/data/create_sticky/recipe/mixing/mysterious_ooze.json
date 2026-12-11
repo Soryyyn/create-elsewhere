@@ -1,0 +1,12 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "minecraft:slime_ball"
+  ],
+  "fluid_results": [
+    {
+      "amount": 20250,
+      "id": "create_sticky:mysterious_ooze"
+    }
+  ]
+}

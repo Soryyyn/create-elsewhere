@@ -43,9 +43,24 @@ public final class StickyItems {
     public static final Item SPRAY_BOTTLE = register("spray_bottle", properties -> new Item(properties.stacksTo(16)));
     /** Greases a machine for less stress; 5 coats, its bar shows what is left. Refill it empty with Molten Wax. */
     public static final GreaseSyringeItem GREASE_SYRINGE = register("grease_syringe", GreaseSyringeItem::new);
-    /** Oozes a Create Clutch into an Ooze Clutch, a dose at a time (5); refill it empty with a slime ball. */
+    /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
     public static final io.github.soryyyn.sticky.ooze.OozeSyringeItem OOZE_SYRINGE = register("ooze_syringe",
         io.github.soryyyn.sticky.ooze.OozeSyringeItem::new);
+    /** Keeps the mob it grows when broken (shown in its tooltip). */
+    public static final BlockItem CLONING_CHAMBER = register("cloning_chamber",
+        properties -> new BlockItem(StickyBlocks.CLONING_CHAMBER, properties.useBlockDescriptionPrefix()) {
+            @Override
+            public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context,
+                net.minecraft.world.item.component.TooltipDisplay display,
+                java.util.function.Consumer<net.minecraft.network.chat.Component> tooltip,
+                net.minecraft.world.item.TooltipFlag flag) {
+                net.minecraft.world.entity.EntityType<?> mob = stack.get(StickyDataComponents.CLONED_MOB);
+                if (mob != null)
+                    tooltip.accept(net.minecraft.network.chat.Component.translatable(
+                        "block.create_sticky.cloning_chamber.mob", mob.getDescription())
+                        .withStyle(net.minecraft.ChatFormatting.GREEN));
+            }
+        });
 
     /** A hive for vanilla bees that fills combs. */
     public static final BlockItem COMB_HIVE = registerBlock("comb_hive", StickyBlocks.COMB_HIVE);

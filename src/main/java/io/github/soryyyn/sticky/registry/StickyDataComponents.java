@@ -21,11 +21,19 @@ public final class StickyDataComponents {
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
             .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
-    /** Doses left in an Ooze Syringe. */
-    public static final DataComponentType<Integer> OOZE_USES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("ooze_uses"),
-        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
-            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** The mob samples in an Ooze Syringe. */
+    public static final DataComponentType<io.github.soryyyn.sticky.ooze.CloneSamples> CLONE_SAMPLES = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("clone_samples"),
+        DataComponentType.<io.github.soryyyn.sticky.ooze.CloneSamples>builder()
+            .persistent(io.github.soryyyn.sticky.ooze.CloneSamples.CODEC)
+            .networkSynchronized(io.github.soryyyn.sticky.ooze.CloneSamples.STREAM_CODEC).build());
+
+    /** The mob a Cloning Chamber grows, kept on its item when it is broken. */
+    public static final DataComponentType<net.minecraft.world.entity.EntityType<?>> CLONED_MOB = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("cloned_mob"),
+        DataComponentType.<net.minecraft.world.entity.EntityType<?>>builder()
+            .persistent(net.minecraft.world.entity.EntityType.CODEC)
+            .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
 
     /** Uses left in a Beeswax Polish or Patina Spray. */
     public static final DataComponentType<Integer> TOOL_USES = Registry.register(

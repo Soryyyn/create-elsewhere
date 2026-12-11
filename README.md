@@ -106,17 +106,27 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   crafted with a honeycomb; the refills only take an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
   (with "Prefer First Target" and a chest last, the syringe comes back once nothing needs grease or it is empty).
 
-## Ooze
+## Cloning
 
-- **Ooze Syringe and Ooze Clutch.** A smart-fluid clutch, like the magnetorheological clutches in real machines.
-  Use the Ooze Syringe on a Create Clutch and it becomes an Ooze Clutch with one dose of ooze; each further dose adds
-  one, up to 5. Each dose lets a fifth of the speed through (one dose: 20%, five: all of it), on the side away from
-  the source. A redstone signal thins the ooze: each level takes away a fifteenth of that, so a full signal stops it
-  like a powered clutch, and a comparator or a weakening wire gives smooth speed control. Goggles show the doses, the
-  signal and how much speed gets through; a window on its side shows how full it is. The ooze stays; breaking the
-  clutch gives the plain clutch back. The syringe holds 5 doses, its bar shows how many are left; it is crafted
-  empty on a diagonal (copper nugget top right, glass bottle in the middle, copper sheet bottom left) and filled
-  with a slime ball (only an empty one).
+Create has no way to make spawners; this grows mobs the way a lab clones them, from samples.
+
+- **Ooze Syringe.** Use it on a mob to take a sample: once per mob (a sampled mob keeps the scoreboard tag
+  `create_sticky.sampled`), one kind of mob per syringe, 50 at most. Its bar fills as it goes, and the client says
+  why it refuses (already sampled, another kind, full). Bosses (the Ender Dragon, the Wither and the Warden, tag
+  `create_sticky:unclonable`) give no samples. Villagers give one instead of opening their trades. Crafted on a
+  diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
+- **Mysterious Ooze.** A fluid: a slime ball in a mixer makes 250 mB. Create's honey textures recoloured in the
+  ooze palette as the game loads (`tools/ooze_palette.py`).
+- **Cloning Chamber.** One block, like a spawner. Use a syringe with 50 samples on it to set its mob (that empties
+  the syringe). Pipe in Mysterious Ooze (2000 mB tank, 250 mB a copy) and turn it with a shaft from below (2 SU per
+  RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. You see it growing inside. Then it climbs
+  out within 4 blocks, light or dark. It waits while 6 copies of its mob are around. Goggles show its mob, its ooze,
+  how far the copy is grown and what it waits for. Broken, it keeps its mob. Crafted from iron bars, framed glass
+  and a brass casing (`BGB / G G / BCB`).
+- **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers
+  (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
+  loot tables), a quarter of the experience. They are marked with a synced data attachment
+  (`create_sticky:ooze_copy`) and give no samples.
 
 ## Honey harvest
 
@@ -213,9 +223,11 @@ The numbers are in `StickyConfig`.
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
-- Ooze Syringe: `textures/item/ooze_syringe.png`. Ooze Clutch: Create's gearshift model with its side texture
-  replaced by `textures/block/ooze_clutch/side_<doses>.png` (1 to 5, the window filling up), placeholders from
-  `tools/ooze_textures.py` (which keeps repainted ones); models `models/block/ooze_clutch/block_<doses>.json`.
+- Ooze Syringe: `textures/item/ooze_syringe.png`.
+- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
+  copies: `textures/entity/ooze_copy.png` (any mob's model wears it; keep it see-through). Placeholders from
+  `tools/cloning_textures.py`, which keeps repainted ones. Mysterious Ooze: recoloured from Create's honey
+  (`textures/palettes/mysterious_ooze.png`, from `tools/ooze_palette.py`).
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops

@@ -15,5 +15,5 @@ Steps 5-7 (Magma Burner, Heat Pipe, Ooze Well, Dowsing Rod, Bendy Shaft, Detonat
 Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the theme. They are kept on the branch
 `archive/drift`. What comes next is decided fresh.
 
-5. ~~Ooze Syringe and Ooze Clutch~~ (built 2026-12-10, see the README): a smart-fluid clutch, doses set how much
-   speed it passes, redstone turns it down.
+5. ~~Cloning: Ooze Syringe, Mysterious Ooze, Cloning Chamber, ooze copies~~ (built 2026-12-11, see the README).
+   Two ideas before it were dropped: the Ooze Clutch (a smart-fluid clutch) and ooze in Create's own clutch.

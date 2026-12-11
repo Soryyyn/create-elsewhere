@@ -1,0 +1,359 @@
+package io.github.soryyyn.sticky.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.sticky.honey.StickyFluids;
+import io.github.soryyyn.sticky.ooze.CloneSamples;
+import io.github.soryyyn.sticky.ooze.Cloning;
+import io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity;
+import io.github.soryyyn.sticky.ooze.OozeSyringeItem;
+import io.github.soryyyn.sticky.registry.StickyDataComponents;
+import io.github.soryyyn.sticky.registry.StickyItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+/**
+ * Cloning: the Ooze Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
+ * one kind per syringe, 50 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
+ * Mysterious Ooze into ooze copies, waits when crowded, out of ooze or still; copies do not breed or trade, give a
+ * quarter of the experience and half the drops. Screenshots: cloning_chamber (a copy growing), cloning_copies (ooze
+ * copies next to a real cow, and a pool of Mysterious Ooze).
+ */
+public class CloningClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int Y = 200;
+    private static final int Y1 = Y + 1;
+    /** the cow pen: 51 cows in rows along x, z -12..-8 */
+    private static final int PEN_Z = -12;
+    private static final BlockPos MOTOR = new BlockPos(0, Y1, 6);
+    private static final BlockPos CHAMBER = MOTOR.above();
+    private static final String FARMER =
+        "{NoAI:1b,VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"}}";
+
+    private final List<String> failures = new ArrayList<>();
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (TestFilter.skip(getClass()))
+            return;
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            TestServerContext server = singleplayer.getServer();
+            context.runOnClient(mc -> {
+                if (!mc.gui.hud.isHidden())
+                    mc.gui.hud.toggle();
+            });
+            for (String command : scene())
+                server.runCommand(command);
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                if (s.overworld().getBlockEntity(MOTOR) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(256);
+            });
+            context.waitTicks(5);
+
+            // sampling, through the interact packet a client sends
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                player.setGameMode(GameType.SURVIVAL);
+                List<Mob> cows = mobs(s, EntityTypes.COW, new AABB(-8, Y, PEN_Z - 1, 8, Y + 3, PEN_Z + 6));
+                check(cows.size() == 51, "51 cows in the pen: " + cows.size());
+                hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
+                interact(player, cows.get(0));
+                check(samples(player) != null && samples(player).count() == 1
+                    && cows.get(0).entityTags().contains(Cloning.SAMPLED_TAG), "a cow gives a sample");
+                interact(player, cows.get(0));
+                check(samples(player).count() == 1, "the same cow gives no second one");
+                Mob pig = mobs(s, EntityTypes.PIG, new AABB(-12, Y, -4, 12, Y + 4, 4)).getFirst();
+                interact(player, pig);
+                check(samples(player).count() == 1 && !pig.entityTags().contains(Cloning.SAMPLED_TAG),
+                    "a pig does not go into a cow syringe");
+                for (int i = 1; i < 50; i++)
+                    interact(player, cows.get(i));
+                check(samples(player).count() == Cloning.SAMPLES && samples(player).full(), "50 cows fill it");
+                interact(player, cows.get(50));
+                check(samples(player).count() == Cloning.SAMPLES
+                    && !cows.get(50).entityTags().contains(Cloning.SAMPLED_TAG), "a full one takes no more");
+
+                // a villager gives a sample instead of opening its trades
+                hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
+                Mob villager = villagerAt(s, -3);
+                interact(player, villager);
+                check(samples(player) != null && samples(player).type() == EntityTypes.VILLAGER
+                    && player.containerMenu == player.inventoryMenu, "a villager gives a sample and does not trade");
+
+                // bosses give none
+                for (EntityType<?> boss : List.of(EntityTypes.WITHER, EntityTypes.WARDEN, EntityTypes.ENDER_DRAGON)) {
+                    hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
+                    Mob mob = mobs(s, boss, new AABB(-40, Y, -40, 40, Y + 12, 40)).getFirst();
+                    interact(player, mob);
+                    check(samples(player) == null && !mob.entityTags().contains(Cloning.SAMPLED_TAG),
+                        "no sample from the " + BuiltInRegistries.ENTITY_TYPE.getKey(boss).getPath());
+                    mob.discard();
+                }
+            });
+
+            // the chamber: a syringe that is not full does nothing, a full one sets the mob and is emptied
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                ItemStack partial = new ItemStack(StickyItems.OOZE_SYRINGE);
+                partial.set(StickyDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.PIG, 12));
+                check(!use(s, CHAMBER, partial).consumesAction() && chamber(s).mob() == null,
+                    "12 samples do not set it");
+                ItemStack full = new ItemStack(StickyItems.OOZE_SYRINGE);
+                full.set(StickyDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.COW, Cloning.SAMPLES));
+                check(use(s, CHAMBER, full).consumesAction() && chamber(s).mob() == EntityTypes.COW
+                    && OozeSyringeItem.samples(player.getMainHandItem()) == null,
+                    "a full syringe sets it to cows and is emptied");
+                check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+                    Identifier.parse("create_sticky:mixing/mysterious_ooze"))).isPresent(),
+                    "slime balls mix into Mysterious Ooze");
+            });
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_OOZE, 40,
+                "without ooze it waits for ooze");
+            server.runOnServer(s -> check(chamber(s).tank().fill(StickyFluids.MOLTEN_WAX, 1000) == 0
+                && chamber(s).tank().fill(1000) == 1000, "it takes Mysterious Ooze, not other fluids"));
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
+                "with ooze it grows a copy");
+            server.runOnServer(s -> {
+                player(s).setGameMode(GameType.CREATIVE);
+                look(player(s), new Vec3(CHAMBER.getX() + 1.9, CHAMBER.getY() - 0.4, CHAMBER.getZ() + 2.1),
+                    Vec3.atCenterOf(CHAMBER));
+            });
+            context.waitTicks(100);
+            context.takeScreenshot("cloning_chamber");
+            waitUntil(context, server, s -> copies(s, EntityTypes.COW).size() == 1, 300, "a copy climbs out");
+            server.runOnServer(s -> {
+                Mob copy = copies(s, EntityTypes.COW).getFirst();
+                check(chamber(s).tank().millibuckets() == 750, "it used 250 mB: " + chamber(s).tank().millibuckets());
+                check(!copy.isBaby() && copy.entityTags().contains(Cloning.SAMPLED_TAG)
+                    && !((Animal) copy).canFallInLove(), "the copy is grown, gives no sample and does not breed");
+                check(copy.getExperienceReward(s.overworld(), player(s)) == 0, "a copied cow gives no experience");
+            });
+            int copyId = server.computeOnServer(s -> copies(s, EntityTypes.COW).getFirst().getId());
+            context.waitTicks(5);
+            check(context.computeOnClient(mc -> mc.level.getEntity(copyId) != null
+                && Cloning.isCopy(mc.level.getEntity(copyId))), "the client knows it is a copy");
+
+            // copies do not trade (a real farmer does), and drop half
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                hold(player, ItemStack.EMPTY);
+                interact(player, villagerAt(s, -9));
+                check(player.containerMenu != player.inventoryMenu, "a real farmer trades");
+                player.closeContainer();
+                Mob villager = villagerAt(s, -6);
+                Cloning.markCopy(villager);
+                interact(player, villager);
+                check(player.containerMenu == player.inventoryMenu, "an ooze farmer does not trade");
+                List<ItemStack> drops = new ArrayList<>(List.of(new ItemStack(Items.BEEF, 3),
+                    new ItemStack(Items.LEATHER, 2), new ItemStack(Items.FEATHER, 1)));
+                Cloning.halve(drops, RandomSource.create(1));
+                int beef = count(drops, Items.BEEF);
+                check((beef == 1 || beef == 2) && count(drops, Items.LEATHER) == 1
+                    && count(drops, Items.FEATHER) <= 1, "drops are halved: " + drops);
+            });
+
+            // it waits while six copies are around, and when it stands still
+            server.runOnServer(s -> {
+                for (int i = 0; i < CloningChamberBlockEntity.MAX_NEARBY; i++) {
+                    Mob cow = (Mob) EntityTypes.COW.create(s.overworld(), EntitySpawnReason.COMMAND);
+                    cow.snapTo(CHAMBER.getX() + 2.5, Y1, CHAMBER.getZ() - 1.5 + i * 0.5);
+                    cow.setNoAi(true);
+                    Cloning.markCopy(cow);
+                    s.overworld().addFreshEntity(cow);
+                }
+            });
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.CROWDED, 400,
+                "six copies around: it waits");
+            server.runOnServer(s -> {
+                if (s.overworld().getBlockEntity(MOTOR) instanceof CreativeMotorBlockEntity motor)
+                    motor.generatedSpeed.setValue(0);
+            });
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_SPEED, 60,
+                "standing still: it waits");
+
+            // broken, it keeps its mob
+            server.runOnServer(s -> {
+                player(s).setGameMode(GameType.SURVIVAL);
+                hold(player(s), new ItemStack(Items.DIAMOND_PICKAXE));
+                s.overworld().destroyBlock(CHAMBER, true, player(s));
+            });
+            context.waitTicks(5);
+            check(server.computeOnServer(s -> {
+                for (ItemEntity item : s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(CHAMBER).inflate(2)))
+                    if (item.getItem().is(StickyItems.CLONING_CHAMBER))
+                        return item.getItem().get(StickyDataComponents.CLONED_MOB) == EntityTypes.COW;
+                return false;
+            }), "a broken chamber keeps its cows");
+
+            // the look: ooze copies beside a real cow, and a pool of Mysterious Ooze
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                level.getEntitiesOfClass(Mob.class, new AABB(-12, Y, -2, 12, Y + 6, 14)).forEach(Entity::discard);
+                List<EntityType<? extends Mob>> kinds = List.of(EntityTypes.COW, EntityTypes.SPIDER, EntityTypes.VILLAGER,
+                    EntityTypes.CREEPER, EntityTypes.SHEEP, EntityTypes.CHICKEN);
+                for (int i = 0; i < kinds.size(); i++) {
+                    Mob mob = kinds.get(i).create(level, EntitySpawnReason.COMMAND);
+                    mob.snapTo(-4.5 + i * 1.6, Y1, 10.5, 180, 0);
+                    mob.setNoAi(true);
+                    mob.setYHeadRot(180);
+                    mob.setYBodyRot(180);
+                    Cloning.markCopy(mob);
+                    level.addFreshEntity(mob);
+                }
+                Mob real = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+                real.snapTo(5.5, Y1, 10.5, 180, 0);
+                real.setNoAi(true);
+                real.setYHeadRot(180);
+                real.setYBodyRot(180);
+                level.addFreshEntity(real);
+                look(player(s), new Vec3(0.5, Y1 + 1.2, 15.5), new Vec3(0.5, Y1 + 0.6, 10.5));
+            });
+            context.waitTicks(30);
+            context.takeScreenshot("cloning_copies");
+        }
+        if (!failures.isEmpty())
+            throw new AssertionError("Cloning test failed: " + failures);
+        LOGGER.info("Cloning test passed");
+    }
+
+    private static List<String> scene() {
+        List<String> commands = new ArrayList<>(List.of(
+            "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
+            "gamemode creative @a",
+            "fill -14 " + Y + " -16 14 " + Y + " 16 minecraft:smooth_stone",
+            "fill -14 " + Y1 + " -16 14 " + (Y + 12) + " 16 minecraft:air",
+            setblock(MOTOR, "create:creative_motor[facing=up]"),
+            setblock(CHAMBER, "create_sticky:cloning_chamber"),
+            // a pool of Mysterious Ooze, sunk into the floor
+            "fill 8 " + Y + " 9 9 " + Y + " 11 create_sticky:mysterious_ooze",
+            "summon minecraft:pig 3 " + Y1 + " 0 {NoAI:1b}",
+            "summon minecraft:villager -3 " + Y1 + " 0 " + FARMER,
+            "summon minecraft:villager -6 " + Y1 + " 0 " + FARMER,
+            "summon minecraft:villager -9 " + Y1 + " 0 " + FARMER,
+            "summon minecraft:wither 20 " + Y1 + " 0 {NoAI:1b}",
+            "summon minecraft:warden -20 " + Y1 + " 0 {NoAI:1b}",
+            "summon minecraft:ender_dragon 0 " + (Y + 6) + " -30 {NoAI:1b}",
+            "tp @a 0 " + Y1 + " 2"));
+        for (int i = 0; i < 51; i++)
+            commands.add("summon minecraft:cow " + (-6 + (i % 13)) + " " + Y1 + " " + (PEN_Z + i / 13)
+                + " {NoAI:1b}");
+        return commands;
+    }
+
+    private static String setblock(BlockPos pos, String block) {
+        return "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block;
+    }
+
+    private static ServerPlayer player(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    private static void hold(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+    }
+
+    private static CloneSamples samples(ServerPlayer player) {
+        return OozeSyringeItem.samples(player.getMainHandItem());
+    }
+
+    private static Mob villagerAt(MinecraftServer s, int x) {
+        return mobs(s, EntityTypes.VILLAGER, new AABB(x - 0.9, Y, -1, x + 0.9, Y + 3, 1)).getFirst();
+    }
+
+    private static CloningChamberBlockEntity chamber(MinecraftServer s) {
+        return (CloningChamberBlockEntity) s.overworld().getBlockEntity(CHAMBER);
+    }
+
+    /** Stands next to the mob and sends the packet a right click on it would. */
+    private static void interact(ServerPlayer player, Entity target) {
+        player.teleportTo(player.level(), target.getX() + 1.2, target.getY(), target.getZ(), Set.of(), 90, 0, true);
+        player.connection.handleInteract(new ServerboundInteractPacket(target.getId(), InteractionHand.MAIN_HAND,
+            Vec3.ZERO, false));
+    }
+
+    private static List<Mob> mobs(MinecraftServer s, EntityType<?> type, AABB area) {
+        return new ArrayList<>(s.overworld().getEntitiesOfClass(Mob.class, area, mob -> mob.getType() == type));
+    }
+
+    private static List<Mob> copies(MinecraftServer s, EntityType<?> type) {
+        return s.overworld().getEntitiesOfClass(Mob.class, new AABB(CHAMBER).inflate(8),
+            mob -> mob.getType() == type && Cloning.isCopy(mob) && !mob.isNoAi());
+    }
+
+    private static InteractionResult use(MinecraftServer s, BlockPos pos, ItemStack stack) {
+        ServerPlayer player = player(s);
+        hold(player, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        return player.gameMode.useItemOn(player, s.overworld(), stack, InteractionHand.MAIN_HAND, hit);
+    }
+
+    private static int count(List<ItemStack> stacks, Item item) {
+        return stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void look(ServerPlayer player, Vec3 feet, Vec3 target) {
+        Vec3 eye = feet.add(0, player.getEyeHeight(), 0);
+        Vec3 d = target.subtract(eye);
+        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        float pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(player.level(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch, true);
+    }
+
+    private void waitUntil(ClientGameTestContext context, TestServerContext server,
+        java.util.function.Function<MinecraftServer, Boolean> condition, int maxTicks, String what) {
+        for (int waited = 0; waited <= maxTicks; waited += 2) {
+            if (server.computeOnServer(condition::apply)) {
+                check(true, what + " (" + waited + " ticks)");
+                return;
+            }
+            context.waitTicks(2);
+        }
+        check(false, what + " (not within " + maxTicks + " ticks)");
+    }
+
+    private void check(boolean ok, String what) {
+        if (ok)
+            LOGGER.info("ok: {}", what);
+        else {
+            LOGGER.error("FAILED: {}", what);
+            failures.add(what);
+        }
+    }
+}

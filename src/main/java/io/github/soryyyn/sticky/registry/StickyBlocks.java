@@ -45,13 +45,17 @@ public final class StickyBlocks {
             .strength(0.6F)
             .ignitedByLava());
 
-    /** A Create Clutch with ooze in it: its doses and a redstone signal set how much speed gets through. */
-    public static final io.github.soryyyn.sticky.ooze.OozeClutchBlock OOZE_CLUTCH = register("ooze_clutch",
-        io.github.soryyyn.sticky.ooze.OozeClutchBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(com.zurrtum.create.AllBlocks.CLUTCH));
-
     private StickyBlocks() {
     }
+
+    /** Grows ooze copies of a mob from Mysterious Ooze, turned by a shaft below. */
+    public static final io.github.soryyyn.sticky.ooze.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
+        io.github.soryyyn.sticky.ooze.CloningChamberBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_GREEN)
+            .sound(SoundType.METAL)
+            .strength(3.0F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion());
 
     public static void register() {
     }

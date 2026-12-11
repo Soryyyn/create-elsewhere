@@ -53,14 +53,24 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MOLTEN_WAX || fluid == StickyFluids.FLOWING_MOLTEN_WAX ? wax : model);
         AllFluidConfigs.fog(StickyFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
-        // Ooze Clutch: Create's clutch halves, the far one turning at the speed the ooze lets through
+        // Mysterious Ooze: the honey textures again, recoloured in the ooze palette
+        AllFluidConfigs.model(StickyFluids.MYSTERIOUS_OOZE);
+        net.minecraft.client.renderer.block.FluidModel.Unbaked ooze = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_mysterious_ooze")),
+            new net.minecraft.client.resources.model.sprite.Material(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_mysterious_ooze")),
+            null, null);
+        AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
+            fluid == StickyFluids.MYSTERIOUS_OOZE || fluid == StickyFluids.FLOWING_MYSTERIOUS_OOZE ? ooze : model);
+        AllFluidConfigs.fog(StickyFluids.MYSTERIOUS_OOZE, ARGB.vector3fFromRGB24(0x5BA755), () -> 1 / 8f);
+        // Cloning Chamber: the copy growing inside, its shaft, its goggles
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.OOZE_CLUTCH, context -> (net.minecraft.client.renderer.blockentity.BlockEntityRenderer)
-                new com.zurrtum.create.client.content.kinetics.transmission.SplitShaftRenderer(context));
-        com.zurrtum.create.api.behaviour.BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_CLUTCH,
+            StickyBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.sticky.client.ooze.CloningChamberRenderer::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
-        com.zurrtum.create.api.behaviour.BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_CLUTCH,
-            io.github.soryyyn.sticky.client.ooze.OozeClutchTooltipBehaviour::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,
+            io.github.soryyyn.sticky.client.ooze.CloningChamberTooltipBehaviour::new);
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);

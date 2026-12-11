@@ -13,9 +13,6 @@
   },
   "result": {
     "count": 1,
-    "id": "create_sticky:ooze_syringe",
-    "components": {
-      "create_sticky:ooze_uses": 0
-    }
+    "id": "create_sticky:ooze_syringe"
   }
 }

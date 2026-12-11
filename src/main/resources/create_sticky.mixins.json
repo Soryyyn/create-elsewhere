@@ -8,6 +8,9 @@
     "DeployerCylinderCopyMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
+    "OozeCopyAnimalMixin",
+    "OozeCopyExperienceMixin",
+    "OozeCopyTraderMixin",
     "ThickFluidMixin"
   ],
   "injectors": {

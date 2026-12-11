@@ -23,5 +23,7 @@ public final class StickyTransfers {
             ContainerStorage.of(hive.inventory, side == null ? Direction.UP : side), StickyBlockEntityTypes.APIARY);
         FluidStorage.SIDED.registerForBlockEntity((hive, side) -> FluidInventoryStorage.of(hive.honey(), side),
             StickyBlockEntityTypes.APIARY);
+        FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> FluidInventoryStorage.of(chamber.tank(), side),
+            StickyBlockEntityTypes.CLONING_CHAMBER);
     }
 }

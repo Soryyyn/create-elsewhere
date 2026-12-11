@@ -45,6 +45,8 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.CYLINDER_PLAYER);
                 output.accept(StickyItems.GREASE_SYRINGE);
                 output.accept(StickyItems.OOZE_SYRINGE);
+                output.accept(StickyItems.CLONING_CHAMBER);
+                output.accept(io.github.soryyyn.sticky.honey.StickyFluids.MYSTERIOUS_OOZE_BUCKET);
                 output.accept(StickyItems.COMB_HIVE);
                 output.accept(StickyItems.EMPTY_COMB);
                 output.accept(StickyItems.CAPPED_COMB);
