@@ -35,6 +35,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
+    /** The ooze palette (palettes/ooze.gpl), dark to light: ooze particles pick one of these at random. */
+    public static final int[] OOZE_PALETTE = {0x2B6A4A, 0x438950, 0x5BA755, 0x69B66B, 0x76C481, 0xA7DAB6, 0xC5ECD9};
     public static final float POKE_DAMAGE = 0.5f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,

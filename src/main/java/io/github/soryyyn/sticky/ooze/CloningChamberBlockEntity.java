@@ -4,6 +4,7 @@ import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.sticky.hive.HoneyTank;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -46,9 +47,12 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final float FAST_RPM = 256;
     public static final float FAST_TICKS = 200;
     public static final int BUBBLE_TICKS = 40;
-    /** Green puffs rising out of the ooze, and drops of it. */
-    private static final ColorParticleOption PUFF = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF69B66B);
-    private static final DustParticleOptions BLOB = new DustParticleOptions(0x5BA755, 1.6f);
+    /** Puffs rising out of the ooze and blobs of it, one of each for every colour of the ooze palette. */
+    private static final ColorParticleOption[] PUFFS = Arrays.stream(Cloning.OOZE_PALETTE)
+        .mapToObj(color -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | color))
+        .toArray(ColorParticleOption[]::new);
+    private static final DustParticleOptions[] BLOBS = Arrays.stream(Cloning.OOZE_PALETTE)
+        .mapToObj(color -> new DustParticleOptions(color, 1.6f)).toArray(DustParticleOptions[]::new);
     /** Sends the ooze level at most this often while it is piped in. */
     private static final int SYNC_TICKS = 8;
     /** How long the client keeps the pouring stream after the ooze last rose. */
@@ -242,10 +246,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         double x = worldPosition.getX();
         double z = worldPosition.getZ();
         double surface = worldPosition.getY() + OOZE_BOTTOM + shown * OOZE_DEPTH;
-        level.addParticle(BLOB, x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6, 0,
+        level.addParticle(any(BLOBS, random), x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6, 0,
             0.05, 0);
         if (random.nextInt(2) == 0)
-            level.addParticle(PUFF, x + 0.25 + random.nextDouble() * 0.5, worldPosition.getY() + 1,
+            level.addParticle(any(PUFFS, random), x + 0.25 + random.nextDouble() * 0.5, worldPosition.getY() + 1,
                 z + 0.25 + random.nextDouble() * 0.5, 0, 0, 0);
         if (random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
@@ -298,16 +302,25 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         copy.getIndirectPassengers().forEach(Cloning::markCopy);
         level.addFreshEntityWithPassengers(copy);
         // a green puff out of the chamber, and the copy dripping ooze as it climbs out
-        level.sendParticles(PUFF, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
-            20, 0.25, 0.15, 0.25, 0);
+        puff(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, 20, 0.25, 0.15);
         float width = copy.getBbWidth();
         float height = copy.getBbHeight();
         level.sendParticles(ParticleTypes.ITEM_SLIME, copy.getX(), copy.getY(0.5), copy.getZ(), 24, width * 0.4,
             height * 0.4, width * 0.4, 0.1);
-        level.sendParticles(PUFF, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4,
-            width * 0.4, 0);
+        puff(level, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4);
         level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
         return true;
+    }
+
+    /** {@code count} puffs of ooze around a spot, each a random colour of the ooze palette. */
+    private static void puff(ServerLevel level, double x, double y, double z, int count, double spread, double rise) {
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++)
+            level.sendParticles(any(PUFFS, random), x, y, z, 1, spread, rise, spread, 0);
+    }
+
+    private static <T> T any(T[] options, RandomSource random) {
+        return options[random.nextInt(options.length)];
     }
 
     @Override
