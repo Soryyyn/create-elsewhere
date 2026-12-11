@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.data.Couple;
+import com.zurrtum.create.content.fluids.potion.PotionFluidHandler;
+import com.zurrtum.create.content.fluids.transfer.FillingRecipe;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -12,6 +14,8 @@ import com.zurrtum.create.content.redstone.link.RedstoneLinkBlockEntity;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency;
 import com.zurrtum.create.content.redstone.link.ServerLinkBehaviour;
 import com.zurrtum.create.content.redstone.link.controller.LinkedControllerServerHandler;
+import com.zurrtum.create.foundation.fluid.FluidIngredient;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.mixin.CopperGolemAccessor;
@@ -45,6 +49,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -52,6 +58,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -114,9 +121,20 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 List<String> missing = new ArrayList<>();
                 for (String id : List.of("mixing/molten_wax", "compacting/blank_wax_cylinder",
-                    "filling/quick_ox", "deploying/copy_wax_cylinder"))
+                    "filling/quick_ox", "filling/quick_ox_from_long_swiftness", "filling/quick_ox_from_strong_swiftness",
+                    "deploying/copy_wax_cylinder"))
                     if (manager.byKey(ResourceKey.create(Registries.RECIPE, CreateSticky.asResource(id))).isEmpty())
                         missing.add(id);
+                // Quick Ox fills with Swiftness poured in from bottles, not with water or another potion
+                FluidIngredient oxFluid = manager.byKey(ResourceKey.create(Registries.RECIPE,
+                        CreateSticky.asResource("filling/quick_ox"))).map(r -> ((FillingRecipe) r.value()).fluidIngredient())
+                    .orElse(null);
+                if (oxFluid == null || !oxFluid.test(PotionFluidHandler.getFluidFromPotionItem(
+                    PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS)))
+                    || oxFluid.test(PotionFluidHandler.getFluidFromPotionItem(
+                    PotionContents.createItemStack(Items.POTION, Potions.LEAPING)))
+                    || oxFluid.test(new FluidStack(Fluids.WATER, 81000)))
+                    missing.add("quick ox takes swiftness only");
                 expect(missing, "spray bottle", craft(manager, level, stack(Items.GLASS_BOTTLE),
                     stack(Items.COPPER_NUGGET), stack(Items.COPPER_NUGGET)), StickyItems.SPRAY_BOTTLE);
                 expect(missing, "wax recorder", craft(manager, level, stack("create:brass_casing"),

@@ -1,0 +1,17 @@
+{
+  "type": "create:filling",
+  "ingredient": "create_sticky:spray_bottle",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "fluid": "create:potion",
+    "amount": 81000,
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:strong_swiftness"
+      }
+    }
+  },
+  "result": {
+    "id": "create_sticky:quick_ox"
+  }
+}

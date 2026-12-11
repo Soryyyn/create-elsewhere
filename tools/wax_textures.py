@@ -29,7 +29,8 @@ def hexc(value, alpha=255):
 # dark -> light
 WAX = [hexc(0x9A5E2C), hexc(0xC8924A), hexc(0xE8C67C), hexc(0xF6E3A8), hexc(0xFDF6D8)]
 METAL = [hexc(0x3E3A48), hexc(0x6B6878), hexc(0x9C9CAA), hexc(0xC8CCD6), hexc(0xEEF2F8)]
-PATINA = [hexc(0x1E5A58), hexc(0x2F8A7C), hexc(0x4FB39A), hexc(0x86D6BE)]
+# Quick Ox: the Swiftness potion it is filled with (33EBFF, the speed effect's colour), hue-shifted
+SWIFTNESS = [hexc(0x2244A8), hexc(0x238ED8), hexc(0x33EBFF), hexc(0xB4F6FF)]
 GLASS = [hexc(0x6E8C98, 200), hexc(0xA8C4CC, 170), hexc(0xD8ECF0, 150)]
 BRASS = [hexc(0x6A3A16), hexc(0x9A6A1E), hexc(0xE0B24A), hexc(0xF8DC86)]
 WOOD = [hexc(0x24140E), hexc(0x3A2418), hexc(0x553624)]
@@ -65,7 +66,7 @@ def bottle(full):
         for x in range(16):
             if 4 <= x <= 11 and 8 <= y <= 14 and not ((x in (4, 11)) and y == 14):
                 if full and y >= 10:
-                    img[y][x] = PATINA[3] if x == 5 else PATINA[1] if x >= 10 else PATINA[2]
+                    img[y][x] = SWIFTNESS[3] if x == 5 else SWIFTNESS[1] if x >= 10 else SWIFTNESS[2]
                 else:
                     img[y][x] = GLASS[2] if x == 5 else GLASS[0] if x >= 10 else GLASS[1]
             if 6 <= x <= 9 and 6 <= y <= 7:

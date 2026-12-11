@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,11 +36,12 @@ import net.minecraft.world.level.gameevent.GameEvent;
 /**
  * Quick Ox, a spray of quick oxidation: ages copper one stage per spray, one block or (sneaking) the 3x3 patch facing
  * you, and the copper golem; either is one use. Waxed copper doesn't age, as in vanilla. {@link #USES} uses, then the
- * empty Spray Bottle, which a spout fills again (1000 mB).
+ * empty Spray Bottle, which a spout fills again with 1000 mB (4 bottles) of Swiftness, plain, long or strong.
  */
 public class QuickOxItem extends Item {
     public static final int USES = 50;
-    private static final int BAR_COLOR = 0x4FB39A;
+    /** The Swiftness potion it is filled with: the speed effect's colour. */
+    private static final int SWIFTNESS = 0x33EBFF;
 
     public QuickOxItem(Properties properties) {
         super(properties.stacksTo(1).component(StickyDataComponents.QUICK_OX_USES, USES));
@@ -113,7 +115,7 @@ public class QuickOxItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return BAR_COLOR;
+        return SWIFTNESS;
     }
 
     @Override
@@ -166,8 +168,11 @@ public class QuickOxItem extends Item {
 
     private static void mist(Level level, BlockPos pos) {
         level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.6f, 1.6f);
-        if (level instanceof ServerLevel server)
+        if (level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 12, 0.3,
                 0.3, 0.3, 0.05);
+            server.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | SWIFTNESS),
+                pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0);
+        }
     }
 }
