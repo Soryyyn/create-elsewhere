@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -342,23 +341,17 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("cloning_copies");
 
-            // Mysterious Ooze shines: glints sweep over it, still and flowing (which keeps honey's flow)
+            // flowing Mysterious Ooze keeps the flow animation of Create's honey it is recoloured from
             context.runOnClient(mc -> {
-                TextureAtlas blocks = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-                int still = blocks.getSprite(Identifier.parse("create:block/honey_still_mysterious_ooze")).contents()
+                int flow = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
+                    .getSprite(Identifier.parse("create:block/honey_flow_mysterious_ooze")).contents()
                     .getUniqueFrames().size();
-                int flow = blocks.getSprite(Identifier.parse("create:block/honey_flow_mysterious_ooze")).contents()
-                    .getUniqueFrames().size();
-                check(still >= 32 && flow >= 32, "the ooze shines, still and flowing: " + still + " and " + flow
-                    + " frames");
+                check(flow == 32, "flowing ooze is animated: " + flow + " frames");
             });
             server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_sticky:mysterious_ooze"));
             server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 2.5, 14.5), new Vec3(10, Y, 10.5)));
             context.waitTicks(40);
-            for (int i = 0; i < 40; i++) {
-                context.waitTicks(2);
-                context.takeScreenshot(String.format("ooze_shine_%03d", i));
-            }
+            context.takeScreenshot("ooze_flowing");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Cloning test failed: " + failures);

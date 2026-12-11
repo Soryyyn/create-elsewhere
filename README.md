@@ -120,9 +120,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Mysterious Ooze.** A fluid: a mixer turns a slime ball, an experience nugget and 250 mB of water into 250 mB.
-  Create's honey textures recoloured in the ooze palette as the game loads (`tools/ooze_palette.py`), then made
-  shiny, a bit like levitite: glints in lighter ooze shades sweep over it and sparkles flash up (`OozeShimmer`, in
-  the texture, so it shines in the world, in tanks, pipes and the chamber).
+  Create's honey textures recoloured in the ooze palette as the game loads (`tools/ooze_palette.py`).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. The ooze
