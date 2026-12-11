@@ -59,24 +59,6 @@ def inside(x, y, cx, cy, rx, ry):
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 
 
-def tin(filled):
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            if inside(x, y, 7.5, 12, 6.5, 2.2) or (1 <= x <= 14 and 7 <= y <= 12):
-                img[y][x] = METAL[3] if x <= 3 else METAL[1] if x >= 12 else METAL[2]
-                if y == 8:
-                    img[y][x] = METAL[4] if x <= 3 else METAL[3]
-            if inside(x, y, 7.5, 6.5, 6.5, 2.6):
-                img[y][x] = METAL[3]
-                if inside(x, y, 7.5, 6.5, 5.2, 1.8):
-                    if filled:
-                        img[y][x] = WAX[4] if inside(x, y, 6, 6, 2.2, 0.9) else WAX[3] if y <= 6 else WAX[2]
-                    else:
-                        img[y][x] = METAL[0] if y >= 6 else METAL[1]
-    return outline(img)
-
-
 def bottle(full):
     img = blank()
     for y in range(16):
@@ -140,8 +122,6 @@ def front(loaded, light=None):
 def main():
     item = os.path.join(ROOT, 'item')
     block = os.path.join(ROOT, 'block')
-    png(os.path.join(item, 'beeswax_polish.png'), tin(True))
-    png(os.path.join(item, 'polish_tin.png'), tin(False))
     png(os.path.join(item, 'patina_spray.png'), bottle(True))
     png(os.path.join(item, 'spray_bottle.png'), bottle(False))
     png(os.path.join(item, 'blank_wax_cylinder.png'), cylinder(False))

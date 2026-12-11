@@ -21,8 +21,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * Beeswax Polish and Patina Spray: {@link #USES} uses, filled at a spout (1000 mB). Use it on copper for one block, or
- * sneak for the 3x3 patch facing you; either is one use. The last use leaves the empty tin or bottle.
+ * A tool used up on copper, such as Quick Ox ({@link PatinaSprayItem}): {@link #USES} uses, filled at a spout
+ * (1000 mB). Use it on copper for one block, or sneak for the 3x3 patch facing you; either is one use. The last use
+ * leaves the empty container.
  */
 public abstract class WaxToolItem extends Item {
     public static final int USES = 50;

@@ -32,11 +32,7 @@ public final class StickyItems {
         io.github.soryyyn.sticky.wax.WaxCylinderItem::new);
     public static final BlockItem WAX_RECORDER = registerBlock("wax_recorder", StickyBlocks.WAX_RECORDER);
     public static final BlockItem CYLINDER_PLAYER = registerBlock("cylinder_player", StickyBlocks.CYLINDER_PLAYER);
-    /** Waxes copper, 50 uses; the empty tin fills with 1000 mB of Molten Wax at a spout. */
-    public static final io.github.soryyyn.sticky.wax.BeeswaxPolishItem BEESWAX_POLISH = register("beeswax_polish",
-        io.github.soryyyn.sticky.wax.BeeswaxPolishItem::new);
-    public static final Item POLISH_TIN = register("polish_tin", properties -> new Item(properties.stacksTo(16)));
-    /** Ages copper a stage per spray, 50 uses; the empty bottle fills with 1000 mB of water at a spout. */
+    /** Quick Ox: ages copper a stage per spray, 50 uses; the empty bottle fills with 1000 mB of water at a spout. */
     public static final io.github.soryyyn.sticky.wax.PatinaSprayItem PATINA_SPRAY = register("patina_spray",
         io.github.soryyyn.sticky.wax.PatinaSprayItem::new);
     public static final Item SPRAY_BOTTLE = register("spray_bottle", properties -> new Item(properties.stacksTo(16)));

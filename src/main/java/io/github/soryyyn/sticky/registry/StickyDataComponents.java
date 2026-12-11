@@ -35,7 +35,7 @@ public final class StickyDataComponents {
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
 
-    /** Uses left in a Beeswax Polish or Patina Spray. */
+    /** Uses left in a Quick Ox. */
     public static final DataComponentType<Integer> TOOL_USES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("tool_uses"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))

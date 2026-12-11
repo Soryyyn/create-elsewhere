@@ -43,6 +43,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
@@ -57,8 +58,8 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Step 2, wax: Molten Wax and its recipes; Beeswax Polish and Patina Spray on copper (one block, the 3x3 patch, the
- * copper golem); a Linked Controller recorded onto a Wax Cylinder, played back on Redstone Link at the recorded speed
+ * Step 2, wax: Molten Wax and its recipes; Quick Ox on copper (one block, the 3x3 patch, the copper golem; waxed
+ * copper doesn't age); a Linked Controller recorded onto a Wax Cylinder, played back on Redstone Link at the recorded speed
  * and twice as fast, silent when stopped; a Deployer copying the cylinder onto a blank one. Screenshots of the scene,
  * the machines up close and the Frogport's honey tongue tip.
  */
@@ -87,10 +88,10 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -9 " + (Y - 1) + " -6 9 " + (Y + 6) + " 9 minecraft:air",
                 "fill -9 " + (Y - 1) + " -6 9 " + Y + " 9 minecraft:smooth_stone",
-                // copper walls facing the camera: sprayed once, sprayed three times, polished then sprayed
+                // copper walls facing the camera: sprayed once, sprayed three times, waxed then sprayed
                 "fill -7 " + (Y + 1) + " -3 -5 " + (Y + 3) + " -3 minecraft:copper_block",
                 "fill -3 " + (Y + 1) + " -3 -1 " + (Y + 3) + " -3 minecraft:copper_block",
-                "fill 1 " + (Y + 1) + " -3 3 " + (Y + 3) + " -3 minecraft:copper_block",
+                "fill 1 " + (Y + 1) + " -3 3 " + (Y + 3) + " -3 minecraft:waxed_copper_block",
                 // a pool of Molten Wax
                 "fill 6 " + Y + " 0 7 " + Y + " 1 create_sticky:molten_wax",
                 // the machines
@@ -112,12 +113,10 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 RecipeManager manager = s.getRecipeManager();
                 ServerLevel level = s.overworld();
                 List<String> missing = new ArrayList<>();
-                for (String id : List.of("mixing/molten_wax", "compacting/blank_wax_cylinder", "filling/beeswax_polish",
+                for (String id : List.of("mixing/molten_wax", "compacting/blank_wax_cylinder",
                     "filling/patina_spray", "deploying/copy_wax_cylinder"))
                     if (manager.byKey(ResourceKey.create(Registries.RECIPE, CreateSticky.asResource(id))).isEmpty())
                         missing.add(id);
-                expect(missing, "polish tin", craft(manager, level, stack("create:iron_sheet"),
-                    stack("minecraft:white_wool")), StickyItems.POLISH_TIN);
                 expect(missing, "spray bottle", craft(manager, level, stack(Items.GLASS_BOTTLE),
                     stack(Items.COPPER_NUGGET), stack(Items.COPPER_NUGGET)), StickyItems.SPRAY_BOTTLE);
                 expect(missing, "wax recorder", craft(manager, level, stack("create:brass_casing"),
@@ -128,21 +127,18 @@ public class WaxClientGameTest implements FabricClientGameTest {
             });
             check(failures, recipes.isEmpty(), "wax recipes; wrong: " + recipes);
 
-            // uses: 50, one less per use, the empty tin or bottle after the last
+            // uses: 50, one less per use, the empty bottle after the last
             String uses = server.computeOnServer(s -> {
-                ItemStack polish = new ItemStack(StickyItems.BEESWAX_POLISH);
-                ItemStack once = StickyItems.BEESWAX_POLISH.useUp(polish);
-                ItemStack last = polish.copy();
-                last.set(StickyDataComponents.TOOL_USES, 1);
                 ItemStack spray = new ItemStack(StickyItems.PATINA_SPRAY);
-                spray.set(StickyDataComponents.TOOL_USES, 1);
-                return WaxToolItem.uses(polish) + " " + WaxToolItem.uses(once) + " "
-                    + BuiltInRegistries.ITEM.getKey(StickyItems.BEESWAX_POLISH.useUp(last).getItem()).getPath() + " "
-                    + BuiltInRegistries.ITEM.getKey(StickyItems.PATINA_SPRAY.useUp(spray).getItem()).getPath();
+                ItemStack once = StickyItems.PATINA_SPRAY.useUp(spray);
+                ItemStack last = spray.copy();
+                last.set(StickyDataComponents.TOOL_USES, 1);
+                return WaxToolItem.uses(spray) + " " + WaxToolItem.uses(once) + " "
+                    + BuiltInRegistries.ITEM.getKey(StickyItems.PATINA_SPRAY.useUp(last).getItem()).getPath();
             });
-            check(failures, uses.equals("50 49 polish_tin spray_bottle"), "50 uses, then empty: " + uses);
+            check(failures, uses.equals("50 49 spray_bottle"), "50 uses, then empty: " + uses);
 
-            // copper: the 3x3 patch sprayed once, another three times, a polished one doesn't age
+            // copper: the 3x3 patch sprayed once, another three times, a waxed one doesn't age
             String copper = server.computeOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
@@ -150,7 +146,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(-6, Y + 2, -3));
                 for (int i = 0; i < 3; i++)
                     use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(-2, Y + 2, -3));
-                use(level, player, StickyItems.BEESWAX_POLISH, new BlockPos(2, Y + 2, -3));
                 use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(2, Y + 2, -3));
                 player.setShiftKeyDown(false);
                 // one block alone
@@ -161,27 +156,29 @@ public class WaxClientGameTest implements FabricClientGameTest {
                     + name(level.getBlockState(new BlockPos(-8, Y + 2, -3)).getBlock());
             });
             check(failures, copper.equals("exposed_copper oxidized_copper waxed_copper_block exposed_copper air"),
-                "3x3 sprayed once / three times / polished then sprayed, one block alone: " + copper);
+                "3x3 sprayed once / three times / waxed then sprayed, one block alone: " + copper);
 
-            // the copper golem: sprayed twice ages it two stages, polish waxes it, then spraying does nothing
+            // the copper golem: sprayed twice ages it two stages, a honeycomb waxes it, then spraying does nothing
             String golem = server.computeOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
                 CopperGolem copperGolem = level.getEntitiesOfClass(CopperGolem.class, new AABB(-9, Y, -6, 9, Y + 6, 9))
                     .getFirst();
                 StringBuilder out = new StringBuilder();
-                for (Item item : List.of(StickyItems.PATINA_SPRAY, StickyItems.PATINA_SPRAY, StickyItems.BEESWAX_POLISH,
+                for (Item item : List.of(StickyItems.PATINA_SPRAY, StickyItems.PATINA_SPRAY, Items.HONEYCOMB,
                     StickyItems.PATINA_SPRAY)) {
                     ItemStack stack = new ItemStack(item);
                     player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                    out.append(item.interactLivingEntity(stack, player, copperGolem, InteractionHand.MAIN_HAND)
-                        .consumesAction() ? "y" : "n");
+                    InteractionResult result = item == Items.HONEYCOMB
+                        ? copperGolem.mobInteract(player, InteractionHand.MAIN_HAND)
+                        : item.interactLivingEntity(stack, player, copperGolem, InteractionHand.MAIN_HAND);
+                    out.append(result.consumesAction() ? "y" : "n");
                 }
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 return out + " " + copperGolem.getWeatherState() + " "
                     + (((CopperGolemAccessor) copperGolem).createSticky$nextWeatheringTick() == -2);
             });
-            check(failures, golem.equals("yyyn WEATHERED true"), "golem sprayed, sprayed, polished, sprayed: " + golem);
+            check(failures, golem.equals("yyyn WEATHERED true"), "golem sprayed, sprayed, waxed, sprayed: " + golem);
 
             // record: two buttons of a Linked Controller, one after the other
             ItemStack controller = stack("create:linked_controller");
@@ -275,8 +272,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
                 int slot = 0;
-                for (ItemStack item : List.of(new ItemStack(StickyItems.BEESWAX_POLISH),
-                    new ItemStack(StickyItems.POLISH_TIN), new ItemStack(StickyItems.PATINA_SPRAY),
+                for (ItemStack item : List.of(new ItemStack(StickyItems.PATINA_SPRAY),
                     new ItemStack(StickyItems.SPRAY_BOTTLE), new ItemStack(StickyFluids.MOLTEN_WAX_BUCKET),
                     new ItemStack(StickyItems.BLANK_WAX_CYLINDER), master.copy(), new ItemStack(StickyItems.WAX_RECORDER),
                     new ItemStack(StickyItems.CYLINDER_PLAYER)))
