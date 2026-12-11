@@ -221,7 +221,8 @@ The numbers are in `StickyConfig`.
   bee colour (`textures/palettes/bee_key.png`) becomes the one in `textures/palettes/bee_mechanical.png`, both from
   `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
   `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
-- Buzzer: `textures/item/buzzer.png` (still the Hive Link's art).
+- Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
+  controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
 - Ooze Syringe: `textures/item/ooze_syringe.png`.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze

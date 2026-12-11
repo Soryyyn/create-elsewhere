@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "create:item/linked_controller/item",
   "textures": {
-    "layer0": "create_sticky:item/buzzer"
+    "particle": "create_sticky:item/buzzer",
+    "redstone_bridge": "create_sticky:item/buzzer"
   }
 }
