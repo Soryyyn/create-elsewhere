@@ -34,7 +34,6 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.CHORUS_FRAME);
                 output.accept(StickyItems.COMPASS_FRAME);
                 output.accept(StickyItems.BUZZER);
-                output.accept(StickyItems.HONEY_BLOB);
                 output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
                 output.accept(StickyItems.BEESWAX_POLISH);
                 output.accept(StickyItems.POLISH_TIN);

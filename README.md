@@ -146,16 +146,6 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
   combs go round: hive, saw, mixer, hive.
 - **Wax Cappings.** A heated mixer melts them into 100 mB of Molten Wax.
 
-## Honey sticks, slime bounces
-
-One rule for the whole mod: whatever sticks or glues is honey, whatever bounces is slime.
-
-- **Honey Blob.** Honey's slimeball. A honey bottle crafts into one (the bottle comes back), a basin compacts 250 mB
-  of honey into one, 4 make a honey block and a honey block crafts back into 4.
-- The sticky piston, Create's Sticky Mechanical Piston, Sticker, Super Glue, Package Frogport and sticky chassis
-  take slimeballs again, as in vanilla and Create (the Honey Blob swaps were dropped on 2026-12-11). Create's dough +
-  lime dye slimeball is still gone: slime only comes from slimes.
-
 ## Wax
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
@@ -245,10 +235,6 @@ The numbers are in `StickyConfig`.
   `BuzzerScreen`. The screen draws the rest: Create's
   honey in the tank, moving as in the world, the drop running down the frame, a Mechanical Bee buzzing in the bee
   cell (sitting still when none are at home) and the hives' frames.
-- Honey Blob: vanilla's slimeball recoloured to honey as the game loads (`paletted_permutations` in
-  `assets/minecraft/atlases/items.json`, palettes `textures/palettes/slime_ball_key.png` and `honey_blob.png`). To draw
-  your own, point `models/item/honey_blob.json` at `create_sticky:item/honey_blob` and add
-  `textures/item/honey_blob.png`. `tools/honey_blob_palette.py` writes the palettes.
 - Molten Wax (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`.
 - Beeswax Polish, Polish Tin, Patina Spray, Spray Bottle, Blank Wax Cylinder, Wax Cylinder:

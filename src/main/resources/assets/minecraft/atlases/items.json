@@ -10,16 +10,6 @@
         "molten_wax": "create_sticky:molten_wax",
         "mysterious_ooze": "create_sticky:mysterious_ooze"
       }
-    },
-    {
-      "type": "minecraft:paletted_permutations",
-      "textures": [
-        "minecraft:item/slime_ball"
-      ],
-      "palette_key": "create_sticky:slime_ball_key",
-      "permutations": {
-        "honey": "create_sticky:honey_blob"
-      }
     }
   ]
 }

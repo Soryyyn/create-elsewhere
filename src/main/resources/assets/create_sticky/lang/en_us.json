@@ -91,8 +91,6 @@
   "create_sticky.goggles.closed": "Closed: redstone power keeps packages out",
   "create_sticky.flight.waiting": "Your order arrived: %s %s. Right click the bee to take it",
   "create_sticky.flight.turned_back": "The bee couldn't follow you there and took the stack back home",
-  "item.create_sticky.honey_blob": "Honey Blob",
-  "item.create_sticky.honey_blob.tooltip.summary": "Honey's _slimeball_. A _honey bottle_ makes one, a basin compacts _250 mB_ of honey into one, and four make a _honey block_.",
   "item.create_sticky.grease_syringe": "Grease Syringe",
   "item.create_sticky.grease_syringe.tooltip.summary": "Greases machines so they need _25% less stress_.",
   "item.create_sticky.grease_syringe.tooltip.condition1": "Used on a machine",

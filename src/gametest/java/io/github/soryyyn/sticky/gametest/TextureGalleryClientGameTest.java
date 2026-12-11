@@ -12,8 +12,8 @@ import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;
 
 /**
- * Every block and item the mod added in the current build steps, labelled, in one place: the Honey Blob (step 1), the
- * wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
+ * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
+ * and the Mysterious Ooze bucket), the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
  * flowing), the hive (step 3: the Apiary bare and with each frame, filling with honey from left to right, the
  * Mechanical Bee and the frame items) and the harvest (step 4). Screenshots: everything, each row up close, the full
  * and the half-full hive close. Each build step adds its blocks here.
@@ -34,8 +34,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
                 "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
-                // step 1: the back row (z 0)
-                item(-6, row, 0, "honey_blob"),
+                // cloning: the back row (z 0)
+                "setblock -6 " + row + " 0 create_sticky:cloning_chamber",
+                item(-4, row, 0, "mysterious_ooze_bucket"),
                 // step 2, wax: the front row (z 8)
                 "setblock -6 " + row + " 8 create_sticky:wax_recorder[facing=south]",
                 "setblock -4 " + row + " 8 create_sticky:wax_recorder[facing=south,loaded=true]",
@@ -66,7 +67,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(12, row, 24, "ooze_syringe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
-                {-6, row, 0, "Honey Blob"},
+                {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Mysterious Ooze bucket"},
                 {-6, row, 8, "Recorder"}, {-4, row, 8, "Recorder loaded"}, {-2, row, 8, "Recorder recording"},
                 {0, row, 8, "Player"}, {2, row, 8, "Player loaded"}, {4.5, Y, 8.5, "Molten Wax"},
                 {7.5, Y, 8, "Molten Wax flowing"},
