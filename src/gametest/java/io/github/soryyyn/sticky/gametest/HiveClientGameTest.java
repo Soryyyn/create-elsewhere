@@ -306,10 +306,34 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 }).toList().toString());
             check(buzzing.split(",").length == 2 && !buzzing.contains("0.00"),
                 "both bees buzz as they fly (volumes): " + buzzing);
+            // a glance round as the bees come in (90 degrees away and back) doesn't swing their way in: no jumps
+            context.waitFor(mc -> !approachingBees(mc, 4).isEmpty(), 200);
+            java.util.Map<Integer, Vec3> lastSeen = new java.util.HashMap<>();
+            double[] worstStep = new double[1];
+            for (int tick = 0; tick < 12; tick++) {
+                if (tick == 1 || tick == 5) {
+                    float turn = tick == 1 ? 90 : -90;
+                    server.runOnServer(s -> {
+                        ServerPlayer p = player(s);
+                        p.teleportTo(s.overworld(), p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot() + turn,
+                            p.getXRot(), true);
+                    });
+                }
+                context.runOnClient(mc -> {
+                    for (CourierBee bee : approachingBees(mc, 100)) {
+                        Vec3 before = lastSeen.put(bee.getId(), bee.position());
+                        if (before != null)
+                            worstStep[0] = Math.max(worstStep[0], before.distanceTo(bee.position()));
+                    }
+                });
+                context.waitTick();
+            }
+            check(worstStep[0] < 0.6, "a glance round doesn't swing the bees coming in (biggest step a tick): "
+                + String.format(java.util.Locale.ROOT, "%.2f", worstStep[0]));
             AABB twoAtPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(5, 5, 5);
             waitUntil(context, server, s -> waitingBees(s, twoAtPlayer).size() == 2, 400, "both bees wait at the player");
-            // a bee goes to where the player looked when it came: turning while it settles doesn't move its spot (quick:
-            // the test's bees wait only 3 seconds)
+            // a bee goes to where the player looked when it came (give or take the glance above): turning while it
+            // settles doesn't move its spot (quick: the test's bees wait only 3 seconds)
             float[] cameFacing = new float[1];
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);
@@ -324,10 +348,12 @@ public class HiveClientGameTest implements FabricClientGameTest {
                     if (entity instanceof CourierBee bee && bee.path() != null
                         && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING)) {
                         Vec3 spot = io.github.soryyyn.sticky.flight.FlightPath.hoverPoint(mc.player, bee.path().slot(),
-                            cameFacing[0]);
+                            bee.facing());
                         double gap = Math.hypot(bee.getX() - spot.x, bee.getZ() - spot.z);
-                        if (gap > 0.15)
-                            off.add(bee.getId() + String.format(java.util.Locale.ROOT, " %.2f off", gap));
+                        float turned = net.minecraft.util.Mth.wrapDegrees(bee.facing() - cameFacing[0]);
+                        if (gap > 0.15 || Math.abs(turned) > 10)
+                            off.add(bee.getId() + String.format(java.util.Locale.ROOT, " %.2f off, turned %.1f", gap,
+                                turned));
                     }
                 return off.toString();
             });
@@ -783,6 +809,21 @@ public class HiveClientGameTest implements FabricClientGameTest {
     }
 
     /** Where the waiting bees hover on the client, across (x, z, to a hundredth: they bob up and down). */
+    /**
+     * The bees flying to (or hovering for) the client's player, on the client; with {@code near} below 100, only those
+     * still flying, within {@code near} blocks of where they end.
+     */
+    private static List<CourierBee> approachingBees(Minecraft mc, double near) {
+        List<CourierBee> bees = new ArrayList<>();
+        for (var entity : mc.level.entitiesForRendering())
+            if (entity instanceof CourierBee bee && bee.path() != null && bee.path().follow() == mc.player.getId()) {
+                float t = bee.path().progress(mc.level.getGameTime(), 0);
+                if (near >= 100 || !bee.path().hovering(t) && bee.position().distanceTo(bee.path().end(mc.level)) < near)
+                    bees.add(bee);
+            }
+        return bees;
+    }
+
     private static String hoverSpots(ClientGameTestContext context) {
         return context.computeOnClient(mc -> {
             List<String> spots = new ArrayList<>();

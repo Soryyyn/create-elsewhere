@@ -265,9 +265,17 @@ public final class FlightPath {
 
     /** Where the bee is at {@code t} of the time, in {@code level} (to find the player it flies to). */
     public Vec3 at(Level level, float t) {
+        return at(level, t, Float.NaN);
+    }
+
+    /**
+     * As {@link #at(Level, float)}, ending in front of the player as if they faced {@code facing} (degrees; NaN: where
+     * they look now).
+     */
+    public Vec3 at(Level level, float t, float facing) {
         if (points.isEmpty())
             return Vec3.ZERO;
-        Vec3 end = end(level);
+        Vec3 end = end(level, facing);
         if (hovering(t))
             return end.add(0, bob(t), 0);
         double hover = hoverShare();
@@ -286,10 +294,15 @@ public final class FlightPath {
 
     /** The end of the curve: its last point, or the spot in front of the player it follows. */
     public Vec3 end(Level level) {
+        return end(level, Float.NaN);
+    }
+
+    /** As {@link #end(Level)}, for the player facing {@code facing} (degrees; NaN: where they look now). */
+    public Vec3 end(Level level, float facing) {
         if (follow >= 0) {
             Entity player = level.getEntity(follow);
             if (player != null)
-                return hoverPoint(player, slot());
+                return hoverPoint(player, slot(), Float.isNaN(facing) ? player.getYRot() : facing);
         }
         return points.isEmpty() ? Vec3.ZERO : points.getLast();
     }
