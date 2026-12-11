@@ -49,10 +49,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import org.slf4j.Logger;
 
 /**
- * The honey features: Bulk Waxing (an encased fan blowing through a honeycomb block waxes copper, also Create's, and
+ * The honey features: Bulk Waxing (an encased fan blowing through Molten Wax waxes copper, also Create's, and
  * turns string into candles; mobs in the stream get slow), and the Grease Syringe: a greased machine puts a quarter less
  * stress on its network until it wears off; a Mechanical Arm can bring the syringe.
  */
@@ -82,7 +83,7 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             context.waitTicks(10);
 
-            // a fast creative motor turns the fan; the honeycomb block goes on the side the air comes out of
+            // a fast creative motor turns the fan; the Molten Wax goes on the side the air comes out of
             Direction[] flow = new Direction[1];
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(FAN.west()) instanceof CreativeMotorBlockEntity motor)
@@ -98,8 +99,12 @@ public class HoneyClientGameTest implements FabricClientGameTest {
             BlockPos items = FAN.relative(d, 3);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                level.setBlockAndUpdate(FAN.relative(d), Blocks.HONEYCOMB_BLOCK.defaultBlockState());
+                // glass along both sides and at the end: the wax flows down the stream only, and the items stay in it
+                level.setBlockAndUpdate(FAN.relative(d), StickyFluids.MOLTEN_WAX_BLOCK.defaultBlockState());
                 level.setBlockAndUpdate(FAN.relative(d, 5), Blocks.GLASS.defaultBlockState());
+                for (int k = 1; k <= 5; k++)
+                    for (Direction side : List.of(d.getClockWise(), d.getCounterClockWise()))
+                        level.setBlockAndUpdate(FAN.relative(d, k).relative(side), Blocks.GLASS.defaultBlockState());
                 for (Item item : List.of(item("minecraft:copper_block"), item("create:copper_shingles"), Items.STRING, Items.COBBLESTONE)) {
                     ItemEntity entity = new ItemEntity(level, items.getX() + 0.5, Y1 + 0.2, items.getZ() + 0.5,
                         new ItemStack(item, 8));

@@ -2,6 +2,7 @@ package io.github.soryyyn.sticky.client.compat.jei;
 
 import com.zurrtum.create.AllItems;
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
@@ -12,11 +13,10 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * JEI pages for what Create's own don't cover: bulk waxing (a fan through a honeycomb block) and cloning. JEI finds
+ * JEI pages for what Create's own don't cover: bulk waxing (a fan through Molten Wax) and cloning. JEI finds
  * this through the {@code jei_mod_plugin} entrypoint, so nothing here loads without JEI.
  */
 @JeiPlugin
@@ -41,7 +41,8 @@ public class StickyJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(BulkWaxingCategory.TYPE, AllItems.ENCASED_FAN, Items.HONEYCOMB_BLOCK);
+        registration.addCraftingStation(BulkWaxingCategory.TYPE, AllItems.ENCASED_FAN,
+            StickyFluids.MOLTEN_WAX_BUCKET);
         registration.addCraftingStation(CloningCategory.TYPE, StickyItems.CLONING_CHAMBER);
     }
 

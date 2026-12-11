@@ -82,12 +82,12 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
-- **Ponder.** Hold W over the Grease Syringe, a Honeycomb Block or an Encased Fan for scenes on bulk waxing and
+- **Ponder.** Hold W over the Grease Syringe, a bucket of Molten Wax or an Encased Fan for scenes on bulk waxing and
   greasing. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
   redesign.) Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
   "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
-- **JEI.** With JEI installed, two pages of our own. Bulk Waxing: one for each thing a fan through a honeycomb
-  block waxes, drawn like Create's fan pages. Cloning: one a mob, with the syringe full of its samples, 250 mB of
+- **JEI.** With JEI installed, two pages of our own. Bulk Waxing: one for each thing a fan through Molten Wax
+  waxes, drawn like Create's bulk washing. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
@@ -97,10 +97,11 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## Honey
 
-- **Bulk Waxing.** A fan processing like Create's washing: an encased fan blowing through a honeycomb block (the air
-  goes through its cells) waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything
-  else a honeycomb can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky
-  and slow. The catalyst blocks are the block tag `create_sticky:fan_processing_catalysts/waxing`.
+- **Bulk Waxing.** A fan processing like Create's washing: an encased fan blowing through Molten Wax, still or
+  flowing, waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything else a honeycomb
+  can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky and slow. The
+  catalysts are the fluid tag `create_sticky:fan_processing_catalysts/waxing` (Molten Wax) and the block tag of that
+  name (empty, for packs).
 - **Grease Syringe.** A syringe of wax grease, like Create's super glue, holds 5 coats; its bar shows how many are
   left. Use it on a machine (sneak if
   the machine takes items from your hand) and it needs a quarter less stress until it has turned 30,000 times: about

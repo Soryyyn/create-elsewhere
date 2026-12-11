@@ -27,14 +27,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Bulk Waxing, a fan processing like Create's washing: an encased fan blowing through a honeycomb block (tagged
- * {@code create_sticky:fan_processing_catalysts/waxing}; the block is in {@code create:fan_transparent}, the air goes
- * through its cells) waxes what it blows on. Everything a honeycomb waxes (vanilla copper and Create's copper shingles
+ * Bulk Waxing, a fan processing like Create's washing: an encased fan blowing through Molten Wax, still or flowing
+ * (the fluid tag {@code create_sticky:fan_processing_catalysts/waxing}; the block tag of that name, empty, takes
+ * blocks too), waxes what it blows on. Everything a honeycomb waxes (vanilla copper and Create's copper shingles
  * and tiles) turns into its waxed block, and string into candles. Mobs in the stream get sticky and slow.
  */
 public class BulkWaxing implements FanProcessingType {
     public static final TagKey<Block> CATALYSTS = TagKey.create(Registries.BLOCK,
         CreateSticky.asResource("fan_processing_catalysts/waxing"));
+    public static final TagKey<net.minecraft.world.level.material.Fluid> FLUID_CATALYSTS = TagKey.create(
+        Registries.FLUID, CreateSticky.asResource("fan_processing_catalysts/waxing"));
     private static final int HONEY = 0xE8A82E;
     private static final int WAX = 0xF6CF5A;
 
@@ -73,7 +75,7 @@ public class BulkWaxing implements FanProcessingType {
 
     @Override
     public boolean isValidAt(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(CATALYSTS);
+        return level.getFluidState(pos).is(FLUID_CATALYSTS) || level.getBlockState(pos).is(CATALYSTS);
     }
 
     @Override

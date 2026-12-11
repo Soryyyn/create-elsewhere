@@ -160,7 +160,7 @@
   "death.attack.create_sticky.syringe.player": "%1$s was poked to death while fighting %2$s",
   "create_sticky.cloning.not_enough": "Needs %2$s samples (%1$s so far)",
   "create_sticky.ponder.bulk_waxing.header": "Bulk Waxing",
-  "create_sticky.ponder.bulk_waxing.text_1": "A fan blowing through a Honeycomb Block waxes what it hits",
+  "create_sticky.ponder.bulk_waxing.text_1": "A fan blowing through Molten Wax waxes what it hits",
   "create_sticky.ponder.bulk_waxing.text_2": "Anything honeycomb can wax gets waxed",
   "create_sticky.ponder.bulk_waxing.text_3": "String turns into candles",
   "create_sticky.ponder.bulk_waxing.text_4": "Mobs in the stream get slowed",

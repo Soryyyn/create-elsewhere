@@ -52,7 +52,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("bulk_waxing", new Vec3i(5, 2, 5), (level, o) -> {
                 plate(level, o, 5, null);
                 level.setBlockAndUpdate(o.offset(1, 1, 2), block("create:depot").defaultBlockState());
-                level.setBlockAndUpdate(o.offset(2, 1, 2), Blocks.HONEYCOMB_BLOCK.defaultBlockState());
                 level.setBlockAndUpdate(o.offset(3, 1, 2), block("create:encased_fan").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.WEST));
                 level.setBlockAndUpdate(o.offset(4, 1, 2), block("create:creative_motor").defaultBlockState()

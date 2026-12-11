@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.client.ponder;
 
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import com.zurrtum.create.catnip.math.Pointing;
 import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
@@ -22,8 +23,8 @@ final class HoneyScenes {
     }
 
     /**
-     * bulk_waxing: a depot (1, 1, 2), a honeycomb block (2, 1, 2), an encased fan (3, 1, 2) facing west and a creative
-     * motor (4, 1, 2) driving it.
+     * bulk_waxing: a depot (1, 1, 2), an encased fan (3, 1, 2) facing west and a creative motor (4, 1, 2) driving it;
+     * the scene pours Molten Wax in between (2, 1, 2).
      */
     static void bulkWaxing(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
@@ -32,7 +33,7 @@ final class HoneyScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos depot = util.grid().at(1, 1, 2);
-        BlockPos comb = util.grid().at(2, 1, 2);
+        BlockPos wax = util.grid().at(2, 1, 2);
         Selection fan = util.select().fromTo(3, 1, 2, 4, 1, 2);
         // the schematic was saved turning: still until the scene starts it
         scene.world().setKineticSpeed(fan, 0);
@@ -42,12 +43,14 @@ final class HoneyScenes {
         scene.idle(10);
         scene.world().setKineticSpeed(fan, 64);
         scene.idle(20);
-        scene.world().showSection(util.select().position(comb), Direction.DOWN);
+        // a source of wax stays put in Ponder (its fluids don't flow), as Create's water does
+        scene.world().setBlock(wax, StickyFluids.MOLTEN_WAX_BLOCK.defaultBlockState(), false);
+        scene.world().showSection(util.select().position(wax), Direction.DOWN);
         scene.idle(15);
 
         scene.overlay().showText(90)
-            .text("A fan blowing through a Honeycomb Block waxes what it hits")
-            .pointAt(util.vector().topOf(comb))
+            .text("A fan blowing through Molten Wax waxes what it hits")
+            .pointAt(util.vector().topOf(wax))
             .placeNearTarget()
             .attachKeyFrame();
         scene.idle(100);

@@ -52,7 +52,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
-        SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
+        SCREENS.put(io.github.soryyyn.sticky.honey.StickyFluids.MOLTEN_WAX_BUCKET, 1);
         SCREENS.put(StickyItems.GREASE_SYRINGE, 1);
     }
 

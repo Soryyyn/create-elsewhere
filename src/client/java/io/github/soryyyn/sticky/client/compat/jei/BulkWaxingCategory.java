@@ -7,6 +7,7 @@ import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.client.foundation.gui.render.FanRenderState;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
+import io.github.soryyyn.sticky.honey.StickyFluids;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -16,11 +17,9 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import org.joml.Matrix3x2f;
 
-/** Bulk waxing as Create shows its fan processing: the fan blowing through a honeycomb block onto the item. */
+/** Bulk waxing as Create shows its bulk washing: the fan blowing through Molten Wax onto the item. */
 public class BulkWaxingCategory extends CreateCategory<BulkWaxingCategory.Waxing> {
     public static final IRecipeType<Waxing> TYPE = IRecipeType.create(CreateSticky.asResource("bulk_waxing"),
         Waxing.class);
@@ -46,7 +45,7 @@ public class BulkWaxingCategory extends CreateCategory<BulkWaxingCategory.Waxing
 
     @Override
     public IDrawable getIcon() {
-        return new TwoIconRenderer(AllItems.PROPELLER, Items.HONEYCOMB_BLOCK);
+        return new TwoIconRenderer(AllItems.PROPELLER, StickyFluids.MOLTEN_WAX_BUCKET);
     }
 
     @Override
@@ -64,9 +63,9 @@ public class BulkWaxingCategory extends CreateCategory<BulkWaxingCategory.Waxing
     public void draw(Waxing waxing, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX,
         double mouseY) {
         AllGuiTextures.JEI_SHADOW.render(graphics, 46, 27);
-        AllGuiTextures.JEI_LIGHT.render(graphics, 65, 39);
+        AllGuiTextures.JEI_SHADOW.render(graphics, 65, 39);
         AllGuiTextures.JEI_LONG_ARROW.render(graphics, 54, 51);
         graphics.guiRenderState.addPicturesInPictureState(new FanRenderState(new Matrix3x2f(graphics.pose()), 56, 4,
-            Blocks.HONEYCOMB_BLOCK.defaultBlockState()));
+            StickyFluids.MOLTEN_WAX.defaultFluidState().createLegacyBlock()));
     }
 }
