@@ -215,6 +215,16 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 check(point.insert(null, none, true) == none, "and an empty syringe");
             });
 
+            // greased machines sparkle, a lot while a Grease Syringe is held
+            server.runOnServer(s -> {
+                for (BlockPos pos : List.of(GREASE_MIXER, GREASE_MILLSTONE)) {
+                    ((GreasedMachine) kinetic(s, pos)).create_sticky$setGrease(Grease.FULL);
+                    kinetic(s, pos).sendData();
+                }
+                player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.GREASE_SYRINGE));
+            });
+            shot(context, server, "grease_sparkle", new Vec3(8, Y1 - 0.4, 2.2), new Vec3(8, Y1 + 0.5, -2));
+
             // the bar in the hotbar: full (no bar), 4 coats, 2 coats, empty
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);

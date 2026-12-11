@@ -66,6 +66,8 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.fog(StickyFluids.MYSTERIOUS_OOZE, ARGB.vector3fFromRGB24(0x5BA755), () -> 1 / 8f);
         // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's ooze, its shaft, its goggles
         io.github.soryyyn.sticky.client.ooze.SampledMarks.register();
+        // greased machines sparkle a lot more while a Grease Syringe is held
+        io.github.soryyyn.sticky.client.grease.GreasedMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.sticky.client.ooze.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,
