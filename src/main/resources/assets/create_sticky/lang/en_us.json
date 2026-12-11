@@ -162,7 +162,7 @@
   "create_sticky.ponder.bulk_waxing.text_4": "Mobs in the stream get slowed",
   "create_sticky.ponder.wax_grease.header": "Greasing machines with the Grease Syringe",
   "create_sticky.ponder.wax_grease.text_1": "Use the Grease Syringe on a machine (sneak if it takes items)",
-  "create_sticky.ponder.wax_grease.text_2": "It needs 25% less stress for 10,000 turns",
+  "create_sticky.ponder.wax_grease.text_2": "It needs 25%% less stress for 10,000 turns",
   "create_sticky.ponder.wax_grease.text_3": "A syringe holds 5 coats. Goggles show the grease left on a machine",
   "create_sticky.ponder.wax_grease.text_4": "Refill an empty one with Molten Wax in a spout, or with a honeycomb",
   "create_sticky.ponder.wax_grease.text_5": "Mechanical Arms grease too: syringe in, machines as outputs",

@@ -8,6 +8,7 @@ import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyItems;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -114,7 +115,7 @@ final class HoneyScenes {
             .attachKeyFrame();
         drip(scene, util, machine, 90);
         scene.overlay().showText(90)
-            .text("It needs 25% less stress for 10,000 turns")
+            .text("It needs 25%% less stress for 10,000 turns")
             .pointAt(util.vector().topOf(machine))
             .placeNearTarget();
         drip(scene, util, machine, 100);
@@ -139,7 +140,7 @@ final class HoneyScenes {
         for (int t = 0; t < ticks; t += 20) {
             scene.effects().emitParticles(util.vector().of(machine.getX() + 0.5, machine.getY() + 0.9,
                     machine.getZ() + 0.5),
-                scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.WAX_ON, Vec3.ZERO), 1, 1);
+                scene.effects().particleEmitterWithinBlockSpace(StickyParticleTypes.GREASE_GLINT, Vec3.ZERO), 1, 1);
             scene.idle(20);
         }
     }

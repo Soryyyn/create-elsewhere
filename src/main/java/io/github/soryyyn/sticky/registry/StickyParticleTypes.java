@@ -16,6 +16,9 @@ public final class StickyParticleTypes {
     /** A speck of honey, a single pixel big, round a Mechanical Bee that has turned to honey. */
     public static final SimpleParticleType HONEY_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("honey_bit"), FabricParticleTypes.simple(false));
+    /** A glint of wax on a greased machine: vanilla's waxing glow, in the wax palette. */
+    public static final SimpleParticleType GREASE_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("grease_glint"), FabricParticleTypes.simple(false));
 
     private StickyParticleTypes() {
     }

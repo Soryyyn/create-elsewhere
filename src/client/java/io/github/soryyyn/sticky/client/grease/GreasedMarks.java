@@ -3,13 +3,13 @@ package io.github.soryyyn.sticky.client.grease;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.sticky.grease.Grease;
 import io.github.soryyyn.sticky.grease.GreaseSyringeItem;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -63,7 +63,7 @@ public final class GreasedMarks {
         double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
         double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
         double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
-        level.addParticle(ParticleTypes.WAX_ON, x, y, z, 0, 0, 0);
+        level.addParticle(StickyParticleTypes.GREASE_GLINT, x, y, z, 0, 0, 0);
         level.addParticle(GLINT, pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.1, pos.getY() + 1.05,
                 pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.1, 0, 0.02, 0);
     }

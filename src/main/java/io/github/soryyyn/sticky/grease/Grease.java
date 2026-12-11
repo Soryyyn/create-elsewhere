@@ -1,12 +1,13 @@
 package io.github.soryyyn.sticky.grease;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Wax grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
@@ -19,6 +20,9 @@ public final class Grease {
     public static final float STRESS_FACTOR = 0.75f;
     /** Below this much left (of a fresh coat) a machine takes new grease. */
     public static final float REGREASE_BELOW = 0.25f;
+    /** The wax palette (palettes/molten_wax.gpl), dark to light: grease glints pick one of these at random. */
+    public static final int[] WAX_PALETTE = {0xC5B481, 0xD9C68E, 0xEFDA9C, 0xF0DDA9, 0xF1E0B5, 0xF2E5CE, 0xF4EAE7,
+        0xF5EFFF};
 
     private Grease() {
     }
@@ -53,7 +57,19 @@ public final class Grease {
     public static void apply(KineticBlockEntity machine) {
         set(machine, FULL);
         if (machine.getLevel() instanceof ServerLevel level)
-            level.levelEvent(null, LevelEvent.PARTICLES_WAX_ON, machine.getBlockPos(), 0);
+            coat(level, machine.getBlockPos());
+    }
+
+    /** Glints of wax on every face of a freshly greased machine, as a honeycomb's waxing shows. */
+    private static void coat(ServerLevel level, BlockPos pos) {
+        RandomSource random = level.getRandom();
+        for (Direction face : Direction.values()) {
+            Vec3 at = Vec3.atCenterOf(pos).relative(face, 0.55);
+            Direction.Axis axis = face.getAxis();
+            level.sendParticles(StickyParticleTypes.GREASE_GLINT, at.x, at.y, at.z, 3 + random.nextInt(3),
+                axis == Direction.Axis.X ? 0 : 0.25, axis == Direction.Axis.Y ? 0 : 0.25,
+                axis == Direction.Axis.Z ? 0 : 0.25, 0);
+        }
     }
 
     private static void set(KineticBlockEntity machine, float turns) {
@@ -100,7 +116,7 @@ public final class Grease {
         RandomSource random = level.getRandom();
         if (random.nextFloat() > 0.03f)
             return;
-        level.addParticle(ParticleTypes.WAX_ON, pos.getX() - 0.05 + random.nextDouble() * 1.1,
+        level.addParticle(StickyParticleTypes.GREASE_GLINT, pos.getX() - 0.05 + random.nextDouble() * 1.1,
             pos.getY() - 0.05 + random.nextDouble() * 1.1, pos.getZ() - 0.05 + random.nextDouble() * 1.1, 0, 0, 0);
     }
 }
