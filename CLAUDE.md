@@ -12,6 +12,10 @@ A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built
 - **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only the classes you
   touched. Screenshots land in `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once,
   before a release, with `bash gradlew runServerSmoke` (a dedicated server boots with the mod and stops, about 10 s).
+- **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
+  classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
+  components and tags, tests, tools and docs. Search the old name before you finish; none of it stays. Worlds made
+  with the old id lose those items, which is fine until a release.
 - **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
   asked: short texts, colored boxes (`.colored(PonderPalette.X)`).
 - **Looks:** show a block or entity with the `minecraft-block-entity-preview` skill (offline render). Launch the game
