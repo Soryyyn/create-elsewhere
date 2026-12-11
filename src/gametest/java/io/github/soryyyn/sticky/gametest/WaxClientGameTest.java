@@ -4,8 +4,6 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.data.Couple;
-import com.zurrtum.create.content.fluids.potion.PotionFluidHandler;
-import com.zurrtum.create.content.fluids.transfer.FillingRecipe;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -14,19 +12,13 @@ import com.zurrtum.create.content.redstone.link.RedstoneLinkBlockEntity;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency;
 import com.zurrtum.create.content.redstone.link.ServerLinkBehaviour;
 import com.zurrtum.create.content.redstone.link.controller.LinkedControllerServerHandler;
-import com.zurrtum.create.foundation.fluid.FluidIngredient;
-import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.honey.StickyFluids;
-import io.github.soryyyn.sticky.mixin.CopperGolemAccessor;
-import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecording;
-import io.github.soryyyn.sticky.copper.QuickOxItem;
-import io.github.soryyyn.sticky.copper.QuickOxUses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,7 +28,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -45,35 +36,21 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.WeatheringCopper;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Step 2, wax: Molten Wax and its recipes; Quick Ox on copper (one block at a time, sneaking too; the copper golem; waxed
- * copper doesn't age); a Linked Controller recorded onto a Wax Cylinder, played back on Redstone Link at the recorded speed
+ * Step 2, wax: Molten Wax and its recipes; a Linked Controller recorded onto a Wax Cylinder, played back on Redstone Link at the recorded speed
  * and twice as fast, silent when stopped; a Deployer copying the cylinder onto a blank one. Screenshots of the scene,
  * the machines up close and the Frogport's honey tongue tip.
  */
 public class WaxClientGameTest implements FabricClientGameTest {
-    /** Ticks of a spray close-up, a screenshot each. */
-    private static final int SPRAY_FRAMES = 20;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final BlockPos RECORDER = new BlockPos(-6, Y + 1, 0);
@@ -98,10 +75,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -9 " + (Y - 1) + " -6 9 " + (Y + 6) + " 9 minecraft:air",
                 "fill -9 " + (Y - 1) + " -6 9 " + Y + " 9 minecraft:smooth_stone",
-                // copper walls facing the camera: middle block sprayed once (sneaking), three times, waxed then sprayed
-                "fill -7 " + (Y + 1) + " -3 -5 " + (Y + 3) + " -3 minecraft:copper_block",
-                "fill -3 " + (Y + 1) + " -3 -1 " + (Y + 3) + " -3 minecraft:copper_block",
-                "fill 1 " + (Y + 1) + " -3 3 " + (Y + 3) + " -3 minecraft:waxed_copper_block",
                 // a pool of Molten Wax
                 "fill 6 " + Y + " 0 7 " + Y + " 1 create_sticky:molten_wax",
                 // the machines
@@ -114,8 +87,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 "setblock " + pos(LINK_1) + " create:redstone_link[facing=up,receiver=true]{}",
                 "setblock " + pos(DEPOT) + " create:depot",
                 "setblock " + pos(DEPLOYER) + " create:deployer[facing=down,axis_along_first=true]",
-                "setblock " + pos(DEPLOYER.east()) + " create:creative_motor[facing=west]",
-                "summon minecraft:copper_golem 5.5 " + (Y + 1) + " -2.5 {NoAI:1b,Rotation:[0f,0f]}"))
+                "setblock " + pos(DEPLOYER.east()) + " create:creative_motor[facing=west]"))
                 server.runCommand(command);
             context.waitTicks(5);
 
@@ -124,22 +96,9 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 List<String> missing = new ArrayList<>();
                 for (String id : List.of("mixing/molten_wax", "compacting/blank_wax_cylinder",
-                    "filling/quick_ox", "filling/quick_ox_from_long_swiftness", "filling/quick_ox_from_strong_swiftness",
                     "deploying/copy_wax_cylinder"))
                     if (manager.byKey(ResourceKey.create(Registries.RECIPE, CreateSticky.asResource(id))).isEmpty())
                         missing.add(id);
-                // Quick Ox fills with Swiftness poured in from bottles, not with water or another potion
-                FluidIngredient oxFluid = manager.byKey(ResourceKey.create(Registries.RECIPE,
-                        CreateSticky.asResource("filling/quick_ox"))).map(r -> ((FillingRecipe) r.value()).fluidIngredient())
-                    .orElse(null);
-                if (oxFluid == null || !oxFluid.test(PotionFluidHandler.getFluidFromPotionItem(
-                    PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS)))
-                    || oxFluid.test(PotionFluidHandler.getFluidFromPotionItem(
-                    PotionContents.createItemStack(Items.POTION, Potions.LEAPING)))
-                    || oxFluid.test(new FluidStack(Fluids.WATER, 81000)))
-                    missing.add("quick ox takes swiftness only");
-                expect(missing, "spray bottle", craft(manager, level, stack(Items.GLASS_BOTTLE),
-                    stack(Items.COPPER_NUGGET), stack(Items.COPPER_NUGGET)), StickyItems.SPRAY_BOTTLE);
                 expect(missing, "wax recorder", craft(manager, level, stack("create:brass_casing"),
                     stack("create:redstone_link"), stack(Items.IRON_NUGGET)), StickyItems.WAX_RECORDER);
                 expect(missing, "cylinder player", craft(manager, level, stack("create:brass_casing"),
@@ -147,71 +106,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 return String.join(", ", missing);
             });
             check(failures, recipes.isEmpty(), "wax recipes; wrong: " + recipes);
-
-            // uses: 50, 75 or 100 by the Swiftness filled in, one less per use, the empty bottle after the last
-            String uses = server.computeOnServer(s -> {
-                StringBuilder out = new StringBuilder();
-                for (String id : List.of("filling/quick_ox", "filling/quick_ox_from_strong_swiftness",
-                    "filling/quick_ox_from_long_swiftness")) {
-                    ItemStack filled = s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                        CreateSticky.asResource(id))).map(r -> ((FillingRecipe) r.value()).result().create())
-                        .orElse(ItemStack.EMPTY);
-                    QuickOxUses full = QuickOxItem.uses(filled);
-                    out.append(full.left()).append('/').append(full.full()).append(' ');
-                }
-                ItemStack spray = new ItemStack(StickyItems.QUICK_OX);
-                ItemStack once = StickyItems.QUICK_OX.useUp(spray);
-                ItemStack last = spray.copy();
-                last.set(StickyDataComponents.QUICK_OX_USES, new QuickOxUses(1, 100));
-                return out + "" + QuickOxItem.uses(once).left() + "/" + QuickOxItem.uses(once).full() + " "
-                    + BuiltInRegistries.ITEM.getKey(StickyItems.QUICK_OX.useUp(last).getItem()).getPath();
-            });
-            check(failures, uses.equals("50/50 75/75 100/100 49/50 spray_bottle"),
-                "filled 50/75/100, one less per use, then empty: " + uses);
-
-            // copper: one block at a time, sneaking too (its neighbours stay), three sprays three stages, waxed doesn't age
-            String copper = server.computeOnServer(s -> {
-                ServerLevel level = s.overworld();
-                ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-                player.setShiftKeyDown(true);
-                use(level, player, StickyItems.QUICK_OX, new BlockPos(-6, Y + 2, -3));
-                for (int i = 0; i < 3; i++)
-                    use(level, player, StickyItems.QUICK_OX, new BlockPos(-2, Y + 2, -3));
-                use(level, player, StickyItems.QUICK_OX, new BlockPos(2, Y + 2, -3));
-                player.setShiftKeyDown(false);
-                // one block alone
-                level.setBlockAndUpdate(new BlockPos(-8, Y + 1, -3), BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:copper_block")).defaultBlockState());
-                use(level, player, StickyItems.QUICK_OX, new BlockPos(-8, Y + 1, -3));
-                return middle(level, -6) + " " + middle(level, -2) + " " + middle(level, 2) + " "
-                    + name(level.getBlockState(new BlockPos(-8, Y + 1, -3)).getBlock()) + " "
-                    + name(level.getBlockState(new BlockPos(-8, Y + 2, -3)).getBlock());
-            });
-            check(failures, copper.equals("exposed_copper/copper_block oxidized_copper/copper_block "
-                    + "waxed_copper_block/waxed_copper_block exposed_copper air"),
-                "middle block/neighbour sprayed once sneaking / three times / waxed then sprayed, one block alone: "
-                    + copper);
-
-            // the copper golem: sprayed twice ages it two stages, a honeycomb waxes it, then spraying does nothing
-            String golem = server.computeOnServer(s -> {
-                ServerLevel level = s.overworld();
-                ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-                CopperGolem copperGolem = level.getEntitiesOfClass(CopperGolem.class, new AABB(-9, Y, -6, 9, Y + 6, 9))
-                    .getFirst();
-                StringBuilder out = new StringBuilder();
-                for (Item item : List.of(StickyItems.QUICK_OX, StickyItems.QUICK_OX, Items.HONEYCOMB,
-                    StickyItems.QUICK_OX)) {
-                    ItemStack stack = new ItemStack(item);
-                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                    InteractionResult result = item == Items.HONEYCOMB
-                        ? copperGolem.mobInteract(player, InteractionHand.MAIN_HAND)
-                        : item.interactLivingEntity(stack, player, copperGolem, InteractionHand.MAIN_HAND);
-                    out.append(result.consumesAction() ? "y" : "n");
-                }
-                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                return out + " " + copperGolem.getWeatherState() + " "
-                    + (((CopperGolemAccessor) copperGolem).createSticky$nextWeatheringTick() == -2);
-            });
-            check(failures, golem.equals("yyyn WEATHERED true"), "golem sprayed, sprayed, waxed, sprayed: " + golem);
 
             // record: two buttons of a Linked Controller, one after the other
             ItemStack controller = stack("create:linked_controller");
@@ -305,8 +199,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
                 int slot = 0;
-                for (ItemStack item : List.of(new ItemStack(StickyItems.QUICK_OX),
-                    new ItemStack(StickyItems.SPRAY_BOTTLE), new ItemStack(StickyFluids.MOLTEN_WAX_BUCKET),
+                for (ItemStack item : List.of(new ItemStack(StickyFluids.MOLTEN_WAX_BUCKET),
                     new ItemStack(StickyItems.BLANK_WAX_CYLINDER), master.copy(), new ItemStack(StickyItems.WAX_RECORDER),
                     new ItemStack(StickyItems.CYLINDER_PLAYER)))
                     player.getInventory().setItem(slot++, item);
@@ -318,7 +211,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
-                mc.player.getInventory().setSelectedSlot(6);
+                mc.player.getInventory().setSelectedSlot(4);
             });
             context.waitTicks(30);
             clearScreen(context);
@@ -341,17 +234,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 + cylinderPlayer(s).mask());
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
-            // Quick Ox close-up, a frame a tick: one spray on the lone copper block, then on the middle of the wall
-            // beside it; mist settles all round the block it aged (only the open faces in the wall)
-            BlockPos lone = new BlockPos(-8, Y + 1, -3);
-            context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
-            String sprayed = sprayClip(context, server, -7.5, Y + 1.4, 0.6, 35, lone, "wax_spray_one");
-            check(failures, sprayed.equals("weathered_copper"), "the close-up spray aged the block: " + sprayed);
-            sprayClip(context, server, -5.5, Y + 2.1, 1.2, 5, new BlockPos(-6, Y + 2, -3), "wax_spray_wall");
-            String wall = server.computeOnServer(s -> middle(s.overworld(), -6));
-            check(failures, wall.equals("weathered_copper/copper_block"), "the spray in the wall aged that block only: "
-                + wall);
-
         }
         if (!failures.isEmpty())
             throw new AssertionError("Wax test failed: " + failures);
@@ -360,50 +242,6 @@ public class WaxClientGameTest implements FabricClientGameTest {
 
     private static String pos(BlockPos pos) {
         return pos.getX() + " " + pos.getY() + " " + pos.getZ();
-    }
-
-    /**
-     * Stands the player at x, y, z looking north (pitch down), sprays the block's south face with the Quick Ox in hand
-     * and takes a screenshot a tick for {@link #SPRAY_FRAMES} ticks. The block it ends as.
-     */
-    private static String sprayClip(ClientGameTestContext context, TestServerContext server, double x, double y,
-        double z, float pitch, BlockPos pos, String name) {
-        server.runOnServer(s -> {
-            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-            player.getInventory().setItem(0, new ItemStack(StickyItems.QUICK_OX));
-            player.teleportTo(s.overworld(), x, y, z, Set.of(), 180, pitch, true);
-        });
-        context.waitTicks(15);
-        String block = server.computeOnServer(s -> {
-            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-            StickyItems.QUICK_OX.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, 0.5), Direction.SOUTH, pos, false)));
-            return name(s.overworld().getBlockState(pos).getBlock());
-        });
-        for (int frame = 0; frame < SPRAY_FRAMES; frame++) {
-            context.waitTick();
-            context.takeScreenshot(String.format(java.util.Locale.ROOT, "%s_%02d", name, frame));
-        }
-        return block;
-    }
-
-    /** Uses the item on the block's south face (the one facing the camera). */
-    private static void use(ServerLevel level, ServerPlayer player, Item item, BlockPos pos) {
-        ItemStack stack = new ItemStack(item);
-        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, 0.5), Direction.SOUTH, pos, false)));
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-    }
-
-    /** The 3x3 wall centred on x: its middle block and the one left of it, "middle/left". */
-    private static String middle(ServerLevel level, int x) {
-        return name(level.getBlockState(new BlockPos(x, Y + 2, -3)).getBlock()) + "/"
-            + name(level.getBlockState(new BlockPos(x - 1, Y + 2, -3)).getBlock());
-    }
-
-    private static String name(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).getPath();
     }
 
     private static void press(ClientGameTestContext context, TestServerContext server, Couple<Frequency> channel,

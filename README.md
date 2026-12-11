@@ -164,12 +164,6 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
   fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
-- **Quick Ox.** A spray of quick oxidation: ages a copper block or the copper golem one stage per spray.
-  Waxed copper doesn't age. The Spray Bottle (glass bottle + 2 copper nuggets) fills with 1000 mB (4 bottles) of
-  Swiftness at a spout: 50 sprays from Swiftness, 75 from strong Swiftness, 100 from long Swiftness. Used up, it
-  leaves the empty Spray Bottle. The liquid and the use bar are Swiftness blue, and
-  a light Swiftness-blue mist settles all round the block (or golem) a spray
-  aged, as waxing does. An axe still scrapes, as in vanilla.
 - **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
 - **Wax Recorder** (brass casing + Redstone Link + iron nugget). Put a blank cylinder in, then click it with a Linked
   Controller: that binds the controller's 6 buttons. Recording starts at the first press; click the Recorder again to
@@ -257,7 +251,7 @@ The numbers are in `StickyConfig`.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
-- Quick Ox, Spray Bottle, Blank Wax Cylinder, Wax Cylinder: `textures/item/<name>.png`.
+- Blank Wax Cylinder, Wax Cylinder: `textures/item/<name>.png`.
 - Wax Recorder and Cylinder Player: Create's brass casing (by reference) with our fronts,
   `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
   Player's half shaft at the back is Create's.

@@ -7,7 +7,8 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
 1. ~~Honey sticks, slime bounces: Honey Blob, recipe swaps~~ (built, see the README; the Honey Look resource pack
    dropped 2026-12-10, the Honey Blob and the recipe swaps 2026-12-11: slimeballs are slimeballs again)
 2. ~~Wax Cylinder, Beeswax Polish & Patina Spray, Molten Wax~~ (built, see the README; candle dipping dropped; the
-   Beeswax Polish dropped 2026-12-11, bulk waxing and honeycombs wax copper; the Patina Spray is now Quick Ox)
+   Beeswax Polish dropped 2026-12-11, bulk waxing and honeycombs wax copper; the Patina Spray, renamed Quick Ox,
+   dropped 2026-12-11 too: Create: Aquatic Ambitions already ages copper)
 3. ~~Apiary and Mechanical Bees redesign: single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board,
    Buzzer~~ (built, see the README)
 4. ~~Honey harvest, Wax Grease~~ (built, see the README)

@@ -1,4 +1,4 @@
-"""Placeholder art for step 2 (wax tools, cylinders, Wax Recorder, Cylinder Player): plain shapes to be replaced by
+"""Placeholder art for step 2 (cylinders, Wax Recorder, Cylinder Player): plain shapes to be replaced by
 real art. Hue-shifted ramps: the deep shades lean warm, the light ones cool.
 Run: python3 -I tools/wax_textures.py"""
 import os
@@ -28,10 +28,6 @@ def hexc(value, alpha=255):
 
 # dark -> light
 WAX = [hexc(0x9A5E2C), hexc(0xC8924A), hexc(0xE8C67C), hexc(0xF6E3A8), hexc(0xFDF6D8)]
-METAL = [hexc(0x3E3A48), hexc(0x6B6878), hexc(0x9C9CAA), hexc(0xC8CCD6), hexc(0xEEF2F8)]
-# Quick Ox: the Swiftness potion it is filled with (33EBFF, the speed effect's colour), hue-shifted
-SWIFTNESS = [hexc(0x2244A8), hexc(0x238ED8), hexc(0x33EBFF), hexc(0xB4F6FF)]
-GLASS = [hexc(0x6E8C98, 200), hexc(0xA8C4CC, 170), hexc(0xD8ECF0, 150)]
 BRASS = [hexc(0x6A3A16), hexc(0x9A6A1E), hexc(0xE0B24A), hexc(0xF8DC86)]
 WOOD = [hexc(0x24140E), hexc(0x3A2418), hexc(0x553624)]
 OUTLINE = hexc(0x1E1620)
@@ -58,26 +54,6 @@ def outline(img):
 
 def inside(x, y, cx, cy, rx, ry):
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
-
-
-def bottle(full):
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            if 4 <= x <= 11 and 8 <= y <= 14 and not ((x in (4, 11)) and y == 14):
-                if full and y >= 10:
-                    img[y][x] = SWIFTNESS[3] if x == 5 else SWIFTNESS[1] if x >= 10 else SWIFTNESS[2]
-                else:
-                    img[y][x] = GLASS[2] if x == 5 else GLASS[0] if x >= 10 else GLASS[1]
-            if 6 <= x <= 9 and 6 <= y <= 7:
-                img[y][x] = GLASS[1]
-            if 5 <= x <= 11 and 2 <= y <= 5:
-                img[y][x] = METAL[3] if y == 2 else METAL[2] if x < 10 else METAL[1]
-            if 2 <= x <= 4 and y == 3:
-                img[y][x] = METAL[2]
-            if x == 4 and 5 <= y <= 7:
-                img[y][x] = METAL[1]
-    return outline(img)
 
 
 def cylinder(grooves):
@@ -123,8 +99,6 @@ def front(loaded, light=None):
 def main():
     item = os.path.join(ROOT, 'item')
     block = os.path.join(ROOT, 'block')
-    png(os.path.join(item, 'quick_ox.png'), bottle(True))
-    png(os.path.join(item, 'spray_bottle.png'), bottle(False))
     png(os.path.join(item, 'blank_wax_cylinder.png'), cylinder(False))
     png(os.path.join(item, 'wax_cylinder.png'), cylinder(True))
     idle, rec = hexc(0x5A2420), hexc(0xF0402C)

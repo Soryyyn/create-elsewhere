@@ -35,13 +35,6 @@ public final class StickyDataComponents {
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
 
-    /** Sprays left in a Quick Ox, and how many it held when filled. */
-    public static final DataComponentType<io.github.soryyyn.sticky.copper.QuickOxUses> QUICK_OX_USES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("quick_ox_uses"),
-        DataComponentType.<io.github.soryyyn.sticky.copper.QuickOxUses>builder()
-            .persistent(io.github.soryyyn.sticky.copper.QuickOxUses.CODEC)
-            .networkSynchronized(io.github.soryyyn.sticky.copper.QuickOxUses.STREAM_CODEC).build());
-
     /** The Linked Controller buttons recorded on a Wax Cylinder. */
     public static final DataComponentType<io.github.soryyyn.sticky.wax.WaxRecording> WAX_RECORDING = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("wax_recording"),

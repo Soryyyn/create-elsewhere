@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 
 /**
  * The JEI pages: bulk waxing has a page for everything waxing makes, cloning one for every mob with a spawn egg but
- * the bosses. Screenshots of both, and of Quick Ox's recipes (filled with Swiftness). Needs JEI: run with {@code -Pwith_jei} (skipped without it).
+ * the bosses. Screenshots of both. Needs JEI: run with {@code -Pwith_jei} (skipped without it).
  */
 public class JeiClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -48,12 +48,6 @@ public class JeiClientGameTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 context.takeScreenshot("jei_" + category);
             }
-            // Quick Ox: the spout fills it with Swiftness
-            boolean ox = context.computeOnClient(mc -> StickyJeiPlugin.showRecipesOf(
-                io.github.soryyyn.sticky.registry.StickyItems.QUICK_OX));
-            check(failures, ox, "JEI opens the recipes for Quick Ox");
-            context.waitTicks(20);
-            context.takeScreenshot("jei_quick_ox");
         }
         if (!failures.isEmpty())
             throw new AssertionError("JEI test failed: " + failures);

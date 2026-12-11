@@ -19,9 +19,6 @@ public final class StickyParticleTypes {
     /** A glint of wax on a greased machine: vanilla's waxing glow, in the wax palette. */
     public static final SimpleParticleType GREASE_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("grease_glint"), FabricParticleTypes.simple(false));
-    /** A puff of Quick Ox mist on copper it aged: vanilla's cloud puff in the Swiftness colours. */
-    public static final SimpleParticleType QUICK_OX_MIST = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateSticky.asResource("quick_ox_mist"), FabricParticleTypes.simple(false));
 
     private StickyParticleTypes() {
     }
