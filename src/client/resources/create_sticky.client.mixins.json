@@ -5,6 +5,8 @@
   "client": [
     "StockKeeperRequestScreenAccessor",
     "KineticTooltipGreaseMixin",
+    "GoggleOverlayPaletteWordsMixin",
+    "PonderTextPaletteWordsMixin",
     "EntityRendererSampledMixin",
     "LivingEntityRendererOozeMixin",
     "LivingEntityRenderStateOozeMixin",

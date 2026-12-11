@@ -9,6 +9,7 @@ import com.zurrtum.create.client.ponder.foundation.PonderScene;
 import com.zurrtum.create.client.ponder.foundation.registration.PonderLocalization;
 import com.zurrtum.create.client.ponder.foundation.ui.PonderUI;
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.client.PaletteWords;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,12 +20,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -33,7 +39,8 @@ import org.slf4j.Logger;
 /**
  * The mod's Ponder scenes: compiles and plays every one to its end, checks that each text the scenes show is in the
  * lang file as written in code (writes the expected entries to ponder_lang.json in the run folder when not), then
- * opens each scene and takes a screenshot every few seconds (ponder_<scene>_<seconds>s).
+ * opens each scene and takes a screenshot every few seconds (ponder_<scene>_<seconds>s). Ponder text and goggle
+ * tooltips colour Mysterious Ooze and Molten Wax like the fluids.
  */
 public class PonderClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -57,6 +64,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
             return;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.runOnClient(mc -> playAll());
+            paletteWords();
             context.runOnClient(mc -> {
                 if (!mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
@@ -92,6 +100,30 @@ public class PonderClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Ponder test failed: " + failures);
         LOGGER.info("Ponder test passed");
+    }
+
+    /** The fluids' names coloured like the fluids, the rest of the line as it was. */
+    private void paletteWords() {
+        String marked = marked(PaletteWords.tint(FormattedText.of(
+            "Fill it with Molten Wax, not mysterious ooze or Ooze; oozes, waxes and Hot Wax")));
+        String expected = "Fill it with [Molten Wax#EFDA9C], not [mysterious ooze#76C481] or [Ooze#76C481]; oozes,"
+            + " waxes and [Hot Wax#EFDA9C]";
+        if (!marked.equals(expected))
+            failures.add("palette words: " + marked);
+        marked = marked(PaletteWords.tint(Component.literal("2000 mB Mysterious Ooze").withStyle(ChatFormatting.GRAY)));
+        if (!marked.equals("[2000 mB #AAAAAA][Mysterious Ooze#76C481]"))
+            failures.add("palette words keep the line's own colour: " + marked);
+    }
+
+    /** {@code text} with each coloured part in brackets, its colour after a #. */
+    private static String marked(FormattedText text) {
+        StringBuilder out = new StringBuilder();
+        text.visit((style, part) -> {
+            out.append(style.getColor() == null ? part
+                : "[" + part + String.format("#%06X", style.getColor().getValue()) + "]");
+            return Optional.empty();
+        }, Style.EMPTY);
+        return out.toString();
     }
 
     /** Compiles and plays every one of our scenes to its end, and checks their texts against the lang file. */

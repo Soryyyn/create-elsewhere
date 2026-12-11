@@ -84,7 +84,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
 - **Ponder.** Hold W over the Grease Syringe, a Honeycomb Block or an Encased Fan for scenes on bulk waxing and
   greasing. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
-  redesign.)
+  redesign.) Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
+  "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
   left empty; the items start on the second row.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
