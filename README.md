@@ -226,8 +226,8 @@ The numbers are in `StickyConfig`.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
   copies: `textures/entity/ooze_copy.png` (any mob's model wears it; keep it see-through). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Mysterious Ooze: `textures/block/mysterious_ooze_still.png`
-  (16x16; give it an `.mcmeta` to animate it) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32,
-  `frametime` 2 in its `.mcmeta`), placeholders recoloured from Create's honey. Its bucket is still recoloured from
+  (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
+  `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Its bucket is still recoloured from
   Create's as the game loads (`textures/palettes/mysterious_ooze.png`, from `tools/ooze_palette.py`).
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).

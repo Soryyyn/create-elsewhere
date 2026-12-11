@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -341,12 +342,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("cloning_copies");
 
-            // Mysterious Ooze has its own textures; the flowing one is animated
+            // Mysterious Ooze has its own textures, both animated like water's
             context.runOnClient(mc -> {
-                int flow = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
-                    .getSprite(Identifier.parse("create_sticky:block/mysterious_ooze_flow")).contents()
+                TextureAtlas blocks = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+                int still = blocks.getSprite(Identifier.parse("create_sticky:block/mysterious_ooze_still")).contents()
                     .getUniqueFrames().size();
-                check(flow == 32, "flowing ooze is animated: " + flow + " frames");
+                int flow = blocks.getSprite(Identifier.parse("create_sticky:block/mysterious_ooze_flow")).contents()
+                    .getUniqueFrames().size();
+                check(still == 32 && flow == 32, "the ooze is animated, still and flowing: " + still + " and " + flow
+                    + " frames");
             });
             server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_sticky:mysterious_ooze"));
             server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 2.5, 14.5), new Vec3(10, Y, 10.5)));
