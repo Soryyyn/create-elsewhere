@@ -337,6 +337,22 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 + cylinderPlayer(s).mask());
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
+            // Quick Ox close-up: one spray on the lone copper block, its mist splashing with Swiftness swirls
+            BlockPos lone = new BlockPos(-8, Y + 1, -3);
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -7.5, Y + 1.4,
+                -0.9, Set.of(), 180, 20, true));
+            context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+            context.waitTicks(15);
+            String sprayed = server.computeOnServer(s -> {
+                ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+                use(s.overworld(), player, StickyItems.QUICK_OX, lone);
+                player.getInventory().setItem(0, new ItemStack(StickyItems.QUICK_OX));
+                return name(s.overworld().getBlockState(lone).getBlock());
+            });
+            check(failures, sprayed.equals("weathered_copper"), "the close-up spray aged the block: " + sprayed);
+            context.waitTicks(3);
+            context.takeScreenshot("wax_quick_ox_spray");
+
         }
         if (!failures.isEmpty())
             throw new AssertionError("Wax test failed: " + failures);
