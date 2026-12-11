@@ -128,7 +128,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   first. The ooze shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
   is grown the ooze bubbles for 2 seconds, puffing green out of the top, then it bursts: ooze puffs and splashes out
   all round it, a ring of ooze lands on the ground, and the copies climb out dripping ooze, within 4 blocks, light or
-  dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6.
+  dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
+  redstone signal pauses it: nothing grows or comes out until the signal goes.
   Goggles show its mob, its ooze, the seconds until the next wave, or what it waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers

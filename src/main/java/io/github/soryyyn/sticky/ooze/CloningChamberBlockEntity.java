@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * that needs no darkness: a batch of {@link #MIN_BATCH} to {@link #MAX_BATCH} copies takes {@link #FAST_TICKS} ticks
  * at {@link #FAST_RPM} RPM and longer the slower it turns, then the ooze bubbles for {@link #BUBBLE_TICKS} ticks and
  * the copies climb out within {@link #RANGE} blocks. As a spawner, it waits while {@link #MAX_NEARBY} copies of its
- * mob are around, and stops letting a batch out once there are that many.
+ * mob are around, and stops letting a batch out once there are that many. A redstone signal pauses it.
  */
 public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final int CAPACITY_MB = 2000;
@@ -64,7 +64,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     /** What it is doing, for the goggles and the client's bubbling ooze. */
     public enum Status {
-        NO_MOB, NO_SPEED, NO_OOZE, GROWING, CROWDED, NO_ROOM, BUBBLING
+        NO_MOB, NO_SPEED, NO_OOZE, GROWING, CROWDED, NO_ROOM, BUBBLING, POWERED
     }
 
     private final OozeTank tank = new OozeTank(CAPACITY_MB * HoneyTank.MB, this::tankChanged);
@@ -187,6 +187,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         }
         if (mob == null)
             return;
+        if (level.hasNeighborSignal(worldPosition)) {
+            setStatus(Status.POWERED);
+            return;
+        }
         if (batch == 0) {
             batch = MIN_BATCH + level.getRandom().nextInt(MAX_BATCH - MIN_BATCH + 1);
             setChanged();

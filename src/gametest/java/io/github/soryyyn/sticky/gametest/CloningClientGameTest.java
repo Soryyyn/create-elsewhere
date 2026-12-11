@@ -305,6 +305,13 @@ public class CloningClientGameTest implements FabricClientGameTest {
             });
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.CROWDED, 400,
                 "six copies around: it waits");
+            // a redstone signal pauses it, and it carries on once the signal goes
+            server.runCommand(setblock(CHAMBER.west(), "minecraft:redstone_block"));
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.POWERED, 20,
+                "powered by redstone: it stops");
+            server.runCommand(setblock(CHAMBER.west(), "minecraft:air"));
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.CROWDED, 60,
+                "the signal gone: it carries on");
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(MOTOR) instanceof CreativeMotorBlockEntity motor)
                     motor.generatedSpeed.setValue(0);
