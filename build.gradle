@@ -79,6 +79,21 @@ tasks.named("runClientGameTest") {
     }
 }
 
+// A dedicated server boots with the mod, loads a world and stops: catches client-only code reached on a server. It
+// starts Fabric's headless game test server (no tests of its own; no EULA needed, it skips that check).
+// Run with: bash gradlew runServerSmoke
+loom {
+    runs {
+        serverSmoke {
+            server()
+            name = "Server smoke test"
+            runDir = "build/run/serverSmoke"
+            vmArg "-Dfabric-api.gametest"
+            ideConfigGenerated false
+        }
+    }
+}
+
 // Entity models as the game builds and poses them, for tools/entity_preview.py: runs Minecraft's model code (layer
 // definitions, setupAnim) without starting the game. bash gradlew -q exportEntityModel --args="--list"
 tasks.register("exportEntityModel", JavaExec) {

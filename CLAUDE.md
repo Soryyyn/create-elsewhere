@@ -11,7 +11,7 @@ A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built
   this session.
 - **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only the classes you
   touched. Screenshots land in `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once,
-  before a release.
+  before a release, with `bash gradlew runServerSmoke` (a dedicated server boots with the mod and stops, about 10 s).
 - **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
   asked: short texts, colored boxes (`.colored(PonderPalette.X)`).
 - **Looks:** show a block or entity with the `minecraft-block-entity-preview` skill (offline render). Launch the game
