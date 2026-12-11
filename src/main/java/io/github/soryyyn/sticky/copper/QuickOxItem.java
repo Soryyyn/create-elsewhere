@@ -35,26 +35,26 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * Quick Ox, a spray of quick oxidation: ages copper one stage per spray, one block or (sneaking) the 3x3 patch facing
- * you, and the copper golem; either is one use. Waxed copper doesn't age, as in vanilla. {@link #USES} uses, then the
- * empty Spray Bottle, which a spout fills again with 1000 mB (4 bottles) of Swiftness, plain, long or strong.
+ * you, and the copper golem; either is one use. Waxed copper doesn't age, as in vanilla. When used up it leaves the
+ * empty Spray Bottle, which a spout fills again with 1000 mB (4 bottles) of Swiftness: 50 sprays from plain, 75 from
+ * strong, 100 from long ({@link QuickOxUses}).
  */
 public class QuickOxItem extends Item {
-    public static final int USES = 50;
     /** The Swiftness potion it is filled with: the speed effect's colour. */
     private static final int SWIFTNESS = 0x33EBFF;
 
     public QuickOxItem(Properties properties) {
-        super(properties.stacksTo(1).component(StickyDataComponents.QUICK_OX_USES, USES));
+        super(properties.stacksTo(1).component(StickyDataComponents.QUICK_OX_USES, QuickOxUses.SWIFTNESS));
     }
 
-    public static int uses(ItemStack stack) {
-        return stack.getOrDefault(StickyDataComponents.QUICK_OX_USES, USES);
+    public static QuickOxUses uses(ItemStack stack) {
+        return stack.getOrDefault(StickyDataComponents.QUICK_OX_USES, QuickOxUses.SWIFTNESS);
     }
 
     /** One use less, or the empty Spray Bottle after the last. */
     public ItemStack useUp(ItemStack stack) {
-        int left = uses(stack) - 1;
-        if (left <= 0)
+        QuickOxUses left = uses(stack).spray();
+        if (left.left() <= 0)
             return new ItemStack(StickyItems.SPRAY_BOTTLE);
         ItemStack used = stack.copy();
         used.set(StickyDataComponents.QUICK_OX_USES, left);
@@ -105,12 +105,14 @@ public class QuickOxItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return uses(stack) < USES;
+        QuickOxUses uses = uses(stack);
+        return uses.left() < uses.full();
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13f * uses(stack) / USES);
+        QuickOxUses uses = uses(stack);
+        return Math.round(13f * uses.left() / uses.full());
     }
 
     @Override
@@ -121,7 +123,8 @@ public class QuickOxItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("item.create_sticky.quick_ox.uses", uses(stack), USES)
+        QuickOxUses uses = uses(stack);
+        tooltip.accept(Component.translatable("item.create_sticky.quick_ox.uses", uses.left(), uses.full())
             .withStyle(ChatFormatting.GOLD));
     }
 

@@ -26,6 +26,7 @@ import io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecording;
 import io.github.soryyyn.sticky.copper.QuickOxItem;
+import io.github.soryyyn.sticky.copper.QuickOxUses;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -145,16 +146,26 @@ public class WaxClientGameTest implements FabricClientGameTest {
             });
             check(failures, recipes.isEmpty(), "wax recipes; wrong: " + recipes);
 
-            // uses: 50, one less per use, the empty bottle after the last
+            // uses: 50, 75 or 100 by the Swiftness filled in, one less per use, the empty bottle after the last
             String uses = server.computeOnServer(s -> {
+                StringBuilder out = new StringBuilder();
+                for (String id : List.of("filling/quick_ox", "filling/quick_ox_from_strong_swiftness",
+                    "filling/quick_ox_from_long_swiftness")) {
+                    ItemStack filled = s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+                        CreateSticky.asResource(id))).map(r -> ((FillingRecipe) r.value()).result().create())
+                        .orElse(ItemStack.EMPTY);
+                    QuickOxUses full = QuickOxItem.uses(filled);
+                    out.append(full.left()).append('/').append(full.full()).append(' ');
+                }
                 ItemStack spray = new ItemStack(StickyItems.QUICK_OX);
                 ItemStack once = StickyItems.QUICK_OX.useUp(spray);
                 ItemStack last = spray.copy();
-                last.set(StickyDataComponents.QUICK_OX_USES, 1);
-                return QuickOxItem.uses(spray) + " " + QuickOxItem.uses(once) + " "
+                last.set(StickyDataComponents.QUICK_OX_USES, new QuickOxUses(1, 100));
+                return out + "" + QuickOxItem.uses(once).left() + "/" + QuickOxItem.uses(once).full() + " "
                     + BuiltInRegistries.ITEM.getKey(StickyItems.QUICK_OX.useUp(last).getItem()).getPath();
             });
-            check(failures, uses.equals("50 49 spray_bottle"), "50 uses, then empty: " + uses);
+            check(failures, uses.equals("50/50 75/75 100/100 49/50 spray_bottle"),
+                "filled 50/75/100, one less per use, then empty: " + uses);
 
             // copper: the 3x3 patch sprayed once, another three times, a waxed one doesn't age
             String copper = server.computeOnServer(s -> {

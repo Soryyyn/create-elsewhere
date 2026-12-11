@@ -12,6 +12,12 @@
     }
   },
   "result": {
-    "id": "create_sticky:quick_ox"
+    "id": "create_sticky:quick_ox",
+    "components": {
+      "create_sticky:quick_ox_uses": {
+        "left": 50,
+        "full": 50
+      }
+    }
   }
 }

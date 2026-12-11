@@ -174,7 +174,7 @@
   "block.create_sticky.molten_wax": "Molten Wax",
   "fluid.create_sticky.molten_wax": "Molten Wax",
   "item.create_sticky.quick_ox": "Quick Ox",
-  "item.create_sticky.quick_ox.tooltip.summary": "_Ages copper_ one stage per spray, _50 times_. Sneak to spray the _3x3_ patch facing you. Works on the _copper golem_ too.",
+  "item.create_sticky.quick_ox.tooltip.summary": "_Ages copper_ one stage per spray: _50 sprays_ from Swiftness, _75_ from strong, _100_ from long. Sneak to spray the _3x3_ patch facing you. Works on the _copper golem_ too.",
   "item.create_sticky.spray_bottle": "Spray Bottle",
   "item.create_sticky.spray_bottle.tooltip.summary": "Fill it with _1000 mB_ of _Swiftness_ (4 bottles) at a spout for _Quick Ox_.",
   "item.create_sticky.quick_ox.uses": "%s / %s uses",
