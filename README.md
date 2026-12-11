@@ -125,8 +125,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. The ooze
   shows inside at its level, with a stream pouring in from the top while it is piped in. When a copy is grown the
-  ooze heaves for 2.5 seconds, harder and harder, puffing green out of the top, then the copy climbs out in a green
-  puff, dripping ooze, within 4 blocks, light or dark. It waits while 6 copies of its
+  ooze bubbles for 2 seconds, puffing green out of the top, then the copy climbs out in a green puff, dripping ooze,
+  within 4 blocks, light or dark. It waits while 6 copies of its
   mob are around. Goggles show its mob, its ooze, how far the copy is grown and the seconds left, or what it
   waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).

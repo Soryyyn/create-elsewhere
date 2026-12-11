@@ -45,7 +45,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final float OOZE_DEPTH = 14 / 16f;
     public static final float FAST_RPM = 256;
     public static final float FAST_TICKS = 200;
-    public static final int BUBBLE_TICKS = 50;
+    public static final int BUBBLE_TICKS = 40;
     /** Green puffs rising out of the ooze, and drops of it. */
     private static final ColorParticleOption PUFF = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF69B66B);
     private static final DustParticleOptions BLOB = new DustParticleOptions(0x5BA755, 1.6f);
@@ -234,40 +234,30 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             progress = Math.min(1, progress + step(getSpeed()));
         if (status == Status.BUBBLING)
             bubble();
-        else
-            bubbling = 0;
     }
 
-    /**
-     * Client: the ooze heaving while the copy comes out, harder towards the end: blobs bursting on its surface, green
-     * puffs rising out of the top, drops of ooze flung up, and pops.
-     */
+    /** Client: the ooze bubbling while the copy comes out: green blobs and pops on top, now and then a green puff. */
     private void bubble() {
         RandomSource random = level.getRandom();
-        if (bubbling > 0)
-            bubbling--;
-        float stir = 1 + 2f * (BUBBLE_TICKS - bubbling) / BUBBLE_TICKS;
         double x = worldPosition.getX();
         double z = worldPosition.getZ();
         double surface = worldPosition.getY() + OOZE_BOTTOM + shown * OOZE_DEPTH;
-        double top = worldPosition.getY() + 1;
-        for (int i = 0; i < Math.round(2 * stir); i++)
-            level.addParticle(BLOB, x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6,
-                0, 0.05, 0);
-        for (int i = 0; i < Math.round(stir); i++)
-            level.addParticle(PUFF, x + 0.25 + random.nextDouble() * 0.5, top, z + 0.25 + random.nextDouble() * 0.5,
-                0, 0, 0);
-        if (random.nextFloat() < 0.25f * stir)
-            level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
-                z + 0.3 + random.nextDouble() * 0.4, 0, 0.12, 0);
+        level.addParticle(BLOB, x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6, 0,
+            0.05, 0);
+        if (random.nextInt(2) == 0)
+            level.addParticle(PUFF, x + 0.25 + random.nextDouble() * 0.5, worldPosition.getY() + 1,
+                z + 0.25 + random.nextDouble() * 0.5, 0, 0, 0);
         if (random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
                 z + 0.2 + random.nextDouble() * 0.6, 0, 0.03, 0);
-        if (random.nextFloat() < 0.15f * stir)
-            level.playLocalSound(worldPosition, random.nextInt(3) == 0 ? SoundEvents.SLIME_SQUISH_SMALL
-                : SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.6f, 0.7f + random.nextFloat() * 0.4f,
-                false);
+        if (random.nextInt(3) == 0)
+            level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
+                z + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
+        if (random.nextInt(4) == 0)
+            level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.6f,
+                0.8f + random.nextFloat() * 0.4f, false);
     }
+
     private void setStatus(Status next) {
         if (status == next)
             return;
