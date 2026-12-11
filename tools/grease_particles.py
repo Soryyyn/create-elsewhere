@@ -1,6 +1,7 @@
 """Glint sprites, a 7x7 twinkle played in and out (particles/<name>.json lists the frames):
-- grease_glint_0..3.png, in the wax palette (palettes/molten_wax.gpl): a GreaseGlintParticle on a greased machine's face;
-- quick_ox_mist_0..3.png, in the Swiftness potion's colours (33EBFF, hue-shifted): a QuickOxMistParticle in a spray.
+- grease_glint_0..3.png, in the wax palette (palettes/molten_wax.gpl): on a greased machine's face;
+- quick_ox_glint_0..3.png, in the Swiftness potion's colours (33EBFF, hue-shifted): on copper a Quick Ox aged.
+Both are a GlintParticle.
 It skips a sprite that is already there (it may have been repainted). Run: python3 -I tools/grease_particles.py"""
 import os
 import struct
@@ -16,8 +17,8 @@ PALETTES = {
     'grease_glint': {'a': (0xF5, 0xEF, 0xFF, 255), 'b': (0xF2, 0xE5, 0xCE, 255), 'c': (0xEF, 0xDA, 0x9C, 255),
                      'd': (0xD9, 0xC6, 0x8E, 200), '.': (0, 0, 0, 0)},
     # Swiftness: pale cyan to the potion's colour, the deep shade leaning blue
-    'quick_ox_mist': {'a': (0xF0, 0xFE, 0xFF, 255), 'b': (0xB4, 0xF6, 0xFF, 255), 'c': (0x33, 0xEB, 0xFF, 255),
-                      'd': (0x23, 0x8E, 0xD8, 200), '.': (0, 0, 0, 0)},
+    'quick_ox_glint': {'a': (0xF0, 0xFE, 0xFF, 255), 'b': (0xB4, 0xF6, 0xFF, 255), 'c': (0x33, 0xEB, 0xFF, 255),
+                       'd': (0x23, 0x8E, 0xD8, 200), '.': (0, 0, 0, 0)},
 }
 FRAMES = [
     ['.......',

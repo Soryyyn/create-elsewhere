@@ -167,8 +167,8 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
 - **Quick Ox.** A spray of quick oxidation: ages copper one stage per spray: one block, the 3x3 patch when sneaking, or the copper golem.
   Waxed copper doesn't age. The Spray Bottle (glass bottle + 2 copper nuggets) fills with 1000 mB (4 bottles) of
   Swiftness at a spout: 50 sprays from Swiftness, 75 from strong Swiftness, 100 from long Swiftness. Used up, it
-  leaves the empty Spray Bottle. The liquid and the use bar are Swiftness blue; a
-  spray shoots twinkling Swiftness-blue stars from the bottle onto the copper. An axe still scrapes, as in vanilla.
+  leaves the empty Spray Bottle. The liquid and the use bar are Swiftness blue, and
+  Swiftness-blue stars twinkle on every block a spray aged. An axe still scrapes, as in vanilla.
 - **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
 - **Wax Recorder** (brass casing + Redstone Link + iron nugget). Put a blank cylinder in, then click it with a Linked
   Controller: that binds the controller's 6 buttons. Recording starts at the first press; click the Recorder again to

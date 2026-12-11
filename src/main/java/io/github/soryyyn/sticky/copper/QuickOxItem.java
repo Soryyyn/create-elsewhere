@@ -15,11 +15,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.player.Player;
@@ -35,7 +33,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Quick Ox, a spray of quick oxidation: ages copper one stage per spray, one block or (sneaking) the 3x3 patch facing
@@ -44,10 +41,8 @@ import org.jspecify.annotations.Nullable;
  * strong, 100 from long ({@link QuickOxUses}).
  */
 public class QuickOxItem extends Item {
-    /** How many drops a spray on one block has, and on the 3x3 patch. */
-    private static final int DROPS = 16, PATCH_DROPS = 36;
-    /** How fast drops leave the nozzle (blocks a tick, about), and how much of their speed they keep a tick. */
-    private static final double DROP_SPEED = 0.45, DROP_FRICTION = 0.94;
+    /** How many stars twinkle on a block it aged: one block alone, or each block of the 3x3 patch. */
+    private static final int GLINTS = 8, PATCH_GLINTS = 4;
     /** The Swiftness potion it is filled with: the speed effect's colour. */
     private static final int SWIFTNESS = 0x33EBFF;
 
@@ -91,16 +86,19 @@ public class QuickOxItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         boolean patch = player != null && player.isShiftKeyDown();
-        boolean any = false;
-        for (BlockPos pos : area(context.getClickedPos(), context.getClickedFace(), patch))
-            any |= apply(level, pos);
-        if (!any)
+        Direction face = context.getClickedFace();
+        List<BlockPos> aged = new ArrayList<>();
+        for (BlockPos pos : area(context.getClickedPos(), face, patch))
+            if (apply(level, pos))
+                aged.add(pos);
+        if (aged.isEmpty())
             return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            Direction face = context.getClickedFace();
+            sprayed(level, context.getClickedPos());
             Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-            spray(level, player, context.getHand(), Vec3.atCenterOf(context.getClickedPos()).add(normal.scale(0.5)),
-                normal, patch ? 1.45 : 0.45, patch ? PATCH_DROPS : DROPS);
+            for (BlockPos pos : aged)
+                glints(level, Vec3.atCenterOf(pos).add(normal.scale(0.5)), normal, 0.45, 0.45,
+                    patch ? PATCH_GLINTS : GLINTS);
             if (player != null && !player.hasInfiniteMaterials())
                 player.setItemInHand(context.getHand(), useUp(context.getItemInHand()));
         }
@@ -116,8 +114,9 @@ public class QuickOxItem extends Item {
             Vec3 center = entity.getBoundingBox().getCenter();
             Vec3 toPlayer = player.getEyePosition().subtract(center).multiply(1, 0, 1);
             Vec3 normal = toPlayer.lengthSqr() > 1.0E-4 ? toPlayer.normalize() : new Vec3(0, 0, 1);
-            spray(player.level(), player, hand, center.add(normal.scale(entity.getBbWidth() / 2)), normal, 0.35,
-                DROPS);
+            sprayed(player.level(), entity.blockPosition());
+            glints(player.level(), center.add(normal.scale(entity.getBbWidth() / 2)), normal,
+                entity.getBbHeight() / 2, entity.getBbWidth() / 2, GLINTS);
             if (!player.hasInfiniteMaterials())
                 player.setItemInHand(hand, useUp(player.getItemInHand(hand)));
         }
@@ -187,41 +186,26 @@ public class QuickOxItem extends Item {
         return true;
     }
 
+    private static void sprayed(Level level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.6f, 1.6f);
+    }
+
     /**
-     * The spray: drops of Quick Ox fly from the bottle's nozzle (in front of the hand holding it) to {@code target},
-     * spread up to {@code spread} blocks across the face that {@code normal} points out of, and twinkle out there.
+     * Stars twinkling just off a face that a Quick Ox aged: {@code count} of them, up to {@code halfAcross} blocks
+     * from {@code center} one way across it (up the face, or along x on a floor or ceiling) and {@code halfAlong} the
+     * other. {@code normal} points out of the face.
      */
-    private static void spray(Level level, @Nullable Player player, InteractionHand hand, Vec3 target, Vec3 normal,
-        double spread, int drops) {
-        level.playSound(null, BlockPos.containing(target), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.6f, 1.6f);
+    private static void glints(Level level, Vec3 center, Vec3 normal, double halfAcross, double halfAlong, int count) {
         if (!(level instanceof ServerLevel server))
             return;
-        Vec3 nozzle = nozzle(player, hand, target, normal);
-        // two ways across the face
         Vec3 across = Math.abs(normal.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 along = normal.cross(across).normalize();
         RandomSource random = server.getRandom();
-        for (int i = 0; i < drops; i++) {
-            Vec3 aim = target.add(across.scale((random.nextDouble() * 2 - 1) * spread))
-                .add(along.scale((random.nextDouble() * 2 - 1) * spread)).add(normal.scale(0.05));
-            Vec3 way = aim.subtract(nozzle);
-            // some drops fly faster than others; slowed by the air (the particle's friction), they still get there
-            double ticks = Mth.clamp(way.length() / DROP_SPEED, 3, 10) * (0.85 + random.nextDouble() * 0.5);
-            double reach = (1 - Math.pow(DROP_FRICTION, ticks)) / (1 - DROP_FRICTION);
-            Vec3 speed = way.scale(1 / reach);
-            server.sendParticles(StickyParticleTypes.QUICK_OX_MIST, nozzle.x, nozzle.y, nozzle.z, 0, speed.x, speed.y,
-                speed.z, 1);
+        for (int i = 0; i < count; i++) {
+            Vec3 at = center.add(normal.scale(0.06 + random.nextDouble() * 0.06))
+                .add(across.scale((random.nextDouble() * 2 - 1) * halfAcross))
+                .add(along.scale((random.nextDouble() * 2 - 1) * halfAlong));
+            server.sendParticles(StickyParticleTypes.QUICK_OX_GLINT, at.x, at.y, at.z, 0, 0, 0, 0, 0);
         }
-    }
-
-    /** Where the spray comes out: in front of the hand holding the bottle, or out from the face with no player. */
-    private static Vec3 nozzle(@Nullable Player player, InteractionHand hand, Vec3 target, Vec3 normal) {
-        if (player == null)
-            return target.add(normal.scale(1.5));
-        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-        return player.getEyePosition().add(player.getLookAngle().scale(0.6))
-            .add(right.scale(arm == HumanoidArm.RIGHT ? 0.3 : -0.3)).add(0, -0.25, 0);
     }
 }

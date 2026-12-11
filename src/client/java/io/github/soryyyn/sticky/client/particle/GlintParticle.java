@@ -10,14 +10,14 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 
 /**
- * A glint of wax on a greased machine: a small star in the wax palette (textures/particle/grease_glint_*, from
- * tools/grease_particles.py) that twinkles in and out where it is, flush on one of the machine's faces, and glows
- * in the dark.
+ * A small star that twinkles in and out where it is, just off a face, and glows in the dark (sprites from
+ * tools/grease_particles.py): grease_glint in the wax palette on a greased machine, quick_ox_glint in the Swiftness
+ * colours on copper a Quick Ox aged.
  */
-public class GreaseGlintParticle extends SingleQuadParticle {
+public class GlintParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    protected GreaseGlintParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+    protected GlintParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
         super(level, x, y, z, sprites.first());
         this.sprites = sprites;
         hasPhysics = false;
@@ -55,7 +55,7 @@ public class GreaseGlintParticle extends SingleQuadParticle {
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z,
             double xa, double ya, double za, RandomSource random) {
-            return new GreaseGlintParticle(level, x, y, z, sprites);
+            return new GlintParticle(level, x, y, z, sprites);
         }
     }
 }

@@ -340,7 +340,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
             // Quick Ox close-up, a frame a tick: one spray on the lone copper block, then the 3x3 wall beside it
-            // sneaking; the drops fly from the bottle in hand to the copper
+            // sneaking; stars twinkle on every block it aged
             BlockPos lone = new BlockPos(-8, Y + 1, -3);
             context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
             String sprayed = sprayClip(context, server, -7.5, Y + 1.4, 0.6, 35, lone, false, "wax_spray_one");
