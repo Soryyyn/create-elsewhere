@@ -1,6 +1,7 @@
-"""Grease glint sprites, in the wax palette (palettes/molten_wax.gpl): textures/particle/grease_glint_0..3.png, a 7x7
-twinkle that a GreaseGlintParticle plays in and out on a greased machine's face (particles/grease_glint.json lists
-the frames). It skips a sprite that is already there (it may have been repainted). Run: python3 -I tools/grease_particles.py"""
+"""Glint sprites, a 7x7 twinkle played in and out (particles/<name>.json lists the frames):
+- grease_glint_0..3.png, in the wax palette (palettes/molten_wax.gpl): a GreaseGlintParticle on a greased machine's face;
+- quick_ox_mist_0..3.png, in the Swiftness potion's colours (33EBFF, hue-shifted): a QuickOxMistParticle in a spray.
+It skips a sprite that is already there (it may have been repainted). Run: python3 -I tools/grease_particles.py"""
 import os
 import struct
 import sys
@@ -9,9 +10,15 @@ import zlib
 sys.dont_write_bytecode = True
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_sticky', 'textures', 'particle')
-# a: the white heart, b, c, d: lighter to deeper wax cream
-COLORS = {'a': (0xF5, 0xEF, 0xFF, 255), 'b': (0xF2, 0xE5, 0xCE, 255), 'c': (0xEF, 0xDA, 0x9C, 255),
-          'd': (0xD9, 0xC6, 0x8E, 200), '.': (0, 0, 0, 0)}
+# a: the white heart, b, c, d: lighter to deeper
+PALETTES = {
+    # wax cream
+    'grease_glint': {'a': (0xF5, 0xEF, 0xFF, 255), 'b': (0xF2, 0xE5, 0xCE, 255), 'c': (0xEF, 0xDA, 0x9C, 255),
+                     'd': (0xD9, 0xC6, 0x8E, 200), '.': (0, 0, 0, 0)},
+    # Swiftness: pale cyan to the potion's colour, the deep shade leaning blue
+    'quick_ox_mist': {'a': (0xF0, 0xFE, 0xFF, 255), 'b': (0xB4, 0xF6, 0xFF, 255), 'c': (0x33, 0xEB, 0xFF, 255),
+                      'd': (0x23, 0x8E, 0xD8, 200), '.': (0, 0, 0, 0)},
+}
 FRAMES = [
     ['.......',
      '.......',
@@ -58,13 +65,14 @@ def png(path, rows):
 
 def main():
     os.makedirs(ROOT, exist_ok=True)
-    for i, frame in enumerate(FRAMES):
-        path = os.path.join(ROOT, 'grease_glint_%d.png' % i)
-        if os.path.exists(path):
-            print('kept', path)
-            continue
-        png(path, [[COLORS[c] for c in row] for row in frame])
-        print('wrote', path)
+    for name, colors in PALETTES.items():
+        for i, frame in enumerate(FRAMES):
+            path = os.path.join(ROOT, '%s_%d.png' % (name, i))
+            if os.path.exists(path):
+                print('kept', path)
+                continue
+            png(path, [[colors[c] for c in row] for row in frame])
+            print('wrote', path)
 
 
 if __name__ == '__main__':

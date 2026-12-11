@@ -36,6 +36,9 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.GREASE_GLINT,
             io.github.soryyyn.sticky.client.particle.GreaseGlintParticle.Provider::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.sticky.registry.StickyParticleTypes.QUICK_OX_MIST,
+            io.github.soryyyn.sticky.client.particle.QuickOxMistParticle.Provider::new);
         StickyTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(

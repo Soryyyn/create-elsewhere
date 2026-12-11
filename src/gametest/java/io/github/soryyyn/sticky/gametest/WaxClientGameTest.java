@@ -72,6 +72,8 @@ import org.slf4j.Logger;
  * the machines up close and the Frogport's honey tongue tip.
  */
 public class WaxClientGameTest implements FabricClientGameTest {
+    /** Ticks of a spray close-up, a screenshot each. */
+    private static final int SPRAY_FRAMES = 20;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     private static final BlockPos RECORDER = new BlockPos(-6, Y + 1, 0);
@@ -337,21 +339,16 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 + cylinderPlayer(s).mask());
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
-            // Quick Ox close-up: one spray on the lone copper block, its mist splashing with Swiftness swirls
+            // Quick Ox close-up, a frame a tick: one spray on the lone copper block, then the 3x3 wall beside it
+            // sneaking; the drops fly from the bottle in hand to the copper
             BlockPos lone = new BlockPos(-8, Y + 1, -3);
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -7.5, Y + 1.4,
-                -0.9, Set.of(), 180, 20, true));
             context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
-            context.waitTicks(15);
-            String sprayed = server.computeOnServer(s -> {
-                ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-                use(s.overworld(), player, StickyItems.QUICK_OX, lone);
-                player.getInventory().setItem(0, new ItemStack(StickyItems.QUICK_OX));
-                return name(s.overworld().getBlockState(lone).getBlock());
-            });
+            String sprayed = sprayClip(context, server, -7.5, Y + 1.4, 0.6, 35, lone, false, "wax_spray_one");
             check(failures, sprayed.equals("weathered_copper"), "the close-up spray aged the block: " + sprayed);
-            context.waitTicks(3);
-            context.takeScreenshot("wax_quick_ox_spray");
+            String patch = sprayClip(context, server, -5.5, Y + 2.1, 1.2, 5, new BlockPos(-6, Y + 2, -3), true,
+                "wax_spray_patch");
+            String wall = server.computeOnServer(s -> wall(s.overworld(), -6));
+            check(failures, wall.equals("weathered_copper"), "the sneaking spray aged the whole 3x3 wall: " + wall);
 
         }
         if (!failures.isEmpty())
@@ -361,6 +358,33 @@ public class WaxClientGameTest implements FabricClientGameTest {
 
     private static String pos(BlockPos pos) {
         return pos.getX() + " " + pos.getY() + " " + pos.getZ();
+    }
+
+    /**
+     * Stands the player at x, y, z looking north (pitch down), sprays the block's south face with the Quick Ox in hand
+     * (sneaking: the 3x3 patch) and takes a screenshot a tick for {@link #SPRAY_FRAMES} ticks. The block it ends as.
+     */
+    private static String sprayClip(ClientGameTestContext context, TestServerContext server, double x, double y,
+        double z, float pitch, BlockPos pos, boolean sneak, String name) {
+        server.runOnServer(s -> {
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(0, new ItemStack(StickyItems.QUICK_OX));
+            player.teleportTo(s.overworld(), x, y, z, Set.of(), 180, pitch, true);
+        });
+        context.waitTicks(15);
+        String block = server.computeOnServer(s -> {
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            player.setShiftKeyDown(sneak);
+            StickyItems.QUICK_OX.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, 0.5), Direction.SOUTH, pos, false)));
+            player.setShiftKeyDown(false);
+            return name(s.overworld().getBlockState(pos).getBlock());
+        });
+        for (int frame = 0; frame < SPRAY_FRAMES; frame++) {
+            context.waitTick();
+            context.takeScreenshot(String.format(java.util.Locale.ROOT, "%s_%02d", name, frame));
+        }
+        return block;
     }
 
     /** Uses the item on the block's south face (the one facing the camera). */
