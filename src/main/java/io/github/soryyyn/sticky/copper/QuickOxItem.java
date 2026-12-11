@@ -41,8 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * strong, 100 from long ({@link QuickOxUses}).
  */
 public class QuickOxItem extends Item {
-    /** How many stars twinkle on a block it aged: one block alone, or each block of the 3x3 patch. */
-    private static final int GLINTS = 8, PATCH_GLINTS = 4;
+    /** How many puffs of mist settle on a block it aged: one block alone, or each block of the 3x3 patch. */
+    private static final int PUFFS = 10, PATCH_PUFFS = 5;
     /** The Swiftness potion it is filled with: the speed effect's colour. */
     private static final int SWIFTNESS = 0x33EBFF;
 
@@ -97,8 +97,7 @@ public class QuickOxItem extends Item {
             sprayed(level, context.getClickedPos());
             Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
             for (BlockPos pos : aged)
-                glints(level, Vec3.atCenterOf(pos).add(normal.scale(0.5)), normal, 0.45, 0.45,
-                    patch ? PATCH_GLINTS : GLINTS);
+                mist(level, Vec3.atCenterOf(pos).add(normal.scale(0.5)), normal, 0.4, 0.4, patch ? PATCH_PUFFS : PUFFS);
             if (player != null && !player.hasInfiniteMaterials())
                 player.setItemInHand(context.getHand(), useUp(context.getItemInHand()));
         }
@@ -115,8 +114,8 @@ public class QuickOxItem extends Item {
             Vec3 toPlayer = player.getEyePosition().subtract(center).multiply(1, 0, 1);
             Vec3 normal = toPlayer.lengthSqr() > 1.0E-4 ? toPlayer.normalize() : new Vec3(0, 0, 1);
             sprayed(player.level(), entity.blockPosition());
-            glints(player.level(), center.add(normal.scale(entity.getBbWidth() / 2)), normal,
-                entity.getBbHeight() / 2, entity.getBbWidth() / 2, GLINTS);
+            mist(player.level(), center.add(normal.scale(entity.getBbWidth() / 2)), normal, entity.getBbHeight() / 2,
+                entity.getBbWidth() / 2, PUFFS);
             if (!player.hasInfiniteMaterials())
                 player.setItemInHand(hand, useUp(player.getItemInHand(hand)));
         }
@@ -191,21 +190,24 @@ public class QuickOxItem extends Item {
     }
 
     /**
-     * Stars twinkling just off a face that a Quick Ox aged: {@code count} of them, up to {@code halfAcross} blocks
-     * from {@code center} one way across it (up the face, or along x on a floor or ceiling) and {@code halfAlong} the
-     * other. {@code normal} points out of the face.
+     * Puffs of mist settling on a face a Quick Ox aged: {@code count} of them, up to {@code halfAcross} blocks from
+     * {@code center} one way across it (up the face, or along x on a floor or ceiling) and {@code halfAlong} the other,
+     * drifting slowly off it. {@code normal} points out of the face.
      */
-    private static void glints(Level level, Vec3 center, Vec3 normal, double halfAcross, double halfAlong, int count) {
+    private static void mist(Level level, Vec3 center, Vec3 normal, double halfAcross, double halfAlong, int count) {
         if (!(level instanceof ServerLevel server))
             return;
         Vec3 across = Math.abs(normal.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 along = normal.cross(across).normalize();
         RandomSource random = server.getRandom();
         for (int i = 0; i < count; i++) {
-            Vec3 at = center.add(normal.scale(0.06 + random.nextDouble() * 0.06))
+            Vec3 at = center.add(normal.scale(0.1 + random.nextDouble() * 0.1))
                 .add(across.scale((random.nextDouble() * 2 - 1) * halfAcross))
                 .add(along.scale((random.nextDouble() * 2 - 1) * halfAlong));
-            server.sendParticles(StickyParticleTypes.QUICK_OX_GLINT, at.x, at.y, at.z, 0, 0, 0, 0, 0);
+            Vec3 drift = normal.scale(0.01 + random.nextDouble() * 0.025)
+                .add(across.scale((random.nextDouble() * 2 - 1) * 0.01))
+                .add(along.scale((random.nextDouble() * 2 - 1) * 0.01));
+            server.sendParticles(StickyParticleTypes.QUICK_OX_MIST, at.x, at.y, at.z, 0, drift.x, drift.y, drift.z, 1);
         }
     }
 }
