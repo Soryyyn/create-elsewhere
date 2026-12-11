@@ -89,14 +89,17 @@ public final class Grease {
         return level.getBlockState(pos.relative(face)).isSolidRender();
     }
 
-    /** A random spot on {@code face} of the machine's shape, a hair out from it. */
+    /**
+     * A random spot just off {@code face} of the machine's shape: out by more than half a glint, so the whole star
+     * shows instead of half of it sinking into the machine.
+     */
     private static Vec3 onFace(Level level, BlockPos pos, Direction face, RandomSource random) {
         VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
         AABB box = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
         double x = spread(box.minX, box.maxX, random);
         double y = spread(box.minY, box.maxY, random);
         double z = spread(box.minZ, box.maxZ, random);
-        double out = 0.02;
+        double out = 0.12 + random.nextDouble() * 0.12;
         switch (face) {
             case UP -> y = box.maxY + out;
             case DOWN -> y = box.minY - out;

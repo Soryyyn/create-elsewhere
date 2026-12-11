@@ -63,6 +63,8 @@ public class HoneyClientGameTest implements FabricClientGameTest {
     private static final BlockPos FAN = new BlockPos(0, Y1, 0);
     private static final BlockPos GREASE_MIXER = new BlockPos(6, Y1, -2);
     private static final BlockPos GREASE_MILLSTONE = new BlockPos(10, Y1, -2);
+    /** Away from the rest, for a close-up: nothing else is here. */
+    private static final BlockPos GREASE_PUMP = new BlockPos(24, Y1 + 2, 24);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -224,6 +226,15 @@ public class HoneyClientGameTest implements FabricClientGameTest {
                 player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(StickyItems.GREASE_SYRINGE));
             });
             shot(context, server, "grease_sparkle", new Vec3(8, Y1 - 0.4, 2.2), new Vec3(8, Y1 + 0.5, -2));
+            // close up on a greased pump, a thin machine: the glints stand off its faces instead of sinking in
+            server.runCommand(setblock(GREASE_PUMP, "create:mechanical_pump[facing=east]"));
+            server.runOnServer(s -> {
+                ((GreasedMachine) kinetic(s, GREASE_PUMP)).create_sticky$setGrease(Grease.FULL);
+                kinetic(s, GREASE_PUMP).sendData();
+            });
+            shot(context, server, "grease_sparkle_pump", Vec3.atBottomCenterOf(GREASE_PUMP).add(1.2, -1.1, 1.6),
+                Vec3.atCenterOf(GREASE_PUMP));
+            server.runCommand(setblock(GREASE_PUMP, "air"));
 
             // the bar in the hotbar: full (no bar), 4 coats, 2 coats, empty
             server.runOnServer(s -> {
