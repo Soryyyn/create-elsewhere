@@ -2,7 +2,8 @@
 
 - textures/block/cloning_chamber.png: a spawner-like cage (cut out between the bars, so the growing copy shows) in
   a brass frame.
-- textures/entity/ooze_copy.png: the see-through ooze an ooze copy is drawn in, wrapped round any mob's model.
+- textures/entity/ooze_copy.png: the see-through ooze an ooze copy is drawn in, a 6x6 tile the game repeats over
+  any mob's model.
 
 It skips a texture that is already there (it may have been repainted). Run: python3 -I tools/cloning_textures.py"""
 import os
@@ -37,23 +38,17 @@ def chamber():
     return img
 
 
-def ooze_copy(size=64):
-    rnd = random.Random(7)
-    img = [[CLEAR] * size for _ in range(size)]
-    for y in range(size):
-        for x in range(size):
-            shade = 2 + (rnd.random() < 0.35) + (rnd.random() < 0.15) - (rnd.random() < 0.2)
-            img[y][x] = hexc(OOZE[shade], 175)
-    # bubbles: a light ring with a bright glint
-    for _ in range(40):
-        cx, cy, r = rnd.randrange(size), rnd.randrange(size), rnd.choice((1, 1, 2))
-        for y in range(cy - r, cy + r + 1):
-            for x in range(cx - r, cx + r + 1):
-                if 0 <= x < size and 0 <= y < size and abs(x - cx) + abs(y - cy) <= r:
-                    img[y][x] = hexc(OOZE[5], 200)
-        if 0 <= cx - r // 2 < size and 0 <= cy - r // 2 < size:
-            img[cy - r // 2][cx - r // 2] = hexc(OOZE[6], 230)
-    return img
+def ooze_copy():
+    """A 6x6 tile; the game repeats it over a texture the size of each mob's own (OozeCopyTextures)."""
+    # shades of the ooze palette and their alpha: the see-through ooze, a bubble (light ring, bright glint) in it
+    tile = ['223212',
+            '255232',
+            '356522',
+            '255223',
+            '222242',
+            '123222']
+    alpha = {1: 175, 2: 175, 3: 175, 4: 185, 5: 200, 6: 230}
+    return [[hexc(OOZE[int(c)], alpha[int(c)]) for c in row] for row in tile]
 
 
 def main():

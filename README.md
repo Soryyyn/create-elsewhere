@@ -112,8 +112,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 - **Ooze Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_sticky:syringe`, no knockback: "was poked to death by"), so
-  neutral mobs take offence. Its bar fills as it goes, and it says why it refuses (already sampled, a copy, another
-  kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
+  neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
+  sampled, a copy, another kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
   lot more and the ones in sight get a quiet ooze-green outline (a synced data attachment, `create_sticky:sampled`; a
   mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_sticky:unclonable`) give no samples. Villagers
@@ -123,12 +123,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Its own still, flow and bucket textures (placeholders recoloured from Create's honey).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
-  it with a shaft from below (2 SU per RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. The ooze
-  shows inside at its level, with a stream pouring in from the top while it is piped in. When a copy is grown the
-  ooze bubbles for 2 seconds, puffing green out of the top, then the copy climbs out in a green puff, dripping ooze,
-  within 4 blocks, light or dark. It waits while 6 copies of its
-  mob are around. Goggles show its mob, its ooze, how far the copy is grown and the seconds left, or what it
-  waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
+  it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
+  batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its ooze (750 to 1500 mB) in the tank
+  first. The ooze shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
+  is grown the ooze bubbles for 2 seconds, puffing green out of the top, then it bursts: ooze puffs and splashes out
+  all round it, a ring of ooze lands on the ground, and the copies climb out dripping ooze, within 4 blocks, light or
+  dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6.
+  Goggles show its mob, its ooze, how far the batch is grown and the seconds left, or what it waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers
   (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
@@ -223,7 +224,8 @@ The numbers are in `StickyConfig`.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
 - Ooze Syringe: `textures/item/ooze_syringe.png`.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
-  copies: `textures/entity/ooze_copy.png` (any mob's model wears it; keep it see-through). Placeholders from
+  copies: `textures/entity/ooze_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an ooze
+  pixel is a pixel of the mob (keep it see-through). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Mysterious Ooze: `textures/block/mysterious_ooze_still.png`
   (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
   `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Bucket:

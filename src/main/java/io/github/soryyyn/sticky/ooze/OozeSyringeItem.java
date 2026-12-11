@@ -52,6 +52,13 @@ public class OozeSyringeItem extends Item {
         return BAR_COLOR;
     }
 
+    /** A full one glints, ready for a Cloning Chamber. */
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        CloneSamples samples = samples(stack);
+        return samples != null && samples.full() || super.isFoil(stack);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
         Consumer<Component> tooltip, TooltipFlag flag) {

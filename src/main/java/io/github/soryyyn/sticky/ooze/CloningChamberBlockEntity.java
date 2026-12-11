@@ -32,13 +32,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Grows ooze copies of one mob from Mysterious Ooze ({@link #COST_MB} each, piped in from the top), like a spawner
- * that needs no darkness: a copy takes {@link #FAST_TICKS} ticks at {@link #FAST_RPM} RPM and longer the slower it
- * turns, then the ooze bubbles for {@link #BUBBLE_TICKS} ticks and the copy climbs out within {@link #RANGE} blocks.
- * It waits while {@link #MAX_NEARBY} copies of its mob are around.
+ * that needs no darkness: a batch of {@link #MIN_BATCH} to {@link #MAX_BATCH} copies takes {@link #FAST_TICKS} ticks
+ * at {@link #FAST_RPM} RPM and longer the slower it turns, then the ooze bubbles for {@link #BUBBLE_TICKS} ticks and
+ * the copies climb out within {@link #RANGE} blocks. As a spawner, it waits while {@link #MAX_NEARBY} copies of its
+ * mob are around, and stops letting a batch out once there are that many.
  */
 public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final int CAPACITY_MB = 2000;
     public static final int COST_MB = 250;
+    /** How many copies a batch grows, picked at random for each. */
+    public static final int MIN_BATCH = 3;
+    public static final int MAX_BATCH = 6;
     public static final int MAX_NEARBY = 6;
     public static final int RANGE = 4;
     /** Where the ooze inside sits, in blocks: its floor and its depth when full. */
@@ -66,6 +70,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     private final OozeTank tank = new OozeTank(CAPACITY_MB * HoneyTank.MB, this::tankChanged);
     private @Nullable EntityType<?> mob;
     private float progress;
+    /** Copies in the batch growing now (0: not picked yet). */
+    private int batch;
     private Status status = Status.NO_MOB;
     private int nextTry;
     /** Ticks left until the bubbling ooze lets the copy out (0: not bubbling). */
@@ -93,6 +99,16 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     public float progress() {
         return progress;
+    }
+
+    /** Copies in the batch growing now (0: none picked yet). */
+    public int batch() {
+        return batch;
+    }
+
+    /** The ooze the batch growing now needs, in mB. */
+    public int oozeNeeded() {
+        return Math.max(1, batch) * COST_MB;
     }
 
     public Status status() {
@@ -134,6 +150,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             return InteractionResult.SUCCESS;
         mob = samples.type();
         progress = 0;
+        batch = 0;
         syringe.remove(StickyDataComponents.CLONE_SAMPLES);
         level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 1, 0.8f);
         setChanged();
@@ -170,11 +187,16 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         }
         if (mob == null)
             return;
+        if (batch == 0) {
+            batch = MIN_BATCH + level.getRandom().nextInt(MAX_BATCH - MIN_BATCH + 1);
+            setChanged();
+            sendData();
+        }
         if (getSpeed() == 0) {
             setStatus(Status.NO_SPEED);
             return;
         }
-        if (tank.millibuckets() < COST_MB) {
+        if (tank.millibuckets() < oozeNeeded()) {
             setStatus(Status.NO_OOZE);
             return;
         }
@@ -190,13 +212,13 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
                     1f, 0.9f);
             if (--bubbling > 0)
                 return;
-            if (!spawn((ServerLevel) level)) {
+            if (letOut((ServerLevel) level) == 0) {
                 nextTry = 20;
                 setStatus(Status.NO_ROOM);
                 return;
             }
-            tank.drain(COST_MB);
             progress = 0;
+            batch = 0;
             setStatus(Status.GROWING);
             sendData();
             return;
@@ -289,7 +311,41 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return null;
     }
 
-    /** Lets a grown copy out somewhere free around it. */
+    /**
+     * Lets the grown batch out as a spawner does: each copy somewhere free around it (one with no room is skipped),
+     * until {@link #MAX_NEARBY} are around. Returns how many came out.
+     */
+    private int letOut(ServerLevel level) {
+        int out = 0;
+        for (int i = 0; i < batch && tank.millibuckets() >= COST_MB && nearby() < MAX_NEARBY; i++)
+            if (spawn(level)) {
+                tank.drain(COST_MB);
+                out++;
+            }
+        if (out > 0)
+            burst(level);
+        return out;
+    }
+
+    /** The chamber bursting open: ooze puffing and splashing out all round it, and a ring of ooze on the ground. */
+    private void burst(ServerLevel level) {
+        RandomSource random = level.getRandom();
+        double x = worldPosition.getX() + 0.5;
+        double y = worldPosition.getY();
+        double z = worldPosition.getZ() + 0.5;
+        puff(level, x, y + 1, z, 24, 0.3, 0.2);
+        puff(level, x, y + 0.6, z, 40, 1.4, 0.4);
+        level.sendParticles(ParticleTypes.ITEM_SLIME, x, y + 0.8, z, 48, 1.2, 0.4, 1.2, 0.15);
+        for (int i = 0; i < 36; i++) {
+            double angle = i * Math.PI * 2 / 36 + random.nextDouble() * 0.15;
+            double radius = 1.6 + random.nextDouble() * 1.2;
+            level.sendParticles(any(BLOBS, random), x + Math.cos(angle) * radius, y + 0.15,
+                z + Math.sin(angle) * radius, 1, 0.05, 0.05, 0.05, 0);
+        }
+        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
+    }
+
+    /** Lets one copy out somewhere free around it. */
     private boolean spawn(ServerLevel level) {
         Vec3 spot = spot(level);
         if (spot == null || !(mob.create(level, EntitySpawnReason.SPAWNER) instanceof Mob copy))
@@ -301,14 +357,12 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         Cloning.markCopy(copy);
         copy.getIndirectPassengers().forEach(Cloning::markCopy);
         level.addFreshEntityWithPassengers(copy);
-        // a green puff out of the chamber, and the copy dripping ooze as it climbs out
-        puff(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, 20, 0.25, 0.15);
+        // the copy dripping ooze as it climbs out
         float width = copy.getBbWidth();
         float height = copy.getBbHeight();
         level.sendParticles(ParticleTypes.ITEM_SLIME, copy.getX(), copy.getY(0.5), copy.getZ(), 24, width * 0.4,
             height * 0.4, width * 0.4, 0.1);
         puff(level, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4);
-        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
         return true;
     }
 
@@ -330,6 +384,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             view.store("Mob", EntityType.CODEC, mob);
         tank.write(view.child("Ooze"));
         view.putFloat("Progress", progress);
+        view.putInt("Batch", batch);
         view.putInt("Status", status.ordinal());
         view.putInt("Bubbling", bubbling);
     }
@@ -340,6 +395,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         mob = view.read("Mob", EntityType.CODEC).orElse(null);
         view.child("Ooze").ifPresent(tank::read);
         progress = view.getFloatOr("Progress", 0);
+        batch = Math.clamp(view.getIntOr("Batch", 0), 0, MAX_BATCH);
         status = Status.values()[Math.clamp(view.getIntOr("Status", 0), 0, Status.values().length - 1)];
         bubbling = view.getIntOr("Bubbling", 0);
         if (mob == null)

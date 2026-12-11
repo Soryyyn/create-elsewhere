@@ -55,9 +55,10 @@ import org.slf4j.Logger;
 /**
  * Cloning: the Ooze Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
- * Mysterious Ooze (piped in from the top only) into ooze copies, bubbling before each comes out, waits when crowded,
- * out of ooze or still; copies do not breed or trade, give a quarter of the experience and half the drops. The
- * recipes: a mechanical crafter makes the chamber, the ooze is mixed, sticky things take slimeballs again.
+ * Mysterious Ooze (piped in from the top only) into ooze copies, 3 to 6 a batch like a spawner, bubbling before each
+ * batch comes out, waits when crowded, out of ooze or still; copies do not breed or trade, give a quarter of the
+ * experience and half the drops. The recipes: a mechanical crafter makes the chamber, the ooze is mixed, sticky
+ * things take slimeballs again.
  * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
  * video), cloning_copies (ooze copies next to a real cow, and a pool of Mysterious Ooze).
  */
@@ -203,23 +204,31 @@ public class CloningClientGameTest implements FabricClientGameTest {
             check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
             check(server.computeOnServer(s -> s.overworld().getBlockState(CHAMBER).getAnalogOutputSignal(s.overworld(),
                 CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
+            check(server.computeOnServer(s -> chamber(s).batch() >= CloningChamberBlockEntity.MIN_BATCH
+                && chamber(s).batch() <= CloningChamberBlockEntity.MAX_BATCH), "it picked a batch of 3 to 6");
+            // enough for the biggest batch
+            server.runOnServer(s -> chamber(s).tank().fill(500));
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
-                "with ooze it grows a copy");
+                "with ooze it grows a batch");
             check(server.computeOnServer(s -> chamber(s).secondsLeft() > 0 && chamber(s).secondsLeft() <= 10),
                 "goggles can tell the seconds left");
             context.waitTicks(30);
             check(context.computeOnClient(mc -> !clientChamber(mc).pouring()
-                && Math.abs(clientChamber(mc).oozeLevel(1) - 0.5f) < 0.01f), "the ooze shows half full, still");
+                && Math.abs(clientChamber(mc).oozeLevel(1) - 0.75f) < 0.01f), "the ooze shows three quarters, still");
+            int batch = server.computeOnServer(s -> chamber(s).batch());
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
-                "a grown copy bubbles first");
+                "a grown batch bubbles first");
             check(server.computeOnServer(s -> copies(s, EntityTypes.COW).isEmpty()), "nothing comes out yet");
             // filmed: the ooze bubbles, harder and harder, then the copy climbs out
             for (int i = 0; i < CloningChamberBlockEntity.BUBBLE_TICKS + 16; i++)
                 context.takeScreenshot(String.format("cloning_bubble_%03d", i));
-            waitUntil(context, server, s -> copies(s, EntityTypes.COW).size() == 1, 40, "then a copy climbs out");
+            waitUntil(context, server, s -> !copies(s, EntityTypes.COW).isEmpty(), 40, "then the copies climb out");
             server.runOnServer(s -> {
-                Mob copy = copies(s, EntityTypes.COW).getFirst();
-                check(chamber(s).tank().millibuckets() == 750, "it used 250 mB: " + chamber(s).tank().millibuckets());
+                List<Mob> out = copies(s, EntityTypes.COW);
+                check(out.size() == batch, "the whole batch came out at once: " + out.size() + " of " + batch);
+                check(chamber(s).tank().millibuckets() == 1500 - 250 * out.size(),
+                    "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
+                Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
                 hold(player(s), new ItemStack(StickyItems.OOZE_SYRINGE));
                 interact(player(s), copy);
@@ -285,6 +294,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
             // it waits while six copies are around, and when it stands still
             server.runOnServer(s -> {
+                chamber(s).tank().fill(CloningChamberBlockEntity.CAPACITY_MB);
                 for (int i = 0; i < CloningChamberBlockEntity.MAX_NEARBY; i++) {
                     Mob cow = (Mob) EntityTypes.COW.create(s.overworld(), EntitySpawnReason.COMMAND);
                     cow.snapTo(CHAMBER.getX() + 2.5, Y1, CHAMBER.getZ() - 1.5 + i * 0.5);
