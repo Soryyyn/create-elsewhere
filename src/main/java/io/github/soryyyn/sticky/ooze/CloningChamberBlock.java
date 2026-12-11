@@ -43,6 +43,16 @@ public class CloningChamberBlock extends KineticBlock implements IBE<CloningCham
     }
 
     @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return level.getBlockEntity(pos) instanceof CloningChamberBlockEntity chamber ? chamber.comparatorOutput() : 0;
+    }
+
+    @Override
     public Class<CloningChamberBlockEntity> getBlockEntityClass() {
         return CloningChamberBlockEntity.class;
     }

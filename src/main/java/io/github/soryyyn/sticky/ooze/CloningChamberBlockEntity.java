@@ -67,7 +67,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     private float shownBefore;
     private float shown;
     private int pouring;
-    private boolean synced;
+    /** Client: the ooze last tick, to see it rise (-1: not seen yet). */
+    private int lastMillibuckets = -1;
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(StickyBlockEntityTypes.CLONING_CHAMBER, pos, state);
@@ -92,6 +93,18 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     /** Client: the ooze level to draw, 0 (empty) to 1 (full). */
     public float oozeLevel(float partialTick) {
         return shownBefore + (shown - shownBefore) * partialTick;
+    }
+
+    /** Seconds until the growing copy is grown at the current speed, or -1 when it does not grow. */
+    public int secondsLeft() {
+        float step = step(getSpeed());
+        return step <= 0 ? -1 : (int) Math.ceil((1 - progress) / step / 20);
+    }
+
+    /** Comparator output: how full of ooze it is, like a tank. */
+    public int comparatorOutput() {
+        int mb = tank.millibuckets();
+        return mb <= 0 ? 0 : 1 + mb * 14 / CAPACITY_MB;
     }
 
     /** Client: whether ooze is pouring in from the top right now. */
@@ -122,6 +135,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     private void tankChanged() {
         setChanged();
         oozeChanged = true;
+        if (level != null && !level.isClientSide())
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
     }
 
     private static float step(float speed) {
@@ -192,13 +207,19 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     }
 
     private void clientTick() {
-        float target = (float) tank.millibuckets() / CAPACITY_MB;
+        int mb = tank.millibuckets();
+        float target = (float) mb / CAPACITY_MB;
+        if (lastMillibuckets < 0)
+            shown = target;
+        else if (mb > lastMillibuckets)
+            pouring = POUR_TICKS;
+        else if (pouring > 0)
+            pouring--;
+        lastMillibuckets = mb;
         shownBefore = shown;
         shown += (target - shown) * 0.25f;
         if (Math.abs(target - shown) < 0.001f)
             shown = target;
-        if (pouring > 0)
-            pouring--;
         if (mob == null)
             return;
         if (status == Status.GROWING)
@@ -282,15 +303,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         mob = view.read("Mob", EntityType.CODEC).orElse(null);
-        int before = tank.millibuckets();
         view.child("Ooze").ifPresent(tank::read);
-        if (clientPacket) {
-            if (synced && tank.millibuckets() > before)
-                pouring = POUR_TICKS;
-            if (!synced)
-                shown = shownBefore = (float) tank.millibuckets() / CAPACITY_MB;
-            synced = true;
-        }
         progress = view.getFloatOr("Progress", 0);
         status = Status.values()[Math.clamp(view.getIntOr("Status", 0), 0, Status.values().length - 1)];
         bubbling = view.getIntOr("Bubbling", 0);

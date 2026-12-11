@@ -63,6 +63,15 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(o.offset(2, 1, 2), block("create:creative_motor").defaultBlockState()
                     .setValue(BlockStateProperties.FACING, Direction.UP));
                 level.setBlockAndUpdate(o.offset(2, 2, 2), block("create:millstone").defaultBlockState());
+            }),
+            new Schematic("cloning", new Vec3i(5, 5, 5), (level, o) -> {
+                plate(level, o, 5, null);
+                level.setBlockAndUpdate(o.offset(2, 1, 2), block("create:creative_motor").defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.UP));
+                level.setBlockAndUpdate(o.offset(2, 2, 2), block("create_sticky:cloning_chamber").defaultBlockState());
+                for (int y = 3; y <= 4; y++)
+                    level.setBlockAndUpdate(o.offset(2, y, 2), block("create:fluid_pipe").defaultBlockState()
+                        .setValue(BlockStateProperties.UP, true).setValue(BlockStateProperties.DOWN, true));
             }));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {

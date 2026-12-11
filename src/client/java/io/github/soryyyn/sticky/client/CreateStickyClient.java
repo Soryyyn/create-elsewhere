@@ -64,7 +64,8 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MYSTERIOUS_OOZE || fluid == StickyFluids.FLOWING_MYSTERIOUS_OOZE ? ooze : model);
         AllFluidConfigs.fog(StickyFluids.MYSTERIOUS_OOZE, ARGB.vector3fFromRGB24(0x5BA755), () -> 1 / 8f);
-        // Cloning Chamber: the copy growing inside, its shaft, its goggles
+        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's ooze, its shaft, its goggles
+        io.github.soryyyn.sticky.client.ooze.SampledMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.sticky.client.ooze.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,

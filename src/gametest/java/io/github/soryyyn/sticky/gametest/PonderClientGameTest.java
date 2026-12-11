@@ -47,6 +47,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
     static {
         SCREENS.put(Items.HONEYCOMB_BLOCK, 1);
         SCREENS.put(StickyItems.GREASE_SYRINGE, 1);
+        SCREENS.put(StickyItems.CLONING_CHAMBER, 1);
     }
 
     private final List<String> failures = new ArrayList<>();

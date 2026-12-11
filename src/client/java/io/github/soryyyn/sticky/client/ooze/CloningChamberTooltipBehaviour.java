@@ -31,7 +31,8 @@ public class CloningChamberTooltipBehaviour extends KineticTooltipBehaviour<Clon
                 CloningChamberBlockEntity.CAPACITY_MB).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
             CloningChamberBlockEntity.Status status = chamber.status();
             if (status == CloningChamberBlockEntity.Status.GROWING)
-                lang().translate("goggles.cloning_chamber.growing", Math.round(chamber.progress() * 100))
+                lang().translate("goggles.cloning_chamber.growing", Math.round(chamber.progress() * 100),
+                    Math.max(0, chamber.secondsLeft()))
                     .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
             else if (status == CloningChamberBlockEntity.Status.BUBBLING)
                 lang().translate("goggles.cloning_chamber.bubbling").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);

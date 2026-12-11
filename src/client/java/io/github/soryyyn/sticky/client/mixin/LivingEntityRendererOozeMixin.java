@@ -1,8 +1,8 @@
 package io.github.soryyyn.sticky.client.mixin;
 
 import io.github.soryyyn.sticky.CreateSticky;
+import io.github.soryyyn.sticky.client.ooze.OozeLook;
 import io.github.soryyyn.sticky.client.ooze.OozeRenderState;
-import io.github.soryyyn.sticky.ooze.Cloning;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -29,7 +29,7 @@ public abstract class LivingEntityRendererOozeMixin {
         at = @At("TAIL"))
     private void create_sticky$extractOoze(LivingEntity entity, LivingEntityRenderState state, float partialTicks,
         CallbackInfo ci) {
-        ((OozeRenderState) state).create_sticky$setOoze(Cloning.isCopy(entity));
+        ((OozeRenderState) state).create_sticky$setOoze(OozeLook.ooze(entity));
     }
 
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)

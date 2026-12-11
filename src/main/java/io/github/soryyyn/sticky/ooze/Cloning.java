@@ -5,26 +5,45 @@ import io.github.soryyyn.sticky.CreateSticky;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.ConversionType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Cloning mobs, like a lab does from tissue samples: the Ooze Syringe takes a sample from each mob it is used on (once
- * per mob), and {@link #SAMPLES} of one kind grow ooze copies of it in a Cloning Chamber fed with Mysterious Ooze. The
- * copies are the mob in ooze: its AI, half its drops, a quarter of its experience, no breeding or trading.
+ * per mob, with a {@link #POKE_DAMAGE} poke), and {@link #SAMPLES} of one kind grow ooze copies of it in a Cloning
+ * Chamber fed with Mysterious Ooze. The copies are the mob in ooze: its AI, half its drops, a quarter of its
+ * experience, no breeding or trading; they stay copies when they split or turn into another mob, and splat when they
+ * die.
  */
 public final class Cloning {
     public static final int SAMPLES = 50;
-    /** Kept on a sampled mob (as a scoreboard tag), so it gives no second sample. */
-    public static final String SAMPLED_TAG = "create_sticky.sampled";
+    public static final float POKE_DAMAGE = 0.5f;
+    /** The syringe's poke: "was poked to death by". */
+    public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
+        CreateSticky.asResource("syringe"));
+    /** Set on a sampled mob, so it gives no second sample; sent to clients, which mark it for syringe holders. */
+    public static final AttachmentType<Boolean> SAMPLED = AttachmentRegistry.create(
+        CreateSticky.asResource("sampled"),
+        builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
     /** Mobs the syringe takes no samples from: the bosses. */
     public static final TagKey<EntityType<?>> UNCLONABLE = TagKey.create(Registries.ENTITY_TYPE,
         CreateSticky.asResource("unclonable"));
@@ -43,6 +62,47 @@ public final class Cloning {
             if (entity != null && isCopy(entity))
                 halve(drops, context.getRandom());
         });
+        // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy;
+        // one that turns into another mob stays sampled too
+        ServerLivingEntityEvents.MOB_CONVERSION.register((from, to, params) -> {
+            if (isCopy(from))
+                markCopy(to);
+            if (isSampled(from) && params.type() == ConversionType.SINGLE)
+                markSampled(to);
+        });
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+            if (taken > 0 && entity.isAlive() && isCopy(entity))
+                splat(entity, 4, SoundEvents.SLIME_HURT_SMALL);
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (isCopy(entity))
+                splat(entity, 24, SoundEvents.SLIME_DEATH);
+        });
+    }
+
+    /** Ooze flying off a copy. */
+    private static void splat(LivingEntity entity, int bits, SoundEvent sound) {
+        if (!(entity.level() instanceof ServerLevel level))
+            return;
+        float width = entity.getBbWidth();
+        float height = entity.getBbHeight();
+        level.sendParticles(ParticleTypes.ITEM_SLIME, entity.getX(), entity.getY(0.5), entity.getZ(), bits,
+            width * 0.35, height * 0.3, width * 0.35, 0.1);
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundSource(), 0.6f,
+            1.1f + level.getRandom().nextFloat() * 0.2f);
+    }
+
+    /** The syringe's poke, by {@code player}. */
+    public static DamageSource poke(ServerLevel level, Player player) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(POKE), player);
+    }
+
+    public static boolean isSampled(Entity entity) {
+        return Boolean.TRUE.equals(entity.getAttached(SAMPLED));
+    }
+
+    public static void markSampled(Entity entity) {
+        entity.setAttached(SAMPLED, true);
     }
 
     public static boolean isCopy(Entity entity) {
@@ -51,7 +111,6 @@ public final class Cloning {
 
     public static void markCopy(Entity entity) {
         entity.setAttached(OOZE_COPY, true);
-        entity.addTag(SAMPLED_TAG);
     }
 
     public static boolean unclonable(EntityType<?> type) {

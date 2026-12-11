@@ -76,6 +76,10 @@ public class OozeSyringeItem extends Item {
         Component refusal = null;
         if (Cloning.unclonable(mob.getType()))
             refusal = Component.translatable("create_sticky.sampling.unclonable", name);
+        else if (Cloning.isCopy(mob))
+            refusal = Component.translatable("create_sticky.sampling.copy", name);
+        else if (Cloning.isSampled(mob))
+            refusal = Component.translatable("create_sticky.sampling.already", name);
         else if (held != null && held.type() != mob.getType())
             refusal = Component.translatable("create_sticky.sampling.other", held.type().getDescription());
         else if (held != null && held.full())
@@ -87,12 +91,7 @@ public class OozeSyringeItem extends Item {
         }
         if (!(level instanceof ServerLevel server))
             return InteractionResult.SUCCESS;
-        if (Cloning.isCopy(mob) || mob.entityTags().contains(Cloning.SAMPLED_TAG)) {
-            player.sendOverlayMessage(Component.translatable(
-                Cloning.isCopy(mob) ? "create_sticky.sampling.copy" : "create_sticky.sampling.already", name));
-            return InteractionResult.FAIL;
-        }
-        mob.addTag(Cloning.SAMPLED_TAG);
+        Cloning.markSampled(mob);
         int count = held == null ? 1 : held.count() + 1;
         stack.set(StickyDataComponents.CLONE_SAMPLES, new CloneSamples(mob.getType(), count));
         player.sendOverlayMessage(Component.translatable("create_sticky.sampling.sampled", name, count,
@@ -100,6 +99,7 @@ public class OozeSyringeItem extends Item {
         server.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SLIME_SQUISH_SMALL,
             SoundSource.PLAYERS, 0.8f, 1.4f);
         server.sendParticles(ParticleTypes.ITEM_SLIME, mob.getX(), mob.getY(0.5), mob.getZ(), 6, 0.2, 0.3, 0.2, 0.05);
+        mob.hurtServer(server, Cloning.poke(server, player), Cloning.POKE_DAMAGE);
         return InteractionResult.SUCCESS;
     }
 }

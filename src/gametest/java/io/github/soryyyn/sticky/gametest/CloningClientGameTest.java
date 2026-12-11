@@ -31,12 +31,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,8 +56,8 @@ import org.slf4j.Logger;
  * Mysterious Ooze (piped in from the top only) into ooze copies, bubbling before each comes out, waits when crowded,
  * out of ooze or still; copies do not breed or trade, give a quarter of the experience and half the drops. The
  * recipes: a mechanical crafter makes the chamber, the ooze is mixed, sticky things take slimeballs again.
- * Screenshots: cloning_pour_n and cloning_bubble_n (one a tick, for a video), cloning_copies (ooze copies next to a
- * real cow, and a pool of Mysterious Ooze).
+ * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
+ * video), cloning_copies (ooze copies next to a real cow, and a pool of Mysterious Ooze).
  */
 public class CloningClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -96,20 +99,24 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(cows.size() == 51, "51 cows in the pen: " + cows.size());
                 hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
                 interact(player, cows.get(0));
-                check(samples(player) != null && samples(player).count() == 1
-                    && cows.get(0).entityTags().contains(Cloning.SAMPLED_TAG), "a cow gives a sample");
-                interact(player, cows.get(0));
-                check(samples(player).count() == 1, "the same cow gives no second one");
+                Mob first = cows.get(0);
+                check(samples(player) != null && samples(player).count() == 1 && Cloning.isSampled(first)
+                    && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
+                    "a cow gives a sample and takes a " + Cloning.POKE_DAMAGE + " poke: " + first.getHealth());
+                interact(player, first);
+                check(samples(player).count() == 1
+                    && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
+                    "the same cow gives no second one and is not poked again");
                 Mob pig = mobs(s, EntityTypes.PIG, new AABB(-12, Y, -4, 12, Y + 4, 4)).getFirst();
                 interact(player, pig);
-                check(samples(player).count() == 1 && !pig.entityTags().contains(Cloning.SAMPLED_TAG),
-                    "a pig does not go into a cow syringe");
+                check(samples(player).count() == 1 && !Cloning.isSampled(pig) && pig.getHealth() == pig.getMaxHealth(),
+                    "a pig does not go into a cow syringe and is not poked");
                 for (int i = 1; i < 50; i++)
                     interact(player, cows.get(i));
                 check(samples(player).count() == Cloning.SAMPLES && samples(player).full(), "50 cows fill it");
                 interact(player, cows.get(50));
                 check(samples(player).count() == Cloning.SAMPLES
-                    && !cows.get(50).entityTags().contains(Cloning.SAMPLED_TAG), "a full one takes no more");
+                    && !Cloning.isSampled(cows.get(50)), "a full one takes no more");
 
                 // a villager gives a sample instead of opening its trades
                 hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
@@ -123,11 +130,30 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     hold(player, new ItemStack(StickyItems.OOZE_SYRINGE));
                     Mob mob = mobs(s, boss, new AABB(-40, Y, -40, 40, Y + 12, 40)).getFirst();
                     interact(player, mob);
-                    check(samples(player) == null && !mob.entityTags().contains(Cloning.SAMPLED_TAG),
+                    check(samples(player) == null && !Cloning.isSampled(mob),
                         "no sample from the " + BuiltInRegistries.ENTITY_TYPE.getKey(boss).getPath());
                     mob.discard();
                 }
             });
+
+            int sampledId = server.computeOnServer(s ->
+                mobs(s, EntityTypes.COW, new AABB(-8, Y, PEN_Z - 1, 8, Y + 3, PEN_Z + 6)).stream()
+                    .filter(Cloning::isSampled).findFirst().orElseThrow().getId());
+            context.waitTicks(3);
+            check(context.computeOnClient(mc -> Cloning.isSampled(mc.level.getEntity(sampledId))),
+                "the client knows which mobs are sampled");
+            // held, a syringe shows which of the herd are done: all but the last cow
+            server.runOnServer(s -> {
+                player(s).setGameMode(GameType.CREATIVE);
+                hold(player(s), new ItemStack(StickyItems.OOZE_SYRINGE));
+                look(player(s), new Vec3(0.5, Y1 + 0.5, PEN_Z + 8.5), new Vec3(0.5, Y1 + 0.8, PEN_Z + 1.5));
+            });
+            context.waitTicks(40);
+            context.takeScreenshot("cloning_sampled");
+            check(server.computeOnServer(s -> s.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .get(Cloning.POKE).isPresent()) && context.computeOnClient(mc ->
+                net.minecraft.locale.Language.getInstance().has("death.attack.create_sticky.syringe")),
+                "the poke has its own damage and death message");
 
             // the chamber: a syringe that is not full does nothing, a full one sets the mob and is emptied
             server.runOnServer(s -> {
@@ -172,8 +198,12 @@ public class CloningClientGameTest implements FabricClientGameTest {
             }
             check(pouringSeen, "ooze pours in from the top while it is piped in");
             check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
+            check(server.computeOnServer(s -> s.overworld().getBlockState(CHAMBER).getAnalogOutputSignal(s.overworld(),
+                CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
                 "with ooze it grows a copy");
+            check(server.computeOnServer(s -> chamber(s).secondsLeft() > 0 && chamber(s).secondsLeft() <= 10),
+                "goggles can tell the seconds left");
             context.waitTicks(30);
             check(context.computeOnClient(mc -> !clientChamber(mc).pouring()
                 && Math.abs(clientChamber(mc).oozeLevel(1) - 0.5f) < 0.01f), "the ooze shows half full, still");
@@ -187,8 +217,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 Mob copy = copies(s, EntityTypes.COW).getFirst();
                 check(chamber(s).tank().millibuckets() == 750, "it used 250 mB: " + chamber(s).tank().millibuckets());
-                check(!copy.isBaby() && copy.entityTags().contains(Cloning.SAMPLED_TAG)
-                    && !((Animal) copy).canFallInLove(), "the copy is grown, gives no sample and does not breed");
+                check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
+                hold(player(s), new ItemStack(StickyItems.OOZE_SYRINGE));
+                interact(player(s), copy);
+                check(samples(player(s)) == null && copy.getHealth() == copy.getMaxHealth(), "a copy gives no sample");
                 check(copy.getExperienceReward(s.overworld(), player(s)) == 0, "a copied cow gives no experience");
             });
             int copyId = server.computeOnServer(s -> copies(s, EntityTypes.COW).getFirst().getId());
@@ -214,6 +246,39 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check((beef == 1 || beef == 2) && count(drops, Items.LEATHER) == 1
                     && count(drops, Items.FEATHER) <= 1, "drops are halved: " + drops);
             });
+
+            // copies stay copies when they split or turn into another mob; a sampled mob stays sampled
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                Slime slime = EntityTypes.SLIME.create(level, EntitySpawnReason.COMMAND);
+                slime.setSize(2, true);
+                slime.snapTo(9.5, Y1, 2.5, 0, 0);
+                Cloning.markCopy(slime);
+                level.addFreshEntity(slime);
+                slime.kill(level);
+                Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+                zombie.snapTo(9.5, Y1, -2.5, 0, 0);
+                Cloning.markCopy(zombie);
+                level.addFreshEntity(zombie);
+                Mob drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, true),
+                    d -> { });
+                check(drowned != null && Cloning.isCopy(drowned), "a copied zombie that drowns is a copied drowned");
+                Mob villager = villagerAt(s, -3);
+                Mob witch = villager.convertTo(EntityTypes.WITCH, ConversionParams.single(villager, false, false),
+                    w -> { });
+                check(witch != null && Cloning.isSampled(witch) && !Cloning.isCopy(witch),
+                    "a sampled villager struck into a witch stays sampled");
+                if (witch != null)
+                    witch.discard();
+            });
+            context.waitTicks(30);
+            check(server.computeOnServer(s -> {
+                List<Slime> small = s.overworld().getEntitiesOfClass(Slime.class,
+                    new AABB(9.5, Y1, 2.5, 9.5, Y1, 2.5).inflate(3));
+                return small.size() >= 2 && small.stream().allMatch(Cloning::isCopy);
+            }), "a copied slime splits into copies");
+            server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class,
+                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(Entity::discard));
 
             // it waits while six copies are around, and when it stands still
             server.runOnServer(s -> {
