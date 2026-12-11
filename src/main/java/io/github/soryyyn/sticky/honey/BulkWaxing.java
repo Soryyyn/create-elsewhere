@@ -55,6 +55,18 @@ public class BulkWaxing implements FanProcessingType {
         return waxed.asItem();
     }
 
+    /** Everything waxing makes, input to output, sorted by the input's id: for recipe viewers. */
+    public static Map<Item, Item> recipes() {
+        Map<Item, Item> recipes = new java.util.TreeMap<>(java.util.Comparator.comparing(
+            item -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString()));
+        HoneycombItem.WAXABLES.get().forEach((from, to) -> {
+            if (from.asItem() != Items.AIR && to.asItem() != Items.AIR)
+                recipes.put(from.asItem(), to.asItem());
+        });
+        recipes.putAll(extras());
+        return recipes;
+    }
+
     private static Map<Item, Item> extras() {
         return Map.of(Items.STRING, Items.CANDLE);
     }

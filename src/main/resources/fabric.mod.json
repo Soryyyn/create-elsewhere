@@ -15,6 +15,9 @@
     ],
     "client": [
       "io.github.soryyyn.sticky.client.CreateStickyClient"
+    ],
+    "jei_mod_plugin": [
+      "io.github.soryyyn.sticky.client.compat.jei.StickyJeiPlugin"
     ]
   },
   "mixins": [

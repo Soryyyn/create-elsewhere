@@ -86,6 +86,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   greasing. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
   redesign.) Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
   "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
+- **JEI.** With JEI installed, two pages of our own. Bulk Waxing: one for each thing a fan through a honeycomb
+  block waxes, drawn like Create's fan pages. Cloning: one a mob, with the syringe full of its samples, 250 mB of
+  Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
+  test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
   left empty; the items start on the second row.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address

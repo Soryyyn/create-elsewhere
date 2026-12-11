@@ -110,6 +110,10 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     implementation "maven.modrinth:create-fly:${project.create_fly_version}"
 
+    // The JEI pages (client/compat/jei) compile against JEI; JEI calls them only when it is installed.
+    clientCompileOnly "maven.modrinth:jei:${project.jei_version}"
+    gametestCompileOnly "maven.modrinth:jei:${project.jei_version}"
+
     // JEI (and MezzConfig, which it needs) in runClient, to look recipes up while playing; not in the game tests,
     // whose screenshots stay without it. -Pwith_jei adds it to any run, -Pno_jei leaves it out of runClient.
     def playing = gradle.startParameter.taskNames.any { it == "runClient" || it.endsWith(":runClient") }

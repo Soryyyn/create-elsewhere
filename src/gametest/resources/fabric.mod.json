@@ -20,7 +20,8 @@
       "io.github.soryyyn.sticky.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.sticky.gametest.CloningClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
-      "io.github.soryyyn.sticky.gametest.PonderClientGameTest"
+      "io.github.soryyyn.sticky.gametest.PonderClientGameTest",
+      "io.github.soryyyn.sticky.gametest.JeiClientGameTest"
     ]
   },
   "mixins": [
