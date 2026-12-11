@@ -120,8 +120,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Mysterious Ooze.** A fluid: a mixer turns a slime ball, an experience nugget and 250 mB of water into 250 mB.
-  Its own still and flow textures (placeholders recoloured from Create's honey); the bucket is Create's honey bucket
-  recoloured as the game loads (`tools/ooze_palette.py`).
+  Its own still, flow and bucket textures (placeholders recoloured from Create's honey).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. The ooze
@@ -227,8 +226,8 @@ The numbers are in `StickyConfig`.
   copies: `textures/entity/ooze_copy.png` (any mob's model wears it; keep it see-through). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Mysterious Ooze: `textures/block/mysterious_ooze_still.png`
   (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
-  `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Its bucket is still recoloured from
-  Create's as the game loads (`textures/palettes/mysterious_ooze.png`, from `tools/ooze_palette.py`).
+  `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Bucket:
+  `textures/item/mysterious_ooze_bucket.png`, a placeholder recoloured from Create's honey bucket.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops
@@ -244,8 +243,9 @@ The numbers are in `StickyConfig`.
   `BuzzerScreen`. The screen draws the rest: Create's
   honey in the tank, moving as in the world, the drop running down the frame, a Mechanical Bee buzzing in the bee
   cell (sitting still when none are at home) and the hives' frames.
-- Molten Wax (fluid and bucket) is Create's honey recoloured as the game loads (`paletted_permutations`): palette
-  `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`.
+- Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
+  `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
+  a placeholder recoloured from Create's honey bucket.
 - Beeswax Polish, Polish Tin, Patina Spray, Spray Bottle, Blank Wax Cylinder, Wax Cylinder:
   `textures/item/<name>.png`.
 - Wax Recorder and Cylinder Player: Create's brass casing (by reference) with our fronts,

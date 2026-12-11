@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create:item/honey_bucket_molten_wax"
+    "layer0": "create_sticky:item/molten_wax_bucket"
   }
 }
