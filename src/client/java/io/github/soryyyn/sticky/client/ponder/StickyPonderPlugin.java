@@ -30,8 +30,6 @@ public class StickyPonderPlugin implements PonderPlugin {
             .addStoryBoard("bulk_waxing", HoneyScenes::bulkWaxing);
         items.forComponents(StickyItems.GREASE_SYRINGE)
             .addStoryBoard("wax_grease", HoneyScenes::grease);
-        items.forComponents(StickyItems.CLONING_CHAMBER, StickyItems.OOZE_SYRINGE)
-            .addStoryBoard("cloning", CloningScenes::cloning);
     }
 
     @Override

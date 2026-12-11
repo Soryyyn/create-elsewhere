@@ -5,6 +5,8 @@ import io.github.soryyyn.sticky.hive.HoneyTank;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -43,7 +45,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final float OOZE_DEPTH = 14 / 16f;
     public static final float FAST_RPM = 256;
     public static final float FAST_TICKS = 200;
-    public static final int BUBBLE_TICKS = 20;
+    public static final int BUBBLE_TICKS = 50;
+    /** Green puffs rising out of the ooze, and drops of it. */
+    private static final ColorParticleOption PUFF = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF69B66B);
+    private static final DustParticleOptions BLOB = new DustParticleOptions(0x5BA755, 1.6f);
     /** Sends the ooze level at most this often while it is piped in. */
     private static final int SYNC_TICKS = 8;
     /** How long the client keeps the pouring stream after the ooze last rose. */
@@ -176,6 +181,9 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         }
         if (bubbling > 0) {
             setStatus(Status.BUBBLING);
+            if (bubbling == BUBBLE_TICKS / 2)
+                level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS,
+                    1f, 0.9f);
             if (--bubbling > 0)
                 return;
             if (!spawn((ServerLevel) level)) {
@@ -226,23 +234,40 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             progress = Math.min(1, progress + step(getSpeed()));
         if (status == Status.BUBBLING)
             bubble();
+        else
+            bubbling = 0;
     }
 
-    /** Client: pops on the ooze's surface while the copy comes out. */
+    /**
+     * Client: the ooze heaving while the copy comes out, harder towards the end: blobs bursting on its surface, green
+     * puffs rising out of the top, drops of ooze flung up, and pops.
+     */
     private void bubble() {
         RandomSource random = level.getRandom();
+        if (bubbling > 0)
+            bubbling--;
+        float stir = 1 + 2f * (BUBBLE_TICKS - bubbling) / BUBBLE_TICKS;
+        double x = worldPosition.getX();
+        double z = worldPosition.getZ();
         double surface = worldPosition.getY() + OOZE_BOTTOM + shown * OOZE_DEPTH;
-        for (int i = 0; i < 2; i++)
-            level.addParticle(ParticleTypes.BUBBLE_POP, worldPosition.getX() + 0.2 + random.nextDouble() * 0.6,
-                surface, worldPosition.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0.03, 0);
+        double top = worldPosition.getY() + 1;
+        for (int i = 0; i < Math.round(2 * stir); i++)
+            level.addParticle(BLOB, x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6,
+                0, 0.05, 0);
+        for (int i = 0; i < Math.round(stir); i++)
+            level.addParticle(PUFF, x + 0.25 + random.nextDouble() * 0.5, top, z + 0.25 + random.nextDouble() * 0.5,
+                0, 0, 0);
+        if (random.nextFloat() < 0.25f * stir)
+            level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
+                z + 0.3 + random.nextDouble() * 0.4, 0, 0.12, 0);
         if (random.nextInt(3) == 0)
-            level.addParticle(ParticleTypes.ITEM_SLIME, worldPosition.getX() + 0.3 + random.nextDouble() * 0.4,
-                surface, worldPosition.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
-        if (random.nextInt(4) == 0)
-            level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS,
-                0.6f, 0.8f + random.nextFloat() * 0.4f, false);
+            level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
+                z + 0.2 + random.nextDouble() * 0.6, 0, 0.03, 0);
+        if (random.nextFloat() < 0.15f * stir)
+            level.playLocalSound(worldPosition, random.nextInt(3) == 0 ? SoundEvents.SLIME_SQUISH_SMALL
+                : SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.6f, 0.7f + random.nextFloat() * 0.4f,
+                false);
     }
-
     private void setStatus(Status next) {
         if (status == next)
             return;
@@ -282,8 +307,15 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         Cloning.markCopy(copy);
         copy.getIndirectPassengers().forEach(Cloning::markCopy);
         level.addFreshEntityWithPassengers(copy);
-        level.levelEvent(2004, worldPosition, 0);
-        copy.spawnAnim();
+        // a green puff out of the chamber, and the copy dripping ooze as it climbs out
+        level.sendParticles(PUFF, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
+            20, 0.25, 0.15, 0.25, 0);
+        float width = copy.getBbWidth();
+        float height = copy.getBbHeight();
+        level.sendParticles(ParticleTypes.ITEM_SLIME, copy.getX(), copy.getY(0.5), copy.getZ(), 24, width * 0.4,
+            height * 0.4, width * 0.4, 0.1);
+        level.sendParticles(PUFF, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4,
+            width * 0.4, 0);
         level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
         return true;
     }

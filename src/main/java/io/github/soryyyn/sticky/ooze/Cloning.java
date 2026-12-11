@@ -19,7 +19,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.ConversionType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,7 +34,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * die.
  */
 public final class Cloning {
-    public static final int SAMPLES = 50;
+    public static final int SAMPLES = 30;
     public static final float POKE_DAMAGE = 0.5f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
@@ -62,13 +61,11 @@ public final class Cloning {
             if (entity != null && isCopy(entity))
                 halve(drops, context.getRandom());
         });
-        // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy;
-        // one that turns into another mob stays sampled too
+        // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy; a
+        // sampled mob that turns into another (villager to witch) starts afresh and can be sampled as that one
         ServerLivingEntityEvents.MOB_CONVERSION.register((from, to, params) -> {
             if (isCopy(from))
                 markCopy(to);
-            if (isSampled(from) && params.type() == ConversionType.SINGLE)
-                markSampled(to);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken > 0 && entity.isAlive() && isCopy(entity))

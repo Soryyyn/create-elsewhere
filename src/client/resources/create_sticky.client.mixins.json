@@ -5,6 +5,7 @@
   "client": [
     "StockKeeperRequestScreenAccessor",
     "KineticTooltipGreaseMixin",
+    "EntityRendererSampledMixin",
     "LivingEntityRendererOozeMixin",
     "LivingEntityRenderStateOozeMixin",
     "PalettedSpriteAnimationMixin",

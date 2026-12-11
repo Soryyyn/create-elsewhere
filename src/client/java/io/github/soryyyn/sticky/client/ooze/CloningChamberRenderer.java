@@ -71,7 +71,7 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
         float surface = bottom + fill * CloningChamberBlockEntity.OOZE_DEPTH;
         if (fill > 0.002f) {
             if (chamber.status() == CloningChamberBlockEntity.Status.BUBBLING)
-                surface += (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 32f;
+                surface += (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 18f;
             surface = Math.min(surface, 1 - INSET / 2);
             state.ooze = ooze(tint, state, INSET, bottom, INSET, 1 - INSET, surface, 1 - INSET, true);
         }

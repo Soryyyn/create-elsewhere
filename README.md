@@ -110,24 +110,25 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 Create has no way to make spawners; this grows mobs the way a lab clones them, from samples.
 
-- **Ooze Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 50 at most. The
+- **Ooze Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_sticky:syringe`, no knockback: "was poked to death by"), so
   neutral mobs take offence. Its bar fills as it goes, and it says why it refuses (already sampled, a copy, another
-  kind, full). While you hold one, the mobs already sampled drip green specks above their heads (a synced data
-  attachment, `create_sticky:sampled`; it stays when the mob turns into another, like a villager into a witch).
+  kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
+  lot more and the ones in sight get a quiet ooze-green outline (a synced data attachment, `create_sticky:sampled`; a
+  mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_sticky:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Mysterious Ooze.** A fluid: a mixer turns a slime ball, an experience nugget and 250 mB of water into 250 mB.
   Create's honey textures recoloured in the ooze palette as the game loads (`tools/ooze_palette.py`).
-- **Cloning Chamber.** One block, like a spawner. Use a syringe with 50 samples on it to set its mob (that empties
+- **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM): a copy takes 10 seconds at 256 RPM, longer the slower it turns. The ooze
   shows inside at its level, with a stream pouring in from the top while it is piped in. When a copy is grown the
-  ooze bubbles for a second, then the copy climbs out within 4 blocks, light or dark. It waits while 6 copies of its
+  ooze heaves for 2.5 seconds, harder and harder, puffing green out of the top, then the copy climbs out in a green
+  puff, dripping ooze, within 4 blocks, light or dark. It waits while 6 copies of its
   mob are around. Goggles show its mob, its ooze, how far the copy is grown and the seconds left, or what it
-  waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Its Ponder
-  scene (on the chamber and the syringe) shows it all. Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
+  waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers
   (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
