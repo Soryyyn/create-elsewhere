@@ -4,10 +4,9 @@ import io.github.soryyyn.sticky.mixin.CopperGolemAccessor;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.registry.StickyParticleTypes;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,17 +32,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Quick Ox, a spray of quick oxidation: ages copper one stage per spray, one block or (sneaking) the 3x3 patch facing
- * you, and the copper golem; either is one use. Waxed copper doesn't age, as in vanilla. When used up it leaves the
+ * Quick Ox, a spray of quick oxidation: ages a copper block or the copper golem one stage per spray, a use each.
+ * Waxed copper doesn't age, as in vanilla. When used up it leaves the
  * empty Spray Bottle, which a spout fills again with 1000 mB (4 bottles) of Swiftness: 50 sprays from plain, 75 from
  * strong, 100 from long ({@link QuickOxUses}).
  */
 public class QuickOxItem extends Item {
-    /** How many puffs of mist settle on a block it aged: one block alone, or each block of the 3x3 patch. */
-    private static final int PUFFS = 6, PATCH_PUFFS = 3;
+    /** How many puffs of mist settle on each open face of what it aged, at least and at most (as waxing does). */
+    private static final int FACE_PUFFS_MIN = 2, FACE_PUFFS_MAX = 3;
     /** The Swiftness potion it is filled with: the speed effect's colour. */
     private static final int SWIFTNESS = 0x33EBFF;
 
@@ -64,40 +65,16 @@ public class QuickOxItem extends Item {
         return used;
     }
 
-    /** The clicked block, or the 3x3 patch around it facing the clicked side. */
-    public static List<BlockPos> area(BlockPos center, Direction face, boolean patch) {
-        List<BlockPos> area = new ArrayList<>();
-        if (!patch) {
-            area.add(center);
-            return area;
-        }
-        for (int a = -1; a <= 1; a++)
-            for (int b = -1; b <= 1; b++)
-                area.add(switch (face.getAxis()) {
-                    case X -> center.offset(0, a, b);
-                    case Y -> center.offset(a, 0, b);
-                    case Z -> center.offset(a, b, 0);
-                });
-        return area;
-    }
-
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
-        boolean patch = player != null && player.isShiftKeyDown();
-        Direction face = context.getClickedFace();
-        List<BlockPos> aged = new ArrayList<>();
-        for (BlockPos pos : area(context.getClickedPos(), face, patch))
-            if (apply(level, pos))
-                aged.add(pos);
-        if (aged.isEmpty())
+        BlockPos pos = context.getClickedPos();
+        if (!apply(level, pos))
             return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            sprayed(level, context.getClickedPos());
-            Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-            for (BlockPos pos : aged)
-                mist(level, Vec3.atCenterOf(pos).add(normal.scale(0.5)), normal, 0.4, 0.4, patch ? PATCH_PUFFS : PUFFS);
+            sprayed(level, pos);
+            mist(level, new AABB(pos), face -> !level.getBlockState(pos.relative(face)).isSolidRender());
             if (player != null && !player.hasInfiniteMaterials())
                 player.setItemInHand(context.getHand(), useUp(context.getItemInHand()));
         }
@@ -110,12 +87,8 @@ public class QuickOxItem extends Item {
         if (!apply(player, hand, entity))
             return InteractionResult.PASS;
         if (!player.level().isClientSide()) {
-            Vec3 center = entity.getBoundingBox().getCenter();
-            Vec3 toPlayer = player.getEyePosition().subtract(center).multiply(1, 0, 1);
-            Vec3 normal = toPlayer.lengthSqr() > 1.0E-4 ? toPlayer.normalize() : new Vec3(0, 0, 1);
             sprayed(player.level(), entity.blockPosition());
-            mist(player.level(), center.add(normal.scale(entity.getBbWidth() / 2)), normal, entity.getBbHeight() / 2,
-                entity.getBbWidth() / 2, PUFFS);
+            mist(player.level(), entity.getBoundingBox(), face -> face != Direction.DOWN);
             if (!player.hasInfiniteMaterials())
                 player.setItemInHand(hand, useUp(player.getItemInHand(hand)));
         }
@@ -190,24 +163,39 @@ public class QuickOxItem extends Item {
     }
 
     /**
-     * Puffs of mist settling on a face a Quick Ox aged: {@code count} of them, up to {@code halfAcross} blocks from
-     * {@code center} one way across it (up the face, or along x on a floor or ceiling) and {@code halfAlong} the other,
-     * drifting slowly off it. {@code normal} points out of the face.
+     * Puffs of mist settling all round what a Quick Ox aged, as waxing does: a few on each face of {@code box} that is
+     * {@code open}, spread over it and drifting slowly off it.
      */
-    private static void mist(Level level, Vec3 center, Vec3 normal, double halfAcross, double halfAlong, int count) {
+    private static void mist(Level level, AABB box, Predicate<Direction> open) {
         if (!(level instanceof ServerLevel server))
             return;
-        Vec3 across = Math.abs(normal.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
-        Vec3 along = normal.cross(across).normalize();
         RandomSource random = server.getRandom();
-        for (int i = 0; i < count; i++) {
-            Vec3 at = center.add(normal.scale(0.1 + random.nextDouble() * 0.1))
-                .add(across.scale((random.nextDouble() * 2 - 1) * halfAcross))
-                .add(along.scale((random.nextDouble() * 2 - 1) * halfAlong));
-            Vec3 drift = normal.scale(0.01 + random.nextDouble() * 0.025)
-                .add(across.scale((random.nextDouble() * 2 - 1) * 0.01))
-                .add(along.scale((random.nextDouble() * 2 - 1) * 0.01));
-            server.sendParticles(StickyParticleTypes.QUICK_OX_MIST, at.x, at.y, at.z, 0, drift.x, drift.y, drift.z, 1);
+        Vec3 center = box.getCenter();
+        Vec3 half = new Vec3(box.getXsize() / 2, box.getYsize() / 2, box.getZsize() / 2);
+        for (Direction face : Direction.values()) {
+            if (!open.test(face))
+                continue;
+            Vec3 normal = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
+            // two ways across the face
+            Vec3 across = face.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+            Vec3 along = normal.cross(across);
+            double out = extent(half, normal), wide = extent(half, across) * 0.9, deep = extent(half, along) * 0.9;
+            int count = Mth.nextInt(random, FACE_PUFFS_MIN, FACE_PUFFS_MAX);
+            for (int i = 0; i < count; i++) {
+                Vec3 at = center.add(normal.scale(out + 0.05 + random.nextDouble() * 0.1))
+                    .add(across.scale((random.nextDouble() * 2 - 1) * wide))
+                    .add(along.scale((random.nextDouble() * 2 - 1) * deep));
+                Vec3 drift = normal.scale(0.01 + random.nextDouble() * 0.025)
+                    .add(across.scale((random.nextDouble() * 2 - 1) * 0.01))
+                    .add(along.scale((random.nextDouble() * 2 - 1) * 0.01));
+                server.sendParticles(StickyParticleTypes.QUICK_OX_MIST, at.x, at.y, at.z, 0, drift.x, drift.y, drift.z,
+                    1);
+            }
         }
+    }
+
+    /** How far {@code half} (half a box's size) reaches along an axis-aligned unit {@code axis}. */
+    private static double extent(Vec3 half, Vec3 axis) {
+        return Math.abs(axis.x) * half.x + Math.abs(axis.y) * half.y + Math.abs(axis.z) * half.z;
     }
 }

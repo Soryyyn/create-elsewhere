@@ -66,7 +66,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Step 2, wax: Molten Wax and its recipes; Quick Ox on copper (one block, the 3x3 patch, the copper golem; waxed
+ * Step 2, wax: Molten Wax and its recipes; Quick Ox on copper (one block at a time, sneaking too; the copper golem; waxed
  * copper doesn't age); a Linked Controller recorded onto a Wax Cylinder, played back on Redstone Link at the recorded speed
  * and twice as fast, silent when stopped; a Deployer copying the cylinder onto a blank one. Screenshots of the scene,
  * the machines up close and the Frogport's honey tongue tip.
@@ -98,7 +98,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -9 " + (Y - 1) + " -6 9 " + (Y + 6) + " 9 minecraft:air",
                 "fill -9 " + (Y - 1) + " -6 9 " + Y + " 9 minecraft:smooth_stone",
-                // copper walls facing the camera: sprayed once, sprayed three times, waxed then sprayed
+                // copper walls facing the camera: middle block sprayed once (sneaking), three times, waxed then sprayed
                 "fill -7 " + (Y + 1) + " -3 -5 " + (Y + 3) + " -3 minecraft:copper_block",
                 "fill -3 " + (Y + 1) + " -3 -1 " + (Y + 3) + " -3 minecraft:copper_block",
                 "fill 1 " + (Y + 1) + " -3 3 " + (Y + 3) + " -3 minecraft:waxed_copper_block",
@@ -169,7 +169,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             check(failures, uses.equals("50/50 75/75 100/100 49/50 spray_bottle"),
                 "filled 50/75/100, one less per use, then empty: " + uses);
 
-            // copper: the 3x3 patch sprayed once, another three times, a waxed one doesn't age
+            // copper: one block at a time, sneaking too (its neighbours stay), three sprays three stages, waxed doesn't age
             String copper = server.computeOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
@@ -182,12 +182,14 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 // one block alone
                 level.setBlockAndUpdate(new BlockPos(-8, Y + 1, -3), BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:copper_block")).defaultBlockState());
                 use(level, player, StickyItems.QUICK_OX, new BlockPos(-8, Y + 1, -3));
-                return wall(level, -6) + " " + wall(level, -2) + " " + wall(level, 2) + " "
+                return middle(level, -6) + " " + middle(level, -2) + " " + middle(level, 2) + " "
                     + name(level.getBlockState(new BlockPos(-8, Y + 1, -3)).getBlock()) + " "
                     + name(level.getBlockState(new BlockPos(-8, Y + 2, -3)).getBlock());
             });
-            check(failures, copper.equals("exposed_copper oxidized_copper waxed_copper_block exposed_copper air"),
-                "3x3 sprayed once / three times / waxed then sprayed, one block alone: " + copper);
+            check(failures, copper.equals("exposed_copper/copper_block oxidized_copper/copper_block "
+                    + "waxed_copper_block/waxed_copper_block exposed_copper air"),
+                "middle block/neighbour sprayed once sneaking / three times / waxed then sprayed, one block alone: "
+                    + copper);
 
             // the copper golem: sprayed twice ages it two stages, a honeycomb waxes it, then spraying does nothing
             String golem = server.computeOnServer(s -> {
@@ -339,16 +341,16 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 + cylinderPlayer(s).mask());
             check(failures, silent.equals("0 0 0"), "stopped player is silent: " + silent);
 
-            // Quick Ox close-up, a frame a tick: one spray on the lone copper block, then the 3x3 wall beside it
-            // sneaking; mist settles on every block it aged
+            // Quick Ox close-up, a frame a tick: one spray on the lone copper block, then on the middle of the wall
+            // beside it; mist settles all round the block it aged (only the open faces in the wall)
             BlockPos lone = new BlockPos(-8, Y + 1, -3);
             context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
-            String sprayed = sprayClip(context, server, -7.5, Y + 1.4, 0.6, 35, lone, false, "wax_spray_one");
+            String sprayed = sprayClip(context, server, -7.5, Y + 1.4, 0.6, 35, lone, "wax_spray_one");
             check(failures, sprayed.equals("weathered_copper"), "the close-up spray aged the block: " + sprayed);
-            String patch = sprayClip(context, server, -5.5, Y + 2.1, 1.2, 5, new BlockPos(-6, Y + 2, -3), true,
-                "wax_spray_patch");
-            String wall = server.computeOnServer(s -> wall(s.overworld(), -6));
-            check(failures, wall.equals("weathered_copper"), "the sneaking spray aged the whole 3x3 wall: " + wall);
+            sprayClip(context, server, -5.5, Y + 2.1, 1.2, 5, new BlockPos(-6, Y + 2, -3), "wax_spray_wall");
+            String wall = server.computeOnServer(s -> middle(s.overworld(), -6));
+            check(failures, wall.equals("weathered_copper/copper_block"), "the spray in the wall aged that block only: "
+                + wall);
 
         }
         if (!failures.isEmpty())
@@ -362,10 +364,10 @@ public class WaxClientGameTest implements FabricClientGameTest {
 
     /**
      * Stands the player at x, y, z looking north (pitch down), sprays the block's south face with the Quick Ox in hand
-     * (sneaking: the 3x3 patch) and takes a screenshot a tick for {@link #SPRAY_FRAMES} ticks. The block it ends as.
+     * and takes a screenshot a tick for {@link #SPRAY_FRAMES} ticks. The block it ends as.
      */
     private static String sprayClip(ClientGameTestContext context, TestServerContext server, double x, double y,
-        double z, float pitch, BlockPos pos, boolean sneak, String name) {
+        double z, float pitch, BlockPos pos, String name) {
         server.runOnServer(s -> {
             ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
             player.getInventory().setItem(0, new ItemStack(StickyItems.QUICK_OX));
@@ -374,10 +376,8 @@ public class WaxClientGameTest implements FabricClientGameTest {
         context.waitTicks(15);
         String block = server.computeOnServer(s -> {
             ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-            player.setShiftKeyDown(sneak);
             StickyItems.QUICK_OX.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, 0.5), Direction.SOUTH, pos, false)));
-            player.setShiftKeyDown(false);
             return name(s.overworld().getBlockState(pos).getBlock());
         });
         for (int frame = 0; frame < SPRAY_FRAMES; frame++) {
@@ -396,14 +396,10 @@ public class WaxClientGameTest implements FabricClientGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
-    /** The 3x3 wall centred on x: its block if all nine are the same, else "mixed". */
-    private static String wall(ServerLevel level, int x) {
-        Block block = level.getBlockState(new BlockPos(x, Y + 2, -3)).getBlock();
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dy = 1; dy <= 3; dy++)
-                if (!level.getBlockState(new BlockPos(x + dx, Y + dy, -3)).is(block))
-                    return "mixed";
-        return name(block);
+    /** The 3x3 wall centred on x: its middle block and the one left of it, "middle/left". */
+    private static String middle(ServerLevel level, int x) {
+        return name(level.getBlockState(new BlockPos(x, Y + 2, -3)).getBlock()) + "/"
+            + name(level.getBlockState(new BlockPos(x - 1, Y + 2, -3)).getBlock());
     }
 
     private static String name(Block block) {
