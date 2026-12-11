@@ -1,0 +1,26 @@
+# Create: Sticky Situation
+
+A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built, `IDEAS.md` what is not yet. For
+26.3, Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
+
+## Working in this repo
+
+- **Stage only your own files.** Run `git status --short` first, then `git add <paths>`. Never `git add -A` or
+  `git add .`: the user works in the same tree (Blockbench models under `models/`, Aseprite files next to textures),
+  and `-A` once pushed their unfinished Apiary remodel. Anything under `models/` is the user's unless you made it in
+  this session.
+- **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only the classes you
+  touched. Screenshots land in `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once,
+  before a release.
+- **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
+  asked: short texts, colored boxes (`.colored(PonderPalette.X)`).
+- **Looks:** show a block or entity with the `minecraft-block-entity-preview` skill (offline render). Launch the game
+  (`launch-client`) only to play-test or for in-world behaviour. `runClient` includes JEI and MezzConfig (`-Pno_jei`
+  leaves them out); game tests never do.
+
+## Art
+
+- Palettes in `palettes/`: `molten_wax.gpl` for hot wax, `ooze.gpl` for the mod's own ooze and slime (vanilla slimes
+  keep their colours). Copies are in Aseprite's palette folder. New palettes go to both places.
+- Placeholder art uses these palettes, hue-shifted, and starts from the closest vanilla or Create texture.
+- The user repaints placeholders in Aseprite: keep the `.aseprite` next to the `.png`.
