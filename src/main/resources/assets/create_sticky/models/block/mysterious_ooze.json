@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "create:block/honey_still_mysterious_ooze"
+    "particle": "create_sticky:block/mysterious_ooze_still"
   }
 }

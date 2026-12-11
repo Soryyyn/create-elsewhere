@@ -8,8 +8,7 @@
       ],
       "palette_key": "create_sticky:honey_key",
       "permutations": {
-        "molten_wax": "create_sticky:molten_wax",
-        "mysterious_ooze": "create_sticky:mysterious_ooze"
+        "molten_wax": "create_sticky:molten_wax"
       }
     }
   ]

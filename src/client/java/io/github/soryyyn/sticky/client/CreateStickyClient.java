@@ -53,13 +53,13 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MOLTEN_WAX || fluid == StickyFluids.FLOWING_MOLTEN_WAX ? wax : model);
         AllFluidConfigs.fog(StickyFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
-        // Mysterious Ooze: the honey textures again, recoloured in the ooze palette
+        // Mysterious Ooze: its own textures (textures/block/mysterious_ooze_still and _flow)
         AllFluidConfigs.model(StickyFluids.MYSTERIOUS_OOZE);
         net.minecraft.client.renderer.block.FluidModel.Unbaked ooze = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
             new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_mysterious_ooze")),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_sticky", "block/mysterious_ooze_still")),
             new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_mysterious_ooze")),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_sticky", "block/mysterious_ooze_flow")),
             null, null);
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MYSTERIOUS_OOZE || fluid == StickyFluids.FLOWING_MYSTERIOUS_OOZE ? ooze : model);

@@ -341,10 +341,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("cloning_copies");
 
-            // flowing Mysterious Ooze keeps the flow animation of Create's honey it is recoloured from
+            // Mysterious Ooze has its own textures; the flowing one is animated
             context.runOnClient(mc -> {
                 int flow = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
-                    .getSprite(Identifier.parse("create:block/honey_flow_mysterious_ooze")).contents()
+                    .getSprite(Identifier.parse("create_sticky:block/mysterious_ooze_flow")).contents()
                     .getUniqueFrames().size();
                 check(flow == 32, "flowing ooze is animated: " + flow + " frames");
             });
