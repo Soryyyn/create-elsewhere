@@ -1,6 +1,7 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.ooze.CloneSamples;
@@ -49,9 +50,11 @@ import org.slf4j.Logger;
 /**
  * Cloning: the Ooze Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 50 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
- * Mysterious Ooze into ooze copies, waits when crowded, out of ooze or still; copies do not breed or trade, give a
- * quarter of the experience and half the drops. Screenshots: cloning_chamber (a copy growing), cloning_copies (ooze
- * copies next to a real cow, and a pool of Mysterious Ooze).
+ * Mysterious Ooze (piped in from the top only) into ooze copies, bubbling before each comes out, waits when crowded,
+ * out of ooze or still; copies do not breed or trade, give a quarter of the experience and half the drops. The
+ * recipes: a mechanical crafter makes the chamber, the ooze is mixed, sticky things take slimeballs again.
+ * Screenshots: cloning_pour_n and cloning_bubble_n (one a tick, for a video), cloning_copies (ooze copies next to a
+ * real cow, and a pool of Mysterious Ooze).
  */
 public class CloningClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -138,24 +141,49 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(use(s, CHAMBER, full).consumesAction() && chamber(s).mob() == EntityTypes.COW
                     && OozeSyringeItem.samples(player.getMainHandItem()) == null,
                     "a full syringe sets it to cows and is emptied");
-                check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                    Identifier.parse("create_sticky:mixing/mysterious_ooze"))).isPresent(),
-                    "slime balls mix into Mysterious Ooze");
+                check(recipe(s, "create_sticky:mixing/mysterious_ooze"),
+                    "slime balls, experience nuggets and water mix into Mysterious Ooze");
+                check(recipe(s, "create_sticky:mechanical_crafting/cloning_chamber")
+                    && !recipe(s, "create_sticky:cloning_chamber"), "only a mechanical crafter makes the chamber");
+                check(takesSlime(s, "minecraft:sticky_piston") && takesSlime(s, "create:crafting/kinetics/super_glue")
+                    && takesSlime(s, "create:crafting/kinetics/sticker"), "sticky things take slimeballs again");
             });
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_OOZE, 40,
                 "without ooze it waits for ooze");
-            server.runOnServer(s -> check(chamber(s).tank().fill(StickyFluids.MOLTEN_WAX, 1000) == 0
-                && chamber(s).tank().fill(1000) == 1000, "it takes Mysterious Ooze, not other fluids"));
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                check(FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.UP)
+                    && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.NORTH)
+                    && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.DOWN),
+                    "ooze goes in from the top only");
+                check(chamber(s).tank().fill(StickyFluids.MOLTEN_WAX, 1000) == 0, "it takes no other fluid");
+                player(s).setGameMode(GameType.CREATIVE);
+                look(player(s), new Vec3(CHAMBER.getX() + 1.4, CHAMBER.getY() - 0.75, CHAMBER.getZ() + 1.7),
+                    Vec3.atCenterOf(CHAMBER).add(0, -0.1, 0));
+            });
+            // filmed: 1000 mB poured in from the top, 100 mB every 4 ticks
+            boolean pouringSeen = false;
+            for (int i = 0; i < 48; i++) {
+                if (i % 4 == 0 && i < 40)
+                    server.runOnServer(s -> chamber(s).tank().fill(100));
+                if (i == 21)
+                    pouringSeen = context.computeOnClient(mc -> clientChamber(mc).pouring());
+                context.takeScreenshot(String.format("cloning_pour_%03d", i));
+            }
+            check(pouringSeen, "ooze pours in from the top while it is piped in");
+            check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
                 "with ooze it grows a copy");
-            server.runOnServer(s -> {
-                player(s).setGameMode(GameType.CREATIVE);
-                look(player(s), new Vec3(CHAMBER.getX() + 1.9, CHAMBER.getY() - 0.4, CHAMBER.getZ() + 2.1),
-                    Vec3.atCenterOf(CHAMBER));
-            });
-            context.waitTicks(100);
-            context.takeScreenshot("cloning_chamber");
-            waitUntil(context, server, s -> copies(s, EntityTypes.COW).size() == 1, 300, "a copy climbs out");
+            context.waitTicks(30);
+            check(context.computeOnClient(mc -> !clientChamber(mc).pouring()
+                && Math.abs(clientChamber(mc).oozeLevel(1) - 0.5f) < 0.01f), "the ooze shows half full, still");
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
+                "a grown copy bubbles first");
+            check(server.computeOnServer(s -> copies(s, EntityTypes.COW).isEmpty()), "nothing comes out yet");
+            // filmed: the ooze bubbles for a second, then the copy climbs out
+            for (int i = 0; i < 36; i++)
+                context.takeScreenshot(String.format("cloning_bubble_%03d", i));
+            waitUntil(context, server, s -> copies(s, EntityTypes.COW).size() == 1, 40, "then a copy climbs out");
             server.runOnServer(s -> {
                 Mob copy = copies(s, EntityTypes.COW).getFirst();
                 check(chamber(s).tank().millibuckets() == 750, "it used 250 mB: " + chamber(s).tank().millibuckets());
@@ -259,6 +287,9 @@ public class CloningClientGameTest implements FabricClientGameTest {
             "fill -14 " + Y1 + " -16 14 " + (Y + 12) + " 16 minecraft:air",
             setblock(MOTOR, "create:creative_motor[facing=up]"),
             setblock(CHAMBER, "create_sticky:cloning_chamber"),
+            // the pipe the ooze comes down
+            setblock(CHAMBER.above(), "create:fluid_pipe[up=true,down=true]"),
+            setblock(CHAMBER.above(2), "create:fluid_pipe[up=true,down=true]"),
             // a pool of Mysterious Ooze, sunk into the floor
             "fill 8 " + Y + " 9 9 " + Y + " 11 create_sticky:mysterious_ooze",
             "summon minecraft:pig 3 " + Y1 + " 0 {NoAI:1b}",
@@ -293,6 +324,21 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
     private static Mob villagerAt(MinecraftServer s, int x) {
         return mobs(s, EntityTypes.VILLAGER, new AABB(x - 0.9, Y, -1, x + 0.9, Y + 3, 1)).getFirst();
+    }
+
+    private static CloningChamberBlockEntity clientChamber(net.minecraft.client.Minecraft mc) {
+        return (CloningChamberBlockEntity) mc.level.getBlockEntity(CHAMBER);
+    }
+
+    private static boolean recipe(MinecraftServer s, String id) {
+        return s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id))).isPresent();
+    }
+
+    private static boolean takesSlime(MinecraftServer s, String id) {
+        return s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id)))
+            .map(recipe -> recipe.value().placementInfo().ingredients().stream()
+                .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.SLIME_BALL))))
+            .orElse(false);
     }
 
     private static CloningChamberBlockEntity chamber(MinecraftServer s) {

@@ -23,7 +23,8 @@ public final class StickyTransfers {
             ContainerStorage.of(hive.inventory, side == null ? Direction.UP : side), StickyBlockEntityTypes.APIARY);
         FluidStorage.SIDED.registerForBlockEntity((hive, side) -> FluidInventoryStorage.of(hive.honey(), side),
             StickyBlockEntityTypes.APIARY);
-        FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> FluidInventoryStorage.of(chamber.tank(), side),
-            StickyBlockEntityTypes.CLONING_CHAMBER);
+        // ooze goes in from the top only, so a pipe pours it in (and pipes join it only there)
+        FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> side == null || side == Direction.UP
+            ? FluidInventoryStorage.of(chamber.tank(), side) : null, StickyBlockEntityTypes.CLONING_CHAMBER);
     }
 }

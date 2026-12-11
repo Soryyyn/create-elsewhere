@@ -1,7 +1,15 @@
 {
   "type": "create:mixing",
   "ingredients": [
-    "minecraft:slime_ball"
+    "minecraft:slime_ball",
+    "create:experience_nugget"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 20250,
+      "fluid": "minecraft:water"
+    }
   ],
   "fluid_results": [
     {

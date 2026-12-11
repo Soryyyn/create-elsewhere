@@ -5,6 +5,7 @@ import io.github.soryyyn.sticky.hive.HoneyTank;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
@@ -23,24 +24,34 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Grows ooze copies of one mob from Mysterious Ooze ({@link #COST_MB} each), like a spawner that needs no darkness: a
- * copy takes {@link #FAST_TICKS} ticks at {@link #FAST_RPM} RPM and longer the slower it turns, then climbs out within
- * {@link #RANGE} blocks. It waits while {@link #MAX_NEARBY} copies of its mob are around.
+ * Grows ooze copies of one mob from Mysterious Ooze ({@link #COST_MB} each, piped in from the top), like a spawner
+ * that needs no darkness: a copy takes {@link #FAST_TICKS} ticks at {@link #FAST_RPM} RPM and longer the slower it
+ * turns, then the ooze bubbles for {@link #BUBBLE_TICKS} ticks and the copy climbs out within {@link #RANGE} blocks.
+ * It waits while {@link #MAX_NEARBY} copies of its mob are around.
  */
 public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final int CAPACITY_MB = 2000;
     public static final int COST_MB = 250;
     public static final int MAX_NEARBY = 6;
     public static final int RANGE = 4;
+    /** Where the ooze inside sits, in blocks: its floor and its depth when full. */
+    public static final float OOZE_BOTTOM = 1 / 16f;
+    public static final float OOZE_DEPTH = 14 / 16f;
     public static final float FAST_RPM = 256;
     public static final float FAST_TICKS = 200;
+    public static final int BUBBLE_TICKS = 20;
+    /** Sends the ooze level at most this often while it is piped in. */
+    private static final int SYNC_TICKS = 8;
+    /** How long the client keeps the pouring stream after the ooze last rose. */
+    private static final int POUR_TICKS = SYNC_TICKS + 4;
 
-    /** What it is doing, for the goggles and the client's growing copy. */
+    /** What it is doing, for the goggles and the client's bubbling ooze. */
     public enum Status {
-        NO_MOB, NO_SPEED, NO_OOZE, GROWING, CROWDED, NO_ROOM
+        NO_MOB, NO_SPEED, NO_OOZE, GROWING, CROWDED, NO_ROOM, BUBBLING
     }
 
     private final OozeTank tank = new OozeTank(CAPACITY_MB * HoneyTank.MB, this::tankChanged);
@@ -48,8 +59,15 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     private float progress;
     private Status status = Status.NO_MOB;
     private int nextTry;
-    /** Client: the copy drawn growing inside, never ticked. */
-    private @Nullable Entity display;
+    /** Ticks left until the bubbling ooze lets the copy out (0: not bubbling). */
+    private int bubbling;
+    private boolean oozeChanged;
+    private int syncCooldown;
+    /** Client: the ooze level drawn (0..1), last tick's and this tick's, easing after the synced amount. */
+    private float shownBefore;
+    private float shown;
+    private int pouring;
+    private boolean synced;
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(StickyBlockEntityTypes.CLONING_CHAMBER, pos, state);
@@ -69,6 +87,16 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     public Status status() {
         return status;
+    }
+
+    /** Client: the ooze level to draw, 0 (empty) to 1 (full). */
+    public float oozeLevel(float partialTick) {
+        return shownBefore + (shown - shownBefore) * partialTick;
+    }
+
+    /** Client: whether ooze is pouring in from the top right now. */
+    public boolean pouring() {
+        return pouring > 0;
     }
 
     /** A full Ooze Syringe sets the mob and is emptied. */
@@ -93,8 +121,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     private void tankChanged() {
         setChanged();
-        if (level != null && !level.isClientSide())
-            sendData();
+        oozeChanged = true;
     }
 
     private static float step(float speed) {
@@ -104,13 +131,21 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level == null || mob == null)
+        if (level == null)
             return;
         if (level.isClientSide()) {
-            if (status == Status.GROWING)
-                progress = Math.min(1, progress + step(getSpeed()));
+            clientTick();
             return;
         }
+        if (syncCooldown > 0)
+            syncCooldown--;
+        if (oozeChanged && syncCooldown == 0) {
+            oozeChanged = false;
+            syncCooldown = SYNC_TICKS;
+            sendData();
+        }
+        if (mob == null)
+            return;
         if (getSpeed() == 0) {
             setStatus(Status.NO_SPEED);
             return;
@@ -124,6 +159,21 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             progress = Math.min(1, progress + step(getSpeed()));
             return;
         }
+        if (bubbling > 0) {
+            setStatus(Status.BUBBLING);
+            if (--bubbling > 0)
+                return;
+            if (!spawn((ServerLevel) level)) {
+                nextTry = 20;
+                setStatus(Status.NO_ROOM);
+                return;
+            }
+            tank.drain(COST_MB);
+            progress = 0;
+            setStatus(Status.GROWING);
+            sendData();
+            return;
+        }
         if (--nextTry > 0)
             return;
         nextTry = 20;
@@ -131,14 +181,45 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             setStatus(Status.CROWDED);
             return;
         }
-        if (!spawn((ServerLevel) level)) {
+        if (spot((ServerLevel) level) == null) {
             setStatus(Status.NO_ROOM);
             return;
         }
-        tank.drain(COST_MB);
-        progress = 0;
-        setStatus(Status.GROWING);
-        sendData();
+        bubbling = BUBBLE_TICKS;
+        setStatus(Status.BUBBLING);
+        level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.8f,
+            0.7f);
+    }
+
+    private void clientTick() {
+        float target = (float) tank.millibuckets() / CAPACITY_MB;
+        shownBefore = shown;
+        shown += (target - shown) * 0.25f;
+        if (Math.abs(target - shown) < 0.001f)
+            shown = target;
+        if (pouring > 0)
+            pouring--;
+        if (mob == null)
+            return;
+        if (status == Status.GROWING)
+            progress = Math.min(1, progress + step(getSpeed()));
+        if (status == Status.BUBBLING)
+            bubble();
+    }
+
+    /** Client: pops on the ooze's surface while the copy comes out. */
+    private void bubble() {
+        RandomSource random = level.getRandom();
+        double surface = worldPosition.getY() + OOZE_BOTTOM + shown * OOZE_DEPTH;
+        for (int i = 0; i < 2; i++)
+            level.addParticle(ParticleTypes.BUBBLE_POP, worldPosition.getX() + 0.2 + random.nextDouble() * 0.6,
+                surface, worldPosition.getZ() + 0.2 + random.nextDouble() * 0.6, 0, 0.03, 0);
+        if (random.nextInt(3) == 0)
+            level.addParticle(ParticleTypes.ITEM_SLIME, worldPosition.getX() + 0.3 + random.nextDouble() * 0.4,
+                surface, worldPosition.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
+        if (random.nextInt(4) == 0)
+            level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS,
+                0.6f, 0.8f + random.nextFloat() * 0.4f, false);
     }
 
     private void setStatus(Status next) {
@@ -155,43 +236,35 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             entity -> entity.getType() == kind && Cloning.isCopy(entity)).size();
     }
 
-    /** Lets a grown copy out somewhere free around it, as a spawner does (light does not matter). */
-    private boolean spawn(ServerLevel level) {
+    /** Somewhere free around it for a copy, as a spawner looks (light does not matter), or null. */
+    private @Nullable Vec3 spot(ServerLevel level) {
         RandomSource random = level.getRandom();
         for (int attempt = 0; attempt < 8; attempt++) {
             double x = worldPosition.getX() + (random.nextDouble() - random.nextDouble()) * RANGE + 0.5;
             double y = worldPosition.getY() + random.nextInt(3) - 1;
             double z = worldPosition.getZ() + (random.nextDouble() - random.nextDouble()) * RANGE + 0.5;
-            if (!level.noCollision(mob.getSpawnAABB(x, y, z)))
-                continue;
-            if (!(mob.create(level, EntitySpawnReason.SPAWNER) instanceof Mob copy))
-                return false;
-            copy.snapTo(x, y, z, random.nextFloat() * 360, 0);
-            copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.SPAWNER,
-                null);
-            copy.setBaby(false);
-            copy.setPersistenceRequired();
-            Cloning.markCopy(copy);
-            copy.getIndirectPassengers().forEach(Cloning::markCopy);
-            level.addFreshEntityWithPassengers(copy);
-            level.levelEvent(2004, worldPosition, 0);
-            copy.spawnAnim();
-            level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
-            return true;
+            if (level.noCollision(mob.getSpawnAABB(x, y, z)))
+                return new Vec3(x, y, z);
         }
-        return false;
+        return null;
     }
 
-    /** Client: the copy to draw inside, made once per mob. */
-    public @Nullable Entity display() {
-        if (mob == null || level == null)
-            return null;
-        if (display == null || display.getType() != mob) {
-            display = mob.create(level, EntitySpawnReason.LOAD);
-            if (display != null)
-                display.setId(-1);
-        }
-        return display;
+    /** Lets a grown copy out somewhere free around it. */
+    private boolean spawn(ServerLevel level) {
+        Vec3 spot = spot(level);
+        if (spot == null || !(mob.create(level, EntitySpawnReason.SPAWNER) instanceof Mob copy))
+            return false;
+        copy.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360, 0);
+        copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.SPAWNER, null);
+        copy.setBaby(false);
+        copy.setPersistenceRequired();
+        Cloning.markCopy(copy);
+        copy.getIndirectPassengers().forEach(Cloning::markCopy);
+        level.addFreshEntityWithPassengers(copy);
+        level.levelEvent(2004, worldPosition, 0);
+        copy.spawnAnim();
+        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
+        return true;
     }
 
     @Override
@@ -202,15 +275,25 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         tank.write(view.child("Ooze"));
         view.putFloat("Progress", progress);
         view.putInt("Status", status.ordinal());
+        view.putInt("Bubbling", bubbling);
     }
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         mob = view.read("Mob", EntityType.CODEC).orElse(null);
+        int before = tank.millibuckets();
         view.child("Ooze").ifPresent(tank::read);
+        if (clientPacket) {
+            if (synced && tank.millibuckets() > before)
+                pouring = POUR_TICKS;
+            if (!synced)
+                shown = shownBefore = (float) tank.millibuckets() / CAPACITY_MB;
+            synced = true;
+        }
         progress = view.getFloatOr("Progress", 0);
         status = Status.values()[Math.clamp(view.getIntOr("Status", 0), 0, Status.values().length - 1)];
+        bubbling = view.getIntOr("Bubbling", 0);
         if (mob == null)
             status = Status.NO_MOB;
     }
