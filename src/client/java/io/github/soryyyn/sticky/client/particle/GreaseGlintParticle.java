@@ -1,6 +1,5 @@
 package io.github.soryyyn.sticky.client.particle;
 
-import io.github.soryyyn.sticky.grease.Grease;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -11,24 +10,22 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 
 /**
- * A glint of wax on a greased machine: vanilla's waxing glow (same sprites, drift and life), but in a colour of the
- * wax palette ({@link Grease#WAX_PALETTE}) instead of copper wax's orange.
+ * A glint of wax on a greased machine: a small star in the wax palette (textures/particle/grease_glint_*, from
+ * tools/grease_particles.py) that twinkles in and out where it is, flush on one of the machine's faces, and glows
+ * in the dark.
  */
 public class GreaseGlintParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    protected GreaseGlintParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za,
-        SpriteSet sprites) {
-        super(level, x, y, z, xa, ya, za, sprites.first());
+    protected GreaseGlintParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+        super(level, x, y, z, sprites.first());
         this.sprites = sprites;
-        friction = 0.96f;
-        speedUpWhenYMotionIsBlocked = true;
-        quadSize *= 0.75f;
         hasPhysics = false;
-        int color = Grease.WAX_PALETTE[random.nextInt(Grease.WAX_PALETTE.length)];
-        setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f);
-        setParticleSpeed(xa * 0.005, ya * 0.01, za * 0.005);
-        setLifetime(10 + random.nextInt(30));
+        gravity = 0;
+        setParticleSpeed(0, 0, 0);
+        // a sprite pixel a little under a block's pixel
+        quadSize = 0.1f + random.nextFloat() * 0.04f;
+        setLifetime(8 + random.nextInt(7));
         setSpriteFromAge(sprites);
     }
 
@@ -39,8 +36,7 @@ public class GreaseGlintParticle extends SingleQuadParticle {
 
     @Override
     protected int getLightCoords(float partialTick) {
-        return LightCoordsUtil.addSmoothBlockEmission(super.getLightCoords(partialTick),
-            (age + partialTick) / lifetime);
+        return LightCoordsUtil.addSmoothBlockEmission(super.getLightCoords(partialTick), 1);
     }
 
     @Override
@@ -59,7 +55,7 @@ public class GreaseGlintParticle extends SingleQuadParticle {
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z,
             double xa, double ya, double za, RandomSource random) {
-            return new GreaseGlintParticle(level, x, y, z, xa, ya, za, sprites);
+            return new GreaseGlintParticle(level, x, y, z, sprites);
         }
     }
 }

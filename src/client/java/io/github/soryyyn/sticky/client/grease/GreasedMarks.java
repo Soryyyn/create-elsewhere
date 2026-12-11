@@ -9,18 +9,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * While the player holds a Grease Syringe, greased machines sparkle a lot more than their usual glint (see
- * {@link Grease#tick}), with flecks of wax rising off the top, so the machines still to do stand out.
+ * While the player holds a Grease Syringe, greased machines twinkle a lot more than their usual glint (see
+ * {@link Grease#tick}), so the machines still to do stand out.
  */
 public final class GreasedMarks {
-    private static final DustParticleOptions GLINT = new DustParticleOptions(0xEFDA9C, 0.9f);
     private static final int RANGE = 16;
 
     private GreasedMarks() {
@@ -60,11 +59,8 @@ public final class GreasedMarks {
     private static void sparkle(ClientLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(2) != 0)
             return;
-        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
-        double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
-        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.1;
-        level.addParticle(StickyParticleTypes.GREASE_GLINT, x, y, z, 0, 0, 0);
-        level.addParticle(GLINT, pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.1, pos.getY() + 1.05,
-                pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.1, 0, 0.02, 0);
+        Vec3 at = Grease.glintSpot(level, pos, random);
+        if (at != null)
+            level.addParticle(StickyParticleTypes.GREASE_GLINT, at.x, at.y, at.z, 0, 0, 0);
     }
 }

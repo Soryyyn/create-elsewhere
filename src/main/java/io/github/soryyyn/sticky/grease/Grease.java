@@ -7,7 +7,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Wax grease on a machine: it needs a quarter less stress until it has turned {@link #FULL} times. Fast machines eat
@@ -20,9 +23,9 @@ public final class Grease {
     public static final float STRESS_FACTOR = 0.75f;
     /** Below this much left (of a fresh coat) a machine takes new grease. */
     public static final float REGREASE_BELOW = 0.25f;
-    /** The wax palette (palettes/molten_wax.gpl), dark to light: grease glints pick one of these at random. */
-    public static final int[] WAX_PALETTE = {0xC5B481, 0xD9C68E, 0xEFDA9C, 0xF0DDA9, 0xF1E0B5, 0xF2E5CE, 0xF4EAE7,
-        0xF5EFFF};
+    /** The faces a glint can show on: the sides and the top (the bottom is rarely seen). */
+    private static final Direction[] GLINT_FACES = {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST,
+        Direction.WEST};
 
     private Grease() {
     }
@@ -60,16 +63,55 @@ public final class Grease {
             coat(level, machine.getBlockPos());
     }
 
-    /** Glints of wax on every face of a freshly greased machine, as a honeycomb's waxing shows. */
+    /** A fresh coat twinkles all over: a few glints on every face that shows. */
     private static void coat(ServerLevel level, BlockPos pos) {
         RandomSource random = level.getRandom();
-        for (Direction face : Direction.values()) {
-            Vec3 at = Vec3.atCenterOf(pos).relative(face, 0.55);
-            Direction.Axis axis = face.getAxis();
-            level.sendParticles(StickyParticleTypes.GREASE_GLINT, at.x, at.y, at.z, 3 + random.nextInt(3),
-                axis == Direction.Axis.X ? 0 : 0.25, axis == Direction.Axis.Y ? 0 : 0.25,
-                axis == Direction.Axis.Z ? 0 : 0.25, 0);
+        for (Direction face : GLINT_FACES) {
+            if (hidden(level, pos, face))
+                continue;
+            for (int i = 3 + random.nextInt(3); i > 0; i--) {
+                Vec3 at = onFace(level, pos, face, random);
+                level.sendParticles(StickyParticleTypes.GREASE_GLINT, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            }
         }
+    }
+
+    /**
+     * Where a glint shows on a greased machine: a random spot on one of its faces, on the machine's own shape (a
+     * millstone's top is lower than a block's), or null if that face is against a solid block.
+     */
+    public static @Nullable Vec3 glintSpot(Level level, BlockPos pos, RandomSource random) {
+        Direction face = GLINT_FACES[random.nextInt(GLINT_FACES.length)];
+        return hidden(level, pos, face) ? null : onFace(level, pos, face, random);
+    }
+
+    private static boolean hidden(Level level, BlockPos pos, Direction face) {
+        return level.getBlockState(pos.relative(face)).isSolidRender();
+    }
+
+    /** A random spot on {@code face} of the machine's shape, a hair out from it. */
+    private static Vec3 onFace(Level level, BlockPos pos, Direction face, RandomSource random) {
+        VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
+        AABB box = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
+        double x = spread(box.minX, box.maxX, random);
+        double y = spread(box.minY, box.maxY, random);
+        double z = spread(box.minZ, box.maxZ, random);
+        double out = 0.02;
+        switch (face) {
+            case UP -> y = box.maxY + out;
+            case DOWN -> y = box.minY - out;
+            case NORTH -> z = box.minZ - out;
+            case SOUTH -> z = box.maxZ + out;
+            case WEST -> x = box.minX - out;
+            case EAST -> x = box.maxX + out;
+        }
+        return new Vec3(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
+    }
+
+    /** Somewhere between {@code min} and {@code max}, kept off the edges. */
+    private static double spread(double min, double max, RandomSource random) {
+        double margin = Math.min(0.08, (max - min) / 4);
+        return min + margin + random.nextDouble() * (max - min - 2 * margin);
     }
 
     private static void set(KineticBlockEntity machine, float turns) {
@@ -111,12 +153,13 @@ public final class Grease {
             machine.sendData();
     }
 
-    /** Now and then a waxy glint somewhere on the machine. */
+    /** Now and then a waxy glint twinkles on one of the machine's faces. */
     private static void shine(Level level, BlockPos pos) {
         RandomSource random = level.getRandom();
         if (random.nextFloat() > 0.03f)
             return;
-        level.addParticle(StickyParticleTypes.GREASE_GLINT, pos.getX() - 0.05 + random.nextDouble() * 1.1,
-            pos.getY() - 0.05 + random.nextDouble() * 1.1, pos.getZ() - 0.05 + random.nextDouble() * 1.1, 0, 0, 0);
+        Vec3 at = glintSpot(level, pos, random);
+        if (at != null)
+            level.addParticle(StickyParticleTypes.GREASE_GLINT, at.x, at.y, at.z, 0, 0, 0);
     }
 }

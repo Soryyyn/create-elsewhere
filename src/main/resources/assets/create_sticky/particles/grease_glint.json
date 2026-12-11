@@ -1,5 +1,10 @@
 {
   "textures": [
-    "minecraft:glow"
+    "create_sticky:grease_glint_0",
+    "create_sticky:grease_glint_1",
+    "create_sticky:grease_glint_2",
+    "create_sticky:grease_glint_3",
+    "create_sticky:grease_glint_1",
+    "create_sticky:grease_glint_0"
   ]
 }

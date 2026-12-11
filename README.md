@@ -101,7 +101,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   left. Use it on a machine (sneak if
   the machine takes items from your hand) and it needs a quarter less stress until it has turned 10,000 times: about
   39 minutes at 256 RPM, 10 hours at 16 RPM, never while it stands still. It takes a new coat once less than a
-  quarter is left. Goggles show the lower stress and the grease left; greased machines glint with wax (vanilla's waxing glow in the colours of `palettes/molten_wax.gpl`), and sparkle a lot more while you hold a syringe. An empty
+  quarter is left. Goggles show the lower stress and the grease left; greased machines twinkle with wax now and then (a small star in the wax palette, `textures/particle/grease_glint_*.png` from `tools/grease_particles.py`, on the faces that show), and a lot more while you hold a syringe; a fresh coat twinkles all over. An empty
   syringe (crafted on a diagonal, iron nugget top right, glass bottle in the middle, iron sheet bottom left; or
   used up) fills with 250 mB of Molten Wax in a spout, or
   crafted with a honeycomb; the refills only take an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
