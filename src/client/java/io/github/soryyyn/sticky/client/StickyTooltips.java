@@ -22,7 +22,7 @@ public final class StickyTooltips {
             StickyItems.CHORUS_FRAME, StickyItems.COMPASS_FRAME, StickyItems.BUZZER,
             StickyItems.GREASE_SYRINGE, StickyItems.OOZE_SYRINGE, StickyItems.CLONING_CHAMBER, StickyItems.COMB_HIVE, StickyItems.EMPTY_COMB,
             StickyItems.CAPPED_COMB, StickyItems.UNCAPPED_COMB, StickyItems.WAX_CAPPINGS,
-            StickyItems.PATINA_SPRAY, StickyItems.SPRAY_BOTTLE,
+            StickyItems.QUICK_OX, StickyItems.SPRAY_BOTTLE,
             StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_CYLINDER, StickyItems.WAX_RECORDER,
             StickyItems.CYLINDER_PLAYER))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)

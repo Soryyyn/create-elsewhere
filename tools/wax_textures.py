@@ -122,7 +122,7 @@ def front(loaded, light=None):
 def main():
     item = os.path.join(ROOT, 'item')
     block = os.path.join(ROOT, 'block')
-    png(os.path.join(item, 'patina_spray.png'), bottle(True))
+    png(os.path.join(item, 'quick_ox.png'), bottle(True))
     png(os.path.join(item, 'spray_bottle.png'), bottle(False))
     png(os.path.join(item, 'blank_wax_cylinder.png'), cylinder(False))
     png(os.path.join(item, 'wax_cylinder.png'), cylinder(True))

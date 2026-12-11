@@ -163,7 +163,7 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
   fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
-- **Quick Ox** (id `patina_spray`). A spray of quick oxidation: ages copper one stage per spray: one block, the 3x3 patch when sneaking, or the copper golem.
+- **Quick Ox.** A spray of quick oxidation: ages copper one stage per spray: one block, the 3x3 patch when sneaking, or the copper golem.
   Waxed copper doesn't age. 50 uses; the empty Spray Bottle (glass bottle + 2 copper nuggets) fills with 1000 mB of
   water at a spout. An axe still scrapes, as in vanilla.
 - **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
@@ -253,7 +253,7 @@ The numbers are in `StickyConfig`.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
-- Quick Ox (`patina_spray`), Spray Bottle, Blank Wax Cylinder, Wax Cylinder: `textures/item/<name>.png`.
+- Quick Ox, Spray Bottle, Blank Wax Cylinder, Wax Cylinder: `textures/item/<name>.png`.
 - Wax Recorder and Cylinder Player: Create's brass casing (by reference) with our fronts,
   `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
   Player's half shaft at the back is Create's.

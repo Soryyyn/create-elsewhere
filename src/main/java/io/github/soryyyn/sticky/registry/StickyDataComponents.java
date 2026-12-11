@@ -36,8 +36,8 @@ public final class StickyDataComponents {
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
 
     /** Uses left in a Quick Ox. */
-    public static final DataComponentType<Integer> TOOL_USES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("tool_uses"),
+    public static final DataComponentType<Integer> QUICK_OX_USES = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("quick_ox_uses"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
             .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 

@@ -35,7 +35,7 @@ public final class StickyCreativeTab {
                 output.accept(StickyItems.COMPASS_FRAME);
                 output.accept(StickyItems.BUZZER);
                 output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
-                output.accept(StickyItems.PATINA_SPRAY);
+                output.accept(StickyItems.QUICK_OX);
                 output.accept(StickyItems.SPRAY_BOTTLE);
                 output.accept(StickyItems.BLANK_WAX_CYLINDER);
                 output.accept(StickyItems.WAX_RECORDER);

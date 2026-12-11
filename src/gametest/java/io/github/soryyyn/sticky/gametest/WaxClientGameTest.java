@@ -21,7 +21,7 @@ import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity;
 import io.github.soryyyn.sticky.wax.WaxRecording;
-import io.github.soryyyn.sticky.wax.WaxToolItem;
+import io.github.soryyyn.sticky.copper.QuickOxItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -114,7 +114,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 List<String> missing = new ArrayList<>();
                 for (String id : List.of("mixing/molten_wax", "compacting/blank_wax_cylinder",
-                    "filling/patina_spray", "deploying/copy_wax_cylinder"))
+                    "filling/quick_ox", "deploying/copy_wax_cylinder"))
                     if (manager.byKey(ResourceKey.create(Registries.RECIPE, CreateSticky.asResource(id))).isEmpty())
                         missing.add(id);
                 expect(missing, "spray bottle", craft(manager, level, stack(Items.GLASS_BOTTLE),
@@ -129,12 +129,12 @@ public class WaxClientGameTest implements FabricClientGameTest {
 
             // uses: 50, one less per use, the empty bottle after the last
             String uses = server.computeOnServer(s -> {
-                ItemStack spray = new ItemStack(StickyItems.PATINA_SPRAY);
-                ItemStack once = StickyItems.PATINA_SPRAY.useUp(spray);
+                ItemStack spray = new ItemStack(StickyItems.QUICK_OX);
+                ItemStack once = StickyItems.QUICK_OX.useUp(spray);
                 ItemStack last = spray.copy();
-                last.set(StickyDataComponents.TOOL_USES, 1);
-                return WaxToolItem.uses(spray) + " " + WaxToolItem.uses(once) + " "
-                    + BuiltInRegistries.ITEM.getKey(StickyItems.PATINA_SPRAY.useUp(last).getItem()).getPath();
+                last.set(StickyDataComponents.QUICK_OX_USES, 1);
+                return QuickOxItem.uses(spray) + " " + QuickOxItem.uses(once) + " "
+                    + BuiltInRegistries.ITEM.getKey(StickyItems.QUICK_OX.useUp(last).getItem()).getPath();
             });
             check(failures, uses.equals("50 49 spray_bottle"), "50 uses, then empty: " + uses);
 
@@ -143,14 +143,14 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
                 player.setShiftKeyDown(true);
-                use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(-6, Y + 2, -3));
+                use(level, player, StickyItems.QUICK_OX, new BlockPos(-6, Y + 2, -3));
                 for (int i = 0; i < 3; i++)
-                    use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(-2, Y + 2, -3));
-                use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(2, Y + 2, -3));
+                    use(level, player, StickyItems.QUICK_OX, new BlockPos(-2, Y + 2, -3));
+                use(level, player, StickyItems.QUICK_OX, new BlockPos(2, Y + 2, -3));
                 player.setShiftKeyDown(false);
                 // one block alone
                 level.setBlockAndUpdate(new BlockPos(-8, Y + 1, -3), BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:copper_block")).defaultBlockState());
-                use(level, player, StickyItems.PATINA_SPRAY, new BlockPos(-8, Y + 1, -3));
+                use(level, player, StickyItems.QUICK_OX, new BlockPos(-8, Y + 1, -3));
                 return wall(level, -6) + " " + wall(level, -2) + " " + wall(level, 2) + " "
                     + name(level.getBlockState(new BlockPos(-8, Y + 1, -3)).getBlock()) + " "
                     + name(level.getBlockState(new BlockPos(-8, Y + 2, -3)).getBlock());
@@ -165,8 +165,8 @@ public class WaxClientGameTest implements FabricClientGameTest {
                 CopperGolem copperGolem = level.getEntitiesOfClass(CopperGolem.class, new AABB(-9, Y, -6, 9, Y + 6, 9))
                     .getFirst();
                 StringBuilder out = new StringBuilder();
-                for (Item item : List.of(StickyItems.PATINA_SPRAY, StickyItems.PATINA_SPRAY, Items.HONEYCOMB,
-                    StickyItems.PATINA_SPRAY)) {
+                for (Item item : List.of(StickyItems.QUICK_OX, StickyItems.QUICK_OX, Items.HONEYCOMB,
+                    StickyItems.QUICK_OX)) {
                     ItemStack stack = new ItemStack(item);
                     player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                     InteractionResult result = item == Items.HONEYCOMB
@@ -272,7 +272,7 @@ public class WaxClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
                 int slot = 0;
-                for (ItemStack item : List.of(new ItemStack(StickyItems.PATINA_SPRAY),
+                for (ItemStack item : List.of(new ItemStack(StickyItems.QUICK_OX),
                     new ItemStack(StickyItems.SPRAY_BOTTLE), new ItemStack(StickyFluids.MOLTEN_WAX_BUCKET),
                     new ItemStack(StickyItems.BLANK_WAX_CYLINDER), master.copy(), new ItemStack(StickyItems.WAX_RECORDER),
                     new ItemStack(StickyItems.CYLINDER_PLAYER)))
