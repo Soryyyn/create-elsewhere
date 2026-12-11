@@ -307,7 +307,12 @@ public final class FlightPath {
      * by side next to it, right, left, further right...; stacked above their head where there's no room.
      */
     public static Vec3 hoverPoint(Entity player, int slot) {
-        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+        return hoverPoint(player, slot, player.getYRot());
+    }
+
+    /** As {@link #hoverPoint(Entity, int)}, for the player facing {@code facing} (degrees) instead of where they look. */
+    public static Vec3 hoverPoint(Entity player, int slot, float facing) {
+        float yaw = facing * Mth.DEG_TO_RAD;
         Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 across = new Vec3(-ahead.z, 0, ahead.x).scale((slot + 1) / 2 * SLOT_SPACING * (slot % 2 == 1 ? 1 : -1));
         Vec3 face = player.getEyePosition().add(0, -0.5, 0);

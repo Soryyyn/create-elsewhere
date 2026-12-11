@@ -308,9 +308,31 @@ public class HiveClientGameTest implements FabricClientGameTest {
                 "both bees buzz as they fly (volumes): " + buzzing);
             AABB twoAtPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(5, 5, 5);
             waitUntil(context, server, s -> waitingBees(s, twoAtPlayer).size() == 2, 400, "both bees wait at the player");
-            // turning to a bee at the side leaves both where they hover: they don't slip away from the crosshair (quick:
+            // a bee goes to where the player looked when it came: turning while it settles doesn't move its spot (quick:
             // the test's bees wait only 3 seconds)
+            float[] cameFacing = new float[1];
+            server.runOnServer(s -> {
+                ServerPlayer p = player(s);
+                cameFacing[0] = p.getYRot();
+                p.teleportTo(s.overworld(), p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot() - 35, p.getXRot(),
+                    true);
+            });
             context.waitTicks(20);
+            String offSpot = context.computeOnClient(mc -> {
+                List<String> off = new ArrayList<>();
+                for (var entity : mc.level.entitiesForRendering())
+                    if (entity instanceof CourierBee bee && bee.path() != null
+                        && bee.path().has(io.github.soryyyn.sticky.flight.FlightPath.WAITING)) {
+                        Vec3 spot = io.github.soryyyn.sticky.flight.FlightPath.hoverPoint(mc.player, bee.path().slot(),
+                            cameFacing[0]);
+                        double gap = Math.hypot(bee.getX() - spot.x, bee.getZ() - spot.z);
+                        if (gap > 0.15)
+                            off.add(bee.getId() + String.format(java.util.Locale.ROOT, " %.2f off", gap));
+                    }
+                return off.toString();
+            });
+            check(offSpot.equals("[]"), "the bees settle where the player looked when they came: " + offSpot);
+            // turning to a bee at the side leaves both where they hover: they don't slip away from the crosshair
             String beforeTurn = hoverSpots(context);
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);

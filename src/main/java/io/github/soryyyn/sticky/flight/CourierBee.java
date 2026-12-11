@@ -55,6 +55,8 @@ public class CourierBee extends Bee {
      * trails behind a walking player and catches up slowly, so it never sticks to their view.
      */
     private static final double FOLLOW_WALK = 1.5, FOLLOW_RATE = 0.05;
+    /** How much of the way to where the player looks a following bee turns its spot a tick. */
+    private static final float FOLLOW_TURN = 0.04f;
     /** How close to its spot a bee comes to rest. */
     private static final double REST_GAP = 0.08;
     /** A bee given a new place (another curve) goes there, without the slack, this much of the way a tick. */
@@ -79,6 +81,11 @@ public class CourierBee extends Bee {
     private boolean following;
     /** Where the player stood when it came to rest in front of them; null until it does. */
     private @Nullable Vec3 restFrom;
+    /**
+     * Which way its spot is from the player (degrees): where they looked when it came, turned slowly after them only
+     * while it follows. Looking round never moves the spot; NaN while it flies.
+     */
+    private float hoverFacing = Float.NaN;
     /** How far it moved last tick, on the client (for its buzz). */
     private float flightSpeed;
     /** How much of it is honey, 0 to 1: melting through a block, going in and out of a hive. */
@@ -170,17 +177,21 @@ public class CourierBee extends Bee {
             settling = true;
         }
         if (path.hovering(t)) {
-            // in front of the player: it goes to its spot and rests there while they look round (so it can be clicked);
-            // once they walk off it follows lazily, trailing behind
-            Vec3 spot = path.end(level);
+            // in front of the player: it goes to its spot, in front of where they looked when it came, and rests there
+            // while they look round (so it can be clicked); once they walk off it follows lazily, trailing behind
+            Entity player = level.getEntity(path.follow());
+            if (player != null && Float.isNaN(hoverFacing))
+                hoverFacing = player.getYRot();
+            if (!settling && !following && player != null
+                && (restFrom == null || player.position().distanceToSqr(restFrom) > FOLLOW_WALK * FOLLOW_WALK))
+                following = true;
+            if (following && player != null)
+                hoverFacing = Mth.rotLerp(FOLLOW_TURN, hoverFacing, player.getYRot());
+            Vec3 spot = player != null ? FlightPath.hoverPoint(player, path.slot(), hoverFacing) : path.end(level);
             if (hoverAt == null)
                 hoverAt = placed ? lastPos : spot;
             // it goes on from where it hovers: nothing to glide over
             carry = Vec3.ZERO;
-            Entity player = level.getEntity(path.follow());
-            if (!settling && !following && player != null
-                && (restFrom == null || player.position().distanceToSqr(restFrom) > FOLLOW_WALK * FOLLOW_WALK))
-                following = true;
             if (settling || following) {
                 Vec3 gap = spot.subtract(hoverAt);
                 if (gap.length() < REST_GAP) {
@@ -194,6 +205,7 @@ public class CourierBee extends Bee {
             hoverAt = null;
             restFrom = null;
             following = false;
+            hoverFacing = Float.NaN;
         }
         Vec3 offset = carry;
         pos = pos.add(offset);
