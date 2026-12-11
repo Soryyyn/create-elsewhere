@@ -42,6 +42,23 @@ fabricApi {
     }
 }
 
+// Loom empties build/run/clientGameTest before each test run (deleteGameTestRunDir). The screenshots stay: everything
+// else starts afresh, and the last run's screenshots move into screenshots/earlier/<when it ran>.
+tasks.named("deleteGameTestRunDir", Delete) {
+    def runDir = file("build/run/clientGameTest")
+    def screenshots = new File(runDir, "screenshots")
+    setDelete([{ runDir.listFiles()?.findAll { it.name != "screenshots" } ?: [] } as java.util.concurrent.Callable])
+    doFirst {
+        def last = screenshots.listFiles({ it.isFile() } as FileFilter)
+        if (last) {
+            def earlier = new File(screenshots, "earlier/" + new Date(last*.lastModified().max())
+                .format("yyyy-MM-dd_HH-mm-ss"))
+            earlier.mkdirs()
+            last.each { it.renameTo(new File(earlier, it.name)) }
+        }
+    }
+}
+
 // The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
 // the Dock and from taking focus. -PonlyTest=<class> runs one test class. Bees rest and cross dimensions fast in the
 // tests (StickyConfig.FAST_CLOCK); -PrealClock runs them at real speed.
