@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class QuickOxItem extends Item {
     /** How many puffs of mist settle on a block it aged: one block alone, or each block of the 3x3 patch. */
-    private static final int PUFFS = 10, PATCH_PUFFS = 5;
+    private static final int PUFFS = 6, PATCH_PUFFS = 3;
     /** The Swiftness potion it is filled with: the speed effect's colour. */
     private static final int SWIFTNESS = 0x33EBFF;
 
