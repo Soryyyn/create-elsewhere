@@ -139,7 +139,7 @@
   "create_sticky.goggles.cloning_chamber.no_mob": "Empty: use a syringe with 30 samples on it",
   "create_sticky.goggles.cloning_chamber.mob": "Grows %s",
   "create_sticky.goggles.cloning_chamber.ooze": "%s / %s mB Mysterious Ooze",
-  "create_sticky.goggles.cloning_chamber.growing": "%s copies %s%% grown, %ss left",
+  "create_sticky.goggles.cloning_chamber.growing": "Next wave in %ss",
   "create_sticky.goggles.cloning_chamber.no_speed": "Needs rotation",
   "create_sticky.goggles.cloning_chamber.no_ooze": "Needs %s mB Mysterious Ooze for %s copies",
   "create_sticky.goggles.cloning_chamber.crowded": "Waits: %s copies around",
