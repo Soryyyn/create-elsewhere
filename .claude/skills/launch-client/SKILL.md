@@ -1,6 +1,6 @@
 ---
 name: launch-client
-description: Launch the game (Gradle runClient, with JEI) so the user can play-test Create - Sticky Situation. Use when the user types /launch-client or asks to start, launch or open the client or the game.
+description: Launch the game (Gradle runClient, with JEI, saved textures hot-reload with F3+T) so the user can play-test Create - Sticky Situation. Use when the user types /launch-client or asks to start, launch or open the client or the game.
 ---
 
 # Launch the client
@@ -25,10 +25,27 @@ description: Launch the game (Gradle runClient, with JEI) so the user can play-t
    (`mkdir -p "${CLAUDE_JOB_DIR:-$TMPDIR}/tmp"` first if that folder is missing.) runClient adds JEI and MezzConfig
    by itself; add `-Pno_jei` only if the user wants the game without JEI. The window takes about a minute.
 
-3. **Tell the user it is starting**, in one line. Don't poll the log or sleep: the task notification comes when the
-   game closes.
+3. **Start the asset sync**, also in the background (its own Bash call with `run_in_background: true`). The game
+   reads the copy in `build/resources/main` made when it started, not `src`. This copies every asset the user saves
+   (textures, models, blockstates, lang, particles; not the `.ase`/`.aseprite` sources) into that copy within a
+   second, so F3+T in game shows it. It waits for the game to start (after Gradle has copied the resources) and stops
+   when the game closes.
 
-4. **When it closes**, read the end of the log and report in one or two lines: closed normally, or crashed and why.
+   ```bash
+   cd "$(git rev-parse --show-toplevel)" \
+     && for i in $(seq 150); do pgrep -f KnotClient >/dev/null && break; sleep 2; done \
+     && while pgrep -f KnotClient >/dev/null; do
+          rsync -r -c --exclude '*.ase' --exclude '*.aseprite' --exclude '.DS_Store' --out-format='%t synced %n' \
+            src/main/resources/assets/ build/resources/main/assets/ | grep -v '/$'
+          sleep 1
+        done
+   ```
+
+4. **Tell the user it is starting**, in one line, and that saved textures show in game with F3+T (Java changes need a
+   restart). Don't poll the log or sleep: the task notification comes when the game closes.
+
+5. **When it closes**, read the end of the log and report in one or two lines: closed normally, or crashed and why.
+   The sync task ends with it: don't report that one.
 
    ```bash
    grep -E 'Stopping!|Minecraft Crash Report|Caused by|Exception in|BUILD (SUCCESSFUL|FAILED)' "${CLAUDE_JOB_DIR:-$TMPDIR}/tmp/client.log" | tail -20
