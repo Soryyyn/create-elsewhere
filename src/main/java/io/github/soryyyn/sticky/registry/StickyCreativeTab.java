@@ -2,8 +2,6 @@ package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.CreateSticky;
-import com.zurrtum.create.AllItems;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,9 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.ItemStack;
 
 public final class StickyCreativeTab {
@@ -28,30 +23,29 @@ public final class StickyCreativeTab {
             .title(Component.translatable("itemGroup.create_sticky"))
             .icon(() -> new ItemStack(StickyItems.APIARY))
             .displayItems((parameters, output) -> {
+                // the Apiary and what goes in it
                 output.accept(StickyItems.APIARY);
                 output.accept(StickyItems.MECHANICAL_BEE);
                 output.accept(StickyItems.BLAZE_FRAME);
                 output.accept(StickyItems.CHORUS_FRAME);
                 output.accept(StickyItems.COMPASS_FRAME);
                 output.accept(StickyItems.BUZZER);
-                output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
-                output.accept(StickyItems.BLANK_WAX_CYLINDER);
-                output.accept(StickyItems.WAX_RECORDER);
-                output.accept(StickyItems.CYLINDER_PLAYER);
-                output.accept(StickyItems.GREASE_SYRINGE);
-                output.accept(StickyItems.OOZE_SYRINGE);
-                output.accept(StickyItems.CLONING_CHAMBER);
-                output.accept(io.github.soryyyn.sticky.honey.StickyFluids.MYSTERIOUS_OOZE_BUCKET);
+                // honey harvest, comb by comb down to the wax caps
                 output.accept(StickyItems.COMB_HIVE);
                 output.accept(StickyItems.EMPTY_COMB);
                 output.accept(StickyItems.CAPPED_COMB);
                 output.accept(StickyItems.UNCAPPED_COMB);
                 output.accept(StickyItems.WAX_CAPPINGS);
-                // and what the mod works with: what bees make
-                output.accept(Items.HONEY_BOTTLE);
-                output.accept(AllItems.HONEY_BUCKET);
-                output.accept(Items.HONEY_BLOCK);
-                output.accept(Items.HONEYCOMB_BLOCK);
+                // wax, and what is made of it
+                output.accept(StickyFluids.MOLTEN_WAX_BUCKET);
+                output.accept(StickyItems.BLANK_WAX_CYLINDER);
+                output.accept(StickyItems.WAX_RECORDER);
+                output.accept(StickyItems.CYLINDER_PLAYER);
+                output.accept(StickyItems.GREASE_SYRINGE);
+                // cloning
+                output.accept(StickyItems.CLONING_CHAMBER);
+                output.accept(StickyItems.OOZE_SYRINGE);
+                output.accept(StickyFluids.MYSTERIOUS_OOZE_BUCKET);
             })
             .build());
     }

@@ -92,7 +92,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
-  left empty; the items start on the second row.
+  left empty; the items start on the second row. Only the mod's own items, grouped in the order you use them: the
+  Apiary and what goes in it, the honey harvest, wax, cloning.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
 

@@ -24,7 +24,6 @@ public final class StickyItems {
     /** Apiary upgrade: its bees find players (packages addressed to @Name). */
     public static final Item COMPASS_FRAME = register("compass_frame", properties -> new Item(properties.stacksTo(1)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
-    /** Honey's slimeball: whatever sticks or glues (sticky pistons, Stickers, Super Glue, chassis) takes this. */
     /** Cast from Molten Wax; the Wax Recorder records onto it. */
     public static final Item BLANK_WAX_CYLINDER = register("blank_wax_cylinder", Item::new);
     /** A recorded Wax Cylinder: the Cylinder Player plays it. */
