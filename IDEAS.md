@@ -37,15 +37,16 @@ packages carry items only, and a bucket holds 1000 mB and doesn't stack. A large
 tank block.
 
 - **Slime Sheet.** A mechanical press presses a slimeball into a Slime Sheet.
-- **Empty Gel Cube.** 8 Slime Sheets in a ring, the middle slot empty.
+- **Empty Gel Cube.** Copper sheets in a plus (top, bottom, left, right), Slime Sheets in the 4 corners, the middle
+  slot empty. Copper, like Create's other fluid parts.
 - **Filling.** A spout pours a fluid into an Empty Gel Cube on a depot or belt. Any fluid works: water, honey, Molten
   Wax, Mysterious Ooze, lava (a lava cube looks like a small magma cube).
 - **Three sizes,** like slimes. The spout keeps pouring to grow it: small 1000 mB, medium 4000 mB, large 8000 mB. One
   cube per stack.
-- **Emptying.** An item drain empties it. The skin pops and the Slime Sheets are gone.
+- **Emptying.** An item drain empties it. The skin pops: the 4 copper sheets come back, the Slime Sheets are gone.
 - **Only an item.** Placed or thrown, it does nothing.
-- **Looks.** Like a slime: a see-through skin with the fluid, in its own texture, as the inner cube. It wobbles on
-  belts and depots.
+- **Looks.** Like a slime: a see-through skin with the fluid, in its own texture, as the inner cube, and copper bands
+  on its edges like a small fluid tank. It wobbles on belts and depots.
 - **With the rest of the mod.** The Droneport takes Molten Wax cubes, so a port far away refuels by drone, with no
   pipes. The Cloning Chamber takes Mysterious Ooze cubes through a funnel on top. The Buzzer and stock tickers order
   cubes like any item.
