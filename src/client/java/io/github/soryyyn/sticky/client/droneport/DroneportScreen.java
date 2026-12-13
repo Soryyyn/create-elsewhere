@@ -37,7 +37,7 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
     private static final int OUT_X = 80, OUT_Y = 20;
     private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
         Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
-    private static final int LABEL = 0xFF4A3A2A, GHOST = 0x99B89A6A;
+    private static final int LABEL = 0xFF4A3A2A, GHOST = 0x99B89A6A, BLOCKED = 0xFFB0412E;
 
     private EditBox address;
     private String sent = "";
@@ -144,6 +144,11 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
             false);
         graphics.text(font, Component.translatable("create_sticky.droneport.arrived"), 8, DroneportMenu.ARRIVED_Y - 10, LABEL,
             false);
+        if (menu.hatchBlocked()) {
+            Component blocked = Component.translatable("create_sticky.droneport.hatch_blocked");
+            graphics.text(font, blocked, imageWidth - 8 - font.width(blocked), DroneportMenu.WAITING_Y - 10, BLOCKED,
+                false);
+        }
         if (menu.dronesOut() > 0) {
             Component out = Component.translatable("create_sticky.droneport.out_short", menu.dronesOut());
             graphics.text(font, out, OUT_X + (32 - font.width(out)) / 2, OUT_Y + 4, LABEL, false);

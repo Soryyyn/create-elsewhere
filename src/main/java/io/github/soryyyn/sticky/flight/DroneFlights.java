@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -44,6 +45,11 @@ import org.jspecify.annotations.Nullable;
  * unloaded port loads its chunk for a moment, so deliveries never wait for a player to be there.
  */
 public class DroneFlights extends SavedData {
+
+    /** How many ticks before a drone gets to a port that port opens its hatch. */
+    private static final int HATCH_LEAD_TICKS = 12;
+    /** How high over another port's hatch a drone hovers to drop a stack in, in blocks. */
+    private static final double DROP_HEIGHT = 0.9;
 
     private static final Codec<DroneFlights> CODEC =
         DroneFlight.CODEC.listOf().xmap(DroneFlights::new, flights -> List.copyOf(flights.flights.values()));
@@ -80,13 +86,16 @@ public class DroneFlights extends SavedData {
         start(level, port, flight, now);
     }
 
-    /** Plans the first leg now: the flight takes at least as long as the drone needs to fly it. */
+    /**
+     * Plans the first leg now: the flight takes at least as long as the drone needs to fly it. The port opens its hatch
+     * and lifts the drone out on its pad (its renderer, on the same clock as the drone's path).
+     */
     private void start(ServerLevel level, DroneportBlockEntity port, DroneFlight flight, long now) {
         Curves curves = curves(level.getServer(), flight);
         flight.end = Math.max(flight.end, now + curves.naturalTicks());
         flight.leg = time(level.getServer(), flight, curves, now);
         flights.put(flight.id, flight);
-        level.playSound(null, port.getBlockPos(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1, 1);
+        port.signal(DroneportBlockEntity.EVENT_LAUNCH, 0);
         setDirty();
     }
 
@@ -157,6 +166,8 @@ public class DroneFlights extends SavedData {
             arrive(server, flight, now);
             return;
         }
+        if (!flight.hatchCalled && untilEnd <= HATCH_LEAD_TICKS)
+            callHatch(server, flight, (int) untilEnd);
         Leg leg = leg(server, flight, now);
         if (sinceStart < leg.takeoffTicks)
             takeoff(server, flight, leg);
@@ -243,8 +254,9 @@ public class DroneFlights extends SavedData {
     }
 
     /**
-     * Only its own port takes the drone in: at another it drops the stack off on top and turns back. At a player it
-     * flies to its own place in front of them, where it then waits: drones to the same player don't end up in one spot.
+     * Only its own port takes the drone in: at another it hovers over the hatch, drops the stack in and turns back. At a
+     * player it flies to its own place in front of them, where it then waits: drones to the same player don't end up in
+     * one spot.
      */
     private int landingFlags(DroneFlight flight, Destination destination) {
         if (flight.returning)
@@ -254,12 +266,25 @@ public class DroneFlights extends SavedData {
                 flight.waitSlot = freeSlot(flight);
             return FlightPath.slotFlags(flight.waitSlot);
         }
-        return 0;
+        return flight.targetPort != null && flight.pickup == null ? FlightPath.AT_PORT : 0;
+    }
+
+    /**
+     * The port this leg ends at opens its hatch, {@code ticks} before the drone gets there: its own to take it in, or
+     * another to take the stack it drops. Only if the port is loaded (nobody sees it otherwise).
+     */
+    private void callHatch(MinecraftServer server, DroneFlight flight, int ticks) {
+        flight.hatchCalled = true;
+        GlobalPos at = flight.returning ? flight.home : flight.pickup == null ? flight.targetPort : null;
+        ServerLevel level = at == null ? null : server.getLevel(at.dimension());
+        if (level != null && level.isLoaded(at.pos()) && level.getBlockEntity(at.pos()) instanceof DroneportBlockEntity port)
+            port.signal(flight.returning ? DroneportBlockEntity.EVENT_OPEN_HOME : DroneportBlockEntity.EVENT_OPEN_DROP,
+                ticks);
     }
 
     // ---- where the drone is ----
 
-    /** Where the current leg ends: the port's top, or just above the player's head. */
+    /** Where the current leg ends: on its own port's hatch, over another port's, or in front of the player. */
     private record Destination(ServerLevel level, Vec3 pos, @Nullable ServerPlayer player) {
     }
 
@@ -270,8 +295,10 @@ public class DroneFlights extends SavedData {
             ServerLevel level = server.getLevel(flight.pickup.dimension());
             return level == null ? null : new Destination(level, pickupPoint(flight.pickup.pos()), null);
         }
-        if (flight.targetPort != null)
-            return port(server, flight.targetPort);
+        if (flight.targetPort != null) {
+            Destination port = port(server, flight.targetPort);
+            return port == null ? null : new Destination(port.level, port.pos.add(0, DROP_HEIGHT, 0), null);
+        }
         ServerPlayer player = flight.targetPlayer == null ? null : server.getPlayerList().getPlayer(flight.targetPlayer);
         if (player == null || player.isSpectator() || player.isRemoved())
             return null;
@@ -570,7 +597,8 @@ public class DroneFlights extends SavedData {
             packager.heldBox = box;
             packager.notifyUpdate();
         }
-        level.playSound(null, at.pos(), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 0.8f, 1.2f);
+        // the claws close on it
+        level.playSound(null, at.pos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.6f);
         showCargo(level, flight);
         DroneRoutes.Route route = DroneRoutes.resolve(server, at, flight.modules, flight.address);
         FlightTimes.Trip on = route == null ? null : route.trip(at.dimension(), top);
@@ -584,6 +612,7 @@ public class DroneFlights extends SavedData {
         flight.from = top;
         flight.heading = null;
         flight.leg = null;
+        flight.hatchCalled = false;
         flight.start = now;
         flight.end = now + on.ticks();
         setDirty();
@@ -611,6 +640,7 @@ public class DroneFlights extends SavedData {
         flight.from = herePos;
         flight.heading = null;
         flight.leg = null;
+        flight.hatchCalled = false;
         flight.start = now;
         flight.end = now + back.ticks();
         setDirty();
@@ -635,10 +665,11 @@ public class DroneFlights extends SavedData {
             PortDirectory.get(level.getServer()).remove(target);
             return;
         }
-        int before = flight.cargo.getCount();
+        ItemStack dropped = flight.cargo.copy();
         flight.cargo = port.receive(flight.cargo);
-        if (flight.cargo.getCount() < before)
-            level.playSound(null, target.pos(), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1, 1.2f);
+        // the claws let go and the stack falls in through the hatch
+        if (flight.cargo.getCount() < dropped.getCount())
+            port.signal(DroneportBlockEntity.EVENT_DROPPED, BuiltInRegistries.ITEM.getId(dropped.getItem()));
     }
 
     /**
@@ -653,7 +684,7 @@ public class DroneFlights extends SavedData {
         level.getChunk(pos);
         DroneportBlockEntity port = level.getBlockEntity(pos) instanceof DroneportBlockEntity found ? found : null;
         if (port != null && port.landDrone())
-            level.playSound(null, pos, SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
+            port.signal(DroneportBlockEntity.EVENT_LANDED, 0);
         else
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
                 new ItemStack(StickyItems.WAX_DRONE));

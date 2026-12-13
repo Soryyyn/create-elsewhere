@@ -31,10 +31,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Droneport: a box with glass front and back, through which its wax and modules show (the modules
- * stand inside, the Blaze Module left, the Chorus Module in the middle, the Compass Module right, seen from the front);
- * the drones leave through the top. The front faces whoever placed it. Right-click opens its screen; Wax Drones,
- * modules, Molten Wax buckets and name tags go in by hand too.
+ * The Droneport: a brass casing with slim windows all round, through which its wax and the drone docked on the pad
+ * show. The drones go in and out through the hatch on top, its two flaps swinging up and out; the modules plug into
+ * the rim round the hatch (the Blaze Module left, the Chorus Module at the back, the Compass Module right, seen from
+ * the front). The front faces whoever placed it. Right-click opens its screen; Wax Drones, modules, Molten Wax buckets
+ * and name tags go in by hand too.
  */
 public class DroneportBlock extends Block implements IBE<DroneportBlockEntity>, IWrenchable,
     ItemInventoryProvider<DroneportBlockEntity>, FluidInventoryProvider<DroneportBlockEntity> {
@@ -94,6 +95,12 @@ public class DroneportBlock extends Block implements IBE<DroneportBlockEntity>, 
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof DroneportBlockEntity port)
             player.openMenu(port);
         return InteractionResult.SUCCESS;
+    }
+
+    /** Hatch events from the server ({@link DroneportBlockEntity#signal}) go to the port, for its renderer. */
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int event, int param) {
+        return level.getBlockEntity(pos) instanceof DroneportBlockEntity port && port.triggerEvent(event, param);
     }
 
     @Override

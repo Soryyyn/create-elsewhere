@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_sticky:block/droneport"
+    "model": "create_sticky:block/droneport_item"
   }
 }

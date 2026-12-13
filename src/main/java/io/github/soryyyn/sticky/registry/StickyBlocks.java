@@ -16,7 +16,7 @@ public final class StickyBlocks {
     public static final DroneportBlock DRONEPORT = register("droneport", DroneportBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_YELLOW)
-            .sound(SoundType.WOOD)
+            .sound(SoundType.METAL)
             .strength(2.0F)
             .noOcclusion()
             .isSuffocating((state, level, pos) -> false));

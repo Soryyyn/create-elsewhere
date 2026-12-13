@@ -13,6 +13,7 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.flight.DroneFlights;
 import io.github.soryyyn.sticky.flight.DroneRoutes;
+import io.github.soryyyn.sticky.flight.FlightPath;
 import io.github.soryyyn.sticky.flight.FlightTimes;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.honey.StickyFluids;
@@ -25,11 +26,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -51,6 +54,12 @@ import org.jspecify.annotations.Nullable;
  * A Droneport: home to up to {@link DroneportInventory#DRONE_SLOTS} Wax Drones, with a wax tank and slots for its
  * modules, the packages waiting for a drone and what drones brought in ({@link DroneportInventory}).
  *
+ * <p>Drones go in and out through the hatch on top. A pad on a spring lifts a drone out of the wax and the spring pops
+ * it up; drones coming home drop in onto the pad, which sinks back into the wax; drones from other ports hover over the
+ * hatch and drop their stack in. The server tells the clients when ({@link #signal}); the renderer and the sounds run on
+ * those times. A block on the hatch closes the port: it sends nothing and takes nothing in, though its own drones still
+ * melt in through the block.
+ *
  * <p>It opens the packages it gets (from a packager next to it, a funnel, or by hand) and sends one drone per stack in
  * them, to the port or player on the address. Drones also fly to packagers on its network that have no port next to
  * them and take one stack of the package there at a time. What drones bring in lands in the arrived slots, for funnels
@@ -58,6 +67,14 @@ import org.jspecify.annotations.Nullable;
  */
 public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int WAX_MB = 4000;
+    /** Block events: a drone leaves; the hatch opens for a drone coming home, or for one dropping a stack in (the
+     * param: ticks until it gets there); a drone came home; a stack was dropped in (the param: its item's id). */
+    public static final int EVENT_LAUNCH = 1, EVENT_OPEN_HOME = 2, EVENT_OPEN_DROP = 3, EVENT_LANDED = 4,
+        EVENT_DROPPED = 5;
+    /** How long the hatch takes to open or shut, and how long it stays open after a drone left, in ticks. */
+    public static final int HATCH_TICKS = 4, LAUNCH_OPEN_TICKS = 16;
+    /** How long a stack dropped in takes to fall into the wax, in ticks. */
+    public static final int DROP_TICKS = 8;
     /** How long a port waits before sending again after a drone brought something back undelivered. */
     private static final int RETRY_TICKS = 200;
     private static final int MAX_ADDRESS = 64;
@@ -71,11 +88,19 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     /** When each drone home from a trip is rested. Not saved: a rest is short. */
     private final List<Long> resting = new ArrayList<>();
     private long retryAt;
+    /** Whether a block sat on the hatch at the last check: synced, for goggles and the screen. */
+    private boolean hatchBlocked;
     /** Drones of this port out flying: counted on the server, synced for goggles and the screen. */
     private int dronesOut;
     private boolean syncPending;
 
-    /** What the screen shows besides the slots: wax, its capacity, and drones out flying. */
+    // client only: when things happened at the hatch (game times), for the renderer and the sounds
+    private long hatchOpenAt = Long.MIN_VALUE / 2, hatchShutAt = Long.MIN_VALUE / 2;
+    private long launchedAt = Long.MIN_VALUE / 2, homeOpenAt = Long.MIN_VALUE / 2, landedAt = Long.MIN_VALUE / 2;
+    private long droppedAt = Long.MIN_VALUE / 2;
+    private ItemStack dropped = ItemStack.EMPTY;
+
+    /** What the screen shows besides the slots: wax, its capacity, drones out flying, and a blocked hatch. */
     public final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
@@ -83,6 +108,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
                 case 0 -> wax.millibuckets();
                 case 1 -> wax.capacityMillibuckets();
                 case 2 -> dronesOut;
+                case 3 -> hatchBlocked() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -93,7 +119,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
         @Override
         public int getCount() {
-            return 3;
+            return 4;
         }
     };
 
@@ -117,6 +143,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
                 waxLevel = LerpedFloat.linear().startWithValue(fill);
             waxLevel.chase(fill, 0.5f, Chaser.EXP);
             waxLevel.tickChaser();
+            hatchSounds();
         }
         if (syncPending && level != null && !level.isClientSide() && level.getGameTime() % 10 == 0) {
             syncPending = false;
@@ -140,10 +167,16 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             dronesOut = out;
             sendData();
         }
+        boolean blocked = hatchBlocked();
+        if (blocked != hatchBlocked) {
+            hatchBlocked = blocked;
+            sendData();
+        }
         openOwnPackages();
         pullFromPackagers(server);
-        // one drone leaves each time (every half second): drones sent together don't fly as one
-        if (server.getGameTime() >= retryAt && !dispatch(server))
+        // one drone leaves each time (every half second): drones sent together don't fly as one; none through a
+        // blocked hatch
+        if (!blocked && server.getGameTime() >= retryAt && !dispatch(server))
             fetchFromNetwork(server);
         updateDirectory();
     }
@@ -164,8 +197,24 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         return address;
     }
 
+    /** Whether it takes in what drones bring: not while powered or with its hatch blocked. */
     public boolean acceptsPackages() {
-        return acceptsPackages;
+        return acceptsPackages && !hatchBlocked();
+    }
+
+    /** Whether redstone power closes it. */
+    public boolean powered() {
+        return !acceptsPackages;
+    }
+
+    /** Whether a block sits on the hatch: one drones can't get past (anything with a collision shape). */
+    public boolean hatchBlocked() {
+        if (level == null)
+            return false;
+        if (level.isClientSide())
+            return hatchBlocked;
+        BlockPos above = worldPosition.above();
+        return !level.getBlockState(above).getCollisionShape(level, above).isEmpty();
     }
 
     /** Names the port (its address, for what is sent port to port). */
@@ -188,7 +237,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         return module.in(modules());
     }
 
-    /** Where drones leave and land: just above the middle of the port's top. */
+    /** Where drones leave and land: just above the middle of the hatch, where their feet are on the raised pad. */
     public Vec3 launchPoint() {
         return Vec3.atLowerCornerOf(worldPosition).add(0.5, 1.1, 0.5);
     }
@@ -246,11 +295,135 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
     // ---- what comes in ----
 
-    /** Takes what a drone brought; returns what didn't fit (everything while the port is powered). */
+    /** Takes what a drone brought; returns what didn't fit (everything while the port is powered or blocked). */
     public ItemStack receive(ItemStack stack) {
-        if (!acceptsPackages)
+        if (!acceptsPackages())
             return stack;
         return inventory.arrive(stack);
+    }
+
+    // ---- the hatch ----
+
+    /** Tells the clients what happens at the hatch (an {@code EVENT_} and its param), on the server. */
+    public void signal(int event, int param) {
+        if (level != null && !level.isClientSide())
+            level.blockEvent(worldPosition, getBlockState().getBlock(), event, param);
+    }
+
+    @Override
+    public boolean triggerEvent(int event, int param) {
+        if (level == null || event < EVENT_LAUNCH || event > EVENT_DROPPED)
+            return super.triggerEvent(event, param);
+        if (!level.isClientSide())
+            return true;
+        long now = level.getGameTime();
+        switch (event) {
+            case EVENT_LAUNCH -> {
+                launchedAt = now;
+                openHatch(now, LAUNCH_OPEN_TICKS);
+            }
+            case EVENT_OPEN_HOME -> {
+                homeOpenAt = now;
+                openHatch(now, param + 10);
+            }
+            case EVENT_OPEN_DROP -> openHatch(now, param + 10);
+            case EVENT_LANDED -> {
+                landedAt = now;
+                hatchShutAt = Math.max(hatchShutAt, now + 10);
+            }
+            case EVENT_DROPPED -> {
+                droppedAt = now;
+                dropped = new ItemStack(BuiltInRegistries.ITEM.byId(param));
+                hatchShutAt = Math.max(hatchShutAt, now + DROP_TICKS + 2);
+            }
+            default -> {
+            }
+        }
+        return true;
+    }
+
+    /** Opens the hatch now (unless it is open already) and keeps it open {@code ticks} at least. */
+    private void openHatch(long now, int ticks) {
+        if (now >= hatchShutAt)
+            hatchOpenAt = now;
+        hatchShutAt = Math.max(hatchShutAt, now + ticks);
+    }
+
+    /** How open the hatch is at {@code time} (a game time with the partial tick), 0 shut to 1 open; client side. */
+    public float hatchOpen(float time) {
+        float opening = Mth.clamp((time - hatchOpenAt) / HATCH_TICKS, 0, 1);
+        float shutting = Mth.clamp((time - hatchShutAt) / HATCH_TICKS, 0, 1);
+        return opening * (1 - shutting);
+    }
+
+    /**
+     * Where the pad is at {@code time}, 0 down in the wax to 1 up in the hatch, and whether a drone sits on it; client
+     * side. It lifts a drone out to launch, sinks empty and the next one at home shows on it; it rises empty for a drone
+     * coming home and sinks with it.
+     */
+    public Pad pad(float time) {
+        boolean home = drones() > 0;
+        float sinceLaunch = time - launchedAt, sinceOpen = time - homeOpenAt, sinceLanded = time - landedAt;
+        float latest = Math.min(sinceLaunch, Math.min(sinceOpen, sinceLanded));
+        if (latest == sinceLaunch && sinceLaunch < 20) {
+            int lift = FlightPath.LAUNCH_HIDDEN;
+            if (sinceLaunch < lift)
+                return new Pad(ease((sinceLaunch - 2) / (lift - 2)), true);
+            if (sinceLaunch < lift + 2)
+                return new Pad(1, false);
+            return new Pad(1 - ease((sinceLaunch - lift - 2) / (18 - lift)), false);
+        }
+        if (latest == sinceOpen && sinceOpen < 80)
+            return new Pad(ease(sinceOpen / 8) * (1 - ease((sinceOpen - 70) / 8)), false);
+        if (latest == sinceLanded && sinceLanded < 10)
+            return new Pad(1 - ease((sinceLanded - 2) / 8), true);
+        return new Pad(0, home);
+    }
+
+    /** @param height 0 down in the wax to 1 up in the hatch */
+    public record Pad(float height, boolean drone) {
+    }
+
+    /** The stack dropped in through the hatch, and how far it has fallen at {@code time} (0 to 1), or null. */
+    public @Nullable Dropping dropping(float time) {
+        float fallen = (time - droppedAt) / DROP_TICKS;
+        return dropped.isEmpty() || fallen < 0 || fallen >= 1 ? null : new Dropping(dropped, fallen);
+    }
+
+    public record Dropping(ItemStack stack, float fallen) {
+    }
+
+    private static float ease(float x) {
+        x = Mth.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    /**
+     * The hatch's sounds, on the client, at the times the server sent: flaps clanking open and shut, the key wound as
+     * the pad lifts a drone, the spring's boing, a drone settling on the pad, a stack plopping into the wax.
+     */
+    private void hatchSounds() {
+        long now = level.getGameTime();
+        double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 1, z = worldPosition.getZ() + 0.5;
+        if (now == hatchOpenAt)
+            level.playLocalSound(x, y, z, SoundEvents.COPPER_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7f, 1.2f, false);
+        if (now == hatchShutAt)
+            level.playLocalSound(x, y, z, SoundEvents.COPPER_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7f, 1.2f, false);
+        long launch = now - launchedAt;
+        if (launch == 3 || launch == 5 || launch == 7)
+            level.playLocalSound(x, y - 0.4, z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f,
+                1.6f + launch * 0.05f, false);
+        if (launch == FlightPath.LAUNCH_HIDDEN) {
+            level.playLocalSound(x, y, z, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.3f, 1.8f, false);
+            level.playLocalSound(x, y, z, SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.9f, 1.6f, false);
+        }
+        if (now == landedAt)
+            level.playLocalSound(x, y, z, SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.6f, 1.3f, false);
+        if (now == landedAt + 6 || now == droppedAt + DROP_TICKS - 1)
+            level.playLocalSound(x, y - 0.5, z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.8f, 0.7f,
+                false);
+        if (now == droppedAt)
+            level.playLocalSound(x, y + 0.9, z, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5f, 1.7f, false);
     }
 
     /**
@@ -557,9 +730,10 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         view.putString("Address", address);
         view.putBoolean("Accepts", acceptsPackages);
         inventory.write(view);
-        if (clientPacket)
+        if (clientPacket) {
             view.putInt("DronesOut", dronesOut);
-        else
+            view.putBoolean("HatchBlocked", hatchBlocked);
+        } else
             view.putLong("RetryAt", retryAt);
     }
 
@@ -572,9 +746,10 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         loading = true;
         inventory.read(view);
         loading = false;
-        if (clientPacket)
+        if (clientPacket) {
             dronesOut = view.getIntOr("DronesOut", 0);
-        else
+            hatchBlocked = view.getBooleanOr("HatchBlocked", false);
+        } else
             retryAt = view.getLongOr("RetryAt", 0);
     }
 }

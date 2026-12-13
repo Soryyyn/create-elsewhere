@@ -7,19 +7,28 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Droneport.** One block: a box of wooden boards, a beehive gone mechanical, with a glass window front and back
-  (the front faces you when placed). Through it you see the wax filling up (gliding, like in Create's tanks) and
-  the modules standing in it; the drones leave through the top. It houses up to 4 Wax Drones and holds 4000 mB of wax; more throughput means more Droneports.
+- **Droneport.** One block of brass casing (its front faces you when placed), with a slim window in each side: you
+  see the wax filling up (gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
+  hatch, two brass flaps, with the modules plugged into the rim round it. It houses up to 4 Wax Drones and holds
+  4000 mB of wax; more throughput means more Droneports.
   Use it with an empty hand to open its screen: the address on top, the drone and module slots (empty ones show
   faintly what goes there), the wax, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
   Type the port's address there, or name it with a name tag (or place a port item renamed in an anvil). Its network
   is the one of the Stock Link on the packager next to it. Goggles show the address, network, drones home and out,
   wax and modules. Breaking it drops everything in it.
+- **Launch and landing.** To send a drone the hatch opens, the pad lifts it out of the wax, dripping, and a spring pops
+  it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
+  over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
+  into the wax.
+- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles, its screen
+  and the Buzzer say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
+  drones still come home, melting through as wax.
 - **Wax Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
-  Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and you see
-  the stack it carries hanging below it. Back from a trip, a drone rests 10 s before it flies again.
-- **Modules.** The Droneport's upgrades: modules that go inside the port, one in each module slot. Use one on the
-  Droneport (or put it in its slot) and it shows on the port. They count for every drone of that port. Take one out in the
+  Droneport (or put it in a drone slot) to move it in. A drone is about half a bee: a riveted brass frame over a cream
+  wax belly (its tank), two pairs of glass wings, a wind-up key on its back that turns as it flies, and claws holding
+  the stack it carries. It ticks as it buzzes, and wax drips off it. Back from a trip, a drone rests 10 s before it flies again.
+- **Modules.** The Droneport's upgrades: brass plugs, one in each module slot. Use one on the Droneport (or put it in
+  its slot) and it plugs into the rim on top (Blaze left, Chorus at the back, Compass right). They count for every drone of that port. Take one out in the
   screen.
   - **Blaze Module** (2 brass sheets, 2 magma cream): drones fly to and from the Nether.
   - **Chorus Module** (2 brass sheets, 2 phantom membranes, popped chorus fruit): drones fly to and from the End.
@@ -205,25 +214,24 @@ The numbers are in `StickyConfig`.
 ## Replacing the placeholder art
 
 - Blockbench projects of the blocks and the Wax Drone, with their textures, are in `models/` (see its README).
-- Droneport: `assets/create_sticky/models/block/droneport.json` with
-  `textures/block/droneport_{side,top,bottom,front,glass}.png` (the placeholders come from `tools/droneport_textures.py`,
-  which never writes over a file that is there). The model faces north; the blockstate turns it. Front and back are
-  `droneport_front.png` round an open window, with a clear pane (`droneport_glass.png`) set 1 px in; inside, the walls
-  (2 px thick), the bottom board (3 px) and the rim (3 px) look inward. `DroneportRenderer` draws the wax between the
-  walls, just inside the panes, from the bottom board up to its level.
-- Modules in the port: `models/block/droneport_{blaze_module,chorus_module,compass_module}.json` (parts of the multipart
-  `blockstates/droneport.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
-  with `textures/block/droneport_module_{blaze,chorus,compass}.png`: the module face on, its first two columns also its
-  ends seen through the glass.
-- Wax Drone: `textures/item/wax_drone.png`. The module items: `textures/item/{blaze,chorus,compass}_module.png`,
-  each its module's block face (`droneport_module_<kind>.png`) held face-on with the top bar's lugs sticking out; after
-  repainting a face, `frame_item` in `tools/drone_textures.py` makes its item again. The Droneport screen:
-  `textures/gui/droneport.png` (176x214 of a 256x256 sheet; the slots sit where `DroneportMenu` puts them). All written by
-  `tools/drone_textures.py`.
-- The flying Wax Drone is the vanilla bee recoloured as the game loads (`WaxDroneTextures`): every vanilla
-  bee colour (`textures/palettes/drone_key.png`) becomes the one in `textures/palettes/drone_brass.png`, both from
-  `tools/drone_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
-  `textures/entity/wax_drone/<vanilla name>.png` (for example `bee_angry.png`).
+- Droneport: `models/block/droneport.json` (the casing: floor, four walls with a window each and the rim round the
+  open hatch) and `droneport_item.json` (the same, hatch shut), with Create's brass casing and
+  `textures/block/droneport_{side,top}.png`; the parts `DroneportRenderer` moves are in `models/block/droneport/`:
+  `hatch_left`, `hatch_right` (`droneport_hatch.png`), `pad` (`droneport_pad.png`) and `spring`
+  (`droneport_spring.png`). The models and `blockstates/droneport.json` come from `tools/droneport_model.py` (edit it,
+  not them), the textures from `tools/droneport_textures.py` (which keeps a repainted one unless `--force`). The
+  models face north; the blockstate turns them. The renderer draws the wax inside the walls, from the floor (y 2) up to
+  the rim (y 14), and the docked drone on the pad.
+- Modules in the port: `models/block/droneport/module_{blaze,chorus,compass}.json` (parts of the multipart), plugs in
+  the rim, with `textures/block/droneport_module_{blaze,chorus,compass}.png` (the top at x/y 4-7, rows 0-1 the sides).
+  The module items: `textures/item/{blaze,chorus,compass}_module.png`, from `tools/droneport_textures.py` too.
+- Wax Drone: `textures/item/wax_drone.png`; the Droneport screen: `textures/gui/droneport.png` (176x214 of a 256x256
+  sheet; the slots sit where `DroneportMenu` puts them). Both written by `tools/drone_textures.py`.
+- The flying Wax Drone: `WaxDroneModel` with `textures/entity/wax_drone/wax_drone.png` (32x32, also from
+  `tools/drone_textures.py`). The game recolours it for the other coats as it loads (`WaxDroneTextures`): every
+  colour in it (`textures/palettes/drone_key.png`) becomes the one in `drone_nether.png`, `drone_end.png` or
+  `drone_wax.png`, all from `tools/drone_palette.py` (one hue-shifted ramp per part: brass, wax, iron, glass, lens).
+  After repainting the texture, run that tool again. Own textures win: `textures/entity/wax_drone/{nether,end,wax}/wax_drone.png`.
 - Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
@@ -242,14 +250,13 @@ The numbers are in `StickyConfig`.
   `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3
   the top). The combs and cappings: `textures/item/{empty,capped,uncapped}_comb.png`, `textures/item/wax_cappings.png`.
   All written by `tools/harvest_textures.py`.
-- Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a hive box: wooden
-  frame with brass corners, honey-glazed wax banner, the dark hive with a faint honeycomb for the stock, a wax shelf
-  for the order, wax cells for the bees, a honey Send button over a plaque for the flight time, the entrance at the
-  bottom). The screen is the top 256x196; below it are the sprites (tab and open tab, Send to me hovered,
-  the network lights, a Hives tab row's wax plate and its unlink cross), listed at the top of the tool, used by
-  `BuzzerScreen`. The screen draws the rest: Create's
-  honey in the tank, moving as in the world, the drop running down the frame, a Wax Drone buzzing in the bee
-  cell (sitting still when none are at home) and the hives' frames.
+- Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
+  dark boards in a brass rim, a brass nameplate banner with hot wax dripping over it, the dark port with faint boards
+  for the stock, a wax shelf for the order, three sprung pads in wax for the drones, a wax Send button over a plaque
+  for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites (tab and open
+  tab, Send to me hovered, the network lights, a Ports tab row's wax plate and its unlink cross), listed at the top of
+  the tool, used by `BuzzerScreen`. The screen draws the rest: the Molten Wax in the tank, moving as in the world, the
+  drop running down the frame, a Wax Drone on a pad (sitting still when none are at home) and the ports' modules.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
@@ -282,7 +289,7 @@ python3 -I tools/block_preview.py out.png create_sticky:droneport --views all   
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
 python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_sticky:wax_bit'
                                                                     # a scene: entity, item and particles
-python3 -I tools/drone_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
+python3 -I tools/drone_palette.py --preview out.png      # the Wax Drone in each coat
 ```
 
 `tools/block_preview.py` draws block models as the game does (blockstates, parents, rotations, UVs, side shading,

@@ -34,9 +34,9 @@ import org.jspecify.annotations.Nullable;
  * goes away by itself as soon as nothing moves it anymore.
  * <p>
  * The client flies it along the same path itself, between the server's updates: it turns towards where it flies,
- * banks into curves and tips its nose up as it climbs, the stack swings below it, and it leaves a trail (wax drops;
- * flames with Blaze Module, purple sparkles with Chorus Module; a portal swirl where it leaves for or
- * comes from another dimension).
+ * banks into curves and tips its nose up as it climbs, the stack swings in its claws, its key ticks, and it leaves a
+ * trail (wax drips; flames with Blaze Module, purple sparkles with Chorus Module; a portal swirl where it leaves for
+ * or comes from another dimension).
  */
 public class WaxDrone extends Bee {
     private static final EntityDataAccessor<ItemStack> CARGO =
@@ -92,7 +92,7 @@ public class WaxDrone extends Bee {
     private float facing = Float.NaN;
     /** How far it moved last tick, on the client (for its buzz). */
     private float flightSpeed;
-    /** How much of it is wax, 0 to 1: melting through a block, going in and out of a port. */
+    /** How much of it is wax, 0 to 1: melting through a block. */
     private float wax, waxO;
     /** How far it has changed from its path's {@link FlightPath#fromCoat} to its {@link FlightPath#toCoat}. */
     private float coatShift, coatShiftO;
@@ -104,6 +104,8 @@ public class WaxDrone extends Bee {
     private Vec3 carry = Vec3.ZERO;
     /** Ticks until the next seeping sound while it melts through a block. */
     private int seep;
+    /** Ticks until its key ticks again. */
+    private int keyTick;
 
     public WaxDrone(EntityType<? extends WaxDrone> type, Level level) {
         super(type, level);
@@ -264,11 +266,17 @@ public class WaxDrone extends Bee {
             splash(lastPos, pos, inside);
         if (inBlock && !inside)
             sinceOut = 0;
-        // inside: wax seeping through the block, a slow gurgle
+        // inside: hot wax bubbling softly through the block
         if (placed && inside && --seep <= 0) {
-            seep = 5 + getRandom().nextInt(4);
-            level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 0.6f,
-                0.5f + getRandom().nextFloat() * 0.2f, false);
+            seep = 4 + getRandom().nextInt(4);
+            level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.NEUTRAL,
+                0.5f, 0.6f + getRandom().nextFloat() * 0.3f, false);
+        }
+        // the wind-up key ticks as it unwinds, quietly
+        if (placed && !inside && !path.hidden(t) && --keyTick <= 0) {
+            keyTick = 7;
+            level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.1f,
+                1.9f + getRandom().nextFloat() * 0.1f, false);
         }
         inBlock = inside;
         flightSpeed = placed ? (float) pos.distanceTo(lastPos) : 0;
@@ -279,12 +287,14 @@ public class WaxDrone extends Bee {
         if (sinceOut < MELTED_AFTER + SET_TICKS)
             sinceOut++;
         waxO = wax;
-        wax = Math.max(melted, path.wax(t));
+        wax = melted;
         coatShiftO = placed ? coatShift : path.coatShift(t);
         coatShift = path.coatShift(t);
         if (meltIn > 0 && getRandom().nextFloat() < 0.25f)
-            level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + getRandom().nextGaussian() * 0.12, pos.y + 0.1,
-                pos.z + getRandom().nextGaussian() * 0.12, 0, 0, 0);
+            drip(pos, 0.12);
+        // just lifted out of the wax in its port: wax runs off it
+        if (path.dripping(t) && !path.hidden(t) && getRandom().nextFloat() < 0.5f)
+            drip(pos, 0.1);
 
         drawScaleO = drawScale;
         drawScale = inside ? 0 : path.scale(t);
@@ -311,6 +321,13 @@ public class WaxDrone extends Bee {
         trail(path, t, pos, speed);
     }
 
+    /** A drop of wax falling off the drone's belly, {@code spread} round its middle. */
+    private void drip(Vec3 pos, double spread) {
+        RandomSource random = getRandom();
+        level().addParticle(StickyParticleTypes.WAX_BIT, pos.x + random.nextGaussian() * spread, pos.y + 0.08,
+            pos.z + random.nextGaussian() * spread, 0, -0.02, 0);
+    }
+
     /** Specks of wax, a pixel each, that come off the drone while it is wax: more the more of it is. */
     private void specks(Vec3 pos, Vec3 speed) {
         if (wax < 0.3f || drawScale < 0.3f)
@@ -333,9 +350,8 @@ public class WaxDrone extends Bee {
         Level level = level();
         RandomSource random = getRandom();
         Vec3 behind = pos.add(0, 0.3, 0).subtract(speed.scale(0.6));
-        if (!cargo().isEmpty() && random.nextFloat() < 0.08f)
-            level.addParticle(ParticleTypes.FALLING_HONEY, pos.x + random.nextGaussian() * 0.1, pos.y - 0.05,
-                pos.z + random.nextGaussian() * 0.1, 0, 0, 0);
+        if (random.nextFloat() < 0.04f)
+            drip(pos, 0.08);
         if (path.has(FlightPath.FIRE) && random.nextFloat() < 0.8f)
             level.addParticle(ParticleTypes.SMALL_FLAME, behind.x + random.nextGaussian() * 0.12,
                 behind.y + random.nextGaussian() * 0.12, behind.z + random.nextGaussian() * 0.12, 0, 0.01, 0);
@@ -407,18 +423,20 @@ public class WaxDrone extends Bee {
             level.addParticle(StickyParticleTypes.WAX_SPLAT, drops.x, drops.y, drops.z, out.x, out.y, out.z);
         }
         for (int i = 0; i < 3; i++)
-            level.addParticle(ParticleTypes.FALLING_HONEY, drops.x + random.nextGaussian() * 0.2,
-                drops.y + random.nextGaussian() * 0.15, drops.z + random.nextGaussian() * 0.2, 0, 0, 0);
-        // a wet squelch, deep going in and higher coming out, loud enough to hear from a way off (16 blocks a volume)
-        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.NEUTRAL, 1.5f,
-            (in ? 0.6f : 1.0f) + random.nextFloat() * 0.15f, false);
-        level.playLocalSound(at.x, at.y, at.z, in ? SoundEvents.HONEY_BLOCK_FALL : SoundEvents.HONEY_BLOCK_PLACE,
-            SoundSource.NEUTRAL, 1.2f, (in ? 0.7f : 1.15f) + random.nextFloat() * 0.1f, false);
-        level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.NEUTRAL, 1.0f,
-            in ? 0.8f : 1.2f, false);
-        if (!in)
-            level.playLocalSound(at.x, at.y, at.z, SoundEvents.BEEHIVE_DRIP, SoundSource.NEUTRAL, 1.0f,
+            level.addParticle(StickyParticleTypes.WAX_BIT, drops.x + random.nextGaussian() * 0.2,
+                drops.y + random.nextGaussian() * 0.15, drops.z + random.nextGaussian() * 0.2, 0, -0.02, 0);
+        // hot wax: a hiss going in, a drip coming out, loud enough to hear from a way off (16 blocks a volume)
+        if (in) {
+            level.playLocalSound(at.x, at.y, at.z, SoundEvents.LAVA_EXTINGUISH, SoundSource.NEUTRAL, 0.6f,
+                1.3f + random.nextFloat() * 0.2f, false);
+            level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_FALL, SoundSource.NEUTRAL, 1.0f,
+                0.7f + random.nextFloat() * 0.1f, false);
+        } else {
+            level.playLocalSound(at.x, at.y, at.z, SoundEvents.POINTED_DRIPSTONE_DRIP_LAVA, SoundSource.NEUTRAL, 1.2f,
                 0.9f + random.nextFloat() * 0.2f, false);
+            level.playLocalSound(at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_PLACE, SoundSource.NEUTRAL, 0.8f,
+                1.15f + random.nextFloat() * 0.1f, false);
+        }
     }
 
     /** A stain of wax on the face {@code hit}, with a few smaller ones sprayed round it on the same face. */
@@ -446,7 +464,6 @@ public class WaxDrone extends Bee {
         }
     }
 
-    /** How much of it is wax, 0 to 1. */
     /** How far it moved last tick, in blocks (on the client). */
     public float flightSpeed() {
         return flightSpeed;
@@ -457,6 +474,7 @@ public class WaxDrone extends Bee {
         return inBlock;
     }
 
+    /** How much of it is wax, 0 to 1. */
     public float wax(float partial) {
         return Mth.lerp(partial, waxO, wax);
     }
@@ -489,7 +507,7 @@ public class WaxDrone extends Bee {
         drawScale = drawScaleO = 1;
     }
 
-    /** How big it is drawn: it pops out of ports, goes into them and shrinks away in the sky. */
+    /** How big it is drawn: nothing while its port lifts it out, and it shrinks away in the sky. */
     public float drawScale(float partial) {
         return Mth.lerp(partial, drawScaleO, drawScale);
     }

@@ -1,18 +1,28 @@
-"""Writes the Droneport's placeholder textures (plain shapes, to be replaced by real art). Run: python3 -I tools/droneport_textures.py
+"""Writes the Droneport's placeholder textures and its modules' item textures, made from Create's brass casing (read
+from the Create jar in the Gradle cache: only what is made from it is written). To be replaced by real art.
+Run: python3 -I tools/droneport_textures.py [--force]
 
-A beehive gone mechanical: one wooden box of boards, held by brass corner straps, under an andesite rim. Front and
-back are open frames (droneport_front.png) with a clear glass pane set 1 px in (droneport_glass.png), so the wax filling
-it and the port frames standing in it show; the drones leave through the entrance on top. Each port frame has its own face (droneport_module_<frame>.png): comb in a frame whose
-bars show which frame it is. Shades lean red as they darken (warm) or blue (cool andesite and glass). Files that
-already exist are never written over: they may have been repainted. (The joined-edge code is from the old multiblock
-port; only the lone block's tiles are written.)
+A brass casing machine. Slim windows in its sides (droneport_side.png) show the wax inside and the drone docked on the
+pad; the rim on top (droneport_top.png) holds the hatch, two brass flaps (droneport_hatch.png), and a socket for each
+module. The pad (droneport_pad.png) rides on an iron spring (droneport_spring.png). Each module is a brass plug with a
+coloured core: its face in the rim (droneport_module_<kind>.png) and its item (item/<kind>_module.png). Warm shades lean
+red as they darken, cool ones (glass, iron) blue. Files that already exist are kept (they may have been repainted),
+unless --force.
 """
+import glob
 import os
 import struct
+import sys
+import zipfile
 import zlib
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                    'create_sticky', 'textures', 'block')
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from png_read import decode  # noqa: E402
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEXTURES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures')
+ROOT = os.path.join(TEXTURES, 'block')
 
 
 def png(path, rows):
@@ -32,194 +42,177 @@ def hexc(value, alpha=255):
     return ((value >> 16) & 255, (value >> 8) & 255, value & 255, alpha)
 
 
-# connected texture bits, as Create's rectangle CT types use them: which way the face joins its neighbours
-UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8
-# tile n of a connected texture folder -> joined directions (RectangleCTType / RectangleWithoutSingleCTType)
-RECTANGLE = [2, 10, 14, 6, 3, 11, 15, 7, 1, 9, 13, 5, 8, 12, 4]
-RECTANGLE_WITHOUT_SINGLE = [10, 14, 6, 11, 15, 7, 9, 13, 5]
-
-WOOD, WOOD_LIGHT, WOOD_DARK, WOOD_SEAM = hexc(0xC8914A), hexc(0xE2B467), hexc(0x9C5F2C), hexc(0x5C2F17)
-BRASS, BRASS_LIGHT, BRASS_DARK = hexc(0xE0B24A), hexc(0xF8DC86), hexc(0x9A5A1E)
-STONE, STONE_LIGHT, STONE_DARK = hexc(0xA3A59E), hexc(0xC6C8C2), hexc(0x666B78)
-BOARD, BOARD_LIGHT = hexc(0x7A4A24), hexc(0xA06E3C)
-HOLE = hexc(0x241008)
-GLASS, GLASS_SHINE = hexc(0xD8ECF2, 70), hexc(0xF4FBFF, 160)
-
-
-def boards(x, y):
-    """Horizontal boards 4 px high, a dark seam under each; the grain repeats every 16 px so joined boxes run on."""
-    if y % 4 == 3:
-        return WOOD_DARK
-    if y % 4 == 0 and (x * 3 + y) % 5 == 0:
-        return WOOD_LIGHT
-    if (x * 7 + y * 5) % 17 == 0:
-        return WOOD_DARK
-    return WOOD
-
-
-def droneport_side(joined=0, sight=False):
-    """One box per block: boards, a seam between stacked boxes, brass straps on the port's outer corners, the andesite
-    rim along its top, the entrance slit and landing board along its bottom (and with sight, a sight glass up every
-    column, from the old multiblock port)."""
-    rows = [[boards(x, y) for x in range(16)] for y in range(16)]
-    for x in range(16):
-        rows[0][x] = WOOD_SEAM
-    top = 0 if joined & UP else 3
-    bottom = 15 if joined & DOWN else 9
-    # the sight glass: glass in a brass frame, closed where the column ends
-    for y in range(top, bottom + 1 if sight else top):
-        rows[y][6], rows[y][9] = BRASS_LIGHT, BRASS_DARK
-        rows[y][7] = GLASS_SHINE if y % 6 == 1 else GLASS
-        rows[y][8] = GLASS
-    if sight and not joined & UP:
-        for x in range(6, 10):
-            rows[top][x] = BRASS_LIGHT
-    if sight and not joined & DOWN:
-        for x in range(6, 10):
-            rows[bottom][x] = BRASS_DARK
-    if not joined & UP:
-        for x in range(16):
-            rows[0][x], rows[1][x], rows[2][x] = STONE_LIGHT, STONE, STONE_DARK
-    if not joined & DOWN:
-        lo = 0 if joined & LEFT else 3
-        hi = 15 if joined & RIGHT else 12
-        for x in range(16):
-            rows[13][x], rows[14][x], rows[15][x] = BOARD_LIGHT, BOARD, BOARD
-            if lo <= x <= hi:
-                rows[11][x] = HOLE
-                rows[12][x] = HOLE
-                rows[10][x] = BRASS_DARK
-    first = 0 if joined & UP else 3
-    last = 15 if joined & DOWN else 12
-    for y in range(first, last + 1):
-        rivet = y % 8 == 5
-        if not joined & LEFT:
-            rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if rivet else BRASS
-        if not joined & RIGHT:
-            rows[y][14], rows[y][15] = BRASS_LIGHT if rivet else BRASS, BRASS_DARK
-    return rows
-
-
-def droneport_top(joined=0, entrance=False):
-    """The roof: boards in an andesite rim along the port's outer edges, brass bolts at its corners, and the upper
-    entrance (where the drones fly from) in the middle."""
-    rows = [[boards(x, y) for x in range(16)] for y in range(16)]
-    for y in range(16):
-        for x in range(16):
-            edges = []
-            if not joined & UP:
-                edges.append(y)
-            if not joined & DOWN:
-                edges.append(15 - y)
-            if not joined & LEFT:
-                edges.append(x)
-            if not joined & RIGHT:
-                edges.append(15 - x)
-            d = min(edges, default=16)
-            if d == 0:
-                rows[y][x] = STONE_DARK
-            elif d == 1:
-                rows[y][x] = STONE
-            elif d == 2:
-                rows[y][x] = STONE_LIGHT
-    corners = [(cx, cy) for cx, side_x in ((3, LEFT), (11, RIGHT)) for cy, side_y in ((3, UP), (11, DOWN))
-               if not joined & side_x and not joined & side_y]
-    for cx, cy in corners:
-        rows[cy][cx], rows[cy][cx + 1] = BRASS_LIGHT, BRASS
-        rows[cy + 1][cx], rows[cy + 1][cx + 1] = BRASS, BRASS_DARK
-    if entrance:
-        for y in range(5, 11):
-            for x in range(5, 11):
-                ring = x in (5, 10) or y in (5, 10)
-                rows[y][x] = (BRASS_DARK if y == 10 or x == 10 else BRASS_LIGHT if y == 5 or x == 5 else BRASS) \
-                    if ring else HOLE
-    return rows
-
-
-def droneport_bottom(joined=0):
-    """The bottom board: dark planks with a frame along the port's outer edges."""
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            edge = (not joined & UP and y == 0) or (not joined & DOWN and y == 15) \
-                or (not joined & LEFT and x == 0) or (not joined & RIGHT and x == 15)
-            row.append(WOOD_SEAM if edge else BOARD_LIGHT if (x * 7 + y) % 13 == 0 else BOARD)
-        rows.append(row)
-    return rows
-
-
 CLEAR = (0, 0, 0, 0)
-SHINE, SHINE_FAINT = hexc(0xF4FBFF, 110), hexc(0xE8F4FA, 60)
-# the window in the front and back, in pixels: inside the brass straps, between the rim and the bottom board
-WINDOW_X, WINDOW_Y = range(2, 14), range(3, 13)
-
-
-def droneport_front():
-    """Front and back: the side's andesite rim, bottom board and brass straps round an open window (see-through
-    pixels, alpha 0), where the glass pane sits 1 px further in."""
-    rows = droneport_side()
-    for y in WINDOW_Y:
-        for x in WINDOW_X:
-            rows[y][x] = CLEAR
-    for y in WINDOW_Y:
-        rows[y][0], rows[y][1] = BRASS_DARK, BRASS_LIGHT if y % 8 == 5 else BRASS
-        rows[y][14], rows[y][15] = BRASS_LIGHT if y % 8 == 5 else BRASS, BRASS_DARK
-    return rows
-
-
-def droneport_glass():
-    """The pane in the window: clear, only two shine streaks across its top left (the model shows x 2..14,
-    y 3..13 of it)."""
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    for x, y in ((6, 4), (5, 5), (4, 6), (3, 7)):
-        rows[y][x] = SHINE
-    for x, y in ((8, 4), (7, 5), (6, 6)):
-        rows[y][x] = SHINE_FAINT
-    return rows
-
-
-# a port frame's bars and the comb it holds, dark -> light: warm shades lean red, cool ones blue
-FRAMES = {
-    'blaze': ([hexc(0x8A2E04), hexc(0xE07A10), hexc(0xFFC02C), hexc(0xFFF07A)],
-              [hexc(0x6E1408), hexc(0xC03A10), hexc(0xF27A1C), hexc(0xFFC048)]),
-    'chorus': ([hexc(0x3E2266), hexc(0x74468E), hexc(0xA674B4), hexc(0xD0A8D8)],
-               [hexc(0x4A3A86), hexc(0x8070BE), hexc(0xBCAAE6), hexc(0xEEE2FA)]),
-    'compass': ([hexc(0x1C3E3A), hexc(0x2C6A3C), hexc(0x4E9A3A), hexc(0x8CC850)],
-                [hexc(0x24483A), hexc(0x3E7634), hexc(0x6AA640), hexc(0xA8D670)]),
+# Create's brass casing, light -> dark, and its dark wood panel
+BRASS = [hexc(0xFFEB8C), hexc(0xF7CB6C), hexc(0xE4B763), hexc(0xCEA05A), hexc(0x9E6947), hexc(0x724731),
+         hexc(0x592424)]
+WOOD = hexc(0x3A2411)
+IRON = [hexc(0xD8DCE4), hexc(0x9C9CAA), hexc(0x6B6878), hexc(0x3E3A48)]
+GLASS, GLASS_SHINE = hexc(0xCFE6EE, 64), hexc(0xF4FBFF, 150)
+OUTLINE = hexc(0x2A1A10)
+# each module's core, light -> dark: Blaze a blaze rod's glow, Chorus chorus fruit, Compass a red needle on steel
+CORES = {
+    'blaze': [hexc(0xFFF07A), hexc(0xFFB52A), hexc(0xE2621A), hexc(0x9A2A12)],
+    'chorus': [hexc(0xE8C8F0), hexc(0xB88BC8), hexc(0x8A5AA6), hexc(0x553070)],
+    'compass': [hexc(0xF0F2F6), hexc(0xB8BCC8), hexc(0xE0402E), hexc(0x8A1E1A)],
 }
 
 
-def port_frame(kind):
-    """A port frame side on, as it stands in the Droneport: a top bar, side bars and a bottom bar in the frame's colour
-    (blaze rods, purpur, green), comb cells inside (embers, pale chorus, moss). The bars' pixels also colour the
-    frame's edges, seen end on through the glass."""
-    bars, comb = FRAMES[kind]
-    rows = [[None] * 16 for _ in range(16)]
-    for y in range(16):
-        for x in range(16):
-            r = (y - 2) // 3
-            wall = (y - 2) % 3 == 0 or (x + (2 if r % 2 else 0)) % 4 == 0
-            shade = 3 if y < 6 else 2 if y < 11 else 1
-            rows[y][x] = comb[shade - 1] if wall else comb[shade]
-    for x in range(16):
-        rows[0][x], rows[1][x] = bars[3], bars[1]
-        rows[15][x] = bars[0]
-    for y in range(2, 15):
-        rows[y][0], rows[y][1] = bars[2], bars[1]
-        rows[y][14], rows[y][15] = bars[2], bars[0]
-    # columns 0..1 are also the frame's ends, seen edge on through the glass: a light and a dark stripe, so the
-    # frame stands out in wax
-    for y in range(2, 15):
-        rows[y][0] = bars[0] if y in (2, 14) else bars[2]
-        rows[y][1] = bars[0]
+def create_jar():
+    """The Create jar the build uses (create_fly_version in gradle.properties)."""
+    version = None
+    with open(os.path.join(REPO, 'gradle.properties')) as f:
+        for line in f:
+            if line.strip().startswith('create_fly_version'):
+                version = line.split('=', 1)[1].strip()
+    jars = glob.glob(os.path.expanduser(f'~/.gradle/caches/modules-2/files-2.1/maven.modrinth/create-fly/{version}/*/'
+                                        f'create-fly-{version}.jar'))
+    if not jars:
+        sys.exit(f'Create {version} not in the Gradle cache: build once first')
+    return jars[0]
+
+
+def casing():
+    with zipfile.ZipFile(create_jar()) as jar:
+        _, _, rows = decode(jar.read('assets/create/textures/block/brass_casing.png'))
+    return [[tuple(p) for p in row] for row in rows]
+
+
+def droneport_side(base):
+    """The brass casing with a slim window in its wood panel: glass with a shine across it, in a dark brass frame lit
+    from above-left."""
+    rows = [row[:] for row in base]
+    x0, x1, y0, y1 = 5, 10, 3, 12
+    for y in range(y0 - 1, y1 + 2):
+        for x in range(x0 - 1, x1 + 2):
+            edge = x in (x0 - 1, x1 + 1) or y in (y0 - 1, y1 + 1)
+            if edge:
+                rows[y][x] = BRASS[5] if x == x0 - 1 or y == y0 - 1 else BRASS[3]
+            else:
+                rows[y][x] = GLASS_SHINE if 2 <= (x - x0) + (y1 - y) * 0.5 - (y - y0) * 0.5 + 4 <= 3 else GLASS
     return rows
 
 
-def write_new(name, rows):
-    """Writes a texture only if it isn't there yet: an existing one may have been repainted."""
-    path = os.path.join(ROOT, name + '.png')
-    if os.path.exists(path):
+def droneport_top(base):
+    """The rim round the hatch: the casing's brass edge, a dark lip into the hatch, and a socket in the rim for each
+    module (Blaze left, Chorus at the back, Compass right, seen from the front)."""
+    rows = [row[:] for row in base]
+    for y in range(2, 14):
+        for x in range(2, 14):
+            rows[y][x] = BRASS[4] if x in (2, 13) or y in (2, 13) else WOOD
+    for z in range(6, 10):
+        rows[z][1] = BRASS[6]
+        rows[z][14] = BRASS[6]
+    for x in range(6, 10):
+        rows[14][x] = BRASS[6]
+    return rows
+
+
+def droneport_hatch():
+    """The two flaps, seen from above: left at x 0-4, right at x 5-9, both y 3-12; row 0 their edges. Brass plates with
+    a dark rim, a rivet in each corner and a groove where they meet."""
+    rows = [[BRASS[4]] * 16 for _ in range(16)]
+    for x0 in (0, 5):
+        for y in range(3, 13):
+            for x in range(x0, x0 + 5):
+                edge = x in (x0, x0 + 4) or y in (3, 12)
+                rows[y][x] = BRASS[5] if edge else BRASS[1] if (x + y) % 5 else BRASS[2]
+        for x, y in ((x0 + 1, 4), (x0 + 3, 4), (x0 + 1, 11), (x0 + 3, 11)):
+            rows[y][x] = BRASS[0]
+    for y in range(4, 12):
+        rows[y][4] = BRASS[6]
+        rows[y][5] = BRASS[6]
+    return rows
+
+
+def droneport_pad():
+    """The pad, seen from above at x/y 4-11 (a dark edge, brass with a grip of grooves); row 0 its edge."""
+    rows = [[BRASS[4]] * 16 for _ in range(16)]
+    for y in range(4, 12):
+        for x in range(4, 12):
+            edge = x in (4, 11) or y in (4, 11)
+            rows[y][x] = BRASS[5] if edge else BRASS[3] if (x + y) % 3 == 0 else BRASS[1]
+    for x in range(16):
+        rows[0][x] = BRASS[4]
+    return rows
+
+
+def droneport_spring():
+    """An iron coil, x 0-3, the full height: bright turns with dark gaps, lit from the left."""
+    rows = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(4):
+            turn = y % 3
+            rows[y][x] = IRON[3] if turn == 2 else IRON[0] if x == 0 and turn == 0 else IRON[1] if turn == 0 \
+                else IRON[2]
+    return rows
+
+
+def module_face(kind):
+    """A module's face in the rim: on top, at x/y 4-7 (4 x 4 at most), its coloured core in a brass collar; rows 0-1
+    its sides, brass over a band of its colour."""
+    core = CORES[kind]
+    rows = [[BRASS[3]] * 16 for _ in range(16)]
+    for x in range(16):
+        rows[0][x] = BRASS[1]
+        rows[1][x] = core[2]
+    for y in range(4, 8):
+        for x in range(4, 8):
+            rim = x in (4, 7) or y in (4, 7)
+            rows[y][x] = BRASS[2] if rim else core[1]
+    rows[5][5] = core[0]
+    if kind == 'compass':
+        rows[5][5], rows[6][6] = core[2], core[1]
+    return rows
+
+
+def module_item(kind):
+    """A module as an item: a brass plug, two iron prongs below, its coloured core showing through a window."""
+    core = CORES[kind]
+    img = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(2, 12):
+        for x in range(3, 13):
+            if (x in (3, 12)) and (y in (2, 11)):
+                continue
+            img[y][x] = BRASS[1] if y < 4 else BRASS[2] if y < 9 else BRASS[3]
+    for y in range(4, 10):
+        for x in range(5, 11):
+            edge = x in (5, 10) or y in (4, 9)
+            img[y][x] = BRASS[5] if edge else core[1] if y > 5 else core[0]
+    img[7][7] = core[2]
+    img[8][8] = core[3]
+    if kind == 'compass':
+        for y, x in ((5, 9), (6, 8), (7, 7), (8, 6)):
+            img[y][x] = core[2]
+        img[7][7] = core[3]
+    for x, y in ((4, 3), (11, 3), (4, 10), (11, 10)):
+        img[y][x] = BRASS[0]
+    for x in (5, 6, 9, 10):
+        for y in (12, 13):
+            img[y][x] = IRON[1] if x in (5, 9) else IRON[2]
+    return outline(img)
+
+
+def outline(img):
+    """A dark edge on every filled pixel that touches an empty one."""
+    h, w = len(img), len(img[0])
+    out = [row[:] for row in img]
+    for y in range(h):
+        for x in range(w):
+            if img[y][x][3] == 0:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < w and 0 <= ny < h) or img[ny][nx][3] == 0:
+                    out[y][x] = OUTLINE
+                    break
+    return out
+
+
+def write(path, rows):
+    """Writes a texture, keeping one that is there already (it may have been repainted) unless --force."""
+    name = os.path.relpath(path, TEXTURES)
+    if os.path.exists(path) and '--force' not in sys.argv:
         print('kept', name)
         return
     png(path, rows)
@@ -227,10 +220,12 @@ def write_new(name, rows):
 
 
 if __name__ == '__main__':
-    write_new('droneport_side', droneport_side())
-    write_new('droneport_top', droneport_top(entrance=True))
-    write_new('droneport_bottom', droneport_bottom())
-    write_new('droneport_front', droneport_front())
-    write_new('droneport_glass', droneport_glass())
-    for kind in FRAMES:
-        write_new('droneport_module_' + kind, port_frame(kind))
+    base = casing()
+    write(os.path.join(ROOT, 'droneport_side.png'), droneport_side(base))
+    write(os.path.join(ROOT, 'droneport_top.png'), droneport_top(base))
+    write(os.path.join(ROOT, 'droneport_hatch.png'), droneport_hatch())
+    write(os.path.join(ROOT, 'droneport_pad.png'), droneport_pad())
+    write(os.path.join(ROOT, 'droneport_spring.png'), droneport_spring())
+    for kind in CORES:
+        write(os.path.join(ROOT, f'droneport_module_{kind}.png'), module_face(kind))
+        write(os.path.join(TEXTURES, 'item', f'{kind}_module.png'), module_item(kind))

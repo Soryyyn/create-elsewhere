@@ -28,7 +28,7 @@ public final class PortEta {
 
     /** What stops the quickest port, in order from worst to best. */
     public enum Problem {
-        NO_PORT, NO_DRONE, NO_MODULE, NO_WAX, NONE
+        NO_PORT, NO_DRONE, HATCH_BLOCKED, NO_MODULE, NO_WAX, NONE
     }
 
     /** @param needed the module the port lacks for the trip (for NO_MODULE) */
@@ -84,6 +84,8 @@ public final class PortEta {
         List<DroneFlight> out = DroneFlights.get(player.level().getServer()).from(port.pos());
         if (port.drones() == 0 && out.isEmpty())
             return new Estimate(trip.seconds(), Problem.NO_DRONE, PortModule.COMPASS_MODULE);
+        if (port.hatchBlocked())
+            return new Estimate(trip.seconds(), Problem.HATCH_BLOCKED, PortModule.COMPASS_MODULE);
         PortModule missing = trip.missing(port.modules());
         if (missing != null)
             return new Estimate(trip.seconds(), Problem.NO_MODULE, missing);

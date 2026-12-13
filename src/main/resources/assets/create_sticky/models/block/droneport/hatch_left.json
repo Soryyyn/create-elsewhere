@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "particle": "create:block/brass_casing",
+    "flap": "create_sticky:block/droneport_hatch"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        15,
+        3
+      ],
+      "to": [
+        8,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flap",
+          "uv": [
+            0,
+            0,
+            5,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#flap",
+          "uv": [
+            0,
+            0,
+            5,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#flap",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#flap",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#flap",
+          "uv": [
+            0,
+            3,
+            5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#flap",
+          "uv": [
+            0,
+            3,
+            5,
+            13
+          ]
+        }
+      },
+      "name": "flap"
+    }
+  ]
+}

@@ -662,15 +662,34 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> PortDirectory.get(s).find("Storage", port(s, MAIN).globalPos()).isPresent(), 60,
                 "unpowered, it takes them again");
 
-            // goggles on the main port: drones, wax, modules
-            List<String> goggles = context.computeOnClient(mc -> {
-                List<Component> lines = new ArrayList<>();
-                if (com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, MAIN,
-                    com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE)
-                    instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation info)
-                    info.addToGoggleTooltip(lines, false);
-                return lines.stream().map(Component::getString).toList();
+            // a block on the hatch: the port takes nothing and sends nothing, and says why
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(STORAGE.above(), Blocks.STONE.defaultBlockState()));
+            waitUntil(context, server, s -> PortDirectory.get(s).find("Storage", port(s, MAIN).globalPos()).isEmpty(), 60,
+                "a port with a block on its hatch takes no packages");
+            server.runOnServer(s -> {
+                s.overworld().removeBlock(STORAGE.above(), false);
+                s.overworld().setBlockAndUpdate(MAIN.above(), Blocks.STONE.defaultBlockState());
             });
+            waitUntil(context, server, s -> port(s, MAIN).hatchBlocked()
+                && PortDirectory.get(s).find("Storage", port(s, MAIN).globalPos()).isPresent(), 60,
+                "the block moves to the main port's hatch");
+            server.runOnServer(s -> port(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.STICK)), "Storage")));
+            context.waitTicks(40);
+            server.runOnServer(s -> {
+                check(DroneFlights.get(s).size() == 0 && port(s, MAIN).packagesWaiting() == 1,
+                    "no drone leaves through a blocked hatch");
+                PortEta.Estimate blocked = PortEta.estimate(port(s, MAIN), player(s));
+                check(blocked.problem() == PortEta.Problem.HATCH_BLOCKED, "the time shown names the blocked hatch: " + blocked);
+            });
+            waitUntilClient(context, mc -> gogglesOn(mc, MAIN).stream().anyMatch(l -> l.contains("a block on the hatch")),
+                40, "goggles say a block is on the hatch");
+            server.runOnServer(s -> s.overworld().removeBlock(MAIN.above(), false));
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 100, "the hatch clear, the drone leaves");
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 0 && arrived(port(s, STORAGE), Items.STICK) == 1,
+                600, "the stick reaches Storage and the drone is home");
+
+            // goggles on the main port: drones, wax, modules
+            List<String> goggles = context.computeOnClient(mc -> gogglesOn(mc, MAIN));
             check(goggles.stream().anyMatch(l -> l.contains("Drones home:"))
                 && goggles.stream().anyMatch(l -> l.contains("Wax:"))
                 && goggles.stream().anyMatch(l -> l.contains("Compass Module")), "goggles on the port " + goggles);
@@ -754,6 +773,16 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             context.waitTicks(2);
         }
         check(false, what + " (not within " + maxTicks + " ticks)");
+    }
+
+    /** The goggle lines of the port at {@code pos}, as the client shows them. */
+    private static List<String> gogglesOn(Minecraft mc, BlockPos pos) {
+        List<Component> lines = new ArrayList<>();
+        if (com.zurrtum.create.api.behaviour.BlockEntityBehaviour.get(mc.level, pos,
+            com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour.TYPE)
+            instanceof com.zurrtum.create.client.api.goggles.IHaveGoggleInformation info)
+            info.addToGoggleTooltip(lines, false);
+        return lines.stream().map(Component::getString).toList();
     }
 
     private static List<String> scene() {

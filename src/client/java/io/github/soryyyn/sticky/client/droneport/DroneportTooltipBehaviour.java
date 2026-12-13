@@ -11,7 +11,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a port: its address, network, drones home and out, wax and modules. */
+/** Goggles on a port: its address, network, whether it is closed, drones home and out, wax and modules. */
 public class DroneportTooltipBehaviour extends TooltipBehaviour<DroneportBlockEntity> implements IHaveGoggleInformation {
     public DroneportTooltipBehaviour(DroneportBlockEntity be) {
         super(be);
@@ -32,7 +32,9 @@ public class DroneportTooltipBehaviour extends TooltipBehaviour<DroneportBlockEn
             lang().translate("goggles.no_address").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
         lang().translate(port.network() != null ? "goggles.network" : "goggles.no_network")
             .style(port.network() != null ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
-        if (!port.acceptsPackages())
+        if (port.hatchBlocked())
+            lang().translate("goggles.hatch_blocked").style(ChatFormatting.RED).forGoggles(tooltip, 1);
+        else if (port.powered())
             lang().translate("goggles.closed").style(ChatFormatting.RED).forGoggles(tooltip, 1);
         lang().translate("goggles.drones", port.drones(), DroneportInventory.DRONE_SLOTS).style(ChatFormatting.GRAY)
             .forGoggles(tooltip, 1);

@@ -6,9 +6,9 @@ models/blocks/<block>/  one .bbmodel per block model file (Java Block format, op
                         with copies of the mod's own textures it uses. Textures from Create or Minecraft (brass
                         casing, slime block) are only referenced by id, not copied: Blockbench shows them missing
                         unless it finds them, and keeps the id on export.
-models/entities/wax_drone/  the bee's model (Modded Entity format) as the game builds it (vanilla's bee), with
-                        bee.png: a UV map painted in plain brass and andesite to paint over (not the in-game look,
-                        which is the vanilla bee texture recoloured as the game loads).
+models/entities/wax_drone/  the drone's model (Modded Entity format) as the game builds it (WaxDroneModel), with a
+                        copy of its texture (textures/entity/wax_drone/wax_drone.png) to paint over. Copy the
+                        painted texture back over that one, and run tools/drone_palette.py for the other coats.
 """
 import base64
 import glob
@@ -19,7 +19,6 @@ import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import block_preview as bp  # noqa: E402
-import droneport_textures as at  # noqa: E402
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(PROJECT, 'models')
@@ -117,26 +116,29 @@ def block_project(ref, folder):
             'elements': bb_elements, 'outliner': [e['uuid'] for e in bb_elements], 'textures': entries}
 
 
-# ---- the Wax Drone: vanilla's bee model (AdultBeeModel), as the game builds it ----
+# ---- the Wax Drone: WaxDroneModel, as the game builds it ----
 
 # part: (parent, pivot offset from the parent (java model space, y down), rotation in degrees (x, y, z),
 #        boxes: (x, y, z, width, height, depth, u, v, mirror))
-BEE = {
-    'bone': (None, (0, 19, 0), (0, 0, 0), []),
-    'body': ('bone', (0, 0, 0), (0, 0, 0), [(-3.5, -4, -5, 7, 7, 10, 0, 0, False)]),
-    'stinger': ('body', (0, 0, 0), (0, 0, 0), [(0, -1, 5, 0, 1, 2, 26, 7, False)]),
-    'left_antenna': ('body', (0, -2, -5), (0, 0, 0), [(1.5, -2, -3, 1, 2, 3, 2, 0, False)]),
-    'right_antenna': ('body', (0, -2, -5), (0, 0, 0), [(-2.5, -2, -3, 1, 2, 3, 2, 3, False)]),
-    'right_wing': ('bone', (-1.5, -4, -3), (0, -15, 0), [(-9, 0, 0, 9, 0, 6, 0, 18, False)]),
-    'left_wing': ('bone', (1.5, -4, -3), (0, 15, 0), [(0, 0, 0, 9, 0, 6, 0, 18, True)]),
-    'front_legs': ('bone', (1.5, 3, -2), (0, 0, 0), [(-5, 0, 0, 7, 2, 0, 26, 1, False)]),
-    'middle_legs': ('bone', (1.5, 3, 0), (0, 0, 0), [(-5, 0, 0, 7, 2, 0, 26, 3, False)]),
-    'back_legs': ('bone', (1.5, 3, 2), (0, 0, 0), [(-5, 0, 0, 7, 2, 0, 26, 5, False)]),
+DRONE = {
+    'bone': (None, (0, 18.5, 0), (0, 0, 0), []),
+    'body': ('bone', (0, 0, 0), (0, 0, 0), [(-2.5, -2.5, -3, 5, 3, 6, 0, 0, False), (-2, 0, -2.5, 4, 3, 5, 0, 9, False),
+                                            (-2, -2, -5, 4, 3, 2, 0, 17, False)]),
+    'right_antenna': ('body', (0, 0, 0), (0, 0, 0), [(-1.5, -4, -4.5, 1, 2, 1, 12, 17, False)]),
+    'left_antenna': ('body', (0, 0, 0), (0, 0, 0), [(0.5, -4, -4.5, 1, 2, 1, 16, 17, False)]),
+    'key': ('body', (0, -2.5, 1.5), (0, 0, 0), [(-0.5, -2, -0.5, 1, 2, 1, 20, 17, False),
+                                                (-2, -5, 0, 4, 3, 0, 22, 0, False)]),
+    'right_wing': ('bone', (-2, -2.5, -2.5), (0, -14.9, 0), [(-5, 0, 0, 5, 0, 3, 0, 22, False)]),
+    'left_wing': ('bone', (2, -2.5, -2.5), (0, 14.9, 0), [(0, 0, 0, 5, 0, 3, 0, 22, True)]),
+    'right_back_wing': ('bone', (-2, -2.5, 0.5), (0, 11.5, 0), [(-4, 0, 0, 4, 0, 3, 16, 22, False)]),
+    'left_back_wing': ('bone', (2, -2.5, 0.5), (0, -11.5, 0), [(0, 0, 0, 4, 0, 3, 16, 22, True)]),
+    'right_claw': ('bone', (-1.5, 2.5, 0), (0, 0, 0), [(-1, 0, -1, 1, 3, 2, 18, 9, False)]),
+    'left_claw': ('bone', (1.5, 2.5, 0), (0, 0, 0), [(0, 0, -1, 1, 3, 2, 18, 9, True)]),
 }
 
 
 def pivot(part):
-    parent, offset, _, _ = BEE[part]
+    parent, offset, _, _ = DRONE[part]
     if parent is None:
         return offset
     p = pivot(parent)
@@ -151,10 +153,10 @@ def box_uv(u, v, w, h, d):
             'up': [u + d, v, u + d + w, v + d], 'down': [u + d + w, v, u + d + 2 * w, v + d]}
 
 
-def bee_project(texture):
+def drone_project(texture):
     """Blockbench's Java entity space: y up from the ground (java y 24), x and z as in java."""
     elements, groups = [], {}
-    for part, (parent, _, rotation, boxes) in BEE.items():
+    for part, (parent, _, rotation, boxes) in DRONE.items():
         px, py, pz = pivot(part)
         origin = [px, 24 - py, pz]
         children = []
@@ -169,7 +171,7 @@ def bee_project(texture):
                        'mirror_uv': mirror, 'origin': origin, 'uv_offset': [u, v],
                        'faces': {k: {'uv': b, 'texture': 0} for k, b in uv.items()}, 'type': 'cube',
                        'uuid': new_uuid()}
-            if part.endswith('wing'):
+            if part.endswith('wing') or (part == 'key' and d == 0):
                 element['inflate'] = 0.001
             elements.append(element)
             children.append(element['uuid'])
@@ -187,48 +189,12 @@ def bee_project(texture):
             'modded_entity_flip_y': True, 'visible_box': [1, 1, 0], 'variable_placeholders': '',
             'variable_placeholder_buttons': [], 'unhandled_root_fields': {},
             'resolution': {'width': w, 'height': h}, 'elements': elements, 'outliner': roots,
-            'textures': [{'path': texture, 'relative_path': 'bee.png', 'name': 'bee.png', 'folder': '',
+            'textures': [{'path': texture, 'relative_path': 'wax_drone.png', 'name': 'wax_drone.png', 'folder': '',
                           'namespace': '', 'id': '0', 'width': w, 'height': h, 'uv_width': w, 'uv_height': h,
                           'particle': False, 'render_mode': 'default', 'render_sides': 'auto', 'frame_time': 1,
                           'frame_order_type': 'loop', 'frame_order': '', 'frame_interpolate': False,
                           'visible': True, 'internal': True, 'saved': True, 'uuid': new_uuid(),
                           'source': data_url(texture)}]}
-
-
-def bee_texture():
-    """A 64x64 UV map of the bee in plain colours: brass body with andesite stripes, eyes on its front, dark antennae,
-    legs and stinger, glassy wings. Something to paint over, not the in-game look."""
-    clear = (0, 0, 0, 0)
-    img = [[clear] * 64 for _ in range(64)]
-    brass, brass_dark, brass_light = at.BRASS, at.BRASS_DARK, at.BRASS_LIGHT
-    stripe, dark, eye = at.STONE_DARK, at.hexc(0x2A2630), at.hexc(0x1A1420)
-    wing, wing_edge = at.hexc(0xD8ECF2, 150), at.hexc(0xF4FBFF, 210)
-
-    def fill(rect, colour):
-        u0, v0, u1, v1 = (int(c) for c in rect)
-        for v in range(min(v0, v1), max(v0, v1)):
-            for u in range(min(u0, u1), max(u0, u1)):
-                img[v][u] = colour(u - min(u0, u1), v - min(v0, v1)) if callable(colour) else colour
-
-    body = box_uv(0, 0, 7, 7, 10)
-    for face in ('east', 'west', 'up', 'down'):
-        # stripes across the body, front to back (along the face's z)
-        fill(body[face], lambda a, b, f=face: stripe if (a if f in ('east', 'west') else b) in (3, 4, 7) else
-             brass_light if b == 0 else brass)
-    fill(body['south'], lambda a, b: brass_dark if b in (0, 6) else brass)
-    fill(body['north'], lambda a, b: eye if b in (2, 3) and a in (0, 1, 5, 6) else brass_light if b == 0 else brass)
-    for face, rect in box_uv(2, 0, 1, 2, 3).items():
-        fill(rect, dark)
-    for face, rect in box_uv(2, 3, 1, 2, 3).items():
-        fill(rect, dark)
-    for face, rect in box_uv(26, 7, 0, 1, 2).items():
-        fill(rect, dark)
-    for v0 in (1, 3, 5):
-        for face, rect in box_uv(26, v0, 7, 2, 0).items():
-            fill(rect, dark)
-    for face, rect in box_uv(0, 18, 9, 0, 6).items():
-        fill(rect, lambda a, b: wing_edge if a in (0, 8) or b in (0, 5) else wing)
-    return img
 
 
 def main():
@@ -253,14 +219,16 @@ def main():
         written.append(target)
     folder = os.path.join(OUT, 'entities', 'wax_drone')
     os.makedirs(folder, exist_ok=True)
-    texture = os.path.join(folder, 'bee.png')
+    texture = os.path.join(folder, 'wax_drone.png')
     if not os.path.exists(texture):
-        at.png(texture, bee_texture())
+        with open(os.path.join(ASSETS, NAMESPACE, 'textures', 'entity', 'wax_drone', 'wax_drone.png'), 'rb') as f, \
+                open(texture, 'wb') as g:
+            g.write(f.read())
         written.append(texture)
     target = os.path.join(folder, 'wax_drone.bbmodel')
     if not os.path.exists(target):
         with open(target, 'w') as f:
-            json.dump(bee_project(texture), f, indent=1)
+            json.dump(drone_project(texture), f, indent=1)
         written.append(target)
     for path in written:
         print('wrote', os.path.relpath(path, PROJECT))

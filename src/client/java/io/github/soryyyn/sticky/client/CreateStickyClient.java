@@ -80,7 +80,8 @@ public class CreateStickyClient implements ClientModInitializer {
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);
-        // the wax inside the Droneport, seen through its glass
+        // the Droneport's hatch, pad and spring, the drone docked on the pad and the wax, seen through its windows
+        io.github.soryyyn.sticky.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.DRONEPORT,
             io.github.soryyyn.sticky.client.droneport.DroneportRenderer::new);
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
@@ -90,6 +91,8 @@ public class CreateStickyClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("ooze_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.sticky.client.ooze.OozeCopyTextures.clear());
-        EntityRenderers.register(StickyEntityTypes.WAX_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new WaxDroneRenderer(context));
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(WaxDroneModel.LAYER,
+            WaxDroneModel::createBodyLayer);
+        EntityRenderers.register(StickyEntityTypes.WAX_DRONE, WaxDroneRenderer::new);
     }
 }

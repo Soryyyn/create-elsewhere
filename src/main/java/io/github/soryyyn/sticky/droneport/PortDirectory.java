@@ -31,12 +31,12 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class PortDirectory extends SavedData {
     /**
      * What is known of a port, kept while it is unloaded too: where it is, its address, the logistics network of the
-     * packager next to it, its Wax Drones at home, wax and modules (a mask of {@link PortModule#bit()}) when
-     * it last ticked.
+     * packager next to it, its Wax Drones at home, wax, modules (a mask of {@link PortModule#bit()}) and whether a
+     * block is on its hatch when it last ticked.
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, int drones,
                         int waxMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
-                        int modules) {
+                        int modules, boolean hatchBlocked) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             Codec.STRING.fieldOf("address").forGetter(Entry::address),
@@ -48,7 +48,8 @@ public class PortDirectory extends SavedData {
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
             GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links),
-            Codec.INT.optionalFieldOf("modules", 0).forGetter(Entry::modules)
+            Codec.INT.optionalFieldOf("modules", 0).forGetter(Entry::modules),
+            Codec.BOOL.optionalFieldOf("hatch_blocked", false).forGetter(Entry::hatchBlocked)
         ).apply(i, Entry::new));
 
         public boolean has(PortModule module) {
@@ -59,7 +60,7 @@ public class PortDirectory extends SavedData {
             return new Entry(port.globalPos(), port.ownAddress(), port.acceptsPackages(),
                 Optional.ofNullable(port.network()), port.drones(), port.wax().millibuckets(),
                 port.wax().capacityMillibuckets(), port.launchPoint(), port.packagesWaiting(),
-                links(port, before), port.modules());
+                links(port, before), port.modules(), port.hatchBlocked());
         }
 
         /**

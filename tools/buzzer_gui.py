@@ -1,9 +1,10 @@
 """The Buzzer screen's art: textures/gui/buzzer.png (256x256), a placeholder to repaint.
 
-A port box: a wooden frame with brass corners, a beeswax banner glazed with wax that drips over the top, the dark
-port inside (with a faint honeycomb) holding the stock, a wax shelf for the order, wax cells where the port's drones buzz
-(drawn by BuzzerScreen, one of each kind), a wax Send to me button over a plaque for the flight time, and the port
-entrance at the bottom. The wax tank on the left is a glass tube in brass; the wax in it is drawn by the screen.
+A Droneport in Create's brass casing: dark wooden boards in a brass rim with riveted corners, a brass nameplate banner
+with hot wax dripping over it, the dark port inside (faint boards) holding the stock, a wax shelf for the order, three
+sprung pads in wax where the port's drones sit (drawn by BuzzerScreen, one of each kind), a wax Send to me button over a
+plaque for the flight time, and the port's hatch at the bottom. The wax tank on the left is a glass tube in brass; the
+wax in it is drawn by the screen.
 Light comes from the top left: raised parts cast a shadow down and right, sunk ones are shaded inside.
 
 The screen is the top 256x196; the sprites below it are at the positions BuzzerScreen uses:
@@ -34,9 +35,10 @@ def hsv(h, s, v, a=255):
 
 
 # Ramps light to dark, hue-shifted: warm shades lean red as they darken.
-WOOD = [hsv(36, .46, .88), hsv(31, .54, .78), hsv(26, .61, .66), hsv(20, .67, .52), hsv(14, .70, .38)]
-PORT = [hsv(26, .46, .44), hsv(22, .50, .37), hsv(18, .54, .31), hsv(14, .58, .25), hsv(10, .60, .19)]
-WAX = [hsv(50, .66, 1), hsv(42, .82, .98), hsv(34, .92, .88), hsv(26, .95, .70), hsv(19, .96, .50)]
+# the boards of Create's brass casing, and the darker inside of the port
+WOOD = [hsv(32, .52, .50), hsv(29, .60, .42), hsv(25, .66, .36), hsv(20, .70, .29), hsv(15, .72, .21)]
+PORT = [hsv(26, .52, .33), hsv(22, .57, .27), hsv(18, .61, .22), hsv(14, .64, .17), hsv(10, .66, .12)]
+# Molten Wax (palettes/molten_wax.gpl), cream
 WAX = [hsv(53, .18, 1), hsv(49, .28, .98), hsv(44, .38, .93), hsv(38, .48, .83), hsv(31, .56, .68)]
 BRASS = [hsv(50, .34, 1), hsv(45, .58, .96), hsv(38, .70, .82), hsv(30, .76, .62), hsv(23, .80, .42)]
 LINE = hsv(14, .62, .17)
@@ -119,27 +121,6 @@ def planks(x0, y0, x1, y1, ramp, height=7):
             px(x, y, c)
 
 
-def honeycomb(x0, y0, x1, y1, base, wall, lit, size=7.0):
-    """A faint honeycomb, pressed in: the walls where the two nearest cell middles are as near as each other, each wall
-    lit on its lower side."""
-    w, h = size * 1.732, size * 1.5
-    walls = set()
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            near = []
-            j0 = int((y - y0) / h)
-            for j in range(j0 - 1, j0 + 2):
-                for i in range(int((x - x0) / w) - 1, int((x - x0) / w) + 2):
-                    cx = x0 + i * w + (w / 2 if j % 2 else 0)
-                    near.append((x - cx) ** 2 + (y - (y0 + j * h)) ** 2)
-            near.sort()
-            if near[1] ** .5 - near[0] ** .5 < 1.1:
-                walls.add((x, y))
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            px(x, y, wall if (x, y) in walls else lit if (x, y - 1) in walls else base)
-
-
 def brass_corner(x0, y0, flip_x, flip_y):
     """An L-shaped brass corner plate with a rivet, 9x9, and its shadow."""
     for dy in range(9):
@@ -171,15 +152,25 @@ def drip(x, y0, length, wide=3):
     px(x - 1 + (wide + 1) // 2, end + 3, WAX[4])
 
 
-def long_hex(x0, y0, w, h, ramp, line):
-    """A cell stretched long, like a honeycomb cell on its side: pointed ends, lit top, shaded bottom."""
-    mid = (h - 1) / 2
+def pad(x0, y0, w, h, dark=False):
+    """A drone's pad: a brass plate with rounded corners, sunk wax round its rim (dark: the plate only, darker, for a
+    badge)."""
+    ramp = [BRASS[1], BRASS[2], BRASS[3], BRASS[4]] if dark else [WAX[0], WAX[1], WAX[2], WAX[3]]
     for dy in range(h):
-        cut = round(abs(dy - mid) / mid * 3)
-        c = ramp[0] if dy < 2 else ramp[1] if dy < h * .45 else ramp[2] if dy < h - 3 else ramp[3]
-        for dx in range(cut, w - cut):
-            edge = dx in (cut, w - cut - 1) or dy in (0, h - 1)
-            px(x0 + dx, y0 + dy, line if edge else ramp[0] if dx == cut + 1 and dy < h - 3 else c)
+        for dx in range(w):
+            corner = (dx in (0, w - 1)) and (dy in (0, h - 1))
+            if corner:
+                continue
+            edge = dx in (0, w - 1) or dy in (0, h - 1) or ((dx in (1, w - 2)) and (dy in (1, h - 2)))
+            c = ramp[0] if dy < 2 else ramp[1] if dy < h * .45 else ramp[2] if dy < h - 3 else ramp[3]
+            px(x0 + dx, y0 + dy, LINE if edge else c)
+    if dark:
+        return
+    # the brass plate in the middle, lit top left, with a rivet each side
+    bevel(x0 + 6, y0 + 4, x0 + w - 6, y0 + h - 4, BRASS[2], BRASS[0], BRASS[3])
+    for x in (x0 + 8, x0 + w - 9):
+        px(x, y0 + h // 2 - 1, BRASS[0])
+        px(x, y0 + h // 2, BRASS[4])
 
 
 def send(x0, y0, hover):
@@ -199,24 +190,27 @@ def send(x0, y0, hover):
 
 
 def screen():
-    # the frame: a wooden port box, lit on its top and left edges, brass on the corners
+    # the frame: brass casing, dark boards in a brass rim lit on its top and left edges, riveted corners
     rect(24, 14, 232, 196, LINE)
     planks(25, 15, 231, 195, WOOD)
+    for d, (top, bottom) in enumerate(((BRASS[0], BRASS[3]), (BRASS[1], BRASS[2]))):
+        rect(25 + d, 15 + d, 231 - d, 16 + d, top)
+        rect(25 + d, 15 + d, 26 + d, 195 - d, top)
+        rect(25 + d, 194 - d, 231 - d, 195 - d, bottom)
+        rect(230 - d, 15 + d, 231 - d, 195 - d, bottom)
+    rect(27, 17, 229, 18, BRASS[4])
+    rect(27, 17, 28, 193, BRASS[4])
     for row, k in ((1, .92), (4, .95), (6, .9), (9, .94), (12, .91), (15, .95), (17, .92), (20, .9), (23, .94)):
         shade(25, 15 + 7 * row, 231, 22 + 7 * row, k)
     # the whole box casts a soft shadow to its right onto whatever is behind the screen
     for d, a in enumerate((90, 55, 25)):
         rect(232 + d, 18 + d, 233 + d, 196, (20, 8, 4, a))
-    rect(25, 15, 231, 16, WOOD[0])
-    rect(25, 15, 26, 195, WOOD[0])
-    rect(25, 194, 231, 195, WOOD[4])
-    rect(230, 15, 231, 195, WOOD[4])
     for x0, y0, fx, fy in ((25, 15, 0, 0), (222, 15, 1, 0), (25, 186, 0, 1), (222, 186, 1, 1)):
         brass_corner(x0, y0, fx, fy)
 
-    # the port inside, where the stock is: dark wood with a pressed honeycomb, shaded under its top edge
+    # the port inside, where the stock is: dark boards, shaded under its top edge
     bevel(32, 15, 224, 118, PORT[1], PORT[3], PORT[0], inset=True)
-    honeycomb(34, 37, 222, 116, PORT[1], PORT[3], PORT[0])
+    planks(34, 37, 222, 116, [PORT[0], PORT[1], PORT[1], PORT[2], PORT[2]], height=9)
     # sunk deep: its top and left edges in shadow, fading in
     for d, k in enumerate((.5, .66, .8, .9)):
         shade(33 + d, 37 + d, 223, 38 + d, k)
@@ -238,7 +232,7 @@ def screen():
     for i in range(3):
         px(71 + i, 26 + i, BRASS[3])
         px(72 + i, 26 + i, BRASS[2])
-    long_hex(199, 19, 23, 15, [WAX[2], WAX[3], WAX[3], WAX[4]], LINE)
+    pad(199, 19, 23, 15, dark=True)
     shadow(199, 19, 222, 34, 1)
 
     # the order shelf: beeswax with brass ends, nine sunk slots, its shadow on the tray
@@ -258,13 +252,13 @@ def screen():
     shade(29, 145, 229, 147, .6)
     shade(29, 147, 229, 148, .8)
 
-    # the drones' corner: honeycomb behind three wax cells, one per kind of drone (the screen draws them buzzing in it)
+    # the drones' corner: three pads in wax, one per kind of drone (the screen draws them on it)
     bevel(32, 151, 157, 177, PORT[2], PORT[3], PORT[1], inset=True)
-    honeycomb(33, 152, 156, 176, PORT[2], PORT[4], PORT[1], size=6)
+    planks(33, 152, 156, 176, [PORT[1], PORT[2], PORT[2], PORT[3], PORT[3]], height=8)
     shade(33, 152, 156, 154, .7)
     for k in range(3):
         x0 = 36 + 40 * k
-        long_hex(x0, 156, 38, 18, [WAX[0], WAX[1], WAX[2], WAX[3]], LINE)
+        pad(x0, 156, 38, 18)
         shade(x0 + 3, 174, x0 + 37, 175, .62)
 
     # Send to me, and under it a sunk plaque where the screen writes how long the drone takes
@@ -273,15 +267,14 @@ def screen():
     bevel(161, 178, 226, 190, PORT[3], PORT[4], PORT[1], line=LINE, inset=True)
     shade(162, 179, 225, 180, .65)
 
-    # the port's entrance at the bottom: a dark slit over a landing board, a drone walking in
-    rect(58, 181, 146, 185, LINE)
-    rect(59, 182, 145, 185, PORT[4])
-    shade(59, 182, 145, 183, .6)
-    bevel(54, 185, 150, 190, WOOD[1], WOOD[0], WOOD[3])
-    shadow(54, 185, 150, 190, 1)
-    for dx, dy, c in ((0, 0, WAX[1]), (1, 0, LINE), (2, 0, WAX[1]), (3, 0, LINE), (1, -1, hsv(200, .1, 1, 220)),
-                      (2, -1, hsv(200, .1, 1, 220)), (0, 1, LINE), (2, 1, LINE)):
-        px(120 + dx, 183 + dy, c)
+    # the port's hatch at the bottom: two brass flaps, shut, meeting in a dark seam, a rivet in each corner
+    for x0, x1 in ((54, 102), (102, 150)):
+        bevel(x0, 181, x1, 190, BRASS[2], BRASS[0], BRASS[3], soft=(BRASS[1], BRASS[3]))
+        for x in (x0 + 3, x1 - 4):
+            px(x, 184, BRASS[0])
+            px(x + 1, 185, BRASS[4])
+    rect(101, 182, 103, 189, LINE)
+    shadow(54, 181, 150, 190, 1)
 
     # the wax tank: a glass tube between brass caps, sticking out on the left; empty, it shows dark glass with a
     # streak of light down it (the screen draws the wax, and the streak again over it)
@@ -299,12 +292,13 @@ def screen():
     shadow(2, 33, 25, 119, 2)
     shade(3, 39, 24, 41, .7)
 
-    # the banner: beeswax, lit on top, shaded below, glazed with wax, dripping, casting its shadow on the port
+    # the banner: a brass nameplate, lit on top, shaded below, hot wax glazed over it and dripping, casting its shadow
+    # on the port
     shadow(20, 1, 236, 16, 2)
     shade(21, 16, 237, 17, .65)
-    bevel(20, 1, 236, 16, WAX[1], WAX[0], WAX[3], soft=(WAX[0], WAX[2]))
-    rect(21, 13, 235, 15, WAX[3])
-    rect(21, 14, 235, 15, WAX[4])
+    bevel(20, 1, 236, 16, BRASS[1], BRASS[0], BRASS[3], soft=(BRASS[0], BRASS[2]))
+    rect(21, 13, 235, 15, BRASS[3])
+    rect(21, 14, 235, 15, BRASS[4])
     for x0 in (16, 232):
         bevel(x0, 3, x0 + 8, 14, BRASS[2], BRASS[0], BRASS[3], soft=(BRASS[1], BRASS[3]))
         px(x0 + 3, 6, BRASS[0])
@@ -324,17 +318,17 @@ def screen():
 
 
 def tab(x0, y0, open_):
-    """A tab above the banner for a linked port: wood, the open one wax and joined to the banner."""
+    """A tab above the banner for a linked port: brass, the open one wax and joined to the banner."""
     if open_:
         bevel(x0, y0, x0 + 22, y0 + 21, WAX[1], WAX[0], WAX[3], soft=(WAX[0], WAX[2]))
         rect(x0 + 1, y0 + 19, x0 + 21, y0 + 21, WAX[1])
     else:
-        bevel(x0, y0, x0 + 22, y0 + 21, WOOD[2], WOOD[1], WOOD[4], soft=(WOOD[1], WOOD[3]))
+        bevel(x0, y0, x0 + 22, y0 + 21, BRASS[2], BRASS[1], BRASS[4], soft=(BRASS[1], BRASS[3]))
         shade(x0 + 1, y0 + 17, x0 + 21, y0 + 21, .8)
 
 
 def row_plate(x0, y0):
-    """A linked port's row in the Ports tab: a wax plate lying on the honeycomb, its icon in a sunk cell."""
+    """A linked port's row in the Ports tab: a wax plate lying on the boards, its icon in a sunk cell."""
     shadow(x0, y0, x0 + 184, y0 + 20, 1)
     bevel(x0, y0, x0 + 184, y0 + 20, WAX[2], WAX[0], WAX[4], soft=(WAX[1], WAX[3]))
     bevel(x0 + 1, y0 + 1, x0 + 19, y0 + 19, WAX[3], WAX[4], WAX[1], line=WAX[4], inset=True)

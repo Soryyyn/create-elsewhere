@@ -71,6 +71,8 @@ public final class DroneFlight {
     DroneFlights.@Nullable Leg leg;
     /** Where among the drones waiting for the same player this one hovers, -1 until it is given a place. */
     int waitSlot = -1;
+    /** Whether the port this leg ends at has been told to open its hatch for the drone. */
+    boolean hatchCalled;
 
     DroneFlight(UUID id, ItemStack cargo, String address, GlobalPos home, int modules, @Nullable GlobalPos targetPort,
         @Nullable UUID targetPlayer, ResourceKey<Level> fromDimension, Vec3 from, boolean returning, long start,

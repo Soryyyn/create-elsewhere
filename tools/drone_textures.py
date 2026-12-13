@@ -1,5 +1,6 @@
-"""Placeholder art for step 3 (Wax Drone, the Droneport's frame items, the Droneport screen): plain shapes to be replaced by real
-art. Warm shades lean red as they darken, cool ones blue.
+"""Placeholder art for the Wax Drone (its item, and its own texture for WaxDroneModel, which the game recolours per coat)
+and the Droneport screen: plain shapes to be replaced by real art. The modules and the Droneport's block textures are
+tools/droneport_textures.py's. Warm shades lean red as they darken, cool ones blue.
 Run: python3 -I tools/drone_textures.py"""
 import os
 import struct
@@ -64,50 +65,174 @@ def inside(x, y, cx, cy, rx, ry):
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 
 
-def wax_drone():
-    img = blank()
-    # glass wings above the body
-    for y in range(1, 7):
-        for x in range(4, 12):
-            if inside(x, y, 6, 3.5, 2.6, 2.8) or inside(x, y, 10, 3.5, 2.4, 2.6):
-                img[y][x] = GLASS[2] if y < 3 else GLASS[1]
-    # body: brass and andesite stripes
-    for y in range(5, 14):
-        for x in range(1, 15):
-            if inside(x, y, 7.5, 9.2, 6.6, 4.1):
-                stripe = (x // 2) % 2
-                shade = 3 if y < 7 else 2 if y < 11 else 1
-                img[y][x] = (BRASS if stripe else ANDESITE)[shade if stripe else shade - (1 if shade > 0 else 0)]
-    # head with a lens eye, a stinger, antennae
-    for y in range(7, 12):
-        for x in range(11, 15):
-            if inside(x, y, 12.6, 9.2, 2.2, 2.4):
-                img[y][x] = BRASS[2]
-    img[8][13] = hexc(0x1A1E2A)
-    img[8][14] = hexc(0x7CD0DC)
-    img[9][0] = ANDESITE[1]
-    img[6][12] = IRON[2]
-    img[5][13] = IRON[3]
-    return outline(img)
+# ---- the Wax Drone's own texture (textures/entity/wax_drone/wax_drone.png), laid out for WaxDroneModel ----
+
+# dark -> light. Brass leans red as it darkens; the wax belly is Molten Wax (palettes/molten_wax.gpl), cooled and
+# solid, its shadows leaning orange; iron for the key and claws leans blue.
+D_BRASS = [hexc(0x5A2C12), hexc(0x8E5A1C), hexc(0xC89236), hexc(0xF0C860), hexc(0xFCE8A0)]
+D_WAX = [hexc(0xB89A62), hexc(0xD9C68E), hexc(0xEFDA9C), hexc(0xF2E5CE)]
+D_IRON = [hexc(0x34303E), hexc(0x5E5C6E), hexc(0x9A9AAC)]
+D_GLASS = [hexc(0xC8E4EC, 150), hexc(0xEEF8FA, 110)]
+D_LENS = hexc(0x16141E)
+D_GLINT = hexc(0x86E0EA)
 
 
-def frame_item(kind):
-    """A port frame held face-on: its block face (textures/block/droneport_module_<kind>.png, the frame seen through the
-    Droneport's glass) cut down so the top bar's lugs stick out on both sides, as on a real frame. Read from the block
-    face, so a repainted face carries over when this runs again."""
-    _, _, face = decode(open(os.path.join(ROOT, 'block', f'droneport_module_{kind}.png'), 'rb').read())
-    face = [[tuple(p) for p in row] for row in face]
-    img = blank()
-    for x in range(16):
-        img[1][x] = face[0][x]
-        img[2][x] = face[1][x]
-    # the body: the face's side bars (columns 0-1 and 14-15) round the middle of its comb (columns 4-11)
-    columns = [0, 1] + list(range(4, 12)) + [14, 15]
-    # and its rows: the comb (3-12), then the bottom bar (14-15)
-    for y, row in zip(range(3, 15), list(range(3, 13)) + [14, 15]):
-        for x, column in zip(range(2, 14), columns):
-            img[y][x] = face[row][column]
+def box_faces(u, v, w, h, d):
+    """Where each face of a box at texOffs(u, v), size w x h x d, lies in the texture, as (x, y, width, height):
+    top (seen from above), bottom, right side, front, left side, back."""
+    return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'right': (u, v + d, d, h),
+            'front': (u + d, v + d, w, h), 'left': (u + d + w, v + d, d, h), 'back': (u + 2 * d + w, v + d, w, h)}
+
+
+def fill(img, rect, colour):
+    x0, y0, w, h = rect
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            img[y][x] = colour
+
+
+def wax_drone_entity():
+    img = blank(32, 32)
+    # the brass frame: 5 x 3 x 6 at (0, 0). Plates with a light top edge, a dark lower edge and rivets.
+    frame = box_faces(0, 0, 5, 3, 6)
+    for name in ('right', 'front', 'left', 'back'):
+        x0, y0, w, h = frame[name]
+        for x in range(x0, x0 + w):
+            img[y0][x] = D_BRASS[3]
+            img[y0 + 1][x] = D_BRASS[2]
+            img[y0 + 2][x] = D_BRASS[1]
+        # rivets along the middle row, every other pixel
+        for x in range(x0 + 1, x0 + w - 1, 2):
+            img[y0 + 1][x] = D_BRASS[4]
+    x0, y0, w, h = frame['top']
+    fill(img, frame['top'], D_BRASS[2])
+    for x in range(x0, x0 + w):
+        img[y0][x] = D_BRASS[3]
+    for y in range(y0, y0 + h):
+        img[y][x0] = D_BRASS[3]
+        img[y][x0 + w - 1] = D_BRASS[1]
+    for (rx, ry) in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
+        img[y0 + ry][x0 + rx] = D_BRASS[4]
+    # the slot the key turns in, a dark seam across the back half
+    img[y0 + 4][x0 + 2] = D_BRASS[0]
+    fill(img, frame['bottom'], D_BRASS[1])
+    # the wax belly: 4 x 3 x 5 at (0, 9). Cream wax, a light shine along its top, a brass strap round its middle.
+    belly = box_faces(0, 9, 4, 3, 5)
+    for name in ('right', 'front', 'left', 'back', 'bottom'):
+        x0, y0, w, h = belly[name]
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                depth = (y - y0) / max(1, h - 1) if name != 'bottom' else 1
+                img[y][x] = D_WAX[3] if depth < 0.2 else D_WAX[2] if depth < 0.7 else D_WAX[1]
+    for name in ('right', 'left'):
+        x0, y0, w, h = belly[name]
+        for y in range(y0, y0 + h):
+            img[y][x0 + w // 2] = D_BRASS[1]
+    x0, y0, w, h = belly['bottom']
+    for x in range(x0, x0 + w):
+        img[y0 + h // 2][x] = D_BRASS[1]
+    for y in range(y0, y0 + h):
+        img[y][x0] = D_WAX[0]
+    fill(img, belly['top'], D_WAX[1])
+    # the head: 4 x 3 x 2 at (0, 17). Brass with two dark lenses in front, a glint in each.
+    head = box_faces(0, 17, 4, 3, 2)
+    for name, rect in head.items():
+        fill(img, rect, D_BRASS[2] if name != 'bottom' else D_BRASS[1])
+    x0, y0, w, h = head['front']
+    for x in range(x0, x0 + w):
+        img[y0][x] = D_BRASS[3]
+        img[y0 + h - 1][x] = D_BRASS[1]
+    # two lenses, two pixels each, a glint in the outer one
+    for x in range(x0, x0 + 4):
+        img[y0 + 1][x] = D_GLINT if x in (x0, x0 + 3) else D_LENS
+    x0, y0, w, h = head['top']
+    for x in range(x0, x0 + w):
+        img[y0][x] = D_BRASS[3]
+    # antennae: 1 x 2 x 1 at (12, 17) and (16, 17), dark brass with a bright tip
+    for u in (12, 16):
+        for name, rect in box_faces(u, 17, 1, 2, 1).items():
+            fill(img, rect, D_BRASS[1])
+            x0, y0, w, h = rect
+            if name not in ('top', 'bottom'):
+                img[y0][x0] = D_BRASS[4]
+        x0, y0, w, h = box_faces(u, 17, 1, 2, 1)['top']
+        img[y0][x0] = D_BRASS[4]
+    # the key: an iron stem (1 x 2 x 1 at (20, 17)) and a flat bow of two lobes (4 x 3 x 0 at (22, 0))
+    for name, rect in box_faces(20, 17, 1, 2, 1).items():
+        fill(img, rect, D_IRON[1])
+    for x0 in (22, 26):
+        for y, row in enumerate(('X..X', 'XXXX', 'X..X')):
+            for x, c in enumerate(row):
+                if c == 'X':
+                    img[y][x0 + x] = D_IRON[2] if y == 0 or x in (0, 3) and y == 1 else D_IRON[1]
+        img[1][x0 + 1] = D_IRON[0]
+        img[1][x0 + 2] = D_IRON[0]
+    # wings: glass panes with a brass vein along the front edge and one back from the root.
+    # front pair 5 x 0 x 3 at (0, 22), back pair 4 x 0 x 3 at (16, 22)
+    for u, w in ((0, 5), (16, 4)):
+        faces = box_faces(u, 22, w, 0, 3)
+        for name in ('top', 'bottom'):
+            x0, y0, fw, fh = faces[name]
+            for y in range(y0, y0 + fh):
+                for x in range(x0, x0 + fw):
+                    img[y][x] = D_GLASS[0] if (x + y) % 3 else D_GLASS[1]
+            for x in range(x0, x0 + fw):
+                img[y0][x] = D_BRASS[2]
+            # the root: the right wing's root is on its +x end in the texture, mirrored for the left
+            img[y0 + 1][x0 + fw - 1] = D_BRASS[1]
+            img[y0 + 2][x0 + fw - 2] = D_BRASS[1]
+    # claws: 1 x 3 x 2 at (18, 9). Iron, light along the top, a dark hooked tip at the bottom
+    claw = box_faces(18, 9, 1, 3, 2)
+    for name, rect in claw.items():
+        fill(img, rect, D_IRON[1])
+        x0, y0, w, h = rect
+        if name in ('right', 'left', 'front', 'back'):
+            for x in range(x0, x0 + w):
+                img[y0][x] = D_IRON[2]
+                img[y0 + h - 1][x] = D_IRON[0]
     return img
+
+
+def wax_drone():
+    """The Wax Drone as an item, side on: brass frame over a cream wax belly, a lens in front, the key on its back, a
+    glass wing raised and a claw under it."""
+    img = blank()
+    for y in range(5, 9):
+        for x in range(3, 13):
+            img[y][x] = D_BRASS[3] if y == 5 else D_BRASS[2] if y < 8 else D_BRASS[1]
+    for x in range(4, 12, 2):
+        img[6][x] = D_BRASS[4]
+    for y in range(9, 12):
+        for x in range(4, 12):
+            if not (y == 11 and x in (4, 11)):
+                img[y][x] = D_WAX[3] if y == 9 else D_WAX[2] if y == 10 else D_WAX[1]
+    for x in range(4, 12):
+        img[10][x] = D_BRASS[1] if x == 8 else img[10][x]
+    # the head and its lens
+    for y in range(6, 10):
+        for x in range(12, 15):
+            img[y][x] = D_BRASS[2] if y < 9 else D_BRASS[1]
+    img[7][14] = D_LENS
+    img[7][13] = D_GLINT
+    # the key on its back
+    img[4][6] = D_IRON[1]
+    for y, row in ((1, 'X.X'), (2, 'XXX'), (3, 'X.X')):
+        for i, c in enumerate(row):
+            if c == 'X':
+                img[y][5 + i] = D_IRON[2] if y == 1 else D_IRON[1]
+    # a glass wing, raised
+    for y in range(1, 5):
+        for x in range(8, 13):
+            if (x - 8) + (4 - y) <= 5 and not (y == 4 and x > 11):
+                img[y][x] = D_GLASS[1] if y == 1 else D_GLASS[0]
+    for x in range(8, 12):
+        img[4][x] = D_BRASS[2]
+    # a claw
+    img[12][6] = D_IRON[1]
+    img[13][6] = D_IRON[0]
+    img[12][10] = D_IRON[1]
+    img[13][10] = D_IRON[0]
+    return outline(img)
 
 
 def gui():
@@ -176,8 +301,7 @@ def gui():
 def main():
     item = os.path.join(ROOT, 'item')
     png(os.path.join(item, 'wax_drone.png'), wax_drone())
-    for kind in ('blaze', 'chorus', 'compass'):
-        png(os.path.join(item, f'{kind}_module.png'), frame_item(kind))
+    png(os.path.join(ROOT, 'entity', 'wax_drone', 'wax_drone.png'), wax_drone_entity())
     png(os.path.join(ROOT, 'gui', 'droneport.png'), gui())
 
 

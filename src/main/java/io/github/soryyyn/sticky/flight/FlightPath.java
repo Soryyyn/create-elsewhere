@@ -25,9 +25,13 @@ import org.jspecify.annotations.Nullable;
  * end.
  */
 public final class FlightPath {
-    /** The drone pops out of a port at the start. */
+    /**
+     * The drone leaves its port at the start: hidden while the pad lifts it to the hatch ({@link #LAUNCH_HIDDEN}), then
+     * the spring pops it up out of the hatch ({@link #LAUNCH_POP}) and it hangs there a moment ({@link #LAUNCH_HANG})
+     * before it flies. The curve starts where the pop ends, {@link #POP_HEIGHT} above the hatch.
+     */
     public static final int FROM_PORT = 1;
-    /** The drone goes into a port at the end. */
+    /** The drone drops into its own port's hatch at the end, onto the pad. */
     public static final int INTO_PORT = 2;
     /** The drone comes into sight in the sky at the start: it grows. */
     public static final int FADE_IN = 4;
@@ -45,6 +49,8 @@ public final class FlightPath {
     public static final int WAITING = 1 << 11;
     /** Where in the flags the place of a drone is, among the drones flying to or waiting for the same player. */
     private static final int SLOT = 12, SLOT_BITS = 7;
+    /** The drone brings a stack to another port: it hovers over the hatch at the end and drops the stack in. */
+    public static final int AT_PORT = 1 << 19;
     /** How far apart drones waiting for the same player hover, side by side. */
     private static final double SLOT_SPACING = 1.0;
 
@@ -52,11 +58,16 @@ public final class FlightPath {
     public static final double SPEED = 0.28;
     /** How long a drone hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
+    /** How long a drone hovers over another port's hatch to drop a stack in, in ticks. */
+    private static final int PORT_HOVER_TICKS = 10;
     /**
-     * How many ticks a drone is all wax coming out of a port (or going into one), and how long it takes to set into
-     * brass after (or to melt before); how long it takes to grow out of a port (or shrink into one).
+     * Out of a port, in ticks: hidden in the port while the pad lifts it, popping up out of the hatch, hanging over it.
+     * The port's renderer shows the pad and the hatch on the same clock.
      */
-    private static final float PORT_WAX_HOLD = 12, PORT_WAX_TICKS = 16, PORT_SCALE_TICKS = 10;
+    public static final int LAUNCH_HIDDEN = 10, LAUNCH_POP = 4, LAUNCH_HANG = 6;
+    public static final int LAUNCH_TICKS = LAUNCH_HIDDEN + LAUNCH_POP + LAUNCH_HANG;
+    /** How high the spring pops a drone out of its port, in blocks, from where its feet are on the pad. */
+    public static final double POP_HEIGHT = 1.4;
     /** How many ticks a drone takes to shrink away in the sky (or into a portal), and to grow back into sight. */
     private static final float SKY_SCALE_TICKS = 8;
     /** How many ticks a drone takes to change coat on each side of a portal. */
@@ -124,7 +135,7 @@ public final class FlightPath {
      * @param points   the points the curve goes through, from where the drone starts to where it ends
      * @param start    the level's game time the curve starts at
      * @param duration in ticks
-     * @param flags    {@link #FROM_PORT}, {@link #INTO_PORT}, {@link #FADE_IN}, {@link #FADE_OUT},
+     * @param flags    {@link #FROM_PORT}, {@link #INTO_PORT}, {@link #AT_PORT}, {@link #FADE_IN}, {@link #FADE_OUT},
      *                 {@link #OTHER_WORLD}, {@link #FIRE}, {@link #GRAVITY}, and the coats ({@link #coats})
      * @param follow   the entity id of the player the curve ends at, or -1
      */
@@ -218,7 +229,7 @@ public final class FlightPath {
     /** How many ticks the drone takes for this curve at {@link #SPEED}: speeding up, slowing down and hovering too. */
     public int naturalTicks() {
         double flying = length() / SPEED + (speedUpTicks() + slowDownTicks()) / 2.0;
-        return (int) Math.ceil(flying) + (hoversAtPlayer() ? PLAYER_HOVER_TICKS : 0);
+        return (int) Math.ceil(flying) + hoverTicks() + (has(FROM_PORT) ? LAUNCH_TICKS : 0);
     }
 
     private int speedUpTicks() {
@@ -237,11 +248,35 @@ public final class FlightPath {
         return follow >= 0;
     }
 
-    /** Part of the time the drone hovers in front of the player, at the end (all of it while waiting). */
+    /** How long the drone hovers at the end: in front of the player, or over the hatch of the port it brings to. */
+    private int hoverTicks() {
+        return hoversAtPlayer() ? PLAYER_HOVER_TICKS : has(AT_PORT) ? PORT_HOVER_TICKS : 0;
+    }
+
+    /**
+     * Part of the time the drone hovers at the end, in front of the player or over a port's hatch (all of it while
+     * waiting).
+     */
     private double hoverShare() {
         if (has(WAITING))
             return 1;
-        return hoversAtPlayer() ? Math.min(0.35, PLAYER_HOVER_TICKS / (double) duration) : 0;
+        return Math.min(0.35, hoverTicks() / (double) duration);
+    }
+
+    /** Part of the time the drone leaves its port at the start: lifted, popped up, hanging (see {@link #FROM_PORT}). */
+    private double launchShare() {
+        return has(FROM_PORT) ? Math.min(0.45, LAUNCH_TICKS / (double) duration) : 0;
+    }
+
+    /** How many ticks into its launch the drone is at {@code t} (only while it leaves its port). */
+    private double launchTick(float t) {
+        double share = launchShare();
+        return share <= 0 ? LAUNCH_TICKS : t / share * LAUNCH_TICKS;
+    }
+
+    /** Whether the drone is still in its port at {@code t}, on the pad going up: the port draws it then. */
+    public boolean hidden(float t) {
+        return has(FROM_PORT) && launchTick(t) < LAUNCH_HIDDEN;
     }
 
     /** Whether the drone hovers in front of the player it brings something to at {@code t}, or is about to. */
@@ -278,8 +313,11 @@ public final class FlightPath {
         Vec3 end = end(level, facing);
         if (hovering(t))
             return end.add(0, bob(t), 0);
+        double launch = launchShare();
+        if (launch > 0 && t < launch)
+            return launchAt(launchTick(t));
         double hover = hoverShare();
-        double flying = hover > 0 ? t / (1 - hover) : t;
+        double flying = (t - launch) / (1 - launch - hover);
         double distance = distance(Mth.clamp(flying, 0, 1));
         Vec3 pos = along(distance);
         if (follow >= 0) {
@@ -290,6 +328,21 @@ public final class FlightPath {
             pos = pos.add(moved.scale(smooth(Mth.clamp(1 - left / stretch, 0, 1))));
         }
         return pos;
+    }
+
+    /**
+     * Where the drone is {@code tick} ticks into leaving its port: on the pad at the hatch, then popped up by the spring
+     * (quick at first, slowing to the top, a little past it and back), then hanging there with a slight bob.
+     */
+    private Vec3 launchAt(double tick) {
+        Vec3 top = points.getFirst();
+        if (tick < LAUNCH_HIDDEN)
+            return top.add(0, -POP_HEIGHT, 0);
+        double pop = Math.min(1, (tick - LAUNCH_HIDDEN) / LAUNCH_POP);
+        // out fast, then a small overshoot as the spring lets go
+        double up = 1 - Math.pow(1 - pop, 3) + 0.12 * Math.sin(Math.PI * pop);
+        double hang = Math.max(0, tick - LAUNCH_HIDDEN - LAUNCH_POP);
+        return top.add(0, -POP_HEIGHT * (1 - up) + 0.04 * Math.sin(hang * 0.8), 0);
     }
 
     /** The end of the curve: its last point, or the spot in front of the player it follows. */
@@ -349,7 +402,7 @@ public final class FlightPath {
 
     /** How far along the curve (0 to 1) the drone is at {@code t} of its flying time: speeding up, steady, slowing. */
     private double distance(double t) {
-        double flyingTicks = duration * (1 - hoverShare());
+        double flyingTicks = duration * (1 - launchShare() - hoverShare());
         double up = Math.min(0.4, speedUpTicks() / flyingTicks);
         double down = Math.min(0.4, slowDownTicks() / flyingTicks);
         double total = 1 - up / 2 - down / 2;
@@ -442,33 +495,23 @@ public final class FlightPath {
 
     // ---- how it looks ----
 
-    /**
-     * How much of the drone is wax at {@code t}, 0 to 1: it comes out of a port as wax and sets into brass, and
-     * melts back into wax going into one.
-     */
-    public float wax(float t) {
-        float wax = 0;
-        if (has(FROM_PORT))
-            wax = Math.max(wax, 1 - (t * duration - PORT_WAX_HOLD) / PORT_WAX_TICKS);
-        if (has(INTO_PORT))
-            wax = Math.max(wax, 1 - ((1 - t) * duration - PORT_WAX_HOLD) / PORT_WAX_TICKS);
-        return Mth.clamp(wax, 0, 1);
+    /** Whether wax still drips off the drone at {@code t}: just lifted out of the wax in its port. */
+    public boolean dripping(float t) {
+        return has(FROM_PORT) && launchTick(t) < LAUNCH_TICKS + 20;
     }
 
     /**
-     * How big the drone is drawn at {@code t}: it grows out of a port and shrinks into one (easing in and out), and
+     * How big the drone is drawn at {@code t}: nothing while it is still in its port (the port draws it), and it
      * shrinks away in the sky.
      */
     public float scale(float t) {
+        if (hidden(t))
+            return 0;
         float scale = 1;
-        if (has(FROM_PORT))
-            scale = Math.min(scale, ease(t * duration / PORT_SCALE_TICKS));
         if (has(FADE_OUT))
             scale = Math.min(scale, ease((1 - t) * duration / SKY_SCALE_TICKS));
         if (has(FADE_IN))
             scale = Math.min(scale, ease(t * duration / SKY_SCALE_TICKS));
-        if (has(INTO_PORT))
-            scale = Math.min(scale, ease((1 - t) * duration / PORT_SCALE_TICKS));
         return Mth.clamp(scale, 0, 1);
     }
 

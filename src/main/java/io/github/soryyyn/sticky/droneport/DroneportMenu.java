@@ -32,7 +32,7 @@ public class DroneportMenu extends AbstractContainerMenu {
     /** On the client, opened by the server. */
     public DroneportMenu(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, pos, new DroneportInventory(() -> {
-        }), new SimpleContainerData(3), null);
+        }), new SimpleContainerData(4), null);
     }
 
     /** On the server. */
@@ -69,6 +69,11 @@ public class DroneportMenu extends AbstractContainerMenu {
 
     public int dronesOut() {
         return data.get(2);
+    }
+
+    /** Whether a block sits on the port's hatch. */
+    public boolean hatchBlocked() {
+        return data.get(3) != 0;
     }
 
     /** A Wax Drone: fits while the port has fewer than four drones, home and out together. */
