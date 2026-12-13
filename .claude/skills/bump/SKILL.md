@@ -1,0 +1,100 @@
+---
+name: bump
+description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, run the full test suite on a clean checkout, tag, and publish a GitHub pre-release with the jar and release notes. Use when the user types /bump or asks to release, cut or publish a new version.
+---
+
+# Release a new version
+
+Every release is a **pre-release** and stays below 1.0: versions are `0.n.0`. `/bump` goes to the next minor
+(`0.16.0` -> `0.17.0`). Only when the user asks for a patch or fix release does it bump the last number
+(`0.16.0` -> `0.16.1`). Never touch the leading `0`; if `mod_version` doesn't start with `0.`, stop and ask.
+
+The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title is the tag, and the jar
+`create-sticky-situation-26.3-<version>.jar` is attached.
+
+The user's unfinished art sits uncommitted in the tree, so tests and the jar come from a clean worktree of the
+commit, never from the working tree.
+
+## 1. Check
+
+```bash
+cd "$(git rev-parse --show-toplevel)" && git fetch origin --tags
+git status -sb | head -1
+git diff --quiet HEAD -- gradle.properties || echo "gradle.properties has uncommitted changes"
+last=$(git describe --tags --abbrev=0) && echo "last: $last" && git log --format='%h %s' "$last"..HEAD
+```
+
+Stop and say why if: not on `main`, `main` is behind `origin/main`, `gradle.properties` has uncommitted changes, or
+there are no commits since the last tag. Ahead of `origin/main` is fine: those commits go out with the release.
+
+## 2. Draft version and notes, then ask
+
+Work out the new version and tag from `gradle.properties` (`mod_version`, `minecraft_version`).
+
+Write the notes from the commits since the last tag (read their bodies, and `README.md` for names), to
+`$TMPDIR/sticky-release-notes.md`. Match the earlier releases (`gh release view <last tag>`):
+
+- First line: a bold headline naming the theme, e.g. `**Honey sticks, slime bounces, and wax**`.
+- Then bullets for what a player sees: new, changed and removed items, blocks, fluids and mechanics, with recipes
+  and numbers. New names in bold. Sub-bullets for the parts of one feature.
+- A last bullet when new items or blocks have placeholder art.
+- Leave out ideas-list, docs, test, tooling and refactor commits.
+
+Run the `unslop` skill over the notes. Then show the user the version, the tag and the notes, and **wait for their
+OK**. Apply their changes to the notes first. From here on it runs without asking.
+
+## 3. Test a clean checkout
+
+In the background (Bash `run_in_background: true`, so it shows under `/tasks`), about 10 minutes:
+
+```bash
+cd "$(git rev-parse --show-toplevel)" \
+  && wt="$TMPDIR/sticky-release" \
+  && { git worktree remove --force "$wt" 2>/dev/null; true; } \
+  && git worktree add --detach "$wt" HEAD \
+  && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
+  && cd "$wt" \
+  && bash gradlew runServerSmoke runClientGameTest -PhiddenTests > "$TMPDIR/sticky-release-tests.log" 2>&1
+```
+
+Don't poll: wait for the task notification. If it fails, stop: report the failing test or error from the log
+(`grep -E 'FAILED|Exception|Caused by|BUILD' "$TMPDIR/sticky-release-tests.log" | tail -20`) and the screenshots
+under `$TMPDIR/sticky-release/build/run/clientGameTest/screenshots`. Nothing is committed, tagged or pushed. Leave
+the worktree for the user to look at.
+
+## 4. Bump, build, tag, publish
+
+Only after the tests pass. Replace `0.17.0` / `v0.17.0+26.3` with the real version and tag:
+
+```bash
+cd "$(git rev-parse --show-toplevel)" \
+  && sed -i '' 's/^mod_version = .*/mod_version = 0.17.0/' gradle.properties \
+  && git add gradle.properties \
+  && git commit -F - <<'EOF'
+Release 0.17.0
+
+Claude-Session: <session link from the attribution reminder>
+EOF
+```
+
+Then build the jar from that commit in the worktree, tag, push and publish:
+
+```bash
+cd "$(git rev-parse --show-toplevel)" \
+  && wt="$TMPDIR/sticky-release" && v=0.17.0 && tag="v0.17.0+26.3" \
+  && git -C "$wt" checkout --detach "$(git rev-parse HEAD)" \
+  && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
+  && (cd "$wt" && bash gradlew build -q) \
+  && git tag "$tag" \
+  && git push origin main "$tag" \
+  && gh release create "$tag" "$wt/build/libs/create-sticky-situation-26.3-$v.jar" \
+       --verify-tag --prerelease --title "$tag" --notes-file "$TMPDIR/sticky-release-notes.md" \
+  && git worktree remove --force "$wt"
+```
+
+Stage only `gradle.properties`, never `-A`. If the build or push fails, report it and stop; don't retry with
+force.
+
+## 5. Report
+
+One line: the version and the release URL `gh release create` printed.
