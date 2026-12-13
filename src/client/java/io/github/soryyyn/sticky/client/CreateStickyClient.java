@@ -91,8 +91,6 @@ public class CreateStickyClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("ooze_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.sticky.client.ooze.OozeCopyTextures.clear());
-        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(WaxDroneModel.LAYER,
-            WaxDroneModel::createBodyLayer);
-        EntityRenderers.register(StickyEntityTypes.WAX_DRONE, WaxDroneRenderer::new);
+        EntityRenderers.register(StickyEntityTypes.WAX_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new WaxDroneRenderer(context));
     }
 }

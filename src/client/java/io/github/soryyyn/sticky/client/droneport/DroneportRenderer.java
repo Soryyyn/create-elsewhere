@@ -8,18 +8,20 @@ import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.client.WaxDroneModel;
-import io.github.soryyyn.sticky.client.WaxDroneRenderer;
 import io.github.soryyyn.sticky.client.WaxDroneTextures;
 import io.github.soryyyn.sticky.droneport.DroneportBlock;
 import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
 import io.github.soryyyn.sticky.flight.DroneCoat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.animal.bee.AdultBeeModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -27,6 +29,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -61,10 +64,13 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
      * feet are as it leaves, {@link DroneportBlockEntity#launchPoint}). The pad is 1 px thick.
      */
     private static final float PAD_DOWN = 5 / 16f, PAD_UP = 1.1f, PAD_THICK = 1 / 16f;
-    /** Where a dropped stack starts falling (under the claws of a drone hovering over the hatch) and where it is gone. */
+    /** Where a dropped stack starts falling (under a drone hovering over the hatch) and where it is gone. */
     private static final float DROP_FROM = 1.95f, DROP_TO = 0.4f, DROP_SCALE = 0.32f;
 
-    private final WaxDroneModel drone;
+    /** The vanilla bee's texture: the drone is it recoloured ({@link WaxDroneTextures}). */
+    private static final Identifier BEE_TEXTURE = Identifier.withDefaultNamespace("textures/entity/bee/bee.png");
+
+    private final DockedBee drone;
     private final ItemModelResolver items;
 
     /** Loads the partial models: called once, before models load. */
@@ -72,7 +78,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
     }
 
     public DroneportRenderer(BlockEntityRendererProvider.Context context) {
-        drone = new WaxDroneModel(context.bakeLayer(WaxDroneModel.LAYER));
+        drone = new DockedBee(context.bakeLayer(ModelLayers.BEE));
         items = context.itemModelResolver();
     }
 
@@ -80,7 +86,8 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
         FluidRenderHelper.@Nullable FluidRenderState fluid;
         @Nullable SuperByteBufferRenderState hatchLeft, hatchRight, pad, spring;
         float padTop, yaw;
-        final WaxDroneRenderer.State drone = new WaxDroneRenderer.State();
+        final BeeRenderState drone = new BeeRenderState();
+        DroneCoat coat = DroneCoat.BRASS;
         boolean docked;
         int insideLight;
         final ItemStackRenderState dropped = new ItemStackRenderState();
@@ -127,15 +134,14 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
         state.spring = CachedBuffers.partial(SPRING, blockState).translate(0, FLOOR, 0)
             .scale(1, Math.max(0.01f, padBottom - FLOOR), 1).light(light).extractRenderState();
 
-        // the drone on it: still, wings folded
+        // the drone on it: sitting still, wings folded
         state.docked = pad.drone();
         if (state.docked) {
-            WaxDroneRenderer.State drone = state.drone;
+            BeeRenderState drone = state.drone;
             drone.ageInTicks = (now % 24000) + partialTick;
-            drone.docked = true;
-            drone.clawsShut = 1;
-            drone.keyTurn = 0;
-            drone.from = drone.to = DroneCoat.of(level.dimension());
+            drone.isOnGround = true;
+            drone.hasStinger = true;
+            state.coat = DroneCoat.of(level.dimension());
         }
 
         // a stack dropped in through the hatch, falling into the wax
@@ -177,7 +183,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             poseStack.scale(-1, -1, 1);
             poseStack.translate(0, -1.501f, 0);
             collector.submitModel(drone, state.drone, poseStack,
-                drone.renderType(WaxDroneTextures.get(WaxDroneRenderer.TEXTURE, state.drone.from, state.drone.to, 0, 0)),
+                drone.renderType(WaxDroneTextures.get(BEE_TEXTURE, state.coat, state.coat, 0, 0)),
                 state.insideLight, OverlayTexture.NO_OVERLAY, -1, null, 0);
             poseStack.popPose();
         }
@@ -196,5 +202,24 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
     private static float ease(float x) {
         x = Mth.clamp(x, 0, 1);
         return x * x * (3 - 2 * x);
+    }
+
+    /** The vanilla bee sitting in the port: its wings folded back along its body, so they stay inside the walls. */
+    private static final class DockedBee extends AdultBeeModel {
+        private static final float FOLDED = 1.2f;
+        private final ModelPart rightWing, leftWing;
+
+        DockedBee(ModelPart root) {
+            super(root);
+            rightWing = bone.getChild("right_wing");
+            leftWing = bone.getChild("left_wing");
+        }
+
+        @Override
+        public void setupAnim(BeeRenderState state) {
+            super.setupAnim(state);
+            rightWing.yRot = FOLDED;
+            leftWing.yRot = -FOLDED;
+        }
     }
 }

@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * goes away by itself as soon as nothing moves it anymore.
  * <p>
  * The client flies it along the same path itself, between the server's updates: it turns towards where it flies,
- * banks into curves and tips its nose up as it climbs, the stack swings in its claws, its key ticks, and it leaves a
+ * banks into curves and tips its nose up as it climbs, the stack swings below it, its clockwork ticks, and it leaves a
  * trail (wax drips; flames with Blaze Module, purple sparkles with Chorus Module; a portal swirl where it leaves for
  * or comes from another dimension).
  */
@@ -104,7 +104,7 @@ public class WaxDrone extends Bee {
     private Vec3 carry = Vec3.ZERO;
     /** Ticks until the next seeping sound while it melts through a block. */
     private int seep;
-    /** Ticks until its key ticks again. */
+    /** Ticks until its clockwork ticks again. */
     private int keyTick;
 
     public WaxDrone(EntityType<? extends WaxDrone> type, Level level) {
@@ -272,7 +272,7 @@ public class WaxDrone extends Bee {
             level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.NEUTRAL,
                 0.5f, 0.6f + getRandom().nextFloat() * 0.3f, false);
         }
-        // the wind-up key ticks as it unwinds, quietly
+        // its clockwork ticks as it unwinds, quietly
         if (placed && !inside && !path.hidden(t) && --keyTick <= 0) {
             keyTick = 7;
             level.playLocalSound(pos.x, pos.y + 0.3, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.1f,

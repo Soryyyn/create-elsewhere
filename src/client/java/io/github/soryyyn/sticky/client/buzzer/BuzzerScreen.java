@@ -9,7 +9,6 @@ import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import io.github.soryyyn.sticky.buzzer.BuzzerStock;
 import io.github.soryyyn.sticky.buzzer.LinkedPort;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
-import io.github.soryyyn.sticky.client.WaxDroneRenderer;
 import io.github.soryyyn.sticky.flight.WaxDrone;
 import io.github.soryyyn.sticky.droneport.PortModule;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
@@ -32,6 +31,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -71,7 +71,7 @@ public class BuzzerScreen extends Screen {
      * The drones' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a drone
      * hovers above its hitbox, wings and antennae higher still).
      */
-    private static final float DRONE_SCALE = 22, DRONE_MIDDLE = 0.36F;
+    private static final float DRONE_SCALE = 17, DRONE_MIDDLE = 0.43F;
     /** What the tank shows: Molten Wax, animated. */
     private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
         Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
@@ -687,8 +687,8 @@ public class BuzzerScreen extends Screen {
         render.lightCoords = LightCoordsUtil.FULL_BRIGHT;
         render.ageInTicks = time;
         float turn = (float) Math.atan(((x0 + x1) / 2F - mx) / 40F), lean = (float) Math.atan(((y0 + y1) / 2F - my) / 40F);
-        if (render instanceof WaxDroneRenderer.State state) {
-            state.docked = !home;
+        if (render instanceof BeeRenderState state) {
+            state.isOnGround = !home;
             state.bodyRot = 180 + turn * 50;
             state.yRot = 0;
             state.xRot = 0;

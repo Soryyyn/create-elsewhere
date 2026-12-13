@@ -418,7 +418,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     }
 
     /**
-     * The hatch's sounds, on the client, at the times the server sent: flaps clanking open and shut, the key wound as
+     * The hatch's sounds, on the client, at the times the server sent: flaps clanking open and shut, the clockwork wound as
      * the pad lifts a drone, the spring's boing, a drone settling on the pad, a stack plopping into the wax.
      */
     private void hatchSounds() {

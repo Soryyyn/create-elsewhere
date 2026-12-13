@@ -20,7 +20,8 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
 5. ~~Cloning: Ooze Syringe, Mysterious Ooze, Cloning Chamber, ooze copies~~ (built 2026-12-11, see the README).
    Two ideas before it were dropped: the Ooze Clutch (a smart-fluid clutch) and ooze in Create's own clutch.
 6. ~~Drones: Droneport, Wax Drone, modules, blocked hatch, spring launch and drop-off, Molten Wax fuel~~ (built
-   2026-12-13, see the README). Not now: a shaft that winds the drones.
+   2026-12-13, see the README). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
+   tried and dropped. Not now: a shaft that winds the drones.
 
 ## Art to come
 

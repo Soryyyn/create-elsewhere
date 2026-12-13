@@ -603,7 +603,7 @@ public class DroneFlights extends SavedData {
             packager.heldBox = box;
             packager.notifyUpdate();
         }
-        // the claws close on it
+        // it grabs the stack
         level.playSound(null, at.pos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.6f);
         showCargo(level, flight);
         DroneRoutes.Route route = DroneRoutes.resolve(server, at, flight.modules, flight.address);
@@ -673,7 +673,7 @@ public class DroneFlights extends SavedData {
         }
         ItemStack dropped = flight.cargo.copy();
         flight.cargo = port.receive(flight.cargo);
-        // the claws let go and the stack falls in through the hatch
+        // the drone lets go and the stack falls in through the hatch
         if (flight.cargo.getCount() < dropped.getCount())
             port.dropIn(dropped);
     }

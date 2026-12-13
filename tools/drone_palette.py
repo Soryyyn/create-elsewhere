@@ -1,47 +1,47 @@
-"""The Wax Drone's coats: its own texture (textures/entity/wax_drone/wax_drone.png, tools/drone_textures.py) is
-recoloured as the game loads (WaxDroneTextures), every colour in it swapped by what it paints (brass frame, wax belly,
-iron key and claws, glass wings, lenses).
-Writes textures/palettes/drone_key.png (the texture's colours, one row), drone_brass.png (the same: the brass coat is
-the texture itself), drone_wax.png (the drone as hot wax, melting through a block), drone_nether.png (in the Nether, red
-hot) and drone_end.png (in the End, purpur).
+"""The Wax Drone's palette: the vanilla bee's textures are recoloured as the game loads (WaxDroneTextures),
+every vanilla colour swapped for a brass or andesite one, so the Wax Drone is the vanilla bee in other colours.
+Writes textures/palettes/drone_key.png (the vanilla colours, one row), drone_brass.png (the colour each becomes),
+drone_wax.png (the drone as wax: melting through a block, going in and out of a port), drone_nether.png and drone_end.png
+(the drone in the Nether, red hot, and in the End, purpur).
 
-Run it after repainting the texture or changing the palettes here:
+Run it after a Minecraft update, or after changing the palette here:
 python3 -I tools/drone_palette.py [--preview out.png]
-With --drones DIR, also writes the texture as the game recolours it (brass.png, wax.png, nether.png, end.png) to DIR,
-for tools/entity_preview.py scenes. With --preview, also renders the drone in each coat on its model
-(tools/entity_preview.py), a row each, from the front and the back. A colour the texture has that no role here names
-stops it: add it to its role.
+With --drones DIR, also writes the drone's textures as the game recolours them (vanilla.png, mechanical.png, wax.png,
+nether.png, end.png) to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Wax Drone and the Wax Drone as wax, in the Nether and
+in the End on the game's bee model (tools/entity_preview.py), a row each, from the front and the back.
+It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
+textures.
 """
 import colorsys
+import glob
 import os
 import struct
 import sys
+import zipfile
 import zlib
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_read import decode  # noqa: E402
-import drone_textures as dt  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEXTURES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures')
-PALETTES = os.path.join(TEXTURES, 'palettes')
-TEXTURE = os.path.join(TEXTURES, 'entity', 'wax_drone', 'wax_drone.png')
-MODEL = 'code:io.github.soryyyn.sticky.client.WaxDroneModel#createBodyLayer'
+PALETTES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures', 'palettes')
+MINECRAFT = sorted(glob.glob(os.path.expanduser('~/.gradle/caches/fabric-loom/*/minecraft-client.jar')))[-1]
+TEXTURES = ['bee', 'bee_nectar', 'bee_angry', 'bee_angry_nectar',
+            'bee_baby', 'bee_nectar_baby', 'bee_angry_baby', 'bee_angry_nectar_baby']
 
-
-def rgb(colours):
-    return [c[:3] for c in colours]
-
-
-# The texture's colours by what they paint. Ramps go light to dark.
+# The vanilla colours by what they paint. Ramps go light to dark.
 ROLES = {
-    'brass': rgb(reversed(dt.D_BRASS)),
-    'wax': rgb(reversed(dt.D_WAX)),
-    'iron': rgb(reversed(dt.D_IRON)),
-    'glass': rgb(reversed(dt.D_GLASS)),
-    'lens': rgb([dt.D_LENS]),
-    'glint': rgb([dt.D_GLINT]),
+    'fur': [(254, 214, 104), (237, 195, 67), (228, 174, 59), (208, 142, 72), (197, 130, 60), (171, 103, 32),
+            (150, 83, 36)],
+    'band': [(165, 72, 22), (147, 66, 21), (116, 52, 16), (96, 51, 38), (95, 50, 37), (90, 36, 11), (85, 46, 34),
+             (68, 37, 28), (67, 36, 27), (52, 25, 17), (22, 16, 14)],
+    'pollen': [(255, 240, 230), (255, 220, 196), (248, 208, 181), (235, 202, 165), (217, 181, 141), (170, 134, 98)],
+    'wing': [(247, 253, 253), (241, 242, 224)],
+    'outline': [(48, 43, 55)],
+    'eye': [(30, 30, 40)],
+    'shine': [(124, 201, 209)],
+    'angry': [(228, 0, 24), (171, 13, 30)],
 }
 
 
@@ -60,37 +60,59 @@ def ramp(points, t):
     return hsv(*points[-1][1])
 
 
-# The drone as hot wax (palettes/molten_wax.gpl): all of it cream, the brass a little deeper than the belly, no dark
-# left; light shades lean yellow, dark ones orange.
+# Brass fur (highlights lean yellow, shadows red), andesite bands (darks lean blue), glassy wings, a lens glint for an
+# eye. A ramp per role, light to dark.
+MECHANICAL = {
+    'fur': [(0, (52, .42, 1)), (.35, (44, .62, .93)), (.7, (34, .72, .78)), (1, (22, .78, .58))],
+    'band': [(0, (210, .06, .66)), (.4, (214, .09, .48)), (.75, (220, .13, .32)), (1, (228, .18, .14))],
+    'pollen': [(0, (48, .22, 1)), (1, (38, .55, .88))],
+    'wing': [(0, (190, .05, 1)), (1, (198, .12, .92))],
+    'outline': [(0, (228, .22, .17))],
+    'eye': [(0, (230, .25, .10))],
+    'shine': [(0, (188, .55, .95))],
+    'angry': [(0, (8, .90, .95)), (1, (356, .88, .72))],
+}
+
+
+# The drone as hot wax (palettes/molten_wax.gpl): all of it cream, nothing of the brass's gold or the andesite's grey
+# left, and no dark browns: its darkest parts are still wax with light shining through. Light shades lean yellow, dark
+# ones orange.
 WAX = {
-    'brass': [(0, (48, .16, .98)), (.5, (45, .34, .93)), (1, (36, .46, .76))],
-    'wax': [(0, (46, .10, .98)), (1, (42, .30, .90))],
-    'iron': [(0, (44, .30, .88)), (1, (34, .46, .70))],
-    'glass': [(0, (48, .10, 1)), (1, (44, .20, .98))],
-    'lens': [(0, (30, .55, .52))],
-    'glint': [(0, (50, .14, 1))],
+    'fur': [(0, (50, .12, 1)), (.35, (47, .22, .98)), (.7, (44, .32, .93)), (1, (40, .42, .84))],
+    'band': [(0, (40, .40, .82)), (.5, (36, .48, .72)), (1, (30, .56, .60))],
+    'pollen': [(0, (50, .08, 1)), (1, (46, .18, .98))],
+    'wing': [(0, (50, .08, 1)), (1, (46, .16, 1))],
+    'outline': [(0, (28, .58, .52))],
+    'eye': [(0, (26, .62, .44))],
+    'shine': [(0, (52, .06, 1))],
+    'angry': [(0, (40, .40, .98)), (1, (32, .52, .86))],
 }
 
-# The drone in the Nether: brass glowing red hot, the wax belly lit orange, iron gone to nether brick, a lens glint
-# like an ember. Highlights lean orange, shadows deep crimson.
+
+# The drone in the Nether: brass glowing red hot. Highlights lean orange, shadows deep crimson; the bands nether brick,
+# a lens glint like an ember.
 NETHER = {
-    'brass': [(0, (16, .70, 1)), (.35, (6, .82, .96)), (.7, (358, .88, .80)), (1, (348, .92, .60))],
-    'wax': [(0, (34, .55, 1)), (1, (16, .78, .94))],
-    'iron': [(0, (356, .42, .46)), (.5, (348, .56, .28)), (1, (340, .64, .12))],
-    'glass': [(0, (14, .10, 1)), (1, (6, .20, .94))],
-    'lens': [(0, (338, .60, .09))],
-    'glint': [(0, (36, .70, 1))],
+    'fur': [(0, (16, .70, 1)), (.35, (6, .82, .96)), (.7, (358, .88, .80)), (1, (348, .92, .60))],
+    'band': [(0, (356, .42, .46)), (.4, (352, .50, .34)), (.75, (346, .58, .22)), (1, (340, .64, .12))],
+    'pollen': [(0, (28, .35, 1)), (1, (14, .62, .92))],
+    'wing': [(0, (14, .10, 1)), (1, (6, .20, .94))],
+    'outline': [(0, (342, .62, .15))],
+    'eye': [(0, (338, .60, .09))],
+    'shine': [(0, (36, .70, 1))],
+    'angry': [(0, (48, .90, 1)), (1, (34, .95, .90))],
 }
 
-# The drone in the End: purpur and chorus. Light shades lean pink, dark ones blue; the iron deep indigo like obsidian,
+# The drone in the End: purpur and chorus. Light shades lean pink, dark ones blue; the bands deep indigo like obsidian,
 # a lens glint the teal of an ender pearl.
 END = {
-    'brass': [(0, (296, .22, 1)), (.35, (286, .40, .90)), (.7, (274, .52, .74)), (1, (260, .60, .54))],
-    'wax': [(0, (300, .10, 1)), (1, (286, .30, .92))],
-    'iron': [(0, (256, .28, .50)), (.5, (248, .40, .30)), (1, (240, .52, .12))],
-    'glass': [(0, (276, .07, 1)), (1, (266, .15, .95))],
-    'lens': [(0, (240, .50, .09))],
-    'glint': [(0, (172, .58, .92))],
+    'fur': [(0, (296, .22, 1)), (.35, (286, .40, .90)), (.7, (274, .52, .74)), (1, (260, .60, .54))],
+    'band': [(0, (256, .28, .50)), (.4, (252, .36, .36)), (.75, (246, .44, .24)), (1, (240, .52, .12))],
+    'pollen': [(0, (300, .14, 1)), (1, (286, .38, .90))],
+    'wing': [(0, (276, .07, 1)), (1, (266, .15, .95))],
+    'outline': [(0, (246, .45, .14))],
+    'eye': [(0, (240, .50, .09))],
+    'shine': [(0, (172, .58, .92))],
+    'angry': [(0, (322, .80, 1)), (1, (308, .86, .80))],
 }
 
 
@@ -103,9 +125,7 @@ def key():
 
 
 def palette(ramps):
-    """The colour each key colour becomes, by {@code ramps}; None: as it is."""
-    if ramps is None:
-        return key()
+    """The colour each key colour becomes, by {@code ramps}."""
     out = []
     for role, colours in ROLES.items():
         hi, lo = max(map(lum, colours)), min(map(lum, colours))
@@ -132,37 +152,42 @@ def write(path, data):
         f.write(data)
 
 
-COATS = {'brass': None, 'wax': WAX, 'nether': NETHER, 'end': END}
+def vanilla():
+    with zipfile.ZipFile(MINECRAFT) as jar:
+        return {name: decode(jar.read(f'assets/minecraft/textures/entity/bee/{name}.png'))[2] for name in TEXTURES}
 
 
-def drone_files(texture, folder):
-    """Writes the drone in each coat to {@code folder}: their paths."""
+def drone_files(textures, folder):
+    """Writes the vanilla bee, the Wax Drone, and it as wax, in the Nether and in the End to {@code folder}:
+    their paths."""
     paths = []
-    for name, ramps in COATS.items():
-        mapping = dict(zip(key(), palette(ramps)))
+    for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
+                          ('wax', dict(zip(key(), palette(WAX)))), ('nether', dict(zip(key(), palette(NETHER)))),
+                          ('end', dict(zip(key(), palette(END))))):
         path = os.path.join(folder, name + '.png')
         write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
-                               for row in texture]))
+                               for row in textures['bee']]))
         paths.append(path)
     return paths
 
 
 def main():
-    with open(TEXTURE, 'rb') as f:
-        texture = [[tuple(p) for p in row] for row in decode(f.read())[2]]
-    used = {px[:3] for row in texture for px in row if px[3]}
+    textures = vanilla()
+    used = {px[:3] for rows in textures.values() for row in rows for px in row if px[3]}
     missing = used - set(key())
-    assert not missing, f'drone colours without a role (repainted?): {sorted(missing)}'
-    for name, ramps in COATS.items():
-        write(os.path.join(PALETTES, f'drone_{name}.png'), png_bytes([[c + (255,) for c in palette(ramps)]]))
+    assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'drone_key.png'), png_bytes([[c + (255,) for c in key()]]))
+    write(os.path.join(PALETTES, 'drone_brass.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
+    write(os.path.join(PALETTES, 'drone_wax.png'), png_bytes([[c + (255,) for c in palette(WAX)]]))
+    write(os.path.join(PALETTES, 'drone_nether.png'), png_bytes([[c + (255,) for c in palette(NETHER)]]))
+    write(os.path.join(PALETTES, 'drone_end.png'), png_bytes([[c + (255,) for c in palette(END)]]))
     if '--drones' in sys.argv:
-        drone_files(texture, sys.argv[sys.argv.index('--drones') + 1])
+        drone_files(textures, sys.argv[sys.argv.index('--drones') + 1])
     if '--preview' in sys.argv:
         import subprocess
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
-            drones = [f'{MODEL}={path}' for path in drone_files(texture, folder)]
+            drones = ['minecraft:bee=' + path for path in drone_files(textures, folder)]
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                                'entity_preview.py'),
                             sys.argv[sys.argv.index('--preview') + 1], *drones, '--size', '230'], check=True)

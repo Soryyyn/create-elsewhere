@@ -2,113 +2,113 @@ package io.github.soryyyn.sticky.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.flight.DroneCoat;
 import io.github.soryyyn.sticky.flight.WaxDrone;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.BeeRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /**
- * A Wax Drone ({@link WaxDroneModel}, its texture recoloured per coat by {@link WaxDroneTextures}) with the stack it
- * carries held in its claws below it, leaning into curves and shrinking away in the sky. While the pad lifts it out of
- * its port it isn't drawn: the port draws it.
+ * A Wax Drone (the vanilla bee recoloured, {@link WaxDroneTextures}) with the stack it carries swinging below
+ * it, leaning into curves and drawn smaller where it shrinks away in the sky. While its port's pad lifts it out it is
+ * not drawn: the port draws it then (DroneportRenderer).
  */
-public class WaxDroneRenderer extends MobRenderer<WaxDrone, WaxDroneRenderer.State, WaxDroneModel> {
-    /** The drone's own texture, in brass: the other coats and wax are recoloured from it. */
-    public static final Identifier TEXTURE = CreateSticky.asResource("textures/entity/wax_drone/wax_drone.png");
-    /** How big the stack is drawn: a block a third of a block, an item as wide. */
-    private static final float CARGO_SCALE = 0.32f;
-    /** Where the claws hold the stack's top, in blocks above the drone's feet. */
-    private static final float CLAWS = 0.06f;
+public class WaxDroneRenderer extends BeeRenderer {
+    /** How big the stack is drawn: a block 40% of a block, an item as wide. */
+    private static final float CARGO_SCALE = 0.4f;
+    /** How far below where the string is tied the stack's top hangs, in blocks. */
+    private static final float CARGO_DROP = 0.05f;
     private final ItemModelResolver items;
 
     public WaxDroneRenderer(EntityRendererProvider.Context context) {
-        super(context, new WaxDroneModel(context.bakeLayer(WaxDroneModel.LAYER)), 0.25f);
+        super(context);
         items = context.getItemModelResolver();
     }
 
     @Override
-    public State createRenderState() {
+    public BeeRenderState createRenderState() {
         return new State();
     }
 
     @Override
-    public void extractRenderState(WaxDrone drone, State state, float partialTick) {
+    public void extractRenderState(Bee drone, BeeRenderState state, float partialTick) {
         super.extractRenderState(drone, state, partialTick);
-        state.cargo.clear();
-        if (!drone.cargo().isEmpty())
-            items.updateForNonLiving(state.cargo, drone.cargo(), ItemDisplayContext.NONE, drone);
-        state.roll = drone.roll(partialTick);
-        state.pitch = drone.pitch(partialTick);
-        state.swingX = drone.swingX(partialTick);
-        state.swingZ = drone.swingZ(partialTick);
-        state.wax = drone.wax(partialTick);
-        state.from = drone.coat(true);
-        state.to = drone.coat(false);
-        state.coatShift = drone.coatShift(partialTick);
-        state.docked = false;
-        state.clawsShut = drone.cargo().isEmpty() ? 0 : 1;
-        state.keyTurn = state.ageInTicks * 0.3f;
-        state.scale *= Math.max(0.001f, drone.drawScale(partialTick));
+        if (state instanceof State look) {
+            look.cargo.clear();
+            if (drone instanceof WaxDrone carrier) {
+                if (!carrier.cargo().isEmpty())
+                    items.updateForNonLiving(look.cargo, carrier.cargo(), ItemDisplayContext.NONE, drone);
+                look.roll = carrier.roll(partialTick);
+                look.pitch = carrier.pitch(partialTick);
+                look.swingX = carrier.swingX(partialTick);
+                look.swingZ = carrier.swingZ(partialTick);
+                look.wax = carrier.wax(partialTick);
+                look.from = carrier.coat(true);
+                look.to = carrier.coat(false);
+                look.coatShift = carrier.coatShift(partialTick);
+                float scale = carrier.drawScale(partialTick);
+                look.hidden = scale <= 0;
+                state.scale *= Math.max(0.01f, scale);
+            }
+        }
     }
 
     @Override
-    public Identifier getTextureLocation(State state) {
-        // changing coat through a portal; turning to wax while it melts through a block
-        return WaxDroneTextures.get(TEXTURE, state.from, state.to,
-            Math.round(state.coatShift * WaxDroneTextures.COAT_STEPS),
-            Math.round(state.wax * WaxDroneTextures.WAX_STEPS));
+    public Identifier getTextureLocation(BeeRenderState state) {
+        if (!(state instanceof State look))
+            return WaxDroneTextures.get(super.getTextureLocation(state));
+        // changing coat through a portal; turning to wax: melting through a block, going in and out of a port
+        return WaxDroneTextures.get(super.getTextureLocation(state), look.from, look.to,
+            Math.round(look.coatShift * WaxDroneTextures.COAT_STEPS),
+            Math.round(look.wax * WaxDroneTextures.WAX_STEPS));
     }
 
     @Override
-    protected void setupRotations(State state, PoseStack ms, float bodyRot, float scale) {
+    protected void setupRotations(BeeRenderState state, PoseStack ms, float bodyRot, float scale) {
         super.setupRotations(state, ms, bodyRot, scale);
-        // lean around the drone's middle: into curves, nose up when climbing
-        ms.translate(0, 0.25, 0);
-        ms.rotateDegrees(Axis.ZP, state.roll);
-        ms.rotateDegrees(Axis.XP, -state.pitch);
-        ms.translate(0, -0.25, 0);
+        if (state instanceof State look) {
+            // lean around the drone's middle: into curves, nose up when climbing
+            ms.translate(0, 0.3, 0);
+            ms.rotateDegrees(Axis.ZP, look.roll);
+            ms.rotateDegrees(Axis.XP, -look.pitch);
+            ms.translate(0, -0.3, 0);
+        }
     }
 
     @Override
-    public void submit(State state, PoseStack ms, SubmitNodeCollector queue, CameraRenderState camera) {
-        if (state.scale < 0.01f)
+    public void submit(BeeRenderState state, PoseStack ms, SubmitNodeCollector queue, CameraRenderState camera) {
+        if (state instanceof State look && look.hidden)
             return;
         super.submit(state, ms, queue, camera);
-        if (state.cargo.isEmpty())
+        if (!(state instanceof State look) || look.cargo.isEmpty())
             return;
         ms.pushPose();
         ms.scale(state.scale, state.scale, state.scale);
-        // held in the claws under the belly, swinging a little with them
-        ms.translate(0, CLAWS, 0);
-        ms.rotateDegrees(Axis.ZP, state.swingX * 0.4f * Mth.RAD_TO_DEG);
-        ms.rotateDegrees(Axis.XP, -state.swingZ * 0.4f * Mth.RAD_TO_DEG);
+        // the stack hangs on a short string under the drone and swings out
+        ms.translate(0, 0.1, 0);
+        ms.rotateDegrees(Axis.ZP, look.swingX * Mth.RAD_TO_DEG);
+        ms.rotateDegrees(Axis.XP, -look.swingZ * Mth.RAD_TO_DEG);
         // its model as it is (no ground or hand transform), its middle half its size below its top
-        ms.translate(0, -CARGO_SCALE / 2, 0);
+        ms.translate(0, -0.1 - CARGO_DROP - CARGO_SCALE / 2, 0);
         ms.rotateDegrees(Axis.YP, -state.bodyRot);
         ms.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
-        state.cargo.submit(ms, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        look.cargo.submit(ms, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         ms.popPose();
     }
 
-    public static class State extends LivingEntityRenderState {
-        public final ItemStackRenderState cargo = new ItemStackRenderState();
-        public float roll, pitch, swingX, swingZ, wax, coatShift;
-        public DroneCoat from = DroneCoat.BRASS, to = DroneCoat.BRASS;
-        /** Sitting on its port's pad: wings folded, key still. */
-        public boolean docked;
-        /** How far the key has turned, in radians. */
-        public float keyTurn;
-        /** 1 with the claws closed round a stack, 0 open. */
-        public float clawsShut;
+    public static class State extends BeeRenderState {
+        final ItemStackRenderState cargo = new ItemStackRenderState();
+        float roll, pitch, swingX, swingZ, wax, coatShift;
+        boolean hidden;
+        DroneCoat from = DroneCoat.BRASS, to = DroneCoat.BRASS;
     }
 }
