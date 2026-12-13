@@ -47,15 +47,16 @@ OK**. Apply their changes to the notes first. From here on it runs without askin
 ## 3. Wait for the tests on GitHub Actions
 
 Push `main` (if it is ahead), then wait for the `Tests` run of that commit, in the background (Bash
-`run_in_background: true`, so it shows under `/tasks`). A run takes about 12 minutes; one that already finished
-returns at once.
+`run_in_background: true`, so it shows under `/tasks`). A push that only changes docs, skills or art sources runs
+no tests (the workflow's `paths-ignore`): then this starts a run by hand. A run takes about 12 minutes; one that
+already finished returns at once.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" && git push -q origin main && sha=$(git rev-parse HEAD) \
-  && for i in $(seq 30); do
-       id=$(gh run list --workflow tests.yml --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId')
-       [ -n "$id" ] && break; sleep 2
-     done \
+  && run() { gh run list --workflow tests.yml --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId'; } \
+  && for i in $(seq 15); do id=$(run); [ -n "$id" ] && break; sleep 2; done \
+  && { [ -n "$id" ] || { gh workflow run tests.yml --ref main \
+       && for i in $(seq 30); do sleep 2; id=$(run); [ -n "$id" ] && break; done; }; } \
   && gh run watch "$id" --exit-status --interval 60 > /dev/null; gh run view "$id" --json conclusion,url -q '"\(.conclusion) \(.url)"'
 ```
 

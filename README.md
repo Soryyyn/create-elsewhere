@@ -3,7 +3,7 @@
 A Create addon for Fabric 26.3 (Create Fly): drones fly your packages. A **Droneport** next to a packager sends
 packages to other ports and to players, even into the Nether and the End.
 
-Private, All Rights Reserved. The models and textures in here are placeholders.
+All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
