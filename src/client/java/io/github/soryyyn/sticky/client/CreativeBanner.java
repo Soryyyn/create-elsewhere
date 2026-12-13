@@ -14,8 +14,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The banner over the first row of the mod's creative tab: honey and slime meeting, "Sticky" in honey and "Situation"
- * in slime. The row under it is kept empty (CreativeBannerPickerMixin), the banner drawn over it
+ * The banner over the first row of both of the mod's creative tabs: honey and slime meeting, "Sticky" in honey and
+ * "Situation" in slime. The row under it is kept empty (CreativeBannerPickerMixin), the banner drawn over it
  * (CreativeBannerScreenMixin); it scrolls away with the row. Art: {@code textures/gui/creative_banner.png}, 162x18,
  * its slot-like border painted in.
  */
@@ -29,7 +29,8 @@ public final class CreativeBanner {
     }
 
     public static boolean isOurTab(CreativeModeTab tab) {
-        return tab == BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.MAIN);
+        return tab == BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.HONEY)
+            || tab == BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.OOZE);
     }
 
     /** Puts an empty row first, for the banner to cover; once, as the first item then is empty. */

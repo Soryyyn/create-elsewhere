@@ -101,9 +101,10 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   waxes, drawn like Create's bulk washing. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
-  left empty; the items start on the second row. Only the mod's own items, grouped in the order you use them: the
-  Droneport and what goes in it, the honey harvest, wax, cloning.
+- **Creative tabs.** Two, one per half of the mod. Honey & Wax: the Droneport and what goes in it, the honey
+  harvest, wax. Ooze & Slime: cloning. Only the mod's own items, in the order you use them. Each has a banner over
+  the first row: honey meeting slime, titled Sticky Situation. The row under it is left empty; the items start on
+  the second row.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
 
@@ -266,7 +267,7 @@ The numbers are in `StickyConfig`.
   `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
   Player's half shaft at the back is Create's.
 - `tools/wax_textures.py` writes the wax placeholders.
-- Creative tab banner: `textures/gui/creative_banner.png`, 162x18 (the width of the 9 item slots, a row high). Keep
+- Creative tabs banner: `textures/gui/creative_banner.png`, 162x18 (the width of the 9 item slots, a row high). Keep
   the left third calm, the title goes there. Its border, a slot-like bevel as Aeronautics' banners
   have, is painted in. Placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is drawn over it by
   `CreativeBanner`, "Sticky" in honey and "Situation" in slime (`create_sticky.creative_banner.*` in `en_us.json`).

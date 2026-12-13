@@ -1,5 +1,6 @@
 {
-  "itemGroup.create_sticky": "Create: Sticky Situation",
+  "itemGroup.create_sticky.honey": "Sticky Situation: Honey & Wax",
+  "itemGroup.create_sticky.ooze": "Sticky Situation: Ooze & Slime",
   "create_sticky.creative_banner.honey": "Sticky",
   "create_sticky.creative_banner.slime": "Situation",
   "block.create_sticky.droneport": "Droneport",
