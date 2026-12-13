@@ -102,7 +102,7 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
-  the honey harvest, wax), then Oozeworks (cloning). The rows under the banners are left empty; each section
+  wax), then Oozeworks (cloning). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -154,22 +154,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into ooze. They are marked with a
   synced data attachment (`create_sticky:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-
-## Honey harvest
-
-How beekeepers really do it: removable combs, a knife for the wax caps, a spinning extractor.
-
-- **Comb Hive** (planks, 3 Empty Combs, planks). A beehive for vanilla bees that holds up to 4 combs instead of a
-  honey level. Every 4 loads of nectar the bees bring in cap the next Empty Comb; the comb tops stick out of the lid,
-  bare wood when empty, golden when capped. Use it with an Empty Comb to put one in; with an empty hand it gives a
-  Capped Comb (sneak: an empty one). As with a beehive, the bees get angry unless a campfire smokes them from below.
-  Hoppers, funnels and Mechanical Arms put Empty Combs in and take Capped Combs out; a comparator reads the capped
-  ones.
-- **Empty Comb** (8 sticks round a honeycomb, makes 2): a frame of wax foundation.
-- **Uncapping.** A Mechanical Saw cuts a Capped Comb into an Uncapped Comb and Wax Cappings.
-- **Extracting.** A mixer spins 250 mB of honey out of an Uncapped Comb in a basin and leaves the Empty Comb, so the
-  combs go round: hive, saw, mixer, hive.
-- **Wax Cappings.** A heated mixer melts them into 100 mB of Molten Wax.
 
 ## Wax
 
@@ -246,11 +230,6 @@ The numbers are in `StickyConfig`.
   `textures/item/mysterious_ooze_bucket.png`, a placeholder recoloured from Create's honey bucket.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
-- Comb Hive: `models/block/comb_hive.json` with `textures/block/comb_hive_{side,front,top,bottom}.png`; the comb tops
-  in the lid are `models/block/comb_hive_comb[_capped]_{1..4}.json` (parts of the multipart
-  `blockstates/comb_hive.json`) with `textures/block/comb_hive_bar[_capped].png` (rows 0-1 the long side, rows 2-3
-  the top). The combs and cappings: `textures/item/{empty,capped,uncapped}_comb.png`, `textures/item/wax_cappings.png`.
-  All written by `tools/harvest_textures.py`.
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with hot wax dripping over it, the dark port with faint boards
   for the stock, a wax shelf for the order, three sprung pads in wax for the drones, a wax Send button over a plaque

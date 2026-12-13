@@ -52,17 +52,6 @@ public final class StickyItems {
             }
         });
 
-    /** A hive for vanilla bees that fills combs. */
-    public static final BlockItem COMB_HIVE = registerBlock("comb_hive", StickyBlocks.COMB_HIVE);
-    /** A comb frame without honey: goes into a Comb Hive. */
-    public static final Item EMPTY_COMB = register("empty_comb", properties -> new Item(properties.stacksTo(16)));
-    /** A comb full of honey under wax caps, out of a Comb Hive; a Mechanical Saw uncaps it. */
-    public static final Item CAPPED_COMB = register("capped_comb", properties -> new Item(properties.stacksTo(16)));
-    /** A comb with its caps cut off; a mixer spins the honey out of it. */
-    public static final Item UNCAPPED_COMB = register("uncapped_comb", properties -> new Item(properties.stacksTo(16)));
-    /** The wax caps a saw cuts off a comb; a heated mixer melts them into Molten Wax. */
-    public static final Item WAX_CAPPINGS = register("wax_cappings", Item::new);
-
     private StickyItems() {
     }
 

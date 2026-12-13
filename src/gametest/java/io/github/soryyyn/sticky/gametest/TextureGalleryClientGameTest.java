@@ -15,8 +15,8 @@ import org.slf4j.Logger;
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
  * and the Mysterious Ooze bucket), the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
  * flowing), the drones (step 3: the Droneport bare and with each module, filling with wax from left to right, the
- * Wax Drone and the module items) and the harvest (step 4). Screenshots: everything, each row up close, the full
- * and the half-full Droneport close. Each build step adds its blocks here.
+ * Wax Drone and the module items) and the syringes. Screenshots: everything, each row up close, the full and the
+ * half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -57,14 +57,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     + "compass_module=true]",
                 item(4, row, "wax_drone"), item(6, row, "blaze_module"),
                 item(8, row, "chorus_module"), item(10, row, "compass_module"),
-                // step 4, harvest: the fourth row (z 24), Comb Hives with more and more combs in them
-                "setblock -6 " + row + " 24 create_sticky:comb_hive[facing=south]",
-                "setblock -4 " + row + " 24 create_sticky:comb_hive[facing=south,combs=2]",
-                "setblock -2 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=2]",
-                "setblock 0 " + row + " 24 create_sticky:comb_hive[facing=south,combs=4,capped=4]",
-                item(2, row, 24, "empty_comb"), item(4, row, 24, "capped_comb"), item(6, row, 24, "uncapped_comb"),
-                item(8, row, 24, "wax_cappings"), item(10, row, 24, "grease_syringe"),
-                item(12, row, 24, "ooze_syringe")))
+                // the syringes: the fourth row (z 24)
+                item(-6, row, 24, "grease_syringe"), item(-4, row, 24, "ooze_syringe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Mysterious Ooze bucket"},
@@ -74,10 +68,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 16, "Droneport"}, {-4, row, 16, "Blaze Module"}, {-2, row, 16, "Chorus Module"},
                 {0, row, 16, "Compass Module"}, {2, row, 16, "All modules"}, {4, row, 16, "Wax Drone"},
                 {6, row, 16, "Blaze Module item"}, {8, row, 16, "Chorus Module item"}, {10, row, 16, "Compass Module item"},
-                {-6, row, 24, "Comb Hive"}, {-4, row, 24, "2 empty combs"}, {-2, row, 24, "2 capped, 2 empty"},
-                {0, row, 24, "4 capped"}, {2, row, 24, "Empty Comb"}, {4, row, 24, "Capped Comb"},
-                {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Grease Syringe"},
-                {12, row, 24, "Ooze Syringe"}})
+                {-6, row, 24, "Grease Syringe"}, {-4, row, 24, "Ooze Syringe"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -129,15 +120,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 19.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_droneport_items");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 2.0, Y + 1.0,
-                30.6, Set.of(), 180, 14, true));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -4.5, Y + 1.0,
+                27.8, Set.of(), 180, 14, true));
             settle(context);
-            context.takeScreenshot("gallery_harvest_row");
-            // the Comb Hives from above their front: the comb tops in the lids
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -2.5, Y + 2.4,
-                27.6, Set.of(), 180, 40, true));
-            settle(context);
-            context.takeScreenshot("gallery_harvest_close");
+            context.takeScreenshot("gallery_syringes_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

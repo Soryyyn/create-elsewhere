@@ -11,7 +11,8 @@ Ideas we agreed to build. Each one moves to the README once it's in the mod.
    dropped 2026-12-11 too: Create: Aquatic Ambitions already ages copper)
 3. ~~Apiary and Mechanical Bees redesign: single-block Apiary, Mechanical Bee, upgrades, flight looks, flight board,
    Buzzer~~ (built, see the README)
-4. ~~Honey harvest, Wax Grease~~ (built, see the README)
+4. ~~Wax Grease~~ (built, see the README). The honey harvest (Comb Hive, Empty, Capped and Uncapped Comb,
+   Wax Cappings) was dropped on 2026-12-13: all wax comes from vanilla honeycombs.
 
 Steps 5-7 (Magma Burner, Heat Pipe, Ooze Well, Dowsing Rod, Bendy Shaft, Detonation Hood, Mining Charges, Brimstone
 Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the theme. They are kept on the branch

@@ -23,9 +23,6 @@ public final class StickyCreativeTab {
         // the Droneport and what goes in it
         StickyItems.DRONEPORT, StickyItems.WAX_DRONE, StickyItems.BLAZE_MODULE, StickyItems.CHORUS_MODULE,
         StickyItems.COMPASS_MODULE, StickyItems.BUZZER,
-        // honey harvest, comb by comb down to the wax caps
-        StickyItems.COMB_HIVE, StickyItems.EMPTY_COMB, StickyItems.CAPPED_COMB, StickyItems.UNCAPPED_COMB,
-        StickyItems.WAX_CAPPINGS,
         // wax, and what is made of it
         StickyFluids.MOLTEN_WAX_BUCKET, StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_RECORDER,
         StickyItems.CYLINDER_PLAYER, StickyItems.GREASE_SYRINGE);

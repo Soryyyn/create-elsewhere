@@ -1,7 +1,6 @@
 package io.github.soryyyn.sticky;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import io.github.soryyyn.sticky.harvest.CombHiveArmPoint;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
@@ -16,14 +15,12 @@ import io.github.soryyyn.sticky.registry.StickyMenuTypes;
 import io.github.soryyyn.sticky.registry.StickyDisplaySources;
 import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import io.github.soryyyn.sticky.flight.FlightPath;
-import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.sticky.registry.StickyTransfers;
 import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +33,6 @@ public class CreateSticky implements ModInitializer {
     }
 
     @Override
-    @SuppressWarnings("removal") // PoiHelper: Fabric's only way to add a point of interest type yet
     public void onInitialize() {
         // before any drone is synced: its flight path travels with it
         FabricEntityDataRegistry.register(asResource("flight_path"), FlightPath.SERIALIZER);
@@ -53,10 +49,6 @@ public class CreateSticky implements ModInitializer {
         StickyParticleTypes.register();
         BulkWaxing.register();
         GreaseArmPoint.register();
-        // the Comb Hive is a beehive to bees: the vanilla block entity, a bee home
-        BlockEntityTypes.BEEHIVE.addValidBlock(StickyBlocks.COMB_HIVE);
-        PoiHelper.register(asResource("comb_hive"), 0, 1, StickyBlocks.COMB_HIVE);
-        CombHiveArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
         io.github.soryyyn.sticky.ooze.Cloning.register();
