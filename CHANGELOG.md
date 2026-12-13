@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.1 - 2026-12-13
+
+**A waxier Grease Syringe**
+
+- The Grease Syringe has a new texture that looks more like wax.
+
 ## 0.17.0 - 2026-12-13
 
 **Wax Drones, cloning, and a lot less honey**
