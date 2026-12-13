@@ -1,0 +1,188 @@
+# Changelog
+
+## 0.16.0 - 2026-12-09
+
+**Honey sticks, slime bounces, and wax**
+
+- Coated belts and the Belt Scraper are gone again.
+- New **Honey Blob**, honey's slimeball: from a honey bottle (the bottle comes back), 250 mB of honey in a compacting basin, or a honey block (4). 4 make a honey block.
+- Whatever sticks takes a Honey Blob instead of a slimeball: the sticky piston, Sticky Mechanical Piston, Sticker, Super Glue, Package Frogport, and a chassis side. Create's dough slimeball recipe is removed.
+- **Honey Look**, a built-in resource pack that is on by default: sticky piston faces, sticky chassis sides and the Frogport's tongue tip turn honey, and the Sticker's face becomes a honey block. Super Glue stays green.
+- New fluid **Molten Wax**: a heated mixer melts 1 honeycomb into 100 mB.
+- New **Beeswax Polish** (waxes copper) and **Patina Spray** (ages copper one stage). Each does one block, or the 3x3 patch when you sneak, and works on the copper golem. 50 uses each. Fill the empty Polish Tin (iron sheet + white wool) with 1000 mB of Molten Wax at a spout, and the Spray Bottle (glass bottle + 2 copper nuggets) with 1000 mB of water.
+- **Wax Cylinders**: a basin compacts 250 mB of Molten Wax into a blank one.
+  - The **Wax Recorder** records a Linked Controller onto it: click the Recorder with the controller, press buttons, then click it again to stop (5 minutes at most).
+  - The **Cylinder Player** plays the cylinder back on Redstone Link in a loop. 32 RPM plays it as recorded, 64 twice as fast, and a stopped Player lets go of every button.
+  - A Deployer holding a recorded cylinder copies it onto a blank one and keeps the master.
+- The art for the new items and blocks is placeholder.
+
+## 0.15.0 - 2026-12-08
+
+**Coated belts, two-way lanes and the Belt Scraper**
+
+- Use a honey bottle or a slimeball on any belt to coat the whole belt. Only the texture changes: see-through honey-yellow or slime-green. Water (a water bucket or bottle) takes the coat off. A coated belt can't be dyed.
+- The Sticky Belt item is gone. Belts that were already sticky load as honey-coated.
+- Two-way belts: an item reaching an open end sticks underneath and rides back, then wraps over the top again at the other end. Nothing falls off. On an upright belt the back face is the return lane.
+- A Mechanical Arm takes items from underneath its segment when there is none on top.
+- New **Belt Scraper**: place it against the underside of a coated belt (or the back of an upright one). It peels off the items that match its filter into the block behind it, or drops them there. Redstone pauses it. Recipe: an iron sheet over andesite alloy. Placeholder model.
+- New Ponder scenes on belts and the Belt Scraper.
+
+## 0.14.0 - 2026-12-08
+
+Sticky Belts and the Slime Rebounder.
+
+- Sticky Belt: Create's belt with a honey coat, see-through honey-yellow. Fill a belt connector with 250 mB of honey in a spout, or craft one with a honey bottle, then place it like a belt connector (one shaft, then the other).
+- Items stick to it, so it carries them straight up (and down). At the top they go over the edge onto the block beside it, on the far side: into it if it takes items (a belt, depot, chute), else they land on it. Players and mobs are not carried.
+- A Sticky Belt can't be dyed, gives a Sticky Belt back when broken, and only a Sticky Belt extends it. Plain and sticky belts don't join.
+- Slime Rebounder: a slime pad on an andesite casing that throws on what a Weighted Ejector (or another rebounder) throws at it. Aim it like an ejector before placing it. Thrown players and mobs bounce too; anything else lands softly.
+- Ponder scenes for both, and shorter texts in all Ponder scenes.
+
+## 0.13.0 - 2026-12-08
+
+Bee Cage, Sculk and lush bees, and a new Hive Link screen.
+
+- Bees are caught in a Bee Cage (4 sticks around iron bars) instead of a glass bottle. The Caged Bee is a 3D cage with the real bee inside, in its own colours. Bottled Bees from older versions are gone.
+- Sculk bee: feed a bee an echo shard. Dark sculk teal with glowing cyan eyes, silent, and it sets off no sculk sensor, not even standing on one. It gathers nectar at sculk sensors and flies like a plain bee.
+- Lush bee: a plain bee living in lush caves turns moss green with pink pollen.
+- Cold, warm and cherry bees are easier to tell apart.
+- Hive Link screen redone as a hive: wooden frame with brass corners, honey dripping over the banner, a honeycomb behind the stock. Each bee cell has a live bee of its kind that buzzes while bees are at home and turns toward the mouse. The tank shows Create's honey (or Royal Jelly) moving as in the world. The flight time has its own plaque under Send to me.
+
+## 0.12.0 - 2026-12-08
+
+Biome bees, and Nether and End bees that pollinate at home.
+
+- Plain bees take the look of the biome they live in: warm bees (desert, savanna, badlands, jungle), cold bees (snowy and taiga biomes, peaks), cherry bees (cherry grove), swamp bees (swamp, mangrove swamp), common bees elsewhere.
+- A plain bee changes its look where it gathers nectar, so bees brought to a desert become warm bees. New bees take the look of where they are, babies one parent's. Bees already in a world take their biome's look when they next load.
+- Crimson bees pollinate only crimson fungus and roots, warped bees warped fungus, roots and sprouts, End bees chorus flowers. With nectar, Nether bees grow nether wart and End bees chorus flowers.
+- Biomes, flowers and what bees grow are tags (create_sticky:spawns_<bee>_bees, bee_flowers/<bee>, bee_growables/<bee>).
+
+## 0.11.0 - 2026-12-08
+
+Bee variants now look like the vanilla bee in their own colours.
+
+- Crimson fungus makes a crimson bee, warped fungus a warped bee. Both are Nether bees and fly Nether trips. Old Nether bees load as crimson bees.
+- Chorus fruit still makes an End bee.
+- Each variant is the vanilla bee recoloured as the game loads (resource pack bees too), and its eyes' shine glows in the dark.
+- Bottled crimson and warped bees.
+- The Hive Link counts bees by kind (plain, Nether, End); its tooltip lists crimson and warped apart.
+
+## 0.10.0 - 2026-12-08
+
+- **Honeyed Tracks removed**: honey bottles no longer coat train track, and trains no longer brake on honey. Honey already on track in a world is dropped.
+
+Honey client test passes on this build.
+
+## 0.9.4 - 2026-12-08
+
+- **Honeyed Tracks**: the honey on the rails is more lowkey: small, soft beads of honey instead of big drops.
+
+Placeholder art. Track look test passes on this build.
+
+## 0.9.3 - 2026-12-08
+
+- **Honeyed Tracks**: where honeyed track runs on into plain track, the honey on the rails thins out over half a block, so the two meet without a hard edge. Works along straight, diagonal and sloped track.
+
+Placeholder art. Track look and honey client tests pass on this build.
+
+## 0.9.2 - 2026-12-08
+
+- **Honeyed Tracks**: the honey film on the rails now has thick, glossy drops where honey pooled, placed differently on every block, so it no longer looks the same all along.
+
+Placeholder art. Track look test passes on this build.
+
+## 0.9.1 - 2026-12-08
+
+- **Honeyed Tracks**: the honey is now only a thin, see-through amber film on the metal rails. No drips, no particles. It still fits every track shape and other mods' track blocks.
+- **Royal Jelly**: the pearl highlights are a little less blue.
+
+Placeholder art. Track, jelly and honey client tests pass on this build (Carry On passed on 0.9.0; its code did not change).
+
+## 0.9.0 - 2026-12-08
+
+- **Royal Jelly** now uses the honey's own art (Create's honey fluid and bucket, the vanilla honey block), recolored when the game loads: milky cream, warm peach shadows, cool pearly highlights. The flowing jelly animates like honey. No copy of the honey art ships with the mod.
+- **Honeyed Tracks** show the honey as a texture laid over the track itself, so it fits every track shape (straight, diagonal, slope, crossing) and track blocks from other mods. Honey drips off the rails now and then.
+- **Pollen Duster** hangs above a field and dusts a 5x5x5 area below (or ahead of) it, faster the faster it spins (6 s at 16 RPM down to 0.5 s at 256 RPM).
+- **Sticky Soles** removed: Create already keeps a player standing still on a moving contraption.
+
+Placeholder art. All client tests pass, including Carry On.
+
+## 0.8.0 - 2026-12-08
+
+Pre-release. Everything from the honey list:
+
+- **Apiary** replaces the Mechanical Hive (new id `create_sticky:apiary`, no alias): stacked wooden hive boxes with a glass lid and a window in every box. You see the honey or Royal Jelly inside, filled as high as the hive is full, like a Create fluid tank.
+- **Honey Grease**: a tube (5 coats) that greases a machine for 25% less stress until it has turned 10,000 times. By hand or by a Mechanical Arm.
+- **Royal Jelly** looks like honey with pink and purple swirls; **Royal Jelly Block** works like a honey block (sticky for pistons, not with slime).
+- **Pollen Duster**: an encased-fan-like block that blows pollen over crops ahead and grows them like bone meal. Reach 2 to 8 blocks by speed.
+- **Honeyed Tracks**: a honey bottle on a Create track makes a slow zone (honey puddles on the ties); trains brake to a quarter of their top speed. Water washes it off.
+- **Sticky Soles**: craft boots with a honey bottle; standing still on a moving contraption or train you stay on your spot and turn with it. 32 rides.
+- Split packages now leave with all their bees at once.
+- Fixed: a server crash when a fan waxed items (Bulk Waxing, since 0.7.0).
+
+Placeholder art. All client tests pass, including Carry On (first run). Not tested with a real moving train: Honeyed Tracks (the braking logic and train hook are tested). Sticky Soles: in the test, Create on its own already keeps a still player on a spinning platform (even at 256 RPM), so the soles add little there yet.
+
+## 0.7.2 - 2026-12-08
+
+Crushing wheels turn honeycomb into pollen (1, plus 25% chance of a second). Otherwise as 0.7.1: Bulk Waxing, pollen from shearing bees (deployers too), Royal Jelly at 1.5x bee speed. Placeholder textures. Pre-release: client game tests not run yet.
+
+## 0.7.1 - 2026-12-08
+
+Royal Jelly bees now fly 1.5 times as fast (was 2x). Everything else as in 0.7.0: Bulk Waxing, pollen from shearing bees (deployers too), Royal Jelly mixing. Placeholder textures. Pre-release: client game tests not run yet.
+
+## 0.7.0 - 2026-12-08
+
+Honey features:
+
+- Bulk Waxing: an encased fan blowing through a honeycomb block waxes copper (vanilla and Create's shingles and tiles) and turns string into candles. Mobs in the stream get slow.
+- Pollen: shears on a bee full of nectar (back from a flower) take its pollen. Deployers with shears work too.
+- Royal Jelly: 1000 mB honey + 4 pollen + glow berry, superheated mixing, makes 250 mB. A hive on jelly sends bees that fly twice as fast.
+
+Includes 0.6.0 balance. Placeholder textures. Pre-release: client game tests not run yet.
+
+## 0.6.0 - 2026-12-08
+
+Balance pass: bees are slower than trains over long distances but need no track.
+
+- Overworld: 2 s + 1 s per 16 blocks, no cap. Nether 30 s, End 40 s, other dimensions 30 s.
+- Honey: 25 mB per started 200 blocks (500 mB between dimensions), plus 25 mB per stack carried.
+- Bees carry 2 stacks (bigger packages split) and rest 10 s at home after a trip.
+- Mechanical Hive recipe: honeycomb, precision mechanism, brass ingots, beehive, brass casing.
+- Flight times show as minutes and seconds.
+
+Includes 0.5.0 (joined hive look). Pre-release: client game tests not run yet.
+
+## 0.5.0 - 2026-12-07
+
+Mechanical Hive blocks joined into one hive now look like one big hive (connected textures, like Create's fluid tanks): one frame around each whole face, the comb running on inside, the entrance on the middle of a 3x3 top. Only blocks of the same hive join; a hive pushed against another stays separate.
+
+Textures are placeholders. Includes everything from 0.2.0 to 0.4.0 (Hive Link, request logic, Carry On).
+
+Pre-release: the client game tests have not run yet.
+
+## 0.4.0 - 2026-12-07
+
+Carry On support: pick up a Mechanical Hive of one block and it keeps its address, bees, honey and packages. Bees out flying wait at the old spot until it is put down, then fly home to the new spot. Hive Links find the hive at its new spot and show "being carried" meanwhile. One block of a bigger hive cannot be picked up, and courier bees cannot be grabbed out of the air.
+
+Pre-release: builds, and a server with Carry On starts with the compat applied; the in-game test (CarryOnClientGameTest) has not run yet. Includes everything from 0.3.0.
+
+## 0.3.0 - 2026-12-07
+
+Request logic decisions:
+- Bees pick up packages at packagers on the network that no hive is next to (then fly on, or home to split big ones).
+- The Hive Link keeps its hive and network loaded while open and a minute after.
+- Right-click a tab to unlink; gone hives show on their tab.
+- Redstone power closes a hive to incoming packages.
+- Hive-to-hive picks a hive the sender has a bee for.
+- A bee that cannot follow you tells you it turned back.
+
+Pre-release: compiles and the server boots; the client game test has not run yet (test machine locked).
+
+## 0.2.0 - 2026-12-07
+
+Hive Link: order from up to 8 linked hives from anywhere, Stock Keeper-style screen with tabs. The Mechanical Hive has no screen anymore: name it with a name tag, its network comes from the Stock Link on the packager next to it.
+
+Pre-release: the order screen compiles and the server boots, but the client game test has not run yet (the test machine was locked). Placeholder art for the screen and the item.
+
+## 0.1.0 - 2026-12-07
+
+First test build (needs Create Fly 6.0.9). Mechanical Hive, bottled bees (Nether/End variants), hive-to-hive and hive-to-player delivery, @ button with arrival time in the stock ticker screen, goggles. Models and textures are placeholders.

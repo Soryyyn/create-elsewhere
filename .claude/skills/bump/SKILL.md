@@ -1,6 +1,6 @@
 ---
 name: bump
-description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, run the full test suite on a clean checkout, tag, and publish a GitHub pre-release with the jar and release notes. Use when the user types /bump or asks to release, cut or publish a new version.
+description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, run the full test suite on a clean checkout, tag, add the notes to CHANGELOG.md, and publish a GitHub pre-release with the jar and the notes. Use when the user types /bump or asks to release, cut or publish a new version.
 ---
 
 # Release a new version
@@ -10,7 +10,8 @@ Every release is a **pre-release** and stays below 1.0: versions are `0.n.0`. `/
 (`0.16.0` -> `0.16.1`). Never touch the leading `0`; if `mod_version` doesn't start with `0.`, stop and ask.
 
 The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title is the tag, and the jar
-`create-sticky-situation-26.3-<version>.jar` is attached.
+`create-sticky-situation-26.3-<version>.jar` is attached. The same notes go on top of `CHANGELOG.md` in the root,
+under `## <version> - <date>`, newest first.
 
 The user's unfinished art sits uncommitted in the tree, so tests and the jar come from a clean worktree of the
 commit, never from the working tree.
@@ -20,12 +21,12 @@ commit, never from the working tree.
 ```bash
 cd "$(git rev-parse --show-toplevel)" && git fetch origin --tags
 git status -sb | head -1
-git diff --quiet HEAD -- gradle.properties || echo "gradle.properties has uncommitted changes"
+git diff --quiet HEAD -- gradle.properties CHANGELOG.md || echo "gradle.properties or CHANGELOG.md has uncommitted changes"
 last=$(git describe --tags --abbrev=0) && echo "last: $last" && git log --format='%h %s' "$last"..HEAD
 ```
 
-Stop and say why if: not on `main`, `main` is behind `origin/main`, `gradle.properties` has uncommitted changes, or
-there are no commits since the last tag. Ahead of `origin/main` is fine: those commits go out with the release.
+Stop and say why if: not on `main`, `main` is behind `origin/main`, `gradle.properties` or `CHANGELOG.md` has
+uncommitted changes, or there are no commits since the last tag. Ahead of `origin/main` is fine: those commits go out with the release.
 
 ## 2. Draft version and notes, then ask
 
@@ -64,12 +65,18 @@ the worktree for the user to look at.
 
 ## 4. Bump, build, tag, publish
 
-Only after the tests pass. Replace `0.17.0` / `v0.17.0+26.3` with the real version and tag:
+Only after the tests pass. Replace `0.17.0` / `v0.17.0+26.3` with the real version and tag. Bump the version and
+put the notes on top of `CHANGELOG.md` (above the first `## `), in one commit:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" \
   && sed -i '' 's/^mod_version = .*/mod_version = 0.17.0/' gradle.properties \
-  && git add gradle.properties \
+  && { printf '## %s - %s\n\n' 0.17.0 "$(date +%F)"; cat "$TMPDIR/sticky-release-notes.md"; } > "$TMPDIR/sticky-changelog-entry.md" \
+  && awk -v entry="$TMPDIR/sticky-changelog-entry.md" \
+       '!done && /^## /{while((getline l < entry)>0) print l; print ""; done=1} {print}' CHANGELOG.md > CHANGELOG.md.new \
+  && mv CHANGELOG.md.new CHANGELOG.md \
+  && git diff --stat \
+  && git add gradle.properties CHANGELOG.md \
   && git commit -F - <<'EOF'
 Release 0.17.0
 
@@ -92,7 +99,7 @@ cd "$(git rev-parse --show-toplevel)" \
   && git worktree remove --force "$wt"
 ```
 
-Stage only `gradle.properties`, never `-A`. If the build or push fails, report it and stop; don't retry with
+Stage only `gradle.properties` and `CHANGELOG.md`, never `-A`. If the build or push fails, report it and stop; don't retry with
 force.
 
 ## 5. Report
