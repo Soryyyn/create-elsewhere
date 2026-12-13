@@ -163,24 +163,25 @@ slime and keeps it until it is used. The Slimeline carries it far as ooze pressu
 - **Slime Accumulator** (shapeless: a fluid tank and a slime block). Copper casing with a window, the slime inside
   showing. Blocks join like Create's fluid tanks, up to 3 x 3 wide and 6 high. Each block stores 2048 SU for a
   minute (`ACCUMULATOR_BLOCK_CHARGE` in `StickyConfig`), and it gives up to 2048 SU for each block of its floor, so
-  height sets how much it stores and width how fast it gives. The charge stays as long as you like. A block broken
-  out of it keeps its share of the charge. A press plate on top sinks as it fills, and the slime heaves while charge
+  height sets how much it stores and width how fast it gives. The charge stays as long as you like. Breaking a
+  block out of it loses only that block's share of the charge; the blocks left keep theirs. A press plate on top sinks as it fills, and the slime heaves while charge
   goes in or out. Goggles show the size, the charge, what goes in and out and how long until it is full or empty.
 - **Squeezer** (shaft, piston, copper casing in a column). Placed on a side of an accumulator or a pylon, its shaft
   pointing away. A load of 8 SU per RPM on its network: all of it goes into its line. With accumulators on the line, it
   presses while one of them has room; once they are all full it lets go (no load), and presses again when one is below
   95%. Without an accumulator, it presses while an Ooze Engine is on the line. Mysterious Ooze piped into its sides
-  (1000 mB tank) fills the empty hoses of its line first: it presses the ooze in, |RPM|/16 mB a tick, and is a load
-  while it does.
+  (1000 mB tank) fills the empty hoses of its line first: once 250 mB are in its tank (or what the hose still needs),
+  it presses the ooze in, |RPM|/16 mB a tick, until the tank is empty, and is a load while it does.
 - **Ooze Engine** (a shaft over copper casing between 2 copper sheets, a slimeball under it). Placed on a side of an
   accumulator or a pylon, it turns its shaft at the speed you scroll on it (like a creative motor, 32 RPM to start, up
-  to 256) with up to 8192 SU. It draws what its network uses. The engines on one line share what it gives.
+  to 256) with up to 8192 SU. It draws what its network uses. The engines on one line share what it gives. With
+  nothing to give, it stands still.
 - **Charging and using at once.** The Squeezers and Engines sit on networks of their own, so an accumulator charges
   and gives at the same time. Run empty, it passes on only what comes in, until it is charged to 5% again.
 - **Slimeline Pylon** (2 from a glass pane, andesite alloy and copper casing in a column). A copper base, a post and
   an ooze socket on top, where the hoses hang. It holds up to 4 hoses, and joins every accumulator it touches to its
   line. Goggles show its hoses, the line's length, what is on it, what goes in, comes out and is lost, and the ooze
-  still needed to fill it.
+  still needed to fill it. Contraptions can't move it.
 - **Slimeline** (4 from a glass pane and 2 slimeballs). Use it on a pylon, then on another up to 32 blocks away: it
   hangs a see-through hose between them, sagging a little (3% of its length), for one Slimeline per 4 blocks. The same
   on two joined pylons takes the hose down and gives the Slimelines back; sneak-use elsewhere to let go of the first

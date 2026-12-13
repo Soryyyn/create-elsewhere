@@ -57,6 +57,8 @@ public final class StickyConfig {
     public static final int SLIMELINE_BLOCKS_PER_ITEM = 4;
     /** Mysterious Ooze a Squeezer holds to fill hoses with, in mB. */
     public static final int SQUEEZER_TANK_MB = 1000;
+    /** A Squeezer starts filling a hose once this much ooze is in its tank (or what the hose still needs). */
+    public static final int SQUEEZER_FILL_START_MB = 250;
 
     private StickyConfig() {
     }

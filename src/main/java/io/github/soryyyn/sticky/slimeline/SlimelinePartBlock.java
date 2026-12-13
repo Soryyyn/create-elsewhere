@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -40,6 +41,14 @@ public abstract class SlimelinePartBlock extends DirectionalKineticBlock {
         if (direction == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos))
             return Blocks.AIR.defaultBlockState();
         return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        super.onPlace(state, level, pos, oldState, isMoving);
+        // turned with a wrench, it keeps its block entity but now sits on another block: a network change
+        if (oldState.is(this) && oldState != state)
+            SlimeNetworks.changed(level);
     }
 
     @Override

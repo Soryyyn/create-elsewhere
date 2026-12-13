@@ -298,9 +298,11 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
     public void removeController(boolean keepContents) {
         if (level.isClientSide())
             return;
+        // split: each block takes its share of the fill; moved by a contraption (no share): the controller keeps it
+        // all, and hands it on when the blocks join up again
         if (share != null)
             charge = share * StickyConfig.ACCUMULATOR_BLOCK_CHARGE;
-        else
+        else if (!keepContents)
             charge = Math.min(charge, StickyConfig.ACCUMULATOR_BLOCK_CHARGE);
         share = null;
         updateConnectivity = true;

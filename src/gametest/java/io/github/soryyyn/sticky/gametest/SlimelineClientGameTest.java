@@ -1,6 +1,7 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
@@ -108,8 +109,9 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
                 engine(s).generatedSpeed.setValue(256);
             });
             context.waitTicks(20);
-            check(server.computeOnServer(s -> drill(s).getSpeed() == 0 && !squeezer(s).pressing()),
-                "empty hoses carry nothing: the drill stands, the Squeezer has nothing to press into");
+            check(server.computeOnServer(s -> drill(s).getSpeed() == 0 && !squeezer(s).pressing()
+                && engine(s).getGeneratedSpeed() == 0),
+                "empty hoses carry nothing: the drill and the Engine stand, the Squeezer has nothing to press into");
 
             // ooze piped into the Squeezer fills them, one after the other
             int poured = server.computeOnServer(s -> squeezer(s).tank().fill(1000));
@@ -146,6 +148,14 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
             check(server.computeOnServer(s -> Math.abs(accumulator(s).lastInput()
                 - StickyConfig.SQUEEZER_IMPACT * 256 * SlimeNetwork.keep(30)) < 1),
                 "what arrives after 30 blocks goes into it");
+            // a frozen level still ends its ticks, but nothing turns: nothing goes in
+            server.runCommand("tick freeze");
+            context.waitTicks(2);
+            double frozen = server.computeOnServer(s -> accumulator(s).charge());
+            context.waitTicks(10);
+            check(server.computeOnServer(s -> accumulator(s).charge()) == frozen,
+                "under /tick freeze the charge stays: " + frozen + " -> " + server.computeOnServer(s -> accumulator(s).charge()));
+            server.runCommand("tick unfreeze");
             server.runOnServer(s -> {
                 SlimeAccumulatorBlockEntity accumulator = accumulator(s);
                 accumulator.charge(accumulator.capacity() / 2);
@@ -187,6 +197,13 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
                 return dropped == SlimelinePylonBlockEntity.cost(30) && pylon(s, B).hose(A.subtract(B)) == null
                     && !s.overworld().getBlockState(SQUEEZER).is(StickyBlocks.SQUEEZER);
             }), "a broken pylon drops its hose's Slimelines, B forgets the hose, the Squeezer drops off");
+            // C, with nothing on it any more, still learns that
+            server.runOnServer(s -> s.overworld().removeBlock(ENGINE, false));
+            context.waitTicks(25);
+            check(server.computeOnServer(s -> pylon(s, C).report().engines() == 0 && pylon(s, C).report().pylons() == 1),
+                "a pylon with nothing on its line reports that: " + server.computeOnServer(s -> pylon(s, C).report()));
+            check(server.computeOnServer(s -> s.overworld().getBlockState(B).is(AllBlockTags.NON_MOVABLE)),
+                "contraptions leave pylons where they are (their hoses would stay behind)");
 
             check(server.computeOnServer(s -> recipe(s, "create_sticky:slimeline_pylon")
                 && recipe(s, "create_sticky:slimeline")), "the recipes are there");

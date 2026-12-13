@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -19,10 +18,12 @@ import org.jspecify.annotations.Nullable;
  * them changes (cheap to build again), settled at the end of every level tick.
  */
 public final class SlimeNetworks {
-    private static final Map<Level, SlimeNetworks> LEVELS = new WeakHashMap<>();
+    /** Cleared when the server stops. */
+    private static final Map<Level, SlimeNetworks> LEVELS = new HashMap<>();
 
     private final Map<BlockPos, SlimeNetwork> byNode = new HashMap<>();
     private final Set<SlimeNetwork> networks = new LinkedHashSet<>();
+    private long settledAt = Long.MIN_VALUE;
 
     private SlimeNetworks() {
     }
@@ -83,6 +84,10 @@ public final class SlimeNetworks {
 
     private void settle(ServerLevel level) {
         long now = level.getGameTime();
+        // under /tick freeze the level still ends its ticks, but no time passes and nothing turns
+        if (now == settledAt)
+            return;
+        settledAt = now;
         for (SlimeNetwork network : new ArrayList<>(networks))
             network.settle(now);
     }

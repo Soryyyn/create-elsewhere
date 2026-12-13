@@ -25,7 +25,7 @@ public class OozeEngineBlockEntity extends GeneratingKineticBlockEntity {
     public static final int MAX_SPEED = 256;
 
     public ServerScrollValueBehaviour generatedSpeed;
-    /** On an accumulator: only then is it a source. */
+    /** On an accumulator or a pylon: only then is it a source. */
     private boolean attached;
     /** The capacity it gives the network, per RPM (the network multiplies it by the speed). */
     private float capacityPerRpm;
@@ -104,7 +104,8 @@ public class OozeEngineBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public float getGeneratedSpeed() {
-        if (!attached)
+        // with nothing to give it stands still, so parts that take no stress do not run for free
+        if (!attached || capacityPerRpm <= 0)
             return 0;
         return convertToDirection(generatedSpeed.getValue(), getBlockState().getValue(OozeEngineBlock.FACING));
     }
@@ -146,7 +147,6 @@ public class OozeEngineBlockEntity extends GeneratingKineticBlockEntity {
         attached = nowAttached;
         capacityPerRpm = perRpm;
         updateGeneratedRotation();
-        sendData();
     }
 
     @Override

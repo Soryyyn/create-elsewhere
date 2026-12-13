@@ -259,6 +259,8 @@ public class SlimelinePylonBlockEntity extends SmartBlockEntity {
             drip();
             return;
         }
+        // its network settles (and reports to it) even with no accumulator, Squeezer or Engine on the line
+        SlimeNetworks.at(level, worldPosition);
         if (syncCooldown > 0)
             syncCooldown--;
         if (syncPending && syncCooldown <= 0) {

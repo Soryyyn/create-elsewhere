@@ -48,7 +48,7 @@ public class SlimelineItem extends Item {
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
         GlobalPos start = stack.get(StickyDataComponents.SLIMELINE_START);
-        if (start == null || !start.dimension().equals(level.dimension())
+        if (start == null || !start.dimension().equals(level.dimension()) || !level.isLoaded(start.pos())
             || !(level.getBlockEntity(start.pos()) instanceof SlimelinePylonBlockEntity from) || start.pos().equals(pos)) {
             boolean again = start != null && start.pos().equals(pos);
             if (again) {

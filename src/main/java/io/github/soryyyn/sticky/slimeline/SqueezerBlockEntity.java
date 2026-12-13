@@ -107,7 +107,15 @@ public class SqueezerBlockEntity extends KineticBlockEntity {
         BlockPos node = SlimeNetworks.nodeAt(level, behind());
         SlimeNetwork network = node == null ? null : SlimeNetworks.at(level, node);
         SlimeNetwork.HoseEnd hose = network == null ? null : network.unfilledHose();
-        boolean fill = wantFill && hose != null && tank.millibuckets() > 0;
+        boolean fill = false;
+        if (wantFill && hose != null) {
+            // it starts with a good gulp in its tank (or what the hose still needs) and goes on until the tank is
+            // empty, so ooze piped in slowly does not make it start and stop every tick
+            SlimelinePylonBlockEntity.Hose filled = hose.pylon().hose(hose.offset());
+            int missing = filled == null ? 0 : filled.needed() - filled.ooze();
+            fill = filling ? tank.millibuckets() > 0
+                : tank.millibuckets() >= Math.min(StickyConfig.SQUEEZER_FILL_START_MB, Math.max(1, missing));
+        }
         boolean press = network != null && (fill || wantPress);
         if (press != pressing || fill != filling) {
             boolean load = press != pressing;
