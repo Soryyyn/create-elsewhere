@@ -545,9 +545,14 @@ public final class FlightPath {
         return 0;
     }
 
-    /** Whether a portal swirls around the drone at {@code t}: where it leaves for or comes from another world. */
+    /**
+     * Whether a portal swirls around the drone at {@code t}: where it leaves for or comes from another world. A leg
+     * that fades out into a portal comes from this world, even if it fades in at its start (a drone that went out of
+     * sight and turns back): no swirl there.
+     */
     public boolean portal(float t) {
-        return has(OTHER_WORLD) && (has(FADE_IN) && t * duration < 14 || has(FADE_OUT) && (1 - t) * duration < 14);
+        return has(OTHER_WORLD) && (has(FADE_IN) && !has(FADE_OUT) && t * duration < 14
+            || has(FADE_OUT) && (1 - t) * duration < 14);
     }
 
     /**

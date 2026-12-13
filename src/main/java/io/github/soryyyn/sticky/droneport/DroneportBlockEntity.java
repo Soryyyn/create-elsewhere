@@ -98,6 +98,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     private long hatchOpenAt = Long.MIN_VALUE / 2, hatchShutAt = Long.MIN_VALUE / 2;
     private long launchedAt = Long.MIN_VALUE / 2, homeOpenAt = Long.MIN_VALUE / 2, landedAt = Long.MIN_VALUE / 2;
     private long droppedAt = Long.MIN_VALUE / 2;
+    /** The last stack dropped in through the hatch: set on the server ({@link #dropIn}), sent in the client data. */
     private ItemStack dropped = ItemStack.EMPTY;
 
     /** What the screen shows besides the slots: wax, its capacity, drones out flying, and a blocked hatch. */
