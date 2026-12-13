@@ -76,6 +76,9 @@ public class SlimeAccumulatorClientGameTest implements FabricClientGameTest {
                 return big != null && big.getWidth() == 3 && big.getHeight() == 6
                     && Math.abs(big.maxOutput() - 9 * StickyConfig.ACCUMULATOR_OUTPUT_PER_FLOOR_BLOCK) < 1;
             }), "a 3x3x6 one forms, and gives 9 floor blocks' worth");
+            check(server.computeOnServer(s -> s.overworld().getBlockEntity(BIG.west()) instanceof OozeEngineBlockEntity idle
+                && idle.getGeneratedSpeed() == 0 && ((SlimeAccumulatorBlockEntity) s.overworld().getBlockEntity(BIG)).recharging()),
+                "an Ooze Engine on an empty one stands still, even with nothing to turn");
 
             // charging: the motor turns the Squeezer, all its stress goes in
             server.runOnServer(s -> motor(s).generatedSpeed.setValue(256));
@@ -194,6 +197,7 @@ public class SlimeAccumulatorClientGameTest implements FabricClientGameTest {
             setblock(DRILL, "create:mechanical_drill[facing=east]"),
             "fill " + BIG.getX() + " " + Y1 + " " + BIG.getZ() + " " + (BIG.getX() + 2) + " " + (Y1 + 5) + " "
                 + (BIG.getZ() + 2) + " create_sticky:slime_accumulator",
+            setblock(BIG.west(), "create_sticky:ooze_engine[facing=west]"),
             "tp @a 4 " + Y1 + " 7");
     }
 

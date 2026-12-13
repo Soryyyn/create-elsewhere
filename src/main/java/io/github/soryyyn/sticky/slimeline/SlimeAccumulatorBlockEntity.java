@@ -205,6 +205,13 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         lastOutput = outputThisTick;
         inputThisTick = 0;
         outputThisTick = 0;
+        // empty (new, or never drawn from) counts as run empty: it gives only what comes in, so an Engine with
+        // nothing to give stands still
+        if (!recharging && charge <= 1e-6) {
+            charge = 0;
+            recharging = true;
+            flowed = true;
+        }
         if (recharging && fill() >= StickyConfig.ACCUMULATOR_RESTART_FRACTION) {
             recharging = false;
             flowed = true;
