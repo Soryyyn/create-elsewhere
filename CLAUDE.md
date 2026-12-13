@@ -9,13 +9,15 @@ A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built
   `git add .`: the user works in the same tree (Blockbench models under `models/`, Aseprite files next to textures),
   and `-A` once pushed their unfinished Apiary remodel. Anything under `models/` is the user's unless you made it in
   this session.
-- **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only the classes you
-  touched. Screenshots land in `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once,
-  before a release, with `bash gradlew runServerSmoke` (a dedicated server boots with the mod and stops, about 10 s).
+- **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only new test classes
+  and the ones whose tests use the feature you changed. Leave the rest out. Screenshots land in
+  `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once, before a release, with `bash gradlew runServerSmoke` (a dedicated server boots with the mod and stops, about 10 s).
 - **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
   components and tags, tests, tools and docs. Search the old name before you finish; none of it stays. Worlds made
   with the old id lose those items, which is fine until a release.
+- **critical-reviewer:** once, at the end, when the whole feature is finished: not per slice or step, and no
+  re-review. Fix what it finds and run the tests. Never for art or placeholder work (textures, models, art tools).
 - **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
   asked: short texts, colored boxes (`.colored(PonderPalette.X)`).
 - **Looks:** show a block or entity with the `minecraft-block-entity-preview` skill (offline render). Launch the game
@@ -28,3 +30,5 @@ A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built
   keep their colours). Copies are in Aseprite's palette folder. New palettes go to both places.
 - Placeholder art uses these palettes, hue-shifted, and starts from the closest vanilla or Create texture.
 - The user repaints placeholders in Aseprite: keep the `.aseprite` next to the `.png`.
+- Placeholders are prototype art: the user replaces most of them later. Make one, render it, show it to the user. Don't
+  look at it, critique it or iterate on it yourself first.
