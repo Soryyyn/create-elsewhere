@@ -18,9 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 /**
- * The mod's two creative tabs, honey and wax, ooze and slime, each with the banner over it: the tab's first row is left
- * empty for it and the items start on the second, each half's items in its own tab, other tabs are left as they are.
- * Screenshots: creative_banner_honey, creative_banner_ooze.
+ * The banners over the mod's creative tab, one per section: the first row is left empty for the honey banner and the
+ * honey items start on the second; the honey section's last row is filled up and a row left empty for the ooze banner
+ * before the ooze items. Other tabs are left as they are. Screenshot: creative_banner.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,17 +33,21 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             singleplayer.getServer().runCommand("gamemode creative @a");
             context.waitTicks(20);
-            CreativeModeTab honey = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.HONEY);
-            CreativeModeTab ooze = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.OOZE);
-            List<ItemStack> items = bannerRow(context, failures, honey, StickyItems.DRONEPORT, "honey");
-            check(failures, items.stream().noneMatch(stack -> stack.is(StickyItems.CLONING_CHAMBER)),
-                "no cloning in the honey tab");
-            items = bannerRow(context, failures, ooze, StickyItems.CLONING_CHAMBER, "ooze");
-            check(failures, items.stream().noneMatch(stack -> stack.is(StickyItems.DRONEPORT)),
-                "no Droneport in the ooze tab");
-            // open it again: still one empty row, not two
-            items = open(context, honey);
-            check(failures, items.size() > 9 && !items.get(9).isEmpty(), "one empty row after reopening");
+            CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(StickyCreativeTab.MAIN);
+            List<ItemStack> items = open(context, ours);
+            checkBannerRow(failures, items, 0, StickyItems.DRONEPORT, "honey");
+            int ooze = indexOf(items, StickyItems.CLONING_CHAMBER);
+            check(failures, ooze % 9 == 0, "the ooze items start a row: index " + ooze);
+            checkBannerRow(failures, items, ooze / 9 - 1, StickyItems.CLONING_CHAMBER, "ooze");
+            int lastHoney = indexOf(items, StickyItems.GREASE_SYRINGE);
+            check(failures, lastHoney >= 0 && lastHoney < ooze - 9
+                    && items.subList(lastHoney + 1, ooze).stream().allMatch(ItemStack::isEmpty),
+                "only empty slots between the honey and the ooze items: " + lastHoney + " to " + ooze);
+            context.takeScreenshot("creative_banner");
+            // open it again: the same rows, none added
+            List<ItemStack> again = open(context, ours);
+            check(failures, again.size() == items.size() && indexOf(again, StickyItems.CLONING_CHAMBER) == ooze,
+                "the same rows after reopening: " + again.size() + " slots, was " + items.size());
             List<ItemStack> other = open(context, CreativeModeTabs.getDefaultTab());
             check(failures, !other.isEmpty() && !other.getFirst().isEmpty(), "other tabs keep their first row");
             context.runOnClient(mc -> mc.gui.setScreen(null));
@@ -53,16 +57,21 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
         LOGGER.info("Creative banner test passed");
     }
 
-    /** Opens {@code tab}, checks its first row is left for the banner and {@code first} starts the second. */
-    private static List<ItemStack> bannerRow(ClientGameTestContext context, List<String> failures, CreativeModeTab tab,
-        Item first, String name) {
-        List<ItemStack> items = open(context, tab);
-        check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
-            name + ": the first row is empty for the banner: " + items.subList(0, Math.min(9, items.size())));
-        check(failures, items.size() > 9 && items.get(9).is(first),
-            name + ": the items start on the second row: " + (items.size() > 9 ? items.get(9) : "none"));
-        context.takeScreenshot("creative_banner_" + name);
-        return items;
+    /** Checks {@code row} is empty, for a banner, and {@code first} starts the row after it. */
+    private static void checkBannerRow(List<String> failures, List<ItemStack> items, int row, Item first, String name) {
+        int start = row * 9;
+        boolean fits = row >= 0 && items.size() > start + 9;
+        check(failures, fits && items.subList(start, start + 9).stream().allMatch(ItemStack::isEmpty),
+            name + ": row " + row + " is empty for the banner");
+        check(failures, fits && items.get(start + 9).is(first),
+            name + ": the items start on the row after it: " + (fits ? items.get(start + 9) : "none"));
+    }
+
+    private static int indexOf(List<ItemStack> items, Item item) {
+        for (int i = 0; i < items.size(); i++)
+            if (items.get(i).is(item))
+                return i;
+        return -1;
     }
 
     /** Opens the creative screen on {@code tab} and returns its item list as the screen fills its slots from. */

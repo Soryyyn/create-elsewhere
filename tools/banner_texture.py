@@ -1,14 +1,15 @@
-"""Placeholder art for the banner at the top of the mod's creative tab, in the manner of Create Aeronautics' banners: a
-calm left side for the title, the scene on the right. Honey on the left meets slime on the right: honey drips over the
-slime and falls, slime cubes bounce, one cube is stuck in the honey and only squashes. CreativeBanner draws the title
-over the left side, so the art has no text. Warm shades lean red as they darken, cool ones blue.
+"""Placeholder art for the two banners over the mod's creative tab, one per section, in the manner of Create
+Aeronautics' banners: a calm left side for the title, the scene on the right. Honey: honey with bubbles rising, light
+on its top and drips running down from the top edge. Ooze (palettes/ooze.gpl): ooze with bubbles rising and slime
+cubes bouncing, squashing as they land. CreativeBanner draws the titles over the left side, so the art has no text.
+Warm shades lean red as they darken, cool ones blue.
 
-Writes textures/gui/creative_banner.png, 162x18 (the width of the 9 item slots, a row high): the scene's first frame.
-The banner doesn't move for now; frame(f) still draws the others (drips falling, cubes bouncing) for when it does.
-Round it a pixel wide bevel sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics'
-banners have. It skips a banner that is already there (it may have been repainted); --force writes it anyway.
+Writes textures/gui/creative_banner_honey.png and creative_banner_ooze.png, 162x18 (the width of the 9 item slots, a
+row high): each scene's first frame. The banners don't move for now; frame(kind, f) still draws the others (drips
+falling, cubes bouncing) for when they do. Round each a pixel wide bevel sunk in like a slot's (dark grey top and left,
+white bottom and right), as Aeronautics' banners have. It skips a banner that is already there (it may have been
+repainted); --force writes it anyway.
 Run: python3 -I tools/banner_texture.py [--force]"""
-import math
 import os
 import sys
 
@@ -16,37 +17,34 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
 from drone_textures import hexc, png  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                   'create_sticky', 'textures', 'gui', 'creative_banner.png')
+GUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
+                   'create_sticky', 'textures', 'gui')
 W, H, FRAMES = 162, 18, 8
 
 # dark -> light
 HONEY = [hexc(0x4A1804), hexc(0x8A3A0E), hexc(0xC86A16), hexc(0xF2A52A), hexc(0xFFC84A), hexc(0xFFE79A)]
-SLIME = [hexc(0x123430), hexc(0x2B6A4A), hexc(0x4E9A48), hexc(0x76BE4E), hexc(0xA2DA6A), hexc(0xD4F4A8)]
+OOZE = [hexc(0x2B6A4A), hexc(0x438950), hexc(0x5BA755), hexc(0x76C481), hexc(0xA7DAB6), hexc(0xC5ECD9)]
 
 # the calm part under the title, and the dithered fade from it into the scene
 CALM_END, FADE_END = 46, 86
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-# where the honey ends on each row: a slow wave
-EDGE = [110 + round(2.5 * math.sin(y * 0.7 + 1)) for y in range(H)]
-# honey running down over the slime from the top: (x, width, longest, phase)
-DRIPS = [(114, 3, 9, 0), (122, 2, 6, 3), (129, 2, 4, 5)]
-# slime cubes: (x, y of the top when resting, size, phase); the first is stuck in the honey
-CUBES = [(102, 9, 7, 0), (136, 8, 6, 2), (149, 3, 5, 5), (155, 10, 5, 1)]
+# honey running down from the top: (x, width, longest, phase)
+DRIPS = [(112, 3, 9, 0), (128, 2, 6, 3), (141, 2, 7, 5), (154, 2, 4, 2)]
+# slime cubes: (x, y of the top when resting, size, phase)
+CUBES = [(98, 9, 7, 0), (116, 8, 6, 3), (134, 8, 6, 6), (147, 3, 5, 5), (155, 10, 5, 1)]
 # how high a cube is off its rest, frame by frame; it squashes on landing (frame 0)
 HOP = [0, 2, 4, 5, 5, 4, 2, 0]
-# bubbles in the honey: (x, y at frame 0); they rise a pixel every other frame
-BUBBLES = [(68, 13), (80, 9), (91, 14), (99, 6), (74, 4)]
-SHINE = [(48, 62), (68, 84), (90, 104)]
+# bubbles: (x, y at frame 0); they rise a pixel every other frame
+BUBBLES = {
+    'honey': [(68, 13), (80, 9), (91, 14), (99, 6), (74, 4), (120, 11), (135, 5), (148, 13)],
+    'ooze': [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)],
+}
+SHINE = [(48, 62), (68, 84), (90, 104), (118, 132), (140, 156)]
 
 
-def mix(a, b, t):
-    return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)
-
-
-def calm(y):
-    """Plain dark honey, a little lighter at the top."""
-    return HONEY[2] if y < 4 else HONEY[1]
+def calm(ramp, y):
+    """Plain dark honey or ooze, a little lighter at the top."""
+    return ramp[2] if y < 4 else ramp[1]
 
 
 def honey(x, y):
@@ -56,11 +54,11 @@ def honey(x, y):
     return HONEY[level]
 
 
-def slime(x, y):
+def ooze(x, y):
     level = 3 if y < 6 else 2 if y < 12 else 1
     if (x + 2 * y) % 13 == 0 and 2 < y < 15:
-        return SLIME[level + 1]
-    return SLIME[level]
+        return OOZE[level + 1]
+    return OOZE[level]
 
 
 def cube(img, x0, y0, size, squash):
@@ -74,70 +72,62 @@ def cube(img, x0, y0, size, squash):
             edge = dx in (0, w - 1) or dy in (0, h - 1)
             core = 2 <= dx <= w - 3 and 2 <= dy <= h - 3
             if edge and (dx == w - 1 or dy == h - 1):
-                img[y][x] = SLIME[1]
+                img[y][x] = OOZE[0]
             elif edge:
-                img[y][x] = SLIME[4]
+                img[y][x] = OOZE[4]
             else:
-                img[y][x] = SLIME[2] if core else SLIME[3]
+                img[y][x] = OOZE[2] if core else OOZE[3]
     if 1 <= y0 + 1 < H - 1:
-        img[y0 + 1][x0 + 1] = SLIME[5]
+        img[y0 + 1][x0 + 1] = OOZE[5]
 
 
-def frame(f):
-    img = [[None] * W for _ in range(H)]
-    for y in range(H):
-        for x in range(W):
-            scene = honey(x, y) if x < EDGE[y] else slime(x, y)
-            if x < CALM_END:
-                img[y][x] = calm(y)
-            elif x < FADE_END:
-                t = (x - CALM_END) / (FADE_END - CALM_END)
-                img[y][x] = scene if t * 16 > BAYER[y % 4][x % 4] else calm(y)
-            else:
-                img[y][x] = scene
-    for y in range(1, H - 1):
-        img[y][EDGE[y] - 1] = HONEY[4] if y < 9 else HONEY[3]
-    for bx, by in BUBBLES:
-        y = 2 + (by - 2 - f // 2) % 12
-        img[y][bx] = HONEY[5]
-        img[y][bx + 1] = HONEY[4]
-        if y + 1 < H - 2:
-            img[y + 1][bx] = HONEY[4]
-    stuck = CUBES[0]
-    for i, (x0, y0, size, phase) in enumerate(CUBES):
-        step = (f + phase) % FRAMES
-        if i == 0:
-            # stuck: it only squashes, it can't get off the ground
-            cube(img, x0, y0, size, step in (3, 4))
-        else:
-            cube(img, x0, y0 - HOP[step], size, step == 0)
-    # the stuck cube's honey side shows through the honey, tinted amber
-    x0, y0, size, _ = stuck
-    for y in range(y0, min(H - 1, y0 + size)):
-        for x in range(x0, x0 + size + 1):
-            if x < EDGE[y] - 1 and img[y][x] in SLIME:
-                img[y][x] = mix(img[y][x], honey(x, y), 0.6)
+def drips(img, f):
     for x0, width, longest, phase in DRIPS:
         step = (f + phase) % FRAMES
         # it runs longer for five frames, then lets go of a drop that falls
         length = max(1, round(longest * min(step, 5) / 5))
         for y in range(1, 1 + length):
             for x in range(x0, x0 + width):
-                img[y][x] = HONEY[4] if x == x0 else HONEY[3]
-        img[1][x0] = HONEY[5]
+                img[y][x] = HONEY[5] if x == x0 else HONEY[4]
         if step < 5:
             for x in range(x0 - 1, x0 + width + 1):
-                img[1 + length][x] = HONEY[3]
+                img[1 + length][x] = HONEY[4]
             for x in range(x0, x0 + width):
-                img[2 + length][x] = HONEY[2]
+                img[2 + length][x] = HONEY[3]
             img[1 + length][x0] = HONEY[5]
         else:
             drop = 1 + longest + 3 * (step - 4)
             for x in range(x0, x0 + width):
                 if drop < H - 2:
-                    img[drop][x] = HONEY[3]
+                    img[drop][x] = HONEY[4]
                 if drop + 1 < H - 2:
-                    img[drop + 1][x] = HONEY[2]
+                    img[drop + 1][x] = HONEY[3]
+
+
+def frame(kind, f):
+    ramp, scene = (HONEY, honey) if kind == 'honey' else (OOZE, ooze)
+    img = [[None] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            if x < CALM_END:
+                img[y][x] = calm(ramp, y)
+            elif x < FADE_END:
+                t = (x - CALM_END) / (FADE_END - CALM_END)
+                img[y][x] = scene(x, y) if t * 16 > BAYER[y % 4][x % 4] else calm(ramp, y)
+            else:
+                img[y][x] = scene(x, y)
+    for bx, by in BUBBLES[kind]:
+        y = 2 + (by - 2 - f // 2) % 12
+        img[y][bx] = ramp[5]
+        img[y][bx + 1] = ramp[4]
+        if y + 1 < H - 2:
+            img[y + 1][bx] = ramp[4]
+    if kind == 'honey':
+        drips(img, f)
+    else:
+        for x0, y0, size, phase in CUBES:
+            step = (f + phase) % FRAMES
+            cube(img, x0, y0 - HOP[step], size, step == 0)
     return img
 
 
@@ -164,7 +154,8 @@ def write(path, rows):
 
 
 def main():
-    write(OUT, border(frame(0)))
+    for kind in ('honey', 'ooze'):
+        write(os.path.join(GUI, 'creative_banner_' + kind + '.png'), border(frame(kind, 0)))
 
 
 if __name__ == '__main__':
