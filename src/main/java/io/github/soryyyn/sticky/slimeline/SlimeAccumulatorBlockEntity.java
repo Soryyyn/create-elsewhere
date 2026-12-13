@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Slime squashed to store rotation: blocks that join like Create's fluid tanks, up to {@link #MAX_WIDTH} wide and
- * {@link #MAX_HEIGHT} high. Squeezers on it charge it, Ooze Engines on it draw from it (both through the controller).
- * The charge, in SU-ticks, stays until it is used. The controller holds it; when the blocks part, each keeps its share,
+ * {@link #MAX_HEIGHT} high. Squeezers charge it and Ooze Engines draw from it, on it or through a Slimeline (its
+ * {@link SlimeNetwork} settles both at the end of each tick). The charge, in SU-ticks, stays until it is used. The controller holds it; when the blocks part, each keeps its share,
  * so breaking one loses only what that block held.
  */
 public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer {
@@ -42,10 +42,9 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
     // the controller's last tick, for the engines and the goggles
     private double inputThisTick;
     private double outputThisTick;
-    private int enginesThisTick;
     private double lastInput;
     private double lastOutput;
-    private int engines;
+    private long settledAt = -1;
     private boolean recharging;
     private int syncCooldown;
     private boolean changed;
@@ -95,19 +94,34 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         return recharging;
     }
 
-    /** SU going in last tick, from the Squeezers on it. */
+    /** SU going in last tick, from the Squeezers (after the hose's loss). */
     public double lastInput() {
         return lastInput;
     }
 
-    /** SU going out last tick, to the Ooze Engines on it. */
+    /** SU going out last tick, to the Ooze Engines (before the hose's loss). */
     public double lastOutput() {
         return lastOutput;
     }
 
-    /** The Ooze Engines that drew on it last tick. */
-    public int engines() {
-        return engines;
+    /** What it can give the Ooze Engines a tick: its output, or run empty only what came in last tick. */
+    public double offer() {
+        return recharging ? lastInput : maxOutput();
+    }
+
+    /** What it can still give this tick: up to its output, or run empty what came in this tick. */
+    double canGive() {
+        return Math.max(0, (recharging ? inputThisTick : maxOutput()) - outputThisTick);
+    }
+
+    /** Every block of it, the controller's first. */
+    public List<BlockPos> blocks() {
+        List<BlockPos> blocks = new java.util.ArrayList<>();
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                for (int z = 0; z < width; z++)
+                    blocks.add(worldPosition.offset(x, y, z));
+        return blocks;
     }
 
     /** Server: a Squeezer pushes in this much SU this tick; returns what fitted. */
@@ -132,11 +146,6 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         return taken;
     }
 
-    /** Server: an Ooze Engine on it counts itself every tick, so the engines share the output. */
-    public void countEngine() {
-        enginesThisTick++;
-    }
-
     /** Client: the fill to draw, 0 (empty) to 1 (full). */
     public float shownFill(float partialTick) {
         return shownBefore + (shown - shownBefore) * partialTick;
@@ -150,6 +159,14 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         sendData();
         if (level.isClientSide())
             invalidateRenderBoundingBox();
+        else
+            SlimeNetworks.changed(level);
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        SlimeNetworks.changed(level);
     }
 
     @Override
@@ -174,13 +191,20 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
             shown += (target - shown) * 0.25f;
             return;
         }
+        // its network settles it at the end of the tick
+        SlimeNetworks.at(level, worldPosition);
+    }
+
+    /** Server, from its network at the end of each tick: this tick's flow becomes last tick's. */
+    void endTick(long now) {
+        if (settledAt == now)
+            return;
+        settledAt = now;
         boolean flowed = (lastInput > 0) != (inputThisTick > 0) || (lastOutput > 0) != (outputThisTick > 0);
         lastInput = inputThisTick;
         lastOutput = outputThisTick;
         inputThisTick = 0;
         outputThisTick = 0;
-        engines = enginesThisTick;
-        enginesThisTick = 0;
         if (recharging && fill() >= StickyConfig.ACCUMULATOR_RESTART_FRACTION) {
             recharging = false;
             flowed = true;
@@ -267,6 +291,7 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         controller = pos;
         setChanged();
         sendData();
+        SlimeNetworks.changed(level);
     }
 
     @Override
@@ -285,6 +310,7 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         recharging = false;
         setChanged();
         sendData();
+        SlimeNetworks.changed(level);
     }
 
     @Override
@@ -314,6 +340,7 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
             charge = Math.min(charge, capacity());
         setChanged();
         sendData();
+        SlimeNetworks.changed(level);
     }
 
     @Override
@@ -376,7 +403,6 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
         if (clientPacket) {
             view.putDouble("In", lastInput);
             view.putDouble("Out", lastOutput);
-            view.putInt("Engines", engines);
             view.putBoolean("Recharging", recharging);
         } else if (recharging) {
             view.putBoolean("Recharging", true);
@@ -403,7 +429,6 @@ public class SlimeAccumulatorBlockEntity extends SmartBlockEntity implements IMu
             return;
         lastInput = view.getDoubleOr("In", 0);
         lastOutput = view.getDoubleOr("Out", 0);
-        engines = view.getIntOr("Engines", 0);
         boolean newController = controllerBefore == null ? controller != null : !controllerBefore.equals(controller);
         if (hasLevel() && (newController || widthBefore != width || heightBefore != height)) {
             level.setBlocksDirty(getBlockPos(), Blocks.AIR.defaultBlockState(), getBlockState());

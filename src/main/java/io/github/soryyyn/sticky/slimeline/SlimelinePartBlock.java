@@ -7,16 +7,17 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A block that sits on a face of a Slime Accumulator, like Create's Steam Engine on a boiler: it faces away from it,
- * with its shaft at the front, and drops off when the accumulator goes.
+ * A block that sits on a face of a Slime Accumulator or a Slimeline Pylon, like Create's Steam Engine on a boiler: it
+ * faces away from it, with its shaft at the front, and drops off when the block behind it goes.
  */
-public abstract class AccumulatorPartBlock extends DirectionalKineticBlock {
-    protected AccumulatorPartBlock(Properties properties) {
+public abstract class SlimelinePartBlock extends DirectionalKineticBlock {
+    protected SlimelinePartBlock(Properties properties) {
         super(properties);
     }
 
@@ -29,8 +30,8 @@ public abstract class AccumulatorPartBlock extends DirectionalKineticBlock {
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()))
-            .getBlock() instanceof SlimeAccumulatorBlock;
+        Block behind = level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())).getBlock();
+        return behind instanceof SlimeAccumulatorBlock || behind instanceof SlimelinePylonBlock;
     }
 
     @Override

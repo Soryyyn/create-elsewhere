@@ -24,8 +24,8 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
    2026-12-13, see FEATURES.md). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
    tried and dropped. Not now: a shaft that winds the drones.
 7. Oozeworks: Gel Cubes (below).
-8. Oozeworks: Slimeline power (below). The Slime Accumulator, Squeezer and Ooze Engine are built (2026-12-13, see
-   FEATURES.md); the Slimeline and its pylons come next.
+8. ~~Oozeworks: Slimeline power~~ (built 2026-12-13, see FEATURES.md). Loss is per hose leg: into an accumulator and
+   out again, by the shortest way.
 
 A Magmaworks section built on magma cream was planned and dropped on 2026-12-13, the same day: one item was too thin
 for a section of its own. Gel Cubes moved to Oozeworks and are made from slime. Magma cream stays in the Blaze Module
@@ -54,32 +54,6 @@ tank block.
 - Real-world precedent: spherification in cooking (a liquid in a thin gel skin) and Notpla's Ooho water pods.
 - When building, check whether the spout's and the item drain's tanks are smaller than a cube. If they are, filling
   and emptying take several passes.
-
-## Slimeline power
-
-Create moves rotation only by shafts, belts and chains, and stores none of it. The Slimeline carries it far as
-pressure in Mysterious Ooze, and the Slime Accumulator stores it.
-
-- **Squeezer.** A shaft drives it, and it presses Mysterious Ooze into the Slimeline. On its own network it is a load,
-  like any machine. Pipe Mysterious Ooze into it to fill the line.
-- **Slimeline.** A see-through ooze hose that hangs between Slimeline Pylons like a powerline, the ooze pulsing along
-  it. It spans and branches at pylons like Create's chain conveyor. Filling it takes Mysterious Ooze (about 25 mB a
-  block to start with, in `StickyConfig`), so a long line costs a lot of ooze. Several Squeezers on one line add up.
-- **Loss.** A little: 1% per 64 blocks of line (in `StickyConfig`), so a 1000-block line loses about 15%. Ooze drips
-  from the lowest point of each span. Goggles show the stress going in and coming out.
-- **Ooze Engine.** At the far end it turns the pressure back into rotation, as a source on its own network. You set
-  its speed by scrolling, like a creative motor.
-- **Slime Accumulator.** Casing blocks filled with slime that join like fluid tanks, up to 3 x 3 wide and 6 high.
-  Height sets how much it stores, width how much it gives at once. It sits on a Slimeline, or with a Squeezer and an
-  Ooze Engine right next to it. It fills while more goes in than out and gives while less does, so it works while it
-  charges. Empty, it passes on what comes in.
-- **Looks.** A press plate on top squeezes the slime down as it fills, and the slime shows through a window: how low
-  the plate sits is the charge.
-- **Why separate networks.** Create's stress is used the moment it is made. A block that flips between load and
-  source on one network makes it recalculate all the time. The Squeezer and the Ooze Engine each sit on a network of
-  their own.
-- Real-world precedent: the London Hydraulic Power Company (1883 to 1977) piped pressurized water under the streets
-  to lifts, cranes and theatre stages, and stored it in accumulator towers.
 
 Maybe later: charged slime cubes that carry an accumulator's charge by belt, train or drone to an accumulator
 elsewhere, like battery swapping.

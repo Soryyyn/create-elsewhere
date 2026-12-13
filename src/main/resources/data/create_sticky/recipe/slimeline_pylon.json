@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "A",
+    "C"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "A": "create:andesite_alloy",
+    "C": "create:copper_casing"
+  },
+  "result": {
+    "id": "create_sticky:slimeline_pylon",
+    "count": 2
+  }
+}

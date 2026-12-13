@@ -56,6 +56,7 @@ public class CreateSticky implements ModInitializer {
         BlockStressValues.CAPACITIES.register(StickyBlocks.OOZE_ENGINE,
             () -> io.github.soryyyn.sticky.StickyConfig.OOZE_ENGINE_MAX_SU / io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity.MAX_SPEED);
         io.github.soryyyn.sticky.ooze.Cloning.register();
+        io.github.soryyyn.sticky.slimeline.SlimeNetworks.register();
         DroneFlights.register();
         StickyPackets.register();
         BuzzerNetwork.register();

@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The half shaft at the front of a Squeezer or Ooze Engine, turning with its network (as Create's motor draws it). */
-public class AccumulatorPartRenderer<T extends KineticBlockEntity> implements BlockEntityRenderer<T, SingleKineticRenderState> {
-    public AccumulatorPartRenderer(BlockEntityRendererProvider.Context context) {
+public class SlimelinePartRenderer<T extends KineticBlockEntity> implements BlockEntityRenderer<T, SingleKineticRenderState> {
+    public SlimelinePartRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override

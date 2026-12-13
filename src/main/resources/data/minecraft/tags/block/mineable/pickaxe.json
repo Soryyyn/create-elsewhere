@@ -6,6 +6,7 @@
     "create_sticky:droneport",
     "create_sticky:slime_accumulator",
     "create_sticky:squeezer",
-    "create_sticky:ooze_engine"
+    "create_sticky:ooze_engine",
+    "create_sticky:slimeline_pylon"
   ]
 }

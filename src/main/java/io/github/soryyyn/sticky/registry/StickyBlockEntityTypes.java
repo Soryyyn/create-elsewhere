@@ -37,6 +37,11 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.SqueezerBlockEntity::new,
                 StickyBlocks.SQUEEZER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity> SLIMELINE_PYLON =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slimeline_pylon"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity::new,
+                StickyBlocks.SLIMELINE_PYLON).build());
+
     public static final BlockEntityType<io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity> OOZE_ENGINE =
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("ooze_engine"),
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity::new,

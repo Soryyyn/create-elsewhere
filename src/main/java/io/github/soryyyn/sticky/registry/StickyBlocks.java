@@ -60,7 +60,7 @@ public final class StickyBlocks {
             .noOcclusion()
             .isSuffocating((state, level, pos) -> false));
 
-    /** Charges the Slime Accumulator it sits on, turned by a shaft. */
+    /** Charges the Slime Accumulator or Slimeline it sits on, turned by a shaft. */
     public static final io.github.soryyyn.sticky.slimeline.SqueezerBlock SQUEEZER = register("squeezer",
         io.github.soryyyn.sticky.slimeline.SqueezerBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
@@ -69,9 +69,18 @@ public final class StickyBlocks {
             .requiresCorrectToolForDrops()
             .noOcclusion());
 
-    /** Turns the charge of the Slime Accumulator it sits on back into rotation. */
+    /** Turns the charge of the Slime Accumulator or Slimeline it sits on back into rotation. */
     public static final io.github.soryyyn.sticky.slimeline.OozeEngineBlock OOZE_ENGINE = register("ooze_engine",
         io.github.soryyyn.sticky.slimeline.OozeEngineBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_ORANGE)
+            .sound(SoundType.COPPER)
+            .strength(2.0F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion());
+
+    /** Holds Slimeline hoses up; joins the Slime Accumulators it touches. */
+    public static final io.github.soryyyn.sticky.slimeline.SlimelinePylonBlock SLIMELINE_PYLON = register(
+        "slimeline_pylon", io.github.soryyyn.sticky.slimeline.SlimelinePylonBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
             .sound(SoundType.COPPER)
             .strength(2.0F)

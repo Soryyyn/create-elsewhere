@@ -6,6 +6,10 @@
 - textures/block/slime_accumulator_top.png: Create's fluid tank top with a slime-green middle.
 - textures/block/squeezer_side.png: Create's press side in copper, the slime pressed in its middle panel.
 - textures/block/ooze_engine_side.png: copper casing with glowing ooze vents.
+- textures/block/slimeline_pylon_socket.png: the ooze socket on top of a Slimeline Pylon, the hoses hang from it.
+- textures/item/slimeline.png: a coil of see-through ooze hose.
+- textures/entity/slimeline.png: the hose as the pylon renderer draws it, 16x32: the top half full of ooze, the bottom
+  half empty (see-through); four faces across, one block along.
 
 The fronts and backs are Create's copper casing, by reference in the models. It skips a texture that is already there
 (it may have been repainted) unless --force. Run: python3 -I tools/slimeline_textures.py"""
@@ -19,8 +23,9 @@ from drone_textures import hexc, png  # noqa: E402
 from droneport_textures import create_jar  # noqa: E402
 from png_read import decode  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                    'create_sticky', 'textures', 'block')
+TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
+                        'create_sticky', 'textures')
+ROOT = os.path.join(TEXTURES, 'block')
 # dark -> light (palettes/ooze.gpl)
 OOZE = [hexc(c) for c in (0x2B6A4A, 0x438950, 0x5BA755, 0x69B66B, 0x76C481, 0xA7DAB6, 0xC5ECD9)]
 CLEAR = (0, 0, 0, 0)
@@ -93,11 +98,60 @@ def engine_side():
     return img
 
 
+def pylon_socket():
+    img = [[OOZE[2]] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            if edge == 0:
+                img[y][x] = OOZE[0]
+            elif edge == 1:
+                img[y][x] = OOZE[5] if x == 1 or y == 1 else OOZE[1]
+            elif (x + 2 * y) % 7 == 0:
+                img[y][x] = OOZE[4]
+    img[4][4] = img[5][4] = img[4][5] = OOZE[6]
+    return img
+
+
+def slimeline_item():
+    """A coil of hose: three loops, lit from the top left, with a loose end."""
+    img = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 8) ** 2) ** 0.5
+            for r in (3.2, 5.0, 6.8):
+                if abs(d - r) < 0.75:
+                    lit = (x - 7.5) + (y - 8) < 0
+                    img[y][x] = OOZE[5] if lit and abs(d - r) < 0.35 else OOZE[3] if lit else OOZE[1]
+    for x in range(12, 16):
+        img[14][x] = OOZE[3]
+        img[15][x] = OOZE[1]
+    return img
+
+
+def slimeline_hose():
+    """Top half the ooze (see-through green, a light streak), bottom half the empty hose (faint glass)."""
+    img = [[CLEAR] * 16 for _ in range(32)]
+    for y in range(32):
+        for x in range(16):
+            face = x % 4
+            if y < 16:
+                c = OOZE[4] if face == 1 else OOZE[3] if face == 2 else OOZE[2]
+                if (y + x // 4 * 5) % 9 == 0:
+                    c = OOZE[5]
+                img[y][x] = c[:3] + (200,)
+            else:
+                img[y][x] = (210, 236, 226, 110) if face == 1 else (150, 190, 175, 80)
+    return img
+
+
 def main():
     force = '--force' in sys.argv
-    for name, make in (('slime_accumulator_side', accumulator_side), ('slime_accumulator_top', accumulator_top),
-                       ('squeezer_side', squeezer_side), ('ooze_engine_side', engine_side)):
-        path = os.path.join(ROOT, name + '.png')
+    for name, make in (('block/slime_accumulator_side', accumulator_side),
+                       ('block/slime_accumulator_top', accumulator_top), ('block/squeezer_side', squeezer_side),
+                       ('block/ooze_engine_side', engine_side), ('block/slimeline_pylon_socket', pylon_socket),
+                       ('item/slimeline', slimeline_item), ('entity/slimeline', slimeline_hose)):
+        path = os.path.join(TEXTURES, name + '.png')
         if os.path.exists(path) and not force:
             print('kept', path)
             continue

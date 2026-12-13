@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 
 /**
  * Exposes the Droneport's slots (packages in, arrived items out) and wax to Fabric Transfer users (Create Fly itself
- * finds them through the port block's inventory providers).
+ * finds them through the port block's inventory providers), and the ooze tanks of the Cloning Chamber and the Squeezer.
  */
 public final class StickyTransfers {
     private StickyTransfers() {
@@ -26,5 +26,9 @@ public final class StickyTransfers {
         // ooze goes in from the top only, so a pipe pours it in (and pipes join it only there)
         FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> side == null || side == Direction.UP
             ? FluidInventoryStorage.of(chamber.tank(), side) : null, StickyBlockEntityTypes.CLONING_CHAMBER);
+        // a Squeezer takes ooze for the hoses in at its sides (not at its shaft or where it sits)
+        FluidStorage.SIDED.registerForBlockEntity((squeezer, side) -> side == null
+            || side.getAxis() != squeezer.getBlockState().getValue(io.github.soryyyn.sticky.slimeline.SqueezerBlock.FACING).getAxis()
+            ? FluidInventoryStorage.of(squeezer.tank(), side) : null, StickyBlockEntityTypes.SQUEEZER);
     }
 }

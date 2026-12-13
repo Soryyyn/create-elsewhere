@@ -85,11 +85,15 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.SLIME_ACCUMULATOR, io.github.soryyyn.sticky.client.slimeline.SlimeAccumulatorRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.SQUEEZER, io.github.soryyyn.sticky.client.slimeline.AccumulatorPartRenderer::new);
+            StickyBlockEntityTypes.SQUEEZER, io.github.soryyyn.sticky.client.slimeline.SlimelinePartRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.OOZE_ENGINE, io.github.soryyyn.sticky.client.slimeline.AccumulatorPartRenderer::new);
+            StickyBlockEntityTypes.OOZE_ENGINE, io.github.soryyyn.sticky.client.slimeline.SlimelinePartRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SLIME_ACCUMULATOR,
             io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Accumulator::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+            StickyBlockEntityTypes.SLIMELINE_PYLON, io.github.soryyyn.sticky.client.slimeline.SlimelinePylonRenderer::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SLIMELINE_PYLON,
+            io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Pylon::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SQUEEZER,
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SQUEEZER,
