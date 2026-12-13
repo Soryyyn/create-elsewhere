@@ -29,7 +29,7 @@ loom {
     }
 }
 
-// Client game tests (src/gametest): scripted scenes that check the bees and save screenshots.
+// Client game tests (src/gametest): scripted scenes that check the drones and save screenshots.
 // Run with: bash gradlew runClientGameTest   (screenshots land in build/run/clientGameTest/screenshots)
 fabricApi {
     configureTests {
@@ -60,7 +60,7 @@ tasks.named("deleteGameTestRunDir", Delete) {
 }
 
 // The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
-// the Dock and from taking focus. -PonlyTest=<class> runs one test class. Bees rest and cross dimensions fast in the
+// the Dock and from taking focus. -PonlyTest=<class> runs one test class. Drones rest and cross dimensions fast in the
 // tests (StickyConfig.FAST_CLOCK); -PrealClock runs them at real speed.
 tasks.named("runClientGameTest") {
     if (!project.hasProperty("realClock")) {

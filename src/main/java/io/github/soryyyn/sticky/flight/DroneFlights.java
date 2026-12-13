@@ -25,7 +25,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -207,8 +206,10 @@ public class DroneFlights extends SavedData {
         int side = side(flight);
         double vary = vary(flight);
         int shared = sharedFlags(flight, destination);
-        // out of a port, unless the drone is already out: at a player or packager it just left
-        int takeoffFlags = (flight.visual == null ? FlightPath.FROM_PORT : 0) | shared;
+        // out of its port, unless the drone is already out: at a player or packager it just left. One that went out of
+        // sight on the way and turns back comes into sight again where it starts, not out of a port
+        int takeoffFlags = (flight.visual == null ? flight.returning ? FlightPath.FADE_IN : FlightPath.FROM_PORT : 0)
+            | shared;
         int follow = destination != null && destination.player != null ? destination.player.getId() : -1;
         ServerLevel from = server.getLevel(flight.fromDimension);
         if (from == null)
@@ -271,15 +272,20 @@ public class DroneFlights extends SavedData {
 
     /**
      * The port this leg ends at opens its hatch, {@code ticks} before the drone gets there: its own to take it in, or
-     * another to take the stack it drops. Only if the port is loaded (nobody sees it otherwise).
+     * another to take the stack it drops. Only if the port is loaded (nobody sees it otherwise), and not if the drone
+     * won't come in: a blocked hatch (its own drone melts through), or another port that takes nothing.
      */
     private void callHatch(MinecraftServer server, DroneFlight flight, int ticks) {
         flight.hatchCalled = true;
         GlobalPos at = flight.returning ? flight.home : flight.pickup == null ? flight.targetPort : null;
         ServerLevel level = at == null ? null : server.getLevel(at.dimension());
-        if (level != null && level.isLoaded(at.pos()) && level.getBlockEntity(at.pos()) instanceof DroneportBlockEntity port)
-            port.signal(flight.returning ? DroneportBlockEntity.EVENT_OPEN_HOME : DroneportBlockEntity.EVENT_OPEN_DROP,
-                ticks);
+        if (level == null || !level.isLoaded(at.pos())
+            || !(level.getBlockEntity(at.pos()) instanceof DroneportBlockEntity port))
+            return;
+        if (flight.returning ? port.hatchBlocked() : !port.acceptsPackages())
+            return;
+        port.signal(flight.returning ? DroneportBlockEntity.EVENT_OPEN_HOME : DroneportBlockEntity.EVENT_OPEN_DROP,
+            ticks);
     }
 
     // ---- where the drone is ----
@@ -669,7 +675,7 @@ public class DroneFlights extends SavedData {
         flight.cargo = port.receive(flight.cargo);
         // the claws let go and the stack falls in through the hatch
         if (flight.cargo.getCount() < dropped.getCount())
-            port.signal(DroneportBlockEntity.EVENT_DROPPED, BuiltInRegistries.ITEM.getId(dropped.getItem()));
+            port.dropIn(dropped);
     }
 
     /**

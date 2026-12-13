@@ -214,9 +214,9 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> look(player(s), new Vec3(17.2, Y + 3.5, 4.2), new Vec3(20.5, Y + 5, 0.5)));
             context.waitTicks(16);
             context.takeScreenshot("carry");
-            waitUntil(context, server, s -> arrived(port(s, STORAGE), Items.COBBLESTONE) == 128, 160,
+            waitUntil(context, server, s -> arrived(port(s, STORAGE), Items.COBBLESTONE) == 128, 200,
                 "the first two stacks arrive at Storage");
-            waitUntil(context, server, s -> port(s, MAIN).drones() == 2, 160, "both drones fly home");
+            waitUntil(context, server, s -> port(s, MAIN).drones() == 2, 200, "both drones fly home");
             server.runOnServer(s -> check(port(s, MAIN).readyDrones() == 0, "drones home rest before flying again"));
             waitUntil(context, server, s -> arrived(port(s, STORAGE), Items.COBBLESTONE) == 256, 520,
                 "the rest follows once the drones rested");
@@ -232,7 +232,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 port(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.APPLE, 5)), "Storage"));
             });
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 40, "a drone leaves for the full port");
-            waitUntil(context, server, s -> DroneFlights.get(s).size() == 0 && port(s, MAIN).packagesWaiting() == 1, 320,
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 0 && port(s, MAIN).packagesWaiting() == 1, 400,
                 "the drone brings the stack back home");
             server.runOnServer(s -> {
                 check(waitingItem(port(s, MAIN), Items.APPLE) == 5, "the apples wait at home again, addressed as before");

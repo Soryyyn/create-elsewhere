@@ -26,7 +26,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,7 +67,8 @@ import org.jspecify.annotations.Nullable;
 public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int WAX_MB = 4000;
     /** Block events: a drone leaves; the hatch opens for a drone coming home, or for one dropping a stack in (the
-     * param: ticks until it gets there); a drone came home; a stack was dropped in (the param: its item's id). */
+     * param: ticks until it gets there); a drone came home; a stack was dropped in (which one comes with the port's
+     * data: a block event's param is only a byte). */
     public static final int EVENT_LAUNCH = 1, EVENT_OPEN_HOME = 2, EVENT_OPEN_DROP = 3, EVENT_LANDED = 4,
         EVENT_DROPPED = 5;
     /** How long the hatch takes to open or shut, and how long it stays open after a drone left, in ticks. */
@@ -304,10 +304,20 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
     // ---- the hatch ----
 
-    /** Tells the clients what happens at the hatch (an {@code EVENT_} and its param), on the server. */
+    /**
+     * Tells the clients what happens at the hatch (an {@code EVENT_} and its param, 0 to 255), on the server. Only
+     * while blocks tick here: the game keeps a block event for later otherwise, and it would play out stale.
+     */
     public void signal(int event, int param) {
-        if (level != null && !level.isClientSide())
-            level.blockEvent(worldPosition, getBlockState().getBlock(), event, param);
+        if (level != null && !level.isClientSide() && level.shouldTickBlocksAt(worldPosition))
+            level.blockEvent(worldPosition, getBlockState().getBlock(), event, Mth.clamp(param, 0, 255));
+    }
+
+    /** A stack was dropped in through the hatch: the clients see it fall (on the server). */
+    public void dropIn(ItemStack stack) {
+        dropped = stack.copyWithCount(1);
+        sendData();
+        signal(EVENT_DROPPED, 0);
     }
 
     @Override
@@ -333,7 +343,6 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             }
             case EVENT_DROPPED -> {
                 droppedAt = now;
-                dropped = new ItemStack(BuiltInRegistries.ITEM.byId(param));
                 hatchShutAt = Math.max(hatchShutAt, now + DROP_TICKS + 2);
             }
             default -> {
@@ -349,21 +358,29 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         hatchShutAt = Math.max(hatchShutAt, now + ticks);
     }
 
-    /** How open the hatch is at {@code time} (a game time with the partial tick), 0 shut to 1 open; client side. */
-    public float hatchOpen(float time) {
-        float opening = Mth.clamp((time - hatchOpenAt) / HATCH_TICKS, 0, 1);
-        float shutting = Mth.clamp((time - hatchShutAt) / HATCH_TICKS, 0, 1);
+    /** Ticks from {@code at} to the game time {@code now} plus {@code partialTick} (counted in long: a float can't
+     * hold a game time to the tick in an old world). */
+    private static float since(long at, long now, float partialTick) {
+        return (float) (now - at) + partialTick;
+    }
+
+    /** How open the hatch is at the game time {@code now} plus {@code partialTick}, 0 shut to 1 open; client side. */
+    public float hatchOpen(long now, float partialTick) {
+        float opening = Mth.clamp(since(hatchOpenAt, now, partialTick) / HATCH_TICKS, 0, 1);
+        float shutting = Mth.clamp(since(hatchShutAt, now, partialTick) / HATCH_TICKS, 0, 1);
         return opening * (1 - shutting);
     }
 
     /**
-     * Where the pad is at {@code time}, 0 down in the wax to 1 up in the hatch, and whether a drone sits on it; client
+     * Where the pad is at the game time {@code now} plus {@code partialTick}, 0 down in the wax to 1 up in the hatch, and
+     * whether a drone sits on it; client
      * side. It lifts a drone out to launch, sinks empty and the next one at home shows on it; it rises empty for a drone
      * coming home and sinks with it.
      */
-    public Pad pad(float time) {
+    public Pad pad(long now, float partialTick) {
         boolean home = drones() > 0;
-        float sinceLaunch = time - launchedAt, sinceOpen = time - homeOpenAt, sinceLanded = time - landedAt;
+        float sinceLaunch = since(launchedAt, now, partialTick), sinceOpen = since(homeOpenAt, now, partialTick),
+            sinceLanded = since(landedAt, now, partialTick);
         float latest = Math.min(sinceLaunch, Math.min(sinceOpen, sinceLanded));
         if (latest == sinceLaunch && sinceLaunch < 20) {
             int lift = FlightPath.LAUNCH_HIDDEN;
@@ -384,9 +401,10 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     public record Pad(float height, boolean drone) {
     }
 
-    /** The stack dropped in through the hatch, and how far it has fallen at {@code time} (0 to 1), or null. */
-    public @Nullable Dropping dropping(float time) {
-        float fallen = (time - droppedAt) / DROP_TICKS;
+    /** The stack dropped in through the hatch, and how far it has fallen at the game time {@code now} plus
+     * {@code partialTick} (0 to 1), or null. */
+    public @Nullable Dropping dropping(long now, float partialTick) {
+        float fallen = since(droppedAt, now, partialTick) / DROP_TICKS;
         return dropped.isEmpty() || fallen < 0 || fallen >= 1 ? null : new Dropping(dropped, fallen);
     }
 
@@ -615,7 +633,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             if (!level.isClientSide()) {
                 inventory.putDrone();
                 held.consume(1, player);
-                level.playSound(null, worldPosition, SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1, 1);
+                level.playSound(null, worldPosition, SoundEvents.COPPER_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 1.1f);
             }
             return InteractionResult.SUCCESS;
         }
@@ -646,7 +664,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             if (!level.isClientSide()) {
                 String name = held.getHoverName().getString();
                 setAddress(name);
-                level.playSound(null, worldPosition, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 0.6f, 1.2f);
+                level.playSound(null, worldPosition, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.6f, 1.2f);
                 player.sendOverlayMessage(Component.translatable("create_sticky.port.named", name));
             }
             return InteractionResult.SUCCESS;
@@ -733,6 +751,8 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         if (clientPacket) {
             view.putInt("DronesOut", dronesOut);
             view.putBoolean("HatchBlocked", hatchBlocked);
+            if (!dropped.isEmpty())
+                view.store("Dropped", ItemStack.CODEC, dropped);
         } else
             view.putLong("RetryAt", retryAt);
     }
@@ -749,6 +769,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         if (clientPacket) {
             dronesOut = view.getIntOr("DronesOut", 0);
             hatchBlocked = view.getBooleanOr("HatchBlocked", false);
+            dropped = view.read("Dropped", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else
             retryAt = view.getLongOr("RetryAt", 0);
     }

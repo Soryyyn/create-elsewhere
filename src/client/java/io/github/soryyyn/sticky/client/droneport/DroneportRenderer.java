@@ -108,10 +108,10 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
         float yawRad = state.yaw * Mth.DEG_TO_RAD;
         int light = LightCoordsUtil.getLightCoords(level, port.getBlockPos().above());
         state.insideLight = light;
-        float time = level.getGameTime() + partialTick;
+        long now = level.getGameTime();
 
         // the hatch: two flaps, each swinging up and out about its hinge
-        float open = port.hatchOpen(time);
+        float open = port.hatchOpen(now, partialTick);
         float swing = FLAP_OPEN * Mth.DEG_TO_RAD * ease(open);
         state.hatchLeft = CachedBuffers.partial(HATCH_LEFT, blockState).rotateYCentered(yawRad)
             .rotateZAround(swing, LEFT_HINGE, TOP, 0).light(light).extractRenderState();
@@ -119,7 +119,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             .rotateZAround(-swing, RIGHT_HINGE, TOP, 0).light(light).extractRenderState();
 
         // the pad on its spring, from the floor up
-        DroneportBlockEntity.Pad pad = port.pad(time);
+        DroneportBlockEntity.Pad pad = port.pad(now, partialTick);
         state.padTop = Mth.lerp(pad.height(), PAD_DOWN, PAD_UP);
         float padBottom = state.padTop - PAD_THICK;
         state.pad = CachedBuffers.partial(PAD, blockState).translate(0, padBottom, 0).light(light)
@@ -131,7 +131,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
         state.docked = pad.drone();
         if (state.docked) {
             WaxDroneRenderer.State drone = state.drone;
-            drone.ageInTicks = time;
+            drone.ageInTicks = (now % 24000) + partialTick;
             drone.docked = true;
             drone.clawsShut = 1;
             drone.keyTurn = 0;
@@ -139,7 +139,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
         }
 
         // a stack dropped in through the hatch, falling into the wax
-        DroneportBlockEntity.Dropping dropping = port.dropping(time);
+        DroneportBlockEntity.Dropping dropping = port.dropping(now, partialTick);
         if (dropping != null) {
             items.updateForTopItem(state.dropped, dropping.stack(), ItemDisplayContext.FIXED, level, null,
                 (int) port.getBlockPos().asLong());

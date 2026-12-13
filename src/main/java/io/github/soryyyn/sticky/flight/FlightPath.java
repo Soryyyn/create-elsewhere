@@ -284,7 +284,7 @@ public final class FlightPath {
         return hoversAtPlayer() && t > 1 - hoverShare() - 0.1;
     }
 
-    /** Whether the drone hovers in front of the player at {@code t} (not flying to them any more). */
+    /** Whether the drone hovers at {@code t}, in front of the player or over a port's hatch (not flying there any more). */
     public boolean hovering(float t) {
         double hover = hoverShare();
         return hover > 0 && t >= 1 - hover;
@@ -332,7 +332,8 @@ public final class FlightPath {
 
     /**
      * Where the drone is {@code tick} ticks into leaving its port: on the pad at the hatch, then popped up by the spring
-     * (quick at first, slowing to the top, a little past it and back), then hanging there with a slight bob.
+     * (quick at first, slowing to the top, a little past it and back), then hanging there with a slight bob that ends
+     * where the curve starts.
      */
     private Vec3 launchAt(double tick) {
         Vec3 top = points.getFirst();
@@ -342,7 +343,7 @@ public final class FlightPath {
         // out fast, then a small overshoot as the spring lets go
         double up = 1 - Math.pow(1 - pop, 3) + 0.12 * Math.sin(Math.PI * pop);
         double hang = Math.max(0, tick - LAUNCH_HIDDEN - LAUNCH_POP);
-        return top.add(0, -POP_HEIGHT * (1 - up) + 0.04 * Math.sin(hang * 0.8), 0);
+        return top.add(0, -POP_HEIGHT * (1 - up) + 0.04 * Math.sin(Math.PI * Math.min(1, hang / LAUNCH_HANG)), 0);
     }
 
     /** The end of the curve: its last point, or the spot in front of the player it follows. */

@@ -38,7 +38,7 @@ public class CreateSticky implements ModInitializer {
     @Override
     @SuppressWarnings("removal") // PoiHelper: Fabric's only way to add a point of interest type yet
     public void onInitialize() {
-        // before any bee is synced: its flight path travels with it
+        // before any drone is synced: its flight path travels with it
         FabricEntityDataRegistry.register(asResource("flight_path"), FlightPath.SERIALIZER);
         StickyDataComponents.register();
         StickyFluids.register();

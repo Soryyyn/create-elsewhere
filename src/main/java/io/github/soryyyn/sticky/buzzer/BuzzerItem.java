@@ -69,7 +69,7 @@ public class BuzzerItem extends Item {
                 stack.remove(StickyDataComponents.LINKED_PORTS);
             else
                 stack.set(StickyDataComponents.LINKED_PORTS, List.copyOf(ports));
-            context.getLevel().playSound(null, context.getClickedPos(), SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS,
+            context.getLevel().playSound(null, context.getClickedPos(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS,
                 0.8f, context.isSecondaryUseActive() ? 0.8f : 1.4f);
             if (context.getPlayer() != null)
                 context.getPlayer().sendOverlayMessage(message);

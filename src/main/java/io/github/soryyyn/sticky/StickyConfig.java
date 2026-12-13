@@ -18,7 +18,7 @@ public final class StickyConfig {
     /** Any trip into, out of or within the End. */
     public static final int END_TICKS = FAST_CLOCK ? 240 : 800;
     /** Wax for a trip within one overworld-like dimension: this much per started this many blocks... */
-    /** Loads of nectar the drones bring into a Comb Hive to cap one comb (a vanilla port is full at 5). */
+    /** Loads of nectar the bees bring into a Comb Hive to cap one comb (a vanilla hive is full at 5). */
     public static final int NECTAR_PER_COMB = 4;
     public static final int OVERWORLD_WAX_MB = 25;
     public static final int OVERWORLD_WAX_BLOCKS = 200;

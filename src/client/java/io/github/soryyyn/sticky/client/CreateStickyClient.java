@@ -21,8 +21,8 @@ public class CreateStickyClient implements ClientModInitializer {
         DeliverToMe.register();
         // Wax Drones buzz as they fly (vanilla's buzz follows motion they don't have)
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof io.github.soryyyn.sticky.flight.WaxDrone bee)
-                WaxDroneSound.start(bee);
+            if (entity instanceof io.github.soryyyn.sticky.flight.WaxDrone drone)
+                WaxDroneSound.start(drone);
         });
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.WAX_SPLAT,

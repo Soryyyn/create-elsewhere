@@ -74,8 +74,9 @@ def grease_tube(fill):
 png(os.path.join(ROOT, 'item', 'grease_syringe.png'), grease_tube(True))
 
 
-# honey splats: blobs of honey a Wax Drone throws about as it squelches through a block (particles)
-SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9A3E14), hexc(0xE88A1C), hexc(0xFFB830), hexc(0xFFE07A)
+# wax splats: blobs of hot wax a Wax Drone throws about as it melts through a block (particles), in Molten Wax's
+# cream (palettes/molten_wax.gpl), the rim darker and warmer
+SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9C7A48), hexc(0xD9C68E), hexc(0xF0DDA9), hexc(0xF5EFFF)
 SPLATS = [
     ['..####..',
      '.#llll#.',
@@ -115,13 +116,13 @@ for index, splat in enumerate(SPLATS):
     png(os.path.join(ROOT, 'particle', 'wax_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
 
 
-# honey stains: a splat of honey flat on a block's face where a Wax Drone melted through it (particles), a
+# wax stains: a splat of dripped wax flat on a block's face where a Wax Drone melted through it (particles), a
 # lumpy blob with a darker rim, see-through, and a few drops round it
 def stain(seed):
     import math
     lumps = [(2 + seed, 0.9 + 0.2 * seed, 0.7), (3 + seed, 2.1 + seed, 0.5), (5, 0.4 * seed, 0.35)]
     drops = [[(2, 3), (13, 12), (12, 2)], [(1, 9), (14, 5), (6, 14)], [(3, 13), (13, 3), (2, 2)]][seed]
-    rim, body, light, shine = (hexc(0x9A3E14, 235), hexc(0xD8761A, 200), hexc(0xF2A426, 190), hexc(0xFFE07A, 220))
+    rim, body, light, shine = (hexc(0x9C7A48, 235), hexc(0xC5B481, 200), hexc(0xEFDA9C, 190), hexc(0xF5EFFF, 220))
     rows = []
     for y in range(16):
         row = []
@@ -143,7 +144,7 @@ for index in range(3):
     png(os.path.join(ROOT, 'particle', 'wax_stain_%d.png' % index), stain(index))
 
 
-# honey bits: specks of honey, a single pixel big, round a Wax Drone that has turned to honey (particles): a
-# plain square of one honey colour each, drawn 1/16 of a block across
-for index, colour in enumerate((0xF2A426, 0xD8761A, 0xFFD25E)):
+# wax bits: specks of wax, a single pixel big, dripping off a Wax Drone and round one melted to wax (particles): a
+# plain square of one wax colour each, drawn 1/16 of a block across
+for index, colour in enumerate((0xEFDA9C, 0xC5B481, 0xF2E5CE)):
     png(os.path.join(ROOT, 'particle', 'wax_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

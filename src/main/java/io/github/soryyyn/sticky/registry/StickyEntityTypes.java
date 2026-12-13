@@ -15,7 +15,7 @@ public final class StickyEntityTypes {
     private static final ResourceKey<EntityType<?>> WAX_DRONE_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, CreateSticky.asResource("wax_drone"));
 
-    /** The bee seen taking off and landing with a package. Never saved: the flight lives in DroneFlights. */
+    /** The drone seen taking off and landing with a package. Never saved: the flight lives in DroneFlights. */
     public static final EntityType<WaxDrone> WAX_DRONE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
         WAX_DRONE_KEY, EntityType.Builder.<WaxDrone>of(WaxDrone::new, MobCategory.MISC)
             .sized(0.7F, 0.6F)

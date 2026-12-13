@@ -42,11 +42,6 @@ public final class WaxDroneTextures {
     private WaxDroneTextures() {
     }
 
-    /** The texture {@code texture} (the drone's own, or a texture one the key covers) in brass. */
-    public static Identifier get(Identifier texture) {
-        return get(texture, DroneCoat.BRASS, DroneCoat.BRASS, 0, 0);
-    }
-
     /**
      * The same in the coat {@code from}, {@code shift} of {@link #COAT_STEPS} of the way to the coat {@code to}, and
      * then {@code wax} of {@link #WAX_STEPS} of the way to wax.

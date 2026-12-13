@@ -278,8 +278,8 @@ The numbers are in `StickyConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Hive,FlightRoute   # only the tests whose names contain these
-bash gradlew runClientGameTest -PhiddenTests -PrealClock   # bees rest and cross dimensions at real speed (fast by default)
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Droneport,FlightRoute   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 python3 -I tools/block_preview.py out.png create_sticky:droneport create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving

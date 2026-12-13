@@ -32,7 +32,7 @@ import org.slf4j.Logger;
 /**
  * Not a test: writes the Ponder schematics (assets/create_sticky/ponder/*.nbt) the scenes in client/ponder play in.
  * Runs only with {@code -PponderSchematics}. Each one is built in the world on a base plate (white concrete and snow,
- * like Create's), left to settle (hives join up), and saved; multiblock positions are made relative to the schematic.
+ * like Create's), left to settle, and saved; multiblock positions are made relative to the schematic.
  */
 public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();

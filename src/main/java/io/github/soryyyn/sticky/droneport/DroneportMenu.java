@@ -99,7 +99,7 @@ public class DroneportMenu extends AbstractContainerMenu {
         }
     }
 
-    /** An module slot: takes its own module, one. */
+    /** A module slot: takes its own module, one. */
     private static class OneSlot extends Slot {
         OneSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
