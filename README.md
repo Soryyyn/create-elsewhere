@@ -161,12 +161,14 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
 - **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
 - **Wax Recorder** (brass casing + Redstone Link + iron nugget). Put a blank cylinder in, then click it with a Linked
-  Controller: that binds the controller's 6 buttons. Recording starts at the first press; click the Recorder again to
-  stop (5 minutes at most). It listens on the buttons' Redstone Link frequencies, so it records whatever transmits on
-  them. Click it empty-handed to take the cylinder out.
+  Controller: that binds the controller's 6 buttons. Recording starts at the first press. To stop, switch to another
+  hotbar slot and click the Recorder (5 minutes at most): while armed, a controller click on it just turns the
+  controller on. It listens on the buttons' Redstone Link frequencies, so it records whatever transmits on them. Click it
+  empty-handed to take the cylinder out.
 - **Cylinder Player** (brass casing + Redstone Link + shaft). Plays a recorded cylinder on a loop, holding the
-  recorded buttons on their frequencies in the recorded rhythm. The shaft goes in at its back: 32 RPM plays as
-  recorded, 64 twice as fast, 16 at half speed; standing still, it lets go of every button.
+  recorded buttons on their frequencies in the recorded rhythm. The shaft goes in at its back (placed beside a shaft,
+  it turns its back to it): 32 RPM plays as recorded, 64 twice as fast, 16 at half speed; standing still, it lets go of
+  every button.
 - **Copies.** A Deployer holding a recorded cylinder presses it onto a blank one on a depot or belt and keeps the
   master.
 

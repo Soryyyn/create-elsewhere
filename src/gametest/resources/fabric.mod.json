@@ -13,6 +13,7 @@
       "io.github.soryyyn.sticky.gametest.FlightBoardClientGameTest",
       "io.github.soryyyn.sticky.gametest.HoneyClientGameTest",
       "io.github.soryyyn.sticky.gametest.WaxClientGameTest",
+      "io.github.soryyyn.sticky.gametest.WaxHandsOnClientGameTest",
       "io.github.soryyyn.sticky.gametest.ThickFluidClientGameTest",
       "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",

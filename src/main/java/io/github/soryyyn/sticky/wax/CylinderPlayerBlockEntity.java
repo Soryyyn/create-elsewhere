@@ -51,6 +51,10 @@ public class CylinderPlayerBlockEntity extends KineticBlockEntity {
     }
 
     public InteractionResult use(Player player, InteractionHand hand, ItemStack held) {
+        // main hand only: the off hand gets the click when the main hand's item passes (a Linked Controller turning on),
+        // and must not take the cylinder out or stop a recording
+        if (hand != InteractionHand.MAIN_HAND)
+            return InteractionResult.PASS;
         if (level == null || level.isClientSide())
             return InteractionResult.SUCCESS;
         if (held.is(StickyItems.WAX_CYLINDER) && cylinder.isEmpty() && held.has(StickyDataComponents.WAX_RECORDING)) {

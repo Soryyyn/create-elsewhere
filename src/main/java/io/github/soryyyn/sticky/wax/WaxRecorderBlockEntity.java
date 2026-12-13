@@ -22,8 +22,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Records a Linked Controller onto a blank Wax Cylinder. Click it with the controller to bind its six buttons: the
- * recording starts at the first button press and stops when you click the Recorder again (or after five minutes). It
- * listens to the buttons' Redstone Link frequencies, so whatever transmits on them is recorded.
+ * recording starts at the first button press and stops when you click the Recorder with anything but the controller (or
+ * after five minutes). Once armed, controller clicks on it just turn the controller on ({@code
+ * LinkedControllerRecorderMixin}). It listens to the buttons' Redstone Link frequencies, so whatever transmits on them is
+ * recorded.
  */
 public class WaxRecorderBlockEntity extends SmartBlockEntity {
     private ItemStack cylinder = ItemStack.EMPTY;
@@ -56,6 +58,10 @@ public class WaxRecorderBlockEntity extends SmartBlockEntity {
     }
 
     public InteractionResult use(Player player, InteractionHand hand, ItemStack held) {
+        // main hand only: the off hand gets the click when the main hand's item passes (a Linked Controller turning on),
+        // and must not take the cylinder out or stop a recording
+        if (hand != InteractionHand.MAIN_HAND)
+            return InteractionResult.PASS;
         if (level == null || level.isClientSide())
             return InteractionResult.SUCCESS;
         if (armed()) {

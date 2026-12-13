@@ -6,6 +6,7 @@
     "DeployerCylinderCopyMixin",
     "KineticBlockEntityGreaseMixin",
     "KineticNetworkGreaseMixin",
+    "LinkedControllerRecorderMixin",
     "OozeCopyAnimalMixin",
     "OozeCopyExperienceMixin",
     "OozeCopyTraderMixin",
