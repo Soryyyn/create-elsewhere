@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "P",
+    "C"
+  ],
+  "key": {
+    "S": "create:shaft",
+    "P": "minecraft:piston",
+    "C": "create:copper_casing"
+  },
+  "result": {
+    "id": "create_sticky:squeezer"
+  }
+}

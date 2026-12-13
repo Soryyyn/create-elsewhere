@@ -34,6 +34,17 @@ public final class StickyConfig {
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 
+    /** The Squeezer's stress impact per RPM; all of it goes into the Slime Accumulator it sits on. */
+    public static final double SQUEEZER_IMPACT = 8;
+    /** What one block of a Slime Accumulator holds, in SU-ticks: 2048 SU for a minute. */
+    public static final double ACCUMULATOR_BLOCK_CHARGE = 2048.0 * 60 * 20;
+    /** What a Slime Accumulator gives at most, in SU, for every block of its floor (1x1, 2x2 or 3x3). */
+    public static final double ACCUMULATOR_OUTPUT_PER_FLOOR_BLOCK = 2048;
+    /** Run empty, it gives only what comes in until it is charged this far again. */
+    public static final double ACCUMULATOR_RESTART_FRACTION = 0.05;
+    /** The most one Ooze Engine gives, in SU; the engines on one accumulator share its output. */
+    public static final double OOZE_ENGINE_MAX_SU = 8192;
+
     private StickyConfig() {
     }
 }

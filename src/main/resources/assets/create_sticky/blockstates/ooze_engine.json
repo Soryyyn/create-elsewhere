@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "create_sticky:block/ooze_engine"
+    },
+    "facing=down": {
+      "model": "create_sticky:block/ooze_engine",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "create_sticky:block/ooze_engine",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "create_sticky:block/ooze_engine",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_sticky:block/ooze_engine",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "create_sticky:block/ooze_engine",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

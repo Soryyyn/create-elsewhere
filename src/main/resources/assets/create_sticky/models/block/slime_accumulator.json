@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "create_sticky:block/slime_accumulator_side",
+    "top": "create_sticky:block/slime_accumulator_top",
+    "bottom": "create_sticky:block/slime_accumulator_top",
+    "particle": "create:block/copper_casing"
+  }
+}

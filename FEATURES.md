@@ -155,6 +155,27 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   synced data attachment (`create_sticky:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
+## Slimeline power
+
+Create stores no rotation. The Slime Accumulator stores it in squashed slime and keeps it until it is used. The
+Slimeline, to carry it far, comes next.
+
+- **Slime Accumulator** (shapeless: a fluid tank and a slime block). Copper casing with a window, the slime inside
+  showing. Blocks join like Create's fluid tanks, up to 3 x 3 wide and 6 high. Each block stores 2048 SU for a
+  minute (`ACCUMULATOR_BLOCK_CHARGE` in `StickyConfig`), and it gives up to 2048 SU for each block of its floor, so
+  height sets how much it stores and width how fast it gives. The charge stays as long as you like. A block broken
+  out of it keeps its share of the charge. A press plate on top sinks as it fills, and the slime heaves while charge
+  goes in or out. Goggles show the size, the charge, what goes in and out and how long until it is full or empty.
+- **Squeezer** (shaft, piston, copper casing in a column). Placed on a side of the accumulator, its shaft pointing
+  away. A load of 8 SU per RPM on its network: all of it goes into the accumulator. Full, it lets go (no load), and
+  presses again below 95%.
+- **Ooze Engine** (a shaft over copper casing between 2 copper sheets, a slimeball under it). Placed on a side of the
+  accumulator, it turns its shaft at the speed you scroll on it (like a creative motor, 32 RPM to start, up to 256)
+  with up to 8192 SU. It draws what its network uses. The engines on one accumulator share what it gives.
+- **Charging and using at once.** The Squeezers and Engines sit on networks of their own, so an accumulator charges
+  and gives at the same time. Run empty, it passes on only what comes in, until it is charged to 5% again.
+- Squeezers and Engines drop off when the accumulator block behind them goes.
+
 ## Wax
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
@@ -230,6 +251,10 @@ The numbers are in `StickyConfig`.
   (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
   `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Bucket:
   `textures/item/mysterious_ooze_bucket.png`, a placeholder recoloured from Create's honey bucket.
+- Slime Accumulator: `textures/block/slime_accumulator_{side,top}.png` (the side's window is cut out, so the slime
+  the renderer draws shows). Squeezer and Ooze Engine: `textures/block/{squeezer,ooze_engine}_side.png`, with Create's
+  copper casing (by reference) on the front and back; the half shaft at the front is Create's. The press plate in the
+  accumulator is Create's copper casing. Placeholders from `tools/slimeline_textures.py`, which keeps repainted ones.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:

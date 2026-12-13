@@ -27,6 +27,21 @@ public final class StickyBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity::new,
                 StickyBlocks.CLONING_CHAMBER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlockEntity> SLIME_ACCUMULATOR =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("slime_accumulator"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlockEntity::new,
+                StickyBlocks.SLIME_ACCUMULATOR).build());
+
+    public static final BlockEntityType<io.github.soryyyn.sticky.slimeline.SqueezerBlockEntity> SQUEEZER =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("squeezer"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.SqueezerBlockEntity::new,
+                StickyBlocks.SQUEEZER).build());
+
+    public static final BlockEntityType<io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity> OOZE_ENGINE =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("ooze_engine"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity::new,
+                StickyBlocks.OOZE_ENGINE).build());
+
     private StickyBlockEntityTypes() {
     }
 

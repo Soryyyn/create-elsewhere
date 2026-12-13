@@ -24,7 +24,8 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
    2026-12-13, see FEATURES.md). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
    tried and dropped. Not now: a shaft that winds the drones.
 7. Oozeworks: Gel Cubes (below).
-8. Oozeworks: Slimeline power (below).
+8. Oozeworks: Slimeline power (below). The Slime Accumulator, Squeezer and Ooze Engine are built (2026-12-13, see
+   FEATURES.md); the Slimeline and its pylons come next.
 
 A Magmaworks section built on magma cream was planned and dropped on 2026-12-13, the same day: one item was too thin
 for a section of its own. Gel Cubes moved to Oozeworks and are made from slime. Magma cream stays in the Blaze Module

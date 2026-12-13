@@ -3,6 +3,9 @@
     "create_sticky:wax_recorder",
     "create_sticky:cylinder_player",
     "create_sticky:cloning_chamber",
-    "create_sticky:droneport"
+    "create_sticky:droneport",
+    "create_sticky:slime_accumulator",
+    "create_sticky:squeezer",
+    "create_sticky:ooze_engine"
   ]
 }

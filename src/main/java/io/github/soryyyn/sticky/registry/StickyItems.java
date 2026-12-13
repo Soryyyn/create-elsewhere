@@ -52,6 +52,10 @@ public final class StickyItems {
             }
         });
 
+    public static final BlockItem SLIME_ACCUMULATOR = registerBlock("slime_accumulator", StickyBlocks.SLIME_ACCUMULATOR);
+    public static final BlockItem SQUEEZER = registerBlock("squeezer", StickyBlocks.SQUEEZER);
+    public static final BlockItem OOZE_ENGINE = registerBlock("ooze_engine", StickyBlocks.OOZE_ENGINE);
+
     private StickyItems() {
     }
 

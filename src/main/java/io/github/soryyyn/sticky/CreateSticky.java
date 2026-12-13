@@ -51,6 +51,10 @@ public class CreateSticky implements ModInitializer {
         GreaseArmPoint.register();
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
+        BlockStressValues.IMPACTS.register(StickyBlocks.SQUEEZER, () -> io.github.soryyyn.sticky.StickyConfig.SQUEEZER_IMPACT);
+        // for the item's tooltip: what one engine gives at most, at 1 RPM (it works out its own at runtime)
+        BlockStressValues.CAPACITIES.register(StickyBlocks.OOZE_ENGINE,
+            () -> io.github.soryyyn.sticky.StickyConfig.OOZE_ENGINE_MAX_SU / io.github.soryyyn.sticky.slimeline.OozeEngineBlockEntity.MAX_SPEED);
         io.github.soryyyn.sticky.ooze.Cloning.register();
         DroneFlights.register();
         StickyPackets.register();

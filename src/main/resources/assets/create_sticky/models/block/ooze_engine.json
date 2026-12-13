@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "create_sticky:block/ooze_engine_side",
+    "top": "create:block/copper_casing",
+    "bottom": "create:block/copper_casing",
+    "particle": "create:block/copper_casing"
+  }
+}
