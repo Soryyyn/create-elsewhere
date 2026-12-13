@@ -73,6 +73,10 @@ tasks.named("runClientGameTest") {
         environment "SDL_MAC_BACKGROUND_APP", "1"
         jvmArgs "-Dcreate_sticky.hiddenTests=true"
     }
+    // On GitHub Actions the network synchronizer can fail the tests (Fabric docs, "Automated Testing")
+    if (System.getenv("CI")) {
+        jvmArgs "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+    }
     // -PponderSchematics writes the Ponder schematics (PonderSchematicsClientGameTest) into the resources
     if (project.hasProperty("ponderSchematics")) {
         jvmArgs "-Dcreate_sticky.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_sticky/ponder"

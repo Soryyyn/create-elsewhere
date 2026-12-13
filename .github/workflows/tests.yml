@@ -1,0 +1,36 @@
+# The full test suite on every push to main: the dedicated server smoke run, then every client game test on a virtual
+# display with Mesa's software renderer (Fabric docs, "Automated Testing"). The screenshots are kept as an artifact.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install a virtual display and software rendering
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - name: Server smoke test
+        run: bash gradlew runServerSmoke
+      - name: Client game tests
+        run: xvfb-run -a bash gradlew runClientGameTest
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: build/run/clientGameTest/screenshots
