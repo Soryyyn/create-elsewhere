@@ -1,9 +1,9 @@
 package io.github.soryyyn.sticky.ticker;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import io.github.soryyyn.sticky.hive.ApiaryMenu;
-import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
+import io.github.soryyyn.sticky.droneport.DroneportMenu;
+import io.github.soryyyn.sticky.droneport.PortModule;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -13,8 +13,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * The stock ticker screen asking how long a bee takes to bring an order to the player, and the answer; and the Apiary
- * screen naming its hive.
+ * The stock ticker screen asking how long a drone takes to bring an order to the player, and the answer; and the Droneport
+ * screen naming its port.
  */
 public final class StickyPackets {
     private StickyPackets() {
@@ -31,12 +31,12 @@ public final class StickyPackets {
         }
     }
 
-    public record EtaReply(int seconds, HiveEta.Problem problem, HiveUpgrade needed) implements CustomPacketPayload {
+    public record EtaReply(int seconds, PortEta.Problem problem, PortModule needed) implements CustomPacketPayload {
         public static final Type<EtaReply> TYPE = new Type<>(CreateSticky.asResource("eta_reply"));
         public static final StreamCodec<ByteBuf, EtaReply> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, EtaReply::seconds,
-            ByteBufCodecs.idMapper(i -> HiveEta.Problem.values()[i], HiveEta.Problem::ordinal), EtaReply::problem,
-            HiveUpgrade.STREAM_CODEC, EtaReply::needed,
+            ByteBufCodecs.idMapper(i -> PortEta.Problem.values()[i], PortEta.Problem::ordinal), EtaReply::problem,
+            PortModule.STREAM_CODEC, EtaReply::needed,
             EtaReply::new);
 
         @Override
@@ -45,11 +45,11 @@ public final class StickyPackets {
         }
     }
 
-    /** The Apiary screen's address field, sent when it changes. */
-    public record SetAddress(BlockPos hive, String address) implements CustomPacketPayload {
+    /** The Droneport screen's address field, sent when it changes. */
+    public record SetAddress(BlockPos port, String address) implements CustomPacketPayload {
         public static final Type<SetAddress> TYPE = new Type<>(CreateSticky.asResource("set_address"));
         public static final StreamCodec<ByteBuf, SetAddress> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, SetAddress::hive,
+            BlockPos.STREAM_CODEC, SetAddress::port,
             ByteBufCodecs.stringUtf8(64), SetAddress::address,
             SetAddress::new);
 
@@ -62,18 +62,18 @@ public final class StickyPackets {
     public static void register() {
         PayloadTypeRegistry.serverboundPlay().register(SetAddress.TYPE, CODEC(SetAddress.CODEC));
         ServerPlayNetworking.registerGlobalReceiver(SetAddress.TYPE, (request, context) -> {
-            // only from the open screen of that hive
-            if (context.player().containerMenu instanceof ApiaryMenu menu && menu.pos.equals(request.hive())
+            // only from the open screen of that port
+            if (context.player().containerMenu instanceof DroneportMenu menu && menu.pos.equals(request.port())
                 && menu.stillValid(context.player())
-                && context.player().level().getBlockEntity(request.hive()) instanceof ApiaryBlockEntity hive)
-                hive.setAddress(request.address());
+                && context.player().level().getBlockEntity(request.port()) instanceof DroneportBlockEntity port)
+                port.setAddress(request.address());
         });
         PayloadTypeRegistry.serverboundPlay().register(EtaRequest.TYPE, CODEC(EtaRequest.CODEC));
         PayloadTypeRegistry.clientboundPlay().register(EtaReply.TYPE, CODEC(EtaReply.CODEC));
         ServerPlayNetworking.registerGlobalReceiver(EtaRequest.TYPE, (request, context) -> {
             if (context.player().blockPosition().distSqr(request.ticker()) > 64 * 64)
                 return;
-            HiveEta.Estimate estimate = HiveEta.forTicker(context.player(), request.ticker());
+            PortEta.Estimate estimate = PortEta.forTicker(context.player(), request.ticker());
             context.responseSender().sendPacket(new EtaReply(estimate.seconds(), estimate.problem(), estimate.needed()));
         });
     }

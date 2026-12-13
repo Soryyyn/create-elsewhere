@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.buzzer;
 
 import com.zurrtum.create.content.logistics.BigItemStack;
-import io.github.soryyyn.sticky.ticker.HiveEta;
+import io.github.soryyyn.sticky.ticker.PortEta;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -12,11 +12,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a Buzzer's hives have in stock together, and which hives an order comes from: the same on the server (which
+ * What a Buzzer's ports have in stock together, and which ports an order comes from: the same on the server (which
  * sends the order) and in the screen (which shows the stock and how long the order takes).
  * <p>
- * The stock is one: you order items, not hives. Two hives on one network count its stock once. An order is taken from
- * the hives that can fly to the player, nearest first: hives in the player's world by distance, then the others as
+ * The stock is one: you order items, not ports. Two ports on one network count its stock once. An order is taken from
+ * the ports that can fly to the player, nearest first: ports in the player's world by distance, then the others as
  * they were linked; if one has too little, the next adds the rest.
  */
 public final class BuzzerStock {
@@ -24,27 +24,27 @@ public final class BuzzerStock {
     }
 
     /**
-     * An item in stock: {@code total} of it over all the hives' networks, {@code orderable} of those at hives whose
-     * bees can fly to the player; {@code blocked} is a hive that has it but can't, for the reason why.
+     * An item in stock: {@code total} of it over all the ports' networks, {@code orderable} of those at ports whose
+     * drones can fly to the player; {@code blocked} is a port that has it but can't, for the reason why.
      */
-    public record Entry(ItemStack stack, int total, int orderable, BuzzerNetwork.@Nullable Hive blocked) {
+    public record Entry(ItemStack stack, int total, int orderable, BuzzerNetwork.@Nullable Port blocked) {
         public boolean greyed() {
             return orderable <= 0;
         }
     }
 
-    /** Whether the hive's bees can bring the player an order: it has a network and can make the trip. */
-    public static boolean reaches(BuzzerNetwork.Hive hive) {
-        // without honey it waits for some: it still takes the order
-        return hive.network() >= 0
-            && (hive.problem() == HiveEta.Problem.NONE || hive.problem() == HiveEta.Problem.NO_HONEY);
+    /** Whether the port's drones can bring the player an order: it has a network and can make the trip. */
+    public static boolean reaches(BuzzerNetwork.Port port) {
+        // without wax it waits for some: it still takes the order
+        return port.network() >= 0
+            && (port.problem() == PortEta.Problem.NONE || port.problem() == PortEta.Problem.NO_WAX);
     }
 
-    /** The hives in the order an order is taken from them: in the player's world nearest first, then the rest. */
-    public static List<BuzzerNetwork.Hive> preferred(List<BuzzerNetwork.Hive> hives) {
-        List<BuzzerNetwork.Hive> sorted = new ArrayList<>(hives);
-        sorted.sort(Comparator.comparingInt((BuzzerNetwork.Hive hive) -> hive.distance() < 0 ? 1 : 0)
-            .thenComparingInt(hive -> Math.max(0, hive.distance())));
+    /** The ports in the order an order is taken from them: in the player's world nearest first, then the rest. */
+    public static List<BuzzerNetwork.Port> preferred(List<BuzzerNetwork.Port> ports) {
+        List<BuzzerNetwork.Port> sorted = new ArrayList<>(ports);
+        sorted.sort(Comparator.comparingInt((BuzzerNetwork.Port port) -> port.distance() < 0 ? 1 : 0)
+            .thenComparingInt(port -> Math.max(0, port.distance())));
         return sorted;
     }
 
@@ -52,20 +52,20 @@ public final class BuzzerStock {
     public static List<Entry> combined(BuzzerNetwork.State state) {
         int networks = state.stocks().size();
         boolean[] reachable = new boolean[networks];
-        BuzzerNetwork.Hive[] blocker = new BuzzerNetwork.Hive[networks];
-        for (BuzzerNetwork.Hive hive : preferred(state.hives())) {
-            if (hive.network() < 0 || hive.network() >= networks)
+        BuzzerNetwork.Port[] blocker = new BuzzerNetwork.Port[networks];
+        for (BuzzerNetwork.Port port : preferred(state.ports())) {
+            if (port.network() < 0 || port.network() >= networks)
                 continue;
-            if (reaches(hive))
-                reachable[hive.network()] = true;
-            else if (blocker[hive.network()] == null)
-                blocker[hive.network()] = hive;
+            if (reaches(port))
+                reachable[port.network()] = true;
+            else if (blocker[port.network()] == null)
+                blocker[port.network()] = port;
         }
         // by the item and its components, to add up what several networks have of it
         Map<Integer, List<int[]>> byHash = new HashMap<>();
         List<ItemStack> stacks = new ArrayList<>();
         List<int[]> counts = new ArrayList<>();
-        List<BuzzerNetwork.Hive> blocked = new ArrayList<>();
+        List<BuzzerNetwork.Port> blocked = new ArrayList<>();
         for (int n = 0; n < networks; n++)
             for (BigItemStack have : state.stocks().get(n)) {
                 int index = indexOf(byHash, stacks, have.stack);
@@ -100,22 +100,22 @@ public final class BuzzerStock {
     }
 
     /**
-     * Shares {@code wanted} out over the networks of the hives that can reach the player, nearest hive first: what to
+     * Shares {@code wanted} out over the networks of the ports that can reach the player, nearest port first: what to
      * order from each network (by its index in the state's stocks). What none has is left out.
      */
     public static Map<Integer, List<BigItemStack>> split(BuzzerNetwork.State state, List<BigItemStack> wanted) {
         Map<Integer, List<BigItemStack>> parts = new LinkedHashMap<>();
         Map<Integer, Map<BigItemStack, Integer>> taken = new HashMap<>();
-        List<BuzzerNetwork.Hive> hives = preferred(state.hives());
+        List<BuzzerNetwork.Port> ports = preferred(state.ports());
         for (BigItemStack want : wanted) {
             if (want.stack.isEmpty() || want.count <= 0)
                 continue;
             int remaining = want.count;
-            for (BuzzerNetwork.Hive hive : hives) {
+            for (BuzzerNetwork.Port port : ports) {
                 if (remaining <= 0)
                     break;
-                int n = hive.network();
-                if (!reaches(hive) || n >= state.stocks().size())
+                int n = port.network();
+                if (!reaches(port) || n >= state.stocks().size())
                     continue;
                 BigItemStack have = find(state.stocks().get(n), want.stack);
                 if (have == null)
@@ -134,25 +134,25 @@ public final class BuzzerStock {
 
     /**
      * How long, in seconds, until all of {@code parts} (from {@link #split}) are brought: the slowest network's
-     * nearest hive that can reach the player. Without parts: the quickest hive that can.
+     * nearest port that can reach the player. Without parts: the quickest port that can.
      */
     public static int seconds(BuzzerNetwork.State state, Map<Integer, List<BigItemStack>> parts) {
         int slowest = 0, quickest = Integer.MAX_VALUE;
-        for (BuzzerNetwork.Hive hive : preferred(state.hives())) {
-            if (!reaches(hive))
+        for (BuzzerNetwork.Port port : preferred(state.ports())) {
+            if (!reaches(port))
                 continue;
-            quickest = Math.min(quickest, hive.seconds());
-            if (parts.containsKey(hive.network()))
-                slowest = Math.max(slowest, hive.seconds());
+            quickest = Math.min(quickest, port.seconds());
+            if (parts.containsKey(port.network()))
+                slowest = Math.max(slowest, port.seconds());
         }
         if (parts.isEmpty())
             return quickest == Integer.MAX_VALUE ? 0 : quickest;
         return slowest;
     }
 
-    /** Whether any linked hive can bring the player an order. */
+    /** Whether any linked port can bring the player an order. */
     public static boolean anyReaches(BuzzerNetwork.State state) {
-        return state.hives().stream().anyMatch(BuzzerStock::reaches);
+        return state.ports().stream().anyMatch(BuzzerStock::reaches);
     }
 
     private static @Nullable BigItemStack find(List<BigItemStack> stock, ItemStack stack) {

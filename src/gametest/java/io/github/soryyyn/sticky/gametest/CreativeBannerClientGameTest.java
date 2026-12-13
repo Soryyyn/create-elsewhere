@@ -35,7 +35,7 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             List<ItemStack> items = open(context, ours);
             check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
                 "the first row is empty for the banner: " + items.subList(0, Math.min(9, items.size())));
-            check(failures, items.size() > 9 && items.get(9).is(StickyItems.APIARY),
+            check(failures, items.size() > 9 && items.get(9).is(StickyItems.DRONEPORT),
                 "the items start on the second row: " + (items.size() > 9 ? items.get(9) : "none"));
             context.takeScreenshot("creative_banner");
             // open it again: still one empty row, not two

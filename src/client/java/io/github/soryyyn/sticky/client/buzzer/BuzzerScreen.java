@@ -7,13 +7,13 @@ import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.buzzer.BuzzerItem;
 import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import io.github.soryyyn.sticky.buzzer.BuzzerStock;
-import io.github.soryyyn.sticky.buzzer.LinkedHive;
+import io.github.soryyyn.sticky.buzzer.LinkedPort;
 import io.github.soryyyn.sticky.client.ticker.DeliverToMe;
-import io.github.soryyyn.sticky.flight.CourierBee;
-import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.flight.WaxDrone;
+import io.github.soryyyn.sticky.droneport.PortModule;
 import io.github.soryyyn.sticky.registry.StickyEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
-import io.github.soryyyn.sticky.ticker.HiveEta;
+import io.github.soryyyn.sticky.ticker.PortEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +50,10 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Buzzer's screen, laid out like Create's Stock Keeper, with two tabs. Order: one stock of all the linked hives
- * together ({@link BuzzerStock}), items no hive can fly to the player greyed out with the reason, the order, the
- * hives' honey and bees together, and Send to me. Hives: every linked hive with where it is, its upgrades, honey and
- * bees, to unlink from afar. Its art is {@code create_sticky:textures/gui/buzzer.png}, screen at the top, sprites below.
+ * The Buzzer's screen, laid out like Create's Stock Keeper, with two tabs. Order: one stock of all the linked ports
+ * together ({@link BuzzerStock}), items no port can fly to the player greyed out with the reason, the order, the
+ * ports' wax and drones together, and Send to me. Ports: every linked port with where it is, its modules, wax and
+ * drones, to unlink from afar. Its art is {@code create_sticky:textures/gui/buzzer.png}, screen at the top, sprites below.
  */
 public class BuzzerScreen extends Screen {
     public static final Identifier TEXTURE = CreateSticky.asResource("textures/gui/buzzer.png");
@@ -63,22 +63,22 @@ public class BuzzerScreen extends Screen {
     private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
     /** The plaque under Send to me where the flight time goes. */
     private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
-    /** The bee cell, with a Mechanical Bee buzzing in it, then the upgrades. */
-    private static final int BEES_X = 36, BEES_STEP = 40, BEES_W = 38;
-    /** The hive list: its rows (a sprite each), how many show at once, and the unlink button in a row. */
+    /** The drone cell, with a Wax Drone buzzing in it, then the modules. */
+    private static final int DRONES_X = 36, DRONES_STEP = 40, DRONES_W = 38;
+    /** The port list: its rows (a sprite each), how many show at once, and the unlink button in a row. */
     private static final int LIST_X = 36, LIST_Y = 37, ROW_W = 184, ROW_H = 20, LIST_ROWS = 4, UNLINK_X = 172;
     /**
-     * The bees' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a bee
+     * The drones' size in the cells (pixels per block) and the height of their middle above their feet in blocks (a drone
      * hovers above its hitbox, wings and antennae higher still).
      */
-    private static final float BEE_SCALE = 17, BEE_MIDDLE = 0.43F;
-    /** What the tank shows: Create's honey, animated. */
-    private static final SpriteId HONEY = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
-        Identifier.fromNamespaceAndPath("create", "block/honey_still"));
+    private static final float DRONE_SCALE = 17, DRONE_MIDDLE = 0.43F;
+    /** What the tank shows: Molten Wax, animated. */
+    private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+        Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
     private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A, SOFT_TEXT = 0xFF7A5E40, RED_TEXT = 0xFFA8321E;
-    public static final int ORDER = 0, HIVES = 1, FLIGHTS = 2;
+    public static final int ORDER = 0, PORTS = 1, FLIGHTS = 2;
     private static final int TAB_COUNT = 3;
 
     /** The tab open last, opened again next time. */
@@ -89,11 +89,11 @@ public class BuzzerScreen extends Screen {
     private final List<BigItemStack> order = new ArrayList<>();
     private int tab = lastTab;
     private @Nullable EditBox search;
-    private int scroll, hiveScroll, flightScroll, ticks, left, top;
-    /** The tick the last state came in, to count the bees' time down between states. */
+    private int scroll, portScroll, flightScroll, ticks, left, top;
+    /** The tick the last state came in, to count the drones' time down between states. */
     private int stateTick;
-    /** The bee drawn in the bee cell, made on the client once: never in the world. */
-    private @Nullable CourierBee beeModel;
+    /** The drone drawn in the drone cell, made on the client once: never in the world. */
+    private @Nullable WaxDrone droneModel;
 
     public BuzzerScreen(BuzzerNetwork.State state) {
         super(Component.translatable("item.create_sticky.buzzer"));
@@ -162,7 +162,7 @@ public class BuzzerScreen extends Screen {
             onClose();
             return;
         }
-        // soon after opening too: the hives' networks may have only just been loaded
+        // soon after opening too: the ports' networks may have only just been loaded
         if (++ticks % REFRESH_EVERY == 0 || ticks == 10)
             ClientPlayNetworking.send(new BuzzerNetwork.Refresh());
     }
@@ -174,25 +174,25 @@ public class BuzzerScreen extends Screen {
 
     // ---- what is linked and in stock ----
 
-    /** The hives of the Buzzer in hand (main hand first). */
-    public List<LinkedHive> links() {
+    /** The ports of the Buzzer in hand (main hand first). */
+    public List<LinkedPort> links() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null)
             return List.of();
         for (InteractionHand hand : InteractionHand.values()) {
-            List<LinkedHive> hives = BuzzerItem.hives(mc.player.getItemInHand(hand));
-            if (!hives.isEmpty())
-                return hives;
+            List<LinkedPort> ports = BuzzerItem.ports(mc.player.getItemInHand(hand));
+            if (!ports.isEmpty())
+                return ports;
         }
         return List.of();
     }
 
-    /** The linked hives as the server last told, in the order they were linked. */
-    public List<BuzzerNetwork.Hive> hives() {
-        return state == null ? List.of() : state.hives();
+    /** The linked ports as the server last told, in the order they were linked. */
+    public List<BuzzerNetwork.Port> ports() {
+        return state == null ? List.of() : state.ports();
     }
 
-    /** The linked hives' bees out, as the server last told: carrying something first, soonest there first. */
+    /** The linked ports' drones out, as the server last told: carrying something first, soonest there first. */
     public List<BuzzerNetwork.Flight> flights() {
         return state == null ? List.of() : state.flights();
     }
@@ -202,7 +202,7 @@ public class BuzzerScreen extends Screen {
         ClientPlayNetworking.send(new BuzzerNetwork.Unlink(pos));
     }
 
-    /** The stock matching the search: all hives together. */
+    /** The stock matching the search: all ports together. */
     public List<BuzzerStock.Entry> shown() {
         String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
         if (query.isEmpty())
@@ -214,7 +214,7 @@ public class BuzzerScreen extends Screen {
         return shown;
     }
 
-    /** How many of {@code stack} hives that can reach the player have. */
+    /** How many of {@code stack} ports that can reach the player have. */
     private int orderable(ItemStack stack) {
         for (BuzzerStock.Entry entry : stock)
             if (ItemStack.isSameItemSameComponents(entry.stack(), stack))
@@ -248,8 +248,8 @@ public class BuzzerScreen extends Screen {
     private @Nullable Component cannotSend() {
         if (state == null)
             return Component.translatable("create_sticky.buzzer.loading");
-        if (state.hives().stream().allMatch(hive -> hive.network() < 0))
-            return Component.translatable(state.hives().stream().anyMatch(BuzzerNetwork.Hive::locked)
+        if (state.ports().stream().allMatch(port -> port.network() < 0))
+            return Component.translatable(state.ports().stream().anyMatch(BuzzerNetwork.Port::locked)
                 ? "create_sticky.buzzer.locked" : "create_sticky.buzzer.no_network");
         if (!BuzzerStock.anyReaches(state))
             return eta();
@@ -270,27 +270,27 @@ public class BuzzerScreen extends Screen {
     }
 
     /**
-     * How long the order takes (the slowest of the hives it comes from), or what stops it: the problem of the hive
+     * How long the order takes (the slowest of the ports it comes from), or what stops it: the problem of the port
      * nearest to making the trip when none can.
      */
     private StickyPackets.EtaReply reply() {
         if (state == null)
-            return new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.COMPASS_FRAME);
+            return new StickyPackets.EtaReply(0, PortEta.Problem.NO_PORT, PortModule.COMPASS_MODULE);
         if (BuzzerStock.anyReaches(state)) {
             Map<Integer, List<BigItemStack>> parts = BuzzerStock.split(state, order);
-            return new StickyPackets.EtaReply(BuzzerStock.seconds(state, parts), HiveEta.Problem.NONE,
-                HiveUpgrade.COMPASS_FRAME);
+            return new StickyPackets.EtaReply(BuzzerStock.seconds(state, parts), PortEta.Problem.NONE,
+                PortModule.COMPASS_MODULE);
         }
-        BuzzerNetwork.Hive best = null;
-        for (BuzzerNetwork.Hive hive : BuzzerStock.preferred(state.hives()))
-            if (best == null || hive.problem().ordinal() > best.problem().ordinal())
-                best = hive;
-        return best == null ? new StickyPackets.EtaReply(0, HiveEta.Problem.NO_HIVE, HiveUpgrade.COMPASS_FRAME)
+        BuzzerNetwork.Port best = null;
+        for (BuzzerNetwork.Port port : BuzzerStock.preferred(state.ports()))
+            if (best == null || port.problem().ordinal() > best.problem().ordinal())
+                best = port;
+        return best == null ? new StickyPackets.EtaReply(0, PortEta.Problem.NO_PORT, PortModule.COMPASS_MODULE)
             : reply(best);
     }
 
-    private static StickyPackets.EtaReply reply(BuzzerNetwork.Hive hive) {
-        return new StickyPackets.EtaReply(hive.seconds(), hive.problem(), hive.needed());
+    private static StickyPackets.EtaReply reply(BuzzerNetwork.Port port) {
+        return new StickyPackets.EtaReply(port.seconds(), port.problem(), port.needed());
     }
 
     private Component eta() {
@@ -337,12 +337,12 @@ public class BuzzerScreen extends Screen {
                     showTab(i);
                     return true;
                 }
-        if (tab == HIVES) {
-            int row = hiveRowAt(mx, my);
+        if (tab == PORTS) {
+            int row = portRowAt(mx, my);
             if (row >= 0) {
-                BuzzerNetwork.Hive hive = hives().get(row);
+                BuzzerNetwork.Port port = ports().get(row);
                 if (removing || pressing && in(mx, my, unlinkX(), rowY(row) + 5, 9, 9)) {
-                    unlink(hive.pos());
+                    unlink(port.pos());
                     return true;
                 }
             }
@@ -370,9 +370,9 @@ public class BuzzerScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        if (tab == HIVES) {
-            hiveScroll = Math.max(0, Math.min(Math.max(0, hives().size() - LIST_ROWS),
-                hiveScroll - (int) Math.signum(scrollY)));
+        if (tab == PORTS) {
+            portScroll = Math.max(0, Math.min(Math.max(0, ports().size() - LIST_ROWS),
+                portScroll - (int) Math.signum(scrollY)));
             return true;
         }
         if (tab == FLIGHTS) {
@@ -408,16 +408,16 @@ public class BuzzerScreen extends Screen {
         return null;
     }
 
-    /** The index of the linked hive whose row is under the mouse, or -1. */
-    private int hiveRowAt(double mx, double my) {
-        List<BuzzerNetwork.Hive> hives = hives();
-        for (int i = hiveScroll; i < Math.min(hives.size(), hiveScroll + LIST_ROWS); i++)
+    /** The index of the linked port whose row is under the mouse, or -1. */
+    private int portRowAt(double mx, double my) {
+        List<BuzzerNetwork.Port> ports = ports();
+        for (int i = portScroll; i < Math.min(ports.size(), portScroll + LIST_ROWS); i++)
             if (in(mx, my, left + LIST_X, rowY(i), ROW_W, ROW_H))
                 return i;
         return -1;
     }
 
-    /** The index of the bee out whose row is under the mouse, or -1. */
+    /** The index of the drone out whose row is under the mouse, or -1. */
     private int flightRowAt(double mx, double my) {
         List<BuzzerNetwork.Flight> flights = flights();
         for (int i = flightScroll; i < Math.min(flights.size(), flightScroll + LIST_ROWS); i++)
@@ -427,7 +427,7 @@ public class BuzzerScreen extends Screen {
     }
 
     private int rowY(int index) {
-        return top + LIST_Y + ROW_H * (index - hiveScroll);
+        return top + LIST_Y + ROW_H * (index - portScroll);
     }
 
     private int unlinkX() {
@@ -457,47 +457,47 @@ public class BuzzerScreen extends Screen {
         sprite(graphics, left, top, 0, 0, WIDTH, HEIGHT);
         tab(graphics, tab, true);
 
-        List<BuzzerNetwork.Hive> hives = hives();
+        List<BuzzerNetwork.Port> ports = ports();
         Component title = tab == FLIGHTS
             ? Component.translatable("create_sticky.buzzer.flights_title", flights().size())
-            : Component.translatable(tab == HIVES ? "create_sticky.buzzer.hives_title" : "item.create_sticky.buzzer",
-                hives.size(), BuzzerItem.MAX_HIVES);
+            : Component.translatable(tab == PORTS ? "create_sticky.buzzer.ports_title" : "item.create_sticky.buzzer",
+                ports.size(), BuzzerItem.MAX_PORTS);
         graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 6, TITLE, false);
-        honeyDrop(graphics, ticks + delta);
+        waxDrop(graphics, ticks + delta);
 
         super.extractRenderState(graphics, mx, my, delta);
         if (state == null)
             return;
 
-        // network light and waiting packages, of all the hives
-        boolean network = hives.stream().anyMatch(hive -> hive.network() >= 0);
+        // network light and waiting packages, of all the ports
+        boolean network = ports.stream().anyMatch(port -> port.network() >= 0);
         sprite(graphics, left + 43, top + 23, network ? 164 : 170, 200, 6, 6);
-        String waiting = String.valueOf(hives.stream().mapToInt(BuzzerNetwork.Hive::waiting).sum());
+        String waiting = String.valueOf(ports.stream().mapToInt(BuzzerNetwork.Port::waiting).sum());
         graphics.text(font, waiting, left + 210 - font.width(waiting) / 2, top + 22, 0xFFF0E6D2, false);
 
-        // honey, all the hives' together
-        int honey = hives.stream().mapToInt(BuzzerNetwork.Hive::honeyMb).sum();
-        int capacity = hives.stream().mapToInt(BuzzerNetwork.Hive::capacityMb).sum();
+        // wax, all the ports' together
+        int wax = ports.stream().mapToInt(BuzzerNetwork.Port::waxMb).sum();
+        int capacity = ports.stream().mapToInt(BuzzerNetwork.Port::capacityMb).sum();
         int tank = TANK_BOTTOM - TANK_TOP;
-        tank(graphics, capacity <= 0 ? 0 : Math.round(tank * Math.min(1f, honey / (float) capacity)));
+        tank(graphics, capacity <= 0 ? 0 : Math.round(tank * Math.min(1f, wax / (float) capacity)));
 
-        if (tab == HIVES)
-            hiveList(graphics, hives, mx, my);
+        if (tab == PORTS)
+            portList(graphics, ports, mx, my);
         else if (tab == FLIGHTS)
             flightList(graphics, mx, my);
         else
             orderTab(graphics, mx, my);
 
-        // Mechanical Bees at home in all the hives: one buzzes in the cell, or sits still with none home; then the
-        // upgrades any hive has
-        int bees = hives.stream().mapToInt(BuzzerNetwork.Hive::bees).sum();
-        int bx = left + BEES_X, by = top + 156;
-        bee(graphics, bees > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
-        graphics.text(font, String.valueOf(bees), bx + 23, by + 5, DARK_TEXT, false);
-        for (HiveUpgrade upgrade : HiveUpgrade.values()) {
-            int ux = left + upgradeX(upgrade), uy = by + 1;
-            graphics.item(new ItemStack(upgrade.item()), ux, uy);
-            if (hives.stream().noneMatch(hive -> upgrade.in(hive.upgrades())))
+        // Wax Drones at home in all the ports: one buzzes in the cell, or sits still with none home; then the
+        // modules any port has
+        int drones = ports.stream().mapToInt(BuzzerNetwork.Port::drones).sum();
+        int bx = left + DRONES_X, by = top + 156;
+        drone(graphics, drones > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
+        graphics.text(font, String.valueOf(drones), bx + 23, by + 5, DARK_TEXT, false);
+        for (PortModule module : PortModule.values()) {
+            int ux = left + moduleX(module), uy = by + 1;
+            graphics.item(new ItemStack(module.item()), ux, uy);
+            if (ports.stream().noneMatch(port -> module.in(port.modules())))
                 graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0302418);
         }
 
@@ -512,9 +512,9 @@ public class BuzzerScreen extends Screen {
         StickyPackets.EtaReply reply = reply();
         Component eta = DeliverToMe.shortText(reply);
         graphics.text(font, eta.getVisualOrderText(), left + ETA_X + (ETA_W - font.width(eta)) / 2, top + ETA_Y + 2,
-            reply.problem() == HiveEta.Problem.NONE ? 0xFFB6E58A : 0xFFFF9A7A, false);
+            reply.problem() == PortEta.Problem.NONE ? 0xFFB6E58A : 0xFFFF9A7A, false);
 
-        tooltips(graphics, hives, blocked, mx, my);
+        tooltips(graphics, ports, blocked, mx, my);
     }
 
     private void orderTab(GuiGraphicsExtractor graphics, int mx, int my) {
@@ -530,7 +530,7 @@ public class BuzzerScreen extends Screen {
                 graphics.item(entry.stack(), x, y);
                 graphics.itemDecorations(font, entry.stack(), x, y, "");
                 if (entry.greyed()) {
-                    // no hive that has it can fly here: dimmed, with how many there are
+                    // no port that has it can fly here: dimmed, with how many there are
                     drawCount(graphics, x, y, entry.total());
                     graphics.fill(x, y, x + 16, y + 16, 0xB0302418);
                 } else
@@ -539,7 +539,7 @@ public class BuzzerScreen extends Screen {
                     graphics.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
             }
         if (shown.isEmpty()) {
-            Component empty = Component.translatable(hives().stream().anyMatch(hive -> hive.network() >= 0)
+            Component empty = Component.translatable(ports().stream().anyMatch(port -> port.network() >= 0)
                 ? "create_sticky.buzzer.nothing" : "create_sticky.buzzer.no_network_short");
             graphics.text(font, empty.getVisualOrderText(), left + 128 - font.width(empty) / 2, top + 72, 0xFFD8C8B0,
                 false);
@@ -556,7 +556,7 @@ public class BuzzerScreen extends Screen {
     }
 
     /**
-     * Every bee out of the linked hives, a row each: what it carries (or a bee, flying empty), from which hive to where,
+     * Every drone out of the linked ports, a row each: what it carries (or a drone, flying empty), from which port to where,
      * and when it gets there.
      */
     private void flightList(GuiGraphicsExtractor graphics, int mx, int my) {
@@ -572,7 +572,7 @@ public class BuzzerScreen extends Screen {
             int x = left + LIST_X, y = top + LIST_Y + ROW_H * (i - flightScroll);
             sprite(graphics, x, y, 0, 224, ROW_W, ROW_H);
             boolean empty = flight.cargo().isEmpty();
-            graphics.item(empty ? new ItemStack(StickyItems.MECHANICAL_BEE) : flight.cargo(), x + 2, y + 2);
+            graphics.item(empty ? new ItemStack(StickyItems.WAX_DRONE) : flight.cargo(), x + 2, y + 2);
             if (!empty)
                 drawCount(graphics, x + 2, y + 2, flight.cargo().getCount());
             Component when = when(flight);
@@ -590,12 +590,12 @@ public class BuzzerScreen extends Screen {
         }
     }
 
-    /** From which hive to where: a hive's address, a player, a packager to fetch from, or home. */
+    /** From which port to where: a port's address, a player, a packager to fetch from, or home. */
     private static Component route(BuzzerNetwork.Flight flight) {
         return switch (flight.kind()) {
-            case HOME -> Component.translatable("create_sticky.buzzer.flight.home", flight.hive());
-            case FETCH -> Component.translatable("create_sticky.buzzer.flight.fetch", flight.hive());
-            default -> Component.translatable("create_sticky.buzzer.flight.to", flight.hive(), flight.to());
+            case HOME -> Component.translatable("create_sticky.buzzer.flight.home", flight.port());
+            case FETCH -> Component.translatable("create_sticky.buzzer.flight.fetch", flight.port());
+            default -> Component.translatable("create_sticky.buzzer.flight.to", flight.port(), flight.to());
         };
     }
 
@@ -617,34 +617,34 @@ public class BuzzerScreen extends Screen {
         return lines;
     }
 
-    /** Every linked hive, a row each: what it is, where, its upgrades, honey and bees, and a button to unlink it. */
-    private void hiveList(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Hive> hives, int mx, int my) {
-        for (int i = hiveScroll; i < Math.min(hives.size(), hiveScroll + LIST_ROWS); i++) {
-            BuzzerNetwork.Hive hive = hives.get(i);
+    /** Every linked port, a row each: what it is, where, its modules, wax and drones, and a button to unlink it. */
+    private void portList(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Port> ports, int mx, int my) {
+        for (int i = portScroll; i < Math.min(ports.size(), portScroll + LIST_ROWS); i++) {
+            BuzzerNetwork.Port port = ports.get(i);
             int x = left + LIST_X, y = rowY(i);
             sprite(graphics, x, y, 0, 224, ROW_W, ROW_H);
             boolean over = in(mx, my, x, y, ROW_W, ROW_H);
-            graphics.item(new ItemStack(StickyItems.APIARY), x + 2, y + 2);
-            if (hive.isGone())
+            graphics.item(new ItemStack(StickyItems.DRONEPORT), x + 2, y + 2);
+            if (port.isGone())
                 graphics.fill(x + 2, y + 2, x + 18, y + 18, 0xAA2A1A1A);
-            graphics.text(font, font.plainSubstrByWidth(name(hive), 74), x + 22, y + 1, DARK_TEXT, false);
-            boolean reaches = BuzzerStock.reaches(hive);
-            Component where = reaches ? whereShort(hive) : DeliverToMe.shortText(reply(hive));
+            graphics.text(font, font.plainSubstrByWidth(name(port), 74), x + 22, y + 1, DARK_TEXT, false);
+            boolean reaches = BuzzerStock.reaches(port);
+            Component where = reaches ? whereShort(port) : DeliverToMe.shortText(reply(port));
             graphics.text(font, font.plainSubstrByWidth(where.getString(), 74), x + 22, y + 10,
                 reaches ? SOFT_TEXT : RED_TEXT, false);
-            for (HiveUpgrade upgrade : HiveUpgrade.values()) {
-                int ux = x + 98 + 17 * upgrade.ordinal(), uy = y + 2;
-                graphics.item(new ItemStack(upgrade.item()), ux, uy);
-                if (!upgrade.in(hive.upgrades()))
+            for (PortModule module : PortModule.values()) {
+                int ux = x + 98 + 17 * module.ordinal(), uy = y + 2;
+                graphics.item(new ItemStack(module.item()), ux, uy);
+                if (!module.in(port.modules()))
                     graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0D8B878);
             }
-            // honey: a little gauge; then the bees at home
-            int gauge = hive.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, hive.honeyMb()
-                / (float) hive.capacityMb()));
+            // wax: a little gauge; then the drones at home
+            int gauge = port.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, port.waxMb()
+                / (float) port.capacityMb()));
             graphics.fill(x + 150, y + 3, x + 154, y + 17, 0xFF5A3A1E);
             graphics.fill(x + 151, y + 17 - gauge, x + 153, y + 17, 0xFFF2A51F);
-            String bees = String.valueOf(hive.bees());
-            graphics.text(font, bees, x + 163 - font.width(bees) / 2, y + 6, DARK_TEXT, false);
+            String drones = String.valueOf(port.drones());
+            graphics.text(font, drones, x + 163 - font.width(drones) / 2, y + 6, DARK_TEXT, false);
             boolean overUnlink = in(mx, my, unlinkX(), y + 5, 9, 9);
             sprite(graphics, unlinkX(), y + 5, overUnlink ? 196 : 186, 224, 9, 9);
             if (over && !overUnlink)
@@ -652,37 +652,37 @@ public class BuzzerScreen extends Screen {
         }
     }
 
-    private static String name(BuzzerNetwork.Hive hive) {
-        if (!hive.name().isBlank())
-            return hive.name();
-        BlockPos pos = hive.pos().pos();
+    private static String name(BuzzerNetwork.Port port) {
+        if (!port.name().isBlank())
+            return port.name();
+        BlockPos pos = port.pos().pos();
         return Component.translatable("create_sticky.buzzer.at", pos.getX(), pos.getY(), pos.getZ()).getString();
     }
 
-    /** How far the hive is, or which world it is in. */
-    private static Component whereShort(BuzzerNetwork.Hive hive) {
-        return hive.distance() >= 0 ? Component.translatable("create_sticky.buzzer.distance", hive.distance())
-            : dimension(hive.pos());
+    /** How far the port is, or which world it is in. */
+    private static Component whereShort(BuzzerNetwork.Port port) {
+        return port.distance() >= 0 ? Component.translatable("create_sticky.buzzer.distance", port.distance())
+            : dimension(port.pos());
     }
 
     /**
-     * A Mechanical Bee in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the inventory): flying
+     * A Wax Drone in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the inventory): flying
      * (wings beating, bobbing) when {@code home}, otherwise sitting still with its wings down.
      */
-    private void bee(GuiGraphicsExtractor graphics, boolean home, int x0, int y0, int x1, int y1,
+    private void drone(GuiGraphicsExtractor graphics, boolean home, int x0, int y0, int x1, int y1,
                      float time, int mx, int my) {
-        if (beeModel == null && minecraft.level != null) {
-            beeModel = StickyEntityTypes.COURIER_BEE.create(minecraft.level, EntitySpawnReason.LOAD);
+        if (droneModel == null && minecraft.level != null) {
+            droneModel = StickyEntityTypes.WAX_DRONE.create(minecraft.level, EntitySpawnReason.LOAD);
             // never added to the level, but rendering asks for an id: one no real entity has
-            if (beeModel != null) {
-                beeModel.setId(-4200);
-                beeModel.showcase();
+            if (droneModel != null) {
+                droneModel.setId(-4200);
+                droneModel.showcase();
             }
         }
-        CourierBee bee = beeModel;
-        if (bee == null)
+        WaxDrone drone = droneModel;
+        if (drone == null)
             return;
-        EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(bee).createRenderState(bee, 1);
+        EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(drone).createRenderState(drone, 1);
         render.shadowPieces.clear();
         render.lightCoords = LightCoordsUtil.FULL_BRIGHT;
         render.ageInTicks = time;
@@ -695,24 +695,24 @@ public class BuzzerScreen extends Screen {
         }
         Quaternionf tilt = new Quaternionf().rotateX(lean * 25 * Mth.DEG_TO_RAD);
         Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(tilt);
-        graphics.entity(render, BEE_SCALE, new Vector3f(0, BEE_MIDDLE, 0), rotation, tilt,
+        graphics.entity(render, DRONE_SCALE, new Vector3f(0, DRONE_MIDDLE, 0), rotation, tilt,
             x0, y0, x1, y1);
     }
 
-    /** Where an upgrade's icon sits: the Blaze and Chorus Frames side by side in the second cell, the Compass Frame in the third. */
-    private static int upgradeX(HiveUpgrade upgrade) {
-        return upgrade == HiveUpgrade.COMPASS_FRAME ? BEES_X + 2 * BEES_STEP + (BEES_W - 16) / 2
-            : BEES_X + BEES_STEP + 2 + 18 * upgrade.ordinal();
+    /** Where an module's icon sits: the Blaze and Chorus Modules side by side in the second cell, the Compass Module in the third. */
+    private static int moduleX(PortModule module) {
+        return module == PortModule.COMPASS_MODULE ? DRONES_X + 2 * DRONES_STEP + (DRONES_W - 16) / 2
+            : DRONES_X + DRONES_STEP + 2 + 18 * module.ordinal();
     }
 
     /**
-     * The honey in the tank, {@code filled} pixels high: Create's honey itself, moving as it does in
+     * The wax in the tank, {@code filled} pixels high: Molten Wax itself, moving as it does in
      * the world, with the glass's light down its left, shade down its right and a bright surface. Then the marks.
      */
     private void tank(GuiGraphicsExtractor graphics, int filled) {
         int x0 = left + TANK_X, x1 = x0 + TANK_W, bottom = top + TANK_BOTTOM, surface = bottom - filled;
         if (filled > 0) {
-            TextureAtlasSprite fluid = graphics.getSprite(HONEY);
+            TextureAtlasSprite fluid = graphics.getSprite(WAX);
             graphics.enableScissor(x0, surface, x1, bottom);
             for (int y = bottom - 16; y > surface - 16; y -= 16)
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluid, x0 - 1, y, 16, 16);
@@ -728,8 +728,8 @@ public class BuzzerScreen extends Screen {
             graphics.fill(x1 - 3, top + y, x1, top + y + 1, 0x66FFFFFF);
     }
 
-    /** Now and then a drop of honey swells at the tip of the long drip on the left and runs down the frame. */
-    private void honeyDrop(GuiGraphicsExtractor graphics, float time) {
+    /** Now and then a drop of wax swells at the tip of the long drip on the left and runs down the frame. */
+    private void waxDrop(GuiGraphicsExtractor graphics, float time) {
         float round = (time % 140) / 140;
         int x = left + 26, tip = top + 29;
         if (round < 0.6F) {
@@ -745,20 +745,20 @@ public class BuzzerScreen extends Screen {
         }
     }
 
-    /** The Order tab (the Buzzer) and the Hives tab (an Apiary). */
+    /** The Order tab (the Buzzer) and the Ports tab (a Droneport). */
     private void tab(GuiGraphicsExtractor graphics, int index, boolean open) {
         int x = tabX(index), y = top - TABS - (open ? 1 : 0);
         sprite(graphics, x, y, open ? 22 : 0, 200, 22, 21);
-        graphics.item(new ItemStack(index == ORDER ? StickyItems.BUZZER : index == HIVES ? StickyItems.APIARY
-            : StickyItems.MECHANICAL_BEE), x + 3, y + 3);
+        graphics.item(new ItemStack(index == ORDER ? StickyItems.BUZZER : index == PORTS ? StickyItems.DRONEPORT
+            : StickyItems.WAX_DRONE), x + 3, y + 3);
     }
 
-    private void tooltips(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Hive> hives,
+    private void tooltips(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Port> ports,
                           @Nullable Component blocked, int mx, int my) {
         for (int i = 0; i < TAB_COUNT; i++)
             if (in(mx, my, tabX(i), top - TABS - 1, 22, 21)) {
                 tooltip(graphics, List.of(Component.translatable(i == ORDER ? "create_sticky.buzzer.tab_order"
-                    : i == HIVES ? "create_sticky.buzzer.tab_hives" : "create_sticky.buzzer.tab_flights")), mx, my);
+                    : i == PORTS ? "create_sticky.buzzer.tab_ports" : "create_sticky.buzzer.tab_flights")), mx, my);
                 return;
             }
         if (tab == FLIGHTS) {
@@ -767,10 +767,10 @@ public class BuzzerScreen extends Screen {
                 tooltip(graphics, flightLines(flights().get(row)), mx, my);
             return;
         }
-        if (tab == HIVES) {
-            int row = hiveRowAt(mx, my);
+        if (tab == PORTS) {
+            int row = portRowAt(mx, my);
             if (row >= 0) {
-                hiveTooltip(graphics, hives.get(row), mx, my);
+                portTooltip(graphics, ports.get(row), mx, my);
                 return;
             }
         } else {
@@ -780,7 +780,7 @@ public class BuzzerScreen extends Screen {
                 lines.add(Component.translatable("create_sticky.buzzer.in_stock", entry.orderable())
                     .withStyle(ChatFormatting.GOLD));
                 if (entry.blocked() != null) {
-                    // some (or all) of it is at a hive that can't fly here: why
+                    // some (or all) of it is at a port that can't fly here: why
                     lines.add(Component.translatable(entry.greyed() ? "create_sticky.buzzer.cannot_reach"
                             : "create_sticky.buzzer.more_cannot_reach", entry.total() - entry.orderable(),
                         name(entry.blocked())).withStyle(ChatFormatting.RED));
@@ -807,37 +807,37 @@ public class BuzzerScreen extends Screen {
             return;
         }
         if (in(mx, my, left + 37, top + 17, 18, 18)) {
-            boolean network = hives.stream().anyMatch(hive -> hive.network() >= 0);
+            boolean network = ports.stream().anyMatch(port -> port.network() >= 0);
             tooltip(graphics, List.of(Component.translatable(network ? "create_sticky.buzzer.network"
                 : "create_sticky.buzzer.no_network")), mx, my);
             return;
         }
         if (in(mx, my, left + 201, top + 19, 19, 14)) {
             tooltip(graphics, List.of(Component.translatable("create_sticky.buzzer.waiting",
-                hives.stream().mapToInt(BuzzerNetwork.Hive::waiting).sum())), mx, my);
+                ports.stream().mapToInt(BuzzerNetwork.Port::waiting).sum())), mx, my);
             return;
         }
         if (in(mx, my, left + TANK_X - 3, top + TANK_TOP - 2, TANK_W + 6, TANK_BOTTOM - TANK_TOP + 4)) {
-            tooltip(graphics, List.of(Component.translatable("create_sticky.buzzer.honey",
-                hives.stream().mapToInt(BuzzerNetwork.Hive::honeyMb).sum(),
-                hives.stream().mapToInt(BuzzerNetwork.Hive::capacityMb).sum())), mx, my);
+            tooltip(graphics, List.of(Component.translatable("create_sticky.buzzer.wax",
+                ports.stream().mapToInt(BuzzerNetwork.Port::waxMb).sum(),
+                ports.stream().mapToInt(BuzzerNetwork.Port::capacityMb).sum())), mx, my);
             return;
         }
-        if (in(mx, my, left + BEES_X, top + 156, BEES_W, 18)) {
+        if (in(mx, my, left + DRONES_X, top + 156, DRONES_W, 18)) {
             List<Component> lines = new ArrayList<>();
-            lines.add(Component.translatable("create_sticky.buzzer.bees",
-                hives.stream().mapToInt(BuzzerNetwork.Hive::bees).sum()));
-            int out = hives.stream().mapToInt(BuzzerNetwork.Hive::out).sum();
+            lines.add(Component.translatable("create_sticky.buzzer.drones",
+                ports.stream().mapToInt(BuzzerNetwork.Port::drones).sum()));
+            int out = ports.stream().mapToInt(BuzzerNetwork.Port::out).sum();
             if (out > 0)
                 lines.add(Component.translatable("create_sticky.buzzer.out", out).withStyle(ChatFormatting.GRAY));
             tooltip(graphics, lines, mx, my);
             return;
         }
-        for (HiveUpgrade upgrade : HiveUpgrade.values())
-            if (in(mx, my, left + upgradeX(upgrade), top + 157, 16, 16)) {
+        for (PortModule module : PortModule.values())
+            if (in(mx, my, left + moduleX(module), top + 157, 16, 16)) {
                 List<Component> lines = new ArrayList<>();
-                lines.add(upgrade.displayName());
-                List<String> fitted = hives.stream().filter(hive -> upgrade.in(hive.upgrades()))
+                lines.add(module.displayName());
+                List<String> fitted = ports.stream().filter(port -> module.in(port.modules()))
                     .map(BuzzerScreen::name).toList();
                 lines.add((fitted.isEmpty() ? Component.translatable("create_sticky.buzzer.not_fitted")
                     : Component.translatable("create_sticky.buzzer.fitted_in", String.join(", ", fitted)))
@@ -847,34 +847,34 @@ public class BuzzerScreen extends Screen {
             }
     }
 
-    /** All that is known of a linked hive. */
-    private void hiveTooltip(GuiGraphicsExtractor graphics, BuzzerNetwork.Hive hive, int mx, int my) {
+    /** All that is known of a linked port. */
+    private void portTooltip(GuiGraphicsExtractor graphics, BuzzerNetwork.Port port, int mx, int my) {
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal(name(hive)).withStyle(ChatFormatting.GOLD));
-        BlockPos pos = hive.pos().pos();
+        lines.add(Component.literal(name(port)).withStyle(ChatFormatting.GOLD));
+        BlockPos pos = port.pos().pos();
         lines.add(Component.translatable("create_sticky.buzzer.where", pos.getX(), pos.getY(), pos.getZ(),
-            dimension(hive.pos())).withStyle(ChatFormatting.GRAY));
-        if (hive.isGone()) {
+            dimension(port.pos())).withStyle(ChatFormatting.GRAY));
+        if (port.isGone()) {
             lines.add(Component.translatable("create_sticky.buzzer.gone").withStyle(ChatFormatting.RED));
         } else {
-            if (hive.distance() >= 0)
-                lines.add(Component.translatable("create_sticky.buzzer.distance", hive.distance())
+            if (port.distance() >= 0)
+                lines.add(Component.translatable("create_sticky.buzzer.distance", port.distance())
                     .withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable(hive.locked() ? "create_sticky.buzzer.locked"
-                    : hive.network() >= 0 ? "create_sticky.buzzer.network" : "create_sticky.buzzer.no_network")
-                .withStyle(hive.network() >= 0 ? ChatFormatting.GRAY : ChatFormatting.RED));
-            lines.add(Component.translatable("create_sticky.buzzer.bees", hive.bees()));
-            if (hive.out() > 0)
-                lines.add(Component.translatable("create_sticky.buzzer.out", hive.out()).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("create_sticky.buzzer.honey", hive.honeyMb(), hive.capacityMb()));
-            lines.add(Component.translatable("create_sticky.buzzer.waiting", hive.waiting()));
+            lines.add(Component.translatable(port.locked() ? "create_sticky.buzzer.locked"
+                    : port.network() >= 0 ? "create_sticky.buzzer.network" : "create_sticky.buzzer.no_network")
+                .withStyle(port.network() >= 0 ? ChatFormatting.GRAY : ChatFormatting.RED));
+            lines.add(Component.translatable("create_sticky.buzzer.drones", port.drones()));
+            if (port.out() > 0)
+                lines.add(Component.translatable("create_sticky.buzzer.out", port.out()).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("create_sticky.buzzer.wax", port.waxMb(), port.capacityMb()));
+            lines.add(Component.translatable("create_sticky.buzzer.waiting", port.waiting()));
             List<String> fitted = new ArrayList<>();
-            for (HiveUpgrade upgrade : HiveUpgrade.values())
-                if (upgrade.in(hive.upgrades()))
-                    fitted.add(upgrade.displayName().getString());
-            lines.add(Component.translatable("create_sticky.buzzer.upgrades",
+            for (PortModule module : PortModule.values())
+                if (module.in(port.modules()))
+                    fitted.add(module.displayName().getString());
+            lines.add(Component.translatable("create_sticky.buzzer.modules",
                 fitted.isEmpty() ? "-" : String.join(", ", fitted)).withStyle(ChatFormatting.GRAY));
-            lines.add(DeliverToMe.text(reply(hive)).copy().withStyle(BuzzerStock.reaches(hive) ? ChatFormatting.GREEN
+            lines.add(DeliverToMe.text(reply(port)).copy().withStyle(BuzzerStock.reaches(port) ? ChatFormatting.GREEN
                 : ChatFormatting.RED));
         }
         lines.add(Component.translatable("create_sticky.buzzer.unlink_hint").withStyle(ChatFormatting.DARK_GRAY));

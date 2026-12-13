@@ -5,7 +5,7 @@ import io.github.soryyyn.sticky.harvest.CombHiveArmPoint;
 import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.honey.BulkWaxing;
-import io.github.soryyyn.sticky.flight.BeeFlights;
+import io.github.soryyyn.sticky.flight.DroneFlights;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyCreativeTab;
@@ -60,7 +60,7 @@ public class CreateSticky implements ModInitializer {
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
         io.github.soryyyn.sticky.ooze.Cloning.register();
-        BeeFlights.register();
+        DroneFlights.register();
         StickyPackets.register();
         BuzzerNetwork.register();
     }

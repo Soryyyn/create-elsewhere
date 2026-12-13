@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 
 /**
  * Item tooltips as Create's: every item has a description in the lang file, its tooltip shows "Hold [Shift] for
- * Summary" instead of the text, and no line is too wide. Screenshots of the Sticky Belt's and the Apiary's tooltip,
+ * Summary" instead of the text, and no line is too wide. Screenshots of the Sticky Belt's and the Droneport's tooltip,
  * plain and with Shift (the Shift lines are put in by hand: the test can't hold the key).
  */
 public class TooltipClientGameTest implements FabricClientGameTest {
@@ -34,8 +34,8 @@ public class TooltipClientGameTest implements FabricClientGameTest {
         if (TestFilter.skip(getClass()))
             return;
         List<String> failures = new ArrayList<>();
-        List<Item> items = List.of(StickyItems.APIARY, StickyItems.MECHANICAL_BEE, StickyItems.BLAZE_FRAME,
-            StickyItems.CHORUS_FRAME, StickyItems.COMPASS_FRAME,
+        List<Item> items = List.of(StickyItems.DRONEPORT, StickyItems.WAX_DRONE, StickyItems.BLAZE_MODULE,
+            StickyItems.CHORUS_MODULE, StickyItems.COMPASS_MODULE,
             StickyItems.BUZZER, StickyItems.GREASE_SYRINGE, StickyItems.OOZE_SYRINGE, StickyItems.CLONING_CHAMBER);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.waitTicks(20);
@@ -55,7 +55,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
                     LOGGER.info("Tooltip test: {} {} lines, {} with Shift", name, lines.size(), shift.size());
                 }
             });
-            for (Item item : List.of(StickyItems.APIARY)) {
+            for (Item item : List.of(StickyItems.DRONEPORT)) {
                 String id = item.getDescriptionId().substring(item.getDescriptionId().lastIndexOf('.') + 1);
                 show(context, mc -> tooltip(mc, item));
                 context.takeScreenshot("tooltip_" + id);

@@ -1,12 +1,12 @@
 package io.github.soryyyn.sticky.ooze;
 
-import io.github.soryyyn.sticky.hive.HoneyTank;
+import io.github.soryyyn.sticky.droneport.WaxTank;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.world.level.material.Fluid;
 
-/** A Cloning Chamber's Mysterious Ooze: piped in from the top, never out (a {@link HoneyTank} for ooze). */
-public class OozeTank extends HoneyTank {
+/** A Cloning Chamber's Mysterious Ooze: piped in from the top, never out (a {@link WaxTank} for ooze). */
+public class OozeTank extends WaxTank {
     public OozeTank(int capacity, Runnable onChanged) {
         super(capacity, onChanged);
     }

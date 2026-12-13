@@ -37,7 +37,7 @@ RECTANGLE = [2, 10, 14, 6, 3, 11, 15, 7, 1, 9, 13, 5, 8, 12, 4]
 RECTANGLE_WITHOUT_SINGLE = [10, 14, 6, 11, 15, 7, 9, 13, 5]
 
 
-# The Apiary is not here: tools/apiary_textures.py writes it.
+# The Droneport is not here: tools/droneport_textures.py writes it.
 
 BRASS, BRASS_DARK, BRASS_LIGHT = hexc(0xE0B24A), hexc(0x9A6A1E), hexc(0xF8DC86)
 METAL, METAL_DARK, METAL_LIGHT = hexc(0xB8BCC0), hexc(0x7D8287), hexc(0xDDE1E4)
@@ -74,7 +74,7 @@ def grease_tube(fill):
 png(os.path.join(ROOT, 'item', 'grease_syringe.png'), grease_tube(True))
 
 
-# honey splats: blobs of honey a Mechanical Bee throws about as it squelches through a block (particles)
+# honey splats: blobs of honey a Wax Drone throws about as it squelches through a block (particles)
 SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9A3E14), hexc(0xE88A1C), hexc(0xFFB830), hexc(0xFFE07A)
 SPLATS = [
     ['..####..',
@@ -112,10 +112,10 @@ SPLATS = [
 ]
 for index, splat in enumerate(SPLATS):
     colours = {'.': CLEAR, '#': SPLAT_EDGE, 'l': SPLAT_LIGHT, 'm': SPLAT, 's': SPLAT_SHINE}
-    png(os.path.join(ROOT, 'particle', 'honey_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
+    png(os.path.join(ROOT, 'particle', 'wax_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
 
 
-# honey stains: a splat of honey flat on a block's face where a Mechanical Bee melted through it (particles), a
+# honey stains: a splat of honey flat on a block's face where a Wax Drone melted through it (particles), a
 # lumpy blob with a darker rim, see-through, and a few drops round it
 def stain(seed):
     import math
@@ -140,10 +140,10 @@ def stain(seed):
 
 
 for index in range(3):
-    png(os.path.join(ROOT, 'particle', 'honey_stain_%d.png' % index), stain(index))
+    png(os.path.join(ROOT, 'particle', 'wax_stain_%d.png' % index), stain(index))
 
 
-# honey bits: specks of honey, a single pixel big, round a Mechanical Bee that has turned to honey (particles): a
+# honey bits: specks of honey, a single pixel big, round a Wax Drone that has turned to honey (particles): a
 # plain square of one honey colour each, drawn 1/16 of a block across
 for index, colour in enumerate((0xF2A426, 0xD8761A, 0xFFD25E)):
-    png(os.path.join(ROOT, 'particle', 'honey_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])
+    png(os.path.join(ROOT, 'particle', 'wax_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

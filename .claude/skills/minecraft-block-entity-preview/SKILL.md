@@ -33,7 +33,7 @@ Combine it with animation, e.g. a walking mob seen from all round:
 
 ```bash
 python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/zombie.mp4" minecraft:zombie --walk 0.6 --turntable --frames 60
-python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/apiary.png" create_sticky:apiary --views all
+python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/droneport.png" create_sticky:droneport --views all
 ```
 
 For a quick look, use the default pair. To check every side of a new model or texture, use `all`. To show the user
@@ -42,21 +42,21 @@ something in 3D, use a turntable.
 ## Blocks: `tools/block_preview.py`
 
 ```bash
-python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/blocks.png" create_sticky:apiary create:mechanical_press minecraft:furnace
+python3 -I tools/block_preview.py "$CLAUDE_JOB_DIR/tmp/blocks.png" create_sticky:droneport create:mechanical_press minecraft:furnace
 ```
 
 Each model argument is a row; each view is a column (default `front,back`).
 
 | Argument | Draws |
 |---|---|
-| `create_sticky:apiary` | the block's blockstate: the unrotated variant, or the multipart parts that apply |
-| `create_sticky:block/apiary_compass_frame` | one model by id |
+| `create_sticky:droneport` | the block's blockstate: the unrotated variant, or the multipart parts that apply |
+| `create_sticky:block/droneport_compass_module` | one model by id |
 | `path/to/model.json` | a model file |
 | `a+b` | models together, e.g. a block plus a part its block entity renderer draws |
 
 Options:
 
-- `--state facing=east,compass_frame=true`: pick a variant or multipart parts.
+- `--state facing=east,compass_module=true`: pick a variant or multipart parts.
 - `--views`, `--columns`, `--turntable`, `--size 240`: see Views above.
 - `--jar x.jar`, `--assets dir`: more places to look for assets.
 
@@ -133,7 +133,7 @@ before building it in the game: a bee carrying cargo, a block with its particles
 | `minecraft:bee=TEX` | an entity, as above |
 | `minecraft:bee=A>B` | its texture blending from A into B (two textures of one size, e.g. two recolors); `@keys:blend:0=0,0.5=1,1=0` times it, else B is reached halfway and back |
 | `item:create:cardboard_package_12x12[:CONTEXT]` | an item as the game shows it: its item model and display transform for CONTEXT (`ground` default, `gui`, `fixed`, `head`, `thirdperson_righthand`...); flat sprites are made solid like the game does |
-| `block:create_sticky:apiary`, `model:create:block/shaft` | a block (its blockstate) or one model, standing on the feet's spot |
+| `block:create_sticky:droneport`, `model:create:block/shaft` | a block (its blockstate) or one model, standing on the feet's spot |
 | `fx:NS:NAME[:key=value...]` | a particle emitter: the particle's sprites (`particles/NAME.json`) moving as the game moves particles |
 
 Particle settings take the numbers from the particle's Java code: `rate` (a tick; `rate=0=0,0.4=3` follows keyframes
@@ -144,15 +144,15 @@ colours, such as `minecraft:portal`: look up its colour in the particle's class)
 it the same `@bob` as the entity it comes off. The clip starts full: particles run a lifetime before the first frame.
 
 ```bash
-B="$CLAUDE_JOB_DIR/tmp/bees"; python3 -I tools/bee_palette.py --bees "$B"
+B="$CLAUDE_JOB_DIR/tmp/bees"; python3 -I tools/drone_palette.py --bees "$B"
 python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/bee.mp4" \
-  "minecraft:bee=$B/mechanical.png>$B/honey.png@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_sticky:honey_bit:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
+  "minecraft:bee=$B/mechanical.png>$B/honey.png@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_sticky:wax_bit:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
   --views front --turntable --frames 80 --size 360
 ```
 
 Put long scenes in a script file: bash 3.2 refuses some long command lines.
 
-The bee palettes: `python3 -I tools/bee_palette.py --preview out.png` draws the vanilla, Mechanical and honey bee
+The bee palettes: `python3 -I tools/drone_palette.py --preview out.png` draws the vanilla bee, the Wax Drone and the drone melted to wax
 through `entity_preview.py`; `--bees DIR` writes those textures for scenes.
 
 ## In another mod project

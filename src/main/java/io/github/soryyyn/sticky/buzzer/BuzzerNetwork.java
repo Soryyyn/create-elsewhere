@@ -7,13 +7,13 @@ import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehav
 import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.flight.BeeFlight;
-import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.flight.BeeRoutes;
-import io.github.soryyyn.sticky.hive.HiveDirectory;
-import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.flight.DroneFlight;
+import io.github.soryyyn.sticky.flight.DroneFlights;
+import io.github.soryyyn.sticky.flight.DroneRoutes;
+import io.github.soryyyn.sticky.droneport.PortDirectory;
+import io.github.soryyyn.sticky.droneport.PortModule;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
-import io.github.soryyyn.sticky.ticker.HiveEta;
+import io.github.soryyyn.sticky.ticker.PortEta;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -41,16 +41,16 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Buzzer's order screen: the server sends how every linked hive is doing and what their networks have in stock
+ * The Buzzer's order screen: the server sends how every linked port is doing and what their networks have in stock
  * ({@link State}, opening the screen or refreshing it), the screen asks again now and then ({@link Refresh}) and sends
- * the order ({@link Order}). The order is shared out over the hives ({@link BuzzerStock#split}): each network gets
- * its part addressed to the player, so a bee of that hive brings it.
+ * the order ({@link Order}). The order is shared out over the ports ({@link BuzzerStock#split}): each network gets
+ * its part addressed to the player, so a drone of that port brings it.
  */
 public final class BuzzerNetwork {
     /** Most stock entries sent at once, over all networks. */
     private static final int MAX_STOCK = 2000;
     /**
-     * Keeps the linked hives and the blocks on their networks loaded while the screen is open, and a minute after: an
+     * Keeps the linked ports and the blocks on their networks loaded while the screen is open, and a minute after: an
      * unloaded Stock Link is off the network, so far away the screen would show nothing and nothing would be packed.
      */
     public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
@@ -60,54 +60,54 @@ public final class BuzzerNetwork {
     }
 
     /**
-     * How a linked hive is doing, as the player sees it.
+     * How a linked port is doing, as the player sees it.
      *
      * @param network  which of the {@link State#stocks} its network's is, or -1 (no network, locked, or gone)
      * @param locked   its network is locked by its owner
      * @param distance how far it is from the player in blocks, or -1 in another world
      */
-    public record Hive(GlobalPos pos, String name, int network, boolean locked, int bees, int out, int waiting,
-                       int honeyMb, int capacityMb, int upgrades, int seconds, HiveEta.Problem problem,
-                       HiveUpgrade needed, int distance) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, Hive> CODEC = StreamCodec.of((buf, h) -> {
+    public record Port(GlobalPos pos, String name, int network, boolean locked, int drones, int out, int waiting,
+                       int waxMb, int capacityMb, int modules, int seconds, PortEta.Problem problem,
+                       PortModule needed, int distance) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Port> CODEC = StreamCodec.of((buf, h) -> {
             GlobalPos.STREAM_CODEC.encode(buf, h.pos);
             buf.writeUtf(h.name);
             buf.writeVarInt(h.network + 1);
             buf.writeBoolean(h.locked);
-            buf.writeVarInt(h.bees);
+            buf.writeVarInt(h.drones);
             buf.writeVarInt(h.out);
             buf.writeVarInt(h.waiting);
-            buf.writeVarInt(h.honeyMb);
+            buf.writeVarInt(h.waxMb);
             buf.writeVarInt(h.capacityMb);
-            buf.writeVarInt(h.upgrades);
+            buf.writeVarInt(h.modules);
             buf.writeVarInt(h.seconds);
             buf.writeEnum(h.problem);
-            HiveUpgrade.STREAM_CODEC.encode(buf, h.needed);
+            PortModule.STREAM_CODEC.encode(buf, h.needed);
             buf.writeVarInt(h.distance + 1);
-        }, buf -> new Hive(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readVarInt() - 1, buf.readBoolean(),
+        }, buf -> new Port(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readVarInt() - 1, buf.readBoolean(),
             buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-            buf.readVarInt(), buf.readEnum(HiveEta.Problem.class), HiveUpgrade.STREAM_CODEC.decode(buf),
+            buf.readVarInt(), buf.readEnum(PortEta.Problem.class), PortModule.STREAM_CODEC.decode(buf),
             buf.readVarInt() - 1));
 
-        /** The hive is gone: broken, or never seen. */
-        static Hive gone(LinkedHive link) {
-            return new Hive(link.pos(), link.name(), -1, false, 0, 0, 0, 0, 0, 0, 0, HiveEta.Problem.NO_HIVE,
-                HiveUpgrade.COMPASS_FRAME, -1);
+        /** The port is gone: broken, or never seen. */
+        static Port gone(LinkedPort link) {
+            return new Port(link.pos(), link.name(), -1, false, 0, 0, 0, 0, 0, 0, 0, PortEta.Problem.NO_PORT,
+                PortModule.COMPASS_MODULE, -1);
         }
 
         public boolean isGone() {
-            return problem == HiveEta.Problem.NO_HIVE;
+            return problem == PortEta.Problem.NO_PORT;
         }
     }
 
     /**
-     * A bee out of one of the linked hives, as the Buzzer lists it: what it carries, the hive it is from, where it
-     * flies (a hive's address, a player's name, or its own hive going home) and how many seconds it has left.
+     * A drone out of one of the linked ports, as the Buzzer lists it: what it carries, the port it is from, where it
+     * flies (a port's address, a player's name, or its own port going home) and how many seconds it has left.
      */
-    public record Flight(ItemStack cargo, String hive, String to, Kind kind, int seconds) {
+    public record Flight(ItemStack cargo, String port, String to, Kind kind, int seconds) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Flight> CODEC = StreamCodec.of((buf, f) -> {
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, f.cargo);
-            buf.writeUtf(f.hive);
+            buf.writeUtf(f.port);
             buf.writeUtf(f.to);
             buf.writeEnum(f.kind);
             buf.writeVarInt(f.seconds);
@@ -119,26 +119,26 @@ public final class BuzzerNetwork {
             DELIVER, WAITING, FETCH, HOME
         }
 
-        static Flight of(BeeFlight flight, String hive, long now) {
-            String player = BeeRoutes.playerName(flight.address());
+        static Flight of(DroneFlight flight, String port, long now) {
+            String player = DroneRoutes.playerName(flight.address());
             Kind kind = flight.returning() ? Kind.HOME : flight.waiting() ? Kind.WAITING
                 : flight.pickup() != null ? Kind.FETCH : Kind.DELIVER;
-            String to = kind == Kind.HOME ? hive : player != null ? player : flight.address();
+            String to = kind == Kind.HOME ? port : player != null ? player : flight.address();
             int seconds = kind == Kind.WAITING ? 0 : (int) Math.max(0, (flight.end() - now + 19) / 20);
-            return new Flight(flight.cargo().copy(), hive, to, kind, seconds);
+            return new Flight(flight.cargo().copy(), port, to, kind, seconds);
         }
     }
 
     /**
-     * Every linked hive, in the order they were linked, their networks' stock (one list a network), and their bees
+     * Every linked port, in the order they were linked, their networks' stock (one list a network), and their drones
      * out: those carrying something first, soonest there first.
      */
-    public record State(boolean open, List<Hive> hives, List<List<BigItemStack>> stocks, List<Flight> flights)
+    public record State(boolean open, List<Port> ports, List<List<BigItemStack>> stocks, List<Flight> flights)
         implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(CreateSticky.asResource("buzzer_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, State::open,
-            Hive.CODEC.apply(ByteBufCodecs.list()), State::hives,
+            Port.CODEC.apply(ByteBufCodecs.list()), State::ports,
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), State::stocks,
             Flight.CODEC.apply(ByteBufCodecs.list()), State::flights,
             State::new);
@@ -159,10 +159,10 @@ public final class BuzzerNetwork {
         }
     }
 
-    public record Unlink(GlobalPos hive) implements CustomPacketPayload {
+    public record Unlink(GlobalPos port) implements CustomPacketPayload {
         public static final Type<Unlink> TYPE = new Type<>(CreateSticky.asResource("buzzer_unlink"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Unlink> CODEC =
-            StreamCodec.composite(GlobalPos.STREAM_CODEC, Unlink::hive, Unlink::new);
+            StreamCodec.composite(GlobalPos.STREAM_CODEC, Unlink::port, Unlink::new);
 
         @Override
         public Type<Unlink> type() {
@@ -188,7 +188,7 @@ public final class BuzzerNetwork {
         PayloadTypeRegistry.serverboundPlay().register(Order.TYPE, Order.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Unlink.TYPE, Unlink.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Unlink.TYPE, (unlink, context) -> {
-            unlink(context.player(), unlink.hive());
+            unlink(context.player(), unlink.port());
             send(context.player(), false);
         });
         ServerPlayNetworking.registerGlobalReceiver(Refresh.TYPE, (refresh, context) -> send(context.player(), false));
@@ -201,31 +201,31 @@ public final class BuzzerNetwork {
         send(player, true);
     }
 
-    /** The Buzzer in the player's hand with hives linked (main hand first), or empty. */
+    /** The Buzzer in the player's hand with ports linked (main hand first), or empty. */
     private static ItemStack held(ServerPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
-            if (stack.getItem() instanceof BuzzerItem && !BuzzerItem.hives(stack).isEmpty())
+            if (stack.getItem() instanceof BuzzerItem && !BuzzerItem.ports(stack).isEmpty())
                 return stack;
         }
         return ItemStack.EMPTY;
     }
 
-    /** Takes the hive off the Buzzer in the player's hand. */
-    private static void unlink(ServerPlayer player, GlobalPos hive) {
+    /** Takes the port off the Buzzer in the player's hand. */
+    private static void unlink(ServerPlayer player, GlobalPos port) {
         ItemStack stack = held(player);
-        List<LinkedHive> hives = new ArrayList<>(BuzzerItem.hives(stack));
-        if (!hives.removeIf(link -> link.pos().equals(hive)))
+        List<LinkedPort> ports = new ArrayList<>(BuzzerItem.ports(stack));
+        if (!ports.removeIf(link -> link.pos().equals(port)))
             return;
-        if (hives.isEmpty())
-            stack.remove(StickyDataComponents.LINKED_HIVES);
+        if (ports.isEmpty())
+            stack.remove(StickyDataComponents.LINKED_PORTS);
         else
-            stack.set(StickyDataComponents.LINKED_HIVES, List.copyOf(hives));
+            stack.set(StickyDataComponents.LINKED_PORTS, List.copyOf(ports));
     }
 
-    private static void keepLoaded(MinecraftServer server, HiveDirectory.Entry hive) {
-        List<GlobalPos> places = new ArrayList<>(hive.links());
-        places.add(hive.pos());
+    private static void keepLoaded(MinecraftServer server, PortDirectory.Entry port) {
+        List<GlobalPos> places = new ArrayList<>(port.links());
+        places.add(port.pos());
         for (GlobalPos pos : places) {
             ServerLevel level = server.getLevel(pos.dimension());
             if (level != null)
@@ -240,21 +240,21 @@ public final class BuzzerNetwork {
     private static Seen see(ServerPlayer player, boolean open) {
         MinecraftServer server = player.level().getServer();
         List<UUID> networks = new ArrayList<>();
-        List<Hive> hives = new ArrayList<>();
+        List<Port> ports = new ArrayList<>();
         List<Flight> flights = new ArrayList<>();
-        long now = BeeFlights.now(server);
-        for (LinkedHive link : BuzzerItem.hives(held(player))) {
-            Optional<HiveDirectory.Entry> found = HiveDirectory.get(server).get(link.pos());
+        long now = DroneFlights.now(server);
+        for (LinkedPort link : BuzzerItem.ports(held(player))) {
+            Optional<PortDirectory.Entry> found = PortDirectory.get(server).get(link.pos());
             if (found.isEmpty()) {
-                hives.add(Hive.gone(link));
+                ports.add(Port.gone(link));
                 continue;
             }
-            HiveDirectory.Entry hive = found.get();
-            keepLoaded(server, hive);
+            PortDirectory.Entry port = found.get();
+            keepLoaded(server, port);
             int network = -1;
             boolean locked = false;
-            if (hive.network().isPresent()) {
-                UUID id = hive.network().get();
+            if (port.network().isPresent()) {
+                UUID id = port.network().get();
                 locked = !Create.LOGISTICS.mayInteract(id, player);
                 if (!locked) {
                     network = networks.indexOf(id);
@@ -264,15 +264,15 @@ public final class BuzzerNetwork {
                     }
                 }
             }
-            HiveEta.Estimate eta = HiveEta.estimate(hive, player);
-            int distance = hive.pos().dimension() == player.level().dimension()
-                ? (int) Vec3.atCenterOf(hive.pos().pos()).distanceTo(player.position()) : -1;
-            String name = hive.address().isBlank() ? link.name() : hive.address();
-            for (BeeFlight flight : BeeFlights.get(server).from(hive.pos()))
+            PortEta.Estimate eta = PortEta.estimate(port, player);
+            int distance = port.pos().dimension() == player.level().dimension()
+                ? (int) Vec3.atCenterOf(port.pos().pos()).distanceTo(player.position()) : -1;
+            String name = port.address().isBlank() ? link.name() : port.address();
+            for (DroneFlight flight : DroneFlights.get(server).from(port.pos()))
                 flights.add(Flight.of(flight, name, now));
-            hives.add(new Hive(hive.pos(), name, network, locked,
-                hive.bees(), BeeFlights.get(server).from(hive.pos()).size(), hive.waiting(), hive.honeyMb(),
-                hive.capacityMb(), hive.upgrades(), eta.seconds(), eta.problem(), eta.needed(), distance));
+            ports.add(new Port(port.pos(), name, network, locked,
+                port.drones(), DroneFlights.get(server).from(port.pos()).size(), port.waiting(), port.waxMb(),
+                port.capacityMb(), port.modules(), eta.seconds(), eta.problem(), eta.needed(), distance));
         }
         List<List<BigItemStack>> stocks = new ArrayList<>();
         int each = networks.isEmpty() ? 0 : MAX_STOCK / networks.size();
@@ -286,9 +286,9 @@ public final class BuzzerNetwork {
             }
             stocks.add(stock);
         }
-        // carrying something before empty, then soonest there (waiting bees are there already)
+        // carrying something before empty, then soonest there (waiting drones are there already)
         flights.sort(Comparator.comparing((Flight flight) -> flight.cargo().isEmpty()).thenComparingInt(Flight::seconds));
-        return new Seen(new State(open, hives, stocks, flights), networks);
+        return new Seen(new State(open, ports, stocks, flights), networks);
     }
 
     private static void send(ServerPlayer player, boolean open) {
@@ -298,7 +298,7 @@ public final class BuzzerNetwork {
     }
 
     /**
-     * Orders {@code wanted} from the linked hives that can reach the player: from the nearest hive that has it, the
+     * Orders {@code wanted} from the linked ports that can reach the player: from the nearest port that has it, the
      * rest from the next ({@link BuzzerStock#split}), each network's part addressed to the player.
      */
     private static void order(ServerPlayer player, List<BigItemStack> wanted) {
@@ -319,7 +319,7 @@ public final class BuzzerNetwork {
                     }
             if (!order.isEmpty() && LogisticsManager.broadcastPackageRequest(seen.networks().get(part.getKey()),
                 LogisticallyLinkedBehaviour.RequestType.PLAYER, PackageOrderWithCrafts.simple(order), null,
-                BeeRoutes.playerAddress(player.getGameProfile().name())))
+                DroneRoutes.playerAddress(player.getGameProfile().name())))
                 sent++;
         }
         player.sendOverlayMessage(sent == 0 ? Component.translatable(parts.isEmpty()

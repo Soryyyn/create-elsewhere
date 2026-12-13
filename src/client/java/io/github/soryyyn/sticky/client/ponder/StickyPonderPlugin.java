@@ -35,7 +35,7 @@ public class StickyPonderPlugin implements PonderPlugin {
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
-        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(StickyItems.APIARY).add(StickyItems.BUZZER);
+        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(StickyItems.DRONEPORT).add(StickyItems.BUZZER);
     }
 
     private static Identifier id(ItemLike item) {

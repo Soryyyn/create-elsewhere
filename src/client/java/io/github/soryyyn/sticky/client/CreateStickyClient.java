@@ -4,7 +4,7 @@ import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
 import io.github.soryyyn.sticky.buzzer.BuzzerNetwork;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import io.github.soryyyn.sticky.client.hive.HiveTooltipBehaviour;
+import io.github.soryyyn.sticky.client.droneport.DroneportTooltipBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
 import io.github.soryyyn.sticky.honey.StickyFluids;
 import net.minecraft.util.ARGB;
@@ -19,20 +19,20 @@ public class CreateStickyClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         DeliverToMe.register();
-        // Mechanical Bees buzz as they fly (vanilla's buzz follows motion they don't have)
+        // Wax Drones buzz as they fly (vanilla's buzz follows motion they don't have)
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof io.github.soryyyn.sticky.flight.CourierBee bee)
-                CourierBeeSound.start(bee);
+            if (entity instanceof io.github.soryyyn.sticky.flight.WaxDrone bee)
+                WaxDroneSound.start(bee);
         });
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.sticky.registry.StickyParticleTypes.HONEY_SPLAT,
-            io.github.soryyyn.sticky.client.particle.HoneySplatParticle.Provider::new);
+            io.github.soryyyn.sticky.registry.StickyParticleTypes.WAX_SPLAT,
+            io.github.soryyyn.sticky.client.particle.WaxSplatParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.sticky.registry.StickyParticleTypes.HONEY_STAIN,
-            io.github.soryyyn.sticky.client.particle.HoneyStainParticle.Provider::new);
+            io.github.soryyyn.sticky.registry.StickyParticleTypes.WAX_STAIN,
+            io.github.soryyyn.sticky.client.particle.WaxStainParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.sticky.registry.StickyParticleTypes.HONEY_BIT,
-            io.github.soryyyn.sticky.client.particle.HoneyBitParticle.Provider::new);
+            io.github.soryyyn.sticky.registry.StickyParticleTypes.WAX_BIT,
+            io.github.soryyyn.sticky.client.particle.WaxBitParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.GREASE_GLINT,
             io.github.soryyyn.sticky.client.particle.GlintParticle.Provider::new);
@@ -42,9 +42,9 @@ public class CreateStickyClient implements ClientModInitializer {
             new io.github.soryyyn.sticky.client.ponder.StickyPonderPlugin());
         ClientPlayNetworking.registerGlobalReceiver(BuzzerNetwork.State.TYPE,
             (state, context) -> BuzzerScreen.receive(state));
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.APIARY, HiveTooltipBehaviour::new);
-        net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.sticky.registry.StickyMenuTypes.APIARY,
-            io.github.soryyyn.sticky.client.hive.ApiaryScreen::new);
+        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.DRONEPORT, DroneportTooltipBehaviour::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.sticky.registry.StickyMenuTypes.DRONEPORT,
+            io.github.soryyyn.sticky.client.droneport.DroneportScreen::new);
         // Molten Wax: the same honey textures recoloured creamy
         AllFluidConfigs.model(StickyFluids.MOLTEN_WAX);
         net.minecraft.client.renderer.block.FluidModel.Unbaked wax = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
@@ -80,16 +80,16 @@ public class CreateStickyClient implements ClientModInitializer {
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);
-        // the honey inside, seen through the glass lid and the windows
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.APIARY,
-            io.github.soryyyn.sticky.client.hive.ApiaryRenderer::new);
+        // the wax inside the Droneport, seen through its glass
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.DRONEPORT,
+            io.github.soryyyn.sticky.client.droneport.DroneportRenderer::new);
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
-            .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("bee_textures"),
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> MechanicalBeeTextures.clear());
+            .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("drone_textures"),
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> WaxDroneTextures.clear());
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
             .registerReloadListener(io.github.soryyyn.sticky.CreateSticky.asResource("ooze_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.sticky.client.ooze.OozeCopyTextures.clear());
-        EntityRenderers.register(StickyEntityTypes.COURIER_BEE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new CourierBeeRenderer(context));
+        EntityRenderers.register(StickyEntityTypes.WAX_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new WaxDroneRenderer(context));
     }
 }

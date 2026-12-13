@@ -21,14 +21,14 @@ public final class StickyCreativeTab {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_sticky"))
-            .icon(() -> new ItemStack(StickyItems.APIARY))
+            .icon(() -> new ItemStack(StickyItems.DRONEPORT))
             .displayItems((parameters, output) -> {
-                // the Apiary and what goes in it
-                output.accept(StickyItems.APIARY);
-                output.accept(StickyItems.MECHANICAL_BEE);
-                output.accept(StickyItems.BLAZE_FRAME);
-                output.accept(StickyItems.CHORUS_FRAME);
-                output.accept(StickyItems.COMPASS_FRAME);
+                // the Droneport and what goes in it
+                output.accept(StickyItems.DRONEPORT);
+                output.accept(StickyItems.WAX_DRONE);
+                output.accept(StickyItems.BLAZE_MODULE);
+                output.accept(StickyItems.CHORUS_MODULE);
+                output.accept(StickyItems.COMPASS_MODULE);
                 output.accept(StickyItems.BUZZER);
                 // honey harvest, comb by comb down to the wax caps
                 output.accept(StickyItems.COMB_HIVE);

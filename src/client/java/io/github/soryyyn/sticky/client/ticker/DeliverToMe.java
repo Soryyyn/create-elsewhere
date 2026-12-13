@@ -3,9 +3,9 @@ package io.github.soryyyn.sticky.client.ticker;
 import com.zurrtum.create.client.content.logistics.AddressEditBox;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import io.github.soryyyn.sticky.client.mixin.StockKeeperRequestScreenAccessor;
-import io.github.soryyyn.sticky.flight.BeeRoutes;
+import io.github.soryyyn.sticky.flight.DroneRoutes;
 import io.github.soryyyn.sticky.flight.FlightTimes;
-import io.github.soryyyn.sticky.ticker.HiveEta;
+import io.github.soryyyn.sticky.ticker.PortEta;
 import io.github.soryyyn.sticky.ticker.StickyPackets;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A "to me" button beside the address field of Create's stock ticker request screen: it addresses the order to the
- * player, so a bee from an Apiary next to the network's packagers brings it. While the address names the
- * player, the screen shows how long the bee takes, or why no bee can come.
+ * player, so a drone from a Droneport next to the network's packagers brings it. While the address names the
+ * player, the screen shows how long the drone takes, or why no drone can come.
  */
 public final class DeliverToMe {
     private static final int ASK_EVERY = 20;
@@ -37,7 +37,7 @@ public final class DeliverToMe {
             if (!(screen instanceof StockKeeperRequestScreen request) || request.addressBox == null)
                 return;
             AddressEditBox address = request.addressBox;
-            String self = BeeRoutes.playerAddress(client.getUser().getName());
+            String self = DroneRoutes.playerAddress(client.getUser().getName());
             Button button = Button.builder(Component.literal("@"), b -> {
                     address.setValue(self);
                     ask(request);
@@ -62,11 +62,11 @@ public final class DeliverToMe {
                     return;
                 Font font = Minecraft.getInstance().font;
                 Component text = shortText(last);
-                int color = last.problem() == HiveEta.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
+                int color = last.problem() == PortEta.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
                 int nameEnd = address.getX() + 6 + font.width(address.getValue());
                 // too long to fit after the name: a "!" for a problem (the tooltip says what), nothing for a time
                 if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd) {
-                    if (last.problem() == HiveEta.Problem.NONE)
+                    if (last.problem() == PortEta.Problem.NONE)
                         return;
                     text = Component.literal("!");
                 }
@@ -83,7 +83,7 @@ public final class DeliverToMe {
     }
 
     private static boolean isSelf(String address) {
-        String name = BeeRoutes.playerName(address);
+        String name = DroneRoutes.playerName(address);
         return name != null && name.equalsIgnoreCase(Minecraft.getInstance().getUser().getName());
     }
 
@@ -96,21 +96,21 @@ public final class DeliverToMe {
     public static Component shortText(StickyPackets.EtaReply reply) {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_sticky.ticker.eta_short", FlightTimes.format(reply.seconds()));
-            case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey_short");
-            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee_short");
-            case NO_UPGRADE -> Component.translatable("create_sticky.ticker.no_upgrade_short",
-                Component.translatable("create_sticky.upgrade." + reply.needed().getSerializedName() + ".short"));
-            case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive_short");
+            case NO_WAX -> Component.translatable("create_sticky.ticker.no_wax_short");
+            case NO_DRONE -> Component.translatable("create_sticky.ticker.no_drone_short");
+            case NO_MODULE -> Component.translatable("create_sticky.ticker.no_module_short",
+                Component.translatable("create_sticky.module." + reply.needed().getSerializedName() + ".short"));
+            case NO_PORT -> Component.translatable("create_sticky.ticker.no_port_short");
         };
     }
 
     public static Component text(StickyPackets.EtaReply reply) {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_sticky.ticker.eta", FlightTimes.format(reply.seconds()));
-            case NO_HONEY -> Component.translatable("create_sticky.ticker.no_honey");
-            case NO_BEE -> Component.translatable("create_sticky.ticker.no_bee");
-            case NO_UPGRADE -> Component.translatable("create_sticky.ticker.no_upgrade", reply.needed().displayName());
-            case NO_HIVE -> Component.translatable("create_sticky.ticker.no_hive");
+            case NO_WAX -> Component.translatable("create_sticky.ticker.no_wax");
+            case NO_DRONE -> Component.translatable("create_sticky.ticker.no_drone");
+            case NO_MODULE -> Component.translatable("create_sticky.ticker.no_module", reply.needed().displayName());
+            case NO_PORT -> Component.translatable("create_sticky.ticker.no_port");
         };
     }
 }

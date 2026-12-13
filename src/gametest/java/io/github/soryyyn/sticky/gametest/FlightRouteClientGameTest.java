@@ -2,12 +2,12 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.logistics.box.PackageItem;
-import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.flight.CourierBee;
+import io.github.soryyyn.sticky.flight.DroneFlights;
+import io.github.soryyyn.sticky.flight.WaxDrone;
 import io.github.soryyyn.sticky.flight.FlightSpace;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import io.github.soryyyn.sticky.hive.ApiaryInventory;
-import io.github.soryyyn.sticky.hive.HiveUpgrade;
+import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
+import io.github.soryyyn.sticky.droneport.DroneportInventory;
+import io.github.soryyyn.sticky.droneport.PortModule;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Bees fly clear of what is built when a higher arc does it: over a wall. Where nothing does (a hive under a roof, a
- * player shut in a glass room), they melt through it as honey: a splat going in, a splat coming out. Films every scene
+ * Drones fly clear of what is built when a higher arc does it: over a wall. Where nothing does (a port under a roof, a
+ * player shut in a glass room), they melt through it as wax: a splat going in, a splat coming out. Films every scene
  * a screenshot a tick (only with -PonlyTest=FlightRoute).
  */
 public class FlightRouteClientGameTest implements FabricClientGameTest {
@@ -61,10 +61,10 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
                 "gamemode creative @a",
                 "fill -26 " + Y + " -20 30 " + Y + " 30 minecraft:smooth_stone",
                 "fill -26 " + Y1 + " -20 30 " + (Y + 30) + " 30 minecraft:air",
-                at("create_sticky:apiary", HOME), at("create_sticky:apiary", SHED), at("create_sticky:apiary", BARN),
+                at("create_sticky:droneport", HOME), at("create_sticky:droneport", SHED), at("create_sticky:droneport", BARN),
                 // a tall wall between home and the barn
                 "fill 10 " + Y1 + " -6 10 " + (Y1 + 8) + " 6 minecraft:bricks",
-                // a roof over the shed hive
+                // a roof over the shed port
                 "fill -3 " + (Y1 + 2) + " -15 3 " + (Y1 + 2) + " -9 minecraft:dark_oak_planks",
                 // a glass room, shut all round
                 "fill -20 " + Y + " 20 -14 " + (Y1 + 3) + " 26 minecraft:glass hollow",
@@ -74,53 +74,53 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             String name = server.computeOnServer(s -> player(s).getGameProfile().name());
             server.runOnServer(s -> {
                 for (BlockPos pos : List.of(HOME, SHED)) {
-                    ApiaryBlockEntity hive = hive(s.overworld(), pos);
+                    DroneportBlockEntity port = port(s.overworld(), pos);
                     for (int i = 0; i < 4; i++)
-                        hive.inventory.putBee();
-                    for (HiveUpgrade upgrade : HiveUpgrade.values())
-                        hive.inventory.setItem(ApiaryInventory.slotOf(upgrade), new ItemStack(upgrade.item()));
-                    hive.honey().fill(4000);
+                        port.inventory.putDrone();
+                    for (PortModule module : PortModule.values())
+                        port.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
+                    port.wax().fill(4000);
                 }
-                hive(s.overworld(), HOME).setAddress("Home");
-                hive(s.overworld(), SHED).setAddress("Shed");
-                hive(s.overworld(), BARN).setAddress("Barn");
+                port(s.overworld(), HOME).setAddress("Home");
+                port(s.overworld(), SHED).setAddress("Shed");
+                port(s.overworld(), BARN).setAddress("Barn");
             });
             context.waitTicks(10);
 
             // over the wall: a higher arc clears it, no melting
             int[] inside = {0};
-            // close up: it comes out of the hive as honey and sets into brass
+            // close up: it comes out of the port as wax and sets into brass
             server.runOnServer(s -> look(player(s), Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
                 Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0)));
             context.waitTicks(3);
             send(context, server, HOME, "Barn", new ItemStack(Items.WHEAT, 32));
-            film(context, server, "hive", 40, Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
+            film(context, server, "port", 40, Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
                 Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0), false, inside);
             film(context, server, "wall", 100, new Vec3(3.5, Y1 + 3, 9.5), new Vec3(5, Y1 + 4, 0), true, inside);
-            check(inside[0] == 0, "the bee over the wall never melts through a block (" + inside[0] + " ticks did)");
+            check(inside[0] == 0, "the drone over the wall never melts through a block (" + inside[0] + " ticks did)");
 
-            // out from under the roof: every arc hits it, so the bee melts up through it
+            // out from under the roof: every arc hits it, so the drone melts up through it
             inside[0] = 0;
             send(context, server, SHED, "Barn", new ItemStack(Items.WHEAT, 32));
             film(context, server, "roof", 70, new Vec3(-4.5, Y1 + 3.5, -5.5), new Vec3(0, Y1 + 2.5, -12), true,
                 inside);
-            check(inside[0] > 0, "the bee from under the roof melts through it (" + inside[0] + " ticks)");
-            // the honey stain it left on top of the roof
+            check(inside[0] > 0, "the drone from under the roof melts through it (" + inside[0] + " ticks)");
+            // the wax stain it left on top of the roof
             film(context, server, "roof_stain", 25, new Vec3(-2.5, Y1 + 4.5, -7.5), new Vec3(0.8, Y1 + 3, -12),
                 false, new int[1]);
 
-            // into a shut glass room: the bee melts in through the glass and hands the emeralds over
+            // into a shut glass room: the drone melts in through the glass and hands the emeralds over
             server.runOnServer(s -> look(player(s), ROOM_FEET, new Vec3(-10, Y1 + 3, 10)));
             context.waitTicks(5);
             inside[0] = 0;
             send(context, server, HOME, "@" + name, new ItemStack(Items.EMERALD, 5));
             // film it from close by, looking up at it through the glass
-            waitUntil(context, server, s -> emeraldBeeWithin(s, 14), 400, "the bee comes close to the glass room");
+            waitUntil(context, server, s -> emeraldDroneWithin(s, 14), 400, "the drone comes close to the glass room");
             film(context, server, "room", 110, ROOM_FEET, new Vec3(-10, Y1 + 3, 10), true, inside);
-            check(inside[0] > 0, "the bee melts into the glass room (" + inside[0] + " ticks)");
+            check(inside[0] > 0, "the drone melts into the glass room (" + inside[0] + " ticks)");
             waitUntil(context, server, s -> player(s).getInventory().countItem(Items.EMERALD) >= 5, 200,
                 "the player in the glass room gets the emeralds");
-            // the honey stains on the glass roof, where it came in and went out
+            // the wax stains on the glass roof, where it came in and went out
             context.waitTicks(40);
             film(context, server, "room_stain", 30, ROOM_FEET, ROOM_FEET.add(1, 10, -1), false, new int[1]);
         }
@@ -129,28 +129,28 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
         LOGGER.info("Flight route test passed");
     }
 
-    /** Puts a package for {@code address} in the hive at {@code from} and waits for its bee to leave. */
+    /** Puts a package for {@code address} in the port at {@code from} and waits for its drone to leave. */
     private void send(ClientGameTestContext context, TestServerContext server, BlockPos from, String address,
         ItemStack stack) {
-        // its own hive's flights: another hive's bee may land meanwhile
-        GlobalPos hive = GlobalPos.of(Level.OVERWORLD, from);
-        int before = server.computeOnServer(s -> BeeFlights.get(s).from(hive).size());
+        // its own port's flight out with this stack: counting flights misses it when a drone lands meanwhile
+        GlobalPos port = GlobalPos.of(Level.OVERWORLD, from);
         server.runOnServer(s -> {
             ItemStack box = PackageItem.containing(List.of(stack));
             PackageItem.addAddress(box, address);
-            hive(s.overworld(), from).inventory.wait(box);
+            port(s.overworld(), from).inventory.wait(box);
         });
-        waitUntil(context, server, s -> BeeFlights.get(s).from(hive).size() > before, 300, "a bee leaves for " + address);
+        waitUntil(context, server, s -> DroneFlights.get(s).from(port).stream().anyMatch(flight -> !flight.returning()
+            && flight.address().equals(address) && flight.cargo().is(stack.getItem())), 300, "a drone leaves for " + address);
     }
 
     /**
      * {@code frames} screenshots, one a tick, from a camera standing at {@code feet} looking at {@code target}, or
-     * ({@code follow}) turning after the nearest flying bee. Counts the ticks a bee was inside a block in
+     * ({@code follow}) turning after the nearest flying drone. Counts the ticks a drone was inside a block in
      * {@code inside}.
      */
-    private static boolean emeraldBeeWithin(MinecraftServer s, double distance) {
-        return !s.overworld().getEntitiesOfClass(CourierBee.class, new AABB(ROOM_FEET, ROOM_FEET).inflate(distance),
-            bee -> bee.cargo().is(Items.EMERALD) && bee.position().distanceTo(ROOM_FEET) <= distance).isEmpty();
+    private static boolean emeraldDroneWithin(MinecraftServer s, double distance) {
+        return !s.overworld().getEntitiesOfClass(WaxDrone.class, new AABB(ROOM_FEET, ROOM_FEET).inflate(distance),
+            drone -> drone.cargo().is(Items.EMERALD) && drone.position().distanceTo(ROOM_FEET) <= distance).isEmpty();
     }
 
     private static void film(ClientGameTestContext context, TestServerContext server, String scene, int frames,
@@ -159,18 +159,18 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> look(player(s), feet, target));
         for (int i = 0; i < frames; i++) {
             server.runOnServer(s -> {
-                List<CourierBee> bees = s.overworld().getEntitiesOfClass(CourierBee.class,
+                List<WaxDrone> drones = s.overworld().getEntitiesOfClass(WaxDrone.class,
                     new AABB(feet, feet).inflate(60));
-                for (CourierBee bee : bees)
-                    if (FlightSpace.inside(s.overworld(), bee.position())) {
+                for (WaxDrone drone : drones)
+                    if (FlightSpace.inside(s.overworld(), drone.position())) {
                         inside[0]++;
-                        LOGGER.info("bee inside a block at {}", bee.position());
+                        LOGGER.info("drone inside a block at {}", drone.position());
                     }
-                if (!follow || bees.isEmpty())
+                if (!follow || drones.isEmpty())
                     return;
-                Vec3 bee = bees.stream().min(Comparator.comparingDouble(b -> b.distanceToSqr(feet))).get()
+                Vec3 drone = drones.stream().min(Comparator.comparingDouble(b -> b.distanceToSqr(feet))).get()
                     .position().add(0, 0.3, 0);
-                aim[0] = aim[0].lerp(bee, 0.35);
+                aim[0] = aim[0].lerp(drone, 0.35);
                 look(player(s), feet, aim[0]);
             });
             // a screenshot runs a tick itself
@@ -204,8 +204,8 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
         return "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block;
     }
 
-    private static ApiaryBlockEntity hive(ServerLevel level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
+    private static DroneportBlockEntity port(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof DroneportBlockEntity port ? port : null;
     }
 
     private static ServerPlayer player(MinecraftServer server) {

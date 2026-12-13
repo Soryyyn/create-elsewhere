@@ -10,7 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from apiary_textures import hexc, png  # noqa: E402
+from droneport_textures import hexc, png  # noqa: E402
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                         'create_sticky', 'textures')

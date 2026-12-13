@@ -13,16 +13,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class StickyItems {
-    public static final BlockItem APIARY = registerBlock("apiary", StickyBlocks.APIARY);
-    /** Lives in an Apiary (4 at most) and flies one stack at a time. */
-    public static final Item MECHANICAL_BEE = register("mechanical_bee", properties -> new Item(properties.stacksTo(16)));
-    /** Apiary upgrade: its bees fly into, out of and within the Nether. */
-    public static final Item BLAZE_FRAME = register("blaze_frame",
+    public static final BlockItem DRONEPORT = registerBlock("droneport", StickyBlocks.DRONEPORT);
+    /** Lives in a Droneport (4 at most) and flies one stack at a time. */
+    public static final Item WAX_DRONE = register("wax_drone", properties -> new Item(properties.stacksTo(16)));
+    /** Droneport module: its drones fly into, out of and within the Nether. */
+    public static final Item BLAZE_MODULE = register("blaze_module",
         properties -> new Item(properties.stacksTo(1).fireResistant()));
-    /** Apiary upgrade: its bees fly into, out of and within the End. */
-    public static final Item CHORUS_FRAME = register("chorus_frame", properties -> new Item(properties.stacksTo(1)));
-    /** Apiary upgrade: its bees find players (packages addressed to @Name). */
-    public static final Item COMPASS_FRAME = register("compass_frame", properties -> new Item(properties.stacksTo(1)));
+    /** Droneport module: its drones fly into, out of and within the End. */
+    public static final Item CHORUS_MODULE = register("chorus_module", properties -> new Item(properties.stacksTo(1)));
+    /** Droneport module: its drones find players (packages addressed to @Name). */
+    public static final Item COMPASS_MODULE = register("compass_module", properties -> new Item(properties.stacksTo(1)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Cast from Molten Wax; the Wax Recorder records onto it. */
     public static final Item BLANK_WAX_CYLINDER = register("blank_wax_cylinder", Item::new);

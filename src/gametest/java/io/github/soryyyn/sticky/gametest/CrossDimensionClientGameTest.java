@@ -6,16 +6,16 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.client.buzzer.BuzzerScreen;
-import io.github.soryyyn.sticky.flight.BeeFlight;
-import io.github.soryyyn.sticky.flight.BeeFlights;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
-import io.github.soryyyn.sticky.hive.ApiaryInventory;
-import io.github.soryyyn.sticky.hive.HiveUpgrade;
-import io.github.soryyyn.sticky.buzzer.LinkedHive;
+import io.github.soryyyn.sticky.flight.DroneFlight;
+import io.github.soryyyn.sticky.flight.DroneFlights;
+import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
+import io.github.soryyyn.sticky.droneport.DroneportInventory;
+import io.github.soryyyn.sticky.droneport.PortModule;
+import io.github.soryyyn.sticky.buzzer.LinkedPort;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
-import io.github.soryyyn.sticky.ticker.HiveEta;
+import io.github.soryyyn.sticky.ticker.PortEta;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -48,10 +48,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Bees between dimensions. A hive in the Overworld sends a stack to a hive in the End (only with Chorus Frame,
- * in 40 s, and the bee comes back), then to its player standing in the Nether (only with Blaze Frame, 30 s).
+ * Drones between dimensions. A port in the Overworld sends a stack to a port in the End (only with Chorus Module,
+ * in 40 s, and the drone comes back), then to its player standing in the Nether (only with Blaze Module, 30 s).
  * From the Nether, the player orders from the Overworld network through a Buzzer, while nobody is near the
- * Overworld hive.
+ * Overworld port.
  */
 public class CrossDimensionClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -77,14 +77,14 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 "fill -6 " + Y + " -6 10 " + Y + " 10 minecraft:smooth_stone",
                 "fill -6 " + Y1 + " -6 10 " + (Y + 8) + " 10 minecraft:air",
                 "tp @a 2 " + Y1 + " 4",
-                // a platform in the End for the outpost hive, a room in the Nether for the player
+                // a platform in the End for the outpost port, a room in the Nether for the player
                 "execute in minecraft:the_end run fill 97 64 97 103 64 103 minecraft:end_stone",
                 "execute in minecraft:the_nether run fill 4 100 4 12 100 12 minecraft:netherrack",
                 "execute in minecraft:the_nether run fill 4 101 4 12 104 12 minecraft:air"))
                 server.runCommand(command);
             context.waitTicks(10);
 
-            // the Overworld base: emeralds in a chest, a packager with a stock link, the Home hive with a bee that
+            // the Overworld base: emeralds in a chest, a packager with a stock link, the Home port with a drone that
             // finds players
             UUID network = UUID.randomUUID();
             server.runOnServer(s -> {
@@ -96,44 +96,44 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                     .setValue(BlockStateProperties.FACING, Direction.EAST));
                 level.setBlockAndUpdate(PACKAGER.above(), block("create:stock_link").defaultBlockState()
                     .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-                level.setBlockAndUpdate(HOME, StickyBlocks.APIARY.defaultBlockState());
+                level.setBlockAndUpdate(HOME, StickyBlocks.DRONEPORT.defaultBlockState());
                 ServerLevel end = s.getLevel(Level.END);
-                end.setBlockAndUpdate(OUTPOST, StickyBlocks.APIARY.defaultBlockState());
+                end.setBlockAndUpdate(OUTPOST, StickyBlocks.DRONEPORT.defaultBlockState());
             });
             context.waitTicks(4);
             server.runOnServer(s -> {
                 ((PackagerLinkBlockEntity) s.overworld().getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
-                ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
+                DroneportBlockEntity home = port(s, Level.OVERWORLD, HOME);
                 home.setAddress("Home");
-                home.inventory.putBee();
-                fit(home, HiveUpgrade.COMPASS_FRAME);
-                home.honey().fill(2000);
-                ApiaryBlockEntity outpost = hive(s, Level.END, OUTPOST);
-                check(outpost != null, "End hive placed");
+                home.inventory.putDrone();
+                fit(home, PortModule.COMPASS_MODULE);
+                home.wax().fill(2000);
+                DroneportBlockEntity outpost = port(s, Level.END, OUTPOST);
+                check(outpost != null, "End port placed");
                 outpost.setAddress("Outpost");
                 home.inventory.wait(box(new ItemStack(Items.GOLD_INGOT, 5), "Outpost"));
             });
 
-            // into the End: not without Chorus Frame, with them in 40 s, and back out
+            // into the End: not without Chorus Module, with them in 40 s, and back out
             context.waitTicks(40);
-            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0
-                && hive(s, Level.OVERWORLD, HOME).packagesWaiting() == 1,
-                "no bee flies to the End without Chorus Frame: flights " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.CHORUS_FRAME));
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 40, "the bee leaves for the End");
+            server.runOnServer(s -> check(DroneFlights.get(s).size() == 0
+                && port(s, Level.OVERWORLD, HOME).packagesWaiting() == 1,
+                "no drone flies to the End without Chorus Module: flights " + DroneFlights.get(s).size()));
+            server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.CHORUS_MODULE));
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 40, "the drone leaves for the End");
             long[] left = new long[1];
-            server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> arrived(hive(s, Level.END, OUTPOST), Items.GOLD_INGOT) == 5, 840,
-                "the gold arrives in the End hive");
+            server.runOnServer(s -> left[0] = DroneFlights.now(s));
+            waitUntil(context, server, s -> arrived(port(s, Level.END, OUTPOST), Items.GOLD_INGOT) == 5, 840,
+                "the gold arrives in the End port");
             server.runOnServer(s -> {
-                long took = BeeFlights.now(s) - left[0];
+                long took = DroneFlights.now(s) - left[0];
                 int trip = StickyConfig.END_TICKS;
                 check(took >= trip - 10 && took <= trip + 20, "End trip takes " + trip + " ticks: " + took);
             });
-            waitUntil(context, server, s -> hive(s, Level.OVERWORLD, HOME).bees() == 1, 840,
-                "the bee flies back out of the End");
+            waitUntil(context, server, s -> port(s, Level.OVERWORLD, HOME).drones() == 1, 840,
+                "the drone flies back out of the End");
 
-            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Blaze Frame
+            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Blaze Module
             server.runCommand("forceload add -16 -16 16 16");
             server.runCommand("execute in minecraft:the_nether run tp @a " + NETHER_SPOT.getX() + " " + NETHER_SPOT.getY()
                 + " " + NETHER_SPOT.getZ());
@@ -141,24 +141,24 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 check(player.level().dimension() == Level.NETHER, "player is in the Nether");
-                ApiaryBlockEntity home = hive(s, Level.OVERWORLD, HOME);
-                home.honey().fill(2000);
+                DroneportBlockEntity home = port(s, Level.OVERWORLD, HOME);
+                home.wax().fill(2000);
                 home.inventory.wait(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()));
-                HiveEta.Estimate eta = HiveEta.estimate(home, player);
-                check(eta.problem() == HiveEta.Problem.NO_UPGRADE && eta.needed() == HiveUpgrade.BLAZE_FRAME,
-                    "the time shown asks for Blaze Frame: " + eta);
+                PortEta.Estimate eta = PortEta.estimate(home, player);
+                check(eta.problem() == PortEta.Problem.NO_MODULE && eta.needed() == PortModule.BLAZE_MODULE,
+                    "the time shown asks for Blaze Module: " + eta);
             });
             context.waitTicks(40);
-            server.runOnServer(s -> check(BeeFlights.get(s).size() == 0,
-                "no bee flies to a player in the Nether without Blaze Frame: " + BeeFlights.get(s).size()));
-            server.runOnServer(s -> fit(hive(s, Level.OVERWORLD, HOME), HiveUpgrade.BLAZE_FRAME));
-            // the bee may still rest from the End trip (10 s)
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 1, 260, "the bee leaves for the Nether");
-            server.runOnServer(s -> left[0] = BeeFlights.now(s));
-            waitUntil(context, server, s -> BeeFlights.get(s).from(GlobalPos.of(Level.OVERWORLD, HOME)).stream()
-                .anyMatch(BeeFlight::waiting), 640, "the bee waits in front of the player in the Nether");
+            server.runOnServer(s -> check(DroneFlights.get(s).size() == 0,
+                "no drone flies to a player in the Nether without Blaze Module: " + DroneFlights.get(s).size()));
+            server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.BLAZE_MODULE));
+            // the drone may still rest from the End trip (10 s)
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "the drone leaves for the Nether");
+            server.runOnServer(s -> left[0] = DroneFlights.now(s));
+            waitUntil(context, server, s -> DroneFlights.get(s).from(GlobalPos.of(Level.OVERWORLD, HOME)).stream()
+                .anyMatch(DroneFlight::waiting), 640, "the drone waits in front of the player in the Nether");
             server.runOnServer(s -> {
-                long took = BeeFlights.now(s) - left[0];
+                long took = DroneFlights.now(s) - left[0];
                 int trip = StickyConfig.NETHER_TICKS;
                 check(took >= trip - 10 && took <= trip + 20, "trip to the Nether player takes " + trip + " ticks: "
                     + took);
@@ -166,7 +166,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             // left alone, it gives them the stack after waiting
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), StickyConfig.PLAYER_WAIT_TICKS + 20,
                 "the player in the Nether gets it");
-            waitUntil(context, server, s -> BeeFlights.get(s).size() == 0, 640, "the bee flies home from the Nether");
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 0, 640, "the drone flies home from the Nether");
 
             // ordering from the Nether with a Buzzer, nobody near the Overworld base any more
             server.runCommand("forceload remove all");
@@ -176,8 +176,8 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
                 ItemStack link = new ItemStack(StickyItems.BUZZER);
-                link.set(StickyDataComponents.LINKED_HIVES,
-                    List.of(new LinkedHive(GlobalPos.of(Level.OVERWORLD, HOME), "Home")));
+                link.set(StickyDataComponents.LINKED_PORTS,
+                    List.of(new LinkedPort(GlobalPos.of(Level.OVERWORLD, HOME), "Home")));
                 player.setItemInHand(InteractionHand.MAIN_HAND, link);
                 link.use(player.level(), player, InteractionHand.MAIN_HAND);
             });
@@ -196,7 +196,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             check(sent, "order of 3 emeralds sent from the Nether: " + eta[0]);
             context.runOnClient(mc -> mc.gui.setScreen(null));
             waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, 1100,
-                "the emeralds come to the Nether by bee");
+                "the emeralds come to the Nether by drone");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Cross dimension test failed: " + failures);
@@ -242,18 +242,18 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return box;
     }
 
-    private static void fit(ApiaryBlockEntity hive, HiveUpgrade upgrade) {
-        hive.inventory.setItem(ApiaryInventory.slotOf(upgrade), new ItemStack(upgrade.item()));
+    private static void fit(DroneportBlockEntity port, PortModule module) {
+        port.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
     }
 
-    /** How many of {@code item} arrived at {@code hive}; -1 without a hive. */
-    private static int arrived(ApiaryBlockEntity hive, Item item) {
-        if (hive == null)
+    /** How many of {@code item} arrived at {@code port}; -1 without a port. */
+    private static int arrived(DroneportBlockEntity port, Item item) {
+        if (port == null)
             return -1;
         int count = 0;
-        for (int slot = ApiaryInventory.ARRIVED; slot < ApiaryInventory.SIZE; slot++)
-            if (hive.inventory.getItem(slot).is(item))
-                count += hive.inventory.getItem(slot).getCount();
+        for (int slot = DroneportInventory.ARRIVED; slot < DroneportInventory.SIZE; slot++)
+            if (port.inventory.getItem(slot).is(item))
+                count += port.inventory.getItem(slot).getCount();
         return count;
     }
 
@@ -279,10 +279,10 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
     }
 
-    private static ApiaryBlockEntity hive(MinecraftServer s, ResourceKey<Level> dimension, BlockPos pos) {
+    private static DroneportBlockEntity port(MinecraftServer s, ResourceKey<Level> dimension, BlockPos pos) {
         ServerLevel level = s.getLevel(dimension);
         level.getChunk(pos);
-        return level.getBlockEntity(pos) instanceof ApiaryBlockEntity hive ? hive : null;
+        return level.getBlockEntity(pos) instanceof DroneportBlockEntity port ? port : null;
     }
 
     private static ServerPlayer player(MinecraftServer server) {

@@ -16,13 +16,13 @@ Each MODEL is a row of the sheet, one picture per view. --views takes names and 
 --turntable turns the camera round the model through the clip (--turns how often), for every view. Views wrap after
 --columns (default 5), each model on rows of its own; named views are labelled.
 
-  create_sticky:apiary                a block: its blockstate (the variant not turned, or the multipart parts that
+  create_sticky:droneport             a block: its blockstate (the variant not turned, or the multipart parts that
                                       apply)
-  create_sticky:block/apiary          a model by id
+  create_sticky:block/droneport       a model by id
   path/to/model.json                  a model file
   a+b                                 models drawn together, e.g. a block and a part its block entity renders
 
---state picks the variant or the multipart parts, e.g. --state facing=east,compass_frame=true.
+--state picks the variant or the multipart parts, e.g. --state facing=east,compass_module=true.
 
 Animation, the way a block entity renderer moves its parts: add moves to a model with @, as many as needed, in order.
 Writing an .mp4 or .gif draws --frames pictures (default 40) at --fps (default 20, the game's ticks a second); the

@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.ooze;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
-import io.github.soryyyn.sticky.hive.HoneyTank;
+import io.github.soryyyn.sticky.droneport.WaxTank;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import java.util.Arrays;
@@ -67,7 +67,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         NO_MOB, NO_SPEED, NO_OOZE, GROWING, CROWDED, NO_ROOM, BUBBLING, POWERED
     }
 
-    private final OozeTank tank = new OozeTank(CAPACITY_MB * HoneyTank.MB, this::tankChanged);
+    private final OozeTank tank = new OozeTank(CAPACITY_MB * WaxTank.MB, this::tankChanged);
     private @Nullable EntityType<?> mob;
     private float progress;
     /** Copies in the batch growing now (0: not picked yet). */

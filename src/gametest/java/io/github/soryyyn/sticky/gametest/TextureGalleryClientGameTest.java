@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
-import io.github.soryyyn.sticky.hive.ApiaryBlockEntity;
+import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -14,9 +14,9 @@ import org.slf4j.Logger;
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
  * and the Mysterious Ooze bucket), the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
- * flowing), the hive (step 3: the Apiary bare and with each frame, filling with honey from left to right, the
- * Mechanical Bee and the frame items) and the harvest (step 4). Screenshots: everything, each row up close, the full
- * and the half-full hive close. Each build step adds its blocks here.
+ * flowing), the drones (step 3: the Droneport bare and with each module, filling with wax from left to right, the
+ * Wax Drone and the module items) and the harvest (step 4). Screenshots: everything, each row up close, the full
+ * and the half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -48,15 +48,15 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 // a trench for the flowing wax
                 "fill 7 " + Y + " 8 9 " + Y + " 8 minecraft:air",
                 "setblock 7 " + Y + " 8 create_sticky:molten_wax",
-                // step 3, hive: the third row (z 16)
-                "setblock -6 " + row + " 16 create_sticky:apiary[facing=south]",
-                "setblock -4 " + row + " 16 create_sticky:apiary[facing=south,blaze_frame=true]",
-                "setblock -2 " + row + " 16 create_sticky:apiary[facing=south,chorus_frame=true]",
-                "setblock 0 " + row + " 16 create_sticky:apiary[facing=south,compass_frame=true]",
-                "setblock 2 " + row + " 16 create_sticky:apiary[facing=south,blaze_frame=true,chorus_frame=true,"
-                    + "compass_frame=true]",
-                item(4, row, "mechanical_bee"), item(6, row, "blaze_frame"),
-                item(8, row, "chorus_frame"), item(10, row, "compass_frame"),
+                // step 3, drones: the third row (z 16)
+                "setblock -6 " + row + " 16 create_sticky:droneport[facing=south]",
+                "setblock -4 " + row + " 16 create_sticky:droneport[facing=south,blaze_module=true]",
+                "setblock -2 " + row + " 16 create_sticky:droneport[facing=south,chorus_module=true]",
+                "setblock 0 " + row + " 16 create_sticky:droneport[facing=south,compass_module=true]",
+                "setblock 2 " + row + " 16 create_sticky:droneport[facing=south,blaze_module=true,chorus_module=true,"
+                    + "compass_module=true]",
+                item(4, row, "wax_drone"), item(6, row, "blaze_module"),
+                item(8, row, "chorus_module"), item(10, row, "compass_module"),
                 // step 4, harvest: the fourth row (z 24), Comb Hives with more and more combs in them
                 "setblock -6 " + row + " 24 create_sticky:comb_hive[facing=south]",
                 "setblock -4 " + row + " 24 create_sticky:comb_hive[facing=south,combs=2]",
@@ -71,9 +71,9 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 8, "Recorder"}, {-4, row, 8, "Recorder loaded"}, {-2, row, 8, "Recorder recording"},
                 {0, row, 8, "Player"}, {2, row, 8, "Player loaded"}, {4.5, Y, 8.5, "Molten Wax"},
                 {7.5, Y, 8, "Molten Wax flowing"},
-                {-6, row, 16, "Apiary"}, {-4, row, 16, "Blaze Frame"}, {-2, row, 16, "Chorus Frame"},
-                {0, row, 16, "Compass Frame"}, {2, row, 16, "All upgrades"}, {4, row, 16, "Mechanical Bee"},
-                {6, row, 16, "Blaze Frame item"}, {8, row, 16, "Chorus Frame item"}, {10, row, 16, "Compass Frame item"},
+                {-6, row, 16, "Droneport"}, {-4, row, 16, "Blaze Module"}, {-2, row, 16, "Chorus Module"},
+                {0, row, 16, "Compass Module"}, {2, row, 16, "All modules"}, {4, row, 16, "Wax Drone"},
+                {6, row, 16, "Blaze Module item"}, {8, row, 16, "Chorus Module item"}, {10, row, 16, "Compass Module item"},
                 {-6, row, 24, "Comb Hive"}, {-4, row, 24, "2 empty combs"}, {-2, row, 24, "2 capped, 2 empty"},
                 {0, row, 24, "4 capped"}, {2, row, 24, "Empty Comb"}, {4, row, 24, "Capped Comb"},
                 {6, row, 24, "Uncapped Comb"}, {8, row, 24, "Wax Cappings"}, {10, row, 24, "Grease Syringe"},
@@ -82,11 +82,11 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
                     + "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}");
-            // the hives fill up from left to right: empty, a quarter, half, three quarters, full
+            // the ports fill up from left to right: empty, a quarter, half, three quarters, full
             server.runOnServer(s -> {
                 for (int i = 0; i < 5; i++)
-                    if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof ApiaryBlockEntity hive)
-                        hive.honey().fill(hive.honey().capacityMillibuckets() * i / 4);
+                    if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof DroneportBlockEntity port)
+                        port.wax().fill(port.wax().capacityMillibuckets() * i / 4);
             });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
@@ -114,21 +114,21 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 2.0,
                 21.4, Set.of(), 180, 24, true));
             settle(context);
-            context.takeScreenshot("gallery_hive_row");
-            // the full hive with all frames, close, from its front left and from above
+            context.takeScreenshot("gallery_droneport_row");
+            // the full port with all modules, close, from its front left and from above
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 4.3, Y + 1.4,
                 18.6, Set.of(), 140, 22, true));
             settle(context);
-            context.takeScreenshot("gallery_hive_close");
-            // the half-full hive with the Chorus Frame, close
+            context.takeScreenshot("gallery_droneport_close");
+            // the half-full port with the Chorus Module, close
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 1.6,
                 19.2, Set.of(), 180, 30, true));
             settle(context);
-            context.takeScreenshot("gallery_hive_half");
+            context.takeScreenshot("gallery_droneport_half");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 7.5, Y + 1.0,
                 19.8, Set.of(), 180, 14, true));
             settle(context);
-            context.takeScreenshot("gallery_hive_items");
+            context.takeScreenshot("gallery_droneport_items");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 2.0, Y + 1.0,
                 30.6, Set.of(), 180, 14, true));
             settle(context);

@@ -15,58 +15,58 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The curve a Mechanical Bee flies, the same on server and client: a smooth curve through a few points, flown from a
- * game time for a number of ticks. The server moves the bee along it every tick and the client draws it there between
+ * The curve a Wax Drone flies, the same on server and client: a smooth curve through a few points, flown from a
+ * game time for a number of ticks. The server moves the drone along it every tick and the client draws it there between
  * ticks, so the flight looks smooth whatever the packets do. The server plans the points ({@link FlightPlanner});
- * they are synced with the bee, once.
+ * they are synced with the drone, once.
  * <p>
- * The bee flies at {@link #SPEED} all the way, only speeding up as it leaves and slowing down as it arrives. A curve
- * that ends at a player follows them: it bends towards where they are now, and the bee hovers in front of them at the
+ * The drone flies at {@link #SPEED} all the way, only speeding up as it leaves and slowing down as it arrives. A curve
+ * that ends at a player follows them: it bends towards where they are now, and the drone hovers in front of them at the
  * end.
  */
 public final class FlightPath {
-    /** The bee pops out of a hive at the start. */
-    public static final int FROM_HIVE = 1;
-    /** The bee goes into a hive at the end. */
-    public static final int INTO_HIVE = 2;
-    /** The bee comes into sight in the sky at the start: it grows. */
+    /** The drone pops out of a port at the start. */
+    public static final int FROM_PORT = 1;
+    /** The drone goes into a port at the end. */
+    public static final int INTO_PORT = 2;
+    /** The drone comes into sight in the sky at the start: it grows. */
     public static final int FADE_IN = 4;
-    /** The bee goes out of sight in the sky at the end: it shrinks. */
+    /** The drone goes out of sight in the sky at the end: it shrinks. */
     public static final int FADE_OUT = 8;
-    /** The bee flies to or from another dimension: a portal swirl where it goes out of or comes into sight. */
+    /** The drone flies to or from another dimension: a portal swirl where it goes out of or comes into sight. */
     public static final int OTHER_WORLD = 16;
-    /** Blaze Frame carry it: a trail of small flames. */
+    /** Blaze Module carry it: a trail of small flames. */
     public static final int FIRE = 32;
-    /** Chorus Frame carry it: a trail of purple sparkles. */
+    /** Chorus Module carry it: a trail of purple sparkles. */
     public static final int GRAVITY = 64;
-    /** Where in the flags the coat ({@link BeeCoat}) of the world the bee flies from is, and of the one it flies to. */
+    /** Where in the flags the coat ({@link DroneCoat}) of the world the drone flies from is, and of the one it flies to. */
     private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;
-    /** The bee waits in front of the player it brought something to, for them to take it: all the curve long. */
+    /** The drone waits in front of the player it brought something to, for them to take it: all the curve long. */
     public static final int WAITING = 1 << 11;
-    /** Where in the flags the place of a bee is, among the bees flying to or waiting for the same player. */
+    /** Where in the flags the place of a drone is, among the drones flying to or waiting for the same player. */
     private static final int SLOT = 12, SLOT_BITS = 7;
-    /** How far apart bees waiting for the same player hover, side by side. */
+    /** How far apart drones waiting for the same player hover, side by side. */
     private static final double SLOT_SPACING = 1.0;
 
-    /** How fast a bee flies, in blocks a tick. */
+    /** How fast a drone flies, in blocks a tick. */
     public static final double SPEED = 0.28;
-    /** How long a bee hovers in front of a player to hand them something, in ticks. */
+    /** How long a drone hovers in front of a player to hand them something, in ticks. */
     private static final int PLAYER_HOVER_TICKS = 16;
     /**
-     * How many ticks a bee is all honey coming out of a hive (or going into one), and how long it takes to set into
-     * brass after (or to melt before); how long it takes to grow out of a hive (or shrink into one).
+     * How many ticks a drone is all wax coming out of a port (or going into one), and how long it takes to set into
+     * brass after (or to melt before); how long it takes to grow out of a port (or shrink into one).
      */
-    private static final float HIVE_HONEY_HOLD = 12, HIVE_HONEY_TICKS = 16, HIVE_SCALE_TICKS = 10;
-    /** How many ticks a bee takes to shrink away in the sky (or into a portal), and to grow back into sight. */
+    private static final float PORT_WAX_HOLD = 12, PORT_WAX_TICKS = 16, PORT_SCALE_TICKS = 10;
+    /** How many ticks a drone takes to shrink away in the sky (or into a portal), and to grow back into sight. */
     private static final float SKY_SCALE_TICKS = 8;
-    /** How many ticks a bee takes to change coat on each side of a portal. */
+    /** How many ticks a drone takes to change coat on each side of a portal. */
     private static final float COAT_TICKS = 18;
     /** The handles of the easing curve sizes change by, as in CSS cubic-bezier(EASE_IN, 0, EASE_OUT, 1). */
     private static final float EASE_IN = 0.75f, EASE_OUT = 0.25f;
     /** Steps of the curve between two of its points, to measure it. */
     private static final int STEPS = 8;
 
-    /** No path: a bee that hasn't been given one. */
+    /** No path: a drone that hasn't been given one. */
     public static final FlightPath NONE = new FlightPath(List.of(), 0, 1, 0, -1);
 
     public static final StreamCodec<ByteBuf, FlightPath> STREAM_CODEC = new StreamCodec<>() {
@@ -107,7 +107,7 @@ public final class FlightPath {
         }
     };
 
-    /** How a bee's path is synced with it. */
+    /** How a drone's path is synced with it. */
     public static final EntityDataSerializer<FlightPath> SERIALIZER = EntityDataSerializer.forValueType(STREAM_CODEC);
 
     private final List<Vec3> points;
@@ -121,10 +121,10 @@ public final class FlightPath {
     private double length;
 
     /**
-     * @param points   the points the curve goes through, from where the bee starts to where it ends
+     * @param points   the points the curve goes through, from where the drone starts to where it ends
      * @param start    the level's game time the curve starts at
      * @param duration in ticks
-     * @param flags    {@link #FROM_HIVE}, {@link #INTO_HIVE}, {@link #FADE_IN}, {@link #FADE_OUT},
+     * @param flags    {@link #FROM_PORT}, {@link #INTO_PORT}, {@link #FADE_IN}, {@link #FADE_OUT},
      *                 {@link #OTHER_WORLD}, {@link #FIRE}, {@link #GRAVITY}, and the coats ({@link #coats})
      * @param follow   the entity id of the player the curve ends at, or -1
      */
@@ -147,19 +147,19 @@ public final class FlightPath {
     }
 
     /**
-     * A bee waiting in front of the player {@code follow} (slot {@code slot} of the bees waiting for them) from
+     * A drone waiting in front of the player {@code follow} (slot {@code slot} of the drones waiting for them) from
      * {@code start} for {@code duration} ticks. {@code at} is only where it started waiting: it stays with the player.
      */
     public static FlightPath waiting(Vec3 at, long start, int duration, int flags, int slot, int follow) {
         return new FlightPath(List.of(at), start, duration, flags | WAITING | slotFlags(slot), follow);
     }
 
-    /** The flags of the place {@code slot} in front of a player: a curve to them ends there, a waiting bee hovers there. */
+    /** The flags of the place {@code slot} in front of a player: a curve to them ends there, a waiting drone hovers there. */
     public static int slotFlags(int slot) {
         return Math.min(Math.max(0, slot), SLOT_BITS) << SLOT;
     }
 
-    /** Where among the bees waiting for the same player this one hovers: 0 in the middle, then right, left... */
+    /** Where among the drones waiting for the same player this one hovers: 0 in the middle, then right, left... */
     public int slot() {
         return flags >> SLOT & SLOT_BITS;
     }
@@ -197,7 +197,7 @@ public final class FlightPath {
         return (flags & flag) != 0;
     }
 
-    /** The way the bee starts off, flat. */
+    /** The way the drone starts off, flat. */
     public Vec3 startHeading() {
         Vec3[] samples = samples();
         for (int i = 1; i < samples.length; i++) {
@@ -210,12 +210,12 @@ public final class FlightPath {
 
     // ---- timing ----
 
-    /** How far along the curve the bee is at {@code gameTime} (plus {@code partial} of a tick), 0 to 1. */
+    /** How far along the curve the drone is at {@code gameTime} (plus {@code partial} of a tick), 0 to 1. */
     public float progress(long gameTime, float partial) {
         return Mth.clamp((gameTime - start + partial) / duration, 0, 1);
     }
 
-    /** How many ticks the bee takes for this curve at {@link #SPEED}: speeding up, slowing down and hovering too. */
+    /** How many ticks the drone takes for this curve at {@link #SPEED}: speeding up, slowing down and hovering too. */
     public int naturalTicks() {
         double flying = length() / SPEED + (speedUpTicks() + slowDownTicks()) / 2.0;
         return (int) Math.ceil(flying) + (hoversAtPlayer() ? PLAYER_HOVER_TICKS : 0);
@@ -224,46 +224,46 @@ public final class FlightPath {
     private int speedUpTicks() {
         if (has(FADE_IN))
             return 0;
-        return has(FROM_HIVE) ? 10 : 6;
+        return has(FROM_PORT) ? 10 : 6;
     }
 
     private int slowDownTicks() {
         if (has(FADE_OUT))
             return 0;
-        return has(INTO_HIVE) ? 12 : 16;
+        return has(INTO_PORT) ? 12 : 16;
     }
 
     private boolean hoversAtPlayer() {
         return follow >= 0;
     }
 
-    /** Part of the time the bee hovers in front of the player, at the end (all of it while waiting). */
+    /** Part of the time the drone hovers in front of the player, at the end (all of it while waiting). */
     private double hoverShare() {
         if (has(WAITING))
             return 1;
         return hoversAtPlayer() ? Math.min(0.35, PLAYER_HOVER_TICKS / (double) duration) : 0;
     }
 
-    /** Whether the bee hovers in front of the player it brings something to at {@code t}, or is about to. */
+    /** Whether the drone hovers in front of the player it brings something to at {@code t}, or is about to. */
     public boolean nearlyHovering(float t) {
         return hoversAtPlayer() && t > 1 - hoverShare() - 0.1;
     }
 
-    /** Whether the bee hovers in front of the player at {@code t} (not flying to them any more). */
+    /** Whether the drone hovers in front of the player at {@code t} (not flying to them any more). */
     public boolean hovering(float t) {
         double hover = hoverShare();
         return hover > 0 && t >= 1 - hover;
     }
 
-    /** How far the bee bobs up or down at {@code t} while it hovers in front of the player. */
+    /** How far the drone bobs up or down at {@code t} while it hovers in front of the player. */
     public double bob(float t) {
         double ticks = (t - (1 - hoverShare())) * duration;
         return 0.06 * Math.sin(ticks * 0.45);
     }
 
-    // ---- where the bee is ----
+    // ---- where the drone is ----
 
-    /** Where the bee is at {@code t} of the time, in {@code level} (to find the player it flies to). */
+    /** Where the drone is at {@code t} of the time, in {@code level} (to find the player it flies to). */
     public Vec3 at(Level level, float t) {
         return at(level, t, Float.NaN);
     }
@@ -308,7 +308,7 @@ public final class FlightPath {
     }
 
     /**
-     * Where a bee hovers to hand a player something: in front of their face, a little below their eyes; closer, or
+     * Where a drone hovers to hand a player something: in front of their face, a little below their eyes; closer, or
      * above their head, if a block is in the way.
      */
     public static Vec3 hoverPoint(Entity player) {
@@ -316,7 +316,7 @@ public final class FlightPath {
     }
 
     /**
-     * Where the bee in {@code slot} of those waiting for a player hovers: the first in front of them, the others side
+     * Where the drone in {@code slot} of those waiting for a player hovers: the first in front of them, the others side
      * by side next to it, right, left, further right...; stacked above their head where there's no room.
      */
     public static Vec3 hoverPoint(Entity player, int slot) {
@@ -347,7 +347,7 @@ public final class FlightPath {
         return true;
     }
 
-    /** How far along the curve (0 to 1) the bee is at {@code t} of its flying time: speeding up, steady, slowing. */
+    /** How far along the curve (0 to 1) the drone is at {@code t} of its flying time: speeding up, steady, slowing. */
     private double distance(double t) {
         double flyingTicks = duration * (1 - hoverShare());
         double up = Math.min(0.4, speedUpTicks() / flyingTicks);
@@ -443,52 +443,52 @@ public final class FlightPath {
     // ---- how it looks ----
 
     /**
-     * How much of the bee is honey at {@code t}, 0 to 1: it comes out of a hive as honey and sets into brass, and
-     * melts back into honey going into one.
+     * How much of the drone is wax at {@code t}, 0 to 1: it comes out of a port as wax and sets into brass, and
+     * melts back into wax going into one.
      */
-    public float honey(float t) {
-        float honey = 0;
-        if (has(FROM_HIVE))
-            honey = Math.max(honey, 1 - (t * duration - HIVE_HONEY_HOLD) / HIVE_HONEY_TICKS);
-        if (has(INTO_HIVE))
-            honey = Math.max(honey, 1 - ((1 - t) * duration - HIVE_HONEY_HOLD) / HIVE_HONEY_TICKS);
-        return Mth.clamp(honey, 0, 1);
+    public float wax(float t) {
+        float wax = 0;
+        if (has(FROM_PORT))
+            wax = Math.max(wax, 1 - (t * duration - PORT_WAX_HOLD) / PORT_WAX_TICKS);
+        if (has(INTO_PORT))
+            wax = Math.max(wax, 1 - ((1 - t) * duration - PORT_WAX_HOLD) / PORT_WAX_TICKS);
+        return Mth.clamp(wax, 0, 1);
     }
 
     /**
-     * How big the bee is drawn at {@code t}: it grows out of a hive and shrinks into one (easing in and out), and
+     * How big the drone is drawn at {@code t}: it grows out of a port and shrinks into one (easing in and out), and
      * shrinks away in the sky.
      */
     public float scale(float t) {
         float scale = 1;
-        if (has(FROM_HIVE))
-            scale = Math.min(scale, ease(t * duration / HIVE_SCALE_TICKS));
+        if (has(FROM_PORT))
+            scale = Math.min(scale, ease(t * duration / PORT_SCALE_TICKS));
         if (has(FADE_OUT))
             scale = Math.min(scale, ease((1 - t) * duration / SKY_SCALE_TICKS));
         if (has(FADE_IN))
             scale = Math.min(scale, ease(t * duration / SKY_SCALE_TICKS));
-        if (has(INTO_HIVE))
-            scale = Math.min(scale, ease((1 - t) * duration / HIVE_SCALE_TICKS));
+        if (has(INTO_PORT))
+            scale = Math.min(scale, ease((1 - t) * duration / PORT_SCALE_TICKS));
         return Mth.clamp(scale, 0, 1);
     }
 
-    /** The flags for a flight from {@code from} to {@code to}: the coats a bee wears in each. */
+    /** The flags for a flight from {@code from} to {@code to}: the coats a drone wears in each. */
     public static int coats(ResourceKey<Level> from, ResourceKey<Level> to) {
-        return BeeCoat.of(from).ordinal() << COAT_FROM | BeeCoat.of(to).ordinal() << COAT_TO;
+        return DroneCoat.of(from).ordinal() << COAT_FROM | DroneCoat.of(to).ordinal() << COAT_TO;
     }
 
-    /** The coat the bee wears in the world it flies from. */
-    public BeeCoat fromCoat() {
-        return BeeCoat.byIndex(flags >> COAT_FROM & COAT_BITS);
+    /** The coat the drone wears in the world it flies from. */
+    public DroneCoat fromCoat() {
+        return DroneCoat.byIndex(flags >> COAT_FROM & COAT_BITS);
     }
 
-    /** The coat the bee wears in the world it flies to. */
-    public BeeCoat toCoat() {
-        return BeeCoat.byIndex(flags >> COAT_TO & COAT_BITS);
+    /** The coat the drone wears in the world it flies to. */
+    public DroneCoat toCoat() {
+        return DroneCoat.byIndex(flags >> COAT_TO & COAT_BITS);
     }
 
     /**
-     * How far the bee has changed from its {@link #fromCoat} to its {@link #toCoat} at {@code t}, 0 to 1: half way
+     * How far the drone has changed from its {@link #fromCoat} to its {@link #toCoat} at {@code t}, 0 to 1: half way
      * by the time it shrinks into a portal, the rest after it has grown out of the one on the other side.
      */
     public float coatShift(float t) {
@@ -501,7 +501,7 @@ public final class FlightPath {
         return 0;
     }
 
-    /** Whether a portal swirls around the bee at {@code t}: where it leaves for or comes from another world. */
+    /** Whether a portal swirls around the drone at {@code t}: where it leaves for or comes from another world. */
     public boolean portal(float t) {
         return has(OTHER_WORLD) && (has(FADE_IN) && t * duration < 14 || has(FADE_OUT) && (1 - t) * duration < 14);
     }

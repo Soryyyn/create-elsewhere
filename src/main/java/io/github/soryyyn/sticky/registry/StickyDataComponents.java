@@ -1,7 +1,7 @@
 package io.github.soryyyn.sticky.registry;
 
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.buzzer.LinkedHive;
+import io.github.soryyyn.sticky.buzzer.LinkedPort;
 import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.Registry;
@@ -9,11 +9,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class StickyDataComponents {
-    /** The hives a Buzzer is linked to. */
-    public static final DataComponentType<List<LinkedHive>> LINKED_HIVES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("linked_hives"),
-        DataComponentType.<List<LinkedHive>>builder().persistent(LinkedHive.CODEC.listOf())
-            .networkSynchronized(LinkedHive.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
+    /** The ports a Buzzer is linked to. */
+    public static final DataComponentType<List<LinkedPort>> LINKED_PORTS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("linked_ports"),
+        DataComponentType.<List<LinkedPort>>builder().persistent(LinkedPort.CODEC.listOf())
+            .networkSynchronized(LinkedPort.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
     /** Coats left in a Grease Syringe. */
     public static final DataComponentType<Integer> GREASE_USES = Registry.register(

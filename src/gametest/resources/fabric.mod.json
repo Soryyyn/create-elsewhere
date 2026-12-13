@@ -6,7 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
-      "io.github.soryyyn.sticky.gametest.HiveClientGameTest",
+      "io.github.soryyyn.sticky.gametest.DroneportClientGameTest",
       "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
       "io.github.soryyyn.sticky.gametest.FlightLookClientGameTest",
       "io.github.soryyyn.sticky.gametest.FlightRouteClientGameTest",

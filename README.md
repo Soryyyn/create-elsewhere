@@ -1,90 +1,91 @@
 # Create: Sticky Situation
 
-A Create addon for Fabric 26.3 (Create Fly): bees fly your packages. An **Apiary** next to a packager sends
-packages to other hives and to players, even into the Nether and the End.
+A Create addon for Fabric 26.3 (Create Fly): drones fly your packages. A **Droneport** next to a packager sends
+packages to other ports and to players, even into the Nether and the End.
 
 Private, All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Apiary.** One block: a box of wooden boards, a beehive gone mechanical, with a glass window front and back
-  (the front faces you when placed). Through it you see the honey filling up (gliding, like in Create's tanks) and
-  the frames standing in it; the bees leave through the top. It houses up to 4 Mechanical Bees and holds 4000 mB of honey; more throughput means more Apiaries.
-  Use it with an empty hand to open its screen: the address on top, the bee and frame slots (empty ones show
-  faintly what goes there), the honey, 9 slots of packages waiting for a bee and 9 slots of what bees brought in.
-  Type the hive's address there, or name it with a name tag (or place a hive item renamed in an anvil). Its network
-  is the one of the Stock Link on the packager next to it. Goggles show the address, network, bees home and out,
-  honey and frames. Breaking it drops everything in it.
-- **Mechanical Bees.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
-  Apiary (or put it in a bee slot) to move it in. A bee looks like the vanilla bee in brass and andesite, and you see
-  the stack it carries hanging below it. Back from a trip, a bee rests 10 s before it flies again.
-- **Hive frames.** The Apiary's upgrades: frames that go inside the hive, one in each frame slot. Use one on the
-  Apiary (or put it in its slot) and it shows on the hive. They count for every bee of that hive. Take one out in the
+- **Droneport.** One block: a box of wooden boards, a beehive gone mechanical, with a glass window front and back
+  (the front faces you when placed). Through it you see the wax filling up (gliding, like in Create's tanks) and
+  the modules standing in it; the drones leave through the top. It houses up to 4 Wax Drones and holds 4000 mB of wax; more throughput means more Droneports.
+  Use it with an empty hand to open its screen: the address on top, the drone and module slots (empty ones show
+  faintly what goes there), the wax, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
+  Type the port's address there, or name it with a name tag (or place a port item renamed in an anvil). Its network
+  is the one of the Stock Link on the packager next to it. Goggles show the address, network, drones home and out,
+  wax and modules. Breaking it drops everything in it.
+- **Wax Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
+  Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and you see
+  the stack it carries hanging below it. Back from a trip, a drone rests 10 s before it flies again.
+- **Modules.** The Droneport's upgrades: modules that go inside the port, one in each module slot. Use one on the
+  Droneport (or put it in its slot) and it shows on the port. They count for every drone of that port. Take one out in the
   screen.
-  - **Blaze Frame** (2 brass sheets, 2 magma cream): bees fly to and from the Nether.
-  - **Chorus Frame** (2 brass sheets, 2 phantom membranes, popped chorus fruit): bees fly to and from the End.
-  - **Compass Frame** (2 iron nuggets, a compass): bees find players, so the hive sends to `@PlayerName`.
-- **Honey.** Pipe in Create's honey, or use honey bottles and buckets on the hive. Every flight costs honey.
-- **Recipe.** Honeycomb, a precision mechanism, brass ingots, a beehive and a brass casing: bees that fly anywhere
-  are a brass-age machine.
-- **Sending.** A bee carries one stack. The hive takes packages from packagers next to it (only ones its bees can
-  take where they are addressed), from funnels and hoppers, or put in its screen, and sends a bee with each stack:
-  a package of 5 stacks takes 5 bees, one leaving every half second, and what's left waits until bees are back. Create packs an order at every
-  packager that holds part of it: for a package waiting at a packager on the hive's network that no hive is next
-  to, the hive sends a bee there for each stack, and it flies on from there.
-  - Address a package to another hive's address (`*` wildcards work as in Create). If several hives match, it
-    goes to one the sending hive's frames reach, then the nearest in the same dimension.
-  - Address it to `@PlayerName` to send it to a player (needs a Compass Frame). Hives only send to players, never
-    take from them. A player who moved to a dimension the bee can't reach gets nothing: the bee takes it back.
-- **Flight.** A bee grows out of the hive as honey and sets into brass, loops once around it while climbing and flies
+  - **Blaze Module** (2 brass sheets, 2 magma cream): drones fly to and from the Nether.
+  - **Chorus Module** (2 brass sheets, 2 phantom membranes, popped chorus fruit): drones fly to and from the End.
+  - **Compass Module** (2 iron nuggets, a compass): drones find players, so the port sends to `@PlayerName`.
+- **Wax.** Wax Drones burn Molten Wax: pipe it in, or empty a Molten Wax bucket on the port (honey doesn't go in).
+  Every flight costs wax.
+- **Recipe.** 2 brass sheets, a precision mechanism, 2 framed glass, a fluid tank and a brass casing: drones that
+  fly anywhere are a brass-age machine.
+- **Sending.** A drone carries one stack. The port takes packages from packagers next to it (only ones its drones can
+  take where they are addressed), from funnels and hoppers, or put in its screen, and sends a drone with each stack:
+  a package of 5 stacks takes 5 drones, one leaving every half second, and what's left waits until drones are back. Create packs an order at every
+  packager that holds part of it: for a package waiting at a packager on the port's network that no port is next
+  to, the port sends a drone there for each stack, and it flies on from there.
+  - Address a package to another port's address (`*` wildcards work as in Create). If several ports match, it
+    goes to one the sending port's modules reach, then the nearest in the same dimension.
+  - Address it to `@PlayerName` to send it to a player (needs a Compass Module). Ports only send to players, never
+    take from them. A player who moved to a dimension the drone can't reach gets nothing: the drone takes it back.
+- **Flight.** A drone grows out of the port as wax and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
-  honey dripping, buzzing (softly while it hovers). Every bee flies its own shape, up to 15% higher or lower and wider
-  or narrower than the next, so bees sent together don't fly one line. It comes in on a curve and slows down: on top of the target hive it drops the stack off and turns
+  wax dripping, buzzing (softly while it hovers). Every drone flies its own shape, up to 15% higher or lower and wider
+  or narrower than the next, so drones sent together don't fly one line. It comes in on a curve and slows down: on top of the target port it drops the stack off and turns
   back. At a player it hovers in front of them, turned to them, and waits ("Your order arrived" shows for a moment):
-  right click it with an empty hand to take the stack (sneaking, from every bee waiting for you). Bees for the same
-  player each fly to their own place in front of them and hover side by side. A bee heads for where the player looks, but turns after them slowly,
+  right click it with an empty hand to take the stack (sneaking, from every drone waiting for you). Drones for the same
+  player each fly to their own place in front of them and hover side by side. A drone heads for where the player looks, but turns after them slowly,
   so a glance round as it comes in doesn't swing its way in. Once there it holds still while they look around, so it
-  is easy to click; it follows only once they walk off, trailing well behind. After 20 seconds the bee puts the stack in the player's inventory itself (at their feet if it is full).
-  Only its own hive takes a bee in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
-  further away it goes out of sight in the sky in between. Bees from a hive with a Blaze Frame leave a trail of small
-  flames, with a Chorus Frame purple sparkles, and a portal swirl opens where a bee leaves for or comes from another
+  is easy to click; it follows only once they walk off, trailing well behind. After 20 seconds the drone puts the stack in the player's inventory itself (at their feet if it is full).
+  Only its own port takes a drone in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
+  further away it goes out of sight in the sky in between. Drones from a port with a Blaze Module leave a trail of small
+  flames, with a Chorus Module purple sparkles, and a portal swirl opens where a drone leaves for or comes from another
   dimension (to or from the Nether mostly flames). Growing and
-  shrinking (out of its hive, into it, into the sky or a portal) eases in and out hard.
-  - **Coats.** In the Nether a bee's brass glows red hot, in the End it is purpur. Going through a portal it changes
+  shrinking (out of its port, into it, into the sky or a portal) eases in and out hard.
+  - **Coats.** In the Nether a drone's brass glows red hot, in the End it is purpur. Going through a portal it changes
     coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
-  - **Around what is built.** If a block is in the way, the bee tries a higher arc, curving the other way, and
-    without the loop or the swoop. A hive (or packager) with its top covered lets bees out and in at an open side.
-  - **Through it, as honey.** Mechanical Bees run on honey: where nothing gets the bee clear (a hive under a roof, a
-    player in a shut room, something built in its way since it set off) it turns to honey just before, seeps through
-    the block and stays honey a moment on the other side before it sets back into brass. While it is honey, specks of
-    honey a pixel big come off it. It leaves a honey stain sprayed on the block's face where it went in and where it
+  - **Around what is built.** If a block is in the way, the drone tries a higher arc, curving the other way, and
+    without the loop or the swoop. A port (or packager) with its top covered lets drones out and in at an open side.
+  - **Through it, as wax.** Wax Drones run on wax: where nothing gets the drone clear (a port under a roof, a
+    player in a shut room, something built in its way since it set off) it turns to wax just before, seeps through
+    the block and stays wax a moment on the other side before it sets back into brass. While it is wax, specks of
+    wax a pixel big come off it. It leaves a wax stain sprayed on the block's face where it went in and where it
     came out (it fades after about 10 s), and a few drops. It sounds like it too: a deep wet squelch going in, a
-    slow gurgle while it seeps through, a higher one and a drip coming out. Bees always get there.
-- **Flight board.** A Display Link on an Apiary has the source Bee Flights: its bees out, soonest landing first, like
-  Create's train departure boards. On a Display Board each bee is a row: when it lands, where it flies (a hive's
-  address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per bee.
-- **Receiving.** What bees bring goes into the hive's arrived slots; funnels, hoppers and chutes take it out from
-  there. A hive with no room left sends the bee home with the stack, and the sending hive tries again later.
-  Redstone power closes a hive: it takes nothing while powered.
-- **Buzzer.** A pager for your hives (crafted from a Stock Link and a honeycomb). Use it on a hive to link it, up to
-  8 hives; sneak-use a hive to unlink it. Use it anywhere to open its screen, from any distance and dimension:
-  - **Order tab:** one stock of every linked hive's network together (two hives on the same network count it once),
-    the order, all their honey and bees, and Send to me with the flight time. You order items, not hives: each stack
-    comes from the nearest hive that has it and can fly to you, same dimension first; if one doesn't have enough, the
-    next adds the rest. Items only hives that can't reach you have are greyed out, with the reason (no Compass
-    Frame, no Blaze or Chorus Frame for the dimension you're in, no bee, the hive is gone or locked).
-  - **Hives tab:** every linked hive with its name, distance (or dimension), upgrades, honey and bees, and a cross to
+    slow gurgle while it seeps through, a higher one and a drip coming out. Drones always get there.
+- **Flight board.** A Display Link on a Droneport has the source Drone Flights: its drones out, soonest landing first, like
+  Create's train departure boards. On a Display Board each drone is a row: when it lands, where it flies (a port's
+  address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per drone.
+- **Receiving.** What drones bring goes into the port's arrived slots; funnels, hoppers and chutes take it out from
+  there. A port with no room left sends the drone home with the stack, and the sending port tries again later.
+  Redstone power closes a port: it takes nothing while powered.
+- **Buzzer.** A pager for your ports (crafted from a Stock Link and a honeycomb). Use it on a port to link it, up to
+  8 ports; sneak-use a port to unlink it. Use it anywhere to open its screen, from any distance and dimension:
+  - **Order tab:** one stock of every linked port's network together (two ports on the same network count it once),
+    the order, all their wax and drones, and Send to me with the flight time. You order items, not ports: each stack
+    comes from the nearest port that has it and can fly to you, same dimension first; if one doesn't have enough, the
+    next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no Compass
+    Module, no Blaze or Chorus Module for the dimension you're in, no drone, the port is gone or locked).
+  - **Ports tab:** every linked port with its name, distance (or dimension), modules, wax and drones, and a cross to
     unlink it from afar (or right click the row); hover a row for all of it.
-  - **In flight tab:** every bee of the linked hives that is out, to anyone: what it carries, from which hive to
-    where (a hive, a player, a packager to fetch from, or home), and when it gets there or that it waits.
+  - **In flight tab:** every drone of the linked ports that is out, to anyone: what it carries, from which port to
+    where (a port, a player, a packager to fetch from, or home), and when it gets there or that it waits.
   - Use (right click unless you bound it elsewhere) adds to the order, Attack (left click) takes away; tabs and
     buttons take either.
-  - While the screen is open, and a minute after, the hives and the blocks on their networks stay loaded, so ordering
+  - While the screen is open, and a minute after, the ports and the blocks on their networks stay loaded, so ordering
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
-  addresses the order to you, and the screen shows how long the bee takes, or why no bee can come.
+  addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
 - **Ponder.** Hold W over the Grease Syringe, a bucket of Molten Wax or an Encased Fan for scenes on bulk waxing and
-  greasing. The Apiary and Buzzer are in Create's High Logistics tag. (The Apiary's scenes come back after its
+  greasing. The Droneport and Buzzer are in Create's High Logistics tag. (The Droneport's scenes come back after its
   redesign.) Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
   "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
 - **JEI.** With JEI installed, two pages of our own. Bulk Waxing: one for each thing a fan through Molten Wax
@@ -93,9 +94,9 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** A banner over the first row: honey meeting slime, titled Sticky Situation. The row under it is
   left empty; the items start on the second row. Only the mod's own items, grouped in the order you use them: the
-  Apiary and what goes in it, the honey harvest, wax, cloning.
+  Droneport and what goes in it, the honey harvest, wax, cloning.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
-  it to a hive (or `@PlayerName`) and put a Pulse Timer in front of it: worker bees on a schedule, no extra block.
+  it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
 
 ## Honey
 
@@ -178,51 +179,51 @@ How beekeepers really do it: removable combs, a knife for the wax caps, a spinni
 
 ## Flight times
 
-A flight is a visible takeoff, a timer, and a visible landing, flown at the bee's own pace: a trip is never shorter
-than the bee takes to be seen taking off and landing (about 7 s to 9 s). A bee arriving at a hive nobody is near still
-delivers: the hive's chunk is loaded for a moment.
+A flight is a visible takeoff, a timer, and a visible landing, flown at the drone's own pace: a trip is never shorter
+than the drone takes to be seen taking off and landing (about 7 s to 9 s). A drone arriving at a port nobody is near still
+delivers: the port's chunk is loaded for a moment.
 
-| Trip | Time | Honey | Needs |
+| Trip | Time | Wax | Needs |
 |---|---|---|---|
 | Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks | - |
-| Into, out of or within the Nether | 30 s | 500 mB | Blaze Frame |
-| Into, out of or within the End | 40 s | 500 mB | Chorus Frame |
+| Into, out of or within the Nether | 30 s | 500 mB | Blaze Module |
+| Into, out of or within the End | 40 s | 500 mB | Chorus Module |
 | Between two other dimensions (mods) | 30 s | 500 mB | - |
-| To a player | as above | as above | Compass Frame too |
+| To a player | as above | as above | Compass Module too |
 
-On top of the trip, the stack the bee carries costs 25 mB. Over long distances bees are slower than a train (about
-16 blocks a second against a train's 28) but need no track: trains win long hauls, bees win short trips and orders
+On top of the trip, the stack the drone carries costs 25 mB. Over long distances drones are slower than a train (about
+16 blocks a second against a train's 28) but need no track: trains win long hauls, drones win short trips and orders
 to yourself.
 
-After delivering, the bee flies home the same way. If it can't deliver, because the player went offline or somewhere
-the bee can't fly, or the hive is full, closed or gone, it brings the stack back (and tells the player): it waits in
-the hive again, addressed as before, and the hive waits 10 s before sending again. A pickup at another packager costs the honey of both legs. Back home, a bee
+After delivering, the drone flies home the same way. If it can't deliver, because the player went offline or somewhere
+the drone can't fly, or the port is full, closed or gone, it brings the stack back (and tells the player): it waits in
+the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the wax of both legs. Back home, a drone
 rests 10 s before it flies again.
 
 The numbers are in `StickyConfig`.
 
 ## Replacing the placeholder art
 
-- Blockbench projects of the blocks and the Mechanical Bee, with their textures, are in `models/` (see its README).
-- Apiary: `assets/create_sticky/models/block/apiary.json` with
-  `textures/block/apiary_{side,top,bottom,front,glass}.png` (the placeholders come from `tools/apiary_textures.py`,
+- Blockbench projects of the blocks and the Wax Drone, with their textures, are in `models/` (see its README).
+- Droneport: `assets/create_sticky/models/block/droneport.json` with
+  `textures/block/droneport_{side,top,bottom,front,glass}.png` (the placeholders come from `tools/droneport_textures.py`,
   which never writes over a file that is there). The model faces north; the blockstate turns it. Front and back are
-  `apiary_front.png` round an open window, with a clear pane (`apiary_glass.png`) set 1 px in; inside, the walls
-  (2 px thick), the bottom board (3 px) and the rim (3 px) look inward. `ApiaryRenderer` draws the honey between the
+  `droneport_front.png` round an open window, with a clear pane (`droneport_glass.png`) set 1 px in; inside, the walls
+  (2 px thick), the bottom board (3 px) and the rim (3 px) look inward. `DroneportRenderer` draws the wax between the
   walls, just inside the panes, from the bottom board up to its level.
-- Frames in the hive: `models/block/apiary_{blaze_frame,chorus_frame,compass_frame}.json` (parts of the multipart
-  `blockstates/apiary.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
-  with `textures/block/hive_frame_{blaze,chorus,compass}.png`: the frame face on, its first two columns also its
+- Modules in the port: `models/block/droneport_{blaze_module,chorus_module,compass_module}.json` (parts of the multipart
+  `blockstates/droneport.json`), standing front to back, Blaze left, Chorus middle, Compass right seen from the front,
+  with `textures/block/droneport_module_{blaze,chorus,compass}.png`: the module face on, its first two columns also its
   ends seen through the glass.
-- Mechanical Bee: `textures/item/mechanical_bee.png`. The frame items: `textures/item/{blaze,chorus,compass}_frame.png`,
-  each its frame's block face (`hive_frame_<kind>.png`) held face-on with the top bar's lugs sticking out; after
-  repainting a face, `frame_item` in `tools/hive_textures.py` makes its item again. The Apiary screen:
-  `textures/gui/apiary.png` (176x214 of a 256x256 sheet; the slots sit where `ApiaryMenu` puts them). All written by
-  `tools/hive_textures.py`.
-- The flying Mechanical Bee is the vanilla bee recoloured as the game loads (`MechanicalBeeTextures`): every vanilla
-  bee colour (`textures/palettes/bee_key.png`) becomes the one in `textures/palettes/bee_mechanical.png`, both from
-  `tools/bee_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
-  `textures/entity/mechanical_bee/<vanilla name>.png` (for example `bee_angry.png`).
+- Wax Drone: `textures/item/wax_drone.png`. The module items: `textures/item/{blaze,chorus,compass}_module.png`,
+  each its module's block face (`droneport_module_<kind>.png`) held face-on with the top bar's lugs sticking out; after
+  repainting a face, `frame_item` in `tools/drone_textures.py` makes its item again. The Droneport screen:
+  `textures/gui/droneport.png` (176x214 of a 256x256 sheet; the slots sit where `DroneportMenu` puts them). All written by
+  `tools/drone_textures.py`.
+- The flying Wax Drone is the vanilla bee recoloured as the game loads (`WaxDroneTextures`): every vanilla
+  bee colour (`textures/palettes/drone_key.png`) becomes the one in `textures/palettes/drone_brass.png`, both from
+  `tools/drone_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings). Own textures win:
+  `textures/entity/wax_drone/<vanilla name>.png` (for example `bee_angry.png`).
 - Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
@@ -247,7 +248,7 @@ The numbers are in `StickyConfig`.
   bottom). The screen is the top 256x196; below it are the sprites (tab and open tab, Send to me hovered,
   the network lights, a Hives tab row's wax plate and its unlink cross), listed at the top of the tool, used by
   `BuzzerScreen`. The screen draws the rest: Create's
-  honey in the tank, moving as in the world, the drop running down the frame, a Mechanical Bee buzzing in the bee
+  honey in the tank, moving as in the world, the drop running down the frame, a Wax Drone buzzing in the bee
   cell (sitting still when none are at home) and the hives' frames.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
@@ -273,15 +274,15 @@ bash gradlew runClientGameTest -PhiddenTests         # scripted test + screensho
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Hive,FlightRoute   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # bees rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
-python3 -I tools/block_preview.py out.png create_sticky:apiary create:mechanical_press   # draw blocks, no game
+python3 -I tools/block_preview.py out.png create_sticky:droneport create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
 python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
-python3 -I tools/block_preview.py out.png create_sticky:apiary --views all            # every side, top and bottom
+python3 -I tools/block_preview.py out.png create_sticky:droneport --views all            # every side, top and bottom
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
-python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_sticky:honey_bit'
+python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_sticky:wax_bit'
                                                                     # a scene: entity, item and particles
-python3 -I tools/bee_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
+python3 -I tools/drone_palette.py --preview out.png      # the vanilla, Mechanical and honey bee
 ```
 
 `tools/block_preview.py` draws block models as the game does (blockstates, parents, rotations, UVs, side shading,

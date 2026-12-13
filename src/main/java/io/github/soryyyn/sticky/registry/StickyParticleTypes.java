@@ -7,15 +7,15 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class StickyParticleTypes {
-    /** A blob of honey a Mechanical Bee throws about as it squelches through a block. */
-    public static final SimpleParticleType HONEY_SPLAT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateSticky.asResource("honey_splat"), FabricParticleTypes.simple(false));
-    /** A stain of honey flat on a block's face, where a Mechanical Bee melted through it. */
-    public static final SimpleParticleType HONEY_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateSticky.asResource("honey_stain"), FabricParticleTypes.simple(true));
-    /** A speck of honey, a single pixel big, round a Mechanical Bee that has turned to honey. */
-    public static final SimpleParticleType HONEY_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateSticky.asResource("honey_bit"), FabricParticleTypes.simple(false));
+    /** A blob of wax a Wax Drone throws about as it melts through a block. */
+    public static final SimpleParticleType WAX_SPLAT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("wax_splat"), FabricParticleTypes.simple(false));
+    /** A stain of wax flat on a block's face, where a Wax Drone melted through it. */
+    public static final SimpleParticleType WAX_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("wax_stain"), FabricParticleTypes.simple(true));
+    /** A speck of wax, a single pixel big, round a Wax Drone that has melted. */
+    public static final SimpleParticleType WAX_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("wax_bit"), FabricParticleTypes.simple(false));
     /** A glint of wax on a greased machine: vanilla's waxing glow, in the wax palette. */
     public static final SimpleParticleType GREASE_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("grease_glint"), FabricParticleTypes.simple(false));

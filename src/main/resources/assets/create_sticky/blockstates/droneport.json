@@ -1,0 +1,156 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "blaze_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_blaze_module"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "chorus_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_chorus_module"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "compass_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_compass_module"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "blaze_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_blaze_module",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "chorus_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_chorus_module",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "compass_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_compass_module",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "blaze_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_blaze_module",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "chorus_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_chorus_module",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "compass_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_compass_module",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "blaze_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_blaze_module",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "chorus_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_chorus_module",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "compass_module": "true"
+      },
+      "apply": {
+        "model": "create_sticky:block/droneport_compass_module",
+        "y": 270
+      }
+    }
+  ]
+}
