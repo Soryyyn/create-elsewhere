@@ -23,33 +23,64 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
 6. ~~Drones: Droneport, Wax Drone, modules, blocked hatch, spring launch and drop-off, Molten Wax fuel~~ (built
    2026-12-13, see FEATURES.md). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
    tried and dropped. Not now: a shaft that winds the drones.
-7. Magmaworks: Gel Cubes (below).
+7. Oozeworks: Gel Cubes (below).
+8. Oozeworks: Slimeline power (below).
 
-## Magmaworks: Gel Cubes
+A Magmaworks section built on magma cream was planned and dropped on 2026-12-13, the same day: one item was too thin
+for a section of its own. Gel Cubes moved to Oozeworks and are made from slime. Magma cream stays in the Blaze Module
+recipe only.
 
-A magma cube is lava held together as a cube by its cream. Magma cream does that to any fluid. It gels the fluid into a
-cube that travels as an item. Create's packages carry items only, and a bucket holds 1000 mB and doesn't stack. A
-large Gel Cube holds as much as a fluid tank block.
+## Gel Cubes
 
-- **Gel Cube.** A spout pours a fluid onto magma cream on a depot or belt, and it sets into a cube of that fluid. Any
-  fluid works: water, honey, Molten Wax, Mysterious Ooze, lava (a lava cube looks like a small magma cube). One magma
-  cream per cube.
-- **Three sizes,** like magma cubes. The spout keeps pouring to grow it: small 1000 mB, medium 4000 mB, large 8000 mB.
-  One cube per stack.
-- **Emptying.** An item drain empties it. The skin pops and the magma cream is gone.
+Slime holds goo together as a cube. A Gel Cube does that to any fluid, so the fluid travels as an item. Create's
+packages carry items only, and a bucket holds 1000 mB and doesn't stack. A large Gel Cube holds as much as a fluid
+tank block.
+
+- **Slime Sheet.** A mechanical press presses a slimeball into a Slime Sheet.
+- **Empty Gel Cube.** 8 Slime Sheets in a ring, the middle slot empty.
+- **Filling.** A spout pours a fluid into an Empty Gel Cube on a depot or belt. Any fluid works: water, honey, Molten
+  Wax, Mysterious Ooze, lava (a lava cube looks like a small magma cube).
+- **Three sizes,** like slimes. The spout keeps pouring to grow it: small 1000 mB, medium 4000 mB, large 8000 mB. One
+  cube per stack.
+- **Emptying.** An item drain empties it. The skin pops and the Slime Sheets are gone.
 - **Only an item.** Placed or thrown, it does nothing.
-- **Looks.** See-through, the fluid's own texture inside, in the stacked slices of a magma cube. It wobbles on belts
-  and depots.
+- **Looks.** Like a slime: a see-through skin with the fluid, in its own texture, as the inner cube. It wobbles on
+  belts and depots.
 - **With the rest of the mod.** The Droneport takes Molten Wax cubes, so a port far away refuels by drone, with no
   pipes. The Cloning Chamber takes Mysterious Ooze cubes through a funnel on top. The Buzzer and stock tickers order
   cubes like any item.
-- **Creative tab.** A third section, Magmaworks, under a banner of its own in magma colours.
 - Real-world precedent: spherification in cooking (a liquid in a thin gel skin) and Notpla's Ooho water pods.
 - When building, check whether the spout's and the item drain's tanks are smaller than a cube. If they are, filling
   and emptying take several passes.
 
-Maybe later: a squash spring, a magma cube that a shaft squashes to store rotation and that gives it back as it springs
-out (an SU battery).
+## Slimeline power
+
+Create moves rotation only by shafts, belts and chains, and stores none of it. The Slimeline carries it far as
+pressure in Mysterious Ooze, and the Slime Accumulator stores it.
+
+- **Squeezer.** A shaft drives it, and it presses Mysterious Ooze into the Slimeline. On its own network it is a load,
+  like any machine. Pipe Mysterious Ooze into it to fill the line.
+- **Slimeline.** A see-through ooze hose that hangs between Slimeline Pylons like a powerline, the ooze pulsing along
+  it. It spans and branches at pylons like Create's chain conveyor. Filling it takes Mysterious Ooze (about 25 mB a
+  block to start with, in `StickyConfig`), so a long line costs a lot of ooze. Several Squeezers on one line add up.
+- **Loss.** A little: 1% per 64 blocks of line (in `StickyConfig`), so a 1000-block line loses about 15%. Ooze drips
+  from the lowest point of each span. Goggles show the stress going in and coming out.
+- **Ooze Engine.** At the far end it turns the pressure back into rotation, as a source on its own network. You set
+  its speed by scrolling, like a creative motor.
+- **Slime Accumulator.** Casing blocks filled with slime that join like fluid tanks, up to 3 x 3 wide and 6 high.
+  Height sets how much it stores, width how much it gives at once. It sits on a Slimeline, or with a Squeezer and an
+  Ooze Engine right next to it. It fills while more goes in than out and gives while less does, so it works while it
+  charges. Empty, it passes on what comes in.
+- **Looks.** A press plate on top squeezes the slime down as it fills, and the slime shows through a window: how low
+  the plate sits is the charge.
+- **Why separate networks.** Create's stress is used the moment it is made. A block that flips between load and
+  source on one network makes it recalculate all the time. The Squeezer and the Ooze Engine each sit on a network of
+  their own.
+- Real-world precedent: the London Hydraulic Power Company (1883 to 1977) piped pressurized water under the streets
+  to lifts, cranes and theatre stages, and stored it in accumulator towers.
+
+Maybe later: charged slime cubes that carry an accumulator's charge by belt, train or drone to an accumulator
+elsewhere, like battery swapping.
 
 ## Art to come
 
