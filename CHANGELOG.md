@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.17.0 - 2026-12-13
+
+**Wax Drones, cloning, and a lot less honey**
+
+- The Apiary and its bees are gone: bees, the Bee Cage, the bee variants and their spawn eggs, the Hive Link, Pollen, Royal Jelly, the Pollen Duster and the Carry On support. Worlds from 0.16.0 lose those blocks and items.
+- New **Droneport**, a brass block that sends packages by **Wax Drone** to other ports and to players, into the Nether and the End.
+  - It holds up to 4 drones and 4000 mB of Molten Wax. Every flight costs wax.
+  - Its screen has the address, the drone and module slots, the wax, 9 slots of packages waiting to go and 9 of what arrived.
+  - A drone carries one stack. It launches through the hatch on top, flies around what is built or seeps through it as wax, and drops the stack into the target port or hovers in front of the player.
+  - A block on the hatch or a redstone signal closes the port.
+  - The Droneport is crafted from 2 brass sheets, a precision mechanism, 2 framed glass, a fluid tank and a brass casing. A Wax Drone is crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb.
+- **Modules** plug into a Droneport: the **Blaze Module** flies to the Nether, the **Chorus Module** to the End, and the **Compass Module** to `@PlayerName`.
+- The **Buzzer** replaces the Hive Link. Its order tab is one stock across up to 8 linked ports, and each stack comes from the nearest port that can reach you. It also has a Ports tab and an In flight tab.
+- A Display Link on a Droneport lists its drones in flight, like Create's train departure boards.
+- The **Grease Syringe** replaces Honey Grease and the Grease Tube. It holds 5 coats, and a coat makes a machine need a quarter less stress for 30,000 turns. A worn machine takes a fresh coat. A spout fills the syringe with 250 mB of Molten Wax.
+- **Cloning**:
+  - The **Ooze Syringe** takes a sample from a mob (0.5 damage), up to 30 of one kind.
+  - A mixer makes 250 mB of **Mysterious Ooze** from a slime ball, an experience nugget and 250 mB of water.
+  - The **Cloning Chamber** is built in a mechanical crafter and takes a nether star. Set its mob with a full Ooze Syringe, pipe ooze in from the top and turn it from below. Like a spawner, it lets out 3 to 6 ooze copies at a time. Copies drop half the loot and a quarter of the experience.
+- Bulk Waxing blows through Molten Wax instead of a honeycomb block.
+- You can swim in Molten Wax, but it is thick: Slowness II, and you sink slowly.
+- The Wax Recorder starts recording at the first button press. To stop, switch to another hotbar slot and click the Recorder.
+- Removed: the Honey Blob (Create's dough slimeball recipe is back), the Honey Look pack, Beeswax Polish, Patina Spray and the Slime Rebounder.
+- The creative tab holds only the mod's items, in two sections: Waxworks and Oozeworks.
+- JEI has pages for Bulk Waxing and Cloning.
+- The art for the new items and blocks is placeholder.
+
 ## 0.16.0 - 2026-12-09
 
 **Honey sticks, slime bounces, and wax**
