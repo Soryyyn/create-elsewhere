@@ -11,7 +11,9 @@ A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built
   this session.
 - **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only new test classes
   and the ones whose tests use the feature you changed. Leave the rest out. Screenshots land in
-  `build/run/clientGameTest/screenshots`. The full suite (about 10 minutes) runs once, before a release, with `bash gradlew runServerSmoke` (a dedicated server boots with the mod and stops, about 10 s).
+  `build/run/clientGameTest/screenshots`. The full suite runs on GitHub Actions on every push to `main` (`.github/workflows/tests.yml`, about 12 minutes:
+  `runServerSmoke`, where a dedicated server boots with the mod and stops, then every client game test); `/bump`
+  waits for it.
 - **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
   components and tags, tests, tools and docs. Search the old name before you finish; none of it stays. Worlds made

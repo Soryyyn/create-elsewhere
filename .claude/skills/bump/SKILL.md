@@ -1,6 +1,6 @@
 ---
 name: bump
-description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, run the full test suite on a clean checkout, tag, add the notes to CHANGELOG.md, and publish a GitHub pre-release with the jar and the notes. Use when the user types /bump or asks to release, cut or publish a new version.
+description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, wait for the full test suite on GitHub Actions, tag, add the notes to CHANGELOG.md, and publish a GitHub pre-release with the jar and the notes. Use when the user types /bump or asks to release, cut or publish a new version.
 ---
 
 # Release a new version
@@ -13,8 +13,8 @@ The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title 
 `create-sticky-situation-26.3-<version>.jar` is attached. The same notes go on top of `CHANGELOG.md` in the root,
 under `## <version> - <date>`, newest first.
 
-The user's unfinished art sits uncommitted in the tree, so tests and the jar come from a clean worktree of the
-commit, never from the working tree.
+The user's unfinished art sits uncommitted in the tree, so the jar comes from a clean worktree of the commit, never
+from the working tree. The tests run on GitHub Actions (`.github/workflows/tests.yml`) on every push to `main`.
 
 ## 1. Check
 
@@ -44,24 +44,25 @@ Write the notes from the commits since the last tag (read their bodies, and `REA
 Run the `unslop` skill over the notes. Then show the user the version, the tag and the notes, and **wait for their
 OK**. Apply their changes to the notes first. From here on it runs without asking.
 
-## 3. Test a clean checkout
+## 3. Wait for the tests on GitHub Actions
 
-In the background (Bash `run_in_background: true`, so it shows under `/tasks`), about 10 minutes:
+Push `main` (if it is ahead), then wait for the `Tests` run of that commit, in the background (Bash
+`run_in_background: true`, so it shows under `/tasks`). A run takes about 12 minutes; one that already finished
+returns at once.
 
 ```bash
-cd "$(git rev-parse --show-toplevel)" \
-  && wt="$TMPDIR/sticky-release" \
-  && { git worktree remove --force "$wt" 2>/dev/null; true; } \
-  && git worktree add --detach "$wt" HEAD \
-  && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
-  && cd "$wt" \
-  && bash gradlew runServerSmoke runClientGameTest -PhiddenTests > "$TMPDIR/sticky-release-tests.log" 2>&1
+cd "$(git rev-parse --show-toplevel)" && git push -q origin main && sha=$(git rev-parse HEAD) \
+  && for i in $(seq 30); do
+       id=$(gh run list --workflow tests.yml --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId')
+       [ -n "$id" ] && break; sleep 2
+     done \
+  && gh run watch "$id" --exit-status --interval 60 > /dev/null; gh run view "$id" --json conclusion,url -q '"\(.conclusion) \(.url)"'
 ```
 
-Don't poll: wait for the task notification. If it fails, stop: report the failing test or error from the log
-(`grep -E 'FAILED|Exception|Caused by|BUILD' "$TMPDIR/sticky-release-tests.log" | tail -20`) and the screenshots
-under `$TMPDIR/sticky-release/build/run/clientGameTest/screenshots`. Nothing is committed, tagged or pushed. Leave
-the worktree for the user to look at.
+Don't poll: wait for the task notification. Go on only on `success`. If it failed, stop: report the failing test
+from `gh run view <id> --log-failed | grep -E 'FAILED|Caused by|BUILD' | tail -20`, and get the screenshots with
+`gh run download <id> -n screenshots -D "$TMPDIR/ci-screenshots"`. Nothing is committed or tagged. If it was
+cancelled, a newer push to `main` replaced it: wait for that commit's run instead.
 
 ## 4. Bump, build, tag, publish
 
@@ -89,7 +90,8 @@ Then build the jar from that commit in the worktree, tag, push and publish:
 ```bash
 cd "$(git rev-parse --show-toplevel)" \
   && wt="$TMPDIR/sticky-release" && v=0.17.0 && tag="v0.17.0+26.3" \
-  && git -C "$wt" checkout --detach "$(git rev-parse HEAD)" \
+  && { git worktree remove --force "$wt" 2>/dev/null; true; } \
+  && git worktree add --detach "$wt" HEAD \
   && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
   && (cd "$wt" && bash gradlew build -q) \
   && git tag "$tag" \
