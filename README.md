@@ -101,8 +101,8 @@ Private, All Rights Reserved. The models and textures in here are placeholders.
   waxes, drawn like Create's bulk washing. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Sticky (the Droneport and what goes in it, the
-  honey harvest, wax), then Slimey (cloning). The rows under the banners are left empty; each section
+- **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
+  the honey harvest, wax), then Oozeworks (cloning). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -269,7 +269,7 @@ The numbers are in `StickyConfig`.
 - Creative tab banners: `textures/gui/creative_banner_honey.png` and `creative_banner_ooze.png`, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Sticky" in honey and "Slimey" in ooze
+  one). The titles are drawn over them by `CreativeBanner`, "Waxworks" in honey and "Oozeworks" in ooze
   (`create_sticky.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).

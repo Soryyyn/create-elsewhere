@@ -1,7 +1,7 @@
 {
   "itemGroup.create_sticky": "Create: Sticky Situation",
-  "create_sticky.creative_banner.honey": "Sticky",
-  "create_sticky.creative_banner.ooze": "Slimey",
+  "create_sticky.creative_banner.honey": "Waxworks",
+  "create_sticky.creative_banner.ooze": "Oozeworks",
   "block.create_sticky.droneport": "Droneport",
   "block.create_sticky.droneport.tooltip.summary": "Home of up to 4 _Wax Drones_. Each drone flies _one stack_ to the _Droneport_ or _player_ on a package's address.",
   "block.create_sticky.droneport.tooltip.condition1": "Next to a packager",

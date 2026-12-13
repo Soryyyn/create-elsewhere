@@ -14,8 +14,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The banners over the mod's creative tab, one over each section: honey ("Sticky" in honey) over the first row, ooze
- * ("Slimey" in ooze) over the row before the ooze items. The rows under them are kept empty
+ * The banners over the mod's creative tab, one over each section: honey ("Waxworks" in honey) over the first row,
+ * ooze ("Oozeworks" in ooze) over the row before the ooze items. The rows under them are kept empty
  * (CreativeBannerPickerMixin), the banners drawn over them (CreativeBannerScreenMixin); they scroll with their rows.
  * Art: {@code textures/gui/creative_banner_honey.png} and {@code creative_banner_ooze.png}, 162x18, their slot-like
  * border painted in.
