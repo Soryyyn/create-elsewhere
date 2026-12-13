@@ -1,6 +1,6 @@
 # Create: Sticky Situation
 
-A Create addon for Fabric 26.3 (Create Fly). `README.md` describes what is built, `IDEAS.md` what is not yet. For
+A Create addon for Fabric 26.3 (Create Fly). `FEATURES.md` describes what is built, `IDEAS.md` what is not yet. For
 26.3, Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
 
 ## Working in this repo

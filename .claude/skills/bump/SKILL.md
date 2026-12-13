@@ -32,7 +32,7 @@ uncommitted changes, or there are no commits since the last tag. Ahead of `origi
 
 Work out the new version and tag from `gradle.properties` (`mod_version`, `minecraft_version`).
 
-Write the notes from the commits since the last tag (read their bodies, and `README.md` for names), to
+Write the notes from the commits since the last tag (read their bodies, and `FEATURES.md` for names), to
 `$TMPDIR/sticky-release-notes.md`. Match the earlier releases (`gh release view <last tag>`):
 
 - First line: a bold headline naming the theme, e.g. `**Honey sticks, slime bounces, and wax**`.
