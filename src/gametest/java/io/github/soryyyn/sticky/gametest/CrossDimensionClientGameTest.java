@@ -121,14 +121,15 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 "no drone flies to the End without Chorus Module: flights " + DroneFlights.get(s).size()));
             server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.CHORUS_MODULE));
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 40, "the drone leaves for the End");
-            long[] left = new long[1];
-            server.runOnServer(s -> left[0] = DroneFlights.now(s));
+            long[] left = new long[2];
+            server.runOnServer(s -> leaves(s, left));
             waitUntil(context, server, s -> arrived(port(s, Level.END, OUTPOST), Items.GOLD_INGOT) == 5, 840,
                 "the gold arrives in the End port");
             server.runOnServer(s -> {
                 long took = DroneFlights.now(s) - left[0];
                 int trip = StickyConfig.END_TICKS;
-                check(took >= trip - 10 && took <= trip + 20, "End trip takes " + trip + " ticks: " + took);
+                check(onTime(trip, left[1], took), "End trip takes " + trip + " ticks (this drone " + left[1]
+                    + "): " + took);
             });
             waitUntil(context, server, s -> port(s, Level.OVERWORLD, HOME).drones() == 1, 840,
                 "the drone flies back out of the End");
@@ -154,14 +155,14 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.BLAZE_MODULE));
             // the drone may still rest from the End trip (10 s)
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "the drone leaves for the Nether");
-            server.runOnServer(s -> left[0] = DroneFlights.now(s));
+            server.runOnServer(s -> leaves(s, left));
             waitUntil(context, server, s -> DroneFlights.get(s).from(GlobalPos.of(Level.OVERWORLD, HOME)).stream()
                 .anyMatch(DroneFlight::waiting), 640, "the drone waits in front of the player in the Nether");
             server.runOnServer(s -> {
                 long took = DroneFlights.now(s) - left[0];
                 int trip = StickyConfig.NETHER_TICKS;
-                check(took >= trip - 10 && took <= trip + 20, "trip to the Nether player takes " + trip + " ticks: "
-                    + took);
+                check(onTime(trip, left[1], took), "trip to the Nether player takes " + trip + " ticks (this drone "
+                    + left[1] + "): " + took);
             });
             // left alone, it gives them the stack after waiting
             waitUntil(context, server, s -> holds(player(s), Items.DIAMOND), StickyConfig.PLAYER_WAIT_TICKS + 20,
@@ -255,6 +256,20 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             if (port.inventory.getItem(slot).is(item))
                 count += port.inventory.getItem(slot).getCount();
         return count;
+    }
+
+    /** When the home port's only drone left, and how many ticks its trip is planned to take. */
+    private static void leaves(MinecraftServer server, long[] left) {
+        left[0] = DroneFlights.now(server);
+        left[1] = DroneFlights.get(server).from(GlobalPos.of(Level.OVERWORLD, HOME)).getFirst().end() - left[0];
+    }
+
+    /**
+     * Whether a trip to another dimension took its planned time: the dimension's time, or longer when the drone needs
+     * longer to be seen taking off and landing (each drone flies its own shape, up to 15% bigger).
+     */
+    static boolean onTime(int trip, long planned, long took) {
+        return planned >= trip - 10 && took >= planned - 10 && took <= planned + 20;
     }
 
     private static boolean holds(ServerPlayer player, Item item) {

@@ -412,8 +412,11 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 "no drone flies to the Nether without Blaze Module: flights " + DroneFlights.get(s).size()));
             server.runOnServer(s -> use(s, MAIN, new ItemStack(StickyItems.BLAZE_MODULE), Direction.UP));
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "with them, a drone leaves for the Nether");
-            long[] left = new long[1];
-            server.runOnServer(s -> left[0] = DroneFlights.now(s));
+            long[] left = new long[2];
+            server.runOnServer(s -> {
+                left[0] = DroneFlights.now(s);
+                left[1] = DroneFlights.get(s).from(GlobalPos.of(Level.OVERWORLD, MAIN)).getFirst().end() - left[0];
+            });
             droneShot(context, server, new AABB(MAIN).inflate(8, 30, 8), null, "drone_close");
             waitUntil(context, server, s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
@@ -423,7 +426,8 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 long took = DroneFlights.now(s) - left[0];
                 int trip = StickyConfig.NETHER_TICKS;
-                check(took >= trip - 10 && took <= trip + 20, "Nether trip takes " + trip + " ticks: " + took);
+                check(CrossDimensionClientGameTest.onTime(trip, left[1], took), "Nether trip takes " + trip
+                    + " ticks (this drone " + left[1] + "): " + took);
             });
 
             // ordering to yourself at a stock ticker: the "@" button, what the port lacks, the time, the delivery
