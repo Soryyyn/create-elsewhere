@@ -20,6 +20,10 @@ public final class StickyParticleTypes {
     public static final SimpleParticleType GREASE_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("grease_glint"), FabricParticleTypes.simple(false));
 
+    /** A drop of ooze, a single pixel big, falling from a Slimeline while charge goes along it. */
+    public static final SimpleParticleType OOZE_DRIP = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateSticky.asResource("ooze_drip"), FabricParticleTypes.simple(false));
+
     private StickyParticleTypes() {
     }
 

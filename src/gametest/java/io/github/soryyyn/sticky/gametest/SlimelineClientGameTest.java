@@ -172,6 +172,18 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> look(player(s), new Vec3(30, Y1 + 5, 30), new Vec3(30, Y1 + POST, 0)));
             context.waitTicks(30);
             context.takeScreenshot("slimeline");
+            // close to the hose from B to C while it carries: it drips
+            server.runOnServer(s -> look(player(s), new Vec3(45, Y1 + POST - 1.2, 3.5), new Vec3(45, Y1 + POST - 0.4, 0)));
+            context.waitTicks(30);
+            context.takeScreenshot("slimeline_close");
+            // a drop lives under a second: look for one over 5 seconds
+            context.runOnClient(mc -> mc.particleEngine.clearParticles());
+            int dripping = 0;
+            for (int tick = 0; tick < 100 && dripping == 0; tick++) {
+                context.waitTicks(1);
+                dripping = context.computeOnClient(SlimelineClientGameTest::particles);
+            }
+            check(dripping > 0, "a hose that carries drips");
 
             // cutting a hose stops it; the items come back
             server.runOnServer(s -> {
@@ -186,6 +198,14 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(10);
             check(server.computeOnServer(s -> drill(s).getSpeed() == 0), "cut off, the drill stops");
+            context.waitTicks(25);
+            context.runOnClient(mc -> mc.particleEngine.clearParticles());
+            int idle = 0;
+            for (int tick = 0; tick < 100 && idle == 0; tick++) {
+                context.waitTicks(1);
+                idle = context.computeOnClient(SlimelineClientGameTest::particles);
+            }
+            check(idle == 0, "with nothing going along it, the hose left does not drip");
 
             // a broken pylon drops its hoses' Slimelines, and the Squeezer on it
             server.runOnServer(s -> s.overworld().removeBlock(A, false));
@@ -254,6 +274,12 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
             if (player.getInventory().getItem(i).is(StickyItems.SLIMELINE))
                 count += player.getInventory().getItem(i).getCount();
         return count;
+    }
+
+    /** How many particles the client shows (all kinds: the test scene makes no others). */
+    private static int particles(Minecraft mc) {
+        String count = mc.particleEngine.countParticles();
+        return Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
     }
 
     private static SlimelinePylonBlockEntity pylon(MinecraftServer s, BlockPos pos) {

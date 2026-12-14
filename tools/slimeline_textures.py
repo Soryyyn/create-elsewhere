@@ -8,8 +8,8 @@
 - textures/block/ooze_engine_side.png: copper casing with glowing ooze vents.
 - textures/block/slimeline_pylon_socket.png: the ooze socket on top of a Slimeline Pylon, the hoses hang from it.
 - textures/item/slimeline.png: a coil of see-through ooze hose.
-- textures/entity/slimeline.png: the hose as the pylon renderer draws it, 16x32: the top half full of ooze, the bottom
-  half empty (see-through); four faces across, one block along.
+- textures/entity/slimeline.png: the hose as the pylon renderer draws it, a pixel across: one flat ooze colour.
+- textures/particle/ooze_drip_{0,1}.png: a drop of ooze dripping from a Slimeline that carries charge, 2x2.
 
 The fronts and backs are Create's copper casing, by reference in the models. It skips a texture that is already there
 (it may have been repainted) unless --force. Run: python3 -I tools/slimeline_textures.py"""
@@ -130,19 +130,18 @@ def slimeline_item():
 
 
 def slimeline_hose():
-    """Top half the ooze (see-through green, a light streak), bottom half the empty hose (faint glass)."""
-    img = [[CLEAR] * 16 for _ in range(32)]
-    for y in range(32):
-        for x in range(16):
-            face = x % 4
-            if y < 16:
-                c = OOZE[4] if face == 1 else OOZE[3] if face == 2 else OOZE[2]
-                if (y + x // 4 * 5) % 9 == 0:
-                    c = OOZE[5]
-                img[y][x] = c[:3] + (200,)
-            else:
-                img[y][x] = (210, 236, 226, 110) if face == 1 else (150, 190, 175, 80)
-    return img
+    """One flat ooze colour (the renderer's lighting shades the faces)."""
+    return [[OOZE[2]] * 16 for _ in range(16)]
+
+
+def ooze_drip_0():
+    """A drop, lit at its top left."""
+    return [[OOZE[4], OOZE[2]], [OOZE[2], OOZE[1]]]
+
+
+def ooze_drip_1():
+    """A darker drop."""
+    return [[OOZE[3], OOZE[2]], [OOZE[1], OOZE[1]]]
 
 
 def main():
@@ -150,7 +149,8 @@ def main():
     for name, make in (('block/slime_accumulator_side', accumulator_side),
                        ('block/slime_accumulator_top', accumulator_top), ('block/squeezer_side', squeezer_side),
                        ('block/ooze_engine_side', engine_side), ('block/slimeline_pylon_socket', pylon_socket),
-                       ('item/slimeline', slimeline_item), ('entity/slimeline', slimeline_hose)):
+                       ('item/slimeline', slimeline_item), ('entity/slimeline', slimeline_hose),
+                       ('particle/ooze_drip_0', ooze_drip_0), ('particle/ooze_drip_1', ooze_drip_1)):
         path = os.path.join(TEXTURES, name + '.png')
         if os.path.exists(path) and not force:
             print('kept', path)

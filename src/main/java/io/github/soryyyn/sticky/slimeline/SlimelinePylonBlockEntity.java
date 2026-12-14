@@ -7,13 +7,13 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.sticky.StickyConfig;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyItems;
+import io.github.soryyyn.sticky.registry.StickyParticleTypes;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -118,6 +118,8 @@ public class SlimelinePylonBlockEntity extends SmartBlockEntity {
 
     private final Map<BlockPos, Hose> hoses = new LinkedHashMap<>();
     private Report report = Report.NONE;
+    /** The flow (SU) at which a hose drips its usual amount. */
+    private static final double DRIP_SU = 2048;
     private boolean syncPending;
     private int syncCooldown;
 
@@ -150,14 +152,6 @@ public class SlimelinePylonBlockEntity extends SmartBlockEntity {
     public static Vec3 along(Vec3 from, Vec3 to, double t) {
         double sag = from.distanceTo(to) * SAG;
         return from.lerp(to, t).subtract(0, sag * 4 * t * (1 - t), 0);
-    }
-
-    /** How far along (0 to 1) a hose from {@code from} to {@code to} hangs lowest. */
-    public static double lowest(Vec3 from, Vec3 to) {
-        double sag = from.distanceTo(to) * SAG;
-        if (sag <= 0)
-            return 0.5;
-        return Math.clamp(0.5 - (to.y - from.y) / (8 * sag), 0, 1);
     }
 
     /** Slimeline items a hose of this length takes. */
@@ -270,15 +264,20 @@ public class SlimelinePylonBlockEntity extends SmartBlockEntity {
         }
     }
 
-    /** Client: now and then ooze drips from the low point of the full hoses this end draws. */
+    /**
+     * Client: while charge goes along its line, ooze drips from the full hoses this end draws, anywhere along them:
+     * about one drop a second for every 8 blocks of hose at a Squeezer's 2048 SU, from half that to twice as many.
+     */
     private void drip() {
+        if (!report.flowing())
+            return;
+        double strength = Math.clamp(Math.max(report.in(), report.out()) / DRIP_SU, 0.5, 2);
         for (Hose hose : hoses.values()) {
-            if (!draws(hose) || !hose.full() || level.getRandom().nextInt(60) != 0)
+            if (!draws(hose) || !hose.full() || level.getRandom().nextDouble() >= hose.length() / 160 * strength)
                 continue;
-            Vec3 from = socket(worldPosition);
-            Vec3 to = socket(worldPosition.offset(hose.offset()));
-            Vec3 low = along(from, to, lowest(from, to));
-            level.addParticle(ParticleTypes.ITEM_SLIME, low.x, low.y - 0.12, low.z, 0, 0, 0);
+            Vec3 at = along(socket(worldPosition), socket(worldPosition.offset(hose.offset())),
+                level.getRandom().nextDouble());
+            level.addParticle(StickyParticleTypes.OOZE_DRIP, at.x, at.y - 1 / 32.0, at.z, 0, 0, 0);
         }
     }
 

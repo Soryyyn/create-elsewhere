@@ -183,12 +183,13 @@ slime and keeps it until it is used. The Slimeline carries it far as ooze pressu
   line. Goggles show its hoses, the line's length, what is on it, what goes in, comes out and is lost, and the ooze
   still needed to fill it. Contraptions can't move it.
 - **Slimeline** (4 from a glass pane and 2 slimeballs). Use it on a pylon, then on another up to 32 blocks away: it
-  hangs a see-through hose between them, sagging a little (3% of its length), for one Slimeline per 4 blocks. The same
+  hangs a hose between them, one pixel thick and one ooze-green colour, sagging a little (3% of its length), for one
+  Slimeline per 4 blocks. The same
   on two joined pylons takes the hose down and gives the Slimelines back; sneak-use elsewhere to let go of the first
   pylon. A hose carries once a Squeezer on its line has filled it with 25 mB of Mysterious Ooze a block: it fills
-  from the end the ooze comes in at, green where it holds ooze, clear where it is empty. A full hose drips slime from
-  its lowest point, and the ooze pulses along it while it carries. A broken pylon drops its hoses' Slimelines; their
-  ooze is lost.
+  from the end the ooze comes in at. While charge goes along its line, drops of ooze, a pixel each, hang from the hose
+  and fall, anywhere along it: about one a second per 8 blocks at 2048 SU, from half that to twice as many with the
+  flow. A broken pylon drops its hoses' Slimelines; their ooze is lost.
 - **The line.** Accumulators and pylons joined by full hoses make one line; each Squeezer and Engine belongs to the
   one it sits on. With accumulators on it, each Squeezer presses into its nearest accumulators that have room and each
   Engine draws from its nearest that hold charge. Without, what the Squeezers press goes straight to the Engines, and
@@ -277,9 +278,9 @@ The numbers are in `StickyConfig`.
   copper casing (by reference) on the front and back; the half shaft at the front is Create's. The press plate in the
   accumulator is Create's copper casing. Slimeline Pylon: `models/block/slimeline_pylon.json` (Create's copper casing
   base, andesite casing post) with `textures/block/slimeline_pylon_socket.png` on the socket. Slimeline item:
-  `textures/item/slimeline.png`. The hose: `textures/entity/slimeline.png`, 16x32, drawn by `SlimelinePylonRenderer`:
-  the top half is the ooze, the bottom half the empty hose, four faces of 4 pixels across, one block along (keep it
-  see-through). Placeholders from `tools/slimeline_textures.py`, which keeps repainted ones.
+  `textures/item/slimeline.png`. The hose: `textures/entity/slimeline.png`, one flat colour, drawn by
+  `SlimelinePylonRenderer` as a tube one pixel across. The drops: `textures/particle/ooze_drip_{0,1}.png` (2x2,
+  `OozeDripParticle`). Placeholders from `tools/slimeline_textures.py`, which keeps repainted ones.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
