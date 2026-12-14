@@ -137,7 +137,7 @@ public class EndBlocksClientGameTest implements FabricClientGameTest {
             "Umbra Grass mined with a pickaxe drops End stone");
         check(failures, dropsOnly(Block.getDrops(grass, level, pos, null, null, silk), ElsewhereItems.UMBRA_GRASS),
             "Umbra Grass mined with silk touch drops itself");
-        for (Block block : List.of(ElsewhereBlocks.GLOAM_STAINED_END_STONE, ElsewhereBlocks.VESTIGE_BLOCK,
+        for (Block block : List.of(ElsewhereBlocks.VESTIGE_BLOCK,
             ElsewhereBlocks.VESTIGE_PILLAR, ElsewhereBlocks.CRACKED_VESTIGE_BRICKS, ElsewhereBlocks.CARVED_VESTIGE,
             ElsewhereBlocks.VESTIGE_BRICK_WALL))
             check(failures, dropsOnly(Block.getDrops(block.defaultBlockState(), level, pos, null, null, pickaxe),
@@ -174,7 +174,7 @@ public class EndBlocksClientGameTest implements FabricClientGameTest {
 
     /** Every block on End stone in a row, labelled, in daylight. */
     private static void screenshot(ClientGameTestContext context, TestServerContext server) {
-        List<String> ids = List.of("umbra_grass", "gloam_stained_end_stone", "vestige_block", "vestige_pillar",
+        List<String> ids = List.of("umbra_grass", "vestige_block", "vestige_pillar",
             "vestige_stairs", "vestige_slab", "vestige_bricks", "vestige_brick_stairs", "vestige_brick_slab",
             "vestige_brick_wall", "cracked_vestige_bricks", "carved_vestige");
         server.runCommand("fill -14 " + (Y + 1) + " -6 40 " + (Y + 6) + " 10 minecraft:air");

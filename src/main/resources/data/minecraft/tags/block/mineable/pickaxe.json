@@ -12,7 +12,6 @@
     "create_elsewhere:vestige_brick_wall",
     "create_elsewhere:cracked_vestige_bricks",
     "create_elsewhere:carved_vestige",
-    "create_elsewhere:umbra_grass",
-    "create_elsewhere:gloam_stained_end_stone"
+    "create_elsewhere:umbra_grass"
   ]
 }

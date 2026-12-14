@@ -150,8 +150,6 @@ its ruins and its Gloam pools come later.
   Grass in the 3x3x3 around it turns it to grass; bone meal on the grass turns one End stone next to it. Either needs
   an open top (a block that lets light through). Covered by a block that keeps the light out, it turns back to End
   stone on a random tick. Without silk touch it drops End stone.
-- **Gloam-stained End stone.** End stone with Gloam soaked into it, for around the pools. Decorative, drops itself,
-  no recipe yet.
 
 ## Gel Cubes
 
@@ -248,8 +246,7 @@ The numbers are in `ElsewhereConfig`.
   `vestige_pillar_top.png` (purpur pillar), `vestige_bricks.png` (End stone bricks), `cracked_vestige_bricks.png`
   (cracked stone bricks), `carved_vestige.png` (chiseled stone bricks, the carved ring in Gloam's sky streak
   `8BDCF7`), all on Vestige's stone ramp; `umbra_grass.png` (top, from crimson nylium) and `umbra_grass_side.png`
-  (End stone with the nylium side's edge) on the grass ramp; `gloam_stained_end_stone.png` (End stone with blots of
-  Gloam's dark ramp). Placeholders from `tools/vestige_textures.py` (keeps repainted ones). The models use vanilla's
+  (End stone with the nylium side's edge) on the grass ramp. Placeholders from `tools/vestige_textures.py` (keeps repainted ones). The models use vanilla's
   parents (cube_all, cube_column, cube_bottom_top, stairs, slab, wall).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint

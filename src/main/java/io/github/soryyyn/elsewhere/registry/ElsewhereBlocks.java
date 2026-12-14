@@ -62,9 +62,6 @@ public final class ElsewhereBlocks {
     /** The biome's ground: End stone with grass on top, like nylium. */
     public static final UmbraGrassBlock UMBRA_GRASS = register("umbra_grass", UmbraGrassBlock::new,
         endStone().mapColor(MapColor.WARPED_NYLIUM).sound(SoundType.NYLIUM).randomTicks());
-    /** End stone with Gloam soaked into it, round the Gloam pools. */
-    public static final Block GLOAM_STAINED_END_STONE = register("gloam_stained_end_stone", Block::new,
-        endStone().mapColor(MapColor.COLOR_PURPLE));
 
     public static void register() {
     }

@@ -35,7 +35,7 @@ public final class ElsewhereCreativeTab {
 
     /** The End's blocks: its ground, then the Vestige ruin stone. */
     public static final List<ItemLike> ELSEWHERE = List.of(
-        ElsewhereItems.UMBRA_GRASS, ElsewhereItems.GLOAM_STAINED_END_STONE,
+        ElsewhereItems.UMBRA_GRASS,
         ElsewhereItems.VESTIGE_BLOCK, ElsewhereItems.VESTIGE_STAIRS, ElsewhereItems.VESTIGE_SLAB,
         ElsewhereItems.VESTIGE_PILLAR, ElsewhereItems.VESTIGE_BRICKS, ElsewhereItems.VESTIGE_BRICK_STAIRS,
         ElsewhereItems.VESTIGE_BRICK_SLAB, ElsewhereItems.VESTIGE_BRICK_WALL, ElsewhereItems.CRACKED_VESTIGE_BRICKS,

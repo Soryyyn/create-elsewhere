@@ -21,7 +21,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
     /** The End's blocks, in the creative tab's order. */
-    private static final List<String> END_BLOCKS = List.of("umbra_grass", "gloam_stained_end_stone", "vestige_block",
+    private static final List<String> END_BLOCKS = List.of("umbra_grass", "vestige_block",
         "vestige_stairs", "vestige_slab", "vestige_pillar", "vestige_bricks", "vestige_brick_stairs",
         "vestige_brick_slab", "vestige_brick_wall", "cracked_vestige_bricks", "carved_vestige");
 

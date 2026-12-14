@@ -7,13 +7,11 @@ the darkest shade, and so on):
   ring (the darkest pixels inside the border) in Gloam's sky streak 8BDCF7.
 - Umbra Grass onto the grass ramp of palettes/vestige.gpl: umbra_grass.png (top) from crimson nylium,
   umbra_grass_side.png the End stone with the nylium side's edge on top.
-- gloam_stained_end_stone.png: End stone with blots of Gloam's dark ramp (palettes/gloam.gpl) soaked into it.
 
 Reads them from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it may
 have been repainted) unless --force. Run: python3 -I tools/vestige_textures.py [--force] [--jar client.jar]"""
 import argparse
 import os
-import random
 import sys
 import zipfile
 
@@ -29,8 +27,6 @@ JAR = os.path.expanduser('~/.gradle/caches/fabric-loom/26.3/minecraft-client.jar
 STONE = [0x161B1E, 0x272F32, 0x41494D, 0x5E6762, 0x7C857F]
 GRASS = [0x33394A, 0x3E5862, 0x4F757F, 0x5E8A93, 0x76A3AE, 0x93BCCB]
 GLOW = 0x8BDCF7
-# palettes/gloam.gpl: the dark ramp
-GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
 
 
 def luma(px):
@@ -73,25 +69,6 @@ def grass_side(nylium_side, netherrack, end_stone):
     return [[grass[y][x] if (x, y) in edge else end_stone[y][x] for x in range(16)] for y in range(16)]
 
 
-def stained(end_stone):
-    """End stone with a few blots of Gloam soaked in, darker in the middle, wrapping round the edges."""
-    rnd = random.Random(7)
-    img = [list(row) for row in end_stone]
-    shades = sorted(luma(px) for row in end_stone for px in row)
-    for _ in range(4):
-        cx, cy, r = rnd.randrange(16), rnd.randrange(16), rnd.uniform(2.0, 3.4)
-        for y in range(16):
-            for x in range(16):
-                dx = min(abs(x - cx), 16 - abs(x - cx))
-                dy = min(abs(y - cy), 16 - abs(y - cy))
-                d = (dx * dx + dy * dy) ** 0.5 + rnd.uniform(-0.6, 0.6)
-                if d < r:
-                    rank = shades.index(luma(end_stone[y][x])) / len(shades)
-                    deep = 1 - d / r
-                    img[y][x] = hexc(GLOAM[max(0, min(4, round(rank * 3 + 2 - deep * 2)))])
-    return img
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--force', action='store_true')
@@ -111,7 +88,6 @@ def main():
             'umbra_grass': lambda: by_rank(vanilla('crimson_nylium'), GRASS),
             'umbra_grass_side': lambda: grass_side(vanilla('crimson_nylium_side'), vanilla('netherrack'),
                                                       vanilla('end_stone')),
-            'gloam_stained_end_stone': lambda: stained(vanilla('end_stone')),
         }
         for name, make in textures.items():
             out = os.path.join(ROOT, name + '.png')

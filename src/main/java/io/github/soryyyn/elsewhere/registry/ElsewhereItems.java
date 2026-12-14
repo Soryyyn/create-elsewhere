@@ -46,8 +46,6 @@ public final class ElsewhereItems {
 
     // The End's blocks
     public static final BlockItem UMBRA_GRASS = registerBlock("umbra_grass", ElsewhereBlocks.UMBRA_GRASS);
-    public static final BlockItem GLOAM_STAINED_END_STONE = registerBlock("gloam_stained_end_stone",
-        ElsewhereBlocks.GLOAM_STAINED_END_STONE);
     public static final BlockItem VESTIGE_BLOCK = registerBlock("vestige_block", ElsewhereBlocks.VESTIGE_BLOCK);
     public static final BlockItem VESTIGE_STAIRS = registerBlock("vestige_stairs", ElsewhereBlocks.VESTIGE_STAIRS);
     public static final BlockItem VESTIGE_SLAB = registerBlock("vestige_slab", ElsewhereBlocks.VESTIGE_SLAB);
