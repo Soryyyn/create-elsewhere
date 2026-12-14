@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 
 /**
  * Exposes the Droneport's slots (packages in, arrived items out) and wax to Fabric Transfer users (Create Fly itself
- * finds them through the port block's inventory providers), and the ooze tank of the Cloning Chamber.
+ * finds them through the port block's inventory providers).
  */
 public final class StickyTransfers {
     private StickyTransfers() {

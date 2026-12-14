@@ -49,44 +49,6 @@ public final class StickyBlocks {
             .requiresCorrectToolForDrops()
             .noOcclusion());
 
-    /** Slime squashed to store rotation; joins like Create's fluid tanks. */
-    public static final io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlock SLIME_ACCUMULATOR = register(
-        "slime_accumulator", io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlock::new,
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_ORANGE)
-            .sound(SoundType.COPPER)
-            .strength(3.0F)
-            .requiresCorrectToolForDrops()
-            .noOcclusion()
-            .isSuffocating((state, level, pos) -> false));
-
-    /** Charges the Slime Accumulator or Slimeline it sits on, turned by a shaft. */
-    public static final io.github.soryyyn.sticky.slimeline.SqueezerBlock SQUEEZER = register("squeezer",
-        io.github.soryyyn.sticky.slimeline.SqueezerBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_ORANGE)
-            .sound(SoundType.COPPER)
-            .strength(2.0F)
-            .requiresCorrectToolForDrops()
-            .noOcclusion());
-
-    /** Turns the charge of the Slime Accumulator or Slimeline it sits on back into rotation. */
-    public static final io.github.soryyyn.sticky.slimeline.OozeEngineBlock OOZE_ENGINE = register("ooze_engine",
-        io.github.soryyyn.sticky.slimeline.OozeEngineBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_ORANGE)
-            .sound(SoundType.COPPER)
-            .strength(2.0F)
-            .requiresCorrectToolForDrops()
-            .noOcclusion());
-
-    /** Holds Slimeline hoses up; joins the Slime Accumulators it touches. */
-    public static final io.github.soryyyn.sticky.slimeline.SlimelinePylonBlock SLIMELINE_PYLON = register(
-        "slimeline_pylon", io.github.soryyyn.sticky.slimeline.SlimelinePylonBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_ORANGE)
-            .sound(SoundType.COPPER)
-            .strength(2.0F)
-            .requiresCorrectToolForDrops()
-            .noOcclusion());
-
     public static void register() {
     }
 

@@ -19,8 +19,6 @@
       "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
       "io.github.soryyyn.sticky.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.sticky.gametest.CloningClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SlimeAccumulatorClientGameTest",
-      "io.github.soryyyn.sticky.gametest.SlimelineClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.sticky.gametest.PonderClientGameTest",
       "io.github.soryyyn.sticky.gametest.JeiClientGameTest"

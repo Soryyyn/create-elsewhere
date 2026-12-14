@@ -27,11 +27,9 @@ public final class StickyCreativeTab {
         StickyFluids.MOLTEN_WAX_BUCKET, StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_RECORDER,
         StickyItems.CYLINDER_PLAYER, StickyItems.GREASE_SYRINGE);
 
-    /** Ooze and slime: cloning, then storing rotation in slime and carrying it through Slimelines. */
+    /** Ooze and slime: cloning. */
     public static final List<ItemLike> OOZE = List.of(
-        StickyItems.CLONING_CHAMBER, StickyItems.OOZE_SYRINGE, StickyFluids.MYSTERIOUS_OOZE_BUCKET,
-        StickyItems.SLIME_ACCUMULATOR, StickyItems.SQUEEZER, StickyItems.OOZE_ENGINE, StickyItems.SLIMELINE_PYLON,
-        StickyItems.SLIMELINE);
+        StickyItems.CLONING_CHAMBER, StickyItems.OOZE_SYRINGE, StickyFluids.MYSTERIOUS_OOZE_BUCKET);
 
     private StickyCreativeTab() {
     }

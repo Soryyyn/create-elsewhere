@@ -52,14 +52,6 @@ public final class StickyItems {
             }
         });
 
-    public static final BlockItem SLIME_ACCUMULATOR = registerBlock("slime_accumulator", StickyBlocks.SLIME_ACCUMULATOR);
-    public static final BlockItem SQUEEZER = registerBlock("squeezer", StickyBlocks.SQUEEZER);
-    public static final BlockItem OOZE_ENGINE = registerBlock("ooze_engine", StickyBlocks.OOZE_ENGINE);
-    public static final BlockItem SLIMELINE_PYLON = registerBlock("slimeline_pylon", StickyBlocks.SLIMELINE_PYLON);
-    /** Hose hung between two Slimeline Pylons, one item per 4 blocks. */
-    public static final io.github.soryyyn.sticky.slimeline.SlimelineItem SLIMELINE = register("slimeline",
-        io.github.soryyyn.sticky.slimeline.SlimelineItem::new);
-
     private StickyItems() {
     }
 

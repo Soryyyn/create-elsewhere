@@ -22,8 +22,7 @@ public final class StickyTooltips {
             StickyItems.CHORUS_MODULE, StickyItems.COMPASS_MODULE, StickyItems.BUZZER,
             StickyItems.GREASE_SYRINGE, StickyItems.OOZE_SYRINGE, StickyItems.CLONING_CHAMBER,
             StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_CYLINDER, StickyItems.WAX_RECORDER,
-            StickyItems.CYLINDER_PLAYER, StickyItems.SLIME_ACCUMULATOR, StickyItems.SQUEEZER, StickyItems.OOZE_ENGINE,
-            StickyItems.SLIMELINE_PYLON, StickyItems.SLIMELINE))
+            StickyItems.CYLINDER_PLAYER))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }

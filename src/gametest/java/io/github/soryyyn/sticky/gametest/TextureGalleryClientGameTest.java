@@ -15,9 +15,8 @@ import org.slf4j.Logger;
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
  * and the Mysterious Ooze bucket), the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
  * flowing), the drones (step 3: the Droneport bare and with each module, filling with wax from left to right, the
- * Wax Drone and the module items), the syringes and Slimeline power (a half charged Slime Accumulator, pylons with a
- * Squeezer and an Ooze Engine on them, two hoses, the Slimeline item). Screenshots: everything,
- * each row up close, the full and the half-full Droneport close. Each build step adds its blocks here.
+ * Wax Drone and the module items) and the syringes. Screenshots: everything, each row up close, the full and the
+ * half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,8 +32,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 44 minecraft:air",
-                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 44 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
                 // cloning: the back row (z 0)
                 "setblock -6 " + row + " 0 create_sticky:cloning_chamber",
                 item(-4, row, 0, "mysterious_ooze_bucket"),
@@ -59,15 +58,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(4, row, "wax_drone"), item(6, row, "blaze_module"),
                 item(8, row, "chorus_module"), item(10, row, "compass_module"),
                 // the syringes: the fourth row (z 24)
-                item(-6, row, 24, "grease_syringe"), item(-4, row, 24, "ooze_syringe"),
-                // Slimeline power: the fifth row (z 32)
-                "setblock -6 " + row + " 32 create_sticky:slime_accumulator",
-                "setblock -4 " + row + " 32 create_sticky:slimeline_pylon",
-                "setblock -4 " + row + " 33 create_sticky:squeezer[facing=south]",
-                "setblock 0 " + row + " 32 create_sticky:slimeline_pylon",
-                "setblock 0 " + row + " 33 create_sticky:ooze_engine[facing=south]",
-                "setblock 4 " + row + " 32 create_sticky:slimeline_pylon",
-                item(6, row, 32, "slimeline")))
+                item(-6, row, 24, "grease_syringe"), item(-4, row, 24, "ooze_syringe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Mysterious Ooze bucket"},
@@ -77,9 +68,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 16, "Droneport"}, {-4, row, 16, "Blaze Module"}, {-2, row, 16, "Chorus Module"},
                 {0, row, 16, "Compass Module"}, {2, row, 16, "All modules"}, {4, row, 16, "Wax Drone"},
                 {6, row, 16, "Blaze Module item"}, {8, row, 16, "Chorus Module item"}, {10, row, 16, "Compass Module item"},
-                {-6, row, 24, "Grease Syringe"}, {-4, row, 24, "Ooze Syringe"},
-                {-6, row, 32, "Slime Accumulator"}, {-4, row, 32, "Pylon, Squeezer"}, {0, row, 32, "Pylon, Ooze Engine"},
-                {4, row, 32, "Pylon"}, {6, row, 32, "Slimeline"}})
+                {-6, row, 24, "Grease Syringe"}, {-4, row, 24, "Ooze Syringe"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -90,26 +79,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof DroneportBlockEntity port)
                         port.wax().fill(port.wax().capacityMillibuckets() * i / 4);
             });
-            // the accumulator half charged; two hoses
-            server.runOnServer(s -> {
-                if (s.overworld().getBlockEntity(new BlockPos(-6, row, 32))
-                    instanceof io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlockEntity accumulator)
-                    accumulator.charge(accumulator.capacity() / 2);
-                var left = (io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity) s.overworld()
-                    .getBlockEntity(new BlockPos(-4, row, 32));
-                var middle = (io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity) s.overworld()
-                    .getBlockEntity(new BlockPos(0, row, 32));
-                var right = (io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity) s.overworld()
-                    .getBlockEntity(new BlockPos(4, row, 32));
-                io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity.connect(left, middle);
-                io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity.connect(middle, right);
-            });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 player.getInventory().clearContent();
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(s.overworld(), 0.5, Y + 10.0, 42.5, Set.of(), 180, 24, true);
+                player.teleportTo(s.overworld(), 0.5, Y + 8.0, 34.5, Set.of(), 180, 24, true);
             });
             context.runOnClient(mc -> {
                 // no hotbar or hand: only the blocks
@@ -149,10 +124,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 27.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -0.5, Y + 1.5,
-                38.5, Set.of(), 180, 14, true));
-            settle(context);
-            context.takeScreenshot("gallery_slimeline_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

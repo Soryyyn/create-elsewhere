@@ -42,12 +42,6 @@ public final class StickyDataComponents {
             .persistent(io.github.soryyyn.sticky.wax.WaxRecording.CODEC)
             .networkSynchronized(io.github.soryyyn.sticky.wax.WaxRecording.STREAM_CODEC).build());
 
-    /** The Slimeline Pylon a Slimeline item hangs its next hose from. */
-    public static final DataComponentType<net.minecraft.core.GlobalPos> SLIMELINE_START = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("slimeline_start"),
-        DataComponentType.<net.minecraft.core.GlobalPos>builder().persistent(net.minecraft.core.GlobalPos.CODEC)
-            .networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC).build());
-
     private StickyDataComponents() {
     }
 

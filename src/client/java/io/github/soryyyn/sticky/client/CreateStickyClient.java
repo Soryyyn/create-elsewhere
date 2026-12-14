@@ -36,9 +36,6 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.GREASE_GLINT,
             io.github.soryyyn.sticky.client.particle.GlintParticle.Provider::new);
-        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.sticky.registry.StickyParticleTypes.OOZE_DRIP,
-            io.github.soryyyn.sticky.client.particle.OozeDripParticle.Provider::new);
         StickyTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
@@ -83,32 +80,6 @@ public class CreateStickyClient implements ClientModInitializer {
         // Cylinder Player: the half shaft at its back
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);
-        // Slime Accumulator: the slime and press plate inside; Squeezer and Ooze Engine: their half shafts, the engine's
-        // speed (scroll, like a creative motor); goggles on all three
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.SLIME_ACCUMULATOR, io.github.soryyyn.sticky.client.slimeline.SlimeAccumulatorRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.SQUEEZER, io.github.soryyyn.sticky.client.slimeline.SlimelinePartRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.OOZE_ENGINE, io.github.soryyyn.sticky.client.slimeline.SlimelinePartRenderer::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SLIME_ACCUMULATOR,
-            io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Accumulator::new);
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.SLIMELINE_PYLON, io.github.soryyyn.sticky.client.slimeline.SlimelinePylonRenderer::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SLIMELINE_PYLON,
-            io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Pylon::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SQUEEZER,
-            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.SQUEEZER,
-            io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Squeezer::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_ENGINE,
-            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_ENGINE,
-            io.github.soryyyn.sticky.client.slimeline.SlimelineGoggles.Engine::new);
-        BlockEntityBehaviour.addClient(StickyBlockEntityTypes.OOZE_ENGINE,
-            engine -> new com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.KineticScrollValueBehaviour(
-                net.minecraft.network.chat.Component.translatable("create_sticky.ooze_engine.speed"), engine,
-                new com.zurrtum.create.client.content.kinetics.motor.MotorValueBox()));
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the wax, seen through its windows
         io.github.soryyyn.sticky.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.DRONEPORT,

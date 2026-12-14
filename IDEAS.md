@@ -24,8 +24,12 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
    2026-12-13, see FEATURES.md). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
    tried and dropped. Not now: a shaft that winds the drones.
 7. Oozeworks: Gel Cubes (below).
-8. ~~Oozeworks: Slimeline power~~ (built 2026-12-13, see FEATURES.md). Loss is per hose leg: into an accumulator and
-   out again, by the shortest way.
+
+Slimeline power (a Slime Accumulator that stored rotation, Squeezers and Ooze Engines, and Slimeline hoses hung
+between pylons to carry it far) was built on 2026-12-13 and removed on 2026-12-14 after play-testing: a battery and a
+powerline are utilities, and none of the looks tried for the accumulator (squashed slime, a gel spring, a twisted gel
+cube, ooze turning cyan as it charges) fitted the ooze, which is slimy and mysterious. The code is in git history
+(`da7ab24`..`8826dd2`).
 
 A Magmaworks section built on magma cream was planned and dropped on 2026-12-13, the same day: one item was too thin
 for a section of its own. Gel Cubes moved to Oozeworks and are made from slime. Magma cream stays in the Blaze Module
@@ -54,9 +58,6 @@ tank block.
 - Real-world precedent: spherification in cooking (a liquid in a thin gel skin) and Notpla's Ooho water pods.
 - When building, check whether the spout's and the item drain's tanks are smaller than a cube. If they are, filling
   and emptying take several passes.
-
-Maybe later: charged slime cubes that carry an accumulator's charge by belt, train or drone to an accumulator
-elsewhere, like battery swapping.
 
 ## Art to come
 

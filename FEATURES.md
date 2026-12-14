@@ -155,46 +155,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   synced data attachment (`create_sticky:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
-## Slimeline power
-
-Create stores no rotation and moves it only by shafts, belts and chains. The Slime Accumulator stores it in squashed
-slime and keeps it until it is used. The Slimeline carries it far as ooze pressure, in a hose hung between pylons.
-
-- **Slime Accumulator** (shapeless: a fluid tank and a slime block). Copper casing with a window, the slime inside
-  showing. Blocks join like Create's fluid tanks, up to 3 x 3 wide and 6 high. Each block stores 2048 SU for a
-  minute (`ACCUMULATOR_BLOCK_CHARGE` in `StickyConfig`), and it gives up to 2048 SU for each block of its floor, so
-  height sets how much it stores and width how fast it gives. The charge stays as long as you like. Breaking a
-  block out of it loses only that block's share of the charge; the blocks left keep theirs. A press plate on top sinks as it fills, and the slime heaves while charge
-  goes in or out. Goggles show the size, the charge, what goes in and out and how long until it is full or empty.
-- **Squeezer** (shaft, piston, copper casing in a column). Placed on a side of an accumulator or a pylon, its shaft
-  pointing away. A load of 8 SU per RPM on its network: all of it goes into its line. With accumulators on the line, it
-  presses while one of them has room; once they are all full it lets go (no load), and presses again when one is below
-  95%. Without an accumulator, it presses while an Ooze Engine is on the line.
-- **Ooze Engine** (a shaft over copper casing between 2 copper sheets, a slimeball under it). Placed on a side of an
-  accumulator or a pylon, it turns its shaft at the speed you scroll on it (like a creative motor, 32 RPM to start, up
-  to 256) with up to 8192 SU. It draws what its network uses. The engines on one line share what it gives. With
-  nothing to give, it stands still.
-- **Charging and using at once.** The Squeezers and Engines sit on networks of their own, so an accumulator charges
-  and gives at the same time. Run empty, it passes on only what comes in, until it is charged to 5% again.
-- **Slimeline Pylon** (2 from a glass pane, andesite alloy and copper casing in a column). A copper base, a post and
-  an ooze socket on top, where the hoses hang. It holds up to 4 hoses, and joins every accumulator it touches to its
-  line. Goggles show its hoses, the line's length, what is on it, what goes in, comes out and is lost, and the ooze
-  still needed to fill it. Contraptions can't move it.
-- **Slimeline** (4 from a glass pane and 2 slimeballs). Use it on a pylon, then on another up to 32 blocks away: it
-  hangs a hose between them, one pixel thick and one ooze-green colour, sagging a little (3% of its length), for one
-  Slimeline per 4 blocks. The same
-  on two joined pylons takes the hose down and gives the Slimelines back; sneak-use elsewhere to let go of the first
-  pylon. A hose carries from the moment it hangs. While charge goes along its line, drops of ooze, a pixel each, hang from the hose
-  and fall, anywhere along it: about one a second per 8 blocks at 2048 SU, from half that to twice as many with the
-  flow. A broken pylon drops its hoses' Slimelines.
-- **The line.** Accumulators and pylons joined by hoses make one line; each Squeezer and Engine belongs to the
-  one it sits on. With accumulators on it, each Squeezer presses into its nearest accumulators that have room and each
-  Engine draws from its nearest that hold charge. Without, what the Squeezers press goes straight to the Engines, and
-  what they do not use is lost. The ooze loses 1% per 64 blocks of hose it travels (compounding, by the shortest way:
-  about 15% over 1000 blocks; `SLIMELINE_LOSS` in `StickyConfig`), on the way into an accumulator and again on the way
-  out. A line stops at chunks that are not loaded.
-- Squeezers and Engines drop off when the block behind them goes.
-
 ## Wax
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
@@ -270,14 +230,6 @@ The numbers are in `StickyConfig`.
   (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
   `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Bucket:
   `textures/item/mysterious_ooze_bucket.png`, a placeholder recoloured from Create's honey bucket.
-- Slime Accumulator: `textures/block/slime_accumulator_{side,top}.png` (the side's window is cut out, so the slime
-  the renderer draws shows). Squeezer and Ooze Engine: `textures/block/{squeezer,ooze_engine}_side.png`, with Create's
-  copper casing (by reference) on the front and back; the half shaft at the front is Create's. The press plate in the
-  accumulator is Create's copper casing. Slimeline Pylon: `models/block/slimeline_pylon.json` (Create's copper casing
-  base, andesite casing post) with `textures/block/slimeline_pylon_socket.png` on the socket. Slimeline item:
-  `textures/item/slimeline.png`. The hose: `textures/entity/slimeline.png`, one flat colour, drawn by
-  `SlimelinePylonRenderer` as a tube one pixel across. The drops: `textures/particle/ooze_drip_{0,1}.png` (2x2,
-  `OozeDripParticle`). Placeholders from `tools/slimeline_textures.py`, which keeps repainted ones.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
   `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
