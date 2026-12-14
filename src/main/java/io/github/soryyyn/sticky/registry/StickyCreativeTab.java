@@ -23,9 +23,8 @@ public final class StickyCreativeTab {
         // the Droneport and what goes in it
         StickyItems.DRONEPORT, StickyItems.WAX_DRONE, StickyItems.BLAZE_MODULE, StickyItems.CHORUS_MODULE,
         StickyItems.COMPASS_MODULE, StickyItems.BUZZER,
-        // wax, and what is made of it
-        StickyFluids.MOLTEN_WAX_BUCKET, StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_RECORDER,
-        StickyItems.CYLINDER_PLAYER, StickyItems.GREASE_SYRINGE);
+        // the wax drones burn
+        StickyFluids.MOLTEN_WAX_BUCKET);
 
     /** Ooze and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> OOZE = List.of(

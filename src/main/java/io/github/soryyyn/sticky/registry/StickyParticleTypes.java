@@ -16,9 +16,6 @@ public final class StickyParticleTypes {
     /** A speck of wax, a single pixel big, round a Wax Drone that has melted. */
     public static final SimpleParticleType WAX_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateSticky.asResource("wax_bit"), FabricParticleTypes.simple(false));
-    /** A glint of wax on a greased machine: vanilla's waxing glow, in the wax palette. */
-    public static final SimpleParticleType GREASE_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateSticky.asResource("grease_glint"), FabricParticleTypes.simple(false));
 
     private StickyParticleTypes() {
     }

@@ -33,9 +33,6 @@ public class CreateStickyClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.sticky.registry.StickyParticleTypes.WAX_BIT,
             io.github.soryyyn.sticky.client.particle.WaxBitParticle.Provider::new);
-        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.sticky.registry.StickyParticleTypes.GREASE_GLINT,
-            io.github.soryyyn.sticky.client.particle.GlintParticle.Provider::new);
         StickyTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
@@ -73,17 +70,12 @@ public class CreateStickyClient implements ClientModInitializer {
             io.github.soryyyn.sticky.client.ooze.GelCubeRenderer.Unbaked.MAP_CODEC);
         // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's ooze, its shaft, its goggles
         io.github.soryyyn.sticky.client.ooze.SampledMarks.register();
-        // greased machines sparkle a lot more while a Grease Syringe is held
-        io.github.soryyyn.sticky.client.grease.GreasedMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             StickyBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.sticky.client.ooze.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(StickyBlockEntityTypes.CLONING_CHAMBER,
             io.github.soryyyn.sticky.client.ooze.CloningChamberTooltipBehaviour::new);
-        // Cylinder Player: the half shaft at its back
-        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            StickyBlockEntityTypes.CYLINDER_PLAYER, io.github.soryyyn.sticky.client.wax.CylinderPlayerRenderer::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the wax, seen through its windows
         io.github.soryyyn.sticky.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(StickyBlockEntityTypes.DRONEPORT,

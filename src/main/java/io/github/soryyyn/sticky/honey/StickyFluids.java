@@ -18,8 +18,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Molten Wax: a Create fluid (pipes, tanks, spouts, buckets), honeycomb melted in a heated mixer. Waxes with a fan,
- * fills Grease Syringes and casts blank Wax Cylinders; it is water, as Create's honey is, and thick ({@link ThickFluids}). Mysterious Ooze
+ * Molten Wax: a Create fluid (pipes, tanks, spouts, buckets), honeycomb melted in a heated mixer, the fuel of Wax
+ * Drones; it is water, as Create's honey is, and thick ({@link ThickFluids}). Mysterious Ooze
  * is the same kind of fluid, for the Cloning Chamber.
  */
 public final class StickyFluids {

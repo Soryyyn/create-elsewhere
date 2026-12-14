@@ -52,8 +52,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
-        SCREENS.put(io.github.soryyyn.sticky.honey.StickyFluids.MOLTEN_WAX_BUCKET, 1);
-        SCREENS.put(StickyItems.GREASE_SYRINGE, 1);
+        // none for now: no scenes until the mechanics settle
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -133,8 +132,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         for (Map.Entry<Identifier, StoryBoardEntry> entry : access.getRegisteredEntries())
             if (entry.getValue().getNamespace().equals(CreateSticky.ID))
                 byComponent.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).add(entry.getValue());
-        if (byComponent.isEmpty())
-            failures.add("no scenes registered");
+        if (byComponent.size() != SCREENS.size())
+            failures.add("scenes for " + byComponent.keySet() + ", expected " + SCREENS.size() + " items");
         Map<String, String> expected = new TreeMap<>();
         PonderLocalization localization = (PonderLocalization) PonderIndex.getLangAccess();
         for (Map.Entry<Identifier, List<StoryBoardEntry>> component : byComponent.entrySet()) {

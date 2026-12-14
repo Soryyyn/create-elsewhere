@@ -48,21 +48,8 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
-        List<Schematic> schematics = List.of(
-            new Schematic("bulk_waxing", new Vec3i(5, 2, 5), (level, o) -> {
-                plate(level, o, 5, null);
-                level.setBlockAndUpdate(o.offset(1, 1, 2), block("create:depot").defaultBlockState());
-                level.setBlockAndUpdate(o.offset(3, 1, 2), block("create:encased_fan").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.WEST));
-                level.setBlockAndUpdate(o.offset(4, 1, 2), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.WEST));
-            }),
-            new Schematic("wax_grease", new Vec3i(5, 3, 5), (level, o) -> {
-                plate(level, o, 5, null);
-                level.setBlockAndUpdate(o.offset(2, 1, 2), block("create:creative_motor").defaultBlockState()
-                    .setValue(BlockStateProperties.FACING, Direction.UP));
-                level.setBlockAndUpdate(o.offset(2, 2, 2), block("create:millstone").defaultBlockState());
-            }));
+        // no scenes for now: add a schematic here for each new scene
+        List<Schematic> schematics = List.of();
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();

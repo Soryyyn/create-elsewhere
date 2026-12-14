@@ -1,6 +1,5 @@
 package io.github.soryyyn.sticky.client.ponder;
 
-import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.infrastructure.ponder.AllCreatePonderTags;
 import com.zurrtum.create.client.ponder.api.registration.PonderPlugin;
 import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistrationHelper;
@@ -9,7 +8,6 @@ import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 /**
@@ -25,11 +23,7 @@ public class StickyPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
-        PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(StickyPonderPlugin::id);
-        items.forComponents(io.github.soryyyn.sticky.honey.StickyFluids.MOLTEN_WAX_BUCKET, AllItems.ENCASED_FAN)
-            .addStoryBoard("bulk_waxing", HoneyScenes::bulkWaxing);
-        items.forComponents(StickyItems.GREASE_SYRINGE)
-            .addStoryBoard("wax_grease", HoneyScenes::grease);
+        // no scenes for now: the mechanics still change
     }
 
     @Override

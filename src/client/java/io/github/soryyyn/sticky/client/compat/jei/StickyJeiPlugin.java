@@ -1,8 +1,6 @@
 package io.github.soryyyn.sticky.client.compat.jei;
 
-import com.zurrtum.create.AllItems;
 import io.github.soryyyn.sticky.CreateSticky;
-import io.github.soryyyn.sticky.honey.StickyFluids;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
@@ -30,19 +28,16 @@ public class StickyJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new BulkWaxingCategory(), new CloningCategory());
+        registration.addRecipeCategories(new CloningCategory());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(BulkWaxingCategory.TYPE, BulkWaxingCategory.recipes());
         registration.addRecipes(CloningCategory.TYPE, CloningCategory.recipes());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(BulkWaxingCategory.TYPE, AllItems.ENCASED_FAN,
-            StickyFluids.MOLTEN_WAX_BUCKET);
         registration.addCraftingStation(CloningCategory.TYPE, StickyItems.CLONING_CHAMBER);
     }
 
@@ -70,6 +65,6 @@ public class StickyJeiPlugin implements IModPlugin {
     }
 
     private static IRecipeType<?> type(String category) {
-        return category.equals("cloning") ? CloningCategory.TYPE : BulkWaxingCategory.TYPE;
+        return CloningCategory.TYPE;
     }
 }

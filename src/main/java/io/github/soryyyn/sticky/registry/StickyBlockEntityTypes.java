@@ -12,16 +12,6 @@ public final class StickyBlockEntityTypes {
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("droneport"),
         FabricBlockEntityTypeBuilder.create(DroneportBlockEntity::new, StickyBlocks.DRONEPORT).build());
 
-    public static final BlockEntityType<io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity> WAX_RECORDER =
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("wax_recorder"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.WaxRecorderBlockEntity::new,
-                StickyBlocks.WAX_RECORDER).build());
-
-    public static final BlockEntityType<io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity> CYLINDER_PLAYER =
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("cylinder_player"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.wax.CylinderPlayerBlockEntity::new,
-                StickyBlocks.CYLINDER_PLAYER).build());
-
     public static final BlockEntityType<io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity> CLONING_CHAMBER =
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateSticky.asResource("cloning_chamber"),
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity::new,

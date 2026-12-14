@@ -1,6 +1,5 @@
 package io.github.soryyyn.sticky.registry;
 
-import io.github.soryyyn.sticky.grease.GreaseSyringeItem;
 import io.github.soryyyn.sticky.CreateSticky;
 import io.github.soryyyn.sticky.buzzer.BuzzerItem;
 import java.util.function.Function;
@@ -24,15 +23,6 @@ public final class StickyItems {
     /** Droneport module: its drones find players (packages addressed to @Name). */
     public static final Item COMPASS_MODULE = register("compass_module", properties -> new Item(properties.stacksTo(1)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
-    /** Cast from Molten Wax; the Wax Recorder records onto it. */
-    public static final Item BLANK_WAX_CYLINDER = register("blank_wax_cylinder", Item::new);
-    /** A recorded Wax Cylinder: the Cylinder Player plays it. */
-    public static final io.github.soryyyn.sticky.wax.WaxCylinderItem WAX_CYLINDER = register("wax_cylinder",
-        io.github.soryyyn.sticky.wax.WaxCylinderItem::new);
-    public static final BlockItem WAX_RECORDER = registerBlock("wax_recorder", StickyBlocks.WAX_RECORDER);
-    public static final BlockItem CYLINDER_PLAYER = registerBlock("cylinder_player", StickyBlocks.CYLINDER_PLAYER);
-    /** Greases a machine for less stress; 5 coats, its bar shows what is left. Refill it empty with Molten Wax. */
-    public static final GreaseSyringeItem GREASE_SYRINGE = register("grease_syringe", GreaseSyringeItem::new);
     /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
     public static final io.github.soryyyn.sticky.ooze.OozeSyringeItem OOZE_SYRINGE = register("ooze_syringe",
         io.github.soryyyn.sticky.ooze.OozeSyringeItem::new);

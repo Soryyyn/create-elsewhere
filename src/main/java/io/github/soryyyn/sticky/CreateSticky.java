@@ -1,9 +1,7 @@
 package io.github.soryyyn.sticky;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import io.github.soryyyn.sticky.grease.GreaseArmPoint;
 import io.github.soryyyn.sticky.honey.StickyFluids;
-import io.github.soryyyn.sticky.honey.BulkWaxing;
 import io.github.soryyyn.sticky.flight.DroneFlights;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyBlocks;
@@ -47,9 +45,6 @@ public class CreateSticky implements ModInitializer {
         StickyTransfers.register();
         StickyDisplaySources.register();
         StickyParticleTypes.register();
-        BulkWaxing.register();
-        GreaseArmPoint.register();
-        BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
         io.github.soryyyn.sticky.ooze.Cloning.register();
         io.github.soryyyn.sticky.gel.GelCubes.register();

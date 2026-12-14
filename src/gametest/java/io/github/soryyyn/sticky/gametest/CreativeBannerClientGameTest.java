@@ -39,7 +39,7 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             int ooze = indexOf(items, StickyItems.CLONING_CHAMBER);
             check(failures, ooze % 9 == 0, "the ooze items start a row: index " + ooze);
             checkBannerRow(failures, items, ooze / 9 - 1, StickyItems.CLONING_CHAMBER, "ooze");
-            int lastHoney = indexOf(items, StickyItems.GREASE_SYRINGE);
+            int lastHoney = indexOf(items, io.github.soryyyn.sticky.honey.StickyFluids.MOLTEN_WAX_BUCKET.asItem());
             check(failures, lastHoney >= 0 && lastHoney < ooze - 9
                     && items.subList(lastHoney + 1, ooze).stream().allMatch(ItemStack::isEmpty),
                 "only empty slots between the honey and the ooze items: " + lastHoney + " to " + ooze);

@@ -3,10 +3,6 @@
   "package": "io.github.soryyyn.sticky.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "DeployerCylinderCopyMixin",
-    "KineticBlockEntityGreaseMixin",
-    "KineticNetworkGreaseMixin",
-    "LinkedControllerRecorderMixin",
     "OozeCopyAnimalMixin",
     "OozeCopyExperienceMixin",
     "OozeCopyTraderMixin",

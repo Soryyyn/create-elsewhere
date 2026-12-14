@@ -93,12 +93,10 @@ All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** Hold W over the Grease Syringe, a bucket of Molten Wax or an Encased Fan for scenes on bulk waxing and
-  greasing. The Droneport and Buzzer are in Create's High Logistics tag. (The Droneport's scenes come back after its
-  redesign.) Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
+- **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
+  tag. Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
   "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
-- **JEI.** With JEI installed, two pages of our own. Bulk Waxing: one for each thing a fan through Molten Wax
-  waxes, drawn like Create's bulk washing. Cloning: one a mob, with the syringe full of its samples, 250 mB of
+- **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
@@ -106,22 +104,6 @@ All Rights Reserved. The models and textures in here are placeholders.
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
-
-## Honey
-
-- **Bulk Waxing.** A fan processing like Create's washing: an encased fan blowing through Molten Wax, still or
-  flowing, waxes what it blows on. Copper blocks, Create's copper shingles and tiles and everything else a honeycomb
-  can wax turn into their waxed version, and string into candles. Mobs in the air stream get sticky and slow. The
-  catalysts are the fluid tag `create_sticky:fan_processing_catalysts/waxing` (Molten Wax) and the block tag of that
-  name (empty, for packs).
-- **Grease Syringe.** A syringe of wax grease, like Create's super glue, holds 5 coats; its bar shows how many are
-  left. Use it on a machine (sneak if
-  the machine takes items from your hand) and it needs a quarter less stress until it has turned 30,000 times: about
-  2 hours at 256 RPM, 31 hours at 16 RPM, never while it stands still. A worn machine takes a new coat any time:
-  it costs a whole coat and fills it back to 30,000 turns (a Mechanical Arm only regreases below a quarter). Goggles show the lower stress and the grease left; greased machines twinkle with wax now and then (a small star in the wax palette, `textures/particle/grease_glint_*.png` from `tools/grease_particles.py`, on the faces that show), and a lot more while you hold a syringe; a fresh coat twinkles all over. An empty
-  syringe (crafted on a diagonal, iron nugget top right, glass bottle in the middle, iron sheet bottom left; or
-  used up) fills with 250 mB of Molten Wax in a spout; the spout only takes an empty one. Wax, not honey: honey sticks, wax is what woodworkers rub on drawer runners. A Mechanical Arm can grease too: give it the syringe from a chest and the machines as outputs
-  (with "Prefer First Target" and a chest last, the syringe comes back once nothing needs grease or it is empty).
 
 ## Cloning
 
@@ -188,18 +170,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 - **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
   fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
-- **Wax Cylinders.** A basin compacts 250 mB of Molten Wax into a Blank Wax Cylinder.
-- **Wax Recorder** (brass casing + Redstone Link + iron nugget). Put a blank cylinder in, then click it with a Linked
-  Controller: that binds the controller's 6 buttons. Recording starts at the first press. To stop, switch to another
-  hotbar slot and click the Recorder (5 minutes at most): while armed, a controller click on it just turns the
-  controller on. It listens on the buttons' Redstone Link frequencies, so it records whatever transmits on them. Click it
-  empty-handed to take the cylinder out.
-- **Cylinder Player** (brass casing + Redstone Link + shaft). Plays a recorded cylinder on a loop, holding the
-  recorded buttons on their frequencies in the recorded rhythm. The shaft goes in at its back (placed beside a shaft,
-  it turns its back to it): 32 RPM plays as recorded, 64 twice as fast, 16 at half speed; standing still, it lets go of
-  every button.
-- **Copies.** A Deployer holding a recorded cylinder presses it onto a blank one on a depot or belt and keeps the
-  master.
 
 ## Flight times
 
@@ -250,7 +220,7 @@ The numbers are in `StickyConfig`.
   folders for the other coats.
 - Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
-- Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
+
 - Ooze Syringe: `textures/item/ooze_syringe.png`.
 - Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the ooze palette). Gel Cube: drawn in code
   (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
@@ -276,11 +246,6 @@ The numbers are in `StickyConfig`.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
-- Blank Wax Cylinder, Wax Cylinder: `textures/item/<name>.png`.
-- Wax Recorder and Cylinder Player: Create's brass casing (by reference) with our fronts,
-  `textures/block/wax_recorder_front{,_loaded,_recording}.png` and `cylinder_player_front{,_loaded}.png`. The
-  Player's half shaft at the back is Create's.
-- `tools/wax_textures.py` writes the wax placeholders.
 - Creative tab banners: `textures/gui/creative_banner_honey.png` and `creative_banner_ooze.png`, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted

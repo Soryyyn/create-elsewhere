@@ -2,7 +2,6 @@ package io.github.soryyyn.sticky.gametest;
 
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.sticky.client.compat.jei.StickyJeiPlugin;
-import io.github.soryyyn.sticky.honey.BulkWaxing;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -28,12 +27,8 @@ public class JeiClientGameTest implements FabricClientGameTest {
         }
         List<String> failures = new ArrayList<>();
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
-            context.waitFor(mc -> StickyJeiPlugin.pages("bulk_waxing") >= 0, 600);
-            long waxing = context.computeOnClient(mc -> StickyJeiPlugin.pages("bulk_waxing"));
+            context.waitFor(mc -> StickyJeiPlugin.pages("cloning") >= 0, 600);
             long cloning = context.computeOnClient(mc -> StickyJeiPlugin.pages("cloning"));
-            int made = BulkWaxing.recipes().size();
-            check(failures, waxing == made && made >= 40, "a waxing page for everything waxing makes: " + waxing
-                + " of " + made);
             check(failures, cloning >= 50, "a cloning page for every mob: " + cloning);
             String undrawn = context.computeOnClient(mc -> io.github.soryyyn.sticky.client.compat.jei.CloningCategory
                 .recipes().stream().map(clone -> {
@@ -42,7 +37,7 @@ public class JeiClientGameTest implements FabricClientGameTest {
                     return problem == null ? null : clone.type().toShortString() + ": " + problem;
                 }).filter(java.util.Objects::nonNull).toList().toString());
             check(failures, undrawn.equals("[]"), "every mob's copy can be drawn: " + undrawn);
-            for (String category : List.of("bulk_waxing", "cloning")) {
+            for (String category : List.of("cloning")) {
                 boolean shown = context.computeOnClient(mc -> StickyJeiPlugin.show(category));
                 check(failures, shown, "JEI opens " + category);
                 context.waitTicks(20);

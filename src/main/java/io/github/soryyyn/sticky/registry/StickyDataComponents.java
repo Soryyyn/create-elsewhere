@@ -15,12 +15,6 @@ public final class StickyDataComponents {
         DataComponentType.<List<LinkedPort>>builder().persistent(LinkedPort.CODEC.listOf())
             .networkSynchronized(LinkedPort.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
-    /** Coats left in a Grease Syringe. */
-    public static final DataComponentType<Integer> GREASE_USES = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("grease_uses"),
-        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, 64))
-            .networkSynchronized(ByteBufCodecs.VAR_INT).build());
-
     /** The mob samples in an Ooze Syringe. */
     public static final DataComponentType<io.github.soryyyn.sticky.ooze.CloneSamples> CLONE_SAMPLES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("clone_samples"),
@@ -34,13 +28,6 @@ public final class StickyDataComponents {
         DataComponentType.<net.minecraft.world.entity.EntityType<?>>builder()
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
-
-    /** The Linked Controller buttons recorded on a Wax Cylinder. */
-    public static final DataComponentType<io.github.soryyyn.sticky.wax.WaxRecording> WAX_RECORDING = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("wax_recording"),
-        DataComponentType.<io.github.soryyyn.sticky.wax.WaxRecording>builder()
-            .persistent(io.github.soryyyn.sticky.wax.WaxRecording.CODEC)
-            .networkSynchronized(io.github.soryyyn.sticky.wax.WaxRecording.STREAM_CODEC).build());
 
     /** The fluid in a Gel Cube. */
     public static final DataComponentType<io.github.soryyyn.sticky.gel.GelContents> GEL_CONTENTS = Registry.register(

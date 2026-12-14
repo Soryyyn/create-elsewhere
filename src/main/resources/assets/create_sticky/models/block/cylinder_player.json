@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "create:block/brass_casing",
-    "side": "create:block/brass_casing",
-    "front": "create_sticky:block/cylinder_player_front",
-    "particle": "create:block/brass_casing"
-  }
-}

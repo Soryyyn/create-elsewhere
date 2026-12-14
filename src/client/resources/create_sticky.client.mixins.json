@@ -4,7 +4,6 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "StockKeeperRequestScreenAccessor",
-    "KineticTooltipGreaseMixin",
     "GoggleOverlayPaletteWordsMixin",
     "PonderTextPaletteWordsMixin",
     "EntityRendererSampledMixin",

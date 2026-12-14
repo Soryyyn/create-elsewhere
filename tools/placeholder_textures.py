@@ -52,28 +52,6 @@ BRASS = hexc(0xE6B34A)
 IRON, IRON_DARK = hexc(0xC6C6C6), hexc(0x6F6F6F)
 
 
-def grease_tube(fill):
-    """A squeezed metal tube lying diagonally, cap at the top right; honey shows through a band when it's full."""
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    for i in range(3, 12):
-        for w in range(-2, 3):
-            x, y = i + w, 15 - i + w
-            if 0 <= x < 16 and 0 <= y < 16:
-                rows[y][x] = METAL_DARK if abs(w) == 2 else METAL_LIGHT if w == -1 else METAL
-    for i in range(5, 9):
-        for w in range(-1, 2):
-            if fill:
-                rows[15 - i + w][i + w] = HONEY_LIGHT if w == -1 else HONEY
-    for i in range(12, 15):
-        for w in range(-1, 2):
-            rows[15 - i + w][i + w] = BRASS_DARK if w == 1 else BRASS
-    rows[14][1] = rows[13][2] = METAL_DARK
-    return rows
-
-
-png(os.path.join(ROOT, 'item', 'grease_syringe.png'), grease_tube(True))
-
-
 # wax splats: blobs of hot wax a Wax Drone throws about as it melts through a block (particles), in Molten Wax's
 # cream (palettes/molten_wax.gpl), the rim darker and warmer
 SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9C7A48), hexc(0xD9C68E), hexc(0xF0DDA9), hexc(0xF5EFFF)

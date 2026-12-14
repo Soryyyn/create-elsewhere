@@ -20,9 +20,7 @@ public final class StickyTooltips {
     public static void register() {
         for (Item item : List.of(StickyItems.DRONEPORT, StickyItems.WAX_DRONE, StickyItems.BLAZE_MODULE,
             StickyItems.CHORUS_MODULE, StickyItems.COMPASS_MODULE, StickyItems.BUZZER,
-            StickyItems.GREASE_SYRINGE, StickyItems.OOZE_SYRINGE, StickyItems.CLONING_CHAMBER,
-            StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_CYLINDER, StickyItems.WAX_RECORDER,
-            StickyItems.CYLINDER_PLAYER, StickyItems.SLIME_SHEET, StickyItems.EMPTY_GEL_CUBE, StickyItems.GEL_CUBE))
+            StickyItems.OOZE_SYRINGE, StickyItems.CLONING_CHAMBER, StickyItems.SLIME_SHEET, StickyItems.EMPTY_GEL_CUBE, StickyItems.GEL_CUBE))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }
