@@ -154,7 +154,7 @@ its ruins and its Gloam pools come later.
   wood, planks, stairs, slab, fence, fence gate, door, trapdoor, pressure plate, button, sign, hanging sign, shelf,
   leaves and sapling (no boats). Crafted, stripped with an axe and mined like any wood. From the End, it doesn't burn,
   like crimson and warped wood (no fire spread, no lava, no furnace fuel). The sapling lives on Umbra Grass only;
-  bone meal or time (it needs light, like any sapling) grows it into a tall narrow tree like a poplar
+  bone meal or time (in the dark too, like a crimson fungus: the End has no daylight) grows it into a tall narrow tree like a poplar
   (`worldgen/feature/umbra_tree.json`), and the grass under it stays. The leaves keep Umbra Grass's colour in every
   biome and drop saplings and sticks.
 

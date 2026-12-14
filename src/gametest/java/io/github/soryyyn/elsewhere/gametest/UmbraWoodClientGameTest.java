@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BoneMealItem;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -38,7 +40,8 @@ import org.slf4j.Logger;
 
 /**
  * The Umbra wood set: an axe strips a log (keeping its axis), a log crafts 4 planks, the sapling lives on Umbra Grass
- * only (not End stone or dirt), bone meal grows it into a tree (logs and leaves, the grass under it stays), signs,
+ * only (not End stone or dirt), bone meal grows it into a tree (logs and leaves, the grass under it stays), random
+ * ticks grow it in a shut dark box (no light, like the End's), signs,
  * hanging signs and shelves get their block entities, and a placed sign opens its editor and keeps what is typed.
  * Screenshots: umbra_sign_edit, umbra_hanging_sign_edit (the edit screens), umbra_tree (a grown tree) and umbra_wood
  * (the set in a row).
@@ -46,6 +49,8 @@ import org.slf4j.Logger;
 public class UmbraWoodClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
+    /** The sapling in the dark box, behind the screenshots. */
+    private static final BlockPos DARK = new BlockPos(0, Y + 1, 45);
     /** The set in the creative tab's order, then the potted sapling. */
     static final List<String> SET = List.of("umbra_log", "umbra_wood", "stripped_umbra_log", "stripped_umbra_wood",
         "umbra_planks", "umbra_stairs", "umbra_slab", "umbra_fence", "umbra_fence_gate", "umbra_door", "umbra_trapdoor",
@@ -63,9 +68,14 @@ public class UmbraWoodClientGameTest implements FabricClientGameTest {
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
                 "fill -22 " + (Y - 1) + " -12 22 " + (Y + 20) + " 12 minecraft:air",
-                "fill -22 " + (Y - 1) + " -12 22 " + Y + " 12 minecraft:end_stone"))
+                "fill -22 " + (Y - 1) + " -12 22 " + Y + " 12 minecraft:end_stone",
+                // a shut stone box, tall enough for a tree, for the sapling growing in the dark
+                "fill " + (DARK.getX() - 3) + " " + (Y - 1) + " " + (DARK.getZ() - 3) + " " + (DARK.getX() + 3) + " "
+                    + (Y + 24) + " " + (DARK.getZ() + 3) + " minecraft:stone hollow",
+                "setblock " + DARK.getX() + " " + Y + " " + DARK.getZ() + " create_elsewhere:umbra_grass",
+                "setblock " + DARK.getX() + " " + (Y + 1) + " " + DARK.getZ() + " create_elsewhere:umbra_sapling"))
                 server.runCommand(command);
-            context.waitTicks(5);
+            context.waitTicks(20);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
@@ -73,6 +83,7 @@ public class UmbraWoodClientGameTest implements FabricClientGameTest {
                 planks(failures, s);
                 sapling(failures, level);
                 grow(failures, level);
+                growInTheDark(failures, level);
                 blockEntities(failures, level, player);
             });
             signEditing(failures, context, server);
@@ -150,6 +161,25 @@ public class UmbraWoodClientGameTest implements FabricClientGameTest {
                 + (64 - meal.getCount()) + " bone meal");
         check(failures, level.getBlockState(pos.below()).is(ElsewhereBlocks.UMBRA_GRASS),
             "the Umbra Grass under the tree stays: " + level.getBlockState(pos.below()));
+    }
+
+    /**
+     * In a shut stone box (light 0, where vanilla saplings need 9) random ticks alone grow the sapling into a tree.
+     * A fixed seed keeps the ticks the same each run.
+     */
+    private static void growInTheDark(List<String> failures, ServerLevel level) {
+        int light = level.getMaxLocalRawBrightness(DARK.above());
+        check(failures, light < SaplingBlock.BRIGHTNESS_FOR_SAPLING_GROWTH,
+            "the sapling's box is dark: light " + light);
+        RandomSource random = RandomSource.create(42);
+        int ticks = 0;
+        for (; ticks < 500 && level.getBlockState(DARK).is(ElsewhereBlocks.UMBRA_SAPLING); ticks++)
+            level.getBlockState(DARK).randomTick(level, DARK, random);
+        long logs = BlockPos.betweenClosedStream(DARK, DARK.above(20))
+            .filter(around -> level.getBlockState(around).is(ElsewhereBlocks.UMBRA_LOG)).count();
+        check(failures, level.getBlockState(DARK).is(ElsewhereBlocks.UMBRA_LOG) && logs >= 8,
+            "random ticks grow the sapling in the dark (light " + light + "): " + logs + " logs after " + ticks
+                + " ticks");
     }
 
     private static void blockEntities(List<String> failures, ServerLevel level, ServerPlayer player) {
