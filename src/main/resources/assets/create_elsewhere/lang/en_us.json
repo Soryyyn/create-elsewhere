@@ -2,6 +2,7 @@
   "itemGroup.create_elsewhere": "Create: Elsewhere",
   "create_elsewhere.creative_banner.drones": "Droneworks",
   "create_elsewhere.creative_banner.gloam": "Gloamworks",
+  "create_elsewhere.creative_banner.elsewhere": "The Elsewhere",
   "block.create_elsewhere.droneport": "Droneport",
   "block.create_elsewhere.droneport.tooltip.summary": "Home of up to 4 _Gloam Drones_. Each drone flies _one stack_ to the _Droneport_ or _player_ on a package's address, in any dimension.",
   "block.create_elsewhere.droneport.tooltip.condition1": "Next to a packager",
@@ -169,5 +170,17 @@
   "create_elsewhere.display_source.drone_flights.seconds": "%ss",
   "create_elsewhere.display_source.drone_flights.minutes": "%sm",
   "create_elsewhere.display_source.drone_flights.home": "Home",
-  "create_elsewhere.display_source.drone_flights.pickup": "Pickup"
+  "create_elsewhere.display_source.drone_flights.pickup": "Pickup",
+  "block.create_elsewhere.umbra_grass": "Umbra Grass",
+  "block.create_elsewhere.gloam_stained_end_stone": "Gloam-stained End Stone",
+  "block.create_elsewhere.vestige_block": "Vestige Block",
+  "block.create_elsewhere.vestige_pillar": "Vestige Pillar",
+  "block.create_elsewhere.vestige_stairs": "Vestige Stairs",
+  "block.create_elsewhere.vestige_slab": "Vestige Slab",
+  "block.create_elsewhere.vestige_bricks": "Vestige Bricks",
+  "block.create_elsewhere.vestige_brick_stairs": "Vestige Brick Stairs",
+  "block.create_elsewhere.vestige_brick_slab": "Vestige Brick Slab",
+  "block.create_elsewhere.vestige_brick_wall": "Vestige Brick Wall",
+  "block.create_elsewhere.cracked_vestige_bricks": "Cracked Vestige Bricks",
+  "block.create_elsewhere.carved_vestige": "Carved Vestige"
 }

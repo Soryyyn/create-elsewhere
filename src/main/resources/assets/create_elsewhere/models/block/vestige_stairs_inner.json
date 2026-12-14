@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "create_elsewhere:block/vestige_block",
+    "side": "create_elsewhere:block/vestige_block",
+    "top": "create_elsewhere:block/vestige_block"
+  }
+}

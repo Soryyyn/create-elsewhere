@@ -1,11 +1,12 @@
-"""Placeholder art for the two banners over the mod's creative tab, one per section, in the manner of Create
-Aeronautics' banners: a calm left side for the title, the scene on the right, both in the Gloam palette
+"""Placeholder art for the three banners over the mod's creative tab, one per section, in the manner of Create
+Aeronautics' banners: a calm left side for the title, the scene on the right. Drones and Gloam in the Gloam palette
 (palettes/gloam.gpl). Drones: Gloam with specks of streak colour rising and drips running down from the top edge (the
-drones grow out of it). Gloam: Gloam with specks rising and slime cubes bouncing, squashing as they land.
-CreativeBanner draws the titles over the left side, so the art has no text.
+drones grow out of it). Gloam: Gloam with specks rising and slime cubes bouncing, squashing as they land. Elsewhere,
+in the Vestige palette (palettes/vestige.gpl): broken Vestige pillars with glowing lines on Umbra Grass, the End's
+dark sky behind. CreativeBanner draws the titles over the left side, so the art has no text.
 
-Writes textures/gui/creative_banner_drones.png and creative_banner_gloam.png, 162x18 (the width of the 9 item slots, a
-row high): each scene's first frame. The banners don't move for now; frame(kind, f) still draws the others (drips
+Writes textures/gui/creative_banner_drones.png, creative_banner_gloam.png and creative_banner_elsewhere.png, 162x18
+(the width of the 9 item slots, a row high): each scene's first frame. The banners don't move for now; frame(kind, f) still draws the others (drips
 falling, cubes bouncing) for when they do. Round each a pixel wide bevel sunk in like a slot's (dark grey top and left,
 white bottom and right), as Aeronautics' banners have. It skips a banner that is already there (it may have been
 repainted); --force writes it anyway.
@@ -25,6 +26,12 @@ W, H, FRAMES = 162, 18, 8
 GLOAM = [hexc(0x0F0C18), hexc(0x151026), hexc(0x1B1433), hexc(0x231747), hexc(0x2B195B)]
 PINK, MINT, CYAN, PEACH = hexc(0xF773DB), hexc(0x81F7B0), hexc(0x8BDCF7), hexc(0xF3AF7B)
 STREAKS = [PINK, MINT, CYAN, PEACH]
+
+# palettes/vestige.gpl: the stone and the grass, dark -> light
+STONE = [hexc(0x161B1E), hexc(0x272F32), hexc(0x41494D), hexc(0x5E6762), hexc(0x7C857F)]
+GRASS = [hexc(0x33394A), hexc(0x3E5862), hexc(0x4F757F), hexc(0x5E8A93), hexc(0x76A3AE), hexc(0x93BCCB)]
+# broken Vestige pillars: (x, width, height above the grass)
+PILLARS = [(96, 5, 11), (112, 4, 6), (127, 6, 13), (146, 4, 8)]
 
 # the calm part under the title, and the dithered fade from it into the scene
 CALM_END, FADE_END = 46, 86
@@ -125,6 +132,36 @@ def frame(kind, f):
     return img
 
 
+def elsewhere():
+    """The End's dark sky with a few sky-blue specks, Umbra Grass along the bottom and broken Vestige pillars on it,
+    each with a glowing line; the calm part plain sky."""
+    ground = H - 4
+    img = [[STONE[0] if y < 9 else GLOAM[1] for x in range(W)] for y in range(H)]
+    for x, y in [(70, 4), (84, 9), (103, 3), (121, 5), (139, 3), (155, 6)]:
+        img[y][x] = CYAN
+    for x0, width, height in PILLARS:
+        top = ground - height
+        for y in range(top, ground):
+            for x in range(x0, x0 + width):
+                img[y][x] = STONE[4] if x == x0 else STONE[1] if x == x0 + width - 1 else STONE[3]
+        # a broken top: the right corner gone
+        img[top][x0 + width - 1] = img[top - 1][x0] if top > 0 else img[top][x0 + width - 1]
+        for y in range(top + 2, ground - 1, 3):
+            img[y][x0 + width // 2] = CYAN
+    for y in range(ground, H):
+        for x in range(W):
+            img[y][x] = GRASS[4] if y == ground else GRASS[2] if (x + y) % 5 else GRASS[1]
+    for x in range(CALM_END, FADE_END):
+        t = (x - CALM_END) / (FADE_END - CALM_END)
+        for y in range(H):
+            if t * 16 <= BAYER[y % 4][x % 4]:
+                img[y][x] = STONE[0] if y < 9 else GLOAM[1]
+    for x in range(CALM_END):
+        for y in range(H):
+            img[y][x] = STONE[0] if y < 9 else GLOAM[1]
+    return img
+
+
 def border(img):
     """The bevel of a slot, as the creative inventory's own: shade from the top left, light from the bottom right."""
     dark, light, corner = hexc(0x373737), hexc(0xFFFFFF), hexc(0x8B8B8B)
@@ -150,6 +187,7 @@ def write(path, rows):
 def main():
     for kind in ('drones', 'gloam'):
         write(os.path.join(GUI, 'creative_banner_' + kind + '.png'), border(frame(kind, 0)))
+    write(os.path.join(GUI, 'creative_banner_elsewhere.png'), border(elsewhere()))
 
 
 if __name__ == '__main__':

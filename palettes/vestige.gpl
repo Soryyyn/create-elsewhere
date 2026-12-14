@@ -1,0 +1,17 @@
+GIMP Palette
+Name: Vestige
+Columns: 6
+# The End biome: Vestige, the ruin stone, dark greyish like old well bricks (dark -> light), then Umbra Grass
+# (dark -> light, the dark shades leaning red, the light ones blue). Carved Vestige glows in Gloam's sky streak
+# 8BDCF7 (palettes/gloam.gpl). https://coolors.co/161b1e-272f32-41494d-5e6762-7c857f-33394a-3e5862-4f757f-5e8a93-76a3ae-93bccb
+ 22  27  30	161B1E
+ 39  47  50	272F32
+ 65  73  77	41494D
+ 94 103  98	5E6762
+124 133 127	7C857F
+ 51  57  74	33394A
+ 62  88  98	3E5862
+ 79 117 127	4F757F
+ 94 138 147	5E8A93
+118 163 174	76A3AE
+147 188 203	93BCCB

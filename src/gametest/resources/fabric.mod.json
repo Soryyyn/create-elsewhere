@@ -12,6 +12,7 @@
       "io.github.soryyyn.elsewhere.gametest.FlightRouteClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.FlightBoardClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.TextureGalleryClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.EndBlocksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.TooltipClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",

@@ -44,6 +44,25 @@ public final class ElsewhereItems {
     public static final io.github.soryyyn.elsewhere.gel.GelCubeItem GEL_CUBE = register("gel_cube",
         io.github.soryyyn.elsewhere.gel.GelCubeItem::new);
 
+    // The End's blocks
+    public static final BlockItem UMBRA_GRASS = registerBlock("umbra_grass", ElsewhereBlocks.UMBRA_GRASS);
+    public static final BlockItem GLOAM_STAINED_END_STONE = registerBlock("gloam_stained_end_stone",
+        ElsewhereBlocks.GLOAM_STAINED_END_STONE);
+    public static final BlockItem VESTIGE_BLOCK = registerBlock("vestige_block", ElsewhereBlocks.VESTIGE_BLOCK);
+    public static final BlockItem VESTIGE_STAIRS = registerBlock("vestige_stairs", ElsewhereBlocks.VESTIGE_STAIRS);
+    public static final BlockItem VESTIGE_SLAB = registerBlock("vestige_slab", ElsewhereBlocks.VESTIGE_SLAB);
+    public static final BlockItem VESTIGE_PILLAR = registerBlock("vestige_pillar", ElsewhereBlocks.VESTIGE_PILLAR);
+    public static final BlockItem VESTIGE_BRICKS = registerBlock("vestige_bricks", ElsewhereBlocks.VESTIGE_BRICKS);
+    public static final BlockItem VESTIGE_BRICK_STAIRS = registerBlock("vestige_brick_stairs",
+        ElsewhereBlocks.VESTIGE_BRICK_STAIRS);
+    public static final BlockItem VESTIGE_BRICK_SLAB = registerBlock("vestige_brick_slab",
+        ElsewhereBlocks.VESTIGE_BRICK_SLAB);
+    public static final BlockItem VESTIGE_BRICK_WALL = registerBlock("vestige_brick_wall",
+        ElsewhereBlocks.VESTIGE_BRICK_WALL);
+    public static final BlockItem CRACKED_VESTIGE_BRICKS = registerBlock("cracked_vestige_bricks",
+        ElsewhereBlocks.CRACKED_VESTIGE_BRICKS);
+    public static final BlockItem CARVED_VESTIGE = registerBlock("carved_vestige", ElsewhereBlocks.CARVED_VESTIGE);
+
     private ElsewhereItems() {
     }
 

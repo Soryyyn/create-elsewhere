@@ -95,8 +95,9 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
-  Buzzer and a Gloam bucket), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
+- **Creative tab.** Three sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
+  Buzzer and a Gloam bucket), Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam), then The
+  Elsewhere (the End's blocks). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -132,6 +133,25 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
+
+## The End's blocks
+
+The building blocks of the planned End biome (issue #3). For now they come from the creative tab only: the biome,
+its ruins and its Gloam pools come later.
+
+- **Vestige.** Ruin stone, dark grey, built like purpur: Vestige Block, Vestige Pillar (turns with its axis),
+  Vestige Stairs and Slab, Vestige Bricks with their stairs, slab and wall, Cracked Vestige Bricks and Carved
+  Vestige, whose carved lines glow sky blue (light 12, a little under a sea lantern). Mined with a pickaxe, as hard
+  as purpur. Nothing crafts the Vestige Block: it will be found in the ruins. Everything else comes from it, by
+  crafting where vanilla has the same recipe (2 slabs make a pillar, 4 blocks 4 bricks, 2 brick slabs a Carved
+  Vestige, the usual stairs, slabs and wall) and by the stonecutter (the brick ones also from the bricks). Smelting
+  Vestige Bricks cracks them.
+- **Umbra Grass.** End stone with grass on top, the biome's ground, like nylium. Bone meal on End stone with Umbra
+  Grass in the 3x3x3 around it turns it to grass; bone meal on the grass turns one End stone next to it. Either needs
+  an open top (a block that lets light through). Covered by a block that keeps the light out, it turns back to End
+  stone on a random tick. Without silk touch it drops End stone.
+- **Gloam-stained End stone.** End stone with Gloam soaked into it, for around the pools. Decorative, drops itself,
+  no recipe yet.
 
 ## Gel Cubes
 
@@ -223,7 +243,14 @@ The numbers are in `ElsewhereConfig`.
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
-  colours).
+  colours), `palettes/vestige.gpl` for the End's blocks (Vestige's grey stone, then Umbra Grass).
+- The End's blocks: `textures/block/vestige_block.png` (from purpur), `vestige_pillar_side.png` and
+  `vestige_pillar_top.png` (purpur pillar), `vestige_bricks.png` (End stone bricks), `cracked_vestige_bricks.png`
+  (cracked stone bricks), `carved_vestige.png` (chiseled stone bricks, the carved ring in Gloam's sky streak
+  `8BDCF7`), all on Vestige's stone ramp; `umbra_grass.png` (top, from crimson nylium) and `umbra_grass_side.png`
+  (End stone with the nylium side's edge) on the grass ramp; `gloam_stained_end_stone.png` (End stone with blots of
+  Gloam's dark ramp). Placeholders from `tools/vestige_textures.py` (keeps repainted ones). The models use vanilla's
+  parents (cube_all, cube_column, cube_bottom_top, stairs, slab, wall).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
   boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
@@ -232,11 +259,11 @@ The numbers are in `ElsewhereConfig`.
   listed at the top of the tool, used by `BuzzerScreen`. The screen draws the rest: the Gloam in the tank, moving as in
   the world, the drop running down the frame, a Gloam Drone on a pad (sitting still when none are at home).
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
-  palette, 162x18 (the width
+  palette, and `creative_banner_elsewhere.png` in the Vestige palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's pink
-  (`create_elsewhere.creative_banner.*` in `en_us.json`).
+  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass, "Gloamworks" in Gloam's pink and "The
+  Elsewhere" in Gloam's sky blue (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
   in the Gloam palette, among them).
 

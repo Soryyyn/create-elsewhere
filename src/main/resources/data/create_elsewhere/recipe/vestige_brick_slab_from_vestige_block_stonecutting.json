@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:vestige_block",
+  "result": {
+    "count": 2,
+    "id": "create_elsewhere:vestige_brick_slab"
+  }
+}

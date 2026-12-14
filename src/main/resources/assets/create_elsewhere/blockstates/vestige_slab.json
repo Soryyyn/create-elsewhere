@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "create_elsewhere:block/vestige_slab"
+    },
+    "type=double": {
+      "model": "create_elsewhere:block/vestige_block"
+    },
+    "type=top": {
+      "model": "create_elsewhere:block/vestige_slab_top"
+    }
+  }
+}
