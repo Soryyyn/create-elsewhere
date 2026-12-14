@@ -193,6 +193,20 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
                 player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             });
 
+            // empty cubes don't stack (a depot grows only the item it holds); asked for part of a cube, Create's
+            // fluid calls take whole buckets out of the cube itself
+            server.runOnServer(s -> {
+                check(new ItemStack(StickyItems.EMPTY_GEL_CUBE).getMaxStackSize() == 1, "Empty Gel Cubes don't stack");
+                try (var inv = com.zurrtum.create.foundation.fluid.FluidHelper.getFluidInventory(cube(Fluids.WATER, 3))) {
+                    FluidStack taken = inv.extract(f -> true, GelContents.BUCKET + 1);
+                    GelContents left = contents(inv.getContainer());
+                    check(taken.getAmount() == GelContents.BUCKET && left != null && left.buckets() == 2,
+                        "a partial extract takes one bucket from the cube: " + taken.getAmount() + ", left " + left);
+                    check(inv.preciseExtract(f -> true, GelContents.BUCKET / 2).isEmpty()
+                        && contents(inv.getContainer()).buckets() == 2, "half a bucket can't be taken");
+                }
+            });
+
             // a Droneport empties Molten Wax cubes a drone brought (in its arrived slots) into its tank; the copper
             // sheets stay in the slot
             server.runOnServer(s -> port(s).inventory.setItem(DroneportInventory.ARRIVED,

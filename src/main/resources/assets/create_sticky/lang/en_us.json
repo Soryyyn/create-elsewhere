@@ -113,7 +113,7 @@
   "block.create_sticky.cloning_chamber.mob": "Grows %s",
   "block.create_sticky.cloning_chamber.tooltip.summary": "Grows _ooze copies_ of a mob from _Mysterious Ooze_, like a spawner.",
   "block.create_sticky.cloning_chamber.tooltip.condition1": "Given a full Ooze Syringe",
-  "block.create_sticky.cloning_chamber.tooltip.behaviour1": "Grows that mob, _3 to 6 copies_ at a time like a spawner. Pipe _Mysterious Ooze_ in _from the top_ (250 mB a copy), or put Gel Cubes of it in with a funnel there and turn it with a _shaft below_: the faster, the sooner. The ooze bubbles before they come out. A _redstone signal_ pauses it.",
+  "block.create_sticky.cloning_chamber.tooltip.behaviour1": "Grows that mob, _3 to 6 copies_ at a time like a spawner. Pipe _Mysterious Ooze_ in _from the top_ (250 mB a copy), or put Gel Cubes of it in with a funnel there. Turn it with a _shaft below_: the faster, the sooner. The ooze bubbles before they come out. A _redstone signal_ pauses it.",
   "block.create_sticky.cloning_chamber.tooltip.condition2": "Ooze copies",
   "block.create_sticky.cloning_chamber.tooltip.behaviour2": "Have the mob's AI, _half its drops_ and a quarter of its experience; they do not breed or trade. It stops at _6_ around.",
   "item.create_sticky.slime_sheet": "Slime Sheet",

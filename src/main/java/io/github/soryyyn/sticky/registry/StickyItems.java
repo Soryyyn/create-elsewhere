@@ -55,7 +55,8 @@ public final class StickyItems {
     /** Pressed from a slimeball; the skin of a Gel Cube. */
     public static final Item SLIME_SHEET = register("slime_sheet", Item::new);
     /** A slime skin in a copper frame: a spout fills it with any fluid, a bucket at a time. */
-    public static final Item EMPTY_GEL_CUBE = register("empty_gel_cube", properties -> new Item(properties.stacksTo(16)));
+    // one a stack: a depot under a spout grows only the item it holds, so a stack would come out as small cubes
+    public static final Item EMPTY_GEL_CUBE = register("empty_gel_cube", properties -> new Item(properties.stacksTo(1)));
     /** Holds 1 to 8 buckets of one fluid ({@link StickyDataComponents#GEL_CONTENTS}). */
     public static final io.github.soryyyn.sticky.gel.GelCubeItem GEL_CUBE = register("gel_cube",
         io.github.soryyyn.sticky.gel.GelCubeItem::new);

@@ -4,6 +4,7 @@ import com.zurrtum.create.infrastructure.fluids.FluidItemInventoryWrapper;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
@@ -116,6 +117,11 @@ public class GelCubeFluidInventory extends FluidItemInventoryWrapper {
     }
 
     @Override
+    public boolean preciseInsert(FluidStack fluid, int maxAmount) {
+        return maxAmount == BUCKET && insert(fluid, maxAmount) == BUCKET;
+    }
+
+    @Override
     public int extract(FluidStack fluid) {
         return extract(fluid, fluid.getAmount());
     }
@@ -125,8 +131,24 @@ public class GelCubeFluidInventory extends FluidItemInventoryWrapper {
         GelContents contents = contents();
         if (maxAmount < BUCKET || contents == null || !contents.holds(fluid))
             return 0;
-        takeBucket(contents);
+        stack = GelCubes.takeBucket(stack);
         return BUCKET;
+    }
+
+    // Create's defaults for these change a copy of the fluid when asked for less than all of it, so the cube would
+    // keep what they report taken
+
+    @Override
+    public FluidStack extract(Predicate<FluidStack> predicate, int maxAmount) {
+        GelContents contents = contents();
+        if (maxAmount < BUCKET || contents == null || !predicate.test(contents.toStack()))
+            return FluidStack.EMPTY;
+        return extractAny(maxAmount);
+    }
+
+    @Override
+    public FluidStack preciseExtract(Predicate<FluidStack> predicate, int maxAmount) {
+        return maxAmount == BUCKET ? extract(predicate, maxAmount) : FluidStack.EMPTY;
     }
 
     @Override
@@ -135,7 +157,7 @@ public class GelCubeFluidInventory extends FluidItemInventoryWrapper {
         if (maxAmount < BUCKET || contents == null)
             return FluidStack.EMPTY;
         FluidStack taken = contents.withBuckets(1).toStack();
-        takeBucket(contents);
+        stack = GelCubes.takeBucket(stack);
         return taken;
     }
 
@@ -154,9 +176,5 @@ public class GelCubeFluidInventory extends FluidItemInventoryWrapper {
         stack = buckets == contents.buckets() ? GelCubes.popped() : GelCubes.filled(contents.withBuckets(
             contents.buckets() - buckets));
         return taken;
-    }
-
-    private void takeBucket(GelContents contents) {
-        stack = GelCubes.takeBucket(stack);
     }
 }

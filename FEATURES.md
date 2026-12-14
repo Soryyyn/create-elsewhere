@@ -159,12 +159,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 - **Slime Sheet.** A mechanical press presses a slimeball (any in `#c:slime_balls`) into one.
 - **Empty Gel Cube.** A slime skin in a copper frame: copper sheets in a plus, Slime Sheets in the corners, the
-  middle empty. Stacks to 16.
+  middle empty. Does not stack: a depot under a spout grows only the item it holds, so a stack of empty cubes would
+  come out as small ones.
 - **Filling.** A spout fills it on a depot or belt with any fluid, a bucket at a time, up to 8 buckets of one fluid
   (another fluid does not go in). On a depot the spout keeps pouring until the cube is full; on a belt it pours once
-  as the cube goes by. The filled cube is named after its
-  fluid ("Lava Gel Cube"), shows its size and amount in the tooltip (small at 1 bucket, medium up to 4, large up to 8)
-  and does not stack.
+  as the cube goes by. The filled cube is named after its fluid ("Lava Gel Cube") and shows its size and amount in
+  the tooltip (small at 1 bucket, medium up to 4, large up to 8).
 - **Emptying.** An item drain takes a bucket each pass. Taking the last bucket pops the skin: the 4 copper sheets
   come back, the Slime Sheets are gone.
 - **By hand.** A basin clicked with an Empty Gel Cube fills it with a bucket; clicked with a filled one, it takes a
