@@ -173,6 +173,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   filled as high as the cube is full for its size. It is as big as its size (an empty one is small) and wobbles
   outside the inventory: on a belt, a depot, the ground, in the hand. Create stands it upright on belts and depots,
   as it does buckets.
+- **Droneport.** Molten Wax cubes in its arrived slots (a drone brought them) go into its wax, a bucket every half
+  second while it has room; the copper sheets stay in the slot for funnels. So a port far away refuels by drone. Used
+  on the port by hand, a cube gives it a bucket, like a Molten Wax bucket.
+- **Cloning Chamber.** A funnel on top puts a Mysterious Ooze cube in (one at a time; other cubes stay out). The
+  chamber fills its tank from it a bucket every half second while there is room. The copper sheets of emptied cubes
+  wait inside until a funnel or hopper on a side takes them; while 64 wait, the last bucket of the next cube does
+  too. Breaking the chamber drops both.
 - How Create sees it: `GelCubeFluidInventory`, put in Create's own list of fluid items (`AllFluidItemInventory`), as
   a bucket is. The fluid is in the `create_sticky:gel_contents` component: the fluid, its components (a potion's
   effect) and the buckets.

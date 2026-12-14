@@ -2,6 +2,9 @@ package io.github.soryyyn.sticky.ooze;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.sticky.droneport.WaxTank;
+import io.github.soryyyn.sticky.gel.GelCubes;
+import io.github.soryyyn.sticky.honey.StickyFluids;
+import io.github.soryyyn.sticky.registry.StickyItems;
 import io.github.soryyyn.sticky.registry.StickyBlockEntityTypes;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import java.util.Arrays;
@@ -68,6 +71,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     }
 
     private final OozeTank tank = new OozeTank(CAPACITY_MB * WaxTank.MB, this::tankChanged);
+    /** A Mysterious Ooze Gel Cube put in from the top, and the copper sheets of the ones it emptied. */
+    private final ChamberCubes cubes = new ChamberCubes(this::setChanged);
     private @Nullable EntityType<?> mob;
     private float progress;
     /** Copies in the batch growing now (0: not picked yet). */
@@ -87,6 +92,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(StickyBlockEntityTypes.CLONING_CHAMBER, pos, state);
+    }
+
+    public ChamberCubes cubes() {
+        return cubes;
     }
 
     public OozeTank tank() {
@@ -185,6 +194,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             syncCooldown = SYNC_TICKS;
             sendData();
         }
+        if (level.getGameTime() % 10 == 0)
+            drainCube();
         if (mob == null)
             return;
         if (level.hasNeighborSignal(worldPosition)) {
@@ -381,12 +392,48 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return options[random.nextInt(options.length)];
     }
 
+    /**
+     * A bucket from its Gel Cube into the tank each half second while the tank has room. An emptied cube's copper
+     * sheets go to their slot; while that slot is full, the last bucket waits.
+     */
+    private void drainCube() {
+        ItemStack cube = cubes.getItem(ChamberCubes.CUBE);
+        if (!GelCubes.holds(cube, StickyFluids.MYSTERIOUS_OOZE) || tank.capacityMillibuckets() - tank.millibuckets() < 1000)
+            return;
+        ItemStack rest = GelCubes.takeBucket(cube);
+        if (rest.is(StickyItems.GEL_CUBE)) {
+            tank.fill(1000);
+            cubes.setItem(ChamberCubes.CUBE, rest);
+            return;
+        }
+        ItemStack sheets = cubes.getItem(ChamberCubes.SHEETS);
+        if (!sheets.isEmpty() && (!ItemStack.isSameItemSameComponents(sheets, rest)
+            || sheets.getCount() + rest.getCount() > sheets.getMaxStackSize()))
+            return;
+        tank.fill(1000);
+        cubes.setItem(ChamberCubes.CUBE, ItemStack.EMPTY);
+        cubes.setItem(ChamberCubes.SHEETS, rest.copyWithCount(sheets.getCount() + rest.getCount()));
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level != null)
+            net.minecraft.world.Containers.dropContents(level, pos, cubes);
+        super.preRemoveSideEffects(pos, state);
+    }
+
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         if (mob != null)
             view.store("Mob", EntityType.CODEC, mob);
         tank.write(view.child("Ooze"));
+        if (!clientPacket) {
+            if (!cubes.getItem(ChamberCubes.CUBE).isEmpty())
+                view.store("Cube", ItemStack.CODEC, cubes.getItem(ChamberCubes.CUBE));
+            if (!cubes.getItem(ChamberCubes.SHEETS).isEmpty())
+                view.store("Sheets", ItemStack.CODEC, cubes.getItem(ChamberCubes.SHEETS));
+        }
         view.putFloat("Progress", progress);
         view.putInt("Batch", batch);
         view.putInt("Status", status.ordinal());
@@ -398,6 +445,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         super.read(view, clientPacket);
         mob = view.read("Mob", EntityType.CODEC).orElse(null);
         view.child("Ooze").ifPresent(tank::read);
+        if (!clientPacket) {
+            cubes.setItem(ChamberCubes.CUBE, view.read("Cube", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+            cubes.setItem(ChamberCubes.SHEETS, view.read("Sheets", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        }
         progress = view.getFloatOr("Progress", 0);
         batch = Math.clamp(view.getIntOr("Batch", 0), 0, MAX_BATCH);
         status = Status.values()[Math.clamp(view.getIntOr("Status", 0), 0, Status.values().length - 1)];

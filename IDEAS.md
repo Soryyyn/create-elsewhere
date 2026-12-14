@@ -23,7 +23,7 @@ Glass) and the Slime Rebounder were dropped on 2026-12-10: they drifted off the 
 6. ~~Drones: Droneport, Wax Drone, modules, blocked hatch, spring launch and drop-off, Molten Wax fuel~~ (built
    2026-12-13, see FEATURES.md). The drone kept the vanilla bee's shape in brass and andesite: a model of its own was
    tried and dropped. Not now: a shaft that winds the drones.
-7. Oozeworks: Gel Cubes (below).
+7. ~~Oozeworks: Gel Cubes~~ (built 2026-12-14, see FEATURES.md).
 
 Slimeline power (a Slime Accumulator that stored rotation, Squeezers and Ooze Engines, and Slimeline hoses hung
 between pylons to carry it far) was built on 2026-12-13 and removed on 2026-12-14 after play-testing: a battery and a
@@ -34,30 +34,6 @@ cube, ooze turning cyan as it charges) fitted the ooze, which is slimy and myste
 A Magmaworks section built on magma cream was planned and dropped on 2026-12-13, the same day: one item was too thin
 for a section of its own. Gel Cubes moved to Oozeworks and are made from slime. Magma cream stays in the Blaze Module
 recipe only.
-
-## Gel Cubes
-
-Slime holds goo together as a cube. A Gel Cube does that to any fluid, so the fluid travels as an item. Create's
-packages carry items only, and a bucket holds 1000 mB and doesn't stack. A large Gel Cube holds as much as a fluid
-tank block.
-
-- **Slime Sheet.** A mechanical press presses a slimeball into a Slime Sheet.
-- **Empty Gel Cube.** Copper sheets in a plus (top, bottom, left, right), Slime Sheets in the 4 corners, the middle
-  slot empty. Copper, like Create's other fluid parts.
-- **Filling.** A spout pours a fluid into an Empty Gel Cube on a depot or belt. Any fluid works: water, honey, Molten
-  Wax, Mysterious Ooze, lava (a lava cube looks like a small magma cube).
-- **Three sizes,** like slimes. The spout keeps pouring to grow it: small 1000 mB, medium 4000 mB, large 8000 mB. One
-  cube per stack.
-- **Emptying.** An item drain empties it. The skin pops: the 4 copper sheets come back, the Slime Sheets are gone.
-- **Only an item.** Placed or thrown, it does nothing.
-- **Looks.** Like a slime: a see-through skin with the fluid, in its own texture, as the inner cube, and copper bands
-  on its edges like a small fluid tank. It wobbles on belts and depots.
-- **With the rest of the mod.** The Droneport takes Molten Wax cubes, so a port far away refuels by drone, with no
-  pipes. The Cloning Chamber takes Mysterious Ooze cubes through a funnel on top. The Buzzer and stock tickers order
-  cubes like any item.
-- Real-world precedent: spherification in cooking (a liquid in a thin gel skin) and Notpla's Ooho water pods.
-- When building, check whether the spout's and the item drain's tanks are smaller than a cube. If they are, filling
-  and emptying take several passes.
 
 ## Art to come
 

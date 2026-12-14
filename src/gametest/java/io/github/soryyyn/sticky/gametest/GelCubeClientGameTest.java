@@ -7,9 +7,13 @@ import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.sticky.droneport.DroneportBlockEntity;
+import io.github.soryyyn.sticky.droneport.DroneportInventory;
 import io.github.soryyyn.sticky.gel.GelContents;
 import io.github.soryyyn.sticky.gel.GelCubes;
 import io.github.soryyyn.sticky.honey.StickyFluids;
+import io.github.soryyyn.sticky.ooze.ChamberCubes;
+import io.github.soryyyn.sticky.ooze.CloningChamberBlockEntity;
 import io.github.soryyyn.sticky.registry.StickyDataComponents;
 import io.github.soryyyn.sticky.registry.StickyItems;
 import java.util.ArrayList;
@@ -41,7 +45,8 @@ import org.slf4j.Logger;
  * Gel Cubes: a Slime Sheet pressed from a slimeball, an Empty Gel Cube crafted from it and copper sheets. A spout over
  * a depot fills a cube a bucket at a time up to 8 buckets of one fluid, and refuses another fluid; an item drain takes
  * a bucket each pass, and the last one pops the skin into 4 copper sheets. A basin clicked with a cube fills or empties it
- * a bucket a click.
+ * a bucket a click. A Droneport empties Molten Wax cubes a drone brought into its tank, and a funnel on a Cloning
+ * Chamber puts Mysterious Ooze cubes in.
  */
 public class GelCubeClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -53,6 +58,10 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
     /** An item drain that passes what it drained east onto a depot. */
     private static final BlockPos DRAIN = new BlockPos(4, Y1, 0);
     private static final BlockPos AFTER_DRAIN = DRAIN.east();
+    /** A Droneport, for Molten Wax cubes. */
+    private static final BlockPos PORT = new BlockPos(11, Y1, 4);
+    /** A Cloning Chamber with a funnel on top, for Mysterious Ooze cubes. */
+    private static final BlockPos CHAMBER = new BlockPos(11, Y1, -3);
     /** A basin to click with cubes. */
     private static final BlockPos BASIN = new BlockPos(8, Y1, 0);
     /** Cubes of each size, for a picture. */
@@ -184,6 +193,64 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
                 player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             });
 
+            // a Droneport empties Molten Wax cubes a drone brought (in its arrived slots) into its tank; the copper
+            // sheets stay in the slot
+            server.runOnServer(s -> port(s).inventory.setItem(DroneportInventory.ARRIVED,
+                cube(StickyFluids.MOLTEN_WAX, 3)));
+            waitUntil(context, server, s -> port(s).wax().millibuckets() == 3000, 200,
+                "the Droneport empties a Molten Wax cube in its arrived slots into its tank");
+            server.runOnServer(s -> {
+                ItemStack left = port(s).inventory.getItem(DroneportInventory.ARRIVED);
+                check(left.is(AllItems.COPPER_SHEET) && left.getCount() == GelCubes.SHEETS,
+                    "the cube's copper sheets stay in the slot: " + left);
+                // by hand, a bucket a click, like a Molten Wax bucket
+                player(s).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                use(s, PORT, cube(StickyFluids.MOLTEN_WAX, 2));
+                check(port(s).wax().millibuckets() == 4000, "a Molten Wax cube used on the port gives it a bucket: "
+                    + port(s).wax().millibuckets() + " mB");
+                GelContents contents = contents(player(s).getMainHandItem());
+                check(contents != null && contents.buckets() == 1, "the cube keeps the other bucket: " + contents);
+                player(s).getInventory().clearContent();
+                player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            });
+
+            // a funnel on a Cloning Chamber puts Mysterious Ooze cubes in; it fills its tank from them
+            server.runOnServer(s -> drop(s, CHAMBER.above(), cube(StickyFluids.MYSTERIOUS_OOZE, 3)));
+            waitUntil(context, server, s -> chamber(s).tank().millibuckets() == CloningChamberBlockEntity.CAPACITY_MB,
+                200, "a funnel puts a Mysterious Ooze cube into the Cloning Chamber, which fills its tank from it");
+            context.waitTicks(30);
+            server.runOnServer(s -> {
+                GelContents contents = contents(chamber(s).cubes().getItem(ChamberCubes.CUBE));
+                check(contents != null && contents.buckets() == 1, "with the tank full, the rest waits in the cube: "
+                    + contents);
+                chamber(s).tank().drain(CloningChamberBlockEntity.CAPACITY_MB);
+            });
+            waitUntil(context, server, s -> chamber(s).cubes().getItem(ChamberCubes.CUBE).isEmpty(), 100,
+                "once there is room, the last bucket goes in too");
+            server.runOnServer(s -> {
+                ItemStack sheets = chamber(s).cubes().getItem(ChamberCubes.SHEETS);
+                check(sheets.is(AllItems.COPPER_SHEET) && sheets.getCount() == GelCubes.SHEETS,
+                    "the emptied cube's copper sheets wait in the chamber: " + sheets);
+                check(chamber(s).tank().millibuckets() == 1000, "the tank holds that bucket: "
+                    + chamber(s).tank().millibuckets() + " mB");
+                // a side gives up the sheets, not a cube
+                var side = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(s.overworld(), CHAMBER,
+                    Direction.NORTH);
+                try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+                    var taken = side == null ? null
+                        : net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil.extractAny(side, 64, tx);
+                    check(taken != null && taken.resource().getItem() == AllItems.COPPER_SHEET
+                        && taken.amount() == GelCubes.SHEETS, "a side of the chamber gives up the copper sheets: "
+                        + (taken == null ? null : taken.amount() + " " + taken.resource().getItem()));
+                }
+                drop(s, CHAMBER.above(), cube(Fluids.LAVA, 1));
+            });
+            context.waitTicks(40);
+            server.runOnServer(s -> check(chamber(s).cubes().getItem(ChamberCubes.CUBE).isEmpty()
+                && !s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(CHAMBER.above()).inflate(1)).isEmpty(),
+                "the funnel does not put a lava cube in"));
+
             // a large, medium and small cube and an empty one on depots, and their icons
             server.runOnServer(s -> {
                 List<ItemStack> cubes = List.of(new ItemStack(StickyItems.EMPTY_GEL_CUBE), cube(Fluids.WATER, 1),
@@ -243,6 +310,22 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
         player.gameMode.useItemOn(player, s.overworld(), stack, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
     }
 
+    private static DroneportBlockEntity port(MinecraftServer s) {
+        return (DroneportBlockEntity) s.overworld().getBlockEntity(PORT);
+    }
+
+    private static CloningChamberBlockEntity chamber(MinecraftServer s) {
+        return (CloningChamberBlockEntity) s.overworld().getBlockEntity(CHAMBER);
+    }
+
+    /** {@code stack} dropped onto the block at {@code pos}, as a player throws it. */
+    private static void drop(MinecraftServer s, BlockPos pos, ItemStack stack) {
+        net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(
+            s.overworld(), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, stack);
+        entity.setDeltaMovement(Vec3.ZERO);
+        s.overworld().addFreshEntity(entity);
+    }
+
     private static SpoutBlockEntity spout(MinecraftServer s) {
         return (SpoutBlockEntity) s.overworld().getBlockEntity(SPOUT);
     }
@@ -287,6 +370,9 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
             setblock(DRAIN, "create:item_drain"),
             setblock(AFTER_DRAIN, "create:depot"),
             setblock(BASIN, "create:basin"),
+            setblock(PORT, "create_sticky:droneport"),
+            setblock(CHAMBER, "create_sticky:cloning_chamber"),
+            setblock(CHAMBER.above(), "create:andesite_funnel[facing=up]"),
             "tp @a 0 " + Y1 + " -4"));
         for (int i = 0; i < 4; i++)
             commands.add(setblock(SHOWCASE.east(2 * i), "create:depot"));

@@ -157,6 +157,6 @@ public class GelCubeFluidInventory extends FluidItemInventoryWrapper {
     }
 
     private void takeBucket(GelContents contents) {
-        stack = contents.buckets() <= 1 ? GelCubes.popped() : GelCubes.filled(contents.withBuckets(contents.buckets() - 1));
+        stack = GelCubes.takeBucket(stack);
     }
 }

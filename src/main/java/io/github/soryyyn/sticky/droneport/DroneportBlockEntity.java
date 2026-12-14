@@ -1,5 +1,6 @@
 package io.github.soryyyn.sticky.droneport;
 
+import io.github.soryyyn.sticky.gel.GelCubes;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -174,6 +175,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             sendData();
         }
         openOwnPackages();
+        drainWaxCubes();
         pullFromPackagers(server);
         // one drone leaves each time (every half second): drones sent together don't fly as one; none through a
         // blocked hatch
@@ -485,6 +487,23 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         }
     }
 
+    /**
+     * Molten Wax Gel Cubes in the arrived slots (a drone brought them): a bucket into the tank each time, while it has
+     * room. The copper sheets of an emptied cube stay in its slot.
+     */
+    private void drainWaxCubes() {
+        if (wax.capacityMillibuckets() - wax.millibuckets() < 1000)
+            return;
+        for (int slot = DroneportInventory.ARRIVED; slot < DroneportInventory.ARRIVED + DroneportInventory.ARRIVED_SLOTS; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!GelCubes.holds(stack, StickyFluids.MOLTEN_WAX))
+                continue;
+            wax.fill(1000);
+            inventory.setItem(slot, GelCubes.takeBucket(stack));
+            return;
+        }
+    }
+
     /** Packages waiting for a drone (not the ones addressed here). */
     public int packagesWaiting() {
         int count = 0;
@@ -624,8 +643,8 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     // ---- interaction ----
 
     /**
-     * Wax Drones and modules go into their slots, a Molten Wax bucket fills the tank, a named name tag names
-     * the port. Anything else opens the screen.
+     * Wax Drones and modules go into their slots, a Molten Wax bucket or Gel Cube gives the tank a bucket, a named
+     * name tag names the port. Anything else opens the screen.
      */
     public InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(StickyItems.WAX_DRONE)) {
@@ -658,6 +677,16 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
                 wax.fill(mb);
                 level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (GelCubes.holds(held, StickyFluids.MOLTEN_WAX)) {
+            if (wax.capacityMillibuckets() - wax.millibuckets() < 1000)
+                return InteractionResult.FAIL;
+            if (!level.isClientSide()) {
+                wax.fill(1000);
+                level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, GelCubes.takeBucket(held)));
             }
             return InteractionResult.SUCCESS;
         }
