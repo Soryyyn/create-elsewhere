@@ -1,7 +1,8 @@
 # Create: Elsewhere
 
-A Create addon for Fabric 26.3 (Create Fly). `FEATURES.md` describes what is built, `IDEAS.md` what is not yet. For
-26.3, Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
+A Create addon for Fabric 26.3 (Create Fly). `docs/features.md` describes what is built, `docs/glossary.md` the words
+we use. Ideas, features, bugs and art to do are GitHub issues: `docs/workflow.md` says how to pick one up. For 26.3,
+Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
 
 ## Working in this repo
 
@@ -16,8 +17,8 @@ A Create addon for Fabric 26.3 (Create Fly). `FEATURES.md` describes what is bui
   waits for it.
 - **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
-  components and tags, tests, tools and docs. Search the old name before you finish; none of it stays. Worlds made
-  with the old id lose those items, which is fine until a release.
+  components and tags, tests, tools and docs (the glossary too). Search the old name before you finish; none of it
+  stays. Worlds made with the old id lose those items, which is fine until a release.
 - **critical-reviewer:** once, at the end, when the whole feature is finished: not per slice or step, and no
   re-review. Fix what it finds and run the tests. Never for art or placeholder work (textures, models, art tools).
 - **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
