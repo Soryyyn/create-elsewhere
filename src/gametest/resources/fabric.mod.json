@@ -14,6 +14,7 @@
       "io.github.soryyyn.elsewhere.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndBlocksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.UmbraWoodClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.UmbraGroveClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.TooltipClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",

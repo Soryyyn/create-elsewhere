@@ -116,7 +116,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
-  Nothing mixes into it: for now it comes from the creative tab only (an End biome is planned).
+  Nothing mixes into it: it comes from the Gloam pools of the Umbra Grove, out on the End's islands (below).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -134,15 +134,28 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
-## The End's blocks
+## The End
 
-The building blocks of the planned End biome (issue #3). For now they come from the creative tab only: the biome,
-its ruins and its Gloam pools come later.
+The End's biome and its building blocks (issue #3).
 
+- **Umbra Grove.** A biome on the End's outer islands (`create_elsewhere:umbra_grove`), never on the main island: it
+  takes the place of some highlands, with their midlands and barrens, through Fabric's `TheEndBiomes`: about a fifth
+  of the outer islands (weight 2 against the highlands' 1; Fabric picks by noise, so the weight is no share). Its ground is Umbra Grass on End stone, Umbra trees stand on it (0 to 3 a chunk) and Gloam pools
+  lie in hollows between them. A thick dark violet fog (`#231747`, from 12 to 80 blocks, where the rest of the End sees
+  far), now and then a sky-blue speck in the air, and Endermen as in the highlands. End cities and gateways come here
+  too. The features, in `worldgen/`: the pools, the grass (End stone on top turns to Umbra Grass, as the End has no
+  surface rules), Vestige ruin pieces and the trees.
+- **Gloam pools.** Round pools of Gloam source blocks, 1 to 3 deep, sunk a block into the ground, at least 45 blocks on
+  top (one chunk in 3 tries one; it goes only where the ground holds it all round). A Hose Pulley pumps a pool forever:
+  Gloam is in `create:bottomless/allow`, and a body of 32 Gloam blocks is bottomless for it, not Create's 10000
+  (`hosePulleyBlockThreshold`; -1 still turns it off). Now and then a Carved Vestige stands on a pool's rim.
+- **Ruin pieces.** Scattered Vestige, no rooms and no loot (real ruins come later): broken pillars 1 to 4 tall on a
+  Vestige Block, pillars toppled beside their stump, a toppled arch lying flat, and cracked floors of bricks and slabs
+  set into the ground, with rubble round them. One chunk in 3 has a piece.
 - **Vestige.** Ruin stone, dark grey, built like purpur: Vestige Block, Vestige Pillar (turns with its axis),
   Vestige Stairs and Slab, Vestige Bricks with their stairs, slab and wall, Cracked Vestige Bricks and Carved
   Vestige, whose carved lines glow sky blue (light 12, a little under a sea lantern). Mined with a pickaxe, as hard
-  as purpur. Nothing crafts the Vestige Block: it will be found in the ruins. Everything else comes from it, by
+  as purpur. Nothing crafts the Vestige Block: it is found in the ruins. Everything else comes from it, by
   crafting where vanilla has the same recipe (2 slabs make a pillar, 4 blocks 4 bricks, 2 brick slabs a Carved
   Vestige, the usual stairs, slabs and wall) and by the stonecutter (the brick ones also from the bricks). Smelting
   Vestige Bricks cracks them.

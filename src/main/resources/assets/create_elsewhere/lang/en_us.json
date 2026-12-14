@@ -172,6 +172,7 @@
   "create_elsewhere.display_source.drone_flights.home": "Home",
   "create_elsewhere.display_source.drone_flights.pickup": "Pickup",
   "block.create_elsewhere.umbra_grass": "Umbra Grass",
+  "biome.create_elsewhere.umbra_grove": "Umbra Grove",
   "block.create_elsewhere.umbra_log": "Umbra Log",
   "block.create_elsewhere.umbra_wood": "Umbra Wood",
   "block.create_elsewhere.stripped_umbra_log": "Stripped Umbra Log",

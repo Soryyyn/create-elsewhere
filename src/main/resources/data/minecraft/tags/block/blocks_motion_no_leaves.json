@@ -1,0 +1,10 @@
+{
+  "values": [
+    "create_elsewhere:umbra_grass",
+    "create_elsewhere:vestige_block",
+    "create_elsewhere:vestige_pillar",
+    "create_elsewhere:vestige_bricks",
+    "create_elsewhere:cracked_vestige_bricks",
+    "create_elsewhere:carved_vestige"
+  ]
+}

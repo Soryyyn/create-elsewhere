@@ -40,6 +40,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereBlockEntityTypes.register();
         ElsewhereItems.register();
         io.github.soryyyn.elsewhere.end.UmbraWood.register();
+        io.github.soryyyn.elsewhere.end.UmbraGrove.register();
         ElsewhereMenuTypes.register();
         ElsewhereEntityTypes.register();
         ElsewhereCreativeTab.register();
