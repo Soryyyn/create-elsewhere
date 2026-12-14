@@ -8,29 +8,29 @@ All Rights Reserved. The models and textures in here are placeholders.
 ## How it works
 
 - **Droneport.** One block of brass casing (its front faces you when placed), with a slim window in each side: you
-  see the wax filling up (gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
-  hatch, two brass flaps, in a rim. It houses up to 4 Wax Drones and holds
-  4000 mB of wax; more throughput means more Droneports.
+  see the Gloam filling up (gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
+  hatch, two brass flaps, in a rim. It houses up to 4 Gloam Drones and holds
+  4000 mB of Gloam; more throughput means more Droneports.
   Use it with an empty hand to open its screen: the address on top, the drone slots (empty ones show
-  faintly what goes there), the wax, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
+  faintly what goes there), the Gloam, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
   Type the port's address there, or name it with a name tag (or place a port item renamed in an anvil). Its network
   is the one of the Stock Link on the packager next to it. Goggles show the address, network, drones home and out,
-  and wax. Breaking it drops everything in it.
-- **Launch and landing.** To send a drone the hatch opens, the pad lifts it out of the wax, dripping, and a spring pops
+  and Gloam. Breaking it drops everything in it.
+- **Launch and landing.** To send a drone the hatch opens, the pad lifts it out of the Gloam, dripping, and a spring pops
   it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
   over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
-  into the wax.
+  into the Gloam.
 - **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles, its screen
   and the Buzzer say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
-  drones still come home, melting through as wax.
-- **Wax Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
+  drones still come home, seeping through as Gloam.
+- **Gloam Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
   Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and
-  you see the stack it carries hanging below it. It ticks as it buzzes, and wax drips off it. Docked in its port, it
+  you see the stack it carries hanging below it. It ticks as it buzzes, and Gloam drips off it. Docked in its port, it
   sits on the pad with its wings folded. Back from a trip, a drone rests 10 s before it flies again.
 - **Anywhere.** Every Droneport flies into, out of and within the Nether, the End and other dimensions, and delivers
-  to players (`@PlayerName`), with nothing more than drones and wax.
-- **Wax.** Wax Drones burn Molten Wax: pipe it in, or empty a Molten Wax bucket on the port (honey doesn't go in).
-  Every flight costs wax.
+  to players (`@PlayerName`), with nothing more than drones and Gloam.
+- **Gloam.** Gloam Drones burn Gloam: pipe it in, or empty a Gloam bucket on the port (no other fluid goes in).
+  Every flight costs Gloam.
 - **Recipe.** 2 brass sheets, a precision mechanism, 2 framed glass, a fluid tank and a brass casing: drones that
   fly anywhere are a brass-age machine.
 - **Sending.** A drone carries one stack. The port takes packages from packagers next to it (only ones its drones can
@@ -42,9 +42,9 @@ All Rights Reserved. The models and textures in here are placeholders.
     goes to the nearest in the same dimension, then to one in another dimension.
   - Address it to `@PlayerName` to send it to a player, in any dimension. Ports only send to players, never take from
     them. A player who goes offline or turns spectator before the drone arrives gets nothing: the drone takes it back.
-- **Flight.** A drone grows out of the port as wax and sets into brass, loops once around it while climbing and flies
+- **Flight.** A drone grows out of the port as Gloam and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
-  wax dripping, buzzing (softly while it hovers). Every drone flies its own shape, up to 15% higher or lower and wider
+  Gloam dripping, buzzing (softly while it hovers). Every drone flies its own shape, up to 15% higher or lower and wider
   or narrower than the next, so drones sent together don't fly one line. It comes in on a curve and slows down: on top of the target port it drops the stack off and turns
   back. At a player it hovers in front of them, turned to them, and waits ("Your order arrived" shows for a moment):
   right click it with an empty hand to take the stack (sneaking, from every drone waiting for you). Drones for the same
@@ -60,10 +60,11 @@ All Rights Reserved. The models and textures in here are placeholders.
     coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
   - **Around what is built.** If a block is in the way, the drone tries a higher arc, curving the other way, and
     without the loop or the swoop. A port (or packager) with its top covered lets drones out and in at an open side.
-  - **Through it, as wax.** Wax Drones run on wax: where nothing gets the drone clear (a port under a roof, a
-    player in a shut room, something built in its way since it set off) it turns to wax just before, seeps through
-    the block and stays wax a moment on the other side before it sets back into brass. While it is wax, specks of
-    wax a pixel big come off it. It leaves a wax stain sprayed on the block's face where it went in and where it
+  - **Through it, as Gloam.** Gloam Drones run on Gloam: where nothing gets the drone clear (a port under a roof, a
+    player in a shut room, something built in its way since it set off) it turns to Gloam just before, seeps through
+    the block and stays Gloam a moment on the other side before it sets back into brass. While it is Gloam, specks of
+    it a pixel big come off it, mostly near-black with now and then a fleck of streak colour. It leaves a Gloam stain
+    sprayed on the block's face where it went in and where it
     came out (it fades after about 10 s), and a few drops. It sounds like it too: a deep wet squelch going in, a
     slow gurgle while it seeps through, a higher one and a drip coming out. Drones always get there.
 - **Flight board.** A Display Link on a Droneport has the source Drone Flights: its drones out, soonest landing first, like
@@ -75,11 +76,11 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Buzzer.** A pager for your ports (crafted from a Stock Link and a honeycomb). Use it on a port to link it, up to
   8 ports; sneak-use a port to unlink it. Use it anywhere to open its screen, from any distance and dimension:
   - **Order tab:** one stock of every linked port's network together (two ports on the same network count it once),
-    the order, all their wax and drones, and Send to me with the flight time. You order items, not ports: each stack
+    the order, all their Gloam and drones, and Send to me with the flight time. You order items, not ports: each stack
     comes from the nearest port that has it and can fly to you, same dimension first; if one doesn't have enough, the
     next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no drone, the
     hatch is blocked, the port is gone or locked).
-  - **Ports tab:** every linked port with its name, distance (or dimension), wax and drones, and a cross to
+  - **Ports tab:** every linked port with its name, distance (or dimension), Gloam and drones, and a cross to
     unlink it from afar (or right click the row); hover a row for all of it.
   - **In flight tab:** every drone of the linked ports that is out, to anyone: what it carries, from which port to
     where (a port, a player, a packager to fetch from, or home), and when it gets there or that it waits.
@@ -90,13 +91,12 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
 - **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour the fluids' names like the fluids: "Gloam" in the pink of its
-  streaks (F773DB), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
+  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in the pink of its streaks (F773DB).
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
-  wax), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava, Molten Wax and Gloam). The rows under the banners are left empty; each section
+- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
+  Buzzer and a Gloam bucket), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -151,9 +151,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   filled as high as the cube is full for its size. It is as big as its size (an empty one is small) and wobbles
   outside the inventory: on a belt, a depot, the ground, in the hand. Create stands it upright on belts and depots,
   as it does buckets.
-- **Droneport.** Molten Wax cubes in its arrived slots (a drone brought them) go into its wax, a bucket every half
+- **Droneport.** Gloam cubes in its arrived slots (a drone brought them) go into its tank, a bucket every half
   second while it has room; the copper sheets stay in the slot for funnels. So a port far away refuels by drone. Used
-  on the port by hand, a cube gives it a bucket, like a Molten Wax bucket.
+  on the port by hand, a cube gives it a bucket, like a Gloam bucket.
 - **Cloning Chamber.** A funnel on top puts a Gloam cube in (one at a time; other cubes stay out). The
   chamber fills its tank from it a bucket every half second while there is room. The copper sheets of emptied cubes
   wait inside until a funnel or hopper on a side takes them; while 64 wait, the last bucket of the next cube does
@@ -162,18 +162,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   a bucket is. The fluid is in the `create_elsewhere:gel_contents` component: the fluid, its components (a potion's
   effect) and the buckets.
 
-## Wax
-
-- **Molten Wax.** A fluid: a heated mixer melts 1 honeycomb into 100 mB. You swim in it as in Create's honey (it puts
-  fire out, you can drown), but it is thick: Slowness II, slow swimming, and you sink very slowly.
-
 ## Flight times
 
 A flight is a visible takeoff, a timer, and a visible landing, flown at the drone's own pace: a trip is never shorter
 than the drone takes to be seen taking off and landing (about 7 s to 9 s). A drone arriving at a port nobody is near still
 delivers: the port's chunk is loaded for a moment.
 
-| Trip | Time | Wax |
+| Trip | Time | Gloam |
 |---|---|---|
 | Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks |
 | Into, out of or within the Nether | 30 s | 500 mB |
@@ -187,30 +182,30 @@ to yourself.
 
 After delivering, the drone flies home the same way. If it can't deliver, because the player went offline or turned spectator,
 or the port is full, closed or gone, it brings the stack back (and tells the player): it waits in
-the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the wax of both legs. Back home, a drone
+the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the Gloam of both legs. Back home, a drone
 rests 10 s before it flies again.
 
 The numbers are in `ElsewhereConfig`.
 
 ## Replacing the placeholder art
 
-- Blockbench projects of the blocks and the Wax Drone, with their textures, are in `models/` (see its README).
+- Blockbench projects of the blocks and the Gloam Drone, with their textures, are in `models/` (see its README).
 - Droneport: `models/block/droneport.json` (the casing: floor, four walls with a window each and the rim round the
   open hatch) and `droneport_item.json` (the same, hatch shut), with Create's brass casing and
   `textures/block/droneport_{side,top}.png`; the parts `DroneportRenderer` moves are in `models/block/droneport/`:
   `hatch_left`, `hatch_right` (`droneport_hatch.png`), `pad` (`droneport_pad.png`) and `spring`
   (`droneport_spring.png`). The models and `blockstates/droneport.json` come from `tools/droneport_model.py` (edit it,
   not them), the textures from `tools/droneport_textures.py` (which keeps a repainted one unless `--force`). The
-  models face north; the blockstate turns them. The renderer draws the wax inside the walls, from the floor (y 2) up to
+  models face north; the blockstate turns them. The renderer draws the Gloam inside the walls, from the floor (y 2) up to
   the rim (y 14), and the docked drone on the pad.
-- Wax Drone: `textures/item/wax_drone.png`; the Droneport screen: `textures/gui/droneport.png` (176x214 of a 256x256
+- Gloam Drone: `textures/item/gloam_drone.png`; the Droneport screen: `textures/gui/droneport.png` (176x214 of a 256x256
   sheet; the slots sit where `DroneportMenu` puts them). Both written by `tools/drone_textures.py`.
-- The flying Wax Drone is the vanilla bee recoloured as the game loads (`WaxDroneTextures`): every vanilla
+- The flying Gloam Drone is the vanilla bee recoloured as the game loads (`GloamDroneTextures`): every vanilla
   bee colour (`textures/palettes/drone_key.png`) becomes the one in `textures/palettes/drone_brass.png`, both from
   `tools/drone_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings), and in
-  `drone_wax.png` (cream Molten Wax), `drone_nether.png` and `drone_end.png` for its other coats. Own textures win:
-  `textures/entity/wax_drone/<vanilla name>.png` (for example `bee_angry.png`), with `nether/`, `end/` and `wax/`
-  folders for the other coats.
+  `drone_gloam.png` (the drone as Gloam, in the Gloam palette), `drone_nether.png` and `drone_end.png` for its other
+  coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
+  `nether/`, `end/` and `gloam/` folders for the other coats.
 - Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 
@@ -227,25 +222,23 @@ The numbers are in `ElsewhereConfig`.
   (38 frames of 16x16, frametime 2) and `textures/block/gloam_flow.png` (16 frames of 32x32, frametime 3):
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, a placeholder recoloured from Create's honey bucket.
-- Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
-  `palettes/gloam.gpl` for Gloam (vanilla slimes keep their colours).
+- Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
+  colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
-  dark boards in a brass rim, a brass nameplate banner with hot wax dripping over it, the dark port with faint boards
-  for the stock, a wax shelf for the order, three sprung pads in wax for the drones, a wax Send button over a plaque
-  for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites (tab and open
-  tab, Send to me hovered, the network lights, a Ports tab row's wax plate and its unlink cross), listed at the top of
-  the tool, used by `BuzzerScreen`. The screen draws the rest: the Molten Wax in the tank, moving as in the world, the
-  drop running down the frame, a Wax Drone on a pad (sitting still when none are at home).
-- Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
-  `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
-  a placeholder recoloured from Create's honey bucket.
-- Creative tab banners: `textures/gui/creative_banner_honey.png` and `creative_banner_gloam.png`, 162x18 (the width
+  dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
+  boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
+  over a plaque for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites
+  (tab and open tab, Send to me hovered, the network lights, a Ports tab row's cream plate and its unlink cross),
+  listed at the top of the tool, used by `BuzzerScreen`. The screen draws the rest: the Gloam in the tank, moving as in
+  the world, the drop running down the frame, a Gloam Drone on a pad (sitting still when none are at home).
+- Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
+  palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Waxworks" in honey and "Gloamworks" in Gloam
+  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's pink
   (`create_elsewhere.creative_banner.*` in `en_us.json`).
-- `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
-  among them).
+- `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
+  in the Gloam palette, among them).
 
 ## Development
 
@@ -262,9 +255,9 @@ python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie       
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
 python3 -I tools/block_preview.py out.png create_elsewhere:droneport --views all            # every side, top and bottom
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
-python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_elsewhere:wax_bit'
+python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_elsewhere:gloam_bit'
                                                                     # a scene: entity, item and particles
-python3 -I tools/drone_palette.py --preview out.png      # the vanilla bee, and the Wax Drone in each coat
+python3 -I tools/drone_palette.py --preview out.png      # the vanilla bee, and the Gloam Drone in each coat
 ```
 
 `tools/block_preview.py` draws block models as the game does (blockstates, parents, rotations, UVs, side shading,

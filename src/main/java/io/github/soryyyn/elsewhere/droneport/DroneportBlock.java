@@ -30,9 +30,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Droneport: a brass casing with slim windows all round, through which its wax and the drone docked on the pad
+ * The Droneport: a brass casing with slim windows all round, through which its Gloam and the drone docked on the pad
  * show. The drones go in and out through the hatch on top, its two flaps swinging up and out. The front faces
- * whoever placed it. Right-click opens its screen; Wax Drones, Molten Wax buckets and name tags go in by hand too.
+ * whoever placed it. Right-click opens its screen; Gloam Drones, Gloam buckets and name tags go in by hand too.
  */
 public class DroneportBlock extends Block implements IBE<DroneportBlockEntity>, IWrenchable,
     ItemInventoryProvider<DroneportBlockEntity>, FluidInventoryProvider<DroneportBlockEntity> {
@@ -105,7 +105,7 @@ public class DroneportBlock extends Block implements IBE<DroneportBlockEntity>, 
     @Override
     public @Nullable FluidInventory getFluidInventory(LevelAccessor level, BlockPos pos, BlockState state,
         DroneportBlockEntity port, @Nullable Direction side) {
-        return port.wax();
+        return port.gloam();
     }
 
     @Override

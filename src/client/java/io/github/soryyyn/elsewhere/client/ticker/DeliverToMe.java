@@ -96,7 +96,7 @@ public final class DeliverToMe {
     public static Component shortText(ElsewherePackets.EtaReply reply) {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_elsewhere.ticker.eta_short", FlightTimes.format(reply.seconds()));
-            case NO_WAX -> Component.translatable("create_elsewhere.ticker.no_wax_short");
+            case NO_GLOAM -> Component.translatable("create_elsewhere.ticker.no_gloam_short");
             case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone_short");
             case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked_short");
             case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port_short");
@@ -106,7 +106,7 @@ public final class DeliverToMe {
     public static Component text(ElsewherePackets.EtaReply reply) {
         return switch (reply.problem()) {
             case NONE -> Component.translatable("create_elsewhere.ticker.eta", FlightTimes.format(reply.seconds()));
-            case NO_WAX -> Component.translatable("create_elsewhere.ticker.no_wax");
+            case NO_GLOAM -> Component.translatable("create_elsewhere.ticker.no_gloam");
             case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone");
             case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked");
             case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port");

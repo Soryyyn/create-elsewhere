@@ -14,8 +14,8 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * JEI pages for what Create's own don't cover: bulk waxing (a fan through Molten Wax) and cloning. JEI finds
- * this through the {@code jei_mod_plugin} entrypoint, so nothing here loads without JEI.
+ * JEI pages for what Create's own don't cover: cloning. JEI finds this through the {@code jei_mod_plugin}
+ * entrypoint, so nothing here loads without JEI.
  */
 @JeiPlugin
 public class ElsewhereJeiPlugin implements IModPlugin {

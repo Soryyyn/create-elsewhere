@@ -6,7 +6,7 @@ import io.github.soryyyn.elsewhere.flight.DroneFlight;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
-import io.github.soryyyn.elsewhere.flight.WaxDrone;
+import io.github.soryyyn.elsewhere.flight.GloamDrone;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * How a Wax Drone flight looks, filmed: a screenshot every tick ({@code flight_<scene>_<n>}) for a video. Takeoff
+ * How a Gloam Drone flight looks, filmed: a screenshot every tick ({@code flight_<scene>_<n>}) for a video. Takeoff
  * from a port, landing at another, a delivery to the player (seen through their eyes), and trips into the Nether
  * and the End: the takeoff here, and the drone coming out of the portal there, in that world's coat. Only for looking at (it checks just that the drones flew), so it runs only with
  * {@code -PonlyTest=FlightLook}.
@@ -84,7 +84,7 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
                 home.setAddress("Home");
                 for (int i = 0; i < 4; i++)
                     home.inventory.putDrone();
-                home.wax().fill(4000);
+                home.gloam().fill(4000);
                 port(s.overworld(), FAR).setAddress("Far");
                 port(s.getLevel(Level.NETHER), NETHER).setAddress("Fortress");
                 port(s.getLevel(Level.END), END).setAddress("Outpost");
@@ -136,7 +136,7 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         // the port has four drones: wait for one to come home
         waitUntil(context, server, s -> port(s.overworld(), HOME).drones() > 0, 900, "a drone is home");
-        server.runOnServer(s -> port(s.overworld(), HOME).wax().fill(4000));
+        server.runOnServer(s -> port(s.overworld(), HOME).gloam().fill(4000));
         send(context, server, address, stack.copy());
         int left = server.computeOnServer(s -> {
             List<DroneFlight> out = outbound(s);
@@ -192,7 +192,7 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
         for (int i = 0; i < frames; i++) {
             if (follow)
                 server.runOnServer(s -> {
-                    List<WaxDrone> drones = player(s).level().getEntitiesOfClass(WaxDrone.class,
+                    List<GloamDrone> drones = player(s).level().getEntitiesOfClass(GloamDrone.class,
                         new AABB(feet, feet).inflate(40));
                     if (drones.isEmpty())
                         return;

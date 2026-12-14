@@ -2,7 +2,7 @@
 from the Create jar in the Gradle cache: only what is made from it is written). To be replaced by real art.
 Run: python3 -I tools/droneport_textures.py [--force]
 
-A brass casing machine. Slim windows in its sides (droneport_side.png) show the wax inside and the drone docked on the
+A brass casing machine. Slim windows in its sides (droneport_side.png) show the Gloam inside and the drone docked on the
 pad; the rim on top (droneport_top.png) holds the hatch: two brass flaps (droneport_hatch.png). The pad
 (droneport_pad.png) rides on an iron spring (droneport_spring.png). Warm shades lean red as they darken, cool ones
 (glass, iron) blue. Files that already exist are kept (they may have been repainted), unless --force.

@@ -5,39 +5,39 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** How long a drone flies from one place to another and what that costs in wax. Every port flies every trip. */
+/** How long a drone flies from one place to another and what that costs in Gloam. Every port flies every trip. */
 public final class FlightTimes {
     private FlightTimes() {
     }
 
     /**
      * @param ticks   from leaving to arriving
-     * @param waxMb wax the port pays when the drone leaves, for the trip itself (see {@link #waxMb(int)})
+     * @param gloamMb Gloam the port pays when the drone leaves, for the trip itself (see {@link #gloamMb(int)})
      */
-    public record Trip(int ticks, int waxMb) {
+    public record Trip(int ticks, int gloamMb) {
         public int seconds() {
             return (ticks + 19) / 20;
         }
 
-        /** The wax for the trip with {@code stacks} item stacks on board. */
-        public int waxMb(int stacks) {
-            return waxMb + Math.max(0, stacks) * ElsewhereConfig.WAX_PER_STACK_MB;
+        /** The Gloam for the trip with {@code stacks} item stacks on board. */
+        public int gloamMb(int stacks) {
+            return gloamMb + Math.max(0, stacks) * ElsewhereConfig.GLOAM_PER_STACK_MB;
         }
     }
 
     public static Trip plan(ResourceKey<Level> from, Vec3 start, ResourceKey<Level> to, Vec3 end) {
         if (from == Level.END || to == Level.END)
-            return new Trip(ElsewhereConfig.END_TICKS, ElsewhereConfig.END_WAX_MB);
+            return new Trip(ElsewhereConfig.END_TICKS, ElsewhereConfig.END_GLOAM_MB);
         if (from == Level.NETHER || to == Level.NETHER)
-            return new Trip(ElsewhereConfig.NETHER_TICKS, ElsewhereConfig.NETHER_WAX_MB);
+            return new Trip(ElsewhereConfig.NETHER_TICKS, ElsewhereConfig.NETHER_GLOAM_MB);
         if (!from.equals(to))
-            return new Trip(ElsewhereConfig.OTHER_DIMENSION_TICKS, ElsewhereConfig.OTHER_DIMENSION_WAX_MB);
+            return new Trip(ElsewhereConfig.OTHER_DIMENSION_TICKS, ElsewhereConfig.OTHER_DIMENSION_GLOAM_MB);
         double distance = start.distanceTo(end);
         // never shorter than the drone takes to be seen flying off and landing at its own speed
         int ticks = (int) Math.min(Integer.MAX_VALUE / 2, Math.max(FlightPlanner.seenTicks(start, end),
             ElsewhereConfig.OVERWORLD_BASE_TICKS + distance * 20 / ElsewhereConfig.OVERWORLD_BLOCKS_PER_SECOND));
-        int legs = Math.max(1, (int) Math.ceil(distance / ElsewhereConfig.OVERWORLD_WAX_BLOCKS));
-        return new Trip(ticks, (int) Math.min(Integer.MAX_VALUE / 2, (long) legs * ElsewhereConfig.OVERWORLD_WAX_MB));
+        int legs = Math.max(1, (int) Math.ceil(distance / ElsewhereConfig.OVERWORLD_GLOAM_BLOCKS));
+        return new Trip(ticks, (int) Math.min(Integer.MAX_VALUE / 2, (long) legs * ElsewhereConfig.OVERWORLD_GLOAM_MB));
     }
 
     /** A flight time for people: "45s", "2m 05s". */

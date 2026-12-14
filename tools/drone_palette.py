@@ -1,13 +1,13 @@
-"""The Wax Drone's palette: the vanilla bee's textures are recoloured as the game loads (WaxDroneTextures),
-every vanilla colour swapped for a brass or andesite one, so the Wax Drone is the vanilla bee in other colours.
+"""The Gloam Drone's palette: the vanilla bee's textures are recoloured as the game loads (GloamDroneTextures),
+every vanilla colour swapped for a brass or andesite one, so the Gloam Drone is the vanilla bee in other colours.
 Writes textures/palettes/drone_key.png (the vanilla colours, one row), drone_brass.png (the colour each becomes),
-drone_wax.png (the drone as wax: melting through a block, going in and out of a port), drone_nether.png and drone_end.png
+drone_gloam.png (the drone as Gloam: seeping through a block, going in and out of a port), drone_nether.png and drone_end.png
 (the drone in the Nether, red hot, and in the End, purpur).
 
 Run it after a Minecraft update, or after changing the palette here:
 python3 -I tools/drone_palette.py [--preview out.png]
-With --drones DIR, also writes the drone's textures as the game recolours them (vanilla.png, mechanical.png, wax.png,
-nether.png, end.png) to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Wax Drone and the Wax Drone as wax, in the Nether and
+With --drones DIR, also writes the drone's textures as the game recolours them (vanilla.png, mechanical.png, gloam.png,
+nether.png, end.png) to DIR, for tools/entity_preview.py scenes. With --preview, also renders the vanilla bee, the Gloam Drone and the Gloam Drone as Gloam, in the Nether and
 in the End on the game's bee model (tools/entity_preview.py), a row each, from the front and the back.
 It reads the vanilla bee textures from the Minecraft jar in the Gradle cache; only colours are written, never Mojang's
 textures.
@@ -74,18 +74,17 @@ MECHANICAL = {
 }
 
 
-# The drone as hot wax (palettes/molten_wax.gpl): all of it cream, nothing of the brass's gold or the andesite's grey
-# left, and no dark browns: its darkest parts are still wax with light shining through. Light shades lean yellow, dark
-# ones orange.
-WAX = {
-    'fur': [(0, (50, .12, 1)), (.35, (47, .22, .98)), (.7, (44, .32, .93)), (1, (40, .42, .84))],
-    'band': [(0, (40, .40, .82)), (.5, (36, .48, .72)), (1, (30, .56, .60))],
-    'pollen': [(0, (50, .08, 1)), (1, (46, .18, .98))],
-    'wing': [(0, (50, .08, 1)), (1, (46, .16, 1))],
-    'outline': [(0, (28, .58, .52))],
-    'eye': [(0, (26, .62, .44))],
-    'shine': [(0, (52, .06, 1))],
-    'angry': [(0, (40, .40, .98)), (1, (32, .52, .86))],
+# The drone as Gloam (palettes/gloam.gpl): all of it the dark ramp, near-black to deep violet, nothing of the brass's
+# gold or the andesite's grey left; the bands and outline the darkest shades, a lens glint in the pink streak.
+GLOAM = {
+    'fur': [(0, (256, .72, .36)), (.5, (255, .68, .28)), (1, (257, .58, .15))],
+    'band': [(0, (254, .61, .20)), (1, (255, .50, .094))],
+    'pollen': [(0, (255, .68, .28)), (1, (254, .61, .20))],
+    'wing': [(0, (256, .72, .36)), (1, (255, .68, .28))],
+    'outline': [(0, (255, .50, .094))],
+    'eye': [(0, (255, .50, .094))],
+    'shine': [(0, (312, .53, .97))],
+    'angry': [(0, (312, .53, .97)), (1, (256, .72, .36))],
 }
 
 
@@ -158,11 +157,11 @@ def vanilla():
 
 
 def drone_files(textures, folder):
-    """Writes the vanilla bee, the Wax Drone, and it as wax, in the Nether and in the End to {@code folder}:
+    """Writes the vanilla bee, the Gloam Drone, and it as Gloam, in the Nether and in the End to {@code folder}:
     their paths."""
     paths = []
     for name, mapping in (('vanilla', {}), ('mechanical', dict(zip(key(), palette(MECHANICAL)))),
-                          ('wax', dict(zip(key(), palette(WAX)))), ('nether', dict(zip(key(), palette(NETHER)))),
+                          ('gloam', dict(zip(key(), palette(GLOAM)))), ('nether', dict(zip(key(), palette(NETHER)))),
                           ('end', dict(zip(key(), palette(END))))):
         path = os.path.join(folder, name + '.png')
         write(path, png_bytes([[(mapping.get(px[:3], px[:3]) + (px[3],)) if px[3] else px for px in row]
@@ -178,7 +177,7 @@ def main():
     assert not missing, f'vanilla bee colours without a role (Minecraft update?): {sorted(missing)}'
     write(os.path.join(PALETTES, 'drone_key.png'), png_bytes([[c + (255,) for c in key()]]))
     write(os.path.join(PALETTES, 'drone_brass.png'), png_bytes([[c + (255,) for c in palette(MECHANICAL)]]))
-    write(os.path.join(PALETTES, 'drone_wax.png'), png_bytes([[c + (255,) for c in palette(WAX)]]))
+    write(os.path.join(PALETTES, 'drone_gloam.png'), png_bytes([[c + (255,) for c in palette(GLOAM)]]))
     write(os.path.join(PALETTES, 'drone_nether.png'), png_bytes([[c + (255,) for c in palette(NETHER)]]))
     write(os.path.join(PALETTES, 'drone_end.png'), png_bytes([[c + (255,) for c in palette(END)]]))
     if '--drones' in sys.argv:

@@ -1,7 +1,5 @@
 {
   "values": [
-    "create_elsewhere:wax_recorder",
-    "create_elsewhere:cylinder_player",
     "create_elsewhere:cloning_chamber",
     "create_elsewhere:droneport"
   ]

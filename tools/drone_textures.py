@@ -1,4 +1,4 @@
-"""Placeholder art for the Wax Drone's item and the Droneport screen: plain shapes to be replaced by real art. The
+"""Placeholder art for the Gloam Drone's item and the Droneport screen: plain shapes to be replaced by real art. The
 Droneport's block textures are tools/droneport_textures.py's; the flying drone is the vanilla bee
 recoloured (tools/drone_palette.py). Warm shades lean red as they darken, cool ones blue.
 Run: python3 -I tools/drone_textures.py"""
@@ -60,7 +60,7 @@ def inside(x, y, cx, cy, rx, ry):
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 
 
-def wax_drone():
+def gloam_drone():
     img = blank()
     # glass wings above the body
     for y in range(1, 7):
@@ -88,7 +88,7 @@ def wax_drone():
 
 
 def gui():
-    """The Droneport screen: a wax-cream panel, slots where DroneportMenu puts them, a frame for the wax."""
+    """The Droneport screen: a cream panel, slots where DroneportMenu puts them, a frame for the Gloam gauge."""
     w, h = 176, 214
     PANEL, LIGHT, SHADE, EDGE = hexc(0xE8D3A4), hexc(0xFFF4D4), hexc(0xB08E58), hexc(0x4A2E16)
     SLOT_IN, SLOT_DARK, SLOT_LIGHT = hexc(0x8C6E46), hexc(0x4A321A), hexc(0xFFF4D4)
@@ -106,7 +106,7 @@ def gui():
                 img[y][x] = SHADE
             else:
                 img[y][x] = PANEL
-    # a faint honeycomb along the top, behind the address
+    # a faint hex pattern along the top, behind the address
     for y in range(3, 17):
         for x in range(3, w - 3):
             if (x + (y // 4) * 3) % 6 == 0 or y % 4 == 0 and (x // 3) % 2 == 0:
@@ -151,7 +151,7 @@ def gui():
 
 def main():
     item = os.path.join(ROOT, 'item')
-    png(os.path.join(item, 'wax_drone.png'), wax_drone())
+    png(os.path.join(item, 'gloam_drone.png'), gloam_drone())
     png(os.path.join(ROOT, 'gui', 'droneport.png'), gui())
 
 

@@ -1,7 +1,7 @@
 """Writes the Droneport's block models and blockstate. Run: python3 -I tools/droneport_model.py
 
 models/block/droneport.json      the casing: a brass floor, four walls with a slim window each (droneport_side.png,
-                                 the same inside and out, so the wax and the docked drone show through) and the rim
+                                 the same inside and out, so the Gloam and the docked drone show through) and the rim
                                  round the hatch on top (droneport_top.png). The hatch itself is open: the renderer
                                  draws the flaps.
 models/block/droneport_item.json the same with the hatch shut and the pad down, for the item.

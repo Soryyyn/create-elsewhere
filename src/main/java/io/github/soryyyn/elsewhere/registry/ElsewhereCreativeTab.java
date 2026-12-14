@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.registry;
 
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -13,21 +13,21 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): honey, then gloam. */
+/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): drones, then Gloam. */
 public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
 
-    /** Honey and wax, in the order you use them. */
-    public static final List<ItemLike> HONEY = List.of(
+    /** The drones, in the order you use them. */
+    public static final List<ItemLike> DRONES = List.of(
         // the Droneport and what goes in it
-        ElsewhereItems.DRONEPORT, ElsewhereItems.WAX_DRONE, ElsewhereItems.BUZZER,
-        // the wax drones burn
-        ElsewhereFluids.MOLTEN_WAX_BUCKET);
+        ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE, ElsewhereItems.BUZZER,
+        // the Gloam the drones burn
+        ElsewhereFluids.GLOAM_BUCKET);
 
     /** Gloam and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> GLOAM = List.of(
-        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE, ElsewhereFluids.GLOAM_BUCKET,
+        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE,
         ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
 
     private ElsewhereCreativeTab() {
@@ -38,12 +38,12 @@ public final class ElsewhereCreativeTab {
             .title(Component.translatable("itemGroup.create_elsewhere"))
             .icon(() -> new ItemStack(ElsewhereItems.DRONEPORT))
             .displayItems((parameters, output) -> {
-                HONEY.forEach(output::accept);
+                DRONES.forEach(output::accept);
                 GLOAM.forEach(output::accept);
                 // full cubes of a few fluids, for creative players
                 for (net.minecraft.world.level.material.Fluid fluid : List.of(
                     net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.LAVA,
-                    ElsewhereFluids.MOLTEN_WAX, ElsewhereFluids.GLOAM))
+                    ElsewhereFluids.GLOAM))
                     output.accept(io.github.soryyyn.elsewhere.gel.GelCubes.filled(
                         io.github.soryyyn.elsewhere.gel.GelContents.of(new com.zurrtum.create.infrastructure.fluids.FluidStack(
                             fluid, io.github.soryyyn.elsewhere.gel.GelContents.BUCKET),

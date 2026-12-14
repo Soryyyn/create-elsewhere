@@ -7,10 +7,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Plans the curves Wax Drones fly ({@link FlightPath}). A drone flies its own shape: popped up out of its port's hatch,
+ * Plans the curves Gloam Drones fly ({@link FlightPath}). A drone flies its own shape: popped up out of its port's hatch,
  * it loops once around the port while climbing and flies off, and comes in on a swoop. If a block is in the way of
  * that, it tries the shape higher up, curving the other way, without the loop or the swoop. If every one of those hits
- * a block, it flies the one through the fewest: Wax Drones run on wax, and melt through what is in their way (the
+ * a block, it flies the one through the fewest: Gloam Drones run on Gloam, and melt through what is in their way (the
  * client draws that), also through a block on their own port's hatch on the way home.
  */
 public final class FlightPlanner {

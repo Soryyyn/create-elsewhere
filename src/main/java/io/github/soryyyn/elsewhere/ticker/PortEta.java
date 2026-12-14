@@ -26,7 +26,7 @@ public final class PortEta {
 
     /** What stops the quickest port, in order from worst to best. */
     public enum Problem {
-        NO_PORT, NO_DRONE, HATCH_BLOCKED, NO_WAX, NONE
+        NO_PORT, NO_DRONE, HATCH_BLOCKED, NO_GLOAM, NONE
     }
 
     public record Estimate(int seconds, Problem problem) {
@@ -83,8 +83,8 @@ public final class PortEta {
             return new Estimate(trip.seconds(), Problem.NO_DRONE);
         if (port.hatchBlocked())
             return new Estimate(trip.seconds(), Problem.HATCH_BLOCKED);
-        if (port.waxMb() < trip.waxMb(1))
-            return new Estimate(trip.seconds(), Problem.NO_WAX);
+        if (port.gloamMb() < trip.gloamMb(1))
+            return new Estimate(trip.seconds(), Problem.NO_GLOAM);
         return new Estimate(trip.seconds(), Problem.NONE);
     }
 }

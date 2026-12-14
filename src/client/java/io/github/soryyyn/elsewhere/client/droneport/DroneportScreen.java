@@ -26,17 +26,17 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Droneport's screen: the address on top, then its Wax Drones, the wax, the packages waiting for a drone and
+ * The Droneport's screen: the address on top, then its Gloam Drones, the Gloam, the packages waiting for a drone and
  * what drones brought in. Empty drone slots show faintly what goes there.
  */
 public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
     public static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/droneport.png");
     private static final int WIDTH = 176, HEIGHT = 214;
-    private static final int WAX_X = 8, WAX_Y = 42, WAX_W = 160, WAX_H = 8;
+    private static final int GLOAM_X = 8, GLOAM_Y = 42, GLOAM_W = 160, GLOAM_H = 8;
     private static final int OUT_X = DroneportMenu.DRONES_X + 18 * DroneportInventory.DRONE_SLOTS,
         OUT_Y = DroneportMenu.TOP_Y;
-    private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
-        Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
+    private static final SpriteId GLOAM = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+        Identifier.fromNamespaceAndPath("create_elsewhere", "block/gloam_still"));
     private static final int LABEL = 0xFF4A3A2A, GHOST = 0x99B89A6A, BLOCKED = 0xFFB0412E;
 
     private EditBox address;
@@ -107,32 +107,32 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
     public void extractBackground(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
         super.extractBackground(graphics, mx, my, delta);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, WIDTH, HEIGHT, 256, 256);
-        wax(graphics);
+        gloam(graphics);
         // what goes in the empty drone slots, faintly
         for (Slot slot : menu.slots) {
             if (slot.hasItem() || !DroneportInventory.isDrone(slot.index))
                 continue;
-            ItemStack ghost = new ItemStack(ElsewhereItems.WAX_DRONE);
+            ItemStack ghost = new ItemStack(ElsewhereItems.GLOAM_DRONE);
             int x = leftPos + slot.x, y = topPos + slot.y;
             graphics.item(ghost, x, y);
             graphics.fill(x, y, x + 16, y + 16, GHOST);
         }
     }
 
-    /** The wax: Molten Wax itself, moving, filled from the left. */
-    private void wax(GuiGraphicsExtractor graphics) {
+    /** The Gloam itself, moving, filled from the left. */
+    private void gloam(GuiGraphicsExtractor graphics) {
         int capacity = menu.capacityMb();
-        int filled = capacity <= 0 ? 0 : Math.round(WAX_W * Math.min(1f, menu.waxMb() / (float) capacity));
+        int filled = capacity <= 0 ? 0 : Math.round(GLOAM_W * Math.min(1f, menu.gloamMb() / (float) capacity));
         if (filled <= 0)
             return;
-        int x0 = leftPos + WAX_X, y0 = topPos + WAX_Y;
-        TextureAtlasSprite fluid = graphics.getSprite(WAX);
-        graphics.enableScissor(x0, y0, x0 + filled, y0 + WAX_H);
+        int x0 = leftPos + GLOAM_X, y0 = topPos + GLOAM_Y;
+        TextureAtlasSprite fluid = graphics.getSprite(GLOAM);
+        graphics.enableScissor(x0, y0, x0 + filled, y0 + GLOAM_H);
         for (int x = x0; x < x0 + filled; x += 16)
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluid, x, y0 - 4, 16, 16);
         graphics.disableScissor();
         graphics.fill(x0, y0, x0 + filled, y0 + 1, 0x80FFF6D0);
-        graphics.fill(x0, y0 + WAX_H - 2, x0 + filled, y0 + WAX_H, 0x40501800);
+        graphics.fill(x0, y0 + GLOAM_H - 2, x0 + filled, y0 + GLOAM_H, 0x40501800);
     }
 
     @Override
@@ -158,13 +158,13 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mx, int my) {
         super.extractTooltip(graphics, mx, my);
         List<Component> lines = new ArrayList<>();
-        if (isHovering(WAX_X - 1, WAX_Y - 1, WAX_W + 2, WAX_H + 2, mx, my))
-            lines.add(Component.translatable("create_elsewhere.goggles.wax", menu.waxMb(), menu.capacityMb()));
+        if (isHovering(GLOAM_X - 1, GLOAM_Y - 1, GLOAM_W + 2, GLOAM_H + 2, mx, my))
+            lines.add(Component.translatable("create_elsewhere.goggles.gloam", menu.gloamMb(), menu.capacityMb()));
         else if (menu.dronesOut() > 0 && isHovering(OUT_X, OUT_Y, 32, 16, mx, my))
             lines.add(Component.translatable("create_elsewhere.goggles.drones_out", menu.dronesOut()));
         else if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()
             && hoveredSlot.index < DroneportInventory.WAITING) {
-            lines.add(Component.translatable("item.create_elsewhere.wax_drone"));
+            lines.add(Component.translatable("item.create_elsewhere.gloam_drone"));
             lines.add(Component.translatable("create_elsewhere.droneport.drone_slot").withStyle(ChatFormatting.GRAY));
         } else if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()
             && DroneportInventory.isWaiting(hoveredSlot.index))

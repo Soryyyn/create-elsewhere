@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 public final class ElsewhereItems {
     public static final BlockItem DRONEPORT = registerBlock("droneport", ElsewhereBlocks.DRONEPORT);
     /** Lives in a Droneport (4 at most) and flies one stack at a time. */
-    public static final Item WAX_DRONE = register("wax_drone", properties -> new Item(properties.stacksTo(16)));
+    public static final Item GLOAM_DRONE = register("gloam_drone", properties -> new Item(properties.stacksTo(16)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
     public static final io.github.soryyyn.elsewhere.gloam.GloamSyringeItem GLOAM_SYRINGE = register("gloam_syringe",

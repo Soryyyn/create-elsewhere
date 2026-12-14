@@ -17,7 +17,8 @@ import io.github.soryyyn.elsewhere.flight.DroneRoutes;
 import io.github.soryyyn.elsewhere.flight.FlightPath;
 import io.github.soryyyn.elsewhere.flight.FlightTimes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,11 +52,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Droneport: home to up to {@link DroneportInventory#DRONE_SLOTS} Wax Drones, with a wax tank and slots for the
+ * A Droneport: home to up to {@link DroneportInventory#DRONE_SLOTS} Gloam Drones, with a Gloam tank and slots for the
  * packages waiting for a drone and what drones brought in ({@link DroneportInventory}).
  *
- * <p>Drones go in and out through the hatch on top. A pad on a spring lifts a drone out of the wax and the spring pops
- * it up; drones coming home drop in onto the pad, which sinks back into the wax; drones from other ports hover over the
+ * <p>Drones go in and out through the hatch on top. A pad on a spring lifts a drone out of the Gloam and the spring pops
+ * it up; drones coming home drop in onto the pad, which sinks back into the Gloam; drones from other ports hover over the
  * hatch and drop their stack in. The server tells the clients when ({@link #signal}); the renderer and the sounds run on
  * those times. A block on the hatch closes the port: it sends nothing and takes nothing in, though its own drones still
  * melt in through the block.
@@ -66,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * or hoppers to take out; what doesn't fit goes back home with the drone and is sent again later.
  */
 public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMenuProvider<BlockPos> {
-    public static final int WAX_MB = 4000;
+    public static final int GLOAM_MB = 4000;
     /** Block events: a drone leaves; the hatch opens for a drone coming home, or for one dropping a stack in (the
      * param: ticks until it gets there); a drone came home; a stack was dropped in (which one comes with the port's
      * data: a block event's param is only a byte). */
@@ -74,16 +75,16 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         EVENT_DROPPED = 5;
     /** How long the hatch takes to open or shut, and how long it stays open after a drone left, in ticks. */
     public static final int HATCH_TICKS = 4, LAUNCH_OPEN_TICKS = 16;
-    /** How long a stack dropped in takes to fall into the wax, in ticks. */
+    /** How long a stack dropped in takes to fall into the Gloam, in ticks. */
     public static final int DROP_TICKS = 8;
     /** How long a port waits before sending again after a drone brought something back undelivered. */
     private static final int RETRY_TICKS = 200;
     private static final int MAX_ADDRESS = 64;
 
     public final DroneportInventory inventory = new DroneportInventory(this::inventoryChanged);
-    private final WaxTank wax = new WaxTank(WAX_MB * WaxTank.MB, this::onWaxChanged);
-    /** Client side: the wax level shown, gliding to the real one like the fluid in Create's tanks. */
-    private @Nullable LerpedFloat waxLevel;
+    private final GloamTank gloam = new GloamTank(GLOAM_MB * GloamTank.MB, this::onGloamChanged);
+    /** Client side: the Gloam level shown, gliding to the real one like the fluid in Create's tanks. */
+    private @Nullable LerpedFloat gloamLevel;
     private String address = "";
     private boolean acceptsPackages = true;
     /** When each drone home from a trip is rested. Not saved: a rest is short. */
@@ -102,13 +103,13 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     /** The last stack dropped in through the hatch: set on the server ({@link #dropIn}), sent in the client data. */
     private ItemStack dropped = ItemStack.EMPTY;
 
-    /** What the screen shows besides the slots: wax, its capacity, drones out flying, and a blocked hatch. */
+    /** What the screen shows besides the slots: Gloam, its capacity, drones out flying, and a blocked hatch. */
     public final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> wax.millibuckets();
-                case 1 -> wax.capacityMillibuckets();
+                case 0 -> gloam.millibuckets();
+                case 1 -> gloam.capacityMillibuckets();
                 case 2 -> dronesOut;
                 case 3 -> hatchBlocked() ? 1 : 0;
                 default -> 0;
@@ -140,11 +141,11 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     public void tick() {
         super.tick();
         if (level != null && level.isClientSide()) {
-            float fill = waxFill();
-            if (waxLevel == null)
-                waxLevel = LerpedFloat.linear().startWithValue(fill);
-            waxLevel.chase(fill, 0.5f, Chaser.EXP);
-            waxLevel.tickChaser();
+            float fill = gloamFill();
+            if (gloamLevel == null)
+                gloamLevel = LerpedFloat.linear().startWithValue(fill);
+            gloamLevel.chase(fill, 0.5f, Chaser.EXP);
+            gloamLevel.tickChaser();
             hatchSounds();
         }
         if (syncPending && level != null && !level.isClientSide() && level.getGameTime() % 10 == 0) {
@@ -175,7 +176,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             sendData();
         }
         openOwnPackages();
-        drainWaxCubes();
+        drainGloamCubes();
         pullFromPackagers(server);
         // one drone leaves each time (every half second): drones sent together don't fly as one; none through a
         // blocked hatch
@@ -228,8 +229,8 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         updateDirectory();
     }
 
-    public WaxTank wax() {
-        return wax;
+    public GloamTank gloam() {
+        return gloam;
     }
 
     /** Where drones leave and land: just above the middle of the hatch, where their feet are on the raised pad. */
@@ -256,7 +257,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
     // ---- drones ----
 
-    /** Wax Drones at home. */
+    /** Gloam Drones at home. */
     public int drones() {
         return inventory.drones();
     }
@@ -367,7 +368,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     }
 
     /**
-     * Where the pad is at the game time {@code now} plus {@code partialTick}, 0 down in the wax to 1 up in the hatch, and
+     * Where the pad is at the game time {@code now} plus {@code partialTick}, 0 down in the Gloam to 1 up in the hatch, and
      * whether a drone sits on it; client
      * side. It lifts a drone out to launch, sinks empty and the next one at home shows on it; it rises empty for a drone
      * coming home and sinks with it.
@@ -392,7 +393,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         return new Pad(0, home);
     }
 
-    /** @param height 0 down in the wax to 1 up in the hatch */
+    /** @param height 0 down in the Gloam to 1 up in the hatch */
     public record Pad(float height, boolean drone) {
     }
 
@@ -413,7 +414,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
     /**
      * The hatch's sounds, on the client, at the times the server sent: flaps clanking open and shut, the clockwork wound as
-     * the pad lifts a drone, the spring's boing, a drone settling on the pad, a stack plopping into the wax.
+     * the pad lifts a drone, the spring's boing, a drone settling on the pad, a stack plopping into the Gloam.
      */
     private void hatchSounds() {
         long now = level.getGameTime();
@@ -480,17 +481,17 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     }
 
     /**
-     * Molten Wax Gel Cubes in the arrived slots (a drone brought them): a bucket into the tank each time, while it has
+     * Gloam Gel Cubes in the arrived slots (a drone brought them): a bucket into the tank each time, while it has
      * room. The copper sheets of an emptied cube stay in its slot.
      */
-    private void drainWaxCubes() {
-        if (wax.capacityMillibuckets() - wax.millibuckets() < 1000)
+    private void drainGloamCubes() {
+        if (gloam.capacityMillibuckets() - gloam.millibuckets() < 1000)
             return;
         for (int slot = DroneportInventory.ARRIVED; slot < DroneportInventory.ARRIVED + DroneportInventory.ARRIVED_SLOTS; slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (!GelCubes.holds(stack, ElsewhereFluids.MOLTEN_WAX))
+            if (!GelCubes.holds(stack, ElsewhereFluids.GLOAM))
                 continue;
-            wax.fill(1000);
+            gloam.fill(1000);
             inventory.setItem(slot, GelCubes.takeBucket(stack));
             return;
         }
@@ -532,7 +533,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         }
     }
 
-    /** Sends a drone with one stack of the first waiting package it can, if a drone and the wax are there. */
+    /** Sends a drone with one stack of the first waiting package it can, if a drone and the Gloam are there. */
     private boolean dispatch(ServerLevel level) {
         Vec3 launch = launchPoint();
         for (int slot = DroneportInventory.WAITING; slot < DroneportInventory.WAITING + DroneportInventory.WAITING_SLOTS; slot++) {
@@ -546,15 +547,15 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             if (route == null)
                 continue;
             FlightTimes.Trip trip = route.trip(level.dimension(), launch);
-            int cost = trip.waxMb(1);
-            if (wax.millibuckets() < cost)
+            int cost = trip.gloamMb(1);
+            if (gloam.millibuckets() < cost)
                 continue;
             ItemStack rest = box.copy();
             ItemStack cargo = takeStack(rest);
             inventory.setItem(slot, rest.isEmpty() ? ItemStack.EMPTY : rest);
             if (cargo.isEmpty())
                 continue;
-            wax.drain(cost);
+            gloam.drain(cost);
             inventory.takeDrone();
             DroneFlights.get(level.getServer()).launch(level, this, cargo, to, route, trip.ticks());
             // the rest of the package leaves with the next drone
@@ -592,10 +593,10 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             Vec3 top = DroneFlights.pickupPoint(at.pos());
             FlightTimes.Trip out = FlightTimes.plan(level.dimension(), launch, at.dimension(), top);
             FlightTimes.Trip on = route.trip(at.dimension(), top);
-            int cost = out.waxMb() + on.waxMb(1);
-            if (wax.millibuckets() < cost)
+            int cost = out.gloamMb() + on.gloamMb(1);
+            if (gloam.millibuckets() < cost)
                 continue;
-            wax.drain(cost);
+            gloam.drain(cost);
             inventory.takeDrone();
             flights.launchFetch(level, this, at, out.ticks());
             return;
@@ -635,11 +636,11 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     // ---- interaction ----
 
     /**
-     * Wax Drones go into their slots, a Molten Wax bucket or Gel Cube gives the tank a bucket, a named
+     * Gloam Drones go into their slots, a Gloam bucket or Gel Cube gives the tank a bucket, a named
      * name tag names the port. Anything else opens the screen.
      */
     public InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
-        if (held.is(ElsewhereItems.WAX_DRONE)) {
+        if (held.is(ElsewhereItems.GLOAM_DRONE)) {
             if (!roomForDrone())
                 return InteractionResult.FAIL;
             if (!level.isClientSide()) {
@@ -649,22 +650,22 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             }
             return InteractionResult.SUCCESS;
         }
-        if (held.is(ElsewhereFluids.MOLTEN_WAX_BUCKET)) {
+        if (held.is(ElsewhereFluids.GLOAM_BUCKET)) {
             int mb = 1000;
-            if (wax.capacityMillibuckets() - wax.millibuckets() < mb)
+            if (gloam.capacityMillibuckets() - gloam.millibuckets() < mb)
                 return InteractionResult.FAIL;
             if (!level.isClientSide()) {
-                wax.fill(mb);
+                gloam.fill(mb);
                 level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
             }
             return InteractionResult.SUCCESS;
         }
-        if (GelCubes.holds(held, ElsewhereFluids.MOLTEN_WAX)) {
-            if (wax.capacityMillibuckets() - wax.millibuckets() < 1000)
+        if (GelCubes.holds(held, ElsewhereFluids.GLOAM)) {
+            if (gloam.capacityMillibuckets() - gloam.millibuckets() < 1000)
                 return InteractionResult.FAIL;
             if (!level.isClientSide()) {
-                wax.fill(1000);
+                gloam.fill(1000);
                 level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
                 player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, GelCubes.takeBucket(held)));
             }
@@ -715,18 +716,18 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         syncPending = true;
     }
 
-    /** How full of wax the port is, 0 to 1. */
-    public float waxFill() {
-        int capacity = wax.capacityMillibuckets();
-        return capacity <= 0 ? 0 : Math.clamp(wax.millibuckets() / (float) capacity, 0, 1);
+    /** How full of Gloam the port is, 0 to 1. */
+    public float gloamFill() {
+        int capacity = gloam.capacityMillibuckets();
+        return capacity <= 0 ? 0 : Math.clamp(gloam.millibuckets() / (float) capacity, 0, 1);
     }
 
-    /** Client side: the wax level to draw, 0 to 1, gliding when it changes. */
-    public float shownWax(float partialTick) {
-        return waxLevel == null ? waxFill() : waxLevel.getValue(partialTick);
+    /** Client side: the Gloam level to draw, 0 to 1, gliding when it changes. */
+    public float shownGloam(float partialTick) {
+        return gloamLevel == null ? gloamFill() : gloamLevel.getValue(partialTick);
     }
 
-    private void onWaxChanged() {
+    private void onGloamChanged() {
         setChanged();
         syncPending = true;
     }
@@ -745,7 +746,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        wax.write(view.child("Wax"));
+        gloam.write(view.child("Gloam"));
         view.putString("Address", address);
         view.putBoolean("Accepts", acceptsPackages);
         inventory.write(view);
@@ -761,7 +762,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        view.child("Wax").ifPresent(wax::read);
+        view.child("Gloam").ifPresent(gloam::read);
         address = view.getStringOr("Address", "");
         acceptsPackages = view.getBooleanOr("Accepts", true);
         loading = true;

@@ -47,7 +47,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Drones between dimensions, from a port with nothing but a drone and wax. A port in the Overworld sends a stack to a
+ * Drones between dimensions, from a port with nothing but a drone and Gloam. A port in the Overworld sends a stack to a
  * port in the End (in 40 s, and the drone comes back), then to its player standing in the Nether (30 s).
  * From the Nether, the player orders from the Overworld network through a Buzzer, while nobody is near the
  * Overworld port.
@@ -105,7 +105,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 DroneportBlockEntity home = port(s, Level.OVERWORLD, HOME);
                 home.setAddress("Home");
                 home.inventory.putDrone();
-                home.wax().fill(2000);
+                home.gloam().fill(2000);
                 DroneportBlockEntity outpost = port(s, Level.END, OUTPOST);
                 check(outpost != null, "End port placed");
                 outpost.setAddress("Outpost");
@@ -136,7 +136,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 ServerPlayer player = player(s);
                 check(player.level().dimension() == Level.NETHER, "player is in the Nether");
                 DroneportBlockEntity home = port(s, Level.OVERWORLD, HOME);
-                home.wax().fill(2000);
+                home.gloam().fill(2000);
                 home.inventory.wait(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()));
                 PortEta.Estimate eta = PortEta.estimate(home, player);
                 check(eta.problem() == PortEta.Problem.NONE && eta.seconds() == (ElsewhereConfig.NETHER_TICKS + 19) / 20,

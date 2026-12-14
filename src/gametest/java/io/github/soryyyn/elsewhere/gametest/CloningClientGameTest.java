@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.CloneSamples;
 import io.github.soryyyn.elsewhere.gloam.Cloning;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
@@ -47,6 +46,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -185,7 +185,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.NORTH)
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.DOWN),
                     "gloam goes in from the top only");
-                check(chamber(s).tank().fill(ElsewhereFluids.MOLTEN_WAX, 1000) == 0, "it takes no other fluid");
+                check(chamber(s).tank().fill(Fluids.WATER, 1000) == 0, "it takes no other fluid");
                 player(s).setGameMode(GameType.CREATIVE);
                 look(player(s), new Vec3(CHAMBER.getX() + 1.4, CHAMBER.getY() - 0.75, CHAMBER.getZ() + 1.7),
                     Vec3.atCenterOf(CHAMBER).add(0, -0.1, 0));

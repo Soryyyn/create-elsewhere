@@ -94,7 +94,7 @@ public class FlightBoardClientGameTest implements FabricClientGameTest {
                 home.setAddress("Home");
                 for (int i = 0; i < 4; i++)
                     home.inventory.putDrone();
-                home.wax().fill(4000);
+                home.gloam().fill(4000);
                 port(level, FAR).setAddress("Far Farm");
                 port(level, NEAR).setAddress("Mill");
                 List<DisplaySource> sources = DisplaySource.getAll(level, HOME);

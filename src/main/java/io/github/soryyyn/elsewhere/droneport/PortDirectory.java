@@ -30,11 +30,11 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class PortDirectory extends SavedData {
     /**
      * What is known of a port, kept while it is unloaded too: where it is, its address, the logistics network of the
-     * packager next to it, its Wax Drones at home, wax and whether a block is on its hatch
+     * packager next to it, its Gloam Drones at home, Gloam and whether a block is on its hatch
      * when it last ticked.
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, int drones,
-                        int waxMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
+                        int gloamMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
                         boolean hatchBlocked) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
@@ -42,7 +42,7 @@ public class PortDirectory extends SavedData {
             Codec.BOOL.fieldOf("accepts").forGetter(Entry::accepts),
             UUIDUtil.CODEC.optionalFieldOf("network").forGetter(Entry::network),
             Codec.INT.optionalFieldOf("drones", 0).forGetter(Entry::drones),
-            Codec.INT.optionalFieldOf("wax", 0).forGetter(Entry::waxMb),
+            Codec.INT.optionalFieldOf("gloam", 0).forGetter(Entry::gloamMb),
             Codec.INT.optionalFieldOf("capacity", 0).forGetter(Entry::capacityMb),
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
@@ -52,8 +52,8 @@ public class PortDirectory extends SavedData {
 
         static Entry of(DroneportBlockEntity port, @Nullable Entry before) {
             return new Entry(port.globalPos(), port.ownAddress(), port.acceptsPackages(),
-                Optional.ofNullable(port.network()), port.drones(), port.wax().millibuckets(),
-                port.wax().capacityMillibuckets(), port.launchPoint(), port.packagesWaiting(),
+                Optional.ofNullable(port.network()), port.drones(), port.gloam().millibuckets(),
+                port.gloam().capacityMillibuckets(), port.launchPoint(), port.packagesWaiting(),
                 links(port, before), port.hatchBlocked());
         }
 

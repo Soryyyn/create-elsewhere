@@ -3,7 +3,7 @@
   "id": "create_elsewhere",
   "version": "${version}",
   "name": "Create: Elsewhere",
-  "description": "Drones that fly your Create packages: a Droneport fed with Molten Wax sends them to other ports and to players, even into the Nether and the End.",
+  "description": "Drones that fly your Create packages: a Droneport fed with Gloam sends them to other ports and to players, even into the Nether and the End.",
   "authors": [
     "Soryyyn"
   ],

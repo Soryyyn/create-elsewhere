@@ -1,4 +1,4 @@
-"""Writes Blockbench projects of the mod's block models and the Wax Drone, with their textures, into models/ at the
+"""Writes Blockbench projects of the mod's block models and the Gloam Drone, with their textures, into models/ at the
 repo root, to model and paint there. Files already in models/ are never written over: they may have been edited.
 Run: python3 -I tools/blockbench_files.py
 
@@ -6,7 +6,7 @@ models/blocks/<block>/  one .bbmodel per block model file (Java Block format, op
                         with copies of the mod's own textures it uses. Textures from Create or Minecraft (brass
                         casing, slime block) are only referenced by id, not copied: Blockbench shows them missing
                         unless it finds them, and keeps the id on export.
-models/entities/wax_drone/  the bee's model (Modded Entity format) as the game builds it (vanilla's bee), with
+models/entities/gloam_drone/  the bee's model (Modded Entity format) as the game builds it (vanilla's bee), with
                         bee.png: a UV map painted in plain brass and andesite to paint over (not the in-game look,
                         which is the vanilla bee texture recoloured as the game loads).
 """
@@ -117,7 +117,7 @@ def block_project(ref, folder):
             'elements': bb_elements, 'outliner': [e['uuid'] for e in bb_elements], 'textures': entries}
 
 
-# ---- the Wax Drone: vanilla's bee model (AdultBeeModel), as the game builds it ----
+# ---- the Gloam Drone: vanilla's bee model (AdultBeeModel), as the game builds it ----
 
 # part: (parent, pivot offset from the parent (java model space, y down), rotation in degrees (x, y, z),
 #        boxes: (x, y, z, width, height, depth, u, v, mirror))
@@ -182,8 +182,8 @@ def bee_project(texture):
         parent = group.pop('parent')
         (groups[parent]['children'] if parent else roots).append(group)
     w, h = png_size(texture)
-    return {'meta': dict(META, model_format='modded_entity', box_uv=True), 'name': 'wax_drone',
-            'model_identifier': 'wax_drone', 'modded_entity_entity_class': '', 'modded_entity_version': '1.17',
+    return {'meta': dict(META, model_format='modded_entity', box_uv=True), 'name': 'gloam_drone',
+            'model_identifier': 'gloam_drone', 'modded_entity_entity_class': '', 'modded_entity_version': '1.17',
             'modded_entity_flip_y': True, 'visible_box': [1, 1, 0], 'variable_placeholders': '',
             'variable_placeholder_buttons': [], 'unhandled_root_fields': {},
             'resolution': {'width': w, 'height': h}, 'elements': elements, 'outliner': roots,
@@ -251,13 +251,13 @@ def main():
         with open(target, 'w') as f:
             json.dump(project, f, indent=1)
         written.append(target)
-    folder = os.path.join(OUT, 'entities', 'wax_drone')
+    folder = os.path.join(OUT, 'entities', 'gloam_drone')
     os.makedirs(folder, exist_ok=True)
     texture = os.path.join(folder, 'bee.png')
     if not os.path.exists(texture):
         png(texture, bee_texture())
         written.append(texture)
-    target = os.path.join(folder, 'wax_drone.bbmodel')
+    target = os.path.join(folder, 'gloam_drone.bbmodel')
     if not os.path.exists(target):
         with open(target, 'w') as f:
             json.dump(bee_project(texture), f, indent=1)

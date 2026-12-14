@@ -9,8 +9,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 
 /**
- * Exposes the Droneport's slots (packages in, arrived items out) and wax, and the Cloning Chamber's gloam and Gel Cube
- * slots, to Fabric Transfer users (Create Fly itself finds the slots through the blocks' inventory providers).
+ * Exposes the Droneport's slots (packages in, arrived items out) and Gloam, and the Cloning Chamber's Gloam and Gel
+ * Cube slots, to Fabric Transfer users (Create Fly itself finds the slots through the blocks' inventory providers).
  */
 public final class ElsewhereTransfers {
     private ElsewhereTransfers() {
@@ -21,12 +21,12 @@ public final class ElsewhereTransfers {
             return;
         ItemStorage.SIDED.registerForBlockEntity((port, side) ->
             ContainerStorage.of(port.inventory, side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.DRONEPORT);
-        FluidStorage.SIDED.registerForBlockEntity((port, side) -> FluidInventoryStorage.of(port.wax(), side),
+        FluidStorage.SIDED.registerForBlockEntity((port, side) -> FluidInventoryStorage.of(port.gloam(), side),
             ElsewhereBlockEntityTypes.DRONEPORT);
         // a Gloam Gel Cube goes in from the top, the copper sheets of emptied ones come out of any side
         ItemStorage.SIDED.registerForBlockEntity((chamber, side) ->
             ContainerStorage.of(chamber.cubes(), side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.CLONING_CHAMBER);
-        // gloam goes in from the top only, so a pipe pours it in (and pipes join it only there)
+        // Gloam goes in from the top only, so a pipe pours it in (and pipes join it only there)
         FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> side == null || side == Direction.UP
             ? FluidInventoryStorage.of(chamber.tank(), side) : null, ElsewhereBlockEntityTypes.CLONING_CHAMBER);
     }

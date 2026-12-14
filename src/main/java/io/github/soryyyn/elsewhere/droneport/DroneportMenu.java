@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Droneport's screen: its drone slots, the packages waiting for a drone and what drones brought in, with the
- * player's inventory below. Wax and drones out flying come along as data slots.
+ * player's inventory below. Gloam and drones out flying come along as data slots.
  */
 public class DroneportMenu extends AbstractContainerMenu {
     // where the slots sit on the screen (the item's top left corner); the drone row is centred
@@ -57,7 +57,7 @@ public class DroneportMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    public int waxMb() {
+    public int gloamMb() {
         return data.get(0);
     }
 
@@ -74,7 +74,7 @@ public class DroneportMenu extends AbstractContainerMenu {
         return data.get(3) != 0;
     }
 
-    /** A Wax Drone: fits while the port has fewer than four drones, home and out together. */
+    /** A Gloam Drone: fits while the port has fewer than four drones, home and out together. */
     private class DroneSlot extends Slot {
         DroneSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
@@ -82,7 +82,7 @@ public class DroneportMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            if (!stack.is(ElsewhereItems.WAX_DRONE))
+            if (!stack.is(ElsewhereItems.GLOAM_DRONE))
                 return false;
             int home = 0;
             for (int i = 0; i < DroneportInventory.DRONE_SLOTS; i++)
@@ -107,7 +107,7 @@ public class DroneportMenu extends AbstractContainerMenu {
         if (index < PORT_SLOTS) {
             if (!moveItemStackTo(stack, PORT_SLOTS, slots.size(), true))
                 return ItemStack.EMPTY;
-        } else if (stack.is(ElsewhereItems.WAX_DRONE)) {
+        } else if (stack.is(ElsewhereItems.GLOAM_DRONE)) {
             if (!moveItemStackTo(stack, DroneportInventory.DRONES, DroneportInventory.DRONES + DroneportInventory.DRONE_SLOTS, false))
                 return ItemStack.EMPTY;
         } else if (PackageItem.isPackage(stack)) {

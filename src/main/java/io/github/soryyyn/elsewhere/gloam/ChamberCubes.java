@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.gloam;
 
 import io.github.soryyyn.elsewhere.gel.GelCubes;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import net.minecraft.core.Direction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;

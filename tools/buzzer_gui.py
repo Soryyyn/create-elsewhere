@@ -1,10 +1,10 @@
 """The Buzzer screen's art: textures/gui/buzzer.png (256x256), a placeholder to repaint.
 
 A Droneport in Create's brass casing: dark wooden boards in a brass rim with riveted corners, a brass nameplate banner
-with hot wax dripping over it, the dark port inside (faint boards) holding the stock, a wax shelf for the order, three
-sprung pads in wax where the port's drones sit (drawn by BuzzerScreen, one of each kind), a wax Send to me button over a
-plaque for the flight time, and the port's hatch at the bottom. The wax tank on the left is a glass tube in brass; the
-wax in it is drawn by the screen.
+with cream glaze dripping over it, the dark port inside (faint boards) holding the stock, a cream shelf for the order,
+three sprung pads in cream where the port's drones sit (drawn by BuzzerScreen, one of each kind), a cream Send to me
+button over a plaque for the flight time, and the port's hatch at the bottom. The tank on the left is a glass tube in
+brass; the Gloam in it is drawn by the screen.
 Light comes from the top left: raised parts cast a shadow down and right, sunk ones are shaded inside.
 
 The screen is the top 256x196; the sprites below it are at the positions BuzzerScreen uses:
@@ -38,8 +38,8 @@ def hsv(h, s, v, a=255):
 # the boards of Create's brass casing, and the darker inside of the port
 WOOD = [hsv(32, .52, .50), hsv(29, .60, .42), hsv(25, .66, .36), hsv(20, .70, .29), hsv(15, .72, .21)]
 PORT = [hsv(26, .52, .33), hsv(22, .57, .27), hsv(18, .61, .22), hsv(14, .64, .17), hsv(10, .66, .12)]
-# Molten Wax (palettes/molten_wax.gpl), cream
-WAX = [hsv(53, .18, 1), hsv(49, .28, .98), hsv(44, .38, .93), hsv(38, .48, .83), hsv(31, .56, .68)]
+# cream, for the glaze, the shelf, the pads, the button and the open tab
+CREAM = [hsv(53, .18, 1), hsv(49, .28, .98), hsv(44, .38, .93), hsv(38, .48, .83), hsv(31, .56, .68)]
 BRASS = [hsv(50, .34, 1), hsv(45, .58, .96), hsv(38, .70, .82), hsv(30, .76, .62), hsv(23, .80, .42)]
 LINE = hsv(14, .62, .17)
 CLEAR = (0, 0, 0, 0)
@@ -138,24 +138,24 @@ def brass_corner(x0, y0, flip_x, flip_y):
 
 
 def drip(x, y0, length, wide=3):
-    """Wax running down from y0: a strand, a round drop at the end, light on its left, shade on its right, and a
+    """Glaze running down from y0: a strand, a round drop at the end, light on its left, shade on its right, and a
     soft shadow beside it."""
     shade(x + wide, y0 + 1, x + wide + 1, y0 + length + 3, .72)
     for y in range(y0, y0 + length):
         for dx in range(wide):
-            px(x + dx, y, WAX[0] if dx == 0 else WAX[3] if dx == wide - 1 else WAX[1])
+            px(x + dx, y, CREAM[0] if dx == 0 else CREAM[3] if dx == wide - 1 else CREAM[1])
     end = y0 + length
     for dy, (lo, hi) in enumerate(((-1, wide + 1), (-1, wide + 1), (0, wide))):
         for dx in range(lo, hi):
-            c = WAX[0] if (dx, dy) == (0, 0) else WAX[3] if dx == hi - 1 or dy == 2 else WAX[1]
+            c = CREAM[0] if (dx, dy) == (0, 0) else CREAM[3] if dx == hi - 1 or dy == 2 else CREAM[1]
             px(x + dx, end + dy, c)
-    px(x - 1 + (wide + 1) // 2, end + 3, WAX[4])
+    px(x - 1 + (wide + 1) // 2, end + 3, CREAM[4])
 
 
 def pad(x0, y0, w, h, dark=False):
-    """A drone's pad: a brass plate with rounded corners, sunk wax round its rim (dark: the plate only, darker, for a
+    """A drone's pad: a brass plate with rounded corners, sunk cream round its rim (dark: the plate only, darker, for a
     badge)."""
-    ramp = [BRASS[1], BRASS[2], BRASS[3], BRASS[4]] if dark else [WAX[0], WAX[1], WAX[2], WAX[3]]
+    ramp = [BRASS[1], BRASS[2], BRASS[3], BRASS[4]] if dark else [CREAM[0], CREAM[1], CREAM[2], CREAM[3]]
     for dy in range(h):
         for dx in range(w):
             corner = (dx in (0, w - 1)) and (dy in (0, h - 1))
@@ -174,19 +174,19 @@ def pad(x0, y0, w, h, dark=False):
 
 
 def send(x0, y0, hover):
-    """The Send to me button, 70x20 pointing right: a glossy wax bar (the hovered one brighter)."""
-    ramp = [WAX[0], WAX[0], WAX[0], WAX[1]] if hover else [WAX[0], WAX[1], WAX[1], WAX[2]]
+    """The Send to me button, 70x20 pointing right: a glossy cream bar (the hovered one brighter)."""
+    ramp = [CREAM[0], CREAM[0], CREAM[0], CREAM[1]] if hover else [CREAM[0], CREAM[1], CREAM[1], CREAM[2]]
     for dy in range(20):
         point = 6 - abs(dy - 9.5) if dy < 19 else 0
         end = 63 + int(max(0, point))
         c = ramp[0] if dy < 3 else ramp[1] if dy < 9 else ramp[2] if dy < 15 else ramp[3]
         for dx in range(end + 1):
             edge = dx == 0 or dy in (0, 19) or dx == end
-            px(x0 + dx, y0 + dy, LINE if edge else WAX[3] if dy == 18 or dx == end - 1 else
-               WAX[0] if dy == 1 or dx == 1 else c)
+            px(x0 + dx, y0 + dy, LINE if edge else CREAM[3] if dy == 18 or dx == end - 1 else
+               CREAM[0] if dy == 1 or dx == 1 else c)
     for x in range(x0 + 6, x0 + 58, 11):
-        px(x, y0 + 3, WAX[0])
-        px(x + 1, y0 + 3, WAX[0])
+        px(x, y0 + 3, CREAM[0])
+        px(x + 1, y0 + 3, CREAM[0])
 
 
 def screen():
@@ -228,18 +228,18 @@ def screen():
                    (3, 5), (4, 5)):
         px(66 + dx, 21 + dy, BRASS[1] if dx + dy < 5 else BRASS[2])
     for dx, dy in ((2, 2), (3, 2), (2, 3)):
-        px(66 + dx, 21 + dy, WAX[0])
+        px(66 + dx, 21 + dy, CREAM[0])
     for i in range(3):
         px(71 + i, 26 + i, BRASS[3])
         px(72 + i, 26 + i, BRASS[2])
     pad(199, 19, 23, 15, dark=True)
     shadow(199, 19, 222, 34, 1)
 
-    # the order shelf: beeswax with brass ends, nine sunk slots, its shadow on the tray
-    bevel(28, 119, 228, 144, WAX[3], WAX[1], WAX[4], soft=(WAX[2], WAX[4]))
+    # the order shelf: cream with brass ends, nine sunk slots, its shadow on the tray
+    bevel(28, 119, 228, 144, CREAM[3], CREAM[1], CREAM[4], soft=(CREAM[2], CREAM[4]))
     for i in range(9):
         x0 = 38 + 20 * i
-        bevel(x0, 122, x0 + 18, 140, WAX[2], WAX[4], WAX[0], line=WAX[4], inset=True)
+        bevel(x0, 122, x0 + 18, 140, CREAM[2], CREAM[4], CREAM[0], line=CREAM[4], inset=True)
         shade(x0 + 1, 123, x0 + 17, 125, .78)
         shade(x0 + 1, 123, x0 + 3, 139, .85)
     for x0 in (28, 220):
@@ -252,7 +252,7 @@ def screen():
     shade(29, 145, 229, 147, .6)
     shade(29, 147, 229, 148, .8)
 
-    # the drones' corner: three pads in wax, one per kind of drone (the screen draws them on it)
+    # the drones' corner: three pads in cream, one per kind of drone (the screen draws them on it)
     bevel(32, 151, 157, 177, PORT[2], PORT[3], PORT[1], inset=True)
     planks(33, 152, 156, 176, [PORT[1], PORT[2], PORT[2], PORT[3], PORT[3]], height=8)
     shade(33, 152, 156, 154, .7)
@@ -276,8 +276,8 @@ def screen():
     rect(101, 182, 103, 189, LINE)
     shadow(54, 181, 150, 190, 1)
 
-    # the wax tank: a glass tube between brass caps, sticking out on the left; empty, it shows dark glass with a
-    # streak of light down it (the screen draws the wax, and the streak again over it)
+    # the tank: a glass tube between brass caps, sticking out on the left; empty, it shows dark glass with a
+    # streak of light down it (the screen draws the Gloam, and the streak again over it)
     rect(3, 34, 24, 118, LINE)
     gradient(4, 38, 23, 114, [hsv(28, .5, .26), hsv(24, .55, .2), hsv(20, .6, .16), hsv(16, .62, .13)])
     rect(4, 38, 6, 114, hsv(32, .30, .46))
@@ -292,7 +292,7 @@ def screen():
     shadow(2, 33, 25, 119, 2)
     shade(3, 39, 24, 41, .7)
 
-    # the banner: a brass nameplate, lit on top, shaded below, hot wax glazed over it and dripping, casting its shadow
+    # the banner: a brass nameplate, lit on top, shaded below, cream glazed over it and dripping, casting its shadow
     # on the port
     shadow(20, 1, 236, 16, 2)
     shade(21, 16, 237, 17, .65)
@@ -308,7 +308,7 @@ def screen():
         glaze = 3 + int(2 * middle + (math.sin(x * .45) + math.sin(x * .17 + 1)) * .8 * (.4 + middle))
         depth = max(2, glaze)
         for y in range(2, 2 + depth):
-            px(x, y, WAX[0] if y == 2 else WAX[3] if y == 1 + depth else WAX[1] if y < 4 else WAX[2])
+            px(x, y, CREAM[0] if y == 2 else CREAM[3] if y == 1 + depth else CREAM[1] if y < 4 else CREAM[2])
         shade(x, 2 + depth, x + 1, 3 + depth, .82)
     rect(20, 1, 236, 2, LINE)
     for x, length in ((30, 8), (44, 5), (205, 6), (221, 9)):
@@ -318,20 +318,20 @@ def screen():
 
 
 def tab(x0, y0, open_):
-    """A tab above the banner for a linked port: brass, the open one wax and joined to the banner."""
+    """A tab above the banner for a linked port: brass, the open one cream and joined to the banner."""
     if open_:
-        bevel(x0, y0, x0 + 22, y0 + 21, WAX[1], WAX[0], WAX[3], soft=(WAX[0], WAX[2]))
-        rect(x0 + 1, y0 + 19, x0 + 21, y0 + 21, WAX[1])
+        bevel(x0, y0, x0 + 22, y0 + 21, CREAM[1], CREAM[0], CREAM[3], soft=(CREAM[0], CREAM[2]))
+        rect(x0 + 1, y0 + 19, x0 + 21, y0 + 21, CREAM[1])
     else:
         bevel(x0, y0, x0 + 22, y0 + 21, BRASS[2], BRASS[1], BRASS[4], soft=(BRASS[1], BRASS[3]))
         shade(x0 + 1, y0 + 17, x0 + 21, y0 + 21, .8)
 
 
 def row_plate(x0, y0):
-    """A linked port's row in the Ports tab: a wax plate lying on the boards, its icon in a sunk cell."""
+    """A linked port's row in the Ports tab: a cream plate lying on the boards, its icon in a sunk cell."""
     shadow(x0, y0, x0 + 184, y0 + 20, 1)
-    bevel(x0, y0, x0 + 184, y0 + 20, WAX[2], WAX[0], WAX[4], soft=(WAX[1], WAX[3]))
-    bevel(x0 + 1, y0 + 1, x0 + 19, y0 + 19, WAX[3], WAX[4], WAX[1], line=WAX[4], inset=True)
+    bevel(x0, y0, x0 + 184, y0 + 20, CREAM[2], CREAM[0], CREAM[4], soft=(CREAM[1], CREAM[3]))
+    bevel(x0 + 1, y0 + 1, x0 + 19, y0 + 19, CREAM[3], CREAM[4], CREAM[1], line=CREAM[4], inset=True)
     shade(x0 + 2, y0 + 2, x0 + 18, y0 + 4, .8)
 
 

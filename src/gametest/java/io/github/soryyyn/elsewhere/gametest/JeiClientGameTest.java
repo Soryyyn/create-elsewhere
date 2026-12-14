@@ -11,8 +11,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 /**
- * The JEI pages: bulk waxing has a page for everything waxing makes, cloning one for every mob with a spawn egg but
- * the bosses. Screenshots of both. Needs JEI: run with {@code -Pwith_jei} (skipped without it).
+ * The JEI pages: cloning has one for every mob with a spawn egg but the bosses. A screenshot of it. Needs JEI: run
+ * with {@code -Pwith_jei} (skipped without it).
  */
 public class JeiClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();

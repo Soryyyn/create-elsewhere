@@ -3,7 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
-import io.github.soryyyn.elsewhere.flight.WaxDrone;
+import io.github.soryyyn.elsewhere.flight.GloamDrone;
 import io.github.soryyyn.elsewhere.flight.FlightSpace;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import org.slf4j.Logger;
 
 /**
  * Drones fly clear of what is built when a higher arc does it: over a wall. Where nothing does (a port under a roof, a
- * player shut in a glass room), they melt through it as wax: a splat going in, a splat coming out. Films every scene
+ * player shut in a glass room), they melt through it as Gloam: a splat going in, a splat coming out. Films every scene
  * a screenshot a tick (only with -PonlyTest=FlightRoute).
  */
 public class FlightRouteClientGameTest implements FabricClientGameTest {
@@ -75,7 +75,7 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
                     DroneportBlockEntity port = port(s.overworld(), pos);
                     for (int i = 0; i < 4; i++)
                         port.inventory.putDrone();
-                    port.wax().fill(4000);
+                    port.gloam().fill(4000);
                 }
                 port(s.overworld(), HOME).setAddress("Home");
                 port(s.overworld(), SHED).setAddress("Shed");
@@ -85,7 +85,7 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
 
             // over the wall: a higher arc clears it, no melting
             int[] inside = {0};
-            // close up: it comes out of the port as wax and sets into brass
+            // close up: it comes out of the port as Gloam and sets into brass
             server.runOnServer(s -> look(player(s), Vec3.atBottomCenterOf(HOME).add(2.6, 0.4, 2.6),
                 Vec3.atBottomCenterOf(HOME).add(0, 1.4, 0)));
             context.waitTicks(3);
@@ -101,7 +101,7 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             film(context, server, "roof", 70, new Vec3(-4.5, Y1 + 3.5, -5.5), new Vec3(0, Y1 + 2.5, -12), true,
                 inside);
             check(inside[0] > 0, "the drone from under the roof melts through it (" + inside[0] + " ticks)");
-            // the wax stain it left on top of the roof
+            // the Gloam stain it left on top of the roof
             film(context, server, "roof_stain", 25, new Vec3(-2.5, Y1 + 4.5, -7.5), new Vec3(0.8, Y1 + 3, -12),
                 false, new int[1]);
 
@@ -116,7 +116,7 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
             check(inside[0] > 0, "the drone melts into the glass room (" + inside[0] + " ticks)");
             waitUntil(context, server, s -> player(s).getInventory().countItem(Items.EMERALD) >= 5, 200,
                 "the player in the glass room gets the emeralds");
-            // the wax stains on the glass roof, where it came in and went out
+            // the Gloam stains on the glass roof, where it came in and went out
             context.waitTicks(40);
             film(context, server, "room_stain", 30, ROOM_FEET, ROOM_FEET.add(1, 10, -1), false, new int[1]);
         }
@@ -145,7 +145,7 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
      * {@code inside}.
      */
     private static boolean emeraldDroneWithin(MinecraftServer s, double distance) {
-        return !s.overworld().getEntitiesOfClass(WaxDrone.class, new AABB(ROOM_FEET, ROOM_FEET).inflate(distance),
+        return !s.overworld().getEntitiesOfClass(GloamDrone.class, new AABB(ROOM_FEET, ROOM_FEET).inflate(distance),
             drone -> drone.cargo().is(Items.EMERALD) && drone.position().distanceTo(ROOM_FEET) <= distance).isEmpty();
     }
 
@@ -155,9 +155,9 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> look(player(s), feet, target));
         for (int i = 0; i < frames; i++) {
             server.runOnServer(s -> {
-                List<WaxDrone> drones = s.overworld().getEntitiesOfClass(WaxDrone.class,
+                List<GloamDrone> drones = s.overworld().getEntitiesOfClass(GloamDrone.class,
                     new AABB(feet, feet).inflate(60));
-                for (WaxDrone drone : drones)
+                for (GloamDrone drone : drones)
                     if (FlightSpace.inside(s.overworld(), drone.position())) {
                         inside[0]++;
                         LOGGER.info("drone inside a block at {}", drone.position());

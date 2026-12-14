@@ -18,7 +18,7 @@ public final class ElsewhereTooltips {
     }
 
     public static void register() {
-        for (Item item : List.of(ElsewhereItems.DRONEPORT, ElsewhereItems.WAX_DRONE, ElsewhereItems.BUZZER,
+        for (Item item : List.of(ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE, ElsewhereItems.BUZZER,
             ElsewhereItems.GLOAM_SYRINGE, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SLIME_SHEET,
             ElsewhereItems.EMPTY_GEL_CUBE, ElsewhereItems.GEL_CUBE))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)

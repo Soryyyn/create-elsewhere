@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The curve a Wax Drone flies, the same on server and client: a smooth curve through a few points, flown from a
+ * The curve a Gloam Drone flies, the same on server and client: a smooth curve through a few points, flown from a
  * game time for a number of ticks. The server moves the drone along it every tick and the client draws it there between
  * ticks, so the flight looks smooth whatever the packets do. The server plans the points ({@link FlightPlanner});
  * they are synced with the drone, once.
@@ -496,7 +496,7 @@ public final class FlightPath {
 
     // ---- how it looks ----
 
-    /** Whether wax still drips off the drone at {@code t}: just lifted out of the wax in its port. */
+    /** Whether Gloam still drips off the drone at {@code t}: just lifted out of the Gloam in its port. */
     public boolean dripping(float t) {
         return has(FROM_PORT) && launchTick(t) < LAUNCH_TICKS + 20;
     }

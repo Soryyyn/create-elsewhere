@@ -25,7 +25,7 @@ import io.github.soryyyn.elsewhere.client.buzzer.BuzzerScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.DroneRoutes;
-import io.github.soryyyn.elsewhere.flight.WaxDrone;
+import io.github.soryyyn.elsewhere.flight.GloamDrone;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
@@ -33,7 +33,7 @@ import io.github.soryyyn.elsewhere.droneport.PortDirectory;
 import io.github.soryyyn.elsewhere.buzzer.BuzzerItem;
 import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.ticker.PortEta;
 import java.util.ArrayList;
@@ -81,9 +81,9 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Droneport end to end: Wax Drones go in, wax goes in, the screen names the port, and drones fly one stack each:
+ * The Droneport end to end: Gloam Drones go in, Gloam goes in, the screen names the port, and drones fly one stack each:
  * to another port (a package bigger than the drones waits for them), back home when that port is full, to the player
- * and into the Nether (no port needs more than drones and wax for that). Then the
+ * and into the Nether (no port needs more than drones and Gloam for that). Then the
  * stock ticker's "@" button, the Buzzer, a redstone requester, a pickup from a far packager, redstone closing a
  * port, goggles, the screen with everything in it and breaking a port. Screenshots along the way.
  */
@@ -117,29 +117,29 @@ public class DroneportClientGameTest implements FabricClientGameTest {
 
             server.runOnServer(s -> {
                 DroneportBlockEntity main = port(s, MAIN);
-                check(main != null && main.drones() == 0 && main.wax().millibuckets() == 0
-                    && main.wax().capacityMillibuckets() == DroneportBlockEntity.WAX_MB, "a new port is empty");
+                check(main != null && main.drones() == 0 && main.gloam().millibuckets() == 0
+                    && main.gloam().capacityMillibuckets() == DroneportBlockEntity.GLOAM_MB, "a new port is empty");
             });
 
-            // in survival: drones move in (4 at most), wax from a bucket, not honey
+            // in survival: drones move in (4 at most), Gloam from a bucket, not water
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.SURVIVAL);
-                ItemStack drones = new ItemStack(ElsewhereItems.WAX_DRONE, 6);
+                ItemStack drones = new ItemStack(ElsewhereItems.GLOAM_DRONE, 6);
                 InteractionResult last = InteractionResult.PASS;
                 for (int i = 0; i < 5; i++)
                     last = use(s, STORAGE, drones, Direction.UP);
                 check(port(s, STORAGE).drones() == 4 && drones.getCount() == 2 && !last.consumesAction(),
                     "4 drones move in, the 5th doesn't: home " + port(s, STORAGE).drones() + ", left " + drones.getCount());
-                ItemStack two = new ItemStack(ElsewhereItems.WAX_DRONE, 2);
+                ItemStack two = new ItemStack(ElsewhereItems.GLOAM_DRONE, 2);
                 use(s, MAIN, two, Direction.UP);
                 use(s, MAIN, two, Direction.UP);
                 check(port(s, MAIN).drones() == 2 && two.isEmpty(), "2 drones move into the main port");
 
-                use(s, MAIN, new ItemStack(ElsewhereFluids.MOLTEN_WAX_BUCKET), Direction.UP);
-                check(port(s, MAIN).wax().millibuckets() == 1000, "wax bucket: " + port(s, MAIN).wax().millibuckets());
-                check(player(s).getMainHandItem().is(Items.BUCKET), "wax bucket comes back empty");
-                use(s, MAIN, new ItemStack(Items.HONEY_BOTTLE), Direction.UP);
-                check(port(s, MAIN).wax().millibuckets() == 1000, "honey doesn't go in: " + port(s, MAIN).wax().millibuckets());
+                use(s, MAIN, new ItemStack(ElsewhereFluids.GLOAM_BUCKET), Direction.UP);
+                check(port(s, MAIN).gloam().millibuckets() == 1000, "Gloam bucket: " + port(s, MAIN).gloam().millibuckets());
+                check(player(s).getMainHandItem().is(Items.BUCKET), "Gloam bucket comes back empty");
+                use(s, MAIN, new ItemStack(Items.WATER_BUCKET), Direction.UP);
+                check(port(s, MAIN).gloam().millibuckets() == 1000, "water doesn't go in: " + port(s, MAIN).gloam().millibuckets());
 
                 // a named name tag names a port
                 ItemStack tag = new ItemStack(Items.NAME_TAG);
@@ -176,7 +176,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             // port to port: 4 stacks, 2 drones: each drone takes one stack, the rest waits for them
             server.runOnServer(s -> {
                 DroneportBlockEntity main = port(s, MAIN);
-                main.wax().fill(4000);
+                main.gloam().fill(4000);
                 check(PortDirectory.get(s).find("Storage", main.globalPos()).isPresent(), "directory finds Storage");
                 List<ItemStack> stacks = new ArrayList<>();
                 for (int i = 0; i < 4; i++)
@@ -188,15 +188,15 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             server.runOnServer(s -> {
                 DroneportBlockEntity main = port(s, MAIN);
-                List<WaxDrone> drones = s.overworld().getEntitiesOfClass(WaxDrone.class, new AABB(MAIN).inflate(20));
-                check(drones.size() == 2, "two Wax Drones taking off: " + drones.size());
+                List<GloamDrone> drones = s.overworld().getEntitiesOfClass(GloamDrone.class, new AABB(MAIN).inflate(20));
+                check(drones.size() == 2, "two Gloam Drones taking off: " + drones.size());
                 check(drones.stream().allMatch(drone -> drone.cargo().is(Items.COBBLESTONE) && drone.cargo().getCount() == 64),
                     "each carries one stack");
                 check(main.packagesWaiting() == 1 && waiting(main) == 2, "the other 2 stacks wait: " + waiting(main));
                 int cost = DroneRoutes.resolve(s.overworld(), main, "Storage").trip(Level.OVERWORLD, main.launchPoint())
-                    .waxMb(1);
-                check(main.wax().millibuckets() == 4000 - 2 * cost, "wax paid, " + cost + " mB a drone: "
-                    + main.wax().millibuckets());
+                    .gloamMb(1);
+                check(main.gloam().millibuckets() == 4000 - 2 * cost, "Gloam paid, " + cost + " mB a drone: "
+                    + main.gloam().millibuckets());
                 check(main.drones() == 0, "both drones out: home " + main.drones());
             });
             context.takeScreenshot("takeoff");
@@ -242,7 +242,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 check(eta.problem() == PortEta.Problem.NONE, "the time shown is the trip's: " + eta);
             });
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "a drone leaves for the player");
-            waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(WaxDrone.class,
+            waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(GloamDrone.class,
                 new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3)).isEmpty(), 160, "drone comes down to the player");
             // the drone flies to the player, so the camera stays where the player stands
             droneShot(context, server, new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3), new Vec3(10.5, Y1, 12.5),
@@ -254,7 +254,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("drone_waiting");
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);
-                WaxDrone drone = waitingDrone(s, atPlayer);
+                GloamDrone drone = waitingDrone(s, atPlayer);
                 check(count(p, Items.DIAMOND) == 0, "the drone keeps the diamonds until they are taken");
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
                 check(drone.mobInteract(p, InteractionHand.MAIN_HAND) == InteractionResult.PASS
@@ -283,7 +283,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 + (launched[1] - launched[0]) + " ticks apart");
             context.waitTicks(10);
             // (the test may run without a sound device: the buzz is ticked by hand to see how loud it gets)
-            String buzzing = context.computeOnClient(mc -> io.github.soryyyn.elsewhere.client.WaxDroneSound.sounds()
+            String buzzing = context.computeOnClient(mc -> io.github.soryyyn.elsewhere.client.GloamDroneSound.sounds()
                 .stream().filter(sound -> !sound.drone().isRemoved()).map(sound -> {
                     for (int i = 0; i < 20; i++)
                         sound.tick();
@@ -305,7 +305,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                     });
                 }
                 context.runOnClient(mc -> {
-                    for (WaxDrone drone : approachingDrones(mc, 100)) {
+                    for (GloamDrone drone : approachingDrones(mc, 100)) {
                         Vec3 before = lastSeen.put(drone.getId(), drone.position());
                         if (before != null)
                             worstStep[0] = Math.max(worstStep[0], before.distanceTo(drone.position()));
@@ -330,7 +330,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             String offSpot = context.computeOnClient(mc -> {
                 List<String> off = new ArrayList<>();
                 for (var entity : mc.level.entitiesForRendering())
-                    if (entity instanceof WaxDrone drone && drone.path() != null
+                    if (entity instanceof GloamDrone drone && drone.path() != null
                         && drone.path().has(io.github.soryyyn.elsewhere.flight.FlightPath.WAITING)) {
                         Vec3 spot = io.github.soryyyn.elsewhere.flight.FlightPath.hoverPoint(mc.player, drone.path().slot(),
                             drone.facing());
@@ -356,7 +356,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 + beforeTurn + " -> " + afterTurn);
             context.takeScreenshot("drones_waiting_two");
             server.runOnServer(s -> {
-                List<WaxDrone> drones = waitingDrones(s, twoAtPlayer);
+                List<GloamDrone> drones = waitingDrones(s, twoAtPlayer);
                 double apart = drones.get(0).position().distanceTo(drones.get(1).position());
                 check(apart >= 0.9, "the two drones hover apart: " + String.format(java.util.Locale.ROOT, "%.2f", apart));
                 ServerPlayer p = player(s);
@@ -430,7 +430,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 ServerLevel level = s.overworld();
                 ((PackagerLinkBlockEntity) level.getBlockEntity(PACKAGER.above())).behaviour.freqId = network;
                 ((StockTickerBlockEntity) level.getBlockEntity(TICKER)).getBehaviour(LogisticallyLinkedBehaviour.TYPE).freqId = network;
-                port(s, SHOP_PORT).wax().fill(1000);
+                port(s, SHOP_PORT).gloam().fill(1000);
             });
             context.waitTicks(30);
             server.runOnServer(s -> {
@@ -665,15 +665,15 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 0 && arrived(port(s, STORAGE), Items.STICK) == 1,
                 600, "the stick reaches Storage and the drone is home");
 
-            // goggles on the main port: drones, wax
+            // goggles on the main port: drones, Gloam
             List<String> goggles = context.computeOnClient(mc -> gogglesOn(mc, MAIN));
             check(goggles.stream().anyMatch(l -> l.contains("Drones home:"))
-                && goggles.stream().anyMatch(l -> l.contains("Wax:")), "goggles on the port " + goggles);
+                && goggles.stream().anyMatch(l -> l.contains("Gloam:")), "goggles on the port " + goggles);
 
-            // the screen with everything in it: drones, wax, a package waiting, what arrived
+            // the screen with everything in it: drones, Gloam, a package waiting, what arrived
             server.runOnServer(s -> {
                 DroneportBlockEntity storage = port(s, STORAGE);
-                storage.wax().fill(2600);
+                storage.gloam().fill(2600);
                 storage.inventory.wait(box(List.of(new ItemStack(Items.IRON_INGOT, 16)), "Nowhere"));
                 storage.inventory.arrive(new ItemStack(Items.OAK_LOG, 48));
                 look(player(s), new Vec3(20.5, Y1, 3.5), new Vec3(20.5, Y1 + 0.5, 0.5));
@@ -687,9 +687,9 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                     return "no menu";
                 int drones = 0;
                 for (int slot = DroneportInventory.DRONES; slot < DroneportInventory.WAITING; slot++)
-                    if (menu.getSlot(slot).getItem().is(ElsewhereItems.WAX_DRONE))
+                    if (menu.getSlot(slot).getItem().is(ElsewhereItems.GLOAM_DRONE))
                         drones++;
-                return drones + " drones, " + menu.waxMb() + " mB";
+                return drones + " drones, " + menu.gloamMb() + " mB";
             });
             check(slots.equals("4 drones, 2600 mB"), "the screen shows the port: " + slots);
             context.takeScreenshot("droneport_screen");
@@ -705,7 +705,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(MAIN).inflate(3));
                 // packages drop as Create's package entities, not item entities
                 int boxes = s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(MAIN).inflate(3)).size();
-                check(drops.stream().anyMatch(e -> e.getItem().is(ElsewhereItems.WAX_DRONE)) && boxes == 1,
+                check(drops.stream().anyMatch(e -> e.getItem().is(ElsewhereItems.GLOAM_DRONE)) && boxes == 1,
                     "breaking the port drops what it held: " + drops.stream().map(e -> e.getItem().toString()).toList()
                     + ", packages " + boxes);
             });
@@ -804,8 +804,8 @@ public class DroneportClientGameTest implements FabricClientGameTest {
 
     /** How many of {@code item} the player has, loose or in packages. */
     /** A drone waiting in {@code box} for a player to take its stack, or null. */
-    private static List<WaxDrone> waitingDrones(MinecraftServer server, AABB box) {
-        return server.overworld().getEntitiesOfClass(WaxDrone.class, box, drone -> drone.path() != null
+    private static List<GloamDrone> waitingDrones(MinecraftServer server, AABB box) {
+        return server.overworld().getEntitiesOfClass(GloamDrone.class, box, drone -> drone.path() != null
             && drone.path().has(io.github.soryyyn.elsewhere.flight.FlightPath.WAITING));
     }
 
@@ -814,10 +814,10 @@ public class DroneportClientGameTest implements FabricClientGameTest {
      * The drones flying to (or hovering for) the client's player, on the client; with {@code near} below 100, only those
      * still flying, within {@code near} blocks of where they end.
      */
-    private static List<WaxDrone> approachingDrones(Minecraft mc, double near) {
-        List<WaxDrone> drones = new ArrayList<>();
+    private static List<GloamDrone> approachingDrones(Minecraft mc, double near) {
+        List<GloamDrone> drones = new ArrayList<>();
         for (var entity : mc.level.entitiesForRendering())
-            if (entity instanceof WaxDrone drone && drone.path() != null && drone.path().follow() == mc.player.getId()) {
+            if (entity instanceof GloamDrone drone && drone.path() != null && drone.path().follow() == mc.player.getId()) {
                 float t = drone.path().progress(mc.level.getGameTime(), 0);
                 if (near >= 100 || !drone.path().hovering(t) && drone.position().distanceTo(drone.path().end(mc.level)) < near)
                     drones.add(drone);
@@ -829,7 +829,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
         return context.computeOnClient(mc -> {
             List<String> spots = new ArrayList<>();
             for (var entity : mc.level.entitiesForRendering())
-                if (entity instanceof WaxDrone drone && drone.path() != null
+                if (entity instanceof GloamDrone drone && drone.path() != null
                     && drone.path().has(io.github.soryyyn.elsewhere.flight.FlightPath.WAITING))
                     spots.add(drone.getId() + String.format(java.util.Locale.ROOT, "@%.2f,%.2f", drone.getX(),
                         drone.getZ()));
@@ -838,8 +838,8 @@ public class DroneportClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private static WaxDrone waitingDrone(MinecraftServer server, AABB box) {
-        for (WaxDrone drone : server.overworld().getEntitiesOfClass(WaxDrone.class, box))
+    private static GloamDrone waitingDrone(MinecraftServer server, AABB box) {
+        for (GloamDrone drone : server.overworld().getEntitiesOfClass(GloamDrone.class, box))
             if (drone.path() != null && drone.path().has(io.github.soryyyn.elsewhere.flight.FlightPath.WAITING))
                 return drone;
         return null;
@@ -893,7 +893,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
         String name) {
         for (int i = 0; i < 4; i++) {
             server.runOnServer(s -> {
-                List<WaxDrone> drones = s.overworld().getEntitiesOfClass(WaxDrone.class, area);
+                List<GloamDrone> drones = s.overworld().getEntitiesOfClass(GloamDrone.class, area);
                 if (drones.isEmpty())
                     return;
                 Vec3 drone = drones.getFirst().position().add(0, 0.25, 0);

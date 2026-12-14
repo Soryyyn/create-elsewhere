@@ -26,7 +26,6 @@ def hexc(value, alpha=255):
     return ((value >> 16) & 255, (value >> 8) & 255, value & 255, alpha)
 
 
-HONEY, HONEY_DARK, HONEY_LIGHT = hexc(0xE8A82E), hexc(0xB07418), hexc(0xF6CF5A)
 CLEAR = (0, 0, 0, 0)
 
 
@@ -52,9 +51,15 @@ BRASS = hexc(0xE6B34A)
 IRON, IRON_DARK = hexc(0xC6C6C6), hexc(0x6F6F6F)
 
 
-# wax splats: blobs of hot wax a Wax Drone throws about as it melts through a block (particles), in Molten Wax's
-# cream (palettes/molten_wax.gpl), the rim darker and warmer
-SPLAT_EDGE, SPLAT, SPLAT_LIGHT, SPLAT_SHINE = hexc(0x9C7A48), hexc(0xD9C68E), hexc(0xF0DDA9), hexc(0xF5EFFF)
+# palettes/gloam.gpl: the dark ramp, dark -> light, and the streaks. The Gloam particles are mostly the darkest
+# shades, with a pixel of streak colour now and then, so they read as dark matter.
+GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
+STREAKS = [0xF773DB, 0x8BDCF7, 0x81F7B0, 0xF3AF7B]
+
+
+# Gloam splats: blobs of Gloam a Gloam Drone throws about as it seeps through a block (particles): the rim darkest, a
+# glint of streak colour
+SPLAT_EDGE, SPLAT, SPLAT_LIGHT = hexc(GLOAM[0]), hexc(GLOAM[2]), hexc(GLOAM[4])
 SPLATS = [
     ['..####..',
      '.#llll#.',
@@ -90,17 +95,18 @@ SPLATS = [
      '........'],
 ]
 for index, splat in enumerate(SPLATS):
-    colours = {'.': CLEAR, '#': SPLAT_EDGE, 'l': SPLAT_LIGHT, 'm': SPLAT, 's': SPLAT_SHINE}
-    png(os.path.join(ROOT, 'particle', 'wax_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
+    colours = {'.': CLEAR, '#': SPLAT_EDGE, 'l': SPLAT_LIGHT, 'm': SPLAT, 's': hexc(STREAKS[index % len(STREAKS)])}
+    png(os.path.join(ROOT, 'particle', 'gloam_splat_%d.png' % index), [[colours[c] for c in row] for row in splat])
 
 
-# wax stains: a splat of dripped wax flat on a block's face where a Wax Drone melted through it (particles), a
-# lumpy blob with a darker rim, see-through, and a few drops round it
+# Gloam stains: a splat of Gloam flat on a block's face where a Gloam Drone seeped through it (particles), a lumpy
+# blob with a darker rim, see-through, a glint of streak colour, and a few drops round it
 def stain(seed):
     import math
     lumps = [(2 + seed, 0.9 + 0.2 * seed, 0.7), (3 + seed, 2.1 + seed, 0.5), (5, 0.4 * seed, 0.35)]
     drops = [[(2, 3), (13, 12), (12, 2)], [(1, 9), (14, 5), (6, 14)], [(3, 13), (13, 3), (2, 2)]][seed]
-    rim, body, light, shine = (hexc(0x9C7A48, 235), hexc(0xC5B481, 200), hexc(0xEFDA9C, 190), hexc(0xF5EFFF, 220))
+    rim, body, light, shine = (hexc(GLOAM[0], 235), hexc(GLOAM[1], 200), hexc(GLOAM[3], 190),
+                               hexc(STREAKS[seed % len(STREAKS)], 220))
     rows = []
     for y in range(16):
         row = []
@@ -119,10 +125,10 @@ def stain(seed):
 
 
 for index in range(3):
-    png(os.path.join(ROOT, 'particle', 'wax_stain_%d.png' % index), stain(index))
+    png(os.path.join(ROOT, 'particle', 'gloam_stain_%d.png' % index), stain(index))
 
 
-# wax bits: specks of wax, a single pixel big, dripping off a Wax Drone and round one melted to wax (particles): a
-# plain square of one wax colour each, drawn 1/16 of a block across
-for index, colour in enumerate((0xEFDA9C, 0xC5B481, 0xF2E5CE)):
-    png(os.path.join(ROOT, 'particle', 'wax_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])
+# Gloam bits: specks of Gloam, a single pixel big, dripping off a Gloam Drone and round one turned to Gloam
+# (particles): a plain square of one colour each, drawn 1/16 of a block across; two dark ones and a pink streak
+for index, colour in enumerate((GLOAM[2], GLOAM[4], STREAKS[0])):
+    png(os.path.join(ROOT, 'particle', 'gloam_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

@@ -7,15 +7,15 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class ElsewhereParticleTypes {
-    /** A blob of wax a Wax Drone throws about as it melts through a block. */
-    public static final SimpleParticleType WAX_SPLAT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("wax_splat"), FabricParticleTypes.simple(false));
-    /** A stain of wax flat on a block's face, where a Wax Drone melted through it. */
-    public static final SimpleParticleType WAX_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("wax_stain"), FabricParticleTypes.simple(true));
-    /** A speck of wax, a single pixel big, round a Wax Drone that has melted. */
-    public static final SimpleParticleType WAX_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("wax_bit"), FabricParticleTypes.simple(false));
+    /** A blob of Gloam a Gloam Drone throws about as it melts through a block. */
+    public static final SimpleParticleType GLOAM_SPLAT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_splat"), FabricParticleTypes.simple(false));
+    /** A stain of Gloam flat on a block's face, where a Gloam Drone melted through it. */
+    public static final SimpleParticleType GLOAM_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_stain"), FabricParticleTypes.simple(true));
+    /** A speck of Gloam, a single pixel big, round a Gloam Drone that has melted. */
+    public static final SimpleParticleType GLOAM_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_bit"), FabricParticleTypes.simple(false));
 
     private ElsewhereParticleTypes() {
     }

@@ -66,7 +66,7 @@ public final class BuzzerNetwork {
      * @param distance how far it is from the player in blocks, or -1 in another world
      */
     public record Port(GlobalPos pos, String name, int network, boolean locked, int drones, int out, int waiting,
-                       int waxMb, int capacityMb, int seconds, PortEta.Problem problem, int distance) {
+                       int gloamMb, int capacityMb, int seconds, PortEta.Problem problem, int distance) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Port> CODEC = StreamCodec.of((buf, h) -> {
             GlobalPos.STREAM_CODEC.encode(buf, h.pos);
             buf.writeUtf(h.name);
@@ -75,7 +75,7 @@ public final class BuzzerNetwork {
             buf.writeVarInt(h.drones);
             buf.writeVarInt(h.out);
             buf.writeVarInt(h.waiting);
-            buf.writeVarInt(h.waxMb);
+            buf.writeVarInt(h.gloamMb);
             buf.writeVarInt(h.capacityMb);
             buf.writeVarInt(h.seconds);
             buf.writeEnum(h.problem);
@@ -265,7 +265,7 @@ public final class BuzzerNetwork {
             for (DroneFlight flight : DroneFlights.get(server).from(port.pos()))
                 flights.add(Flight.of(flight, name, now));
             ports.add(new Port(port.pos(), name, network, locked,
-                port.drones(), DroneFlights.get(server).from(port.pos()).size(), port.waiting(), port.waxMb(),
+                port.drones(), DroneFlights.get(server).from(port.pos()).size(), port.waiting(), port.gloamMb(),
                 port.capacityMb(), eta.seconds(), eta.problem(), distance));
         }
         List<List<BigItemStack>> stocks = new ArrayList<>();

@@ -9,8 +9,6 @@
     "EntityRendererSampledMixin",
     "LivingEntityRendererGloamMixin",
     "LivingEntityRenderStateGloamMixin",
-    "PalettedSpriteAnimationMixin",
-    "LazyLoadedImageAccessor",
     "CreativeModeInventoryScreenAccessor",
     "AbstractContainerScreenAccessor",
     "CreativeBannerScreenMixin",

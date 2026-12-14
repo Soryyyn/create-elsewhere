@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One Wax Drone out of its port: flying a stack of items to a port or player, then back home. A flight is a
+ * One Gloam Drone out of its port: flying a stack of items to a port or player, then back home. A flight is a
  * takeoff from {@link #from}, a timer, and a landing at the destination; only takeoff and landing are seen.
  */
 public final class DroneFlight {

@@ -146,15 +146,15 @@ it the same `@bob` as the entity it comes off. The clip starts full: particles r
 ```bash
 B="$CLAUDE_JOB_DIR/tmp/drones"; python3 -I tools/drone_palette.py --drones "$B"
 python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/drone.mp4" \
-  "minecraft:bee=$B/mechanical.png>$B/wax.png@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_elsewhere:wax_bit:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
+  "minecraft:bee=$B/mechanical.png>$B/gloam.png@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_elsewhere:gloam_bit:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
   --views front --turntable --frames 80 --size 360
 ```
 
 Put long scenes in a script file: bash 3.2 refuses some long command lines.
 
-The drone's coats: `python3 -I tools/drone_palette.py --preview out.png` draws the vanilla bee, then the Wax Drone in
-brass, as wax, in the Nether and in the End on the bee model through `entity_preview.py`; `--drones DIR` writes those
-textures (`vanilla.png`, `mechanical.png`, `wax.png`, `nether.png`, `end.png`) for scenes.
+The drone's coats: `python3 -I tools/drone_palette.py --preview out.png` draws the vanilla bee, then the Gloam Drone in
+brass, as Gloam, in the Nether and in the End on the bee model through `entity_preview.py`; `--drones DIR` writes those
+textures (`vanilla.png`, `mechanical.png`, `gloam.png`, `nether.png`, `end.png`) for scenes.
 
 ## In another mod project
 

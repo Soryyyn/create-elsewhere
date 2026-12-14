@@ -8,7 +8,7 @@ import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.client.WaxDroneTextures;
+import io.github.soryyyn.elsewhere.client.GloamDroneTextures;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.flight.DroneCoat;
@@ -38,8 +38,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What moves in a Droneport: the two hatch flaps swinging up and out, the pad on its spring, the Wax Drone docked on
- * the pad (one is drawn, however many live there), a stack dropped in falling through the hatch, and the wax, seen
+ * What moves in a Droneport: the two hatch flaps swinging up and out, the pad on its spring, the Gloam Drone docked on
+ * the pad (one is drawn, however many live there), a stack dropped in falling through the hatch, and the Gloam, seen
  * through the windows (a see-through fluid box from the floor up to the fill level, gliding when it changes, as in
  * Create's tanks). The casing, windows and rim are the block's model; the flaps, pad and spring are partial
  * models in {@code models/block/droneport/}. It runs on the times the server sends ({@link DroneportBlockEntity#pad},
@@ -55,19 +55,19 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
     private static final float WALL = 2.01f / 16;
     private static final float FLOOR = 2 / 16f;
     private static final float RIM = 14 / 16f;
-    /** How much of the wax's colour covers what is behind it, out of 255. */
-    private static final int WAX_ALPHA = 0x90;
+    /** How much of the Gloam's colour covers what is behind it, out of 255. */
+    private static final int GLOAM_ALPHA = 0x90;
     /** The hinges of the flaps (x, in blocks, in the model facing north) and how far they open, in degrees. */
     private static final float LEFT_HINGE = 3 / 16f, RIGHT_HINGE = 13 / 16f, TOP = 1, FLAP_OPEN = 115;
     /**
-     * Where the pad's top is, in blocks above the port's bottom: down in the wax, and up in the hatch (where the drone's
+     * Where the pad's top is, in blocks above the port's bottom: down in the Gloam, and up in the hatch (where the drone's
      * feet are as it leaves, {@link DroneportBlockEntity#launchPoint}). The pad is 1 px thick.
      */
     private static final float PAD_DOWN = 5 / 16f, PAD_UP = 1.1f, PAD_THICK = 1 / 16f;
     /** Where a dropped stack starts falling (under a drone hovering over the hatch) and where it is gone. */
     private static final float DROP_FROM = 1.95f, DROP_TO = 0.4f, DROP_SCALE = 0.32f;
 
-    /** The vanilla bee's texture: the drone is it recoloured ({@link WaxDroneTextures}). */
+    /** The vanilla bee's texture: the drone is it recoloured ({@link GloamDroneTextures}). */
     private static final Identifier BEE_TEXTURE = Identifier.withDefaultNamespace("textures/entity/bee/bee.png");
 
     private final DockedBee drone;
@@ -144,7 +144,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             state.coat = DroneCoat.of(level.dimension());
         }
 
-        // a stack dropped in through the hatch, falling into the wax
+        // a stack dropped in through the hatch, falling into the Gloam
         DroneportBlockEntity.Dropping dropping = port.dropping(now, partialTick);
         if (dropping != null) {
             items.updateForTopItem(state.dropped, dropping.stack(), ItemDisplayContext.FIXED, level, null,
@@ -154,18 +154,18 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             state.droppedSpin = fallen * 90;
         }
 
-        // the wax
-        FluidStack stack = port.wax().getFluid();
+        // the Gloam
+        FluidStack stack = port.gloam().getFluid();
         if (stack.isEmpty())
             return;
-        float top = FLOOR + port.shownWax(partialTick) * (RIM - FLOOR);
+        float top = FLOOR + port.shownGloam(partialTick) * (RIM - FLOOR);
         if (top <= FLOOR + 0.01f)
             return;
         FluidRenderHelper.FluidRenderState fluid = FluidRenderHelper.extractFluidRenderState(level,
             port.getBlockPos(), Minecraft.getInstance().getModelManager().getFluidStateModelSet(), stack.getFluid(),
             stack.getComponentChanges(), WALL, FLOOR, WALL, 1 - WALL, top, 1 - WALL, light, false, false);
         state.fluid = new FluidRenderHelper.FluidRenderState(RenderTypes.translucentMovingBlock(),
-            fluid.fluidTexture(), fluid.tint() & 0xFFFFFF | WAX_ALPHA << 24, fluid.lightEmission(), fluid.xMin(),
+            fluid.fluidTexture(), fluid.tint() & 0xFFFFFF | GLOAM_ALPHA << 24, fluid.lightEmission(), fluid.xMin(),
             fluid.yMin(), fluid.zMin(), fluid.xMax(), fluid.yMax(), fluid.zMax(), fluid.lightCoords(), false, false);
     }
 
@@ -183,7 +183,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             poseStack.scale(-1, -1, 1);
             poseStack.translate(0, -1.501f, 0);
             collector.submitModel(drone, state.drone, poseStack,
-                drone.renderType(WaxDroneTextures.get(BEE_TEXTURE, state.coat, state.coat, 0, 0)),
+                drone.renderType(GloamDroneTextures.get(BEE_TEXTURE, state.coat, state.coat, 0, 0)),
                 state.insideLight, OverlayTexture.NO_OVERLAY, -1, null, 0);
             poseStack.popPose();
         }

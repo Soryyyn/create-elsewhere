@@ -6,7 +6,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where a Wax Drone fits. A drone is drawn from its feet: it takes up about 0.6 by 0.6 by 0.6 blocks above the
+ * Where a Gloam Drone fits. A drone is drawn from its feet: it takes up about 0.6 by 0.6 by 0.6 blocks above the
  * point it is at. Unloaded chunks count as open (no one sees a drone there) and are never loaded to check.
  */
 public final class FlightSpace {

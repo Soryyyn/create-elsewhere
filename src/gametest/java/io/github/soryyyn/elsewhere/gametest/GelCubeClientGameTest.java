@@ -11,7 +11,7 @@ import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
 import io.github.soryyyn.elsewhere.gel.GelContents;
 import io.github.soryyyn.elsewhere.gel.GelCubes;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.ChamberCubes;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -45,7 +45,7 @@ import org.slf4j.Logger;
  * Gel Cubes: a Slime Sheet pressed from a slimeball, an Empty Gel Cube crafted from it and copper sheets. A spout over
  * a depot fills a cube a bucket at a time up to 8 buckets of one fluid, and refuses another fluid; an item drain takes
  * a bucket each pass, and the last one pops the skin into 4 copper sheets. A basin clicked with a cube fills or empties it
- * a bucket a click. A Droneport empties Molten Wax cubes a drone brought into its tank, and a funnel on a Cloning
+ * a bucket a click. A Droneport empties Gloam cubes a drone brought into its tank, and a funnel on a Cloning
  * Chamber puts Gloam cubes in.
  */
 public class GelCubeClientGameTest implements FabricClientGameTest {
@@ -58,7 +58,7 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
     /** An item drain that passes what it drained east onto a depot. */
     private static final BlockPos DRAIN = new BlockPos(4, Y1, 0);
     private static final BlockPos AFTER_DRAIN = DRAIN.east();
-    /** A Droneport, for Molten Wax cubes. */
+    /** A Droneport, for Gloam cubes. */
     private static final BlockPos PORT = new BlockPos(11, Y1, 4);
     /** A Cloning Chamber with a funnel on top, for Gloam cubes. */
     private static final BlockPos CHAMBER = new BlockPos(11, Y1, -3);
@@ -144,7 +144,7 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
             });
 
             // the item drain takes one bucket a pass
-            server.runOnServer(s -> drain(s).setHeldItem(new TransportedItemStack(cube(ElsewhereFluids.MOLTEN_WAX, 2)),
+            server.runOnServer(s -> drain(s).setHeldItem(new TransportedItemStack(cube(ElsewhereFluids.GLOAM, 2)),
                 Direction.EAST));
             waitUntil(context, server, s -> !depot(s, AFTER_DRAIN).depotBehaviour.getHeldItemStack().isEmpty(), 200,
                 "the drain passes the cube on");
@@ -152,7 +152,7 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
                 GelContents contents = contents(depot(s, AFTER_DRAIN).depotBehaviour.getHeldItemStack());
                 check(contents != null && contents.buckets() == 1, "one pass takes one bucket: " + contents);
                 FluidStack drained = drain(s).internalTank.getPrimaryHandler().getFluid();
-                check(drained.isOf(ElsewhereFluids.MOLTEN_WAX) && drained.getAmount() == GelContents.BUCKET,
+                check(drained.isOf(ElsewhereFluids.GLOAM) && drained.getAmount() == GelContents.BUCKET,
                     "the drain holds the bucket: " + drained.getAmount() + " of " + drained.getFluid());
                 drain(s).internalTank.getPrimaryHandler().setFluid(FluidStack.EMPTY);
                 ItemStack rest = depot(s, AFTER_DRAIN).depotBehaviour.getHeldItemStack().copy();
@@ -207,21 +207,21 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
                 }
             });
 
-            // a Droneport empties Molten Wax cubes a drone brought (in its arrived slots) into its tank; the copper
+            // a Droneport empties Gloam cubes a drone brought (in its arrived slots) into its tank; the copper
             // sheets stay in the slot
             server.runOnServer(s -> port(s).inventory.setItem(DroneportInventory.ARRIVED,
-                cube(ElsewhereFluids.MOLTEN_WAX, 3)));
-            waitUntil(context, server, s -> port(s).wax().millibuckets() == 3000, 200,
-                "the Droneport empties a Molten Wax cube in its arrived slots into its tank");
+                cube(ElsewhereFluids.GLOAM, 3)));
+            waitUntil(context, server, s -> port(s).gloam().millibuckets() == 3000, 200,
+                "the Droneport empties a Gloam cube in its arrived slots into its tank");
             server.runOnServer(s -> {
                 ItemStack left = port(s).inventory.getItem(DroneportInventory.ARRIVED);
                 check(left.is(AllItems.COPPER_SHEET) && left.getCount() == GelCubes.SHEETS,
                     "the cube's copper sheets stay in the slot: " + left);
-                // by hand, a bucket a click, like a Molten Wax bucket
+                // by hand, a bucket a click, like a Gloam bucket
                 player(s).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-                use(s, PORT, cube(ElsewhereFluids.MOLTEN_WAX, 2));
-                check(port(s).wax().millibuckets() == 4000, "a Molten Wax cube used on the port gives it a bucket: "
-                    + port(s).wax().millibuckets() + " mB");
+                use(s, PORT, cube(ElsewhereFluids.GLOAM, 2));
+                check(port(s).gloam().millibuckets() == 4000, "a Gloam cube used on the port gives it a bucket: "
+                    + port(s).gloam().millibuckets() + " mB");
                 GelContents contents = contents(player(s).getMainHandItem());
                 check(contents != null && contents.buckets() == 1, "the cube keeps the other bucket: " + contents);
                 player(s).getInventory().clearContent();

@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 /**
- * The colours a Wax Drone wears in a world: brass at home, red hot in the Nether, purpur in the End. A drone
+ * The colours a Gloam Drone wears in a world: brass at home, red hot in the Nether, purpur in the End. A drone
  * flying to another world changes coat going through the portal, half on each side.
  */
 public enum DroneCoat {

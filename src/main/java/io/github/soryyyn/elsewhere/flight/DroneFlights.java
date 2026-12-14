@@ -36,10 +36,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every Wax Drone out of its port, saved with the world, and the server tick that moves them along. A leg of a
+ * Every Gloam Drone out of its port, saved with the world, and the server tick that moves them along. A leg of a
  * flight is a takeoff, a timer, and a landing, flown as {@link FlightPath}s at the drone's own speed: on a short leg the
  * two meet in the sky and the drone is seen all the way, on a long one it goes out of sight in between. The drone is only
- * spawned (as a {@link WaxDrone}) for takeoff and landing, and only where the chunk is loaded. Arriving at an
+ * spawned (as a {@link GloamDrone}) for takeoff and landing, and only where the chunk is loaded. Arriving at an
  * unloaded port loads its chunk for a moment, so deliveries never wait for a player to be there.
  */
 public class DroneFlights extends SavedData {
@@ -398,13 +398,13 @@ public class DroneFlights extends SavedData {
             hide(level.getServer(), flight);
             return;
         }
-        WaxDrone drone = null;
+        GloamDrone drone = null;
         if (flight.visual != null && level.dimension() == flight.visualDimension
-            && level.getEntity(flight.visual) instanceof WaxDrone existing && !existing.isRemoved())
+            && level.getEntity(flight.visual) instanceof GloamDrone existing && !existing.isRemoved())
             drone = existing;
         if (drone == null) {
             hide(level.getServer(), flight);
-            drone = ElsewhereEntityTypes.WAX_DRONE.create(level, EntitySpawnReason.EVENT);
+            drone = ElsewhereEntityTypes.GLOAM_DRONE.create(level, EntitySpawnReason.EVENT);
             if (drone == null)
                 return;
             drone.setCargo(flight.cargo);
@@ -420,7 +420,7 @@ public class DroneFlights extends SavedData {
         if (flight.visual == null)
             return;
         ServerLevel level = flight.visualDimension == null ? null : server.getLevel(flight.visualDimension);
-        if (level != null && level.getEntity(flight.visual) instanceof WaxDrone drone)
+        if (level != null && level.getEntity(flight.visual) instanceof GloamDrone drone)
             drone.discard();
         flight.visual = null;
         flight.visualDimension = null;
@@ -534,7 +534,7 @@ public class DroneFlights extends SavedData {
     /** Where the waiting drone is now: the drone seen, or where it arrived. */
     private Vec3 waitingAt(MinecraftServer server, DroneFlight flight) {
         ServerLevel level = flight.visualDimension == null ? null : server.getLevel(flight.visualDimension);
-        if (level != null && flight.visual != null && level.getEntity(flight.visual) instanceof WaxDrone drone)
+        if (level != null && flight.visual != null && level.getEntity(flight.visual) instanceof GloamDrone drone)
             return drone.position();
         return flight.from;
     }
@@ -553,7 +553,7 @@ public class DroneFlights extends SavedData {
      * {@code player} takes the stack from {@code drone} with an empty hand; sneaking, from every drone waiting for them.
      * Whether a drone was waiting for them.
      */
-    public boolean collect(ServerPlayer player, WaxDrone drone) {
+    public boolean collect(ServerPlayer player, GloamDrone drone) {
         MinecraftServer server = player.level().getServer();
         long now = now(server);
         boolean any = false;
@@ -621,7 +621,7 @@ public class DroneFlights extends SavedData {
     }
 
     private void showCargo(ServerLevel level, DroneFlight flight) {
-        if (flight.visual != null && level.getEntity(flight.visual) instanceof WaxDrone drone)
+        if (flight.visual != null && level.getEntity(flight.visual) instanceof GloamDrone drone)
             drone.setCargo(flight.cargo);
     }
 
@@ -689,7 +689,7 @@ public class DroneFlights extends SavedData {
             port.signal(DroneportBlockEntity.EVENT_LANDED, 0);
         else
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
-                new ItemStack(ElsewhereItems.WAX_DRONE));
+                new ItemStack(ElsewhereItems.GLOAM_DRONE));
         if (flight.cargo.isEmpty())
             return;
         if (port != null)

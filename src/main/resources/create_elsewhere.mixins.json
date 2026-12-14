@@ -5,8 +5,7 @@
   "mixins": [
     "GloamCopyAnimalMixin",
     "GloamCopyExperienceMixin",
-    "GloamCopyTraderMixin",
-    "ThickFluidMixin"
+    "GloamCopyTraderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

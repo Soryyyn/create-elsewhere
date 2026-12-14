@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import net.minecraft.util.ARGB;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
@@ -19,20 +19,20 @@ public class CreateElsewhereClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         DeliverToMe.register();
-        // Wax Drones buzz as they fly (vanilla's buzz follows motion they don't have)
+        // Gloam Drones buzz as they fly (vanilla's buzz follows motion they don't have)
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof io.github.soryyyn.elsewhere.flight.WaxDrone drone)
-                WaxDroneSound.start(drone);
+            if (entity instanceof io.github.soryyyn.elsewhere.flight.GloamDrone drone)
+                GloamDroneSound.start(drone);
         });
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.WAX_SPLAT,
-            io.github.soryyyn.elsewhere.client.particle.WaxSplatParticle.Provider::new);
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_SPLAT,
+            io.github.soryyyn.elsewhere.client.particle.GloamSplatParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.WAX_STAIN,
-            io.github.soryyyn.elsewhere.client.particle.WaxStainParticle.Provider::new);
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_STAIN,
+            io.github.soryyyn.elsewhere.client.particle.GloamStainParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.WAX_BIT,
-            io.github.soryyyn.elsewhere.client.particle.WaxBitParticle.Provider::new);
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_BIT,
+            io.github.soryyyn.elsewhere.client.particle.GloamBitParticle.Provider::new);
         ElsewhereTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
@@ -42,17 +42,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.DRONEPORT, DroneportTooltipBehaviour::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.DRONEPORT,
             io.github.soryyyn.elsewhere.client.droneport.DroneportScreen::new);
-        // Molten Wax: the same honey textures recoloured creamy
-        AllFluidConfigs.model(ElsewhereFluids.MOLTEN_WAX);
-        net.minecraft.client.renderer.block.FluidModel.Unbaked wax = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
-            new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax")),
-            new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "block/honey_flow_molten_wax")),
-            null, null);
-        AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
-            fluid == ElsewhereFluids.MOLTEN_WAX || fluid == ElsewhereFluids.FLOWING_MOLTEN_WAX ? wax : model);
-        AllFluidConfigs.fog(ElsewhereFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
         // Gloam: its own textures (textures/block/gloam_still and _flow)
         AllFluidConfigs.model(ElsewhereFluids.GLOAM);
         net.minecraft.client.renderer.block.FluidModel.Unbaked gloam = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
@@ -68,7 +57,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(
             io.github.soryyyn.elsewhere.client.gloam.GelCubeRenderer.ID,
             io.github.soryyyn.elsewhere.client.gloam.GelCubeRenderer.Unbaked.MAP_CODEC);
-        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's gloam, its shaft, its goggles
+        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's Gloam, its shaft, its goggles
         io.github.soryyyn.elsewhere.client.gloam.SampledMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer::new);
@@ -76,17 +65,17 @@ public class CreateElsewhereClient implements ClientModInitializer {
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
             io.github.soryyyn.elsewhere.client.gloam.CloningChamberTooltipBehaviour::new);
-        // the Droneport's hatch, pad and spring, the drone docked on the pad and the wax, seen through its windows
+        // the Droneport's hatch, pad and spring, the drone docked on the pad and the Gloam, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,
             io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer::new);
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("drone_textures"),
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> WaxDroneTextures.clear());
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> GloamDroneTextures.clear());
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("gloam_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.elsewhere.client.gloam.GloamCopyTextures.clear());
-        EntityRenderers.register(ElsewhereEntityTypes.WAX_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new WaxDroneRenderer(context));
+        EntityRenderers.register(ElsewhereEntityTypes.GLOAM_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new GloamDroneRenderer(context));
     }
 }

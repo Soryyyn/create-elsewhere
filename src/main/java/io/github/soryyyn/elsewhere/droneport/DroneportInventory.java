@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Droneport's slots, in fixed places: its Wax Drones, the packages waiting for a drone, and what drones brought in.
+ * A Droneport's slots, in fixed places: its Gloam Drones, the packages waiting for a drone, and what drones brought in.
  * From the outside (funnels, hoppers, chutes) packages go into the waiting slots and items come out of the arrived
  * ones; drones and packages already waiting stay put.
  */
@@ -48,7 +48,7 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (isDrone(slot))
-            return stack.is(ElsewhereItems.WAX_DRONE);
+            return stack.is(ElsewhereItems.GLOAM_DRONE);
         return isWaiting(slot) && PackageItem.isPackage(stack);
     }
 
@@ -139,11 +139,11 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
         return false;
     }
 
-    /** Wax Drones in their slots (at home). */
+    /** Gloam Drones in their slots (at home). */
     public int drones() {
         int count = 0;
         for (int slot = DRONES; slot < DRONES + DRONE_SLOTS; slot++)
-            if (getItem(slot).is(ElsewhereItems.WAX_DRONE))
+            if (getItem(slot).is(ElsewhereItems.GLOAM_DRONE))
                 count++;
         return count;
     }
@@ -151,7 +151,7 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
     /** Takes a drone out of its slot to fly; false with none home. */
     public boolean takeDrone() {
         for (int slot = DRONES + DRONE_SLOTS - 1; slot >= DRONES; slot--)
-            if (getItem(slot).is(ElsewhereItems.WAX_DRONE)) {
+            if (getItem(slot).is(ElsewhereItems.GLOAM_DRONE)) {
                 setItem(slot, ItemStack.EMPTY);
                 return true;
             }
@@ -162,7 +162,7 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
     public boolean putDrone() {
         for (int slot = DRONES; slot < DRONES + DRONE_SLOTS; slot++)
             if (getItem(slot).isEmpty()) {
-                setItem(slot, new ItemStack(ElsewhereItems.WAX_DRONE));
+                setItem(slot, new ItemStack(ElsewhereItems.GLOAM_DRONE));
                 return true;
             }
         return false;

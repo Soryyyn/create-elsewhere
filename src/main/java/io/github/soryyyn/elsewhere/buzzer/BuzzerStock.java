@@ -35,9 +35,9 @@ public final class BuzzerStock {
 
     /** Whether the port's drones can bring the player an order: it has a network and can make the trip. */
     public static boolean reaches(BuzzerNetwork.Port port) {
-        // without wax it waits for some: it still takes the order
+        // without Gloam it waits for some: it still takes the order
         return port.network() >= 0
-            && (port.problem() == PortEta.Problem.NONE || port.problem() == PortEta.Problem.NO_WAX);
+            && (port.problem() == PortEta.Problem.NONE || port.problem() == PortEta.Problem.NO_GLOAM);
     }
 
     /** The ports in the order an order is taken from them: in the player's world nearest first, then the rest. */

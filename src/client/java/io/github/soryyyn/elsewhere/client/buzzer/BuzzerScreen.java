@@ -9,7 +9,7 @@ import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
 import io.github.soryyyn.elsewhere.buzzer.BuzzerStock;
 import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
-import io.github.soryyyn.elsewhere.flight.WaxDrone;
+import io.github.soryyyn.elsewhere.flight.GloamDrone;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.ticker.PortEta;
@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Buzzer's screen, laid out like Create's Stock Keeper, with two tabs. Order: one stock of all the linked ports
  * together ({@link BuzzerStock}), items no port can fly to the player greyed out with the reason, the order, the
- * ports' wax and drones together, and Send to me. Ports: every linked port with where it is, its wax and drones,
+ * ports' Gloam and drones together, and Send to me. Ports: every linked port with where it is, its Gloam and drones,
  * to unlink from afar. Its art is {@code create_elsewhere:textures/gui/buzzer.png}, screen at the top, sprites below.
  */
 public class BuzzerScreen extends Screen {
@@ -62,7 +62,7 @@ public class BuzzerScreen extends Screen {
     private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
     /** The plaque under Send to me where the flight time goes. */
     private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
-    /** The drone cell, with a Wax Drone buzzing in it. */
+    /** The drone cell, with a Gloam Drone buzzing in it. */
     private static final int DRONES_X = 36, DRONES_W = 38;
     /** The port list: its rows (a sprite each), how many show at once, and the unlink button in a row. */
     private static final int LIST_X = 36, LIST_Y = 37, ROW_W = 184, ROW_H = 20, LIST_ROWS = 4, UNLINK_X = 172;
@@ -71,9 +71,9 @@ public class BuzzerScreen extends Screen {
      * hovers above its hitbox, wings and antennae higher still).
      */
     private static final float DRONE_SCALE = 17, DRONE_MIDDLE = 0.43F;
-    /** What the tank shows: Molten Wax, animated. */
-    private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
-        Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
+    /** What the tank shows: Gloam, animated. */
+    private static final SpriteId GLOAM = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+        Identifier.fromNamespaceAndPath("create_elsewhere", "block/gloam_still"));
     private static final int TANK_X = 6, TANK_TOP = 38, TANK_BOTTOM = 114, TANK_W = 14;
     private static final int REFRESH_EVERY = 40;
     private static final int TITLE = 0xFF3D3C48, DARK_TEXT = 0xFF4A3A2A, SOFT_TEXT = 0xFF7A5E40, RED_TEXT = 0xFFA8321E;
@@ -92,7 +92,7 @@ public class BuzzerScreen extends Screen {
     /** The tick the last state came in, to count the drones' time down between states. */
     private int stateTick;
     /** The drone drawn in the drone cell, made on the client once: never in the world. */
-    private @Nullable WaxDrone droneModel;
+    private @Nullable GloamDrone droneModel;
 
     public BuzzerScreen(BuzzerNetwork.State state) {
         super(Component.translatable("item.create_elsewhere.buzzer"));
@@ -460,7 +460,7 @@ public class BuzzerScreen extends Screen {
             : Component.translatable(tab == PORTS ? "create_elsewhere.buzzer.ports_title" : "item.create_elsewhere.buzzer",
                 ports.size(), BuzzerItem.MAX_PORTS);
         graphics.text(font, title.getVisualOrderText(), left + (WIDTH - font.width(title)) / 2, top + 6, TITLE, false);
-        waxDrop(graphics, ticks + delta);
+        frameDrop(graphics, ticks + delta);
 
         super.extractRenderState(graphics, mx, my, delta);
         if (state == null)
@@ -472,11 +472,11 @@ public class BuzzerScreen extends Screen {
         String waiting = String.valueOf(ports.stream().mapToInt(BuzzerNetwork.Port::waiting).sum());
         graphics.text(font, waiting, left + 210 - font.width(waiting) / 2, top + 22, 0xFFF0E6D2, false);
 
-        // wax, all the ports' together
-        int wax = ports.stream().mapToInt(BuzzerNetwork.Port::waxMb).sum();
+        // Gloam, all the ports' together
+        int gloam = ports.stream().mapToInt(BuzzerNetwork.Port::gloamMb).sum();
         int capacity = ports.stream().mapToInt(BuzzerNetwork.Port::capacityMb).sum();
         int tank = TANK_BOTTOM - TANK_TOP;
-        tank(graphics, capacity <= 0 ? 0 : Math.round(tank * Math.min(1f, wax / (float) capacity)));
+        tank(graphics, capacity <= 0 ? 0 : Math.round(tank * Math.min(1f, gloam / (float) capacity)));
 
         if (tab == PORTS)
             portList(graphics, ports, mx, my);
@@ -485,7 +485,7 @@ public class BuzzerScreen extends Screen {
         else
             orderTab(graphics, mx, my);
 
-        // Wax Drones at home in all the ports: one buzzes in the cell, or sits still with none home
+        // Gloam Drones at home in all the ports: one buzzes in the cell, or sits still with none home
         int drones = ports.stream().mapToInt(BuzzerNetwork.Port::drones).sum();
         int bx = left + DRONES_X, by = top + 156;
         drone(graphics, drones > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
@@ -562,7 +562,7 @@ public class BuzzerScreen extends Screen {
             int x = left + LIST_X, y = top + LIST_Y + ROW_H * (i - flightScroll);
             sprite(graphics, x, y, 0, 224, ROW_W, ROW_H);
             boolean empty = flight.cargo().isEmpty();
-            graphics.item(empty ? new ItemStack(ElsewhereItems.WAX_DRONE) : flight.cargo(), x + 2, y + 2);
+            graphics.item(empty ? new ItemStack(ElsewhereItems.GLOAM_DRONE) : flight.cargo(), x + 2, y + 2);
             if (!empty)
                 drawCount(graphics, x + 2, y + 2, flight.cargo().getCount());
             Component when = when(flight);
@@ -607,7 +607,7 @@ public class BuzzerScreen extends Screen {
         return lines;
     }
 
-    /** Every linked port, a row each: what it is, where, its wax and drones, and a button to unlink it. */
+    /** Every linked port, a row each: what it is, where, its Gloam and drones, and a button to unlink it. */
     private void portList(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Port> ports, int mx, int my) {
         for (int i = portScroll; i < Math.min(ports.size(), portScroll + LIST_ROWS); i++) {
             BuzzerNetwork.Port port = ports.get(i);
@@ -622,8 +622,8 @@ public class BuzzerScreen extends Screen {
             Component where = reaches ? whereShort(port) : DeliverToMe.shortText(reply(port));
             graphics.text(font, font.plainSubstrByWidth(where.getString(), 124), x + 22, y + 10,
                 reaches ? SOFT_TEXT : RED_TEXT, false);
-            // wax: a little gauge; then the drones at home
-            int gauge = port.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, port.waxMb()
+            // Gloam: a little gauge; then the drones at home
+            int gauge = port.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, port.gloamMb()
                 / (float) port.capacityMb()));
             graphics.fill(x + 150, y + 3, x + 154, y + 17, 0xFF5A3A1E);
             graphics.fill(x + 151, y + 17 - gauge, x + 153, y + 17, 0xFFF2A51F);
@@ -650,20 +650,20 @@ public class BuzzerScreen extends Screen {
     }
 
     /**
-     * A Wax Drone in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the inventory): flying
+     * A Gloam Drone in x0..x1, y0..y1, turned toward the mouse at mx, my (like the player in the inventory): flying
      * (wings beating, bobbing) when {@code home}, otherwise sitting still with its wings down.
      */
     private void drone(GuiGraphicsExtractor graphics, boolean home, int x0, int y0, int x1, int y1,
                      float time, int mx, int my) {
         if (droneModel == null && minecraft.level != null) {
-            droneModel = ElsewhereEntityTypes.WAX_DRONE.create(minecraft.level, EntitySpawnReason.LOAD);
+            droneModel = ElsewhereEntityTypes.GLOAM_DRONE.create(minecraft.level, EntitySpawnReason.LOAD);
             // never added to the level, but rendering asks for an id: one no real entity has
             if (droneModel != null) {
                 droneModel.setId(-4200);
                 droneModel.showcase();
             }
         }
-        WaxDrone drone = droneModel;
+        GloamDrone drone = droneModel;
         if (drone == null)
             return;
         EntityRenderState render = minecraft.getEntityRenderDispatcher().getRenderer(drone).createRenderState(drone, 1);
@@ -684,13 +684,13 @@ public class BuzzerScreen extends Screen {
     }
 
     /**
-     * The wax in the tank, {@code filled} pixels high: Molten Wax itself, moving as it does in
+     * The Gloam in the tank, {@code filled} pixels high: Gloam itself, moving as it does in
      * the world, with the glass's light down its left, shade down its right and a bright surface. Then the marks.
      */
     private void tank(GuiGraphicsExtractor graphics, int filled) {
         int x0 = left + TANK_X, x1 = x0 + TANK_W, bottom = top + TANK_BOTTOM, surface = bottom - filled;
         if (filled > 0) {
-            TextureAtlasSprite fluid = graphics.getSprite(WAX);
+            TextureAtlasSprite fluid = graphics.getSprite(GLOAM);
             graphics.enableScissor(x0, surface, x1, bottom);
             for (int y = bottom - 16; y > surface - 16; y -= 16)
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fluid, x0 - 1, y, 16, 16);
@@ -706,8 +706,8 @@ public class BuzzerScreen extends Screen {
             graphics.fill(x1 - 3, top + y, x1, top + y + 1, 0x66FFFFFF);
     }
 
-    /** Now and then a drop of wax swells at the tip of the long drip on the left and runs down the frame. */
-    private void waxDrop(GuiGraphicsExtractor graphics, float time) {
+    /** Now and then a drop swells at the tip of the long drip on the left and runs down the frame. */
+    private void frameDrop(GuiGraphicsExtractor graphics, float time) {
         float round = (time % 140) / 140;
         int x = left + 26, tip = top + 29;
         if (round < 0.6F) {
@@ -728,7 +728,7 @@ public class BuzzerScreen extends Screen {
         int x = tabX(index), y = top - TABS - (open ? 1 : 0);
         sprite(graphics, x, y, open ? 22 : 0, 200, 22, 21);
         graphics.item(new ItemStack(index == ORDER ? ElsewhereItems.BUZZER : index == PORTS ? ElsewhereItems.DRONEPORT
-            : ElsewhereItems.WAX_DRONE), x + 3, y + 3);
+            : ElsewhereItems.GLOAM_DRONE), x + 3, y + 3);
     }
 
     private void tooltips(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Port> ports,
@@ -796,8 +796,8 @@ public class BuzzerScreen extends Screen {
             return;
         }
         if (in(mx, my, left + TANK_X - 3, top + TANK_TOP - 2, TANK_W + 6, TANK_BOTTOM - TANK_TOP + 4)) {
-            tooltip(graphics, List.of(Component.translatable("create_elsewhere.buzzer.wax",
-                ports.stream().mapToInt(BuzzerNetwork.Port::waxMb).sum(),
+            tooltip(graphics, List.of(Component.translatable("create_elsewhere.buzzer.gloam",
+                ports.stream().mapToInt(BuzzerNetwork.Port::gloamMb).sum(),
                 ports.stream().mapToInt(BuzzerNetwork.Port::capacityMb).sum())), mx, my);
             return;
         }
@@ -831,7 +831,7 @@ public class BuzzerScreen extends Screen {
             lines.add(Component.translatable("create_elsewhere.buzzer.drones", port.drones()));
             if (port.out() > 0)
                 lines.add(Component.translatable("create_elsewhere.buzzer.out", port.out()).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("create_elsewhere.buzzer.wax", port.waxMb(), port.capacityMb()));
+            lines.add(Component.translatable("create_elsewhere.buzzer.gloam", port.gloamMb(), port.capacityMb()));
             lines.add(Component.translatable("create_elsewhere.buzzer.waiting", port.waiting()));
             lines.add(DeliverToMe.text(reply(port)).copy().withStyle(BuzzerStock.reaches(port) ? ChatFormatting.GREEN
                 : ChatFormatting.RED));

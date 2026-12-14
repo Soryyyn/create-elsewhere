@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Ponder text colours Gloam and Molten Wax like the fluids ({@link PaletteWords}): a text window draws each
+ * Ponder text colours Gloam like the fluid ({@link PaletteWords}): a text window draws each
  * line as a plain string, so the line is drawn with the words styled instead.
  */
 @Mixin(TextWindowElement.class)

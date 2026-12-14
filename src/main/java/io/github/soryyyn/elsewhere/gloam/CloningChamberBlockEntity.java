@@ -1,9 +1,8 @@
 package io.github.soryyyn.elsewhere.gloam;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.WaxTank;
 import io.github.soryyyn.elsewhere.gel.GelCubes;
-import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -70,7 +69,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         NO_MOB, NO_SPEED, NO_GLOAM, GROWING, CROWDED, NO_ROOM, BUBBLING, POWERED
     }
 
-    private final GloamTank tank = new GloamTank(CAPACITY_MB * WaxTank.MB, this::tankChanged);
+    private final GloamTank tank = new GloamTank(CAPACITY_MB * GloamTank.MB, this::tankChanged);
     /** A Gloam Gel Cube put in from the top, and the copper sheets of the ones it emptied. */
     private final ChamberCubes cubes = new ChamberCubes(this::setChanged);
     private @Nullable EntityType<?> mob;
