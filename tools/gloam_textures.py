@@ -4,6 +4,8 @@
   sideways into wide stripes and mapped onto Gloam's dark ramp; comets of streak colour fly across it, a pixel a frame with a
   fading tail, and come and go. The still texture's there-and-back frame order is baked into its frames, so the
   comets only fly forwards.
+- textures/item/gloam_bucket.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
+  brightest pixel a pink speck.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -105,6 +107,19 @@ def ping_pong(frames, mcmeta):
     return baked, json.dumps({'animation': {'frametime': time}}, indent=2).encode() + b'\n'
 
 
+def bucket(rows):
+    """The lava bucket with Gloam in it: its lava (the saturated pixels; the iron is grey) in the ramp by
+    brightness, the brightest a streak colour."""
+    def lava(px):
+        r, g, b, a = px
+        return a > 0 and max(r, g, b) - min(r, g, b) > 60
+    shades = sorted(luma(px) for row in rows for px in row if lava(px))
+    cuts = [shades[int(len(shades) * sum(SHARES[:i + 1])) - 1] for i in range(len(RAMP) - 1)]
+    top = shades[-1]
+    return [[(rgb(STREAKS[0]) if luma(px) >= top else rgb(RAMP[sum(1 for cut in cuts if luma(px) > cut)])) + (px[3],)
+             if lava(px) else px for px in row] for row in rows]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--force', action='store_true')
@@ -124,6 +139,12 @@ def main():
             png(out, [row for frame in frames for row in frame])
             with open(out + '.mcmeta', 'wb') as f:
                 f.write(mcmeta)
+            print('wrote', out)
+        out = os.path.join(ROOT, '..', 'item', 'gloam_bucket.png')
+        if os.path.exists(out) and not args.force:
+            print('kept', out)
+        else:
+            png(out, bucket(decode(jar.read('assets/minecraft/textures/item/lava_bucket.png'))[2]))
             print('wrote', out)
 
 

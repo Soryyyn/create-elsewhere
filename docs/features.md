@@ -127,7 +127,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   redstone signal pauses it: nothing grows or comes out until the signal goes.
   Goggles show its mob, its Gloam, the seconds until the next wave, or what it waits for; a comparator reads its Gloam like a tank's. Broken, it keeps its mob (the Gloam is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
-- **Gloam copies.** The mob in Gloam: drawn with its own shape in a see-through Gloam texture, without its layers
+- **Gloam copies.** The mob in Gloam: drawn with its own shape in a dark Gloam texture with specks of colour, without its layers
   (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
@@ -217,11 +217,11 @@ The numbers are in `ElsewhereConfig`.
   sets its size on depots, belts and the ground. `tools/gel_textures.py` writes the skin and the Slime Sheet.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
-  pixel is a pixel of the mob (keep it see-through). Placeholders from
+  pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
   (38 frames of 16x16, frametime 2) and `textures/block/gloam_flow.png` (16 frames of 32x32, frametime 3):
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
-  `textures/item/gloam_bucket.png`, a placeholder recoloured from Create's honey bucket.
+  `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:

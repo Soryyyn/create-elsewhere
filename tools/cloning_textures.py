@@ -1,11 +1,12 @@
-"""Placeholder textures for cloning, in the gloam palette (palettes/gloam.gpl):
+"""Placeholder textures for cloning, in the Gloam palette (palettes/gloam.gpl):
 
 - textures/block/cloning_chamber.png: a spawner-like cage (cut out between the bars, so the growing copy shows) in
   a brass frame.
-- textures/entity/gloam_copy.png: the see-through gloam a gloam copy is drawn in, a 6x6 tile the game repeats over
+- textures/entity/gloam_copy.png: the dark Gloam a Gloam copy is drawn in, nearly opaque, with specks of colour, a 6x6 tile the game repeats over
   any mob's model.
 
-It skips a texture that is already there (it may have been repainted). Run: python3 -I tools/cloning_textures.py"""
+It skips a texture that is already there (it may have been repainted) unless --force.
+Run: python3 -I tools/cloning_textures.py [--force]"""
 import os
 import random
 import sys
@@ -16,8 +17,9 @@ from drone_textures import BRASS, hexc, png  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_elsewhere', 'textures')
-# dark -> light (palettes/gloam.gpl)
-GLOAM = [0x2B6A4A, 0x438950, 0x5BA755, 0x69B66B, 0x76C481, 0xA7DAB6, 0xC5ECD9]
+# palettes/gloam.gpl: the dark ramp, dark -> light, then the streaks (pink, mint, sky, peach)
+GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
+STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 CLEAR = (0, 0, 0, 0)
 BAR = [hexc(0x2C2F3A), hexc(0x4F5563), hexc(0x7D8490)]
 
@@ -32,29 +34,33 @@ def chamber():
             elif edge == 1:
                 img[y][x] = BRASS[3] if x == 1 or y == 1 else BRASS[2]
             elif x in (5, 10) or y in (5, 10):
-                # the bars, with a gloam-green glint where they cross
+                # the bars, with a pink Gloam glint where they cross
                 cross = x in (5, 10) and y in (5, 10)
-                img[y][x] = hexc(GLOAM[5]) if cross else BAR[2] if x < 8 and y < 8 else BAR[1]
+                img[y][x] = hexc(STREAKS[0]) if cross else BAR[2] if x < 8 and y < 8 else BAR[1]
     return img
 
 
 def gloam_copy():
     """A 6x6 tile; the game repeats it over a texture the size of each mob's own (GloamCopyTextures)."""
-    # shades of the gloam palette and their alpha: the see-through gloam, a bubble (light ring, bright glint) in it
-    tile = ['223212',
-            '255232',
-            '356522',
-            '255223',
-            '222242',
-            '123222']
-    alpha = {1: 175, 2: 175, 3: 175, 4: 185, 5: 200, 6: 230}
-    return [[hexc(GLOAM[int(c)], alpha[int(c)]) for c in row] for row in tile]
+    # dark Gloam, nearly opaque, mostly its darkest shades, with two specks of streak colour (s = sky, p = pink) like
+    # the stars in it: 0-4 are the shades of the ramp
+    tile = ['101210',
+            '01s301',
+            '120102',
+            '031010',
+            '10120p',
+            '201031']
+    colour = {c: GLOAM[int(c)] for c in '01234'}
+    colour.update(s=STREAKS[2], p=STREAKS[0])
+    alpha = {'0': 235, '1': 230, '2': 225, '3': 220, '4': 220, 's': 255, 'p': 255}
+    return [[hexc(colour[c], alpha[c]) for c in row] for row in tile]
 
 
 def main():
+    force = '--force' in sys.argv
     for path, make in ((os.path.join(ROOT, 'block', 'cloning_chamber.png'), chamber),
                        (os.path.join(ROOT, 'entity', 'gloam_copy.png'), gloam_copy)):
-        if os.path.exists(path):
+        if os.path.exists(path) and not force:
             print('kept', path)
             continue
         os.makedirs(os.path.dirname(path), exist_ok=True)
