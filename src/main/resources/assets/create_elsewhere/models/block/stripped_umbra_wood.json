@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create_elsewhere:block/stripped_umbra_log",
+    "side": "create_elsewhere:block/stripped_umbra_log"
+  }
+}

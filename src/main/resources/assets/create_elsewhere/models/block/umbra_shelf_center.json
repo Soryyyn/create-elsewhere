@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_center",
+  "textures": {
+    "all": "create_elsewhere:block/umbra_shelf",
+    "particle": "create_elsewhere:block/stripped_umbra_log"
+  }
+}

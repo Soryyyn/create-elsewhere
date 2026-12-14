@@ -1,0 +1,20 @@
+{
+  "values": [
+    "create_elsewhere:umbra_log",
+    "create_elsewhere:umbra_wood",
+    "create_elsewhere:stripped_umbra_log",
+    "create_elsewhere:stripped_umbra_wood",
+    "create_elsewhere:umbra_planks",
+    "create_elsewhere:umbra_slab",
+    "create_elsewhere:umbra_pressure_plate",
+    "create_elsewhere:umbra_fence",
+    "create_elsewhere:umbra_trapdoor",
+    "create_elsewhere:umbra_fence_gate",
+    "create_elsewhere:umbra_stairs",
+    "create_elsewhere:umbra_button",
+    "create_elsewhere:umbra_door",
+    "create_elsewhere:umbra_sign",
+    "create_elsewhere:umbra_hanging_sign",
+    "create_elsewhere:umbra_shelf"
+  ]
+}

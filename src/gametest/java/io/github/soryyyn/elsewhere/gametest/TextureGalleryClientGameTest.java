@@ -15,7 +15,8 @@ import org.slf4j.Logger;
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
  * and the Gloam bucket), Gloam still and flowing, the drones (step 3: five Droneports filling with Gloam from left to right,
  * and the Gloam Drone), the syringes and, behind the cloning row, the End's blocks. Screenshots: everything, each row
- * up close, the full and the half-full Droneport close. Each build step adds its blocks here.
+ * up close, the full and the half-full Droneport close, and the Umbra wood set behind the End's blocks. Each build
+ * step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -62,6 +63,26 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 server.runCommand("setblock " + (-11 + 2 * i) + " " + row + " -8 create_elsewhere:" + id
                     + (id.endsWith("_stairs") ? "[facing=west]" : ""));
                 server.runCommand(label(-11 + 2 * i, row, -8, id.replace('_', ' ')));
+            }
+            // the Umbra wood set: behind the End's blocks (z -15), on Umbra Grass, filmed from the north
+            server.runCommand("fill -22 " + (Y - 1) + " -20 22 " + (Y + 6) + " -13 minecraft:air");
+            server.runCommand("fill -22 " + Y + " -16 22 " + Y + " -14 create_elsewhere:umbra_grass");
+            for (int i = 0; i < UmbraWoodClientGameTest.SET.size(); i++) {
+                String id = UmbraWoodClientGameTest.SET.get(i);
+                int x = -18 + 2 * i;
+                if (id.equals("umbra_hanging_sign"))
+                    server.runCommand("setblock " + x + " " + (row + 1) + " -15 create_elsewhere:umbra_planks");
+                server.runCommand("setblock " + x + " " + row + " -15 create_elsewhere:" + id + switch (id) {
+                    case "umbra_stairs" -> "[facing=east]";
+                    case "umbra_button" -> "[face=floor]";
+                    case "umbra_door" -> "[half=lower,facing=south]";
+                    case "umbra_sign" -> "[rotation=8]";
+                    case "umbra_hanging_sign" -> "[rotation=8]";
+                    default -> "";
+                });
+                if (id.equals("umbra_door"))
+                    server.runCommand("setblock " + x + " " + (row + 1) + " -15 create_elsewhere:umbra_door[half=upper,facing=south]");
+                server.runCommand(label(x, row + 1, -15, id.replace('_', ' ')));
             }
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Gloam bucket"},
@@ -127,6 +148,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 2.0, Set.of(), 180, 16, true));
             settle(context);
             context.takeScreenshot("gallery_end_row");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 6.0,
+                -32.0, Set.of(), 0, 14, true));
+            settle(context);
+            context.takeScreenshot("gallery_umbra_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();

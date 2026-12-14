@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_0",
+  "textures": {
+    "all": "create_elsewhere:block/umbra_hanging_sign",
+    "particle": "create_elsewhere:block/stripped_umbra_log"
+  }
+}

@@ -7,7 +7,14 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.HangingSignItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
@@ -60,6 +67,40 @@ public final class ElsewhereItems {
     public static final BlockItem CRACKED_VESTIGE_BRICKS = registerBlock("cracked_vestige_bricks",
         ElsewhereBlocks.CRACKED_VESTIGE_BRICKS);
     public static final BlockItem CARVED_VESTIGE = registerBlock("carved_vestige", ElsewhereBlocks.CARVED_VESTIGE);
+    // Umbra wood: no cooking fuel, it doesn't burn
+    public static final BlockItem UMBRA_LOG = registerBlock("umbra_log", ElsewhereBlocks.UMBRA_LOG);
+    public static final BlockItem UMBRA_WOOD = registerBlock("umbra_wood", ElsewhereBlocks.UMBRA_WOOD);
+    public static final BlockItem STRIPPED_UMBRA_LOG = registerBlock("stripped_umbra_log",
+        ElsewhereBlocks.STRIPPED_UMBRA_LOG);
+    public static final BlockItem STRIPPED_UMBRA_WOOD = registerBlock("stripped_umbra_wood",
+        ElsewhereBlocks.STRIPPED_UMBRA_WOOD);
+    public static final BlockItem UMBRA_PLANKS = registerBlock("umbra_planks", ElsewhereBlocks.UMBRA_PLANKS);
+    public static final BlockItem UMBRA_STAIRS = registerBlock("umbra_stairs", ElsewhereBlocks.UMBRA_STAIRS);
+    public static final BlockItem UMBRA_SLAB = registerBlock("umbra_slab", ElsewhereBlocks.UMBRA_SLAB);
+    public static final BlockItem UMBRA_FENCE = registerBlock("umbra_fence", ElsewhereBlocks.UMBRA_FENCE);
+    public static final BlockItem UMBRA_FENCE_GATE = registerBlock("umbra_fence_gate",
+        ElsewhereBlocks.UMBRA_FENCE_GATE);
+    public static final DoubleHighBlockItem UMBRA_DOOR = register("umbra_door",
+        properties -> new DoubleHighBlockItem(ElsewhereBlocks.UMBRA_DOOR, properties.useBlockDescriptionPrefix()));
+    public static final BlockItem UMBRA_TRAPDOOR = registerBlock("umbra_trapdoor", ElsewhereBlocks.UMBRA_TRAPDOOR);
+    public static final BlockItem UMBRA_PRESSURE_PLATE = registerBlock("umbra_pressure_plate",
+        ElsewhereBlocks.UMBRA_PRESSURE_PLATE);
+    public static final BlockItem UMBRA_BUTTON = registerBlock("umbra_button", ElsewhereBlocks.UMBRA_BUTTON);
+    public static final StandingAndWallBlockItem UMBRA_SIGN = register("umbra_sign",
+        properties -> new StandingAndWallBlockItem(ElsewhereBlocks.UMBRA_SIGN, ElsewhereBlocks.UMBRA_WALL_SIGN,
+            Direction.DOWN, properties.stacksTo(16).signText().useBlockDescriptionPrefix()));
+    public static final HangingSignItem UMBRA_HANGING_SIGN = register("umbra_hanging_sign",
+        properties -> new HangingSignItem(ElsewhereBlocks.UMBRA_HANGING_SIGN, ElsewhereBlocks.UMBRA_WALL_HANGING_SIGN,
+            properties.stacksTo(16).signText().useBlockDescriptionPrefix()));
+    public static final BlockItem UMBRA_SHELF = register("umbra_shelf",
+        properties -> new BlockItem(ElsewhereBlocks.UMBRA_SHELF, properties
+            .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY).useBlockDescriptionPrefix()));
+    public static final BlockItem UMBRA_LEAVES = register("umbra_leaves",
+        properties -> new BlockItem(ElsewhereBlocks.UMBRA_LEAVES,
+            properties.compostable(ContextIntProviders.COMPOSTABLE_LOW).useBlockDescriptionPrefix()));
+    public static final BlockItem UMBRA_SAPLING = register("umbra_sapling",
+        properties -> new BlockItem(ElsewhereBlocks.UMBRA_SAPLING,
+            properties.compostable(ContextIntProviders.COMPOSTABLE_LOW).useBlockDescriptionPrefix()));
 
     private ElsewhereItems() {
     }

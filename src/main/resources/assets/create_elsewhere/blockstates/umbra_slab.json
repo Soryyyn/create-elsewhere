@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "create_elsewhere:block/umbra_slab"
+    },
+    "type=double": {
+      "model": "create_elsewhere:block/umbra_planks"
+    },
+    "type=top": {
+      "model": "create_elsewhere:block/umbra_slab_top"
+    }
+  }
+}

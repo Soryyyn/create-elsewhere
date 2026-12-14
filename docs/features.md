@@ -150,6 +150,13 @@ its ruins and its Gloam pools come later.
   Grass in the 3x3x3 around it turns it to grass; bone meal on the grass turns one End stone next to it. Either needs
   an open top (a block that lets light through). Covered by a block that keeps the light out, it turns back to End
   stone on a random tick. Without silk touch it drops End stone.
+- **Umbra wood.** The biome's trees, a wood set built like vanilla's poplar, only darker: log, wood, stripped log and
+  wood, planks, stairs, slab, fence, fence gate, door, trapdoor, pressure plate, button, sign, hanging sign, shelf,
+  leaves and sapling (no boats). Crafted, stripped with an axe and mined like any wood. From the End, it doesn't burn,
+  like crimson and warped wood (no fire spread, no lava, no furnace fuel). The sapling lives on Umbra Grass only;
+  bone meal or time (it needs light, like any sapling) grows it into a tall narrow tree like a poplar
+  (`worldgen/feature/umbra_tree.json`), and the grass under it stays. The leaves keep Umbra Grass's colour in every
+  biome and drop saplings and sticks.
 
 ## Gel Cubes
 
@@ -241,13 +248,21 @@ The numbers are in `ElsewhereConfig`.
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
-  colours), `palettes/vestige.gpl` for the End's blocks (Vestige's grey stone, then Umbra Grass).
+  colours), `palettes/vestige.gpl` for the End's blocks (Vestige's grey stone, Umbra Grass, then Umbra wood's bark and wood).
 - The End's blocks: `textures/block/vestige_block.png` (from purpur), `vestige_pillar_side.png` and
   `vestige_pillar_top.png` (purpur pillar), `vestige_bricks.png` (End stone bricks), `cracked_vestige_bricks.png`
   (cracked stone bricks), `carved_vestige.png` (chiseled stone bricks, the carved ring in Gloam's sky streak
   `8BDCF7`), all on Vestige's stone ramp; `umbra_grass.png` (top, from crimson nylium) and `umbra_grass_side.png`
   (End stone with the nylium side's edge) on the grass ramp. Placeholders from `tools/vestige_textures.py` (keeps repainted ones). The models use vanilla's
   parents (cube_all, cube_column, cube_bottom_top, stairs, slab, wall).
+- Umbra wood: vanilla's poplar textures recoloured onto the Umbra ramps of `palettes/vestige.gpl` (the bark ramp, the
+  wood ramp, the leaves on the grass ramp): `textures/block/umbra_log.png`, `umbra_log_top.png`,
+  `stripped_umbra_log.png`, `stripped_umbra_log_top.png`, `umbra_planks.png`, `umbra_door_top.png`,
+  `umbra_door_bottom.png`, `umbra_trapdoor.png`, `umbra_sign.png` and `umbra_hanging_sign.png` (32x32, the sign
+  models'), `umbra_shelf.png`, `umbra_leaves.png`, `umbra_sapling.png`; `textures/item/umbra_door.png`,
+  `umbra_sign.png`, `umbra_hanging_sign.png`; the edit screens' `textures/gui/signs/umbra.png` and
+  `textures/gui/hanging_signs/umbra.png`. Placeholders from `tools/umbra_textures.py` (keeps repainted ones). The
+  models are poplar's, with vanilla's parents.
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
   boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
