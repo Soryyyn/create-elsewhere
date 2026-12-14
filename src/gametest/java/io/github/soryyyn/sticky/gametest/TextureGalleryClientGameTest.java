@@ -16,7 +16,7 @@ import org.slf4j.Logger;
  * and the Mysterious Ooze bucket), the wax blocks (step 2: Wax Recorder empty, loaded and recording, Cylinder Player empty and loaded, Molten Wax still and
  * flowing), the drones (step 3: the Droneport bare and with each module, filling with wax from left to right, the
  * Wax Drone and the module items), the syringes and Slimeline power (a half charged Slime Accumulator, pylons with a
- * Squeezer and an Ooze Engine on them, a full hose and a half-filled one, the Slimeline item). Screenshots: everything,
+ * Squeezer and an Ooze Engine on them, two hoses, the Slimeline item). Screenshots: everything,
  * each row up close, the full and the half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
@@ -90,7 +90,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof DroneportBlockEntity port)
                         port.wax().fill(port.wax().capacityMillibuckets() * i / 4);
             });
-            // the accumulator half charged; a full hose and a half-filled one
+            // the accumulator half charged; two hoses
             server.runOnServer(s -> {
                 if (s.overworld().getBlockEntity(new BlockPos(-6, row, 32))
                     instanceof io.github.soryyyn.sticky.slimeline.SlimeAccumulatorBlockEntity accumulator)
@@ -103,8 +103,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                     .getBlockEntity(new BlockPos(4, row, 32));
                 io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity.connect(left, middle);
                 io.github.soryyyn.sticky.slimeline.SlimelinePylonBlockEntity.connect(middle, right);
-                left.fill(new BlockPos(4, 0, 0), 1000);
-                middle.fill(new BlockPos(4, 0, 0), 50);
             });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();

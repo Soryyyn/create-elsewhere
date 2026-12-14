@@ -169,9 +169,7 @@ slime and keeps it until it is used. The Slimeline carries it far as ooze pressu
 - **Squeezer** (shaft, piston, copper casing in a column). Placed on a side of an accumulator or a pylon, its shaft
   pointing away. A load of 8 SU per RPM on its network: all of it goes into its line. With accumulators on the line, it
   presses while one of them has room; once they are all full it lets go (no load), and presses again when one is below
-  95%. Without an accumulator, it presses while an Ooze Engine is on the line. Mysterious Ooze piped into its sides
-  (1000 mB tank) fills the empty hoses of its line first: once 250 mB are in its tank (or what the hose still needs),
-  it presses the ooze in, |RPM|/16 mB a tick, until the tank is empty, and is a load while it does.
+  95%. Without an accumulator, it presses while an Ooze Engine is on the line.
 - **Ooze Engine** (a shaft over copper casing between 2 copper sheets, a slimeball under it). Placed on a side of an
   accumulator or a pylon, it turns its shaft at the speed you scroll on it (like a creative motor, 32 RPM to start, up
   to 256) with up to 8192 SU. It draws what its network uses. The engines on one line share what it gives. With
@@ -186,11 +184,10 @@ slime and keeps it until it is used. The Slimeline carries it far as ooze pressu
   hangs a hose between them, one pixel thick and one ooze-green colour, sagging a little (3% of its length), for one
   Slimeline per 4 blocks. The same
   on two joined pylons takes the hose down and gives the Slimelines back; sneak-use elsewhere to let go of the first
-  pylon. A hose carries once a Squeezer on its line has filled it with 25 mB of Mysterious Ooze a block: it fills
-  from the end the ooze comes in at. While charge goes along its line, drops of ooze, a pixel each, hang from the hose
+  pylon. A hose carries from the moment it hangs. While charge goes along its line, drops of ooze, a pixel each, hang from the hose
   and fall, anywhere along it: about one a second per 8 blocks at 2048 SU, from half that to twice as many with the
-  flow. A broken pylon drops its hoses' Slimelines; their ooze is lost.
-- **The line.** Accumulators and pylons joined by full hoses make one line; each Squeezer and Engine belongs to the
+  flow. A broken pylon drops its hoses' Slimelines.
+- **The line.** Accumulators and pylons joined by hoses make one line; each Squeezer and Engine belongs to the
   one it sits on. With accumulators on it, each Squeezer presses into its nearest accumulators that have room and each
   Engine draws from its nearest that hold charge. Without, what the Squeezers press goes straight to the Engines, and
   what they do not use is lost. The ooze loses 1% per 64 blocks of hose it travels (compounding, by the shortest way:

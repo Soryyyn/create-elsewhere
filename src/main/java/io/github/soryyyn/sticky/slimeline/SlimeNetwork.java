@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Slime Accumulators and Slimeline Pylons joined up: a pylon joins every accumulator it touches, and a hose joins two
- * pylons once it is full of ooze. Squeezers and Ooze Engines join the accumulator or pylon they sit on.
+ * pylons from the moment it hangs. Squeezers and Ooze Engines join the accumulator or pylon they sit on.
  * <p>
  * With accumulators on it, each Squeezer presses into its nearest accumulators that have room, and each Engine draws
  * from its nearest that hold charge. Without, what the Squeezers press goes straight to the Engines, and what they do
@@ -39,8 +39,6 @@ public class SlimeNetwork {
     private final List<SlimelinePylonBlockEntity> pylons = new ArrayList<>();
     private final List<Member<SqueezerBlockEntity>> squeezers = new ArrayList<>();
     private final List<Member<OozeEngineBlockEntity>> engines = new ArrayList<>();
-    /** Hoses touching it that are not full yet: the Squeezers fill them. */
-    private final List<HoseEnd> unfilled = new ArrayList<>();
     private double lineLength;
 
     private record Link(BlockPos to, double length) {
@@ -50,9 +48,6 @@ public class SlimeNetwork {
     private record Reach(SlimeAccumulatorBlockEntity accumulator, double keep) {
     }
 
-    /** One end of a hose: the pylon and where the hose goes from it. */
-    public record HoseEnd(SlimelinePylonBlockEntity pylon, BlockPos offset) {
-    }
 
     private static final class Member<T> {
         final T be;
@@ -87,14 +82,6 @@ public class SlimeNetwork {
         return !accumulators.isEmpty();
     }
 
-    /** The first hose touching it that still takes ooze, or null. */
-    public @Nullable HoseEnd unfilledHose() {
-        for (HoseEnd end : unfilled)
-            if (!end.pylon().isRemoved() && end.pylon().hose(end.offset()) != null)
-                return end;
-        return null;
-    }
-
     // --- building
 
     static @Nullable SlimeNetwork build(Level level, BlockPos start) {
@@ -102,7 +89,6 @@ public class SlimeNetwork {
             return null;
         SlimeNetwork network = new SlimeNetwork();
         Set<BlockPos> seen = new HashSet<>();
-        Set<List<BlockPos>> unfilledSeen = new HashSet<>();
         Deque<BlockPos> todo = new ArrayDeque<>();
         seen.add(start);
         todo.add(start);
@@ -121,11 +107,6 @@ public class SlimeNetwork {
                     if (!level.isLoaded(other) || !(level.getBlockEntity(other) instanceof SlimelinePylonBlockEntity far)
                         || far.hose(node.subtract(other)) == null)
                         continue;
-                    if (!hose.full()) {
-                        if (unfilledSeen.add(node.compareTo(other) < 0 ? List.of(node, other) : List.of(other, node)))
-                            network.unfilled.add(new HoseEnd(pylon, hose.offset()));
-                        continue;
-                    }
                     network.link(node, other, hose.length());
                     if (node.compareTo(other) < 0)
                         network.lineLength += hose.length();
@@ -282,27 +263,17 @@ public class SlimeNetwork {
             engine.be.offer(Math.min(StickyConfig.OOZE_ENGINE_MAX_SU, offered / count) * keep, count);
         }
         // whether each Squeezer presses next tick
-        boolean fill = unfilledHose() != null;
-        for (Member<SqueezerBlockEntity> squeezer : squeezers) {
-            boolean press = accumulators.isEmpty() ? count > 0 : squeezer.be.pressing() ? room : low;
-            squeezer.be.plan(press, fill);
-        }
+        for (Member<SqueezerBlockEntity> squeezer : squeezers)
+            squeezer.be.plan(accumulators.isEmpty() ? count > 0 : squeezer.be.pressing() ? room : low);
 
         if (now % REPORT_TICKS == 0)
             report(pressed, used, lost);
     }
 
-    /** Tells the pylons what goes through, for their goggles and to make the ooze pulse. */
+    /** Tells the pylons what goes through, for their goggles and to make the hoses drip. */
     private void report(double pressed, double used, double lost) {
-        int toFill = 0;
-        for (HoseEnd end : unfilled) {
-            SlimelinePylonBlockEntity.Hose hose = end.pylon().hose(end.offset());
-            if (hose != null)
-                toFill += hose.needed() - hose.ooze();
-        }
-        boolean ooze = squeezers.stream().anyMatch(squeezer -> squeezer.be.tank().millibuckets() > 0);
         SlimelinePylonBlockEntity.Report report = new SlimelinePylonBlockEntity.Report(pylons.size(), lineLength,
-            pressed, used, lost, toFill, ooze, squeezers.size(), engines.size(), accumulators.size());
+            pressed, used, lost, squeezers.size(), engines.size(), accumulators.size());
         for (SlimelinePylonBlockEntity pylon : pylons)
             if (!pylon.isRemoved())
                 pylon.report(report);

@@ -41,11 +41,12 @@ import org.slf4j.Logger;
 
 /**
  * The Slimeline: a Slimeline item hangs hoses between pylons (one item per 4 blocks, 32 blocks at most, the same two
- * again takes it down and gives the items back); a Squeezer on the first pylon fills the empty hoses with the
- * Mysterious Ooze piped into it, then presses its rotation down the 60 blocks of line to an Ooze Engine, which turns a
- * drill with what arrives (1% lost per 64 blocks); an accumulator touching the middle pylon joins the line, charges,
- * and keeps the drill turning once the motor stops; cutting a hose stops it; a broken pylon drops its hoses' items.
- * Screenshots: slimeline (the line from the side, sagging between the pylons, with the accumulator).
+ * again takes it down and gives the items back); as soon as they hang, a Squeezer on the first pylon presses its
+ * rotation down the 60 blocks of line to an Ooze Engine, which turns a drill with what arrives (1% lost per 64 blocks);
+ * an accumulator touching the middle pylon joins the line, charges, and keeps the drill turning once the motor stops;
+ * a hose drips while charge goes along it and not otherwise; cutting a hose stops it; a broken pylon drops its hoses'
+ * items. Screenshots: slimeline (the line from the side, sagging between the pylons, with the accumulator),
+ * slimeline_close (the hose from B to C up close while it carries).
  */
 public class SlimelineClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -103,35 +104,14 @@ public class SlimelineClientGameTest implements FabricClientGameTest {
                     "B to C hangs another");
             });
 
-            // empty hoses carry nothing
+            // hung, the hoses carry at once: the engine turns the drill with what arrives after 60 blocks
             server.runOnServer(s -> {
                 motor(s).generatedSpeed.setValue(256);
                 engine(s).generatedSpeed.setValue(256);
             });
-            context.waitTicks(20);
-            check(server.computeOnServer(s -> drill(s).getSpeed() == 0 && !squeezer(s).pressing()
-                && engine(s).getGeneratedSpeed() == 0),
-                "empty hoses carry nothing: the drill and the Engine stand, the Squeezer has nothing to press into");
-
-            // ooze piped into the Squeezer fills them, one after the other
-            int poured = server.computeOnServer(s -> squeezer(s).tank().fill(1000));
-            int needed = 2 * (int) Math.ceil(30.0 * StickyConfig.SLIMELINE_MB_PER_BLOCK);
-            waitUntil(context, server, s -> squeezer(s).filling() && pylon(s, A).hose(B.subtract(A)).ooze() > 0
-                && squeezer(s).calculateStressApplied() > 0, 40, "with ooze in it, the Squeezer fills the first hose"
-                + " (and takes load doing it)");
-            waitUntil(context, server, s -> pylon(s, A).hose(B.subtract(A)).full()
-                && pylon(s, B).hose(A.subtract(B)).full(), 200, "the first hose fills, both ends know it");
-            poured += server.computeOnServer(s -> squeezer(s).tank().fill(1000));
-            waitUntil(context, server, s -> pylon(s, B).hose(C.subtract(B)).full(), 200, "then the second");
-            int left = server.computeOnServer(s -> squeezer(s).tank().millibuckets());
-            check(poured - left == needed, "it took 25 mB a block: " + (poured - left) + " of " + poured + " mB");
-
-            // full, the line carries: the engine turns the drill with what arrives after 60 blocks
-            context.waitTicks(20);
+            waitUntil(context, server, s -> Math.abs(drill(s).getSpeed()) == 256 && squeezer(s).pressing(), 10,
+                "the hoses carry as soon as they hang: the Ooze Engine 60 blocks away turns the drill at 256 RPM");
             double expected = StickyConfig.SQUEEZER_IMPACT * 256 * SlimeNetwork.keep(60);
-            check(server.computeOnServer(s -> Math.abs(drill(s).getSpeed()) == 256 && squeezer(s).pressing()
-                    && !squeezer(s).filling()),
-                "the line carries: the Ooze Engine 60 blocks away turns the drill at 256 RPM");
             check(server.computeOnServer(s -> Math.abs(engine(s).givenSu() - expected) < 1),
                 "it gives what arrives: " + Math.round(expected) + " SU of 2048, "
                     + server.computeOnServer(s -> Math.round(engine(s).givenSu())));

@@ -44,8 +44,6 @@ public final class StickyConfig {
     public static final double ACCUMULATOR_RESTART_FRACTION = 0.05;
     /** The most one Ooze Engine gives, in SU; the engines on one accumulator share its output. */
     public static final double OOZE_ENGINE_MAX_SU = 8192;
-    /** Mysterious Ooze a Slimeline hose takes to fill, per block of its length. */
-    public static final int SLIMELINE_MB_PER_BLOCK = 25;
     /** What a Slimeline loses per {@link #SLIMELINE_LOSS_BLOCKS} blocks of hose (compounding). */
     public static final double SLIMELINE_LOSS = 0.01;
     public static final double SLIMELINE_LOSS_BLOCKS = 64;
@@ -55,10 +53,6 @@ public final class StickyConfig {
     public static final int SLIMELINE_MAX_HOSES = 4;
     /** Blocks of hose one Slimeline item makes. */
     public static final int SLIMELINE_BLOCKS_PER_ITEM = 4;
-    /** Mysterious Ooze a Squeezer holds to fill hoses with, in mB. */
-    public static final int SQUEEZER_TANK_MB = 1000;
-    /** A Squeezer starts filling a hose once this much ooze is in its tank (or what the hose still needs). */
-    public static final int SQUEEZER_FILL_START_MB = 250;
 
     private StickyConfig() {
     }

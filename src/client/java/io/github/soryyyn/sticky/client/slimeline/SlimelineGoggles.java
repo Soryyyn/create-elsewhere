@@ -104,17 +104,11 @@ public final class SlimelineGoggles {
                     lang().translate("goggles.squeezer.waiting").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
             } else if (squeezer.getSpeed() == 0) {
                 lang().translate("goggles.squeezer.no_speed").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
-            } else if (squeezer.filling()) {
-                lang().translate("goggles.squeezer.filling").style(ChatFormatting.GREEN).forGoggles(tooltip, 1);
             } else {
                 lang().translate("goggles.squeezer.pressing",
                         su(StickyConfig.SQUEEZER_IMPACT * Math.abs(squeezer.getSpeed())))
                     .style(ChatFormatting.GREEN).forGoggles(tooltip, 1);
             }
-            int ooze = squeezer.tank().millibuckets();
-            if (ooze > 0)
-                lang().translate("goggles.squeezer.tank", ooze, squeezer.tank().capacityMillibuckets())
-                    .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
             if (accumulator != null)
                 accumulatorLines(accumulator, tooltip, 1);
             super.addToGoggleTooltip(tooltip, isPlayerSneaking);
@@ -162,9 +156,6 @@ public final class SlimelineGoggles {
                     .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
             lang().translate("goggles.slimeline_pylon.members", report.squeezers(), report.engines(),
                 report.accumulators()).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
-            if (report.toFill() > 0)
-                lang().translate(report.ooze() ? "goggles.slimeline_pylon.filling" : "goggles.slimeline_pylon.no_ooze",
-                    report.toFill()).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
             if (report.in() > 0)
                 lang().translate("goggles.slimeline_pylon.in", su(report.in())).style(ChatFormatting.GREEN)
                     .forGoggles(tooltip, 1);
