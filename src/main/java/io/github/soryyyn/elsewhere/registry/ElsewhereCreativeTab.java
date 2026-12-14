@@ -13,7 +13,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): honey, then ooze. */
+/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): honey, then gloam. */
 public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
@@ -25,9 +25,9 @@ public final class ElsewhereCreativeTab {
         // the wax drones burn
         ElsewhereFluids.MOLTEN_WAX_BUCKET);
 
-    /** Ooze and slime: cloning, then Gel Cubes. */
-    public static final List<ItemLike> OOZE = List.of(
-        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.OOZE_SYRINGE, ElsewhereFluids.MYSTERIOUS_OOZE_BUCKET,
+    /** Gloam and slime: cloning, then Gel Cubes. */
+    public static final List<ItemLike> GLOAM = List.of(
+        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE, ElsewhereFluids.GLOAM_BUCKET,
         ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
 
     private ElsewhereCreativeTab() {
@@ -39,11 +39,11 @@ public final class ElsewhereCreativeTab {
             .icon(() -> new ItemStack(ElsewhereItems.DRONEPORT))
             .displayItems((parameters, output) -> {
                 HONEY.forEach(output::accept);
-                OOZE.forEach(output::accept);
+                GLOAM.forEach(output::accept);
                 // full cubes of a few fluids, for creative players
                 for (net.minecraft.world.level.material.Fluid fluid : List.of(
                     net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.LAVA,
-                    ElsewhereFluids.MOLTEN_WAX, ElsewhereFluids.MYSTERIOUS_OOZE))
+                    ElsewhereFluids.MOLTEN_WAX, ElsewhereFluids.GLOAM))
                     output.accept(io.github.soryyyn.elsewhere.gel.GelCubes.filled(
                         io.github.soryyyn.elsewhere.gel.GelContents.of(new com.zurrtum.create.infrastructure.fluids.FluidStack(
                             fluid, io.github.soryyyn.elsewhere.gel.GelContents.BUCKET),

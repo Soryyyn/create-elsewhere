@@ -15,12 +15,12 @@ public final class ElsewhereDataComponents {
         DataComponentType.<List<LinkedPort>>builder().persistent(LinkedPort.CODEC.listOf())
             .networkSynchronized(LinkedPort.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
-    /** The mob samples in an Ooze Syringe. */
-    public static final DataComponentType<io.github.soryyyn.elsewhere.ooze.CloneSamples> CLONE_SAMPLES = Registry.register(
+    /** The mob samples in a Gloam Syringe. */
+    public static final DataComponentType<io.github.soryyyn.elsewhere.gloam.CloneSamples> CLONE_SAMPLES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("clone_samples"),
-        DataComponentType.<io.github.soryyyn.elsewhere.ooze.CloneSamples>builder()
-            .persistent(io.github.soryyyn.elsewhere.ooze.CloneSamples.CODEC)
-            .networkSynchronized(io.github.soryyyn.elsewhere.ooze.CloneSamples.STREAM_CODEC).build());
+        DataComponentType.<io.github.soryyyn.elsewhere.gloam.CloneSamples>builder()
+            .persistent(io.github.soryyyn.elsewhere.gloam.CloneSamples.CODEC)
+            .networkSynchronized(io.github.soryyyn.elsewhere.gloam.CloneSamples.STREAM_CODEC).build());
 
     /** The mob a Cloning Chamber grows, kept on its item when it is broken. */
     public static final DataComponentType<net.minecraft.world.entity.EntityType<?>> CLONED_MOB = Registry.register(

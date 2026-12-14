@@ -3,9 +3,9 @@
   "package": "io.github.soryyyn.elsewhere.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "OozeCopyAnimalMixin",
-    "OozeCopyExperienceMixin",
-    "OozeCopyTraderMixin",
+    "GloamCopyAnimalMixin",
+    "GloamCopyExperienceMixin",
+    "GloamCopyTraderMixin",
     "ThickFluidMixin"
   ],
   "injectors": {

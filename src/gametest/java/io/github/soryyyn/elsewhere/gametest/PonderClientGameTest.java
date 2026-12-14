@@ -40,7 +40,7 @@ import org.slf4j.Logger;
  * The mod's Ponder scenes: compiles and plays every one to its end, checks that each text the scenes show is in the
  * lang file as written in code (writes the expected entries to ponder_lang.json in the run folder when not), then
  * opens each scene and takes a screenshot every few seconds (ponder_<scene>_<seconds>s). Ponder text and goggle
- * tooltips colour Mysterious Ooze and Molten Wax like the fluids.
+ * tooltips colour Gloam and Molten Wax like the fluids.
  */
 public class PonderClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -104,13 +104,13 @@ public class PonderClientGameTest implements FabricClientGameTest {
     /** The fluids' names coloured like the fluids, the rest of the line as it was. */
     private void paletteWords() {
         String marked = marked(PaletteWords.tint(FormattedText.of(
-            "Fill it with Molten Wax, not mysterious ooze or Ooze; oozes, waxes and Hot Wax")));
-        String expected = "Fill it with [Molten Wax#EFDA9C], not [mysterious ooze#76C481] or [Ooze#76C481]; oozes,"
+            "Fill it with Molten Wax, not gloam or Gloam; gloaming, waxes and Hot Wax")));
+        String expected = "Fill it with [Molten Wax#EFDA9C], not [gloam#F773DB] or [Gloam#F773DB]; gloaming,"
             + " waxes and [Hot Wax#EFDA9C]";
         if (!marked.equals(expected))
             failures.add("palette words: " + marked);
-        marked = marked(PaletteWords.tint(Component.literal("2000 mB Mysterious Ooze").withStyle(ChatFormatting.GRAY)));
-        if (!marked.equals("[2000 mB #AAAAAA][Mysterious Ooze#76C481]"))
+        marked = marked(PaletteWords.tint(Component.literal("2000 mB Gloam").withStyle(ChatFormatting.GRAY)));
+        if (!marked.equals("[2000 mB #AAAAAA][Gloam#F773DB]"))
             failures.add("palette words keep the line's own colour: " + marked);
     }
 

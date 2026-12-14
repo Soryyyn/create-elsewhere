@@ -4,10 +4,10 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.ooze.CloneSamples;
-import io.github.soryyyn.elsewhere.ooze.Cloning;
-import io.github.soryyyn.elsewhere.ooze.CloningChamberBlockEntity;
-import io.github.soryyyn.elsewhere.ooze.OozeSyringeItem;
+import io.github.soryyyn.elsewhere.gloam.CloneSamples;
+import io.github.soryyyn.elsewhere.gloam.Cloning;
+import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.gloam.GloamSyringeItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
@@ -53,14 +53,14 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Cloning: the Ooze Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
+ * Cloning: the Gloam Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
- * Mysterious Ooze (piped in from the top only) into ooze copies, 3 to 6 a batch like a spawner, bubbling before each
- * batch comes out, waits when crowded, out of ooze or still; copies do not breed or trade, give a quarter of the
- * experience and half the drops. The recipes: a mechanical crafter makes the chamber, the ooze is mixed, sticky
+ * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
+ * batch comes out, waits when crowded, out of gloam or still; copies do not breed or trade, give a quarter of the
+ * experience and half the drops. The recipes: a mechanical crafter makes the chamber, the gloam is mixed, sticky
  * things take slimeballs again.
  * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
- * video), cloning_copies (ooze copies next to a real cow, and a pool of Mysterious Ooze).
+ * video), cloning_copies (gloam copies next to a real cow, and a pool of Gloam).
  */
 public class CloningClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -100,7 +100,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 player.setGameMode(GameType.SURVIVAL);
                 List<Mob> cows = mobs(s, EntityTypes.COW, new AABB(-8, Y, PEN_Z - 1, 8, Y + 3, PEN_Z + 6));
                 check(cows.size() == Cloning.SAMPLES + 1, "a cow more than it takes in the pen: " + cows.size());
-                hold(player, new ItemStack(ElsewhereItems.OOZE_SYRINGE));
+                hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
                 interact(player, cows.get(0));
                 Mob first = cows.get(0);
                 check(samples(player) != null && samples(player).count() == 1 && Cloning.isSampled(first)
@@ -123,7 +123,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     && !Cloning.isSampled(cows.get(Cloning.SAMPLES)), "a full one takes no more");
 
                 // a villager gives a sample instead of opening its trades
-                hold(player, new ItemStack(ElsewhereItems.OOZE_SYRINGE));
+                hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
                 Mob villager = villagerAt(s, -3);
                 interact(player, villager);
                 check(samples(player) != null && samples(player).type() == EntityTypes.VILLAGER
@@ -131,7 +131,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
                 // bosses give none
                 for (EntityType<?> boss : List.of(EntityTypes.WITHER, EntityTypes.WARDEN, EntityTypes.ENDER_DRAGON)) {
-                    hold(player, new ItemStack(ElsewhereItems.OOZE_SYRINGE));
+                    hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
                     Mob mob = mobs(s, boss, new AABB(-40, Y, -40, 40, Y + 12, 40)).getFirst();
                     interact(player, mob);
                     check(samples(player) == null && !Cloning.isSampled(mob),
@@ -149,7 +149,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
             // held, a syringe shows which of the herd are done (outlined, dripping): all but the last cow
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.CREATIVE);
-                hold(player(s), new ItemStack(ElsewhereItems.OOZE_SYRINGE));
+                hold(player(s), new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
                 look(player(s), new Vec3(0.5, Y1 + 0.5, PEN_Z + 8.5), new Vec3(0.5, Y1 + 0.8, PEN_Z + 1.5));
             });
             context.waitTicks(40);
@@ -162,30 +162,29 @@ public class CloningClientGameTest implements FabricClientGameTest {
             // the chamber: a syringe that is not full does nothing, a full one sets the mob and is emptied
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                ItemStack partial = new ItemStack(ElsewhereItems.OOZE_SYRINGE);
+                ItemStack partial = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
                 partial.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.PIG, 12));
                 check(!use(s, CHAMBER, partial).consumesAction() && chamber(s).mob() == null,
                     "12 samples do not set it");
-                ItemStack full = new ItemStack(ElsewhereItems.OOZE_SYRINGE);
+                ItemStack full = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
                 full.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.COW, Cloning.SAMPLES));
                 check(use(s, CHAMBER, full).consumesAction() && chamber(s).mob() == EntityTypes.COW
-                    && OozeSyringeItem.samples(player.getMainHandItem()) == null,
+                    && GloamSyringeItem.samples(player.getMainHandItem()) == null,
                     "a full syringe sets it to cows and is emptied");
-                check(recipe(s, "create_elsewhere:mixing/mysterious_ooze"),
-                    "slime balls, experience nuggets and water mix into Mysterious Ooze");
+                check(!recipe(s, "create_elsewhere:mixing/gloam"), "nothing mixes into Gloam: it comes from the End");
                 check(recipe(s, "create_elsewhere:mechanical_crafting/cloning_chamber")
                     && !recipe(s, "create_elsewhere:cloning_chamber"), "only a mechanical crafter makes the chamber");
                 check(takesSlime(s, "minecraft:sticky_piston") && takesSlime(s, "create:crafting/kinetics/super_glue")
                     && takesSlime(s, "create:crafting/kinetics/sticker"), "sticky things take slimeballs again");
             });
-            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_OOZE, 40,
-                "without ooze it waits for ooze");
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_GLOAM, 40,
+                "without gloam it waits for gloam");
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 check(FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.UP)
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.NORTH)
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.DOWN),
-                    "ooze goes in from the top only");
+                    "gloam goes in from the top only");
                 check(chamber(s).tank().fill(ElsewhereFluids.MOLTEN_WAX, 1000) == 0, "it takes no other fluid");
                 player(s).setGameMode(GameType.CREATIVE);
                 look(player(s), new Vec3(CHAMBER.getX() + 1.4, CHAMBER.getY() - 0.75, CHAMBER.getZ() + 1.7),
@@ -200,7 +199,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     pouringSeen = context.computeOnClient(mc -> clientChamber(mc).pouring());
                 context.takeScreenshot(String.format("cloning_pour_%03d", i));
             }
-            check(pouringSeen, "ooze pours in from the top while it is piped in");
+            check(pouringSeen, "gloam pours in from the top while it is piped in");
             check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
             check(server.computeOnServer(s -> s.overworld().getBlockState(CHAMBER).getAnalogOutputSignal(s.overworld(),
                 CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
@@ -209,17 +208,17 @@ public class CloningClientGameTest implements FabricClientGameTest {
             // enough for the biggest batch
             server.runOnServer(s -> chamber(s).tank().fill(500));
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
-                "with ooze it grows a batch");
+                "with gloam it grows a batch");
             check(server.computeOnServer(s -> chamber(s).secondsLeft() > 0 && chamber(s).secondsLeft() <= 10),
                 "goggles can tell the seconds left");
             context.waitTicks(30);
             check(context.computeOnClient(mc -> !clientChamber(mc).pouring()
-                && Math.abs(clientChamber(mc).oozeLevel(1) - 0.75f) < 0.01f), "the ooze shows three quarters, still");
+                && Math.abs(clientChamber(mc).gloamLevel(1) - 0.75f) < 0.01f), "the gloam shows three quarters, still");
             int batch = server.computeOnServer(s -> chamber(s).batch());
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
                 "a grown batch bubbles first");
             check(server.computeOnServer(s -> copies(s, EntityTypes.COW).isEmpty()), "nothing comes out yet");
-            // filmed: the ooze bubbles, harder and harder, then the copy climbs out
+            // filmed: the gloam bubbles, harder and harder, then the copy climbs out
             for (int i = 0; i < CloningChamberBlockEntity.BUBBLE_TICKS + 16; i++)
                 context.takeScreenshot(String.format("cloning_bubble_%03d", i));
             waitUntil(context, server, s -> !copies(s, EntityTypes.COW).isEmpty(), 40, "then the copies climb out");
@@ -230,7 +229,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
                 Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
-                hold(player(s), new ItemStack(ElsewhereItems.OOZE_SYRINGE));
+                hold(player(s), new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
                 interact(player(s), copy);
                 check(samples(player(s)) == null && copy.getHealth() == copy.getMaxHealth(), "a copy gives no sample");
                 check(copy.getExperienceReward(s.overworld(), player(s)) == 0, "a copied cow gives no experience");
@@ -250,7 +249,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 Mob villager = villagerAt(s, -6);
                 Cloning.markCopy(villager);
                 interact(player, villager);
-                check(player.containerMenu == player.inventoryMenu, "an ooze farmer does not trade");
+                check(player.containerMenu == player.inventoryMenu, "a gloam farmer does not trade");
                 List<ItemStack> drops = new ArrayList<>(List.of(new ItemStack(Items.BEEF, 3),
                     new ItemStack(Items.LEATHER, 2), new ItemStack(Items.FEATHER, 1)));
                 Cloning.halve(drops, RandomSource.create(1));
@@ -333,7 +332,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 return false;
             }), "a broken chamber keeps its cows");
 
-            // the look: ooze copies beside a real cow, and a pool of Mysterious Ooze
+            // the look: gloam copies beside a real cow, and a pool of Gloam
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 level.getEntitiesOfClass(Mob.class, new AABB(-12, Y, -2, 12, Y + 6, 14)).forEach(Entity::discard);
@@ -359,20 +358,20 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("cloning_copies");
 
-            // Mysterious Ooze has its own textures, both animated like water's
+            // Gloam has its own textures, both animated like lava's
             context.runOnClient(mc -> {
                 TextureAtlas blocks = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-                int still = blocks.getSprite(Identifier.parse("create_elsewhere:block/mysterious_ooze_still")).contents()
+                int still = blocks.getSprite(Identifier.parse("create_elsewhere:block/gloam_still")).contents()
                     .getUniqueFrames().size();
-                int flow = blocks.getSprite(Identifier.parse("create_elsewhere:block/mysterious_ooze_flow")).contents()
+                int flow = blocks.getSprite(Identifier.parse("create_elsewhere:block/gloam_flow")).contents()
                     .getUniqueFrames().size();
-                check(still == 32 && flow == 32, "the ooze is animated, still and flowing: " + still + " and " + flow
+                check(still == 38 && flow == 16, "the gloam is animated, still and flowing: " + still + " and " + flow
                     + " frames");
             });
-            server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_elsewhere:mysterious_ooze"));
+            server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_elsewhere:gloam"));
             server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 2.5, 14.5), new Vec3(10, Y, 10.5)));
             context.waitTicks(40);
-            context.takeScreenshot("ooze_flowing");
+            context.takeScreenshot("gloam_flowing");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Cloning test failed: " + failures);
@@ -387,11 +386,11 @@ public class CloningClientGameTest implements FabricClientGameTest {
             "fill -14 " + Y1 + " -16 14 " + (Y + 12) + " 16 minecraft:air",
             setblock(MOTOR, "create:creative_motor[facing=up]"),
             setblock(CHAMBER, "create_elsewhere:cloning_chamber"),
-            // the pipe the ooze comes down
+            // the pipe the gloam comes down
             setblock(CHAMBER.above(), "create:fluid_pipe[up=true,down=true]"),
             setblock(CHAMBER.above(2), "create:fluid_pipe[up=true,down=true]"),
-            // a pool of Mysterious Ooze, sunk into the floor
-            "fill 8 " + Y + " 9 9 " + Y + " 11 create_elsewhere:mysterious_ooze",
+            // a pool of Gloam, sunk into the floor
+            "fill 8 " + Y + " 9 9 " + Y + " 11 create_elsewhere:gloam",
             "summon minecraft:pig 3 " + Y1 + " 0 {NoAI:1b}",
             "summon minecraft:villager -3 " + Y1 + " 0 " + FARMER,
             "summon minecraft:villager -6 " + Y1 + " 0 " + FARMER,
@@ -419,7 +418,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
     }
 
     private static CloneSamples samples(ServerPlayer player) {
-        return OozeSyringeItem.samples(player.getMainHandItem());
+        return GloamSyringeItem.samples(player.getMainHandItem());
     }
 
     private static Mob villagerAt(MinecraftServer s, int x) {

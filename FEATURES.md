@@ -90,13 +90,13 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
 - **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour the fluids' names like the fluids: "Mysterious Ooze" and any
-  "ooze" in the ooze green (76C481), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
+  tag. Ponder text and goggle tooltips colour the fluids' names like the fluids: "Gloam" in the pink of its
+  streaks (F773DB), "Molten Wax" and "hot wax" in the wax cream (EFDA9C).
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
-  Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
+  Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
-  wax), then Oozeworks (cloning, Gel Cubes, and full cubes of water, lava, Molten Wax and Mysterious Ooze). The rows under the banners are left empty; each section
+  wax), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava, Molten Wax and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -105,32 +105,32 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 Create has no way to make spawners; this grows mobs the way a lab clones them, from samples.
 
-- **Ooze Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
+- **Gloam Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:syringe`, no knockback: "was poked to death by"), so
   neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
   sampled, a copy, another kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
-  lot more and the ones in sight get a quiet ooze-green outline (a synced data attachment, `create_elsewhere:sampled`; a
+  lot more and the ones in sight get a quiet Gloam-green outline (a synced data attachment, `create_elsewhere:sampled`; a
   mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
-- **Mysterious Ooze.** A fluid: a mixer turns a slime ball, an experience nugget and 250 mB of water into 250 mB.
-  Its own still, flow and bucket textures (placeholders recoloured from Create's honey).
+- **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
+  Nothing mixes into it: for now it comes from the creative tab only (an End biome is planned).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
-  the syringe). Pipe Mysterious Ooze in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
+  the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
-  batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its ooze (750 to 1500 mB) in the tank
-  first. The ooze shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
-  is grown the ooze bubbles for 2 seconds, puffing green out of the top, then it bursts: ooze puffs and splashes out
-  all round it, a ring of ooze lands on the ground, and the copies climb out dripping ooze, within 4 blocks, light or
+  batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its Gloam (750 to 1500 mB) in the tank
+  first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
+  is grown the Gloam bubbles for 2 seconds, puffing green out of the top, then it bursts: Gloam puffs and splashes out
+  all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.
-  Goggles show its mob, its ooze, the seconds until the next wave, or what it waits for; a comparator reads its ooze like a tank's. Broken, it keeps its mob (the ooze is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
+  Goggles show its mob, its Gloam, the seconds until the next wave, or what it waits for; a comparator reads its Gloam like a tank's. Broken, it keeps its mob (the Gloam is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
-- **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers
+- **Gloam copies.** The mob in Gloam: drawn with its own shape in a see-through Gloam texture, without its layers
   (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
-  loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into ooze. They are marked with a
-  synced data attachment (`create_elsewhere:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
+  loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
+  synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
 ## Gel Cubes
@@ -154,7 +154,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Droneport.** Molten Wax cubes in its arrived slots (a drone brought them) go into its wax, a bucket every half
   second while it has room; the copper sheets stay in the slot for funnels. So a port far away refuels by drone. Used
   on the port by hand, a cube gives it a bucket, like a Molten Wax bucket.
-- **Cloning Chamber.** A funnel on top puts a Mysterious Ooze cube in (one at a time; other cubes stay out). The
+- **Cloning Chamber.** A funnel on top puts a Gloam cube in (one at a time; other cubes stay out). The
   chamber fills its tank from it a bucket every half second while there is room. The copper sheets of emptied cubes
   wait inside until a funnel or hopper on a side takes them; while 64 wait, the last bucket of the next cube does
   too. Breaking the chamber drops both.
@@ -214,21 +214,21 @@ The numbers are in `ElsewhereConfig`.
 - Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 
-- Ooze Syringe: `textures/item/ooze_syringe.png`.
-- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the ooze palette). Gel Cube: drawn in code
+- Gloam Syringe: `textures/item/gloam_syringe.png`.
+- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
   (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
-  `textures/block/gel_cube_skin.png` (the vanilla slime's face in the ooze palette, see-through), the 12 bars on its
+  `textures/block/gel_cube_skin.png` (the vanilla slime's face in the Gloam palette, see-through), the 12 bars on its
   edges use the top row of Create's copper casing, the fluid its own still texture. `models/item/gel_cube.json` only
   sets its size on depots, belts and the ground. `tools/gel_textures.py` writes the skin and the Slime Sheet.
-- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
-  copies: `textures/entity/ooze_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an ooze
+- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
+  copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (keep it see-through). Placeholders from
-  `tools/cloning_textures.py`, which keeps repainted ones. Mysterious Ooze: `textures/block/mysterious_ooze_still.png`
-  (32 frames of 16x16, like water's) and `textures/block/mysterious_ooze_flow.png` (32 frames of 32x32), each with
-  `frametime` 2 in its `.mcmeta`; placeholders recoloured from Create's honey, the still one made to wobble. Bucket:
-  `textures/item/mysterious_ooze_bucket.png`, a placeholder recoloured from Create's honey bucket.
+  `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
+  (38 frames of 16x16, frametime 2) and `textures/block/gloam_flow.png` (16 frames of 32x32, frametime 3):
+  placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
+  `textures/item/gloam_bucket.png`, a placeholder recoloured from Create's honey bucket.
 - Palettes for painting (GIMP `.gpl`, Aseprite loads them): `palettes/molten_wax.gpl` for the hot wax liquid,
-  `palettes/ooze.gpl` for the mod's own ooze and slime (vanilla slimes keep their colours).
+  `palettes/gloam.gpl` for Gloam (vanilla slimes keep their colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with hot wax dripping over it, the dark port with faint boards
   for the stock, a wax shelf for the order, three sprung pads in wax for the drones, a wax Send button over a plaque
@@ -239,10 +239,10 @@ The numbers are in `ElsewhereConfig`.
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
-- Creative tab banners: `textures/gui/creative_banner_honey.png` and `creative_banner_ooze.png`, 162x18 (the width
+- Creative tab banners: `textures/gui/creative_banner_honey.png` and `creative_banner_gloam.png`, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Waxworks" in honey and "Oozeworks" in ooze
+  one). The titles are drawn over them by `CreativeBanner`, "Waxworks" in honey and "Gloamworks" in Gloam
   (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).

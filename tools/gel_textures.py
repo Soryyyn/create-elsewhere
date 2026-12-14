@@ -1,6 +1,6 @@
-"""Placeholder textures for Gel Cubes, in the ooze palette (palettes/ooze.gpl):
+"""Placeholder textures for Gel Cubes, in the gloam palette (palettes/gloam.gpl):
 
-- textures/item/slime_sheet.png: Create's copper sheet, recoloured to ooze.
+- textures/item/slime_sheet.png: Create's copper sheet, recoloured to gloam.
 - textures/block/gel_cube_skin.png: the see-through slime skin of a Gel Cube, from the vanilla slime's outer face.
 
 The Gel Cube's copper edges use Create's copper casing as it is. It skips a texture that is already there (it may have
@@ -11,7 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
 from block_preview import Assets, gradle_jars  # noqa: E402
-from cloning_textures import OOZE  # noqa: E402
+from cloning_textures import GLOAM  # noqa: E402
 from drone_textures import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
 
@@ -25,10 +25,10 @@ def read(assets, path):
 
 
 def recolour(rows, alpha=None):
-    """Each shade onto the ooze ramp, darkest to darkest, keeping the transparent pixels."""
+    """Each shade onto the gloam ramp, darkest to darkest, keeping the transparent pixels."""
     lum = lambda p: 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
     shades = sorted({round(lum(p)) for row in rows for p in row if p[3] > 0})
-    pick = {s: OOZE[round(i * (len(OOZE) - 1) / max(1, len(shades) - 1))] for i, s in enumerate(shades)}
+    pick = {s: GLOAM[round(i * (len(GLOAM) - 1) / max(1, len(shades) - 1))] for i, s in enumerate(shades)}
     return [[p if p[3] == 0 else hexc(pick[round(lum(p))], alpha or p[3]) for p in row] for row in rows]
 
 
@@ -46,7 +46,7 @@ def skin(assets):
     for y in range(16):
         for x in range(16):
             if min(x, y, 15 - x, 15 - y) == 0:
-                out[y][x] = hexc(OOZE[5], 190)
+                out[y][x] = hexc(GLOAM[5], 190)
     return out
 
 

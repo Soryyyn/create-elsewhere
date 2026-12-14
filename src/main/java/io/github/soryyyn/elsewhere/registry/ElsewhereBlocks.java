@@ -24,9 +24,9 @@ public final class ElsewhereBlocks {
     private ElsewhereBlocks() {
     }
 
-    /** Grows ooze copies of a mob from Mysterious Ooze, turned by a shaft below. */
-    public static final io.github.soryyyn.elsewhere.ooze.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
-        io.github.soryyyn.elsewhere.ooze.CloningChamberBlock::new, BlockBehaviour.Properties.of()
+    /** Grows gloam copies of a mob from Gloam, turned by a shaft below. */
+    public static final io.github.soryyyn.elsewhere.gloam.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
+        io.github.soryyyn.elsewhere.gloam.CloningChamberBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_GREEN)
             .sound(SoundType.METAL)
             .strength(3.0F)

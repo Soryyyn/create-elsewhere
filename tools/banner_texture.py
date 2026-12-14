@@ -1,10 +1,10 @@
 """Placeholder art for the two banners over the mod's creative tab, one per section, in the manner of Create
 Aeronautics' banners: a calm left side for the title, the scene on the right. Honey: honey with bubbles rising, light
-on its top and drips running down from the top edge. Ooze (palettes/ooze.gpl): ooze with bubbles rising and slime
+on its top and drips running down from the top edge. Gloam (palettes/gloam.gpl): gloam with bubbles rising and slime
 cubes bouncing, squashing as they land. CreativeBanner draws the titles over the left side, so the art has no text.
 Warm shades lean red as they darken, cool ones blue.
 
-Writes textures/gui/creative_banner_honey.png and creative_banner_ooze.png, 162x18 (the width of the 9 item slots, a
+Writes textures/gui/creative_banner_honey.png and creative_banner_gloam.png, 162x18 (the width of the 9 item slots, a
 row high): each scene's first frame. The banners don't move for now; frame(kind, f) still draws the others (drips
 falling, cubes bouncing) for when they do. Round each a pixel wide bevel sunk in like a slot's (dark grey top and left,
 white bottom and right), as Aeronautics' banners have. It skips a banner that is already there (it may have been
@@ -23,7 +23,7 @@ W, H, FRAMES = 162, 18, 8
 
 # dark -> light
 HONEY = [hexc(0x4A1804), hexc(0x8A3A0E), hexc(0xC86A16), hexc(0xF2A52A), hexc(0xFFC84A), hexc(0xFFE79A)]
-OOZE = [hexc(0x2B6A4A), hexc(0x438950), hexc(0x5BA755), hexc(0x76C481), hexc(0xA7DAB6), hexc(0xC5ECD9)]
+GLOAM = [hexc(0x2B6A4A), hexc(0x438950), hexc(0x5BA755), hexc(0x76C481), hexc(0xA7DAB6), hexc(0xC5ECD9)]
 
 # the calm part under the title, and the dithered fade from it into the scene
 CALM_END, FADE_END = 46, 86
@@ -37,13 +37,13 @@ HOP = [0, 2, 4, 5, 5, 4, 2, 0]
 # bubbles: (x, y at frame 0); they rise a pixel every other frame
 BUBBLES = {
     'honey': [(68, 13), (80, 9), (91, 14), (99, 6), (74, 4), (120, 11), (135, 5), (148, 13)],
-    'ooze': [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)],
+    'gloam': [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)],
 }
 SHINE = [(48, 62), (68, 84), (90, 104), (118, 132), (140, 156)]
 
 
 def calm(ramp, y):
-    """Plain dark honey or ooze, a little lighter at the top."""
+    """Plain dark honey or gloam, a little lighter at the top."""
     return ramp[2] if y < 4 else ramp[1]
 
 
@@ -54,11 +54,11 @@ def honey(x, y):
     return HONEY[level]
 
 
-def ooze(x, y):
+def gloam(x, y):
     level = 3 if y < 6 else 2 if y < 12 else 1
     if (x + 2 * y) % 13 == 0 and 2 < y < 15:
-        return OOZE[level + 1]
-    return OOZE[level]
+        return GLOAM[level + 1]
+    return GLOAM[level]
 
 
 def cube(img, x0, y0, size, squash):
@@ -72,13 +72,13 @@ def cube(img, x0, y0, size, squash):
             edge = dx in (0, w - 1) or dy in (0, h - 1)
             core = 2 <= dx <= w - 3 and 2 <= dy <= h - 3
             if edge and (dx == w - 1 or dy == h - 1):
-                img[y][x] = OOZE[0]
+                img[y][x] = GLOAM[0]
             elif edge:
-                img[y][x] = OOZE[4]
+                img[y][x] = GLOAM[4]
             else:
-                img[y][x] = OOZE[2] if core else OOZE[3]
+                img[y][x] = GLOAM[2] if core else GLOAM[3]
     if 1 <= y0 + 1 < H - 1:
-        img[y0 + 1][x0 + 1] = OOZE[5]
+        img[y0 + 1][x0 + 1] = GLOAM[5]
 
 
 def drips(img, f):
@@ -105,7 +105,7 @@ def drips(img, f):
 
 
 def frame(kind, f):
-    ramp, scene = (HONEY, honey) if kind == 'honey' else (OOZE, ooze)
+    ramp, scene = (HONEY, honey) if kind == 'honey' else (GLOAM, gloam)
     img = [[None] * W for _ in range(H)]
     for y in range(H):
         for x in range(W):
@@ -154,7 +154,7 @@ def write(path, rows):
 
 
 def main():
-    for kind in ('honey', 'ooze'):
+    for kind in ('honey', 'gloam'):
         write(os.path.join(GUI, 'creative_banner_' + kind + '.png'), border(frame(kind, 0)))
 
 

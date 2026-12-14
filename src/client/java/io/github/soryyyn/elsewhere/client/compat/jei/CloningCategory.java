@@ -5,9 +5,9 @@ import com.zurrtum.create.client.compat.jei.renderer.TwoIconRenderer;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.ooze.CloneSamples;
-import io.github.soryyyn.elsewhere.ooze.Cloning;
-import io.github.soryyyn.elsewhere.ooze.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.gloam.CloneSamples;
+import io.github.soryyyn.elsewhere.gloam.Cloning;
+import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.HashMap;
@@ -37,13 +37,13 @@ import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Cloning Chamber, one page a mob: an Ooze Syringe full of its samples and Mysterious Ooze go in, and its ooze
+ * The Cloning Chamber, one page a mob: a Gloam Syringe full of its samples and Gloam go in, and its gloam
  * copy comes out (drawn, turning after the mouse). Looking up a spawn egg's recipes finds its page.
  */
 public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
     public static final IRecipeType<Clone> TYPE = IRecipeType.create(CreateElsewhere.asResource("cloning"),
         Clone.class);
-    /** Mysterious Ooze a copy takes, in droplets (81 a millibucket). */
+    /** Gloam a copy takes, in droplets (81 a millibucket). */
     private static final long COST = 81L * CloningChamberBlockEntity.COST_MB;
     /** Where the copy is drawn, and the most it is scaled up. */
     private static final int MOB_X0 = 112, MOB_Y0 = 0, MOB_X1 = 172, MOB_Y1 = 50, MOB_SIZE = 30;
@@ -77,7 +77,7 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
 
     @Override
     public IDrawable getIcon() {
-        return new TwoIconRenderer(ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.OOZE_SYRINGE);
+        return new TwoIconRenderer(ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE);
     }
 
     @Override
@@ -87,11 +87,11 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Clone clone, IFocusGroup focuses) {
-        ItemStack syringe = new ItemStack(ElsewhereItems.OOZE_SYRINGE);
+        ItemStack syringe = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
         syringe.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(clone.type(), Cloning.SAMPLES));
         builder.addInputSlot(9, 9).setBackground(SLOT, -1, -1).add(syringe);
         builder.addInputSlot(9, 31).setBackground(SLOT, -1, -1).setFluidRenderer(COST, false, 16, 16)
-            .add(ElsewhereFluids.MYSTERIOUS_OOZE, COST);
+            .add(ElsewhereFluids.GLOAM, COST);
         builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 80, 20).setBackground(SLOT, -1, -1)
             .add(ElsewhereItems.CLONING_CHAMBER);
         // a spawn egg's recipes lead here: this is how to get more of that mob
@@ -138,7 +138,7 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
         }
     }
 
-    /** The mob as an ooze copy, to draw; null if it can't be made here. */
+    /** The mob as a gloam copy, to draw; null if it can't be made here. */
     private static @Nullable LivingEntity copy(EntityType<?> type) {
         Level level = Minecraft.getInstance().level;
         if (level == null)

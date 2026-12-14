@@ -12,8 +12,8 @@ import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
 import io.github.soryyyn.elsewhere.gel.GelContents;
 import io.github.soryyyn.elsewhere.gel.GelCubes;
 import io.github.soryyyn.elsewhere.honey.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.ooze.ChamberCubes;
-import io.github.soryyyn.elsewhere.ooze.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.gloam.ChamberCubes;
+import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ import org.slf4j.Logger;
  * a depot fills a cube a bucket at a time up to 8 buckets of one fluid, and refuses another fluid; an item drain takes
  * a bucket each pass, and the last one pops the skin into 4 copper sheets. A basin clicked with a cube fills or empties it
  * a bucket a click. A Droneport empties Molten Wax cubes a drone brought into its tank, and a funnel on a Cloning
- * Chamber puts Mysterious Ooze cubes in.
+ * Chamber puts Gloam cubes in.
  */
 public class GelCubeClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -60,7 +60,7 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
     private static final BlockPos AFTER_DRAIN = DRAIN.east();
     /** A Droneport, for Molten Wax cubes. */
     private static final BlockPos PORT = new BlockPos(11, Y1, 4);
-    /** A Cloning Chamber with a funnel on top, for Mysterious Ooze cubes. */
+    /** A Cloning Chamber with a funnel on top, for Gloam cubes. */
     private static final BlockPos CHAMBER = new BlockPos(11, Y1, -3);
     /** A basin to click with cubes. */
     private static final BlockPos BASIN = new BlockPos(8, Y1, 0);
@@ -228,10 +228,10 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
                 player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             });
 
-            // a funnel on a Cloning Chamber puts Mysterious Ooze cubes in; it fills its tank from them
-            server.runOnServer(s -> drop(s, CHAMBER.above(), cube(ElsewhereFluids.MYSTERIOUS_OOZE, 3)));
+            // a funnel on a Cloning Chamber puts Gloam cubes in; it fills its tank from them
+            server.runOnServer(s -> drop(s, CHAMBER.above(), cube(ElsewhereFluids.GLOAM, 3)));
             waitUntil(context, server, s -> chamber(s).tank().millibuckets() == CloningChamberBlockEntity.CAPACITY_MB,
-                200, "a funnel puts a Mysterious Ooze cube into the Cloning Chamber, which fills its tank from it");
+                200, "a funnel puts a Gloam cube into the Cloning Chamber, which fills its tank from it");
             context.waitTicks(30);
             server.runOnServer(s -> {
                 GelContents contents = contents(chamber(s).cubes().getItem(ChamberCubes.CUBE));
@@ -268,7 +268,7 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
             // a large, medium and small cube and an empty one on depots, and their icons
             server.runOnServer(s -> {
                 List<ItemStack> cubes = List.of(new ItemStack(ElsewhereItems.EMPTY_GEL_CUBE), cube(Fluids.WATER, 1),
-                    cube(Fluids.LAVA, 4), cube(ElsewhereFluids.MYSTERIOUS_OOZE, 8));
+                    cube(Fluids.LAVA, 4), cube(ElsewhereFluids.GLOAM, 8));
                 for (int i = 0; i < cubes.size(); i++) {
                     DepotBlockEntity depot = depot(s, SHOWCASE.east(2 * i));
                     depot.depotBehaviour.setCenteredHeldItem(new TransportedItemStack(cubes.get(i).copy()));

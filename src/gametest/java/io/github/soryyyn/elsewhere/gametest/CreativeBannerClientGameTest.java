@@ -19,8 +19,8 @@ import org.slf4j.Logger;
 
 /**
  * The banners over the mod's creative tab, one per section: the first row is left empty for the honey banner and the
- * honey items start on the second; the honey section's last row is filled up and a row left empty for the ooze banner
- * before the ooze items. Other tabs are left as they are. Screenshot: creative_banner.
+ * honey items start on the second; the honey section's last row is filled up and a row left empty for the gloam banner
+ * before the gloam items. Other tabs are left as they are. Screenshot: creative_banner.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -36,17 +36,17 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
             checkBannerRow(failures, items, 0, ElsewhereItems.DRONEPORT, "honey");
-            int ooze = indexOf(items, ElsewhereItems.CLONING_CHAMBER);
-            check(failures, ooze % 9 == 0, "the ooze items start a row: index " + ooze);
-            checkBannerRow(failures, items, ooze / 9 - 1, ElsewhereItems.CLONING_CHAMBER, "ooze");
+            int gloam = indexOf(items, ElsewhereItems.CLONING_CHAMBER);
+            check(failures, gloam % 9 == 0, "the gloam items start a row: index " + gloam);
+            checkBannerRow(failures, items, gloam / 9 - 1, ElsewhereItems.CLONING_CHAMBER, "gloam");
             int lastHoney = indexOf(items, io.github.soryyyn.elsewhere.honey.ElsewhereFluids.MOLTEN_WAX_BUCKET.asItem());
-            check(failures, lastHoney >= 0 && lastHoney < ooze - 9
-                    && items.subList(lastHoney + 1, ooze).stream().allMatch(ItemStack::isEmpty),
-                "only empty slots between the honey and the ooze items: " + lastHoney + " to " + ooze);
+            check(failures, lastHoney >= 0 && lastHoney < gloam - 9
+                    && items.subList(lastHoney + 1, gloam).stream().allMatch(ItemStack::isEmpty),
+                "only empty slots between the honey and the gloam items: " + lastHoney + " to " + gloam);
             context.takeScreenshot("creative_banner");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);
-            check(failures, again.size() == items.size() && indexOf(again, ElsewhereItems.CLONING_CHAMBER) == ooze,
+            check(failures, again.size() == items.size() && indexOf(again, ElsewhereItems.CLONING_CHAMBER) == gloam,
                 "the same rows after reopening: " + again.size() + " slots, was " + items.size());
             List<ItemStack> other = open(context, CreativeModeTabs.getDefaultTab());
             check(failures, !other.isEmpty() && !other.getFirst().isEmpty(), "other tabs keep their first row");

@@ -12,9 +12,9 @@ public final class ElsewhereBlockEntityTypes {
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("droneport"),
         FabricBlockEntityTypeBuilder.create(DroneportBlockEntity::new, ElsewhereBlocks.DRONEPORT).build());
 
-    public static final BlockEntityType<io.github.soryyyn.elsewhere.ooze.CloningChamberBlockEntity> CLONING_CHAMBER =
+    public static final BlockEntityType<io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity> CLONING_CHAMBER =
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("cloning_chamber"),
-            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.elsewhere.ooze.CloningChamberBlockEntity::new,
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity::new,
                 ElsewhereBlocks.CLONING_CHAMBER).build());
 
     private ElsewhereBlockEntityTypes() {

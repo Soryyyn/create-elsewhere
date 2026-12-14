@@ -1,0 +1,14 @@
+GIMP Palette
+Name: Gloam
+Columns: 9
+# Gloam, the dark matter from the End: near-black to deep violet, dark to light, then the streaks of colour that
+# drift through it. https://coolors.co/0f0c18-151026-1b1433-231747-2b195b-f773db-81f7b0-8bdcf7-f3af7b
+ 15  12  24	0F0C18
+ 21  16  38	151026
+ 27  20  51	1B1433
+ 35  23  71	231747
+ 43  25  91	2B195B
+247 115 219	F773DB
+129 247 176	81F7B0
+139 220 247	8BDCF7
+243 175 123	F3AF7B

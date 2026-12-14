@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
-import io.github.soryyyn.elsewhere.client.ooze.SampledMarks;
+import io.github.soryyyn.elsewhere.client.gloam.SampledMarks;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A quiet ooze-green outline on sampled mobs while the player holds an Ooze Syringe (see {@link SampledMarks}). */
+/** A quiet gloam-green outline on sampled mobs while the player holds a Gloam Syringe (see {@link SampledMarks}). */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererSampledMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))

@@ -10,24 +10,24 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
 /**
- * The mod's fluids named in Ponder text and goggle tooltips are coloured like the fluid: "Mysterious Ooze" (and any
- * "ooze" on its own) in the ooze palette's green, "Molten Wax" (and "hot wax") in the wax palette's cream.
+ * The mod's fluids named in Ponder text and goggle tooltips are coloured like the fluid: "Gloam" in the pink of its
+ * streaks (its body is too dark to read), "Molten Wax" (and "hot wax") in the wax palette's cream.
  */
 public final class PaletteWords {
-    /** Group 1: an ooze word, group 2: a wax word. The longer names first, so they colour whole. */
+    /** Group 1: a Gloam word, group 2: a wax word. The longer names first, so they colour whole. */
     private static final Pattern WORDS = Pattern.compile(
-        "(?i)\\b(?:(mysterious ooze|ooze)|(molten wax|hot wax))\\b");
-    /** palettes/ooze.gpl, its middle shade */
-    public static final int OOZE = 0x76C481;
+        "(?i)\\b(?:(gloam)|(molten wax|hot wax))\\b");
+    /** palettes/gloam.gpl, its pink streak */
+    public static final int GLOAM = 0xF773DB;
     /** palettes/molten_wax.gpl, its middle shade */
     public static final int WAX = 0xEFDA9C;
-    private static final TextColor OOZE_COLOR = TextColor.fromRgb(OOZE);
+    private static final TextColor GLOAM_COLOR = TextColor.fromRgb(GLOAM);
     private static final TextColor WAX_COLOR = TextColor.fromRgb(WAX);
 
     private PaletteWords() {
     }
 
-    /** {@code text} with its ooze and wax words coloured; itself if it has none. */
+    /** {@code text} with its Gloam and wax words coloured; itself if it has none. */
     public static FormattedText tint(FormattedText text) {
         List<FormattedText> parts = new ArrayList<>();
         boolean[] found = {false};
@@ -39,7 +39,7 @@ public final class PaletteWords {
                 if (match.start() > from)
                     parts.add(FormattedText.of(part.substring(from, match.start()), style));
                 parts.add(FormattedText.of(match.group(),
-                    style.withColor(match.group(1) != null ? OOZE_COLOR : WAX_COLOR)));
+                    style.withColor(match.group(1) != null ? GLOAM_COLOR : WAX_COLOR)));
                 from = match.end();
             }
             if (from < part.length())

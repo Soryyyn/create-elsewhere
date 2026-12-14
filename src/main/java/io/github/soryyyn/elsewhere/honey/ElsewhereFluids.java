@@ -19,7 +19,7 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Molten Wax: a Create fluid (pipes, tanks, spouts, buckets), honeycomb melted in a heated mixer, the fuel of Wax
- * Drones; it is water, as Create's honey is, and thick ({@link ThickFluids}). Mysterious Ooze
+ * Drones; it is water, as Create's honey is, and thick ({@link ThickFluids}). Gloam
  * is the same kind of fluid, for the Cloning Chamber.
  */
 public final class ElsewhereFluids {
@@ -29,18 +29,18 @@ public final class ElsewhereFluids {
     public static final FluidBlock MOLTEN_WAX_BLOCK = block("molten_wax", MOLTEN_WAX, MapColor.SAND);
     public static final BucketItem MOLTEN_WAX_BUCKET = bucket("molten_wax_bucket", MOLTEN_WAX);
 
-    /** Mysterious Ooze: slime balls stirred in a mixer; a Cloning Chamber grows its copies from it. */
-    private static final FluidEntry OOZE_ENTRY = new FluidEntry();
-    public static final FlowableFluid MYSTERIOUS_OOZE = fluid("mysterious_ooze", OOZE_ENTRY.still);
-    public static final FlowableFluid FLOWING_MYSTERIOUS_OOZE = fluid("flowing_mysterious_ooze", OOZE_ENTRY.flowing);
-    public static final FluidBlock MYSTERIOUS_OOZE_BLOCK = block("mysterious_ooze", MYSTERIOUS_OOZE, MapColor.COLOR_GREEN);
-    public static final BucketItem MYSTERIOUS_OOZE_BUCKET = bucket("mysterious_ooze_bucket", MYSTERIOUS_OOZE);
+    /** Gloam: slime balls stirred in a mixer; a Cloning Chamber grows its copies from it. */
+    private static final FluidEntry GLOAM_ENTRY = new FluidEntry();
+    public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_ENTRY.still);
+    public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_ENTRY.flowing);
+    public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_GREEN);
+    public static final BucketItem GLOAM_BUCKET = bucket("gloam_bucket", GLOAM);
 
     static {
         MOLTEN_WAX_ENTRY.block = MOLTEN_WAX_BLOCK;
         MOLTEN_WAX_ENTRY.bucket = MOLTEN_WAX_BUCKET;
-        OOZE_ENTRY.block = MYSTERIOUS_OOZE_BLOCK;
-        OOZE_ENTRY.bucket = MYSTERIOUS_OOZE_BUCKET;
+        GLOAM_ENTRY.block = GLOAM_BLOCK;
+        GLOAM_ENTRY.bucket = GLOAM_BUCKET;
     }
 
     private ElsewhereFluids() {

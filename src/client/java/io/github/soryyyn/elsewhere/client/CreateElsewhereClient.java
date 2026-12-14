@@ -53,29 +53,29 @@ public class CreateElsewhereClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == ElsewhereFluids.MOLTEN_WAX || fluid == ElsewhereFluids.FLOWING_MOLTEN_WAX ? wax : model);
         AllFluidConfigs.fog(ElsewhereFluids.MOLTEN_WAX, ARGB.vector3fFromRGB24(0xF0D9A0), () -> 1 / 8f);
-        // Mysterious Ooze: its own textures (textures/block/mysterious_ooze_still and _flow)
-        AllFluidConfigs.model(ElsewhereFluids.MYSTERIOUS_OOZE);
-        net.minecraft.client.renderer.block.FluidModel.Unbaked ooze = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+        // Gloam: its own textures (textures/block/gloam_still and _flow)
+        AllFluidConfigs.model(ElsewhereFluids.GLOAM);
+        net.minecraft.client.renderer.block.FluidModel.Unbaked gloam = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
             new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_elsewhere", "block/mysterious_ooze_still")),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_elsewhere", "block/gloam_still")),
             new net.minecraft.client.resources.model.sprite.Material(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_elsewhere", "block/mysterious_ooze_flow")),
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("create_elsewhere", "block/gloam_flow")),
             null, null);
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
-            fluid == ElsewhereFluids.MYSTERIOUS_OOZE || fluid == ElsewhereFluids.FLOWING_MYSTERIOUS_OOZE ? ooze : model);
-        AllFluidConfigs.fog(ElsewhereFluids.MYSTERIOUS_OOZE, ARGB.vector3fFromRGB24(0x5BA755), () -> 1 / 8f);
+            fluid == ElsewhereFluids.GLOAM || fluid == ElsewhereFluids.FLOWING_GLOAM ? gloam : model);
+        AllFluidConfigs.fog(ElsewhereFluids.GLOAM, ARGB.vector3fFromRGB24(0x151026), () -> 1 / 8f);
         // Gel Cubes: drawn in code, with their fluid inside (items/gel_cube.json)
         net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(
-            io.github.soryyyn.elsewhere.client.ooze.GelCubeRenderer.ID,
-            io.github.soryyyn.elsewhere.client.ooze.GelCubeRenderer.Unbaked.MAP_CODEC);
-        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's ooze, its shaft, its goggles
-        io.github.soryyyn.elsewhere.client.ooze.SampledMarks.register();
+            io.github.soryyyn.elsewhere.client.gloam.GelCubeRenderer.ID,
+            io.github.soryyyn.elsewhere.client.gloam.GelCubeRenderer.Unbaked.MAP_CODEC);
+        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's gloam, its shaft, its goggles
+        io.github.soryyyn.elsewhere.client.gloam.SampledMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
-            ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.ooze.CloningChamberRenderer::new);
+            ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
-            io.github.soryyyn.elsewhere.client.ooze.CloningChamberTooltipBehaviour::new);
+            io.github.soryyyn.elsewhere.client.gloam.CloningChamberTooltipBehaviour::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the wax, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,
@@ -84,9 +84,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("drone_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> WaxDroneTextures.clear());
         net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
-            .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("ooze_copy_textures"),
+            .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("gloam_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
-                    io.github.soryyyn.elsewhere.client.ooze.OozeCopyTextures.clear());
+                    io.github.soryyyn.elsewhere.client.gloam.GloamCopyTextures.clear());
         EntityRenderers.register(ElsewhereEntityTypes.WAX_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new WaxDroneRenderer(context));
     }
 }
