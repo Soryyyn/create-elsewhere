@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "io.github.soryyyn.elsewhere.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "OozeCopyAnimalMixin",
+    "OozeCopyExperienceMixin",
+    "OozeCopyTraderMixin",
+    "ThickFluidMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

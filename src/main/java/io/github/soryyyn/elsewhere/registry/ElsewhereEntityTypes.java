@@ -1,0 +1,34 @@
+package io.github.soryyyn.elsewhere.registry;
+
+import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.flight.WaxDrone;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.bee.Bee;
+
+public final class ElsewhereEntityTypes {
+    private static final ResourceKey<EntityType<?>> WAX_DRONE_KEY =
+        ResourceKey.create(Registries.ENTITY_TYPE, CreateElsewhere.asResource("wax_drone"));
+
+    /** The drone seen taking off and landing with a package. Never saved: the flight lives in DroneFlights. */
+    public static final EntityType<WaxDrone> WAX_DRONE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        WAX_DRONE_KEY, EntityType.Builder.<WaxDrone>of(WaxDrone::new, MobCategory.MISC)
+            .sized(0.7F, 0.6F)
+            .clientTrackingRange(10)
+            .updateInterval(1)
+            .noSummon()
+            .noSave()
+            .build(WAX_DRONE_KEY));
+
+    private ElsewhereEntityTypes() {
+    }
+
+    public static void register() {
+        FabricDefaultAttributeRegistry.register(WAX_DRONE, Bee.createAttributes());
+    }
+}

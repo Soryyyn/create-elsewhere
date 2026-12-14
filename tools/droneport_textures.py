@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_read import decode  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEXTURES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures')
+TEXTURES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures')
 ROOT = os.path.join(TEXTURES, 'block')
 
 

@@ -1,0 +1,7 @@
+{
+  "parent": "create:item/linked_controller/item",
+  "textures": {
+    "particle": "create_elsewhere:item/buzzer",
+    "redstone_bridge": "create_elsewhere:item/buzzer"
+  }
+}

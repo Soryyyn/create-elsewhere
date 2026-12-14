@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LCL",
+    "C C",
+    "LCL"
+  ],
+  "key": {
+    "L": "create_elsewhere:slime_sheet",
+    "C": "create:copper_sheet"
+  },
+  "result": {
+    "count": 1,
+    "id": "create_elsewhere:empty_gel_cube"
+  }
+}

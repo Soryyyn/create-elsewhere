@@ -16,9 +16,9 @@ Each MODEL is a row of the sheet, one picture per view. --views takes names and 
 --turntable turns the camera round the model through the clip (--turns how often), for every view. Views wrap after
 --columns (default 5), each model on rows of its own; named views are labelled.
 
-  create_sticky:droneport             a block: its blockstate (the variant not turned, or the multipart parts that
+  create_elsewhere:droneport             a block: its blockstate (the variant not turned, or the multipart parts that
                                       apply)
-  create_sticky:block/droneport       a model by id
+  create_elsewhere:block/droneport       a model by id
   path/to/model.json                  a model file
   a+b                                 models drawn together, e.g. a block and a part its block entity renders
 

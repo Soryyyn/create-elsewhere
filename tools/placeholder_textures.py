@@ -4,7 +4,7 @@ import os
 import struct
 import zlib
 
-ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures')
+ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures')
 
 
 def png(path, rows):

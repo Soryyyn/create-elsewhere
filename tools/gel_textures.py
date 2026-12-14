@@ -16,7 +16,7 @@ from drone_textures import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-ROOT = os.path.join(PROJECT, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures')
+ROOT = os.path.join(PROJECT, 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures')
 
 
 def read(assets, path):

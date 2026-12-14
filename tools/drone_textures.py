@@ -7,7 +7,7 @@ import struct
 import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                    'create_sticky', 'textures')
+                    'create_elsewhere', 'textures')
 CLEAR = (0, 0, 0, 0)
 
 

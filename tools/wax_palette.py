@@ -31,7 +31,7 @@ def write(path, colors):
         f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', len(colors), 1, 8, 6, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures',
+OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures',
                    'palettes')
 # (position by brightness, (hue, saturation, value))
 RAMP_HSV = [(0.0, (30, 0.50, 0.72)), (0.35, (40, 0.42, 0.88)), (0.7, (47, 0.32, 0.96)), (1.0, (52, 0.20, 1.0))]

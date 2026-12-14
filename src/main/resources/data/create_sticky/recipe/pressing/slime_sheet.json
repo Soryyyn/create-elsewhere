@@ -1,9 +1,0 @@
-{
-  "type": "create:pressing",
-  "ingredient": "#c:slime_balls",
-  "results": [
-    {
-      "id": "create_sticky:slime_sheet"
-    }
-  ]
-}

@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from drone_textures import BRASS, hexc, png  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                    'create_sticky', 'textures')
+                    'create_elsewhere', 'textures')
 # dark -> light (palettes/ooze.gpl)
 OOZE = [0x2B6A4A, 0x438950, 0x5BA755, 0x69B66B, 0x76C481, 0xA7DAB6, 0xC5ECD9]
 CLEAR = (0, 0, 0, 0)

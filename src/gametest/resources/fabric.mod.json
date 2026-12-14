@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "id": "create_sticky_test",
+  "id": "create_elsewhere_test",
   "version": "1.0.0",
-  "name": "Create: Sticky Situation visual tests",
+  "name": "Create: Elsewhere visual tests",
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
-      "io.github.soryyyn.sticky.gametest.DroneportClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CrossDimensionClientGameTest",
-      "io.github.soryyyn.sticky.gametest.FlightLookClientGameTest",
-      "io.github.soryyyn.sticky.gametest.FlightRouteClientGameTest",
-      "io.github.soryyyn.sticky.gametest.FlightBoardClientGameTest",
-      "io.github.soryyyn.sticky.gametest.ThickFluidClientGameTest",
-      "io.github.soryyyn.sticky.gametest.TextureGalleryClientGameTest",
-      "io.github.soryyyn.sticky.gametest.TooltipClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CreativeBannerClientGameTest",
-      "io.github.soryyyn.sticky.gametest.CloningClientGameTest",
-      "io.github.soryyyn.sticky.gametest.GelCubeClientGameTest",
-      "io.github.soryyyn.sticky.gametest.PonderSchematicsClientGameTest",
-      "io.github.soryyyn.sticky.gametest.PonderClientGameTest",
-      "io.github.soryyyn.sticky.gametest.JeiClientGameTest"
+      "io.github.soryyyn.elsewhere.gametest.DroneportClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.CrossDimensionClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.FlightLookClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.FlightRouteClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.FlightBoardClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.ThickFluidClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.TextureGalleryClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.TooltipClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.GelCubeClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.JeiClientGameTest"
     ]
   },
   "mixins": [
-    "create_sticky_test.mixins.json"
+    "create_elsewhere_test.mixins.json"
   ],
   "depends": {
-    "create_sticky": "*"
+    "create_elsewhere": "*"
   }
 }

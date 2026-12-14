@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:special",
+          "base": "create_elsewhere:item/gel_cube",
+          "model": {
+            "type": "create_elsewhere:gel_cube"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "create_elsewhere:item/gel_cube",
+      "model": {
+        "type": "create_elsewhere:gel_cube",
+        "world": true
+      }
+    }
+  }
+}

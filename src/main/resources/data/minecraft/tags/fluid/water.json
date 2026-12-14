@@ -1,8 +1,8 @@
 {
   "values": [
-    "create_sticky:molten_wax",
-    "create_sticky:flowing_molten_wax",
-    "create_sticky:mysterious_ooze",
-    "create_sticky:flowing_mysterious_ooze"
+    "create_elsewhere:molten_wax",
+    "create_elsewhere:flowing_molten_wax",
+    "create_elsewhere:mysterious_ooze",
+    "create_elsewhere:flowing_mysterious_ooze"
   ]
 }

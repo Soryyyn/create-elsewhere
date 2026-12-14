@@ -1,7 +1,0 @@
-{
-  "parent": "create:item/linked_controller/item",
-  "textures": {
-    "particle": "create_sticky:item/buzzer",
-    "redstone_bridge": "create_sticky:item/buzzer"
-  }
-}

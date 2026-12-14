@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from drone_textures import hexc, png  # noqa: E402
 
 GUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                   'create_sticky', 'textures', 'gui')
+                   'create_elsewhere', 'textures', 'gui')
 W, H, FRAMES = 162, 18, 8
 
 # dark -> light

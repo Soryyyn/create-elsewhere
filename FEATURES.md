@@ -1,4 +1,4 @@
-# Create: Sticky Situation
+# Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly): drones fly your packages. A **Droneport** next to a packager sends
 packages to other ports and to players, even into the Nether and the End.
@@ -110,12 +110,12 @@ All Rights Reserved. The models and textures in here are placeholders.
 Create has no way to make spawners; this grows mobs the way a lab clones them, from samples.
 
 - **Ooze Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
-  poke deals 0.5 damage (its own damage type, `create_sticky:syringe`, no knockback: "was poked to death by"), so
+  poke deals 0.5 damage (its own damage type, `create_elsewhere:syringe`, no knockback: "was poked to death by"), so
   neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
   sampled, a copy, another kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
-  lot more and the ones in sight get a quiet ooze-green outline (a synced data attachment, `create_sticky:sampled`; a
+  lot more and the ones in sight get a quiet ooze-green outline (a synced data attachment, `create_elsewhere:sampled`; a
   mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
-  Bosses (the Ender Dragon, the Wither and the Warden, tag `create_sticky:unclonable`) give no samples. Villagers
+  Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Mysterious Ooze.** A fluid: a mixer turns a slime ball, an experience nugget and 250 mB of water into 250 mB.
@@ -134,7 +134,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Ooze copies.** The mob in ooze: drawn with its own shape in a see-through ooze texture, without its layers
   (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into ooze. They are marked with a
-  synced data attachment (`create_sticky:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
+  synced data attachment (`create_elsewhere:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
 ## Gel Cubes
@@ -163,7 +163,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   wait inside until a funnel or hopper on a side takes them; while 64 wait, the last bucket of the next cube does
   too. Breaking the chamber drops both.
 - How Create sees it: `GelCubeFluidInventory`, put in Create's own list of fluid items (`AllFluidItemInventory`), as
-  a bucket is. The fluid is in the `create_sticky:gel_contents` component: the fluid, its components (a potion's
+  a bucket is. The fluid is in the `create_elsewhere:gel_contents` component: the fluid, its components (a potion's
   effect) and the buckets.
 
 ## Wax
@@ -194,7 +194,7 @@ the drone can't fly, or the port is full, closed or gone, it brings the stack ba
 the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the wax of both legs. Back home, a drone
 rests 10 s before it flies again.
 
-The numbers are in `StickyConfig`.
+The numbers are in `ElsewhereConfig`.
 
 ## Replacing the placeholder art
 
@@ -250,7 +250,7 @@ The numbers are in `StickyConfig`.
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
   one). The titles are drawn over them by `CreativeBanner`, "Waxworks" in honey and "Oozeworks" in ooze
-  (`create_sticky.creative_banner.*` in `en_us.json`).
+  (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (honey splat, stain and speck particles
   among them).
 
@@ -263,13 +263,13 @@ bash gradlew runClientGameTest -PhiddenTests         # scripted test + screensho
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Droneport,FlightRoute   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
-python3 -I tools/block_preview.py out.png create_sticky:droneport create:mechanical_press   # draw blocks, no game
+python3 -I tools/block_preview.py out.png create_elsewhere:droneport create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
 python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
-python3 -I tools/block_preview.py out.png create_sticky:droneport --views all            # every side, top and bottom
+python3 -I tools/block_preview.py out.png create_elsewhere:droneport --views all            # every side, top and bottom
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
-python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_sticky:wax_bit'
+python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_elsewhere:wax_bit'
                                                                     # a scene: entity, item and particles
 python3 -I tools/drone_palette.py --preview out.png      # the vanilla bee, and the Wax Drone in each coat
 ```
@@ -285,10 +285,10 @@ skill `minecraft-block-entity-preview` says when to use which.
 
 Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under
 `<item key>.tooltip.summary`, `.tooltip.condition1`, `.tooltip.behaviour1` and so on (`_word_` is highlighted), and
-the item is listed in `client/StickyTooltips.java`. `TooltipClientGameTest` checks every one has a summary and no
+the item is listed in `client/ElsewhereTooltips.java`. `TooltipClientGameTest` checks every one has a summary and no
 line is too wide.
 
-The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_sticky/ponder`.
+The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_elsewhere/ponder`.
 `PonderSchematicsClientGameTest` builds each schematic in a test world and saves it there (only with
 `-PponderSchematics`); change a layout there, not by hand. `PonderClientGameTest` plays every scene, checks that
 its texts are in `en_us.json` (if not, it writes the expected entries to `build/run/clientGameTest/ponder_lang.json`

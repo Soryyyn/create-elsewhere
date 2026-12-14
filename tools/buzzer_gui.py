@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from drone_palette import png_bytes, write  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures', 'gui', 'buzzer.png')
+OUT = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures', 'gui', 'buzzer.png')
 
 
 def hsv(h, s, v, a=255):

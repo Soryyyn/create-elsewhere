@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "io.github.soryyyn.elsewhere.gametest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "HiddenWindowMixin",
+    "NoSwapMixin",
+    "QuietOptionsMixin",
+    "SilentSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

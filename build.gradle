@@ -22,7 +22,7 @@ base {
 loom {
     splitEnvironmentSourceSets()
     mods {
-        create_sticky {
+        create_elsewhere {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
@@ -34,7 +34,7 @@ loom {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "create_sticky_test"
+        modId = "create_elsewhere_test"
         enableGameTests = false
         enableClientGameTests = true
         eula = false
@@ -61,17 +61,17 @@ tasks.named("deleteGameTestRunDir", Delete) {
 
 // The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
 // the Dock and from taking focus. -PonlyTest=<class> runs one test class. Drones rest and cross dimensions fast in the
-// tests (StickyConfig.FAST_CLOCK); -PrealClock runs them at real speed.
+// tests (ElsewhereConfig.FAST_CLOCK); -PrealClock runs them at real speed.
 tasks.named("runClientGameTest") {
     if (!project.hasProperty("realClock")) {
-        jvmArgs "-Dcreate_sticky.fastClock=true"
+        jvmArgs "-Dcreate_elsewhere.fastClock=true"
     }
     if (project.hasProperty("onlyTest")) {
-        jvmArgs "-Dcreate_sticky.onlyTest=${project.onlyTest}"
+        jvmArgs "-Dcreate_elsewhere.onlyTest=${project.onlyTest}"
     }
     if (project.hasProperty("hiddenTests")) {
         environment "SDL_MAC_BACKGROUND_APP", "1"
-        jvmArgs "-Dcreate_sticky.hiddenTests=true"
+        jvmArgs "-Dcreate_elsewhere.hiddenTests=true"
     }
     // On GitHub Actions the network synchronizer can fail the tests (Fabric docs, "Automated Testing")
     if (System.getenv("CI")) {
@@ -79,7 +79,7 @@ tasks.named("runClientGameTest") {
     }
     // -PponderSchematics writes the Ponder schematics (PonderSchematicsClientGameTest) into the resources
     if (project.hasProperty("ponderSchematics")) {
-        jvmArgs "-Dcreate_sticky.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_sticky/ponder"
+        jvmArgs "-Dcreate_elsewhere.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_elsewhere/ponder"
     }
 }
 
@@ -102,7 +102,7 @@ loom {
 // definitions, setupAnim) without starting the game. bash gradlew -q exportEntityModel --args="--list"
 tasks.register("exportEntityModel", JavaExec) {
     classpath = sourceSets.gametest.runtimeClasspath
-    mainClass = "io.github.soryyyn.sticky.gametest.EntityModelExport"
+    mainClass = "io.github.soryyyn.elsewhere.gametest.EntityModelExport"
     // the game's log goes to logs/ in the working folder: keep it out of the project
     workingDir = layout.buildDirectory.dir("entityExport").get().asFile
     doFirst { workingDir.mkdirs() }

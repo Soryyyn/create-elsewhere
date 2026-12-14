@@ -1,6 +1,6 @@
 ---
 name: bump
-description: Release a new version of Create - Sticky Situation - bump mod_version to the next 0.n, wait for the full test suite on GitHub Actions, tag, add the notes to CHANGELOG.md, and publish a GitHub pre-release with the jar and the notes. Use when the user types /bump or asks to release, cut or publish a new version.
+description: Release a new version of Create - Elsewhere - bump mod_version to the next 0.n, wait for the full test suite on GitHub Actions, tag, add the notes to CHANGELOG.md, and publish a GitHub pre-release with the jar and the notes. Use when the user types /bump or asks to release, cut or publish a new version.
 ---
 
 # Release a new version
@@ -10,7 +10,7 @@ Every release is a **pre-release** and stays below 1.0: versions are `0.n.0`. `/
 (`0.16.0` -> `0.16.1`). Never touch the leading `0`; if `mod_version` doesn't start with `0.`, stop and ask.
 
 The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title is the tag, and the jar
-`create-sticky-situation-26.3-<version>.jar` is attached. The same notes go on top of `CHANGELOG.md` in the root,
+`create-elsewhere-26.3-<version>.jar` is attached. The same notes go on top of `CHANGELOG.md` in the root,
 under `## <version> - <date>`, newest first.
 
 The user's unfinished art sits uncommitted in the tree, so the jar comes from a clean worktree of the commit, never
@@ -33,7 +33,7 @@ uncommitted changes, or there are no commits since the last tag. Ahead of `origi
 Work out the new version and tag from `gradle.properties` (`mod_version`, `minecraft_version`).
 
 Write the notes from the commits since the last tag (read their bodies, and `FEATURES.md` for names), to
-`$TMPDIR/sticky-release-notes.md`. Match the earlier releases (`gh release view <last tag>`):
+`$TMPDIR/elsewhere-release-notes.md`. Match the earlier releases (`gh release view <last tag>`):
 
 - First line: a bold headline naming the theme, e.g. `**Honey sticks, slime bounces, and wax**`.
 - Then bullets for what a player sees: new, changed and removed items, blocks, fluids and mechanics, with recipes
@@ -73,8 +73,8 @@ put the notes on top of `CHANGELOG.md` (above the first `## `), in one commit:
 ```bash
 cd "$(git rev-parse --show-toplevel)" \
   && sed -i '' 's/^mod_version = .*/mod_version = 0.17.0/' gradle.properties \
-  && { printf '## %s - %s\n\n' 0.17.0 "$(date +%F)"; cat "$TMPDIR/sticky-release-notes.md"; } > "$TMPDIR/sticky-changelog-entry.md" \
-  && awk -v entry="$TMPDIR/sticky-changelog-entry.md" \
+  && { printf '## %s - %s\n\n' 0.17.0 "$(date +%F)"; cat "$TMPDIR/elsewhere-release-notes.md"; } > "$TMPDIR/elsewhere-changelog-entry.md" \
+  && awk -v entry="$TMPDIR/elsewhere-changelog-entry.md" \
        '!done && /^## /{while((getline l < entry)>0) print l; print ""; done=1} {print}' CHANGELOG.md > CHANGELOG.md.new \
   && mv CHANGELOG.md.new CHANGELOG.md \
   && git diff --stat \
@@ -90,15 +90,15 @@ Then build the jar from that commit in the worktree, tag, push and publish:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" \
-  && wt="$TMPDIR/sticky-release" && v=0.17.0 && tag="v0.17.0+26.3" \
+  && wt="$TMPDIR/elsewhere-release" && v=0.17.0 && tag="v0.17.0+26.3" \
   && { git worktree remove --force "$wt" 2>/dev/null; true; } \
   && git worktree add --detach "$wt" HEAD \
   && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
   && (cd "$wt" && bash gradlew build -q) \
   && git tag "$tag" \
   && git push origin main "$tag" \
-  && gh release create "$tag" "$wt/build/libs/create-sticky-situation-26.3-$v.jar" \
-       --verify-tag --prerelease --title "$tag" --notes-file "$TMPDIR/sticky-release-notes.md" \
+  && gh release create "$tag" "$wt/build/libs/create-elsewhere-26.3-$v.jar" \
+       --verify-tag --prerelease --title "$tag" --notes-file "$TMPDIR/elsewhere-release-notes.md" \
   && git worktree remove --force "$wt"
 ```
 

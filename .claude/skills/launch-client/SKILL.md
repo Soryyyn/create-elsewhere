@@ -1,6 +1,6 @@
 ---
 name: launch-client
-description: Launch the game (Gradle runClient, with JEI, saved textures hot-reload with F3+T) so the user can play-test Create - Sticky Situation. Use when the user types /launch-client or asks to start, launch or open the client or the game.
+description: Launch the game (Gradle runClient, with JEI, saved textures hot-reload with F3+T) so the user can play-test Create - Elsewhere. Use when the user types /launch-client or asks to start, launch or open the client or the game.
 ---
 
 # Launch the client

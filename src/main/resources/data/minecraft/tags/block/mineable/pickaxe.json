@@ -1,8 +1,8 @@
 {
   "values": [
-    "create_sticky:wax_recorder",
-    "create_sticky:cylinder_player",
-    "create_sticky:cloning_chamber",
-    "create_sticky:droneport"
+    "create_elsewhere:wax_recorder",
+    "create_elsewhere:cylinder_player",
+    "create_elsewhere:cloning_chamber",
+    "create_elsewhere:droneport"
   ]
 }

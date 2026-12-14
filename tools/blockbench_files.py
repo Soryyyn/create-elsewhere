@@ -24,7 +24,7 @@ from droneport_textures import hexc, png  # noqa: E402
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(PROJECT, 'models')
 ASSETS = os.path.join(PROJECT, 'src', 'main', 'resources', 'assets')
-NAMESPACE = 'create_sticky'
+NAMESPACE = 'create_elsewhere'
 FACES = ('north', 'east', 'south', 'west', 'up', 'down')
 META = {'format_version': '4.10', 'box_uv': False}
 

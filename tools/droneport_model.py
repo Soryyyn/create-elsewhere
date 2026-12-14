@@ -16,7 +16,7 @@ import json
 import os
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
-                      'create_sticky')
+                      'create_elsewhere')
 MODELS = os.path.join(ASSETS, 'models', 'block')
 CASING = 'create:block/brass_casing'
 FACINGS = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
@@ -98,38 +98,38 @@ def write(path, model):
 
 
 def main():
-    textures = {'particle': CASING, 'casing': CASING, 'side': 'create_sticky:block/droneport_side',
-                'top': 'create_sticky:block/droneport_top'}
+    textures = {'particle': CASING, 'casing': CASING, 'side': 'create_elsewhere:block/droneport_side',
+                'top': 'create_elsewhere:block/droneport_top'}
     write(os.path.join(MODELS, 'droneport.json'), {'parent': 'minecraft:block/block', 'textures': textures,
                                                    'elements': casing()})
     write(os.path.join(MODELS, 'droneport_item.json'), {
         'parent': 'minecraft:block/block',
-        'textures': dict(textures, flap='create_sticky:block/droneport_hatch', pad='create_sticky:block/droneport_pad'),
+        'textures': dict(textures, flap='create_elsewhere:block/droneport_hatch', pad='create_elsewhere:block/droneport_pad'),
         'elements': casing() + [flap(3, 0), flap(8, 5), pad(4)]})
     parts = os.path.join(MODELS, 'droneport')
-    hatch = {'particle': CASING, 'flap': 'create_sticky:block/droneport_hatch'}
+    hatch = {'particle': CASING, 'flap': 'create_elsewhere:block/droneport_hatch'}
     write(os.path.join(parts, 'hatch_left.json'), {'textures': hatch, 'elements': [flap(3, 0)]})
     write(os.path.join(parts, 'hatch_right.json'), {'textures': hatch, 'elements': [flap(8, 5)]})
-    write(os.path.join(parts, 'pad.json'), {'textures': {'particle': CASING, 'pad': 'create_sticky:block/droneport_pad'},
+    write(os.path.join(parts, 'pad.json'), {'textures': {'particle': CASING, 'pad': 'create_elsewhere:block/droneport_pad'},
                                             'elements': [pad(0)]})
     write(os.path.join(parts, 'spring.json'), {
-        'textures': {'particle': CASING, 'spring': 'create_sticky:block/droneport_spring'},
+        'textures': {'particle': CASING, 'spring': 'create_elsewhere:block/droneport_spring'},
         'elements': [box([6, 0, 6], [10, 16, 10], {d: face('#spring', uv=[0, 0, 4, 16])
                                                    for d in ('north', 'south', 'west', 'east')}, 'coil')]})
     for kind in MODULES:
         write(os.path.join(parts, f'module_{kind}.json'), {
-            'textures': {'particle': CASING, 'module': f'create_sticky:block/droneport_module_{kind}'},
+            'textures': {'particle': CASING, 'module': f'create_elsewhere:block/droneport_module_{kind}'},
             'elements': [module(kind)]})
     multipart = []
     for facing, y in FACINGS.items():
         turn = {'y': y} if y else {}
-        multipart.append({'when': {'facing': facing}, 'apply': dict(model='create_sticky:block/droneport', **turn)})
+        multipart.append({'when': {'facing': facing}, 'apply': dict(model='create_elsewhere:block/droneport', **turn)})
         for kind in MODULES:
             multipart.append({'when': {'facing': facing, f'{kind}_module': 'true'},
-                              'apply': dict(model=f'create_sticky:block/droneport/module_{kind}', **turn)})
+                              'apply': dict(model=f'create_elsewhere:block/droneport/module_{kind}', **turn)})
     write(os.path.join(ASSETS, 'blockstates', 'droneport.json'), {'multipart': multipart})
     write(os.path.join(ASSETS, 'items', 'droneport.json'),
-          {'model': {'type': 'minecraft:model', 'model': 'create_sticky:block/droneport_item'}})
+          {'model': {'type': 'minecraft:model', 'model': 'create_elsewhere:block/droneport_item'}})
 
 
 if __name__ == '__main__':

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from png_read import decode  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PALETTES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_sticky', 'textures', 'palettes')
+PALETTES = os.path.join(REPO, 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures', 'palettes')
 MINECRAFT = sorted(glob.glob(os.path.expanduser('~/.gradle/caches/fabric-loom/*/minecraft-client.jar')))[-1]
 TEXTURES = ['bee', 'bee_nectar', 'bee_angry', 'bee_angry_nectar',
             'bee_baby', 'bee_nectar_baby', 'bee_angry_baby', 'bee_angry_nectar_baby']
