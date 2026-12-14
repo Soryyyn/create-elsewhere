@@ -102,7 +102,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   Mysterious Ooze a copy, the chamber, and the mob drawn in ooze; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Two sections, each under a banner of its own: Waxworks (the Droneport and what goes in it,
-  wax), then Oozeworks (cloning). The rows under the banners are left empty; each section
+  wax), then Oozeworks (cloning, Gel Cubes, and full cubes of water, lava, Molten Wax and Mysterious Ooze). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -154,6 +154,24 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into ooze. They are marked with a
   synced data attachment (`create_sticky:ooze_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
+
+## Gel Cubes
+
+- **Slime Sheet.** A mechanical press presses a slimeball (any in `#c:slime_balls`) into one.
+- **Empty Gel Cube.** A slime skin in a copper frame: copper sheets in a plus, Slime Sheets in the corners, the
+  middle empty. Stacks to 16.
+- **Filling.** A spout fills it on a depot or belt with any fluid, a bucket at a time, up to 8 buckets of one fluid
+  (another fluid does not go in). On a depot the spout keeps pouring until the cube is full; on a belt it pours once
+  as the cube goes by. The filled cube is named after its
+  fluid ("Lava Gel Cube"), shows its size and amount in the tooltip (small at 1 bucket, medium up to 4, large up to 8)
+  and does not stack.
+- **Emptying.** An item drain takes a bucket each pass. Taking the last bucket pops the skin: the 4 copper sheets
+  come back, the Slime Sheets are gone.
+- **By hand.** A basin clicked with an Empty Gel Cube fills it with a bucket; clicked with a filled one, it takes a
+  bucket. (Create's fluid tanks take clicks in creative only.)
+- How Create sees it: `GelCubeFluidInventory`, put in Create's own list of fluid items (`AllFluidItemInventory`), as
+  a bucket is. The fluid is in the `create_sticky:gel_contents` component: the fluid, its components (a potion's
+  effect) and the buckets.
 
 ## Wax
 
@@ -223,6 +241,10 @@ The numbers are in `StickyConfig`.
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
 - Ooze Syringe: `textures/item/ooze_syringe.png`.
+- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the ooze palette). Gel Cube (empty and
+  filled for now): `models/item/gel_cube.json`, a see-through skin (`textures/block/gel_cube_skin.png`, the vanilla
+  slime's face in the ooze palette) inside 12 copper bars (Create's copper casing). `tools/gel_textures.py` writes
+  both textures.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
   copies: `textures/entity/ooze_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an ooze
   pixel is a pixel of the mob (keep it see-through). Placeholders from

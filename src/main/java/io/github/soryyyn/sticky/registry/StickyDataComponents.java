@@ -42,6 +42,13 @@ public final class StickyDataComponents {
             .persistent(io.github.soryyyn.sticky.wax.WaxRecording.CODEC)
             .networkSynchronized(io.github.soryyyn.sticky.wax.WaxRecording.STREAM_CODEC).build());
 
+    /** The fluid in a Gel Cube. */
+    public static final DataComponentType<io.github.soryyyn.sticky.gel.GelContents> GEL_CONTENTS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateSticky.asResource("gel_contents"),
+        DataComponentType.<io.github.soryyyn.sticky.gel.GelContents>builder()
+            .persistent(io.github.soryyyn.sticky.gel.GelContents.CODEC)
+            .networkSynchronized(io.github.soryyyn.sticky.gel.GelContents.STREAM_CODEC).build());
+
     private StickyDataComponents() {
     }
 

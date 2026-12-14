@@ -27,9 +27,10 @@ public final class StickyCreativeTab {
         StickyFluids.MOLTEN_WAX_BUCKET, StickyItems.BLANK_WAX_CYLINDER, StickyItems.WAX_RECORDER,
         StickyItems.CYLINDER_PLAYER, StickyItems.GREASE_SYRINGE);
 
-    /** Ooze and slime: cloning. */
+    /** Ooze and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> OOZE = List.of(
-        StickyItems.CLONING_CHAMBER, StickyItems.OOZE_SYRINGE, StickyFluids.MYSTERIOUS_OOZE_BUCKET);
+        StickyItems.CLONING_CHAMBER, StickyItems.OOZE_SYRINGE, StickyFluids.MYSTERIOUS_OOZE_BUCKET,
+        StickyItems.SLIME_SHEET, StickyItems.EMPTY_GEL_CUBE);
 
     private StickyCreativeTab() {
     }
@@ -41,6 +42,14 @@ public final class StickyCreativeTab {
             .displayItems((parameters, output) -> {
                 HONEY.forEach(output::accept);
                 OOZE.forEach(output::accept);
+                // full cubes of a few fluids, for creative players
+                for (net.minecraft.world.level.material.Fluid fluid : List.of(
+                    net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.LAVA,
+                    StickyFluids.MOLTEN_WAX, StickyFluids.MYSTERIOUS_OOZE))
+                    output.accept(io.github.soryyyn.sticky.gel.GelCubes.filled(
+                        io.github.soryyyn.sticky.gel.GelContents.of(new com.zurrtum.create.infrastructure.fluids.FluidStack(
+                            fluid, io.github.soryyyn.sticky.gel.GelContents.BUCKET),
+                            io.github.soryyyn.sticky.gel.GelContents.MAX_BUCKETS)));
             })
             .build());
     }

@@ -52,6 +52,7 @@ public class CreateSticky implements ModInitializer {
         BlockStressValues.IMPACTS.register(StickyBlocks.CYLINDER_PLAYER, () -> 1.0);
         BlockStressValues.IMPACTS.register(StickyBlocks.CLONING_CHAMBER, () -> 2.0);
         io.github.soryyyn.sticky.ooze.Cloning.register();
+        io.github.soryyyn.sticky.gel.GelCubes.register();
         DroneFlights.register();
         StickyPackets.register();
         BuzzerNetwork.register();
