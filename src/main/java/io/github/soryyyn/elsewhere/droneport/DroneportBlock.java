@@ -25,34 +25,27 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The Droneport: a brass casing with slim windows all round, through which its wax and the drone docked on the pad
- * show. The drones go in and out through the hatch on top, its two flaps swinging up and out; the modules plug into
- * the rim round the hatch (the Blaze Module left, the Chorus Module at the back, the Compass Module right, seen from
- * the front). The front faces whoever placed it. Right-click opens its screen; Wax Drones, modules, Molten Wax buckets
- * and name tags go in by hand too.
+ * show. The drones go in and out through the hatch on top, its two flaps swinging up and out. The front faces
+ * whoever placed it. Right-click opens its screen; Wax Drones, Molten Wax buckets and name tags go in by hand too.
  */
 public class DroneportBlock extends Block implements IBE<DroneportBlockEntity>, IWrenchable,
     ItemInventoryProvider<DroneportBlockEntity>, FluidInventoryProvider<DroneportBlockEntity> {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty BLAZE_MODULE = BooleanProperty.create("blaze_module");
-    public static final BooleanProperty CHORUS_MODULE = BooleanProperty.create("chorus_module");
-    public static final BooleanProperty COMPASS_MODULE = BooleanProperty.create("compass_module");
 
     public DroneportBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(BLAZE_MODULE, false).setValue(CHORUS_MODULE, false)
-            .setValue(COMPASS_MODULE, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, BLAZE_MODULE, CHORUS_MODULE, COMPASS_MODULE);
+        builder.add(FACING);
     }
 
     @Override

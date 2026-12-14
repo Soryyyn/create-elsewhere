@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a drone takes what is addressed somewhere. An address starting with {@code @} names a player, who must be online
- * (the port needs Compass Module to find them); anything else is a port address, matched like Create matches frogport
+ * (any port finds them, in any dimension); anything else is a port address, matched like Create matches frogport
  * addresses (with {@code *} wildcards).
  */
 public final class DroneRoutes {
@@ -25,10 +25,9 @@ public final class DroneRoutes {
 
     /** Exactly one of {@code port} and {@code player} is set. */
     public record Route(ResourceKey<Level> dimension, Vec3 pos, @Nullable GlobalPos port, @Nullable UUID player) {
-        /** The trip there from {@code start}: to a player it needs Compass Module too. */
+        /** The trip there from {@code start}. */
         public FlightTimes.Trip trip(ResourceKey<Level> from, Vec3 start) {
-            FlightTimes.Trip trip = FlightTimes.plan(from, start, dimension, pos);
-            return player != null ? trip.toPlayer() : trip;
+            return FlightTimes.plan(from, start, dimension, pos);
         }
     }
 
@@ -47,14 +46,14 @@ public final class DroneRoutes {
     }
 
     public static @Nullable Route resolve(ServerLevel level, DroneportBlockEntity from, String address) {
-        return resolve(level.getServer(), from.globalPos(), from.modules(), address);
+        return resolve(level.getServer(), from.globalPos(), address);
     }
 
     /**
      * Where a drone takes what is addressed to {@code address} from {@code from}: the player it names, or the port with
-     * that address, preferring one a port with {@code modules} can fly to, then the nearest.
+     * that address, preferring one in the same dimension, then the nearest.
      */
-    public static @Nullable Route resolve(MinecraftServer server, GlobalPos from, int modules, String address) {
+    public static @Nullable Route resolve(MinecraftServer server, GlobalPos from, String address) {
         String name = playerName(address);
         if (name != null) {
             ServerPlayer player = server.getPlayerList().getPlayerByName(name);
@@ -62,9 +61,7 @@ public final class DroneRoutes {
                 return null;
             return new Route(player.level().dimension(), player.position(), null, player.getUUID());
         }
-        Vec3 start = Vec3.atCenterOf(from.pos());
-        return PortDirectory.get(server).find(address, from, port -> FlightTimes.plan(from.dimension(), start,
-                port.dimension(), Vec3.atCenterOf(port.pos())).flyableWith(modules))
+        return PortDirectory.get(server).find(address, from)
             .map(port -> new Route(port.dimension(), Vec3.atCenterOf(port.pos()), port, null))
             .orElse(null);
     }

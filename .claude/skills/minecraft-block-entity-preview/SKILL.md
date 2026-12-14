@@ -50,13 +50,13 @@ Each model argument is a row; each view is a column (default `front,back`).
 | Argument | Draws |
 |---|---|
 | `create_elsewhere:droneport` | the block's blockstate: the unrotated variant, or the multipart parts that apply |
-| `create_elsewhere:block/droneport/module_compass` | one model by id |
+| `create_elsewhere:block/droneport/pad` | one model by id |
 | `path/to/model.json` | a model file |
 | `a+b` | models together, e.g. a block plus a part its block entity renderer draws |
 
 Options:
 
-- `--state facing=east,compass_module=true`: pick a variant or multipart parts.
+- `--state facing=east`: pick a variant or multipart parts.
 - `--views`, `--columns`, `--turntable`, `--size 240`: see Views above.
 - `--jar x.jar`, `--assets dir`: more places to look for assets.
 

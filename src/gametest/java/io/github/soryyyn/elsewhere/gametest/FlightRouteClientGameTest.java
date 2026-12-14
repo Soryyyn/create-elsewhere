@@ -6,8 +6,6 @@ import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.WaxDrone;
 import io.github.soryyyn.elsewhere.flight.FlightSpace;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -77,8 +75,6 @@ public class FlightRouteClientGameTest implements FabricClientGameTest {
                     DroneportBlockEntity port = port(s.overworld(), pos);
                     for (int i = 0; i < 4; i++)
                         port.inventory.putDrone();
-                    for (PortModule module : PortModule.values())
-                        port.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
                     port.wax().fill(4000);
                 }
                 port(s.overworld(), HOME).setAddress("Home");

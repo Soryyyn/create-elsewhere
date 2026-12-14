@@ -10,7 +10,6 @@ import io.github.soryyyn.elsewhere.buzzer.BuzzerStock;
 import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.flight.WaxDrone;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.ticker.PortEta;
@@ -52,8 +51,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Buzzer's screen, laid out like Create's Stock Keeper, with two tabs. Order: one stock of all the linked ports
  * together ({@link BuzzerStock}), items no port can fly to the player greyed out with the reason, the order, the
- * ports' wax and drones together, and Send to me. Ports: every linked port with where it is, its modules, wax and
- * drones, to unlink from afar. Its art is {@code create_elsewhere:textures/gui/buzzer.png}, screen at the top, sprites below.
+ * ports' wax and drones together, and Send to me. Ports: every linked port with where it is, its wax and drones,
+ * to unlink from afar. Its art is {@code create_elsewhere:textures/gui/buzzer.png}, screen at the top, sprites below.
  */
 public class BuzzerScreen extends Screen {
     public static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/buzzer.png");
@@ -63,8 +62,8 @@ public class BuzzerScreen extends Screen {
     private static final int SEND_X = 160, SEND_Y = 155, SEND_W = 70, SEND_H = 19;
     /** The plaque under Send to me where the flight time goes. */
     private static final int ETA_X = 161, ETA_Y = 178, ETA_W = 65;
-    /** The drone cell, with a Wax Drone buzzing in it, then the modules. */
-    private static final int DRONES_X = 36, DRONES_STEP = 40, DRONES_W = 38;
+    /** The drone cell, with a Wax Drone buzzing in it. */
+    private static final int DRONES_X = 36, DRONES_W = 38;
     /** The port list: its rows (a sprite each), how many show at once, and the unlink button in a row. */
     private static final int LIST_X = 36, LIST_Y = 37, ROW_W = 184, ROW_H = 20, LIST_ROWS = 4, UNLINK_X = 172;
     /**
@@ -275,22 +274,20 @@ public class BuzzerScreen extends Screen {
      */
     private ElsewherePackets.EtaReply reply() {
         if (state == null)
-            return new ElsewherePackets.EtaReply(0, PortEta.Problem.NO_PORT, PortModule.COMPASS_MODULE);
+            return new ElsewherePackets.EtaReply(0, PortEta.Problem.NO_PORT);
         if (BuzzerStock.anyReaches(state)) {
             Map<Integer, List<BigItemStack>> parts = BuzzerStock.split(state, order);
-            return new ElsewherePackets.EtaReply(BuzzerStock.seconds(state, parts), PortEta.Problem.NONE,
-                PortModule.COMPASS_MODULE);
+            return new ElsewherePackets.EtaReply(BuzzerStock.seconds(state, parts), PortEta.Problem.NONE);
         }
         BuzzerNetwork.Port best = null;
         for (BuzzerNetwork.Port port : BuzzerStock.preferred(state.ports()))
             if (best == null || port.problem().ordinal() > best.problem().ordinal())
                 best = port;
-        return best == null ? new ElsewherePackets.EtaReply(0, PortEta.Problem.NO_PORT, PortModule.COMPASS_MODULE)
-            : reply(best);
+        return best == null ? new ElsewherePackets.EtaReply(0, PortEta.Problem.NO_PORT) : reply(best);
     }
 
     private static ElsewherePackets.EtaReply reply(BuzzerNetwork.Port port) {
-        return new ElsewherePackets.EtaReply(port.seconds(), port.problem(), port.needed());
+        return new ElsewherePackets.EtaReply(port.seconds(), port.problem());
     }
 
     private Component eta() {
@@ -488,18 +485,11 @@ public class BuzzerScreen extends Screen {
         else
             orderTab(graphics, mx, my);
 
-        // Wax Drones at home in all the ports: one buzzes in the cell, or sits still with none home; then the
-        // modules any port has
+        // Wax Drones at home in all the ports: one buzzes in the cell, or sits still with none home
         int drones = ports.stream().mapToInt(BuzzerNetwork.Port::drones).sum();
         int bx = left + DRONES_X, by = top + 156;
         drone(graphics, drones > 0, bx + 2, by - 1, bx + 22, by + 19, ticks + delta, mx, my);
         graphics.text(font, String.valueOf(drones), bx + 23, by + 5, DARK_TEXT, false);
-        for (PortModule module : PortModule.values()) {
-            int ux = left + moduleX(module), uy = by + 1;
-            graphics.item(new ItemStack(module.item()), ux, uy);
-            if (ports.stream().noneMatch(port -> module.in(port.modules())))
-                graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0302418);
-        }
 
         // send
         Component blocked = cannotSend();
@@ -617,7 +607,7 @@ public class BuzzerScreen extends Screen {
         return lines;
     }
 
-    /** Every linked port, a row each: what it is, where, its modules, wax and drones, and a button to unlink it. */
+    /** Every linked port, a row each: what it is, where, its wax and drones, and a button to unlink it. */
     private void portList(GuiGraphicsExtractor graphics, List<BuzzerNetwork.Port> ports, int mx, int my) {
         for (int i = portScroll; i < Math.min(ports.size(), portScroll + LIST_ROWS); i++) {
             BuzzerNetwork.Port port = ports.get(i);
@@ -627,17 +617,11 @@ public class BuzzerScreen extends Screen {
             graphics.item(new ItemStack(ElsewhereItems.DRONEPORT), x + 2, y + 2);
             if (port.isGone())
                 graphics.fill(x + 2, y + 2, x + 18, y + 18, 0xAA2A1A1A);
-            graphics.text(font, font.plainSubstrByWidth(name(port), 74), x + 22, y + 1, DARK_TEXT, false);
+            graphics.text(font, font.plainSubstrByWidth(name(port), 124), x + 22, y + 1, DARK_TEXT, false);
             boolean reaches = BuzzerStock.reaches(port);
             Component where = reaches ? whereShort(port) : DeliverToMe.shortText(reply(port));
-            graphics.text(font, font.plainSubstrByWidth(where.getString(), 74), x + 22, y + 10,
+            graphics.text(font, font.plainSubstrByWidth(where.getString(), 124), x + 22, y + 10,
                 reaches ? SOFT_TEXT : RED_TEXT, false);
-            for (PortModule module : PortModule.values()) {
-                int ux = x + 98 + 17 * module.ordinal(), uy = y + 2;
-                graphics.item(new ItemStack(module.item()), ux, uy);
-                if (!module.in(port.modules()))
-                    graphics.fill(ux, uy, ux + 16, uy + 16, 0xB0D8B878);
-            }
             // wax: a little gauge; then the drones at home
             int gauge = port.capacityMb() <= 0 ? 0 : Math.round(14 * Math.min(1f, port.waxMb()
                 / (float) port.capacityMb()));
@@ -697,12 +681,6 @@ public class BuzzerScreen extends Screen {
         Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(tilt);
         graphics.entity(render, DRONE_SCALE, new Vector3f(0, DRONE_MIDDLE, 0), rotation, tilt,
             x0, y0, x1, y1);
-    }
-
-    /** Where a module's icon sits: the Blaze and Chorus Modules side by side in the second cell, the Compass Module in the third. */
-    private static int moduleX(PortModule module) {
-        return module == PortModule.COMPASS_MODULE ? DRONES_X + 2 * DRONES_STEP + (DRONES_W - 16) / 2
-            : DRONES_X + DRONES_STEP + 2 + 18 * module.ordinal();
     }
 
     /**
@@ -831,20 +809,7 @@ public class BuzzerScreen extends Screen {
             if (out > 0)
                 lines.add(Component.translatable("create_elsewhere.buzzer.out", out).withStyle(ChatFormatting.GRAY));
             tooltip(graphics, lines, mx, my);
-            return;
         }
-        for (PortModule module : PortModule.values())
-            if (in(mx, my, left + moduleX(module), top + 157, 16, 16)) {
-                List<Component> lines = new ArrayList<>();
-                lines.add(module.displayName());
-                List<String> fitted = ports.stream().filter(port -> module.in(port.modules()))
-                    .map(BuzzerScreen::name).toList();
-                lines.add((fitted.isEmpty() ? Component.translatable("create_elsewhere.buzzer.not_fitted")
-                    : Component.translatable("create_elsewhere.buzzer.fitted_in", String.join(", ", fitted)))
-                    .withStyle(ChatFormatting.GRAY));
-                tooltip(graphics, lines, mx, my);
-                return;
-            }
     }
 
     /** All that is known of a linked port. */
@@ -868,12 +833,6 @@ public class BuzzerScreen extends Screen {
                 lines.add(Component.translatable("create_elsewhere.buzzer.out", port.out()).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("create_elsewhere.buzzer.wax", port.waxMb(), port.capacityMb()));
             lines.add(Component.translatable("create_elsewhere.buzzer.waiting", port.waiting()));
-            List<String> fitted = new ArrayList<>();
-            for (PortModule module : PortModule.values())
-                if (module.in(port.modules()))
-                    fitted.add(module.displayName().getString());
-            lines.add(Component.translatable("create_elsewhere.buzzer.modules",
-                fitted.isEmpty() ? "-" : String.join(", ", fitted)).withStyle(ChatFormatting.GRAY));
             lines.add(DeliverToMe.text(reply(port)).copy().withStyle(BuzzerStock.reaches(port) ? ChatFormatting.GREEN
                 : ChatFormatting.RED));
         }

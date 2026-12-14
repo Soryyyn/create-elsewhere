@@ -14,14 +14,13 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Droneport's slots, in fixed places: its Wax Drones, one slot per module, the packages waiting for a drone, and
- * what drones brought in. From the outside (funnels, hoppers, chutes) packages go into the waiting slots and items come
- * out of the arrived ones; drones, modules and packages already waiting stay put.
+ * A Droneport's slots, in fixed places: its Wax Drones, the packages waiting for a drone, and what drones brought in.
+ * From the outside (funnels, hoppers, chutes) packages go into the waiting slots and items come out of the arrived
+ * ones; drones and packages already waiting stay put.
  */
 public class DroneportInventory extends ItemStackHandler implements SidedItemInventory {
     public static final int DRONES = 0, DRONE_SLOTS = 4;
-    public static final int MODULES = DRONES + DRONE_SLOTS;
-    public static final int WAITING = MODULES + PortModule.values().length, WAITING_SLOTS = 9;
+    public static final int WAITING = DRONES + DRONE_SLOTS, WAITING_SLOTS = 9;
     public static final int ARRIVED = WAITING + WAITING_SLOTS, ARRIVED_SLOTS = 9;
     public static final int SIZE = ARRIVED + ARRIVED_SLOTS;
     private static final int[] FACE_SLOTS = IntStream.range(WAITING, SIZE).toArray();
@@ -45,24 +44,11 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
         return slot >= ARRIVED && slot < ARRIVED + ARRIVED_SLOTS;
     }
 
-    /** The module slot {@code slot} is, if it is one. */
-    public static @Nullable PortModule moduleSlot(int slot) {
-        int index = slot - MODULES;
-        return index >= 0 && index < PortModule.values().length ? PortModule.values()[index] : null;
-    }
-
-    public static int slotOf(PortModule module) {
-        return MODULES + module.ordinal();
-    }
-
-    /** Drones, modules and the arrived slots hold one kind of thing each; the arrived slots only fill from drones. */
+    /** Drones and the waiting slots hold one kind of thing each; the arrived slots only fill from drones. */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (isDrone(slot))
             return stack.is(ElsewhereItems.WAX_DRONE);
-        PortModule module = moduleSlot(slot);
-        if (module != null)
-            return stack.is(module.item());
         return isWaiting(slot) && PackageItem.isPackage(stack);
     }
 
@@ -87,7 +73,7 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
     }
 
     // saved with each slot's number: Create's ItemStackHandler saves only the filled slots and loads them from slot 0
-    // on, which would move modules into drone slots
+    // on, which would move waiting packages into drone slots
     @Override
     public void write(ValueOutput view) {
         NonNullList<ItemStack> all = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
@@ -180,14 +166,5 @@ public class DroneportInventory extends ItemStackHandler implements SidedItemInv
                 return true;
             }
         return false;
-    }
-
-    /** The modules fitted, as a mask of {@link PortModule#bit()}. */
-    public int modules() {
-        int mask = 0;
-        for (PortModule module : PortModule.values())
-            if (getItem(slotOf(module)).is(module.item()))
-                mask |= module.bit();
-        return mask;
     }
 }

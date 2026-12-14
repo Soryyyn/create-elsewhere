@@ -1,5 +1,5 @@
 """Placeholder art for the Wax Drone's item and the Droneport screen: plain shapes to be replaced by real art. The
-modules and the Droneport's block textures are tools/droneport_textures.py's; the flying drone is the vanilla bee
+Droneport's block textures are tools/droneport_textures.py's; the flying drone is the vanilla bee
 recoloured (tools/drone_palette.py). Warm shades lean red as they darken, cool ones blue.
 Run: python3 -I tools/drone_textures.py"""
 import os
@@ -134,10 +134,9 @@ def gui():
 
     # the address field
     field(49, 3, 170, 16, hexc(0x3A2614))
+    # the drone slots, centred (DroneportMenu.DRONES_X)
     for i in range(4):
-        slot(8 + 18 * i, 20, hexc(0x7E6E52))
-    for i in range(3):
-        slot(116 + 18 * i, 20, hexc(0x8A6A30))
+        slot(53 + 18 * i, 20, hexc(0x7E6E52))
     field(8, 42, 168, 50, hexc(0x5A3E20))
     for i in range(9):
         slot(8 + 18 * i, 66)

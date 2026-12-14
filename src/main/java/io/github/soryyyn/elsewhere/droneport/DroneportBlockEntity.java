@@ -51,8 +51,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Droneport: home to up to {@link DroneportInventory#DRONE_SLOTS} Wax Drones, with a wax tank and slots for its
- * modules, the packages waiting for a drone and what drones brought in ({@link DroneportInventory}).
+ * A Droneport: home to up to {@link DroneportInventory#DRONE_SLOTS} Wax Drones, with a wax tank and slots for the
+ * packages waiting for a drone and what drones brought in ({@link DroneportInventory}).
  *
  * <p>Drones go in and out through the hatch on top. A pad on a spring lifts a drone out of the wax and the spring pops
  * it up; drones coming home drop in onto the pad, which sinks back into the wax; drones from other ports hover over the
@@ -230,14 +230,6 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
 
     public WaxTank wax() {
         return wax;
-    }
-
-    public int modules() {
-        return inventory.modules();
-    }
-
-    public boolean has(PortModule module) {
-        return module.in(modules());
     }
 
     /** Where drones leave and land: just above the middle of the hatch, where their feet are on the raised pad. */
@@ -520,7 +512,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     /** Whether this port's drones can take {@code box} where it is addressed, from here. */
     private boolean sendable(ServerLevel level, ItemStack box) {
         DroneRoutes.Route route = DroneRoutes.resolve(level, this, PackageItem.getAddress(box));
-        return route != null && route.trip(level.dimension(), launchPoint()).flyableWith(modules());
+        return route != null;
     }
 
     /** Takes packages from packagers next to the port that its drones can take where they're addressed. */
@@ -555,7 +547,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
                 continue;
             FlightTimes.Trip trip = route.trip(level.dimension(), launch);
             int cost = trip.waxMb(1);
-            if (!trip.flyableWith(modules()) || wax.millibuckets() < cost)
+            if (wax.millibuckets() < cost)
                 continue;
             ItemStack rest = box.copy();
             ItemStack cargo = takeStack(rest);
@@ -593,7 +585,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             GlobalPos at = GlobalPos.of(there.dimension(), packager.getBlockPos());
             if (flights.fetching(at) >= contents(packager.heldBox).size())
                 continue;
-            DroneRoutes.Route route = DroneRoutes.resolve(level.getServer(), at, modules(),
+            DroneRoutes.Route route = DroneRoutes.resolve(level.getServer(), at,
                 PackageItem.getAddress(packager.heldBox));
             if (route == null)
                 continue;
@@ -601,7 +593,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             FlightTimes.Trip out = FlightTimes.plan(level.dimension(), launch, at.dimension(), top);
             FlightTimes.Trip on = route.trip(at.dimension(), top);
             int cost = out.waxMb() + on.waxMb(1);
-            if (!out.flyableWith(modules()) || !on.flyableWith(modules()) || wax.millibuckets() < cost)
+            if (wax.millibuckets() < cost)
                 continue;
             wax.drain(cost);
             inventory.takeDrone();
@@ -643,7 +635,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
     // ---- interaction ----
 
     /**
-     * Wax Drones and modules go into their slots, a Molten Wax bucket or Gel Cube gives the tank a bucket, a named
+     * Wax Drones go into their slots, a Molten Wax bucket or Gel Cube gives the tank a bucket, a named
      * name tag names the port. Anything else opens the screen.
      */
     public InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
@@ -654,18 +646,6 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
                 inventory.putDrone();
                 held.consume(1, player);
                 level.playSound(null, worldPosition, SoundEvents.COPPER_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 1.1f);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        PortModule module = PortModule.of(held);
-        if (module != null) {
-            int slot = DroneportInventory.slotOf(module);
-            if (!inventory.getItem(slot).isEmpty())
-                return InteractionResult.FAIL;
-            if (!level.isClientSide()) {
-                inventory.setItem(slot, held.copyWithCount(1));
-                held.consume(1, player);
-                level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 1, 1);
             }
             return InteractionResult.SUCCESS;
         }
@@ -733,15 +713,6 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
         if (level.isClientSide())
             return;
         syncPending = true;
-        // the modules show on the port
-        BlockState state = getBlockState();
-        BlockState shown = state;
-        int mask = modules();
-        for (PortModule module : PortModule.values())
-            if (shown.hasProperty(module.property()))
-                shown = shown.setValue(module.property(), module.in(mask));
-        if (shown != state)
-            level.setBlock(worldPosition, shown, 3);
     }
 
     /** How full of wax the port is, 0 to 1. */

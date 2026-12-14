@@ -5,10 +5,8 @@ models/block/droneport.json      the casing: a brass floor, four walls with a sl
                                  round the hatch on top (droneport_top.png). The hatch itself is open: the renderer
                                  draws the flaps.
 models/block/droneport_item.json the same with the hatch shut and the pad down, for the item.
-models/block/droneport/          parts: hatch_left, hatch_right, pad and spring (drawn moving by DroneportRenderer),
-                                 module_<kind> (each module plugged into the rim: Blaze left, Chorus at the back,
-                                 Compass right, seen from the front).
-blockstates/droneport.json       the casing and a module part for each module in it, turned to the port's facing.
+models/block/droneport/          parts: hatch_left, hatch_right, pad and spring (drawn moving by DroneportRenderer).
+blockstates/droneport.json       the casing, turned to the port's facing.
 
 All models face north. The game turns them; textures are tools/droneport_textures.py's.
 """
@@ -20,12 +18,6 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', '
 MODELS = os.path.join(ASSETS, 'models', 'block')
 CASING = 'create:block/brass_casing'
 FACINGS = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-MODULES = {
-    # the module's box in the rim, from and to, in pixels
-    'blaze': ([0.5, 15, 6], [2.5, 16.5, 10]),
-    'chorus': ([6, 15, 13.5], [10, 16.5, 15.5]),
-    'compass': ([13.5, 15, 6], [15.5, 16.5, 10]),
-}
 
 
 def face(texture, cull=None, uv=None):
@@ -81,14 +73,6 @@ def pad(y):
                                                 down=face('#pad', uv=[4, 4, 12, 12])), 'pad')
 
 
-def module(kind):
-    frm, to = MODULES[kind]
-    w, d, h = to[0] - frm[0], to[2] - frm[2], to[1] - frm[1]
-    sides = {dn: face('#module', uv=[0, 0, w if dn in ('north', 'south') else d, h])
-             for dn in ('north', 'south', 'west', 'east')}
-    return box(frm, to, dict(sides, up=face('#module', uv=[4, 4, 4 + w, 4 + d])), kind)
-
-
 def write(path, model):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as f:
@@ -116,17 +100,10 @@ def main():
         'textures': {'particle': CASING, 'spring': 'create_elsewhere:block/droneport_spring'},
         'elements': [box([6, 0, 6], [10, 16, 10], {d: face('#spring', uv=[0, 0, 4, 16])
                                                    for d in ('north', 'south', 'west', 'east')}, 'coil')]})
-    for kind in MODULES:
-        write(os.path.join(parts, f'module_{kind}.json'), {
-            'textures': {'particle': CASING, 'module': f'create_elsewhere:block/droneport_module_{kind}'},
-            'elements': [module(kind)]})
     multipart = []
     for facing, y in FACINGS.items():
         turn = {'y': y} if y else {}
         multipart.append({'when': {'facing': facing}, 'apply': dict(model='create_elsewhere:block/droneport', **turn)})
-        for kind in MODULES:
-            multipart.append({'when': {'facing': facing, f'{kind}_module': 'true'},
-                              'apply': dict(model=f'create_elsewhere:block/droneport/module_{kind}', **turn)})
     write(os.path.join(ASSETS, 'blockstates', 'droneport.json'), {'multipart': multipart})
     write(os.path.join(ASSETS, 'items', 'droneport.json'),
           {'model': {'type': 'minecraft:model', 'model': 'create_elsewhere:block/droneport_item'}})

@@ -10,7 +10,6 @@ import io.github.soryyyn.elsewhere.flight.DroneFlight;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -48,8 +47,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Drones between dimensions. A port in the Overworld sends a stack to a port in the End (only with Chorus Module,
- * in 40 s, and the drone comes back), then to its player standing in the Nether (only with Blaze Module, 30 s).
+ * Drones between dimensions, from a port with nothing but a drone and wax. A port in the Overworld sends a stack to a
+ * port in the End (in 40 s, and the drone comes back), then to its player standing in the Nether (30 s).
  * From the Nether, the player orders from the Overworld network through a Buzzer, while nobody is near the
  * Overworld port.
  */
@@ -106,7 +105,6 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 DroneportBlockEntity home = port(s, Level.OVERWORLD, HOME);
                 home.setAddress("Home");
                 home.inventory.putDrone();
-                fit(home, PortModule.COMPASS_MODULE);
                 home.wax().fill(2000);
                 DroneportBlockEntity outpost = port(s, Level.END, OUTPOST);
                 check(outpost != null, "End port placed");
@@ -114,13 +112,8 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 home.inventory.wait(box(new ItemStack(Items.GOLD_INGOT, 5), "Outpost"));
             });
 
-            // into the End: not without Chorus Module, with them in 40 s, and back out
-            context.waitTicks(40);
-            server.runOnServer(s -> check(DroneFlights.get(s).size() == 0
-                && port(s, Level.OVERWORLD, HOME).packagesWaiting() == 1,
-                "no drone flies to the End without Chorus Module: flights " + DroneFlights.get(s).size()));
-            server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.CHORUS_MODULE));
-            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 40, "the drone leaves for the End");
+            // into the End, in 40 s, and back out
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 80, "the drone leaves for the End");
             long[] left = new long[2];
             server.runOnServer(s -> leaves(s, left));
             waitUntil(context, server, s -> arrived(port(s, Level.END, OUTPOST), Items.GOLD_INGOT) == 5, 840,
@@ -134,7 +127,7 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> port(s, Level.OVERWORLD, HOME).drones() == 1, 840,
                 "the drone flies back out of the End");
 
-            // the player goes to the Nether (the base stays loaded for now): a stack to them needs Blaze Module
+            // the player goes to the Nether (the base stays loaded for now): a stack goes to them there
             server.runCommand("forceload add -16 -16 16 16");
             server.runCommand("execute in minecraft:the_nether run tp @a " + NETHER_SPOT.getX() + " " + NETHER_SPOT.getY()
                 + " " + NETHER_SPOT.getZ());
@@ -146,13 +139,9 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
                 home.wax().fill(2000);
                 home.inventory.wait(box(new ItemStack(Items.DIAMOND, 3), "@" + player.getGameProfile().name()));
                 PortEta.Estimate eta = PortEta.estimate(home, player);
-                check(eta.problem() == PortEta.Problem.NO_MODULE && eta.needed() == PortModule.BLAZE_MODULE,
-                    "the time shown asks for Blaze Module: " + eta);
+                check(eta.problem() == PortEta.Problem.NONE && eta.seconds() == (ElsewhereConfig.NETHER_TICKS + 19) / 20,
+                    "the time shown is the Nether trip's: " + eta);
             });
-            context.waitTicks(40);
-            server.runOnServer(s -> check(DroneFlights.get(s).size() == 0,
-                "no drone flies to a player in the Nether without Blaze Module: " + DroneFlights.get(s).size()));
-            server.runOnServer(s -> fit(port(s, Level.OVERWORLD, HOME), PortModule.BLAZE_MODULE));
             // the drone may still rest from the End trip (10 s)
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "the drone leaves for the Nether");
             server.runOnServer(s -> leaves(s, left));
@@ -241,10 +230,6 @@ public class CrossDimensionClientGameTest implements FabricClientGameTest {
         ItemStack box = PackageItem.containing(List.of(stack));
         PackageItem.addAddress(box, address);
         return box;
-    }
-
-    private static void fit(DroneportBlockEntity port, PortModule module) {
-        port.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
     }
 
     /** How many of {@code item} arrived at {@code port}; -1 without a port. */

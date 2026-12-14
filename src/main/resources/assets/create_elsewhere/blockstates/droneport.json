@@ -10,67 +10,10 @@
     },
     {
       "when": {
-        "facing": "north",
-        "blaze_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_blaze"
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "chorus_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_chorus"
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "compass_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_compass"
-      }
-    },
-    {
-      "when": {
         "facing": "east"
       },
       "apply": {
         "model": "create_elsewhere:block/droneport",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "blaze_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_blaze",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "chorus_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_chorus",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "compass_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_compass",
         "y": 90
       }
     },
@@ -85,70 +28,10 @@
     },
     {
       "when": {
-        "facing": "south",
-        "blaze_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_blaze",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "chorus_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_chorus",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "compass_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_compass",
-        "y": 180
-      }
-    },
-    {
-      "when": {
         "facing": "west"
       },
       "apply": {
         "model": "create_elsewhere:block/droneport",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "blaze_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_blaze",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "chorus_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_chorus",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "compass_module": "true"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/droneport/module_compass",
         "y": 270
       }
     }

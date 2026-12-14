@@ -15,12 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Droneport's screen: its drone slots, one slot per module, the packages waiting for a drone and what drones brought in,
- * with the player's inventory below. Wax and drones out flying come along as data slots.
+ * The Droneport's screen: its drone slots, the packages waiting for a drone and what drones brought in, with the
+ * player's inventory below. Wax and drones out flying come along as data slots.
  */
 public class DroneportMenu extends AbstractContainerMenu {
-    // where the slots sit on the screen (the item's top left corner)
-    public static final int DRONES_X = 8, TOP_Y = 20, MODULES_X = 116;
+    // where the slots sit on the screen (the item's top left corner); the drone row is centred
+    public static final int DRONES_X = 53, TOP_Y = 20;
     public static final int WAITING_Y = 66, ARRIVED_Y = 98, INVENTORY_Y = 132;
     private static final int PORT_SLOTS = DroneportInventory.SIZE;
 
@@ -49,8 +49,6 @@ public class DroneportMenu extends AbstractContainerMenu {
         this.blockEntity = blockEntity;
         for (int i = 0; i < DroneportInventory.DRONE_SLOTS; i++)
             addSlot(new DroneSlot(port, DroneportInventory.DRONES + i, DRONES_X + 18 * i, TOP_Y));
-        for (PortModule module : PortModule.values())
-            addSlot(new OneSlot(port, DroneportInventory.slotOf(module), MODULES_X + 18 * module.ordinal(), TOP_Y));
         for (int i = 0; i < DroneportInventory.WAITING_SLOTS; i++)
             addSlot(new Slot(port, DroneportInventory.WAITING + i, 8 + 18 * i, WAITING_Y));
         for (int i = 0; i < DroneportInventory.ARRIVED_SLOTS; i++)
@@ -99,18 +97,6 @@ public class DroneportMenu extends AbstractContainerMenu {
         }
     }
 
-    /** A module slot: takes its own module, one. */
-    private static class OneSlot extends Slot {
-        OneSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 1;
-        }
-    }
-
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
@@ -123,10 +109,6 @@ public class DroneportMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
         } else if (stack.is(ElsewhereItems.WAX_DRONE)) {
             if (!moveItemStackTo(stack, DroneportInventory.DRONES, DroneportInventory.DRONES + DroneportInventory.DRONE_SLOTS, false))
-                return ItemStack.EMPTY;
-        } else if (PortModule.of(stack) != null) {
-            int target = DroneportInventory.slotOf(PortModule.of(stack));
-            if (!moveItemStackTo(stack, target, target + 1, false))
                 return ItemStack.EMPTY;
         } else if (PackageItem.isPackage(stack)) {
             if (!moveItemStackTo(stack, DroneportInventory.WAITING,

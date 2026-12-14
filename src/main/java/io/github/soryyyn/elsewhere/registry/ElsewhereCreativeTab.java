@@ -21,8 +21,7 @@ public final class ElsewhereCreativeTab {
     /** Honey and wax, in the order you use them. */
     public static final List<ItemLike> HONEY = List.of(
         // the Droneport and what goes in it
-        ElsewhereItems.DRONEPORT, ElsewhereItems.WAX_DRONE, ElsewhereItems.BLAZE_MODULE, ElsewhereItems.CHORUS_MODULE,
-        ElsewhereItems.COMPASS_MODULE, ElsewhereItems.BUZZER,
+        ElsewhereItems.DRONEPORT, ElsewhereItems.WAX_DRONE, ElsewhereItems.BUZZER,
         // the wax drones burn
         ElsewhereFluids.MOLTEN_WAX_BUCKET);
 

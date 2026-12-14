@@ -15,13 +15,6 @@ public final class ElsewhereItems {
     public static final BlockItem DRONEPORT = registerBlock("droneport", ElsewhereBlocks.DRONEPORT);
     /** Lives in a Droneport (4 at most) and flies one stack at a time. */
     public static final Item WAX_DRONE = register("wax_drone", properties -> new Item(properties.stacksTo(16)));
-    /** Droneport module: its drones fly into, out of and within the Nether. */
-    public static final Item BLAZE_MODULE = register("blaze_module",
-        properties -> new Item(properties.stacksTo(1).fireResistant()));
-    /** Droneport module: its drones fly into, out of and within the End. */
-    public static final Item CHORUS_MODULE = register("chorus_module", properties -> new Item(properties.stacksTo(1)));
-    /** Droneport module: its drones find players (packages addressed to @Name). */
-    public static final Item COMPASS_MODULE = register("compass_module", properties -> new Item(properties.stacksTo(1)));
     public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
     public static final io.github.soryyyn.elsewhere.ooze.OozeSyringeItem OOZE_SYRINGE = register("ooze_syringe",

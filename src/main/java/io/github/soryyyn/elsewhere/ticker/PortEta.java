@@ -4,7 +4,6 @@ import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.flight.DroneFlight;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.FlightTimes;
@@ -19,8 +18,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * How long a drone takes to bring an order from a stock ticker's network to the player: from the ports next to the
- * network's packagers, the quickest one that can make the trip (it needs a Compass Module, and a Blaze or Chorus Module to cross into the
- * Nether or the End).
+ * network's packagers, the quickest one that can make the trip, in any dimension.
  */
 public final class PortEta {
     private PortEta() {
@@ -28,12 +26,11 @@ public final class PortEta {
 
     /** What stops the quickest port, in order from worst to best. */
     public enum Problem {
-        NO_PORT, NO_DRONE, HATCH_BLOCKED, NO_MODULE, NO_WAX, NONE
+        NO_PORT, NO_DRONE, HATCH_BLOCKED, NO_WAX, NONE
     }
 
-    /** @param needed the module the port lacks for the trip (for NO_MODULE) */
-    public record Estimate(int seconds, Problem problem, PortModule needed) {
-        static final Estimate NO_PORT = new Estimate(0, Problem.NO_PORT, PortModule.COMPASS_MODULE);
+    public record Estimate(int seconds, Problem problem) {
+        static final Estimate NO_PORT = new Estimate(0, Problem.NO_PORT);
     }
 
     public static Estimate forTicker(ServerPlayer player, BlockPos tickerPos) {
@@ -80,17 +77,14 @@ public final class PortEta {
     /** From what is known of the port, also while it is unloaded. */
     public static Estimate estimate(PortDirectory.Entry port, ServerPlayer player) {
         FlightTimes.Trip trip = FlightTimes.plan(port.pos().dimension(), port.launchPoint(),
-            player.level().dimension(), player.position()).toPlayer();
+            player.level().dimension(), player.position());
         List<DroneFlight> out = DroneFlights.get(player.level().getServer()).from(port.pos());
         if (port.drones() == 0 && out.isEmpty())
-            return new Estimate(trip.seconds(), Problem.NO_DRONE, PortModule.COMPASS_MODULE);
+            return new Estimate(trip.seconds(), Problem.NO_DRONE);
         if (port.hatchBlocked())
-            return new Estimate(trip.seconds(), Problem.HATCH_BLOCKED, PortModule.COMPASS_MODULE);
-        PortModule missing = trip.missing(port.modules());
-        if (missing != null)
-            return new Estimate(trip.seconds(), Problem.NO_MODULE, missing);
+            return new Estimate(trip.seconds(), Problem.HATCH_BLOCKED);
         if (port.waxMb() < trip.waxMb(1))
-            return new Estimate(trip.seconds(), Problem.NO_WAX, PortModule.COMPASS_MODULE);
-        return new Estimate(trip.seconds(), Problem.NONE, PortModule.COMPASS_MODULE);
+            return new Estimate(trip.seconds(), Problem.NO_WAX);
+        return new Estimate(trip.seconds(), Problem.NONE);
     }
 }

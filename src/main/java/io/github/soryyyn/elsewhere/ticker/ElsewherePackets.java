@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.ticker;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -31,12 +30,11 @@ public final class ElsewherePackets {
         }
     }
 
-    public record EtaReply(int seconds, PortEta.Problem problem, PortModule needed) implements CustomPacketPayload {
+    public record EtaReply(int seconds, PortEta.Problem problem) implements CustomPacketPayload {
         public static final Type<EtaReply> TYPE = new Type<>(CreateElsewhere.asResource("eta_reply"));
         public static final StreamCodec<ByteBuf, EtaReply> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, EtaReply::seconds,
             ByteBufCodecs.idMapper(i -> PortEta.Problem.values()[i], PortEta.Problem::ordinal), EtaReply::problem,
-            PortModule.STREAM_CODEC, EtaReply::needed,
             EtaReply::new);
 
         @Override
@@ -74,7 +72,7 @@ public final class ElsewherePackets {
             if (context.player().blockPosition().distSqr(request.ticker()) > 64 * 64)
                 return;
             PortEta.Estimate estimate = PortEta.forTicker(context.player(), request.ticker());
-            context.responseSender().sendPacket(new EtaReply(estimate.seconds(), estimate.problem(), estimate.needed()));
+            context.responseSender().sendPacket(new EtaReply(estimate.seconds(), estimate.problem()));
         });
     }
 

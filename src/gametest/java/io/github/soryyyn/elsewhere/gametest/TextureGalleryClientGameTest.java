@@ -13,8 +13,8 @@ import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Mysterious Ooze bucket), Molten Wax still and flowing, the drones (step 3: the Droneport bare and with each module, filling with wax from left to right, the
- * Wax Drone and the module items) and the syringes. Screenshots: everything, each row up close, the full and the
+ * and the Mysterious Ooze bucket), Molten Wax still and flowing, the drones (step 3: five Droneports filling with wax from left to right,
+ * and the Wax Drone) and the syringes. Screenshots: everything, each row up close, the full and the
  * half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
@@ -43,13 +43,11 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 7 " + Y + " 8 create_elsewhere:molten_wax",
                 // step 3, drones: the third row (z 16)
                 "setblock -6 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                "setblock -4 " + row + " 16 create_elsewhere:droneport[facing=south,blaze_module=true]",
-                "setblock -2 " + row + " 16 create_elsewhere:droneport[facing=south,chorus_module=true]",
-                "setblock 0 " + row + " 16 create_elsewhere:droneport[facing=south,compass_module=true]",
-                "setblock 2 " + row + " 16 create_elsewhere:droneport[facing=south,blaze_module=true,chorus_module=true,"
-                    + "compass_module=true]",
-                item(4, row, "wax_drone"), item(6, row, "blaze_module"),
-                item(8, row, "chorus_module"), item(10, row, "compass_module"),
+                "setblock -4 " + row + " 16 create_elsewhere:droneport[facing=south]",
+                "setblock -2 " + row + " 16 create_elsewhere:droneport[facing=south]",
+                "setblock 0 " + row + " 16 create_elsewhere:droneport[facing=south]",
+                "setblock 2 " + row + " 16 create_elsewhere:droneport[facing=south]",
+                item(4, row, "wax_drone"),
                 // the syringes: the fourth row (z 24)
                 item(-4, row, 24, "ooze_syringe")))
                 server.runCommand(command);
@@ -57,9 +55,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Mysterious Ooze bucket"},
                 {4.5, Y, 8.5, "Molten Wax"},
                 {7.5, Y, 8, "Molten Wax flowing"},
-                {-6, row, 16, "Droneport"}, {-4, row, 16, "Blaze Module"}, {-2, row, 16, "Chorus Module"},
-                {0, row, 16, "Compass Module"}, {2, row, 16, "All modules"}, {4, row, 16, "Wax Drone"},
-                {6, row, 16, "Blaze Module item"}, {8, row, 16, "Chorus Module item"}, {10, row, 16, "Compass Module item"},
+                {-6, row, 16, "Droneport"}, {-4, row, 16, "1/4 wax"}, {-2, row, 16, "1/2 wax"},
+                {0, row, 16, "3/4 wax"}, {2, row, 16, "Full"}, {4, row, 16, "Wax Drone"},
                 {-4, row, 24, "Ooze Syringe"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
@@ -98,12 +95,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 21.4, Set.of(), 180, 24, true));
             settle(context);
             context.takeScreenshot("gallery_droneport_row");
-            // the full port with all modules, close, from its front left and from above
+            // the full port, close, from its front left and from above
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 4.3, Y + 1.4,
                 18.6, Set.of(), 140, 22, true));
             settle(context);
             context.takeScreenshot("gallery_droneport_close");
-            // the half-full port with the Chorus Module, close
+            // the half-full port, close
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 1.6,
                 19.2, Set.of(), 180, 30, true));
             settle(context);

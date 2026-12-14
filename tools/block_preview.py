@@ -22,7 +22,7 @@ Each MODEL is a row of the sheet, one picture per view. --views takes names and 
   path/to/model.json                  a model file
   a+b                                 models drawn together, e.g. a block and a part its block entity renders
 
---state picks the variant or the multipart parts, e.g. --state facing=east,compass_module=true.
+--state picks the variant or the multipart parts, e.g. --state facing=east.
 
 Animation, the way a block entity renderer moves its parts: add moves to a model with @, as many as needed, in order.
 Writing an .mp4 or .gif draws --frames pictures (default 40) at --fps (default 20, the game's ticks a second); the

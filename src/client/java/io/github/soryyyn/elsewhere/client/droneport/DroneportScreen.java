@@ -4,7 +4,6 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import java.util.ArrayList;
@@ -27,14 +26,15 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Droneport's screen: the address on top, then its Wax Drones and modules, the wax, the packages waiting for
- * a drone and what drones brought in. Empty drone and module slots show faintly what goes there.
+ * The Droneport's screen: the address on top, then its Wax Drones, the wax, the packages waiting for a drone and
+ * what drones brought in. Empty drone slots show faintly what goes there.
  */
 public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
     public static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/droneport.png");
     private static final int WIDTH = 176, HEIGHT = 214;
     private static final int WAX_X = 8, WAX_Y = 42, WAX_W = 160, WAX_H = 8;
-    private static final int OUT_X = 80, OUT_Y = 20;
+    private static final int OUT_X = DroneportMenu.DRONES_X + 18 * DroneportInventory.DRONE_SLOTS,
+        OUT_Y = DroneportMenu.TOP_Y;
     private static final SpriteId WAX = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
         Identifier.fromNamespaceAndPath("create", "block/honey_still_molten_wax"));
     private static final int LABEL = 0xFF4A3A2A, GHOST = 0x99B89A6A, BLOCKED = 0xFFB0412E;
@@ -108,12 +108,11 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
         super.extractBackground(graphics, mx, my, delta);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, WIDTH, HEIGHT, 256, 256);
         wax(graphics);
-        // what goes in the empty drone and module slots, faintly
+        // what goes in the empty drone slots, faintly
         for (Slot slot : menu.slots) {
-            if (slot.hasItem() || slot.index >= DroneportInventory.WAITING)
+            if (slot.hasItem() || !DroneportInventory.isDrone(slot.index))
                 continue;
-            PortModule module = DroneportInventory.moduleSlot(slot.index);
-            ItemStack ghost = new ItemStack(module != null ? module.item() : ElsewhereItems.WAX_DRONE);
+            ItemStack ghost = new ItemStack(ElsewhereItems.WAX_DRONE);
             int x = leftPos + slot.x, y = topPos + slot.y;
             graphics.item(ghost, x, y);
             graphics.fill(x, y, x + 16, y + 16, GHOST);
@@ -165,11 +164,8 @@ public class DroneportScreen extends AbstractContainerScreen<DroneportMenu> {
             lines.add(Component.translatable("create_elsewhere.goggles.drones_out", menu.dronesOut()));
         else if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()
             && hoveredSlot.index < DroneportInventory.WAITING) {
-            PortModule module = DroneportInventory.moduleSlot(hoveredSlot.index);
-            lines.add(module != null ? module.displayName()
-                : Component.translatable("item.create_elsewhere.wax_drone"));
-            lines.add(Component.translatable(module != null ? "create_elsewhere.droneport.module_slot." + module.getSerializedName()
-                : "create_elsewhere.droneport.drone_slot").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("item.create_elsewhere.wax_drone"));
+            lines.add(Component.translatable("create_elsewhere.droneport.drone_slot").withStyle(ChatFormatting.GRAY));
         } else if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()
             && DroneportInventory.isWaiting(hoveredSlot.index))
             lines.add(Component.translatable("create_elsewhere.droneport.waiting_slot").withStyle(ChatFormatting.GRAY));

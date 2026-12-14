@@ -11,7 +11,7 @@ public final class ElsewhereConfig {
     public static final int OVERWORLD_BASE_TICKS = 40;
     /** ...plus a second for every this many blocks (drones are slower than a train over long distances). */
     public static final int OVERWORLD_BLOCKS_PER_SECOND = 16;
-    /** A trip between two overworld-like dimensions (from mods): no module needed. */
+    /** A trip between two overworld-like dimensions (from mods). */
     public static final int OTHER_DIMENSION_TICKS = FAST_CLOCK ? 200 : 600;
     /** Any trip into, out of or within the Nether. */
     public static final int NETHER_TICKS = FAST_CLOCK ? 200 : 600;

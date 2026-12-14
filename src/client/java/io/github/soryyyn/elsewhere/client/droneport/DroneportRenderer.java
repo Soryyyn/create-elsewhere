@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * What moves in a Droneport: the two hatch flaps swinging up and out, the pad on its spring, the Wax Drone docked on
  * the pad (one is drawn, however many live there), a stack dropped in falling through the hatch, and the wax, seen
  * through the windows (a see-through fluid box from the floor up to the fill level, gliding when it changes, as in
- * Create's tanks). The casing, windows, rim and modules are the block's model; the flaps, pad and spring are partial
+ * Create's tanks). The casing, windows and rim are the block's model; the flaps, pad and spring are partial
  * models in {@code models/block/droneport/}. It runs on the times the server sends ({@link DroneportBlockEntity#pad},
  * {@link DroneportBlockEntity#hatchOpen}), the same clock the drone's path runs on.
  */

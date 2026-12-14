@@ -11,8 +11,6 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.FlightTimes;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,8 +94,6 @@ public class FlightBoardClientGameTest implements FabricClientGameTest {
                 home.setAddress("Home");
                 for (int i = 0; i < 4; i++)
                     home.inventory.putDrone();
-                home.inventory.setItem(DroneportInventory.slotOf(PortModule.COMPASS_MODULE),
-                    new ItemStack(PortModule.COMPASS_MODULE.item()));
                 home.wax().fill(4000);
                 port(level, FAR).setAddress("Far Farm");
                 port(level, NEAR).setAddress("Mill");

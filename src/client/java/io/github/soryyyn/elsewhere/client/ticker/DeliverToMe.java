@@ -99,8 +99,6 @@ public final class DeliverToMe {
             case NO_WAX -> Component.translatable("create_elsewhere.ticker.no_wax_short");
             case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone_short");
             case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked_short");
-            case NO_MODULE -> Component.translatable("create_elsewhere.ticker.no_module_short",
-                Component.translatable("create_elsewhere.module." + reply.needed().getSerializedName() + ".short"));
             case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port_short");
         };
     }
@@ -111,7 +109,6 @@ public final class DeliverToMe {
             case NO_WAX -> Component.translatable("create_elsewhere.ticker.no_wax");
             case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone");
             case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked");
-            case NO_MODULE -> Component.translatable("create_elsewhere.ticker.no_module", reply.needed().displayName());
             case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port");
         };
     }

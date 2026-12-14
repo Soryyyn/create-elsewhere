@@ -9,7 +9,6 @@ import com.mojang.serialization.Codec;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.PortDirectory;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
@@ -80,8 +79,8 @@ public class DroneFlights extends SavedData {
     public void launch(ServerLevel level, DroneportBlockEntity port, ItemStack cargo, String address,
         DroneRoutes.Route route, int ticks) {
         long now = now(level.getServer());
-        DroneFlight flight = new DroneFlight(UUID.randomUUID(), cargo, address, port.globalPos(), port.modules(),
-            route.port(), route.player(), level.dimension(), port.launchPoint(), false, now, now + ticks);
+        DroneFlight flight = new DroneFlight(UUID.randomUUID(), cargo, address, port.globalPos(), route.port(),
+            route.player(), level.dimension(), port.launchPoint(), false, now, now + ticks);
         start(level, port, flight, now);
     }
 
@@ -104,8 +103,8 @@ public class DroneFlights extends SavedData {
      */
     public void launchFetch(ServerLevel level, DroneportBlockEntity port, GlobalPos packager, int ticks) {
         long now = now(level.getServer());
-        DroneFlight flight = new DroneFlight(UUID.randomUUID(), ItemStack.EMPTY, "", port.globalPos(), port.modules(),
-            null, null, level.dimension(), port.launchPoint(), false, now, now + ticks);
+        DroneFlight flight = new DroneFlight(UUID.randomUUID(), ItemStack.EMPTY, "", port.globalPos(), null, null,
+            level.dimension(), port.launchPoint(), false, now, now + ticks);
         flight.pickup = packager;
         start(level, port, flight, now);
     }
@@ -309,10 +308,6 @@ public class DroneFlights extends SavedData {
         if (player == null || player.isSpectator() || player.isRemoved())
             return null;
         ServerLevel level = player.level();
-        FlightTimes.Trip trip = FlightTimes.plan(flight.fromDimension, flight.from, level.dimension(), player.position())
-            .toPlayer();
-        if (!trip.flyableWith(flight.modules))
-            return null;
         return new Destination(level, FlightPath.hoverPoint(player), player);
     }
 
@@ -381,17 +376,18 @@ public class DroneFlights extends SavedData {
         return (flight.id.getMostSignificantBits() & 1) == 0 ? 1 : -1;
     }
 
-    /** What takeoff and landing of a leg share: another dimension, the wings it needs, the coats it wears. */
+    /**
+     * What takeoff and landing of a leg share: another dimension, the coats it wears, and its trail: flames to or from
+     * the Nether, purple sparkles to or from the End.
+     */
     private static int sharedFlags(DroneFlight flight, @Nullable Destination destination) {
         ResourceKey<Level> to = destination == null ? flight.fromDimension : destination.level.dimension();
         int flags = FlightPath.coats(flight.fromDimension, to);
         if (to != flight.fromDimension)
             flags |= FlightPath.OTHER_WORLD;
-        int needs = FlightTimes.plan(flight.fromDimension, flight.from, to,
-            destination == null ? flight.from : destination.pos).needs();
-        if (PortModule.BLAZE_MODULE.in(needs))
+        if (flight.fromDimension == Level.NETHER || to == Level.NETHER)
             flags |= FlightPath.FIRE;
-        if (PortModule.CHORUS_MODULE.in(needs))
+        if (flight.fromDimension == Level.END || to == Level.END)
             flags |= FlightPath.GRAVITY;
         return flags;
     }
@@ -478,8 +474,8 @@ public class DroneFlights extends SavedData {
     }
 
     /**
-     * A drone waiting for the player: it follows them around; after them through a portal if it can fly there, home with
-     * the stack if they left for where it can't or left the game; and it gives them the stack once it has waited long
+     * A drone waiting for the player: it follows them around; after them through a portal, home with the stack if they left
+     * the game or turned spectator; and it gives them the stack once it has waited long
      * enough.
      */
     private void waiting(MinecraftServer server, DroneFlight flight, long now) {
@@ -497,7 +493,7 @@ public class DroneFlights extends SavedData {
             Vec3 here = waitingAt(server, flight);
             flight.waitUntil = 0;
             FlightTimes.Trip on = FlightTimes.plan(flight.fromDimension, here, destination.level.dimension(),
-                destination.pos).toPlayer();
+                destination.pos);
             flight.from = here;
             flight.heading = null;
             flight.leg = null;
@@ -606,12 +602,12 @@ public class DroneFlights extends SavedData {
         // it grabs the stack
         level.playSound(null, at.pos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.6f);
         showCargo(level, flight);
-        DroneRoutes.Route route = DroneRoutes.resolve(server, at, flight.modules, flight.address);
-        FlightTimes.Trip on = route == null ? null : route.trip(at.dimension(), top);
-        if (on == null || !on.flyableWith(flight.modules)) {
+        DroneRoutes.Route route = DroneRoutes.resolve(server, at, flight.address);
+        if (route == null) {
             flyHome(server, flight, at.dimension(), top, now);
             return;
         }
+        FlightTimes.Trip on = route.trip(at.dimension(), top);
         flight.targetPort = route.port();
         flight.targetPlayer = route.player();
         flight.fromDimension = at.dimension();
@@ -629,7 +625,7 @@ public class DroneFlights extends SavedData {
             drone.setCargo(flight.cargo);
     }
 
-    /** Tells the player a drone could not follow them (they went where it can't fly, or out of the game). */
+    /** Tells the player a drone could not follow them (they left the game or turned spectator). */
     private static void turnedBack(MinecraftServer server, DroneFlight flight) {
         ServerPlayer player = flight.targetPlayer == null ? null : server.getPlayerList().getPlayer(flight.targetPlayer);
         if (player != null && !flight.cargo.isEmpty())

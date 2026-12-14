@@ -22,7 +22,6 @@ public final class DroneFlight {
         ItemStack.OPTIONAL_CODEC.optionalFieldOf("cargo", ItemStack.EMPTY).forGetter(f -> f.cargo),
         Codec.STRING.optionalFieldOf("address", "").forGetter(f -> f.address),
         GlobalPos.CODEC.fieldOf("home").forGetter(f -> f.home),
-        Codec.INT.optionalFieldOf("modules", 0).forGetter(f -> f.modules),
         GlobalPos.CODEC.optionalFieldOf("target_port").forGetter(f -> Optional.ofNullable(f.targetPort)),
         UUIDUtil.CODEC.optionalFieldOf("target_player").forGetter(f -> Optional.ofNullable(f.targetPlayer)),
         Level.RESOURCE_KEY_CODEC.fieldOf("from_dimension").forGetter(f -> f.fromDimension),
@@ -32,9 +31,9 @@ public final class DroneFlight {
         Codec.LONG.fieldOf("end").forGetter(f -> f.end),
         GlobalPos.CODEC.optionalFieldOf("pickup").forGetter(f -> Optional.ofNullable(f.pickup)),
         Codec.LONG.optionalFieldOf("wait_until", 0L).forGetter(f -> f.waitUntil)
-    ).apply(i, (id, cargo, address, home, modules, port, player, fromDimension, from, returning, start, end,
+    ).apply(i, (id, cargo, address, home, port, player, fromDimension, from, returning, start, end,
         pickup, waitUntil) -> {
-        DroneFlight flight = new DroneFlight(id, cargo, address, home, modules, port.orElse(null), player.orElse(null),
+        DroneFlight flight = new DroneFlight(id, cargo, address, home, port.orElse(null), player.orElse(null),
             fromDimension, from, returning, start, end);
         flight.pickup = pickup.orElse(null);
         flight.waitUntil = waitUntil;
@@ -47,8 +46,6 @@ public final class DroneFlight {
     /** Where the cargo was addressed, to send it again if the drone brings it back. */
     String address;
     final GlobalPos home;
-    /** The modules of its port when it left (a mask of {@link io.github.soryyyn.elsewhere.droneport.PortModule#bit()}). */
-    final int modules;
     @Nullable GlobalPos targetPort;
     @Nullable UUID targetPlayer;
     /** A packager away from any port the drone flies to first, to pick up a stack there; null once picked up. */
@@ -74,14 +71,13 @@ public final class DroneFlight {
     /** Whether the port this leg ends at has been told to open its hatch for the drone. */
     boolean hatchCalled;
 
-    DroneFlight(UUID id, ItemStack cargo, String address, GlobalPos home, int modules, @Nullable GlobalPos targetPort,
+    DroneFlight(UUID id, ItemStack cargo, String address, GlobalPos home, @Nullable GlobalPos targetPort,
         @Nullable UUID targetPlayer, ResourceKey<Level> fromDimension, Vec3 from, boolean returning, long start,
         long end) {
         this.id = id;
         this.cargo = cargo;
         this.address = address;
         this.home = home;
-        this.modules = modules;
         this.targetPort = targetPort;
         this.targetPlayer = targetPlayer;
         this.fromDimension = fromDimension;

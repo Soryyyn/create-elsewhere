@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The client flies it along the same path itself, between the server's updates: it turns towards where it flies,
  * banks into curves and tips its nose up as it climbs, the stack swings below it, its clockwork ticks, and it leaves a
- * trail (wax drips; flames with Blaze Module, purple sparkles with Chorus Module; a portal swirl where it leaves for
+ * trail (wax drips; flames to or from the Nether, purple sparkles to or from the End; a portal swirl where it leaves for
  * or comes from another dimension).
  */
 public class WaxDrone extends Bee {

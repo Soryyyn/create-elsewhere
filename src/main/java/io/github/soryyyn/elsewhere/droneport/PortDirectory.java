@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerLevel;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import java.util.function.Predicate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.logistics.box.PackageItem;
@@ -31,12 +30,12 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class PortDirectory extends SavedData {
     /**
      * What is known of a port, kept while it is unloaded too: where it is, its address, the logistics network of the
-     * packager next to it, its Wax Drones at home, wax, modules (a mask of {@link PortModule#bit()}) and whether a
-     * block is on its hatch when it last ticked.
+     * packager next to it, its Wax Drones at home, wax and whether a block is on its hatch
+     * when it last ticked.
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, int drones,
                         int waxMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
-                        int modules, boolean hatchBlocked) {
+                        boolean hatchBlocked) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             Codec.STRING.fieldOf("address").forGetter(Entry::address),
@@ -48,19 +47,14 @@ public class PortDirectory extends SavedData {
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
             GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links),
-            Codec.INT.optionalFieldOf("modules", 0).forGetter(Entry::modules),
             Codec.BOOL.optionalFieldOf("hatch_blocked", false).forGetter(Entry::hatchBlocked)
         ).apply(i, Entry::new));
-
-        public boolean has(PortModule module) {
-            return module.in(modules);
-        }
 
         static Entry of(DroneportBlockEntity port, @Nullable Entry before) {
             return new Entry(port.globalPos(), port.ownAddress(), port.acceptsPackages(),
                 Optional.ofNullable(port.network()), port.drones(), port.wax().millibuckets(),
                 port.wax().capacityMillibuckets(), port.launchPoint(), port.packagesWaiting(),
-                links(port, before), port.modules(), port.hatchBlocked());
+                links(port, before), port.hatchBlocked());
         }
 
         /**
@@ -127,11 +121,6 @@ public class PortDirectory extends SavedData {
      * matches, preferring the nearest in the same dimension.
      */
     public Optional<GlobalPos> find(String boxAddress, GlobalPos from) {
-        return find(boxAddress, from, port -> true);
-    }
-
-    /** Like {@link #find(String, GlobalPos)}, preferring ports that are {@code reachable}. */
-    public Optional<GlobalPos> find(String boxAddress, GlobalPos from, Predicate<GlobalPos> reachable) {
         if (boxAddress == null || boxAddress.isBlank())
             return Optional.empty();
         List<GlobalPos> matches = new ArrayList<>();
@@ -140,8 +129,7 @@ public class PortDirectory extends SavedData {
                 && PackageItem.matchAddress(boxAddress, entry.address()))
                 matches.add(entry.pos());
         return matches.stream().min(Comparator
-            .comparing((GlobalPos pos) -> !reachable.test(pos))
-            .thenComparing((GlobalPos pos) -> !pos.dimension().equals(from.dimension()))
+            .comparing((GlobalPos pos) -> !pos.dimension().equals(from.dimension()))
             .thenComparingDouble(pos -> pos.pos().distSqr(from.pos())));
     }
 }

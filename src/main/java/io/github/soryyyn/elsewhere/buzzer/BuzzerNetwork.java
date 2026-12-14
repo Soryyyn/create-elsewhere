@@ -11,7 +11,6 @@ import io.github.soryyyn.elsewhere.flight.DroneFlight;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.DroneRoutes;
 import io.github.soryyyn.elsewhere.droneport.PortDirectory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.ticker.PortEta;
 import java.util.ArrayList;
@@ -67,8 +66,7 @@ public final class BuzzerNetwork {
      * @param distance how far it is from the player in blocks, or -1 in another world
      */
     public record Port(GlobalPos pos, String name, int network, boolean locked, int drones, int out, int waiting,
-                       int waxMb, int capacityMb, int modules, int seconds, PortEta.Problem problem,
-                       PortModule needed, int distance) {
+                       int waxMb, int capacityMb, int seconds, PortEta.Problem problem, int distance) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Port> CODEC = StreamCodec.of((buf, h) -> {
             GlobalPos.STREAM_CODEC.encode(buf, h.pos);
             buf.writeUtf(h.name);
@@ -79,20 +77,16 @@ public final class BuzzerNetwork {
             buf.writeVarInt(h.waiting);
             buf.writeVarInt(h.waxMb);
             buf.writeVarInt(h.capacityMb);
-            buf.writeVarInt(h.modules);
             buf.writeVarInt(h.seconds);
             buf.writeEnum(h.problem);
-            PortModule.STREAM_CODEC.encode(buf, h.needed);
             buf.writeVarInt(h.distance + 1);
         }, buf -> new Port(GlobalPos.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readVarInt() - 1, buf.readBoolean(),
             buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-            buf.readVarInt(), buf.readEnum(PortEta.Problem.class), PortModule.STREAM_CODEC.decode(buf),
-            buf.readVarInt() - 1));
+            buf.readEnum(PortEta.Problem.class), buf.readVarInt() - 1));
 
         /** The port is gone: broken, or never seen. */
         static Port gone(LinkedPort link) {
-            return new Port(link.pos(), link.name(), -1, false, 0, 0, 0, 0, 0, 0, 0, PortEta.Problem.NO_PORT,
-                PortModule.COMPASS_MODULE, -1);
+            return new Port(link.pos(), link.name(), -1, false, 0, 0, 0, 0, 0, 0, PortEta.Problem.NO_PORT, -1);
         }
 
         public boolean isGone() {
@@ -272,7 +266,7 @@ public final class BuzzerNetwork {
                 flights.add(Flight.of(flight, name, now));
             ports.add(new Port(port.pos(), name, network, locked,
                 port.drones(), DroneFlights.get(server).from(port.pos()).size(), port.waiting(), port.waxMb(),
-                port.capacityMb(), port.modules(), eta.seconds(), eta.problem(), eta.needed(), distance));
+                port.capacityMb(), eta.seconds(), eta.problem(), distance));
         }
         List<List<BigItemStack>> stocks = new ArrayList<>();
         int each = networks.isEmpty() ? 0 : MAX_STOCK / networks.size();

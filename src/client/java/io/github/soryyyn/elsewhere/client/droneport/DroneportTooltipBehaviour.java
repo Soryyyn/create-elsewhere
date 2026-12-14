@@ -6,12 +6,11 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.Toolti
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a port: its address, network, whether it is closed, drones home and out, wax and modules. */
+/** Goggles on a port: its address, network, whether it is closed, drones home and out, and wax. */
 public class DroneportTooltipBehaviour extends TooltipBehaviour<DroneportBlockEntity> implements IHaveGoggleInformation {
     public DroneportTooltipBehaviour(DroneportBlockEntity be) {
         super(be);
@@ -42,9 +41,6 @@ public class DroneportTooltipBehaviour extends TooltipBehaviour<DroneportBlockEn
             lang().translate("goggles.drones_out", port.dronesOut()).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         lang().translate("goggles.wax", port.wax().millibuckets(), port.wax().capacityMillibuckets())
             .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        for (PortModule module : PortModule.values())
-            if (port.has(module))
-                lang().add(module.displayName().copy()).style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
         if (port.drones() == 0 && port.dronesOut() == 0)
             lang().translate("goggles.no_drones").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
         return true;

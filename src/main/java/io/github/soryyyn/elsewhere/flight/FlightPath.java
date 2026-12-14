@@ -39,9 +39,9 @@ public final class FlightPath {
     public static final int FADE_OUT = 8;
     /** The drone flies to or from another dimension: a portal swirl where it goes out of or comes into sight. */
     public static final int OTHER_WORLD = 16;
-    /** Blaze Module carry it: a trail of small flames. */
+    /** To or from the Nether: a trail of small flames. */
     public static final int FIRE = 32;
-    /** Chorus Module carry it: a trail of purple sparkles. */
+    /** To or from the End: a trail of purple sparkles. */
     public static final int GRAVITY = 64;
     /** Where in the flags the coat ({@link DroneCoat}) of the world the drone flies from is, and of the one it flies to. */
     private static final int COAT_FROM = 7, COAT_TO = 9, COAT_BITS = 3;

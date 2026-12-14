@@ -30,7 +30,6 @@ import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
 import io.github.soryyyn.elsewhere.droneport.PortDirectory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.buzzer.BuzzerItem;
 import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -82,9 +81,9 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Droneport end to end: Wax Drones and modules go in (and show on the port), wax goes in, the screen names
- * the port, and drones fly one stack each: to another port (a package bigger than the drones waits for them), back home
- * when that port is full, to the player (with Compass Module), into the Nether (with Blaze Module). Then the
+ * The Droneport end to end: Wax Drones go in, wax goes in, the screen names the port, and drones fly one stack each:
+ * to another port (a package bigger than the drones waits for them), back home when that port is full, to the player
+ * and into the Nether (no port needs more than drones and wax for that). Then the
  * stock ticker's "@" button, the Buzzer, a redstone requester, a pickup from a far packager, redstone closing a
  * port, goggles, the screen with everything in it and breaking a port. Screenshots along the way.
  */
@@ -122,7 +121,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                     && main.wax().capacityMillibuckets() == DroneportBlockEntity.WAX_MB, "a new port is empty");
             });
 
-            // in survival: drones move in (4 at most), wax from a bottle, each module fits its slot once and shows
+            // in survival: drones move in (4 at most), wax from a bucket, not honey
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.SURVIVAL);
                 ItemStack drones = new ItemStack(ElsewhereItems.WAX_DRONE, 6);
@@ -142,16 +141,6 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 use(s, MAIN, new ItemStack(Items.HONEY_BOTTLE), Direction.UP);
                 check(port(s, MAIN).wax().millibuckets() == 1000, "honey doesn't go in: " + port(s, MAIN).wax().millibuckets());
 
-                for (PortModule module : PortModule.values()) {
-                    ItemStack item = new ItemStack(module.item());
-                    InteractionResult fitted = use(s, STORAGE, item, Direction.UP);
-                    check(fitted.consumesAction() && item.isEmpty() && port(s, STORAGE).has(module)
-                        && s.overworld().getBlockState(STORAGE).getValue(module.property()),
-                        module + " fits and shows on the port");
-                    ItemStack again = new ItemStack(module.item());
-                    use(s, STORAGE, again, Direction.UP);
-                    check(again.getCount() == 1, module + " fits only once");
-                }
                 // a named name tag names a port
                 ItemStack tag = new ItemStack(Items.NAME_TAG);
                 tag.set(DataComponents.CUSTOM_NAME, Component.literal("Storage"));
@@ -160,7 +149,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 player(s).setGameMode(GameType.CREATIVE);
                 player(s).getInventory().clearContent();
             });
-            shot(context, server, "port_modules", new Vec3(22.6, Y1, 3.1), new Vec3(20.5, Y1 + 0.7, 0.5));
+            shot(context, server, "port_named", new Vec3(22.6, Y1, 3.1), new Vec3(20.5, Y1 + 0.7, 0.5));
 
             // the screen: an empty hand opens it, the address typed in names the port
             // (within reach: the menu closes when the player is too far from the port)
@@ -244,22 +233,15 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 "once there is room, they go again");
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 0, 200, "the drone is back home");
 
-            // to the player: not without Compass Module
+            // to the player: any port finds them
             server.runOnServer(s -> {
                 look(player(s), new Vec3(10.5, Y1, 12.5), new Vec3(10.5, Y + 12, 6));
                 port(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.DIAMOND, 3)),
                     "@" + player(s).getGameProfile().name()));
-            });
-            context.waitTicks(40);
-            server.runOnServer(s -> {
-                check(DroneFlights.get(s).size() == 0 && port(s, MAIN).packagesWaiting() == 1,
-                    "no drone flies to a player without Compass Module");
                 PortEta.Estimate eta = PortEta.estimate(port(s, MAIN), player(s));
-                check(eta.problem() == PortEta.Problem.NO_MODULE && eta.needed() == PortModule.COMPASS_MODULE,
-                    "the time shown asks for Compass Module: " + eta);
-                use(s, MAIN, new ItemStack(ElsewhereItems.COMPASS_MODULE), Direction.UP);
+                check(eta.problem() == PortEta.Problem.NONE, "the time shown is the trip's: " + eta);
             });
-            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "with them, a drone leaves for the player");
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "a drone leaves for the player");
             waitUntil(context, server, s -> !s.overworld().getEntitiesOfClass(WaxDrone.class,
                 new AABB(new BlockPos(10, Y1, 12)).inflate(3, 5, 3)).isEmpty(), 160, "drone comes down to the player");
             // the drone flies to the player, so the camera stays where the player stands
@@ -394,7 +376,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 "both drones fly home");
             server.runOnServer(s -> player(s).getInventory().setSelectedSlot(0));
 
-            // into the Nether, to a port nobody is near: not without Blaze Module
+            // into the Nether, to a port nobody is near
             server.runOnServer(s -> {
                 ServerLevel nether = s.getLevel(Level.NETHER);
                 nether.getChunk(NETHER);
@@ -407,11 +389,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 port(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.GOLD_INGOT, 5)), "Fortress"));
                 look(player(s), new Vec3(2.6, Y1 + 0.6, 2.6), new Vec3(0.5, Y1 + 1.4, 0.5));
             });
-            context.waitTicks(40);
-            server.runOnServer(s -> check(DroneFlights.get(s).size() == 0 && port(s, MAIN).packagesWaiting() == 1,
-                "no drone flies to the Nether without Blaze Module: flights " + DroneFlights.get(s).size()));
-            server.runOnServer(s -> use(s, MAIN, new ItemStack(ElsewhereItems.BLAZE_MODULE), Direction.UP));
-            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "with them, a drone leaves for the Nether");
+            waitUntil(context, server, s -> DroneFlights.get(s).size() == 1, 260, "a drone leaves for the Nether");
             long[] left = new long[2];
             server.runOnServer(s -> {
                 left[0] = DroneFlights.now(s);
@@ -481,11 +459,6 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 "@ button addresses the order to me: " + shown[0]);
             context.takeScreenshot("ticker_no_drone");
             server.runOnServer(s -> port(s, SHOP_PORT).inventory.putDrone());
-            context.waitTicks(30);
-            String needs = context.computeOnClient(mc -> DeliverToMe.lastText());
-            check(needs.contains("Compass Module"), "screen says the port needs Compass Module: " + needs);
-            context.takeScreenshot("ticker_no_module");
-            server.runOnServer(s -> fit(port(s, SHOP_PORT), PortModule.COMPASS_MODULE));
             context.waitTicks(30);
             context.takeScreenshot("ticker");
             String eta = context.computeOnClient(mc -> DeliverToMe.lastText());
@@ -692,13 +665,12 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> DroneFlights.get(s).size() == 0 && arrived(port(s, STORAGE), Items.STICK) == 1,
                 600, "the stick reaches Storage and the drone is home");
 
-            // goggles on the main port: drones, wax, modules
+            // goggles on the main port: drones, wax
             List<String> goggles = context.computeOnClient(mc -> gogglesOn(mc, MAIN));
             check(goggles.stream().anyMatch(l -> l.contains("Drones home:"))
-                && goggles.stream().anyMatch(l -> l.contains("Wax:"))
-                && goggles.stream().anyMatch(l -> l.contains("Compass Module")), "goggles on the port " + goggles);
+                && goggles.stream().anyMatch(l -> l.contains("Wax:")), "goggles on the port " + goggles);
 
-            // the screen with everything in it: drones, modules, wax, a package waiting, what arrived
+            // the screen with everything in it: drones, wax, a package waiting, what arrived
             server.runOnServer(s -> {
                 DroneportBlockEntity storage = port(s, STORAGE);
                 storage.wax().fill(2600);
@@ -713,19 +685,17 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             String slots = context.computeOnClient(mc -> {
                 if (!(mc.player.containerMenu instanceof DroneportMenu menu))
                     return "no menu";
-                int drones = 0, modules = 0;
+                int drones = 0;
                 for (int slot = DroneportInventory.DRONES; slot < DroneportInventory.WAITING; slot++)
                     if (menu.getSlot(slot).getItem().is(ElsewhereItems.WAX_DRONE))
                         drones++;
-                    else if (!menu.getSlot(slot).getItem().isEmpty())
-                        modules++;
-                return drones + " drones, " + modules + " modules, " + menu.waxMb() + " mB";
+                return drones + " drones, " + menu.waxMb() + " mB";
             });
-            check(slots.equals("4 drones, 3 modules, 2600 mB"), "the screen shows the port: " + slots);
+            check(slots.equals("4 drones, 2600 mB"), "the screen shows the port: " + slots);
             context.takeScreenshot("droneport_screen");
             context.runOnClient(mc -> mc.player.closeContainer());
 
-            // breaking a port drops its drones, modules and packages
+            // breaking a port drops its drones and packages
             server.runOnServer(s -> {
                 port(s, MAIN).inventory.wait(box(List.of(new ItemStack(Items.APPLE)), "Nowhere"));
                 s.overworld().destroyBlock(MAIN, false);
@@ -735,8 +705,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
                 List<ItemEntity> drops = s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(MAIN).inflate(3));
                 // packages drop as Create's package entities, not item entities
                 int boxes = s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(MAIN).inflate(3)).size();
-                check(drops.stream().anyMatch(e -> e.getItem().is(ElsewhereItems.WAX_DRONE))
-                    && drops.stream().anyMatch(e -> e.getItem().is(ElsewhereItems.COMPASS_MODULE)) && boxes == 1,
+                check(drops.stream().anyMatch(e -> e.getItem().is(ElsewhereItems.WAX_DRONE)) && boxes == 1,
                     "breaking the port drops what it held: " + drops.stream().map(e -> e.getItem().toString()).toList()
                     + ", packages " + boxes);
             });
@@ -804,10 +773,6 @@ public class DroneportClientGameTest implements FabricClientGameTest {
         ItemStack box = PackageItem.containing(stacks);
         PackageItem.addAddress(box, address);
         return box;
-    }
-
-    private static void fit(DroneportBlockEntity port, PortModule module) {
-        port.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
     }
 
     /** How many of {@code item} are in the port's arrived slots. */

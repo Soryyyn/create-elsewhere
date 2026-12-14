@@ -5,8 +5,6 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.flight.DroneFlight;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.DroneportInventory;
-import io.github.soryyyn.elsewhere.droneport.PortModule;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.flight.WaxDrone;
 import java.util.ArrayList;
@@ -86,8 +84,6 @@ public class FlightLookClientGameTest implements FabricClientGameTest {
                 home.setAddress("Home");
                 for (int i = 0; i < 4; i++)
                     home.inventory.putDrone();
-                for (PortModule module : PortModule.values())
-                    home.inventory.setItem(DroneportInventory.slotOf(module), new ItemStack(module.item()));
                 home.wax().fill(4000);
                 port(s.overworld(), FAR).setAddress("Far");
                 port(s.getLevel(Level.NETHER), NETHER).setAddress("Fortress");

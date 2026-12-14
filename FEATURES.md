@@ -9,13 +9,13 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 - **Droneport.** One block of brass casing (its front faces you when placed), with a slim window in each side: you
   see the wax filling up (gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
-  hatch, two brass flaps, with the modules plugged into the rim round it. It houses up to 4 Wax Drones and holds
+  hatch, two brass flaps, in a rim. It houses up to 4 Wax Drones and holds
   4000 mB of wax; more throughput means more Droneports.
-  Use it with an empty hand to open its screen: the address on top, the drone and module slots (empty ones show
+  Use it with an empty hand to open its screen: the address on top, the drone slots (empty ones show
   faintly what goes there), the wax, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
   Type the port's address there, or name it with a name tag (or place a port item renamed in an anvil). Its network
   is the one of the Stock Link on the packager next to it. Goggles show the address, network, drones home and out,
-  wax and modules. Breaking it drops everything in it.
+  and wax. Breaking it drops everything in it.
 - **Launch and landing.** To send a drone the hatch opens, the pad lifts it out of the wax, dripping, and a spring pops
   it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
   over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
@@ -27,12 +27,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and
   you see the stack it carries hanging below it. It ticks as it buzzes, and wax drips off it. Docked in its port, it
   sits on the pad with its wings folded. Back from a trip, a drone rests 10 s before it flies again.
-- **Modules.** The Droneport's upgrades: brass plugs, one in each module slot. Use one on the Droneport (or put it in
-  its slot) and it plugs into the rim on top (Blaze left, Chorus at the back, Compass right). They count for every drone of that port. Take one out in the
-  screen.
-  - **Blaze Module** (2 brass sheets, 2 magma cream): drones fly to and from the Nether.
-  - **Chorus Module** (2 brass sheets, 2 phantom membranes, popped chorus fruit): drones fly to and from the End.
-  - **Compass Module** (2 iron nuggets, a compass): drones find players, so the port sends to `@PlayerName`.
+- **Anywhere.** Every Droneport flies into, out of and within the Nether, the End and other dimensions, and delivers
+  to players (`@PlayerName`), with nothing more than drones and wax.
 - **Wax.** Wax Drones burn Molten Wax: pipe it in, or empty a Molten Wax bucket on the port (honey doesn't go in).
   Every flight costs wax.
 - **Recipe.** 2 brass sheets, a precision mechanism, 2 framed glass, a fluid tank and a brass casing: drones that
@@ -43,9 +39,9 @@ All Rights Reserved. The models and textures in here are placeholders.
   packager that holds part of it: for a package waiting at a packager on the port's network that no port is next
   to, the port sends a drone there for each stack, and it flies on from there.
   - Address a package to another port's address (`*` wildcards work as in Create). If several ports match, it
-    goes to one the sending port's modules reach, then the nearest in the same dimension.
-  - Address it to `@PlayerName` to send it to a player (needs a Compass Module). Ports only send to players, never
-    take from them. A player who moved to a dimension the drone can't reach gets nothing: the drone takes it back.
+    goes to the nearest in the same dimension, then to one in another dimension.
+  - Address it to `@PlayerName` to send it to a player, in any dimension. Ports only send to players, never take from
+    them. A player who goes offline or turns spectator before the drone arrives gets nothing: the drone takes it back.
 - **Flight.** A drone grows out of the port as wax and sets into brass, loops once around it while climbing and flies
   off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
   wax dripping, buzzing (softly while it hovers). Every drone flies its own shape, up to 15% higher or lower and wider
@@ -56,8 +52,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   so a glance round as it comes in doesn't swing its way in. Once there it holds still while they look around, so it
   is easy to click; it follows only once they walk off, trailing well behind. After 20 seconds the drone puts the stack in the player's inventory itself (at their feet if it is full).
   Only its own port takes a drone in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
-  further away it goes out of sight in the sky in between. Drones from a port with a Blaze Module leave a trail of small
-  flames, with a Chorus Module purple sparkles, and a portal swirl opens where a drone leaves for or comes from another
+  further away it goes out of sight in the sky in between. Drones flying to or from the Nether leave a trail of small
+  flames, to or from the End purple sparkles, and a portal swirl opens where a drone leaves for or comes from another
   dimension (to or from the Nether mostly flames). Growing and
   shrinking (out of its port, into it, into the sky or a portal) eases in and out hard.
   - **Coats.** In the Nether a drone's brass glows red hot, in the End it is purpur. Going through a portal it changes
@@ -81,9 +77,9 @@ All Rights Reserved. The models and textures in here are placeholders.
   - **Order tab:** one stock of every linked port's network together (two ports on the same network count it once),
     the order, all their wax and drones, and Send to me with the flight time. You order items, not ports: each stack
     comes from the nearest port that has it and can fly to you, same dimension first; if one doesn't have enough, the
-    next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no Compass
-    Module, no Blaze or Chorus Module for the dimension you're in, no drone, the port is gone or locked).
-  - **Ports tab:** every linked port with its name, distance (or dimension), modules, wax and drones, and a cross to
+    next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no drone, the
+    hatch is blocked, the port is gone or locked).
+  - **Ports tab:** every linked port with its name, distance (or dimension), wax and drones, and a cross to
     unlink it from afar (or right click the row); hover a row for all of it.
   - **In flight tab:** every drone of the linked ports that is out, to anyone: what it carries, from which port to
     where (a port, a player, a packager to fetch from, or home), and when it gets there or that it waits.
@@ -177,20 +173,20 @@ A flight is a visible takeoff, a timer, and a visible landing, flown at the dron
 than the drone takes to be seen taking off and landing (about 7 s to 9 s). A drone arriving at a port nobody is near still
 delivers: the port's chunk is loaded for a moment.
 
-| Trip | Time | Wax | Needs |
-|---|---|---|---|
-| Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks | - |
-| Into, out of or within the Nether | 30 s | 500 mB | Blaze Module |
-| Into, out of or within the End | 40 s | 500 mB | Chorus Module |
-| Between two other dimensions (mods) | 30 s | 500 mB | - |
-| To a player | as above | as above | Compass Module too |
+| Trip | Time | Wax |
+|---|---|---|
+| Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks |
+| Into, out of or within the Nether | 30 s | 500 mB |
+| Into, out of or within the End | 40 s | 500 mB |
+| Between two other dimensions (mods) | 30 s | 500 mB |
+| To a player | as above | as above |
 
 On top of the trip, the stack the drone carries costs 25 mB. Over long distances drones are slower than a train (about
 16 blocks a second against a train's 28) but need no track: trains win long hauls, drones win short trips and orders
 to yourself.
 
-After delivering, the drone flies home the same way. If it can't deliver, because the player went offline or somewhere
-the drone can't fly, or the port is full, closed or gone, it brings the stack back (and tells the player): it waits in
+After delivering, the drone flies home the same way. If it can't deliver, because the player went offline or turned spectator,
+or the port is full, closed or gone, it brings the stack back (and tells the player): it waits in
 the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the wax of both legs. Back home, a drone
 rests 10 s before it flies again.
 
@@ -207,9 +203,6 @@ The numbers are in `ElsewhereConfig`.
   not them), the textures from `tools/droneport_textures.py` (which keeps a repainted one unless `--force`). The
   models face north; the blockstate turns them. The renderer draws the wax inside the walls, from the floor (y 2) up to
   the rim (y 14), and the docked drone on the pad.
-- Modules in the port: `models/block/droneport/module_{blaze,chorus,compass}.json` (parts of the multipart), plugs in
-  the rim, with `textures/block/droneport_module_{blaze,chorus,compass}.png` (the top at x/y 4-7, rows 0-1 the sides).
-  The module items: `textures/item/{blaze,chorus,compass}_module.png`, from `tools/droneport_textures.py` too.
 - Wax Drone: `textures/item/wax_drone.png`; the Droneport screen: `textures/gui/droneport.png` (176x214 of a 256x256
   sheet; the slots sit where `DroneportMenu` puts them). Both written by `tools/drone_textures.py`.
 - The flying Wax Drone is the vanilla bee recoloured as the game loads (`WaxDroneTextures`): every vanilla
@@ -242,7 +235,7 @@ The numbers are in `ElsewhereConfig`.
   for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites (tab and open
   tab, Send to me hovered, the network lights, a Ports tab row's wax plate and its unlink cross), listed at the top of
   the tool, used by `BuzzerScreen`. The screen draws the rest: the Molten Wax in the tank, moving as in the world, the
-  drop running down the frame, a Wax Drone on a pad (sitting still when none are at home) and the ports' modules.
+  drop running down the frame, a Wax Drone on a pad (sitting still when none are at home).
 - Molten Wax: the fluid is Create's honey recoloured as the game loads (`paletted_permutations`): palette
   `textures/palettes/molten_wax.png`, written by `tools/wax_palette.py`. Bucket: `textures/item/molten_wax_bucket.png`,
   a placeholder recoloured from Create's honey bucket.
