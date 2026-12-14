@@ -169,6 +169,10 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   come back, the Slime Sheets are gone.
 - **By hand.** A basin clicked with an Empty Gel Cube fills it with a bucket; clicked with a filled one, it takes a
   bucket. (Create's fluid tanks take clicks in creative only.)
+- **Look.** The fluid, in its own texture and colour, inside a see-through slime skin with copper bars on its edges,
+  filled as high as the cube is full for its size. It is as big as its size (an empty one is small) and wobbles
+  outside the inventory: on a belt, a depot, the ground, in the hand. Create stands it upright on belts and depots,
+  as it does buckets.
 - How Create sees it: `GelCubeFluidInventory`, put in Create's own list of fluid items (`AllFluidItemInventory`), as
   a bucket is. The fluid is in the `create_sticky:gel_contents` component: the fluid, its components (a potion's
   effect) and the buckets.
@@ -241,10 +245,11 @@ The numbers are in `StickyConfig`.
   controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 - Grease Syringe: `textures/item/grease_syringe.png` (one texture; the bar shows how full it is).
 - Ooze Syringe: `textures/item/ooze_syringe.png`.
-- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the ooze palette). Gel Cube (empty and
-  filled for now): `models/item/gel_cube.json`, a see-through skin (`textures/block/gel_cube_skin.png`, the vanilla
-  slime's face in the ooze palette) inside 12 copper bars (Create's copper casing). `tools/gel_textures.py` writes
-  both textures.
+- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the ooze palette). Gel Cube: drawn in code
+  (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
+  `textures/block/gel_cube_skin.png` (the vanilla slime's face in the ooze palette, see-through), the 12 bars on its
+  edges use the top row of Create's copper casing, the fluid its own still texture. `models/item/gel_cube.json` only
+  sets its size on depots, belts and the ground. `tools/gel_textures.py` writes the skin and the Slime Sheet.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Ooze
   copies: `textures/entity/ooze_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an ooze
   pixel is a pixel of the mob (keep it see-through). Placeholders from

@@ -200,6 +200,9 @@ public class GelCubeClientGameTest implements FabricClientGameTest {
             });
             shot(context, server, "gel_cubes", Vec3.atBottomCenterOf(SHOWCASE).add(3, 0.6, 3.2),
                 Vec3.atCenterOf(SHOWCASE.east(3)));
+            // close: the small water and medium lava cube
+            shot(context, server, "gel_cubes_close", new Vec3(SHOWCASE.getX() + 3.5, Y1 - 0.2, SHOWCASE.getZ() + 1.7),
+                new Vec3(SHOWCASE.getX() + 3.5, Y1 + 0.95, SHOWCASE.getZ() + 0.5));
             context.runOnClient(mc -> mc.gui.setScreen(
                 new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
             context.waitTicks(5);

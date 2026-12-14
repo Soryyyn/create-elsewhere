@@ -67,6 +67,10 @@ public class CreateStickyClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == StickyFluids.MYSTERIOUS_OOZE || fluid == StickyFluids.FLOWING_MYSTERIOUS_OOZE ? ooze : model);
         AllFluidConfigs.fog(StickyFluids.MYSTERIOUS_OOZE, ARGB.vector3fFromRGB24(0x5BA755), () -> 1 / 8f);
+        // Gel Cubes: drawn in code, with their fluid inside (items/gel_cube.json)
+        net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(
+            io.github.soryyyn.sticky.client.ooze.GelCubeRenderer.ID,
+            io.github.soryyyn.sticky.client.ooze.GelCubeRenderer.Unbaked.MAP_CODEC);
         // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's ooze, its shaft, its goggles
         io.github.soryyyn.sticky.client.ooze.SampledMarks.register();
         // greased machines sparkle a lot more while a Grease Syringe is held
