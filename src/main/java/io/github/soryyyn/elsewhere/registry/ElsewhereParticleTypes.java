@@ -20,6 +20,12 @@ public final class ElsewhereParticleTypes {
     /** A speck of Gloam rising slowly: round an Abyssal Pulley's hose, into a pool, where a block of Gloam vanishes. */
     public static final SimpleParticleType GLOAM_RISE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_rise"), FabricParticleTypes.simple(false));
+    /** A drop of Gloam that comes out of a pool and floats back up into it. */
+    public static final SimpleParticleType GLOAM_DRIP = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_drip"), FabricParticleTypes.simple(false));
+    /** A strand of Gloam from one spot of a pool to another, through the air below. */
+    public static final SimpleParticleType GLOAM_ARC = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_arc"), FabricParticleTypes.simple(false));
 
     private ElsewhereParticleTypes() {
     }
