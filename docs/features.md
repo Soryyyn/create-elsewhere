@@ -151,8 +151,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   - **What comes:** only packages addressed to `@YourName` in a Rift on that frequency that may send. A package for a
     player who is offline, a spectator or without an Anchor on the frequency waits in the Rift, and the others go past
     it. Nothing else on the frequency ever reaches a player.
-  - **How it comes:** a round rift opens on the floor in front of you, and the package is pushed up out of it, dark
-    under a hill of Gloam, and floats over it. Without a floor within two blocks it waits. Right click takes it, and the rift closes; after 20 seconds it goes into your
+  - **How it comes:** a round rift opens on the floor in front of you, and the package rises out of it, dark
+    and with rings round it, and floats over it. Without a floor within two blocks it waits. Right click takes it, and the rift closes; after 20 seconds it goes into your
     inventory by itself, or keeps floating while that is full. It stays yours over a logout, a death, a change of
     dimension and a restart of the server. Numbers: `ElsewhereConfig.ANCHOR_*`.
   - **Order screen:** use the Anchor in the air. The Order tab shows the stock of every Create stock network that has

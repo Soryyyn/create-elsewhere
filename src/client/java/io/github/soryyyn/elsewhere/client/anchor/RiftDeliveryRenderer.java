@@ -35,7 +35,7 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
     /** How far a package turns on its way out, in degrees. */
     private static final float SPIN = 300;
     private static final float PIXEL = 1 / 16f;
-    private static final RiftPassing.Pool PASSING = new RiftPassing.Pool(0.5f, RiftDelivery.POOL_RADIUS * 16 - 1.5f);
+    private static final RiftPassing.Pool PASSING = new RiftPassing.Pool(0.5f, RiftDelivery.POOL_RADIUS * 16);
     /** Blocks the pool can reach along each side. */
     private static final int FLOORS = 3;
 
@@ -132,7 +132,7 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         if (state.box != null)
             state.box.submit(poseStack, collector);
         if (state.passing != null)
-            state.passing.submit(poseStack, collector, camera);
+            state.passing.submit(poseStack, collector);
     }
 
     /** The pixels lie on those of the blocks under them. */
