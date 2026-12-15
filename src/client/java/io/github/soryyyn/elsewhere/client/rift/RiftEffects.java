@@ -5,6 +5,7 @@ import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.client.rift.RiftPackage.Pose;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
@@ -29,14 +30,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     public static final BehaviourType<RiftEffects> TYPE = new BehaviourType<>();
-    private static final int APPEAR_TICKS = 6, RING_TICKS = 16;
+    private static final int LEAVE_TICKS = 6, DIVE_TICKS = 10, RING_TICKS = 16;
     /** In degrees, over the whole way in or out, the way the pool turns. */
     private static final float SPIN = -300;
     /** How long a package on its way in takes to reach the middle. */
     private static final int CENTRED_TICKS = 11;
     /** How long a package that fell in takes to float to the middle, and to lose the speed it fell with. */
-    private static final int SETTLE_TICKS = 14, PLUNGE_TICKS = 11;
+    private static final int SETTLE_TICKS = ElsewhereConfig.RIFT_SETTLE_TICKS, PLUNGE_TICKS = 11;
     private static final double MAX_SPEED = 16;
+    /** How far from the middle packages wait while another goes through, along both sides, in pixels. */
+    private static final double ASIDE = 15;
     private static final int SPECK_TICKS = 8, COMET_TICKS = 34;
     /** How high the middle of a hovering package is, in pixels. */
     private static final float HOVERING = 22;
@@ -109,10 +112,17 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         }
     }
 
+    /** A package that fell in while another was there, over the corner of the pool it waits at. */
+    private record Waiting(Moving moving, Vec3 corner) {
+    }
+
+    private final List<Waiting> waiting = new ArrayList<>();
     private final List<Moving> sinking = new ArrayList<>();
     private @Nullable Moving rising;
     /** Taken out, or making room for the next one to arrive. */
     private @Nullable Moving leaving;
+    /** Whether the one leaving stays in the Rift: it dives into the pool and comes up again when its turn comes. */
+    private boolean dives;
     private @Nullable Moving resting;
     private boolean restingFell;
     private int ticks;
@@ -163,10 +173,13 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         List<Shape> shapes = new ArrayList<>();
         for (Moving in : sinking)
             shapes.add(new Shape(in.stack, Way.IN, now - in.since, sinkingPose(in, now - in.since)));
+        for (Waiting next : waiting)
+            shapes.add(new Shape(next.moving.stack, Way.NONE, now, fallenPose(next.moving, next.corner, now)));
         if (leaving != null) {
-            float left = 1 - done(leaving, now, APPEAR_TICKS);
-            shapes.add(new Shape(leaving.stack, Way.NONE, now,
-                leaving.pose(leaving.from, leaving.turn, leaving.size * left, now)));
+            float gone = done(leaving, now, LEAVE_TICKS);
+            shapes.add(new Shape(leaving.stack, Way.NONE, now, dives
+                ? leaving.pose(dived(leaving.from, Mth.smoothstep(gone)), leaving.turn, leaving.size, now)
+                : leaving.pose(leaving.from, leaving.turn, leaving.size * (1 - gone), now)));
         }
         if (rising != null)
             shapes.add(new Shape(rising.stack, Way.OUT, now - rising.since, risingPose(rising, now - rising.since)));
@@ -202,16 +215,24 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
 
     private Pose restingPose(Moving moving, float now) {
         if (!restingFell)
-            return moving.pose(hovering(now), 0, overshoot(done(moving, now, APPEAR_TICKS)), now);
+            return moving.pose(dived(hovering(now), square(1 - done(moving, now, DIVE_TICKS))), 0, 1, now);
+        return fallenPose(moving, Vec3.ZERO, now);
+    }
+
+    /** It floats to where it hovers, {@code off} from the middle. */
+    private static Pose fallenPose(Moving moving, Vec3 off, float now) {
         float done = Mth.smoothstep(done(moving, now, SETTLE_TICKS));
-        return moving.pose(moving.carriedTo(now).lerp(hovering(now), done), moving.turnedTo(now),
+        return moving.pose(moving.carriedTo(now).lerp(hovering(now).add(off), done), moving.turnedTo(now),
             Mth.lerp(done, moving.size, 1), now);
     }
 
-    /** From 0 to 1, a tenth too far on the way. */
-    private static float overshoot(float done) {
-        float left = done - 1;
-        return 1 + 2.7f * left * left * left + 1.7f * left * left;
+    /** @param deep 0 is at {@code pos}, 1 out of sight under the pool */
+    private static Vec3 dived(Vec3 pos, float deep) {
+        return new Vec3(pos.x, Mth.lerp(deep, pos.y, PASSING.height() - RiftPassing.UNDER), pos.z);
+    }
+
+    private static float square(float part) {
+        return part * part;
     }
 
     @Override
@@ -225,6 +246,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             startRipple(0, Vec3.ZERO, VIOLET, false);
         wasOpen = open;
         tickPassing(level);
+        tickWaiting();
         tickResting();
         if (!open)
             return;
@@ -241,13 +263,29 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         if (seenLandings >= 0 && landings != seenLandings && sent != null) {
             Moving fell = fell(level, sent);
             startRipple(0, fell.from, VIOLET, true);
-            if (resting == null && rising == null) {
+            Vec3 corner = freeCorner(fell.from);
+            if (resting == null && rising == null && sinking.isEmpty()) {
                 resting = fell;
                 restingFell = true;
-            } else
+            } else if (corner != null)
+                waiting.add(new Waiting(fell, corner));
+            else
                 sinking.add(fell);
         }
         seenLandings = landings;
+    }
+
+    /** The corner nearest to {@code from} that no package waits at, or null. */
+    private @Nullable Vec3 freeCorner(Vec3 from) {
+        Vec3 nearest = null;
+        for (int x = -1; x <= 1; x += 2)
+            for (int z = -1; z <= 1; z += 2) {
+                Vec3 corner = new Vec3(x * ASIDE, 0, z * ASIDE);
+                if (waiting.stream().noneMatch(other -> other.corner.equals(corner)) && (nearest == null
+                    || corner.distanceToSqr(from) < nearest.distanceToSqr(from)))
+                    nearest = corner;
+            }
+        return nearest;
     }
 
     private Moving fell(ClientLevel level, RiftLanding sent) {
@@ -286,6 +324,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     private void startPassing(ClientLevel level) {
         int passes = blockEntity.passes();
         if (seenPasses >= 0 && passes != seenPasses) {
+            risen();
             if (blockEntity.passingIn()) {
                 sinking.add(resting == null ? still(blockEntity.passing(), hovering(ticks), 0, 1) : goOn(resting));
                 for (int delay : new int[] {0, 4, 8})
@@ -307,12 +346,29 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             if (ticks - in.since == RiftPassing.GONE_TICK)
                 startRings(level, 0);
         sinking.removeIf(in -> ticks - in.since >= RiftPassing.IN_TICKS);
-        if (leaving != null && ticks - leaving.since >= APPEAR_TICKS)
+        if (leaving != null && ticks - leaving.since >= LEAVE_TICKS)
             leaving = null;
-        if (rising != null && ticks - rising.since >= RiftPassing.OUT_TICKS) {
-            rest(rising.stack, ticks - APPEAR_TICKS, rising.jolted);
-            rising = null;
-        }
+        if (rising != null && ticks - rising.since >= RiftPassing.OUT_TICKS)
+            risen();
+    }
+
+    private void risen() {
+        if (rising != null)
+            rest(rising.stack, ticks - DIVE_TICKS, rising.jolted);
+        rising = null;
+    }
+
+    /** The next one floats to the middle as soon as the pool has closed over the last. */
+    private void tickWaiting() {
+        waiting.removeIf(next -> !holds(next.moving.stack));
+        if (waiting.isEmpty() || resting != null || rising != null
+            || sinking.stream().anyMatch(in -> ticks - in.since < RiftPassing.GONE_TICK))
+            return;
+        Waiting next = waiting.removeFirst();
+        Pose pose = fallenPose(next.moving, next.corner, ticks);
+        resting = new Moving(next.moving.stack, ticks, pose.pos(), Vec3.ZERO, pose.turn(), 0, pose.width(),
+            next.moving.jolted);
+        restingFell = true;
     }
 
     private void tickResting() {
@@ -338,6 +394,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             return;
         Pose pose = restingPose(resting, ticks);
         leaving = still(resting.stack, pose.pos(), pose.turn(), pose.width());
+        dives = holds(resting.stack);
     }
 
     private Moving still(ItemStack stack, Vec3 pos, float turn, float size) {
@@ -351,6 +408,13 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         float size = restingFell ? Mth.lerp(Mth.smoothstep(done(resting, ticks, SETTLE_TICKS)), resting.size, 1) : 1;
         return new Moving(resting.stack, ticks, pose.pos(), next.pos().subtract(pose.pos()).scale(1 / moment),
             pose.turn(), (next.turn() - pose.turn()) / moment, size, resting.jolted);
+    }
+
+    private boolean holds(ItemStack stack) {
+        for (int slot = 0; slot < RiftInventory.SIZE; slot++)
+            if (ItemStack.matches(blockEntity.inventory.getItem(slot), stack))
+                return true;
+        return false;
     }
 
     /** The package that arrived last, else the next to be sent. */

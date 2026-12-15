@@ -98,6 +98,16 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
         return -1;
     }
 
+    /** Leaves {@code left} in a waiting slot; once it is empty the ones behind it move up, so the first in goes first. */
+    public void sent(int slot, ItemStack left) {
+        setItem(slot, left);
+        if (!left.isEmpty())
+            return;
+        for (int to = slot; to < ARRIVED - 1; to++)
+            setItem(to, getItem(to + 1));
+        setItem(ARRIVED - 1, ItemStack.EMPTY);
+    }
+
     /** Puts what fits of {@code stack} into the arrived slots; returns what is left. */
     public ItemStack arrive(ItemStack stack) {
         ItemStack left = stack.copy();

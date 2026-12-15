@@ -123,6 +123,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             testSlots(context, server);
             testSharing(context, server);
             testRandom(context, server);
+            testTurns(context, server);
             testMachines(context, server);
             testOtherDimension(context, server);
             testEnd(context, server);
@@ -375,6 +376,49 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     }
 
     /** From a running belt and a Weighted Ejector to a funnel, a chute and a hopper, which waited for something to take. */
+    /** Two Rifts send to one at the same moment, then three packages are thrown into one together. */
+    private void testTurns(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            for (BlockPos pos : List.of(SENDER, NEAR, FAR))
+                rift(s, pos).inventory.clearContent();
+            tune(rift(s, SENDER), RiftDirection.RECEIVE);
+            tune(rift(s, NEAR), RiftDirection.SEND);
+            tune(rift(s, FAR), RiftDirection.SEND);
+            wait(rift(s, NEAR), 0, 1);
+            wait(rift(s, FAR), 0, 1);
+        });
+        int apart = ticksBetweenPasses(context, server);
+        server.runOnServer(s -> check(arrived(s, SENDER) == 2 && apart >= ElsewhereConfig.RIFT_OUT_TICKS,
+            "two that arrive together come out one after the other, " + apart + " ticks apart"));
+        server.runOnServer(s -> {
+            rift(s, SENDER).inventory.clearContent();
+            rift(s, NEAR).mode().set(RiftDirection.RECEIVE, RiftSplit.ROUND_ROBIN);
+            rift(s, FAR).mode().set(RiftDirection.RECEIVE, RiftSplit.ROUND_ROBIN);
+            tune(rift(s, SENDER), RiftDirection.SEND);
+            for (int i = -1; i <= 1; i++)
+                s.overworld().addFreshEntity(PackageEntity.fromItemStack(s.overworld(),
+                    new Vec3(0.5 + i, Y1 + 2, -0.5), box(new ItemStack(Items.GOLD_INGOT, 2 + i))));
+        });
+        int thrown = ticksBetweenPasses(context, server);
+        waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) == 3 && inPool(s) == 0, 200,
+            "three thrown in together all go through");
+        check(thrown >= ElsewhereConfig.RIFT_IN_TICKS, "one after the other, " + thrown + " ticks apart");
+    }
+
+    /** How long after the next package goes through the sender's pool the one after it does. */
+    private static int ticksBetweenPasses(ClientGameTestContext context, TestServerContext server) {
+        int before = server.computeOnServer(s -> rift(s, SENDER).passes()), first = -1;
+        for (int tick = 0; tick < 200; tick++) {
+            int passes = server.computeOnServer(s -> rift(s, SENDER).passes()) - before;
+            if (passes >= 1 && first < 0)
+                first = tick;
+            if (passes >= 2)
+                return tick - first;
+            context.waitTick();
+        }
+        return -1;
+    }
+
     private void testMachines(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
