@@ -9,6 +9,7 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlock;
 import io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlockEntity;
 import io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlockEntity.Status;
+import io.github.soryyyn.elsewhere.abyssal.AbyssalTank;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -97,12 +98,29 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
                 check(PULLEY.getY() - pulley.hoseLength() == s.getLevel(Level.END).getMinY(),
                     "the hose ends at the bottom of the world: " + (PULLEY.getY() - pulley.hoseLength()));
             });
-            measure(context, server, 256);
+            measure(context, server, 256, 50);
 
             // half the speed, half the Gloam
             server.runOnServer(s -> motor(s.getLevel(Level.END), PULLEY, 128));
             context.waitTicks(20);
-            measure(context, server, 128);
+            measure(context, server, 128, 25);
+
+            // turned backwards at the bottom it stops drawing at once and raises the hose
+            int[] atReverse = new int[1];
+            server.runOnServer(s -> {
+                motor(s.getLevel(Level.END), PULLEY, -128);
+                atReverse[0] = pulley(s, Level.END, PULLEY).tank().getFluid().getAmount();
+            });
+            context.waitTicks(10);
+            server.runOnServer(s -> {
+                AbyssalPulleyBlockEntity pulley = pulley(s, Level.END, PULLEY);
+                check(pulley.status() == Status.RAISING, "turned backwards it raises the hose: " + pulley.status());
+                check(pulley.tank().getFluid().getAmount() - atReverse[0] <= 2 * GloamTank.MB,
+                    "and draws nothing more: " + (pulley.tank().getFluid().getAmount() - atReverse[0]) + " droplets");
+                motor(s.getLevel(Level.END), PULLEY, 128);
+            });
+            waitUntil(context, server, s -> pulley(s, Level.END, PULLEY).status() == Status.DRAWING, 200,
+                "turned forwards again it lowers and draws");
 
             // a pump pulls it out of the pipe side only
             server.runOnServer(s -> {
@@ -114,6 +132,20 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
                     pulley, pipe);
                 check(out != null && out.getStack(0).getFluid().isSame(ElsewhereFluids.GLOAM),
                     "the pipe side gives Gloam");
+                check(out instanceof com.zurrtum.create.infrastructure.fluids.SidedFluidInventory sided
+                    && !sided.canInsert(0, new com.zurrtum.create.infrastructure.fluids.FluidStack(
+                        ElsewhereFluids.GLOAM, 1000 * GloamTank.MB), pipe), "nothing can be put in");
+                // Fabric Transfer users (other mods' pumps) get it out of the pipe side too
+                var storage = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(
+                    s.getLevel(Level.END), PULLEY, pipe);
+                long got = 0;
+                if (storage != null) {
+                    try (var transaction = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+                        got = storage.extract(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(
+                            ElsewhereFluids.GLOAM), 10 * GloamTank.MB, transaction);
+                    }
+                }
+                check(got == 10 * GloamTank.MB, "Fabric Transfer pulls Gloam from the pipe side: " + got);
                 check(block.getFluidInventory(s.getLevel(Level.END), PULLEY, pulley.getBlockState(), pulley,
                     pipe.getOpposite()) == null && block.getFluidInventory(s.getLevel(Level.END), PULLEY,
                     pulley.getBlockState(), pulley, Direction.UP) == null, "no other side gives anything");
@@ -160,6 +192,23 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
                 "it draws again once emptied");
             context.waitTicks(60);
             context.takeScreenshot("abyssal_pulley");
+
+            // stopped, then pumped out: the goggles (the client's copy) follow
+            server.runOnServer(s -> {
+                ServerLevel end = s.getLevel(Level.END);
+                Direction shaft = end.getBlockState(PULLEY).getValue(AbyssalPulleyBlock.HORIZONTAL_FACING).getClockWise();
+                end.removeBlock(PULLEY.relative(shaft), false);
+            });
+            context.waitTicks(20);
+            server.runOnServer(s -> {
+                AbyssalTank tank = pulley(s, Level.END, PULLEY).tank();
+                tank.setFluid(com.zurrtum.create.infrastructure.fluids.FluidStack.EMPTY);
+                tank.markDirty();
+            });
+            context.waitTicks(40);
+            int seen = context.computeOnClient(mc -> mc.level.getBlockEntity(PULLEY)
+                instanceof AbyssalPulleyBlockEntity pulley ? pulley.tank().millibuckets() : -1);
+            check(seen == 0, "the client sees the tank emptied while it stands still: " + seen + " mB");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Abyssal Pulley test failed: " + failures);
@@ -167,14 +216,13 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
     }
 
     /** Gloam drawn in {@link #MEASURE} ticks at {@code rpm}, against the rate it should draw. */
-    private void measure(ClientGameTestContext context, TestServerContext server, int rpm) {
+    private void measure(ClientGameTestContext context, TestServerContext server, int rpm, float expected) {
         int[] before = new int[1];
         server.runOnServer(s -> before[0] = pulley(s, Level.END, PULLEY).tank().getFluid().getAmount());
         context.waitTicks(MEASURE);
         server.runOnServer(s -> {
             AbyssalPulleyBlockEntity pulley = pulley(s, Level.END, PULLEY);
             float mb = (pulley.tank().getFluid().getAmount() - before[0]) / (float) GloamTank.MB;
-            float expected = AbyssalPulleyBlockEntity.rateAt(rpm) * MEASURE / 20f;
             check(Math.abs(mb - expected) <= 1.5f, "at " + rpm + " RPM it draws " + expected + " mB in "
                 + MEASURE + " ticks: " + mb);
             check(pulley.tank().getFluid().isEmpty() || pulley.tank().getFluid().getFluid().isSame(ElsewhereFluids.GLOAM),

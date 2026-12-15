@@ -24,19 +24,21 @@ import net.minecraft.world.phys.AABB;
 public class AbyssalPulleyBlockEntity extends KineticBlockEntity {
     /** What it is doing, for the goggles and the particles. */
     public enum Status {
-        DRAWING, NOT_END, NOT_TURNING, LOWERING, RAISING, BLOCKED, FULL
+        DRAWING, NOT_END, NOT_TURNING, LOWERING, RAISING, HOSE_UP, BLOCKED, FULL
     }
 
     private static final int CHECK_TICKS = 10;
 
     private final LerpedFloat offset = LerpedFloat.linear().startWithValue(0);
     private boolean moving = true;
-    private final AbyssalTank tank = new AbyssalTank(ElsewhereConfig.ABYSSAL_PULLEY_TANK_MB, this::setChanged);
+    private final AbyssalTank tank = new AbyssalTank(ElsewhereConfig.ABYSSAL_PULLEY_TANK_MB, this::tankChanged);
     private Status status = Status.NOT_TURNING;
     /** Droplets drawn but not yet whole. */
     private float pending;
     private int sinceCheck = CHECK_TICKS;
     private int sinceSync;
+    /** The tank changed (drawn into or pumped out) since the client last heard. */
+    private boolean tankDirty;
 
     public AbyssalPulleyBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.ABYSSAL_PULLEY, pos, state);
@@ -48,6 +50,11 @@ public class AbyssalPulleyBlockEntity extends KineticBlockEntity {
 
     public Status status() {
         return status;
+    }
+
+    private void tankChanged() {
+        setChanged();
+        tankDirty = true;
     }
 
     /** Millibuckets a second it draws now. */
@@ -105,11 +112,11 @@ public class AbyssalPulleyBlockEntity extends KineticBlockEntity {
                 sendData();
             }
         }
-        // the goggles show the tank filling
-        if (++sinceSync >= 20) {
+        // the goggles show the tank filling, or a pump emptying it
+        if (++sinceSync >= 20 && tankDirty) {
             sinceSync = 0;
-            if (status == Status.DRAWING)
-                sendData();
+            tankDirty = false;
+            sendData();
         }
     }
 
@@ -147,25 +154,28 @@ public class AbyssalPulleyBlockEntity extends KineticBlockEntity {
         if (getSpeed() == 0)
             return Status.NOT_TURNING;
         int length = (int) Math.ceil(offset.getValue());
+        if (movementSpeed() < 0)
+            return length > 0 ? Status.RAISING : Status.HOSE_UP;
         // nothing but air from under the pulley to the hose's end
         for (int down = 1; down <= length; down++) {
             BlockState state = level.getBlockState(worldPosition.below(down));
             if (!state.isAir() || !state.getFluidState().isEmpty())
                 return Status.BLOCKED;
         }
-        if (worldPosition.getY() - length > level.getMinY()) {
-            if (movementSpeed() < 0)
-                return Status.RAISING;
+        // a hose down to the bottom (a pulley on the bottom itself has no hose to lower)
+        if (length == 0 || worldPosition.getY() - length > level.getMinY())
             return moving ? Status.LOWERING : Status.BLOCKED;
-        }
         return tank.isFull() ? Status.FULL : Status.DRAWING;
     }
 
-    /** Gloam rising from the hose's end, now and then. */
+    /**
+     * Gloam rising up the hose into the pulley, now and then: just under the block, where the player sees it (the client
+     * drops particles further than 32 blocks from the camera, and the hose's end is far below).
+     */
     private void rise(RandomSource random) {
         if (random.nextInt(3) != 0)
             return;
-        double y = worldPosition.getY() - offset.getValue() + 0.2;
+        double y = worldPosition.getY() - Math.min(offset.getValue(), 3) * random.nextDouble();
         level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, worldPosition.getX() + 0.3 + random.nextDouble() * 0.4, y,
             worldPosition.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02 + random.nextDouble() * 0.03, 0);
     }

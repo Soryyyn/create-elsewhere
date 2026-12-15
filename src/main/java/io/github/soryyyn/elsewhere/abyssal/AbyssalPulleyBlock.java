@@ -1,5 +1,7 @@
 package io.github.soryyyn.elsewhere.abyssal;
 
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.content.fluids.pipes.FluidPipeBlock;
 import com.zurrtum.create.content.kinetics.base.HorizontalKineticBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
@@ -36,6 +38,24 @@ public class AbyssalPulleyBlock extends HorizontalKineticBlock implements IBE<Ab
         Direction preferred = getPreferredHorizontalFacing(context);
         return defaultBlockState().setValue(HORIZONTAL_FACING,
             preferred != null ? preferred.getCounterClockWise() : context.getHorizontalDirection().getOpposite());
+    }
+
+    /** Like the Hose Pulley: turned so its pipe side faces a pipe next to it, if there is exactly one. */
+    @Override
+    public @Nullable Direction getPreferredHorizontalFacing(BlockPlaceContext context) {
+        Direction fromParent = super.getPreferredHorizontalFacing(context);
+        if (fromParent != null)
+            return fromParent;
+        Direction preferred = null;
+        for (Direction facing : Iterate.horizontalDirections) {
+            BlockPos pos = context.getClickedPos().relative(facing);
+            if (FluidPipeBlock.canConnectTo(context.getLevel(), pos, context.getLevel().getBlockState(pos), facing)) {
+                if (preferred != null && preferred.getAxis() != facing.getAxis())
+                    return null;
+                preferred = facing;
+            }
+        }
+        return preferred == null ? null : preferred.getOpposite();
     }
 
     @Override

@@ -139,6 +139,7 @@
   "create_elsewhere.goggles.abyssal_pulley.not_turning": "Not turning",
   "create_elsewhere.goggles.abyssal_pulley.lowering": "Lowering the hose",
   "create_elsewhere.goggles.abyssal_pulley.raising": "Raising the hose",
+  "create_elsewhere.goggles.abyssal_pulley.hose_up": "Hose up: turn it the other way",
   "create_elsewhere.goggles.abyssal_pulley.blocked": "Something is in the way below",
   "create_elsewhere.goggles.abyssal_pulley.full": "Tank full: pump the Gloam out",
   "create_elsewhere.goggles.abyssal_pulley.tank": "%s / %s mB Gloam",
