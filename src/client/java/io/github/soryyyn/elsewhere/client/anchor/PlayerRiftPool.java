@@ -1,105 +1,86 @@
 package io.github.soryyyn.elsewhere.client.anchor;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * What one sees in the round rift under a package that came to a player: a hole in the floor with ledges that wind down
- * to the stars at its bottom, and light running round its edge. The hole is only drawn on the floor, in pixels as large
- * as a block's: each pixel shows what the line from the camera through it would meet further down.
+ * The pool under a package that came to a player, as the one in a Gloam Rift: square, level, with the same swirl and
+ * the same rings running over it. It is laid over the blocks of the floor, each at its own height.
+ *
+ * @param half   from the middle to the edge, in whole pixels
+ * @param rising the ticks the package has been on its way out
+ * @param seed   picks the colour of the ring that has one
  */
-final class PlayerRiftPool {
-    /** The radius of the open hole, in pixels, that the ledges are made for. */
-    static final float FULL = 15;
-    /** No pixel. */
-    static final int CLEAR = 0;
-
-    /**
-     * A ledge round the hole.
-     *
-     * @param depth  under the floor, in pixels
-     * @param hole   how wide the hole in it is, in pixels
-     * @param arms   of the swirl its inner edge is cut into
-     * @param speed  in turns a tick
-     * @param lip    the colour of that edge
-     */
-    private record Ledge(float depth, float hole, int arms, float speed, int colour, int lip) {
-    }
-
-    private static final Ledge[] LEDGES = {
-        new Ledge(1.5f, 12.5f, 5, 0.006f, 0xFF2B195B, 0xFF52309E),
-        new Ledge(4, 10, 4, 0.009f, 0xFF231747, 0xFF3D2482),
-        new Ledge(8, 7.5f, 3, 0.013f, 0xFF1B1433, 0xFF2B195B),
-        new Ledge(13, 5, 3, 0.018f, 0xFF151026, 0xFF231747)};
-    private static final float BOTTOM = 22, CUT = 2.6f, WIND = 0.055f;
-    private static final int BLACK = 0xFF0F0C18;
+record PlayerRiftPool(int half, float rising, int seed, Floor floor) {
+    private static final float OVER_FLOOR = 0.01f, OVER_POOL = 0.004f;
+    private static final int EDGE = 0xFF52309E, RING = 0xFF6A48C4, DARK = 0xFF151026;
     private static final int[] STREAKS = {0xFFF773DB, 0xFF81F7B0, 0xFF8BDCF7, 0xFFF3AF7B};
-    private static final int RIM = 0xFF52309E, RIM_DARK = 0xFF3D2482;
-    /** The lights on the rim: how long they are, in turns, and how fast, in turns a tick. */
-    private static final float LIGHT = 0.2f, LIGHT_SPEED = 0.022f;
-    /** One in this many pixels of the bottom is a star. */
-    private static final int STAR_EVERY = 26;
-    /** Below this the camera would look along the floor, and the hole would be all wall. */
-    private static final float LOWEST_CAMERA = 8;
+    /** When the rings set off, as in a Gloam Rift, which of them is in colour, and how long each runs. */
+    private static final int[] RINGS = {1, 12, 16, 20};
+    private static final int COLOURED = 1, RING_TICKS = 16;
 
-    private final float radius, time;
-    private final Vec3 camera;
-    private final int seed;
+    /** The floor round the pool's middle. */
+    interface Floor {
+        /** How high it is over the middle, in blocks, or NaN where there is none. Takes pixels from the middle. */
+        float at(float x, float z);
 
-    /**
-     * @param radius of the hole now, in pixels
-     * @param camera from the middle of the hole, in pixels
-     * @param seed   picks the lights' colours
-     */
-    PlayerRiftPool(float radius, float time, Vec3 camera, int seed) {
-        this.radius = radius;
-        this.time = time;
-        this.camera = camera;
-        this.seed = seed;
+        /** The next edge between two blocks after x or z, in pixels from the middle. */
+        float edgeAfter(float at, boolean alongX);
     }
 
-    /** The colour of the pixel whose middle is at x, z from the middle of the hole, or {@link #CLEAR}. */
-    int colour(float x, float z) {
-        float out = Mth.sqrt(x * x + z * z);
-        if (out > radius)
-            return CLEAR;
-        if (out > radius - 1.1f)
-            return rim(turn(x, z));
-        float open = radius / FULL, steep = 1 / (float) Math.max(LOWEST_CAMERA, camera.y);
-        for (Ledge ledge : LEDGES) {
-            float down = ledge.depth * open * steep;
-            float u = x + (float) (x - camera.x) * down, v = z + (float) (z - camera.z) * down;
-            float from = Mth.sqrt(u * u + v * v) / open;
-            float arm = Mth.frac(ledge.arms * (turn(u, v) + from * WIND - time * ledge.speed));
-            float past = from - ledge.hole + CUT * (2 * arm - 1);
-            if (past > 0)
-                return past < 1.1f ? ledge.lip : ledge.colour;
+    void drawSwirl(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite swirl) {
+        lay(pose, buffer, swirl, -1, 0, -half, -half, half, half);
+    }
+
+    void drawLines(PoseStack.Pose pose, VertexConsumer buffer) {
+        ring(pose, buffer, half, EDGE, OVER_POOL);
+        for (int n = 0; n < RINGS.length; n++) {
+            float done = (rising - RINGS[n]) / RING_TICKS, left = 1 - done;
+            if (done < 0 || done >= 1)
+                continue;
+            int colour = n == COLOURED ? STREAKS[Math.floorMod(seed, STREAKS.length)] : RING;
+            ring(pose, buffer, Mth.lerp(1 - left * left, 2, half - 1), ARGB.srgbLerp(left, DARK, colour), OVER_POOL * (n + 2));
         }
-        float down = BOTTOM * open * steep;
-        return bottom(Mth.floor(x + (x - camera.x) * down), Mth.floor(z + (z - camera.z) * down));
     }
 
-    private static float turn(float x, float z) {
-        return (float) (Math.atan2(z, x) / Mth.TWO_PI);
+    private void ring(PoseStack.Pose pose, VertexConsumer buffer, float out, int colour, float over) {
+        float in = out - 1;
+        lay(pose, buffer, null, colour, over, -out, -out, out, -in);
+        lay(pose, buffer, null, colour, over, -out, in, out, out);
+        lay(pose, buffer, null, colour, over, -out, -in, -in, in);
+        lay(pose, buffer, null, colour, over, in, -in, out, in);
     }
 
-    /** Two lights chase each other round the rim, each fading towards its tail. */
-    private int rim(float turn) {
-        int dark = Mth.frac(turn * 7 - time * 0.01f) < 0.5f ? RIM : RIM_DARK;
-        for (int light = 0; light < 2; light++) {
-            float behind = Mth.frac(time * LIGHT_SPEED + light * 0.5f - turn);
-            if (behind < LIGHT)
-                return ARGB.srgbLerp(behind / LIGHT, STREAKS[Math.floorMod(seed + light * 2, STREAKS.length)], dark);
+    /** Lays a rectangle over the floor, cut at the edges of the blocks under it. */
+    private void lay(PoseStack.Pose pose, VertexConsumer buffer, @Nullable TextureAtlasSprite swirl, int colour, float over,
+        float fromX, float fromZ, float toX, float toZ) {
+        for (float x = fromX, nextX; x < toX; x = nextX) {
+            nextX = Math.min(toX, floor.edgeAfter(x, true));
+            for (float z = fromZ, nextZ; z < toZ; z = nextZ) {
+                nextZ = Math.min(toZ, floor.edgeAfter(z, false));
+                float y = floor.at((x + nextX) / 2, (z + nextZ) / 2) + OVER_FLOOR + over;
+                if (Float.isNaN(y))
+                    continue;
+                corner(pose, buffer, swirl, colour, x, y, z);
+                corner(pose, buffer, swirl, colour, x, y, nextZ);
+                corner(pose, buffer, swirl, colour, nextX, y, nextZ);
+                corner(pose, buffer, swirl, colour, nextX, y, z);
+            }
         }
-        return dark;
     }
 
-    private int bottom(int x, int z) {
-        int star = Math.floorMod(Mth.murmurHash3Mixer(x * 7919 + z * 104729 + seed), STAR_EVERY * STREAKS.length);
-        if (star >= STREAKS.length)
-            return BLACK;
-        float shine = 0.65f + 0.35f * Mth.sin(time * 0.15f + x * 2 + z);
-        return ARGB.srgbLerp(shine, BLACK, STREAKS[star]);
+    /** The swirl is the Rift's, 48 pixels wide, of which the pool shows the middle. */
+    private static void corner(PoseStack.Pose pose, VertexConsumer buffer, @Nullable TextureAtlasSprite swirl, int colour, float x,
+        float y, float z) {
+        float u = 0.5f + x / 48, v = 0.5f + z / 48;
+        buffer.addVertex(pose, x / 16, y, z / 16).setColor(colour)
+            .setUv(swirl == null ? u : swirl.getU(u), swirl == null ? v : swirl.getV(v))
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
     }
 }

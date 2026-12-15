@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A package a Gloam Rift brought to a player: a round rift opens on the floor in front of them, the package rises out of
+ * A package a Gloam Rift brought to a player: a small rift opens on the floor in front of them, the package rises out of
  * it and floats over it until they click it, and the rift closes. Only how it looks: {@link RiftDeliveries} has the package.
  */
 public class RiftDelivery extends Entity {
@@ -56,9 +56,14 @@ public class RiftDelivery extends Entity {
 
     RiftDelivery(ServerPlayer player, Vec3 place, ItemStack box) {
         this(ElsewhereEntityTypes.RIFT_DELIVERY, player.level());
-        setPos(place);
+        setPos(onPixel(place.x), place.y, onPixel(place.z));
         entityData.set(BOX, box.copy());
         entityData.set(PLAYER, player.getId());
+    }
+
+    /** So that the pixels of the pool lie on those of the floor. */
+    private static double onPixel(double at) {
+        return Math.round(at * 16) / 16.0;
     }
 
     @Override

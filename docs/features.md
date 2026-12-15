@@ -151,9 +151,10 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   - **What comes:** only packages addressed to `@YourName` in a Rift on that frequency that may send. A package for a
     player who is offline, a spectator or without an Anchor on the frequency waits in the Rift, and the others go past
     it. Nothing else on the frequency ever reaches a player.
-  - **How it comes:** a round rift opens on the floor in front of you, and the package rises out of it, dark
-    and with rings round it, and floats over it. Without a floor within two blocks it waits. Right click takes it, and the rift closes; after 20 seconds it goes into your
-    inventory by itself, or keeps floating while that is full. It stays yours over a logout, a death, a change of
+  - **How it comes:** a small, square rift opens on the floor in front of you, with the pool of a Gloam Rift. The
+    package rises out of it, dark and with rings round it, and floats over it. Without a floor within two blocks it
+    waits. Right click takes it, and the rift closes; after 20 seconds it goes into your inventory by itself, or keeps
+    floating while that is full. It stays yours over a logout, a death, a change of
     dimension and a restart of the server. Numbers: `ElsewhereConfig.ANCHOR_*`.
   - **Order screen:** use the Anchor in the air. The Order tab shows the stock of every Create stock network that has
     a packager with a Stock Link next to a Rift on the frequency, and Send to me orders from it. What that packager
@@ -287,7 +288,7 @@ The numbers are in `ElsewhereConfig`.
 - Rift Anchor, written by `tools/rift_anchor_textures.py` (keeps repainted ones): `textures/item/rift_anchor.png`
   (vanilla's recovery compass in the Gloam palette), and the screen, `textures/gui/rift_anchor.png`, 256x256: the screen is the top 256x196, the sprites below it
   are listed at the top of the tool. `AnchorScreen` draws the Gloam in the tank.
-  The round rift has no texture: `PlayerRiftPool` works out each of its pixels, so that it looks deep from every side.
+  The player's rift shows the middle of the Gloam Rift's pool, `textures/block/gloam_rift_pool.png`.
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
