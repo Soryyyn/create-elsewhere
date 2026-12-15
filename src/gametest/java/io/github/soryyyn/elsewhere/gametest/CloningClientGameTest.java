@@ -365,7 +365,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     .getUniqueFrames().size();
                 int flow = blocks.getSprite(Identifier.parse("create_elsewhere:block/gloam_flow")).contents()
                     .getUniqueFrames().size();
-                check(still == 38 && flow == 16, "the gloam is animated, still and flowing: " + still + " and " + flow
+                check(still == 38 && flow == 32, "the gloam is animated, still and flowing: " + still + " and " + flow
                     + " frames");
             });
             server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_elsewhere:gloam"));

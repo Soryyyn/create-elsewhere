@@ -329,12 +329,15 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             // sits on its floor (looked at before their first tick, when they would change)
             BlockPos gloamProbe = new BlockPos(18, 118, -4), waterProbe = new BlockPos(21, 118, -4);
             BlockPos amongSlabs = new BlockPos(18, 118, 0), stillProbe = new BlockPos(18, 118, 4);
+            BlockPos flowProbe = new BlockPos(18, 118, 7);
             server.runOnServer(s -> {
                 for (BlockPos pos : BlockPos.betweenClosed(amongSlabs.offset(-1, 0, -1), amongSlabs.offset(1, 0, 1)))
                     s.overworld().setBlock(pos, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 2);
                 BlockState flowing = ((FlowingFluid) ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock();
                 s.overworld().setBlock(amongSlabs, flowing, 2);
                 s.overworld().setBlock(gloamProbe, flowing, 2);
+                for (BlockPos pos : List.of(flowProbe, flowProbe.east()))
+                    s.overworld().setBlock(pos, flowing, 2);
                 for (BlockPos pos : List.of(stillProbe, stillProbe.east()))
                     s.overworld().setBlock(pos, ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock(), 2);
                 s.overworld().setBlock(waterProbe, Fluids.FLOWING_WATER.getFlowing(4, false).createLegacyBlock(), 2);
@@ -348,9 +351,12 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                     "a flowing water block is drawn from its floor up: " + water);
                 check(gloam.surfaceShade() > 0 && gloam.surfaceShade() < 0.52f && gloam.eastShade() > 0.55f,
                     "its surface is shaded as an underside, its sides as sides: " + gloam);
-                Set<List<Float>> still = texturePatches(mc, stillProbe), next = texturePatches(mc, stillProbe.east());
-                check(!still.isEmpty() && !next.isEmpty() && java.util.Collections.disjoint(still, next),
-                    "two still blocks side by side show other specks: " + still + " and " + next);
+                for (BlockPos pos : List.of(stillProbe, flowProbe)) {
+                    Set<List<Float>> one = texturePatches(mc, pos), next = texturePatches(mc, pos.east());
+                    check(!one.isEmpty() && !next.isEmpty() && java.util.Collections.disjoint(one, next),
+                        (pos == stillProbe ? "still" : "flowing") + " blocks side by side show other specks: " + one
+                            + " and " + next);
+                }
                 check(slabs.eastVertices() > 0, "among bottom slabs its sides are still drawn: " + slabs);
                 check(Math.abs(slabs.minY() - (1 - 4 / 9f)) < 0.01f,
                     "and its surface meets them flat, not tapered: " + slabs);

@@ -1,11 +1,11 @@
 """Placeholder textures for Gloam, the dark matter from the End, in the Gloam palette (palettes/gloam.gpl):
 
-- textures/block/gloam_still.png, gloam_still_1.png to _7.png and gloam_flow.png (+ .mcmeta): vanilla's lava, every frame, its brightness smeared
+- textures/block/gloam_still.png and gloam_flow.png, each with variants _1.png to _7.png (+ .mcmeta): vanilla's lava, every frame, its brightness smeared
   sideways into wide stripes and mapped onto Gloam's dark ramp, played slowly and blended from frame to frame; single
-  pixels of streak colour fade in and out, carried along by the flow in the flowing one. The still textures differ only
-  in their specks, and so do the four quarters of the flowing one: blocks next to each other show different ones
-  (GloamFluidRenderHandler), and no two specks start together. Lava's there-and-back frame order is baked into the
-  still frames, so each speck comes up once a loop.
+  pixels of streak colour fade in and out, carried along by the flow in the flowing ones. The variants differ only in
+  their specks: blocks next to each other show different ones (GloamFluidRenderHandler), and the specks start spread
+  evenly over the loop. Lava's there-and-back frame order is baked into the still frames, and the flowing ones hold its
+  loop twice, so the specks come up less often.
 - textures/item/gloam_bucket.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
 
@@ -32,7 +32,8 @@ RAMP = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
 # how much of the fluid each shade of the ramp covers: mostly the darkest two
 SHARES = [0.40, 0.30, 0.14, 0.10, 0.06]
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
-STILL_VARIANTS = 8
+VARIANTS = 8
+TILES = ((0, 0), (16, 16), (16, 0), (0, 16))
 TICKS_PER_FRAME = 6
 # the lava's brightness is smeared sideways over this many pixels (wrapping round the frame), so its round blobs
 # become wide stripes
@@ -74,15 +75,14 @@ def shaded(frame):
             for y, line in enumerate(smeared)]
 
 
-def specks(tiles, seed, per_tile, life, flow):
-    """Puts {@code per_tile} specks on every 16x16 tile (its frames, left, top). Each fades in and out over {@code life}
-    (from, to) frames, moving {@code flow} pixels down a frame. They loop, and start spread evenly over the loop."""
+def specks(spots, seed, life, flow):
+    """Puts a speck on every spot (its frames, the left and top of a 16x16 tile in them). Each fades in and out over
+    {@code life} (from, to) frames, moving {@code flow} pixels down a frame. They loop, and start in the spots' order,
+    spread evenly over the loop."""
     rnd = random.Random(seed)
-    owners = [tile for tile in tiles for _ in range(per_tile)]
-    rnd.shuffle(owners)
-    for number, (frames, left, top) in enumerate(owners):
+    for number, (frames, left, top) in enumerate(spots):
         count, w = len(frames), len(frames[0])
-        born, lives = number * count // len(owners), rnd.randint(*life)
+        born, lives = number * count // len(spots), rnd.randint(*life)
         x, y = left + rnd.randrange(16), top + rnd.randrange(16)
         colour = rgb(rnd.choice(STREAKS))
         for age in range(lives):
@@ -95,6 +95,10 @@ def ping_pong(frames, mcmeta):
     bake that order into the frames and play them straight."""
     order = json.loads(mcmeta)['animation'].get('frames')
     return [[list(row) for row in frames[i]] for i in order] if order else frames
+
+
+def variants(frames):
+    return [[[list(row) for row in frame] for frame in frames] for _ in range(VARIANTS)]
 
 
 def lava_body(jar, name):
@@ -122,12 +126,14 @@ def main():
     args = parser.parse_args()
     with zipfile.ZipFile(args.jar) as jar:
         still = lava_body(jar, 'lava_still')
-        stills = [[[list(row) for row in frame] for frame in still] for _ in range(STILL_VARIANTS)]
-        specks([(frames, 0, 0) for frames in stills], 0, 3, (12, 20), 0)
-        flow = lava_body(jar, 'lava_flow')
-        specks([(flow, left, top) for left in (0, 16) for top in (0, 16)], 1, 2, (8, 14), 1)
-        names = ['gloam_still'] + [f'gloam_still_{n}' for n in range(1, STILL_VARIANTS)] + ['gloam_flow']
-        for name, frames in zip(names, stills + [flow]):
+        stills = variants(still)
+        spots = [(frames, 0, 0) for frames in stills for _ in range(3)]
+        random.Random(0).shuffle(spots)
+        specks(spots, 0, (12, 20), 0)
+        flows = variants(lava_body(jar, 'lava_flow') * 2)
+        specks([(frames, *tile) for tile in TILES * 2 for frames in flows], 1, (8, 14), 1)
+        names = [name + (f'_{n}' if n else '') for name in ('gloam_still', 'gloam_flow') for n in range(VARIANTS)]
+        for name, frames in zip(names, stills + flows):
             out = os.path.join(ROOT, name + '.png')
             if os.path.exists(out) and not args.force:
                 print('kept', out)
