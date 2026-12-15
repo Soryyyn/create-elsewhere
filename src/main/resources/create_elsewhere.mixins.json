@@ -5,10 +5,7 @@
   "mixins": [
     "GloamCopyAnimalMixin",
     "GloamCopyExperienceMixin",
-    "GloamCopyTraderMixin",
-    "FluidTankBlockGloamMixin",
-    "BucketItemGloamMixin",
-    "OpenEndedPipeGloamMixin"
+    "GloamCopyTraderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

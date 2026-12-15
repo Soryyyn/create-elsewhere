@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
@@ -22,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * column ends in a surface underneath. Vanilla's fluid renderer draws it, looking at the world mirrored in y around the
  * block (what is above is shown below), and its vertices are mirrored back, each quad wound the other way so it still
  * faces out. The renderer hides faces against its neighbours' shapes, measured from the floor; mirrored, a partial
- * shape (a slab, stairs) would hide the wrong part, so those count as air: drawn a little too much, never with holes.
+ * shape (a slab, stairs) would hide the wrong part, so glass stands in for those: solid, so the surface still meets
+ * them, but hiding nothing.
  */
 public final class GloamFluidRenderHandler implements FluidRenderHandler {
     @Override
@@ -31,7 +33,7 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
         // the renderer works in section coordinates: y & 15, the block spanning [y, y + 1]
         float mirror = 2 * (pos.getY() & 15) + 1;
         FluidRenderHandler.super.renderFluid(renderer, pos, new Mirrored(level, pos.immutable()),
-            layer -> new Flipped(output.getBuilder(layer), mirror), blockState, fluidState);
+            layer -> new Flipped(output.getBuilder(layer), mirror, level.cardinalLighting()), blockState, fluidState);
     }
 
     /** The world as seen upside down around one block's y. */
@@ -41,7 +43,7 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
             return pos.getY() == pivot ? pos : new BlockPos(pos.getX(), 2 * pivot - pos.getY(), pos.getZ());
         }
 
-        // not swapped: the renderer shades the sides with up() too, so the surface underneath stays lit like a floor
+        // not swapped here: the renderer shades the sides with up() too; Flipped shades the two flat faces
         @Override
         public CardinalLighting cardinalLighting() {
             return level.cardinalLighting();
@@ -78,7 +80,9 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
             if (pos.equals(center))
                 return state;
             VoxelShape shape = state.getOcclusionShape();
-            return shape.isEmpty() || shape == Shapes.block() ? state : Blocks.AIR.defaultBlockState();
+            if (shape.isEmpty() || shape == Shapes.block())
+                return state;
+            return (state.isSolid() ? Blocks.GLASS : Blocks.AIR).defaultBlockState();
         }
 
         @Override
@@ -99,18 +103,32 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
 
     /**
      * Takes the renderer's quads (4 vertices each, all through the one {@code addVertex} it uses), mirrors y back and
-     * hands them on in reverse order.
+     * hands them on in reverse order. The surface came shaded as a top and the flat face opposite as a bottom: each gets
+     * the other's shade.
      */
     private static final class Flipped implements VertexConsumer {
         private final VertexConsumer out;
         private final float mirror;
+        private final CardinalLighting lighting;
         private final float[] floats = new float[4 * 8];
         private final int[] ints = new int[4 * 3];
         private int count;
 
-        Flipped(VertexConsumer out, float mirror) {
+        Flipped(VertexConsumer out, float mirror, CardinalLighting lighting) {
             this.out = out;
             this.mirror = mirror;
+            this.lighting = lighting;
+        }
+
+        /** What the quad's shade is multiplied by, now that it faces the other way. Sides keep theirs. */
+        private float reshade() {
+            boolean flat = Math.abs(floats[0] - floats[16]) > 0.5f && Math.abs(floats[2] - floats[18]) > 0.5f;
+            if (!flat)
+                return 1;
+            // the face against the ceiling lies in the block's top, at most 0.001 in; the surface is always lower
+            float top = (mirror + 1) / 2 - 0.0015f;
+            boolean ceiling = floats[1] > top && floats[9] > top && floats[17] > top && floats[25] > top;
+            return ceiling ? lighting.up() / lighting.down() : lighting.down() / lighting.up();
         }
 
         @Override
@@ -131,9 +149,10 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
             if (++count < 4)
                 return;
             count = 0;
+            float shade = reshade();
             for (int k = 3; k >= 0; k--) {
                 int g = k * 8, j = k * 3;
-                out.addVertex(floats[g], floats[g + 1], floats[g + 2], ints[j], floats[g + 3], floats[g + 4],
+                out.addVertex(floats[g], floats[g + 1], floats[g + 2], ARGB.scaleRGB(ints[j], shade), floats[g + 3], floats[g + 4],
                     ints[j + 1], ints[j + 2], floats[g + 5], floats[g + 6], floats[g + 7]);
             }
         }

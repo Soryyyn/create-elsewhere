@@ -9,10 +9,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -29,10 +32,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Gloam falls upward, in every dimension: vanilla's fluid spread (FlowingFluid) mirrored, so it flows up where water
- * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) it rises and
- * is gone: a flowing block at once, a source block after a few seconds. It never spreads out into open sky, so a pool
- * stops at the edge of its roof. Like Create Fly's FluidEntry, a still and a
- * flowing fluid share one block and one bucket.
+ * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) a whole source
+ * block floats away ({@link FloatingGloam}) and a flowing block is gone at once. It never spreads out into open sky, so
+ * a pool stops at the edge of its roof. Entities go through it as through air: it is not in the water tag, which is what
+ * makes them swim, drown or drift. Like Create Fly's FluidEntry, a still and a flowing fluid share one block and one
+ * bucket.
  */
 public abstract class GloamFluid extends FlowableFluid {
     /** Whether {@code fluid} is Gloam, which floats: in the world and drawn in tanks and spouts. */
@@ -81,20 +85,27 @@ public abstract class GloamFluid extends FlowableFluid {
     @Override
     public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState fluidState) {
         if (openSky(level, pos)) {
-            boolean risen = isSame(level.getFluidState(pos.above()).getType()) || !isHoleAt(level, pos);
-            if (!fluidState.isSource() || risen && level.getRandom().nextInt(2) == 0) {
-                evaporate(level, pos);
-                return;
-            }
-            level.scheduleTick(pos, this, 20);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            if (fluidState.isSource())
+                FloatingGloam.release(level, pos);
+            else
+                level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5,
+                    pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.02);
+            return;
         }
         super.tick(level, pos, blockState, fluidState);
     }
 
-    private static void evaporate(ServerLevel level, BlockPos pos) {
-        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-            6, 0.3, 0.3, 0.3, 0.02);
+    /** Nothing: water would put out a burning entity here. */
+    @Override
+    protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects) {
+    }
+
+    /** What a bucket aims at: it hangs from the top of its block, as it is drawn. */
+    @Override
+    public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
+        return isSame(level.getFluidState(pos.below()).getType()) ? Shapes.block()
+            : Shapes.box(0, 1 - state.getOwnHeight(), 0, 1, 1, 1);
     }
 
     // vanilla's spread, upside down

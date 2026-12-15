@@ -7,7 +7,6 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import net.minecraft.util.ARGB;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -52,7 +51,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
             null, null);
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == ElsewhereFluids.GLOAM || fluid == ElsewhereFluids.FLOWING_GLOAM ? gloam : model);
-        AllFluidConfigs.fog(ElsewhereFluids.GLOAM, ARGB.vector3fFromRGB24(0x151026), () -> 1 / 8f);
         // it falls upward: drawn hanging from the top of its block
         net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(ElsewhereFluids.GLOAM,
             ElsewhereFluids.FLOWING_GLOAM, gloam, new io.github.soryyyn.elsewhere.client.fluid.GloamFluidRenderHandler());
@@ -91,6 +89,8 @@ public class CreateElsewhereClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("gloam_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.elsewhere.client.gloam.GloamCopyTextures.clear());
+        EntityRenderers.register(ElsewhereEntityTypes.FLOATING_GLOAM,
+            io.github.soryyyn.elsewhere.client.fluid.FloatingGloamRenderer::new);
         EntityRenderers.register(ElsewhereEntityTypes.GLOAM_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new GloamDroneRenderer(context));
     }
 }

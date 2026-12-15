@@ -1,16 +1,21 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.client.catnip.render.FluidRenderHelper.FluidRenderState;
+import com.zurrtum.create.AllFluids;
+import com.zurrtum.create.catnip.math.BlockFace;
 import com.zurrtum.create.client.content.fluids.spout.SpoutRenderer;
 import com.zurrtum.create.client.content.fluids.tank.FluidTankRenderer;
+import com.zurrtum.create.content.fluids.OpenEndedPipe;
 import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
+import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer;
+import io.github.soryyyn.elsewhere.client.fluid.FloatingGloamRenderer;
 import io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.fluid.FloatingGloam;
 import io.github.soryyyn.elsewhere.fluid.GloamFluid;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
@@ -26,24 +31,31 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
  * Gloam falls upward: poured under a ceiling it rises to it and spreads under it, in the Overworld and in the End,
  * while water next to it still falls; emptied from a bucket in the Nether it rises too; a pool stops at the edge of its
- * roof; under open sky it rises and is gone. A flowing block is drawn hanging from the top of its block. A half-full
+ * roof; under open sky, or under water, a whole source floats away. Entities go through it as through air. A flowing block is drawn hanging from the top of its block. A half-full
  * 3-block Fluid Tank shows its Gloam in the upper half and its water in the lower, a Spout draws Gloam at the top, and
  * the Droneport's and the Cloning Chamber's Gloam hang from their tops.
  */
@@ -63,6 +75,8 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private static final BlockPos CHAMBER = new BlockPos(4, 100, 10);
     /** Poured under a 3x3 roof at y 125: Gloam spreads 3 blocks, past the roof's edge. */
     private static final BlockPos SMALL_ROOF = new BlockPos(5, 121, 9);
+    /** At the bottom of a tub of water 2 deep, with nothing over it. */
+    private static final BlockPos UNDER_WATER = new BlockPos(15, 113, 9);
     /** Emptied from a bucket in the Nether, under a roof at 106. */
     private static final BlockPos NETHER = new BlockPos(0, 100, 0);
 
@@ -90,6 +104,7 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 "fill -6 100 8 -6 102 8 create:fluid_tank", "fill -4 100 8 -4 102 8 create:fluid_tank",
                 "fill -6 99 6 0 99 10 minecraft:stone",
                 "fill 4 125 8 6 125 10 minecraft:stone",
+                "fill 14 112 8 16 115 10 minecraft:stone", "fill 15 113 9 15 115 9 minecraft:water",
                 setblock(DRONEPORT, "create_elsewhere:droneport"), setblock(CHAMBER, "create_elsewhere:cloning_chamber"),
                 "execute in minecraft:the_nether run forceload add -8 -8 8 8",
                 "execute in minecraft:the_nether run fill -3 95 -3 3 105 3 minecraft:air",
@@ -148,38 +163,86 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             check(!outside.isEmpty() && leaked.isEmpty(),
                 "the pool stays under its roof (" + outside.size() + " open spots beside it): " + leaked);
 
-            // under open sky it rises, then it is gone
-            server.runOnServer(s -> place(s.overworld(), OPEN, ElsewhereFluids.GLOAM));
-            boolean[] rose = new boolean[1];
-            waitUntil(context, server, s -> {
-                rose[0] |= isGloam(s.overworld(), OPEN.above());
-                return rose[0] && !isGloam(s.overworld(), OPEN) && !isGloam(s.overworld(), OPEN.above());
-            }, 1200, "under open sky it rises and is gone");
+            for (BlockPos pour : List.of(OPEN, UNDER_WATER)) {
+                String where = pour == OPEN ? "under open sky" : "under water";
+                server.runOnServer(s -> place(s.overworld(), pour, ElsewhereFluids.GLOAM));
+                waitUntil(context, server, s -> floating(s.overworld(), pour) == 1, 60,
+                    where + " the source lifts off");
+                server.runOnServer(s -> check(!isGloam(s.overworld(), pour) && !isGloam(s.overworld(), pour.above()),
+                    where + " no Gloam block is left behind"));
+                context.waitTicks(30);
+                float[] early = context.computeOnClient(mc -> drawnFloating(mc, pour));
+                if (pour == OPEN) {
+                    server.runOnServer(s -> look(player(s), new Vec3(16.5, Y - 1, 7.5), new Vec3(16.5, Y + 2.5, 0.5)));
+                    context.waitTicks(5);
+                    context.takeScreenshot("gloam_floating_away");
+                }
+                context.waitTicks(25);
+                float[] late = context.computeOnClient(mc -> drawnFloating(mc, pour));
+                check(early[0] > 0.5f && early[1] == 1 && late[0] > early[0] + 2 && late[1] > 0 && late[1] < 1,
+                    where + " it is drawn rising, then shrinking (height, size): " + java.util.Arrays.toString(early)
+                        + " then " + java.util.Arrays.toString(late));
+                waitUntil(context, server, s -> floating(s.overworld(), pour) == 0, 60, where + " it is gone");
+            }
+
+            Entity[] stands = new Entity[2];
+            server.runOnServer(s -> {
+                check(isGloam(s.overworld(), CAVE.above()), "a column of Gloam to fall through");
+                BlockPos[] spots = {CAVE.above(), new BlockPos(3, CAVE.getY() + 1, 3)};
+                for (int i = 0; i < 2; i++) {
+                    stands[i] = new ArmorStand(s.overworld(), spots[i].getX() + 0.5, spots[i].getY(), spots[i].getZ() + 0.5);
+                    stands[i].setRemainingFireTicks(400);
+                    s.overworld().addFreshEntity(stands[i]);
+                }
+            });
+            double startY = CAVE.getY() + 1;
+            context.waitTicks(8);
+            server.runOnServer(s -> {
+                check(stands[0].getY() < startY - 0.5 && Math.abs(stands[0].getY() - stands[1].getY()) < 1e-6,
+                    "it falls through Gloam as fast as through air: " + stands[0].getY() + " and " + stands[1].getY());
+                check(stands[0].getX() == CAVE.getX() + 0.5 && stands[0].getZ() == CAVE.getZ() + 0.5,
+                    "Gloam doesn't push it: " + stands[0].position());
+                check(!stands[0].isInLiquid() && stands[0].isOnFire() && stands[1].isOnFire(),
+                    "Gloam isn't water to it, and doesn't put it out");
+                for (Entity stand : stands)
+                    stand.discard();
+            });
+
+            server.runOnServer(s -> {
+                ServerLevel nether = s.getLevel(Level.NETHER);
+                BlockPos out = NETHER.offset(2, 0, 2);
+                OpenEndedPipe pipe = new OpenEndedPipe(new BlockFace(out.below(), Direction.UP));
+                pipe.manageSource(nether, null);
+                FluidInventory handler = pipe.provideHandler();
+                handler.setStack(0, new FluidStack(ElsewhereFluids.GLOAM, 1000 * GloamTank.MB));
+                handler.markDirty();
+                check(isGloam(nether, out), "an open pipe pours Gloam out in the Nether: " + nether.getFluidState(out));
+            });
 
             // drawn in the world: a lone flowing Gloam block hangs from the top of its block, a lone flowing water block
             // sits on its floor (looked at before their first tick, when they would change)
             BlockPos gloamProbe = new BlockPos(18, 118, -4), waterProbe = new BlockPos(21, 118, -4);
-            BlockPos besideSlab = new BlockPos(18, 118, 0);
+            BlockPos amongSlabs = new BlockPos(18, 118, 0);
             server.runOnServer(s -> {
-                s.overworld().setBlock(besideSlab, ((net.minecraft.world.level.material.FlowingFluid)
-                    ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock(), 2);
-                s.overworld().setBlock(besideSlab.east(), net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB
-                    .defaultBlockState(), 2);
-                s.overworld().setBlock(gloamProbe, ((net.minecraft.world.level.material.FlowingFluid)
-                    ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock(), 2);
+                for (BlockPos pos : BlockPos.betweenClosed(amongSlabs.offset(-1, 0, -1), amongSlabs.offset(1, 0, 1)))
+                    s.overworld().setBlock(pos, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 2);
+                BlockState flowing = ((FlowingFluid) ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock();
+                s.overworld().setBlock(amongSlabs, flowing, 2);
+                s.overworld().setBlock(gloamProbe, flowing, 2);
                 s.overworld().setBlock(waterProbe, Fluids.FLOWING_WATER.getFlowing(4, false).createLegacyBlock(), 2);
             });
             context.waitTicks(3);
             context.runOnClient(mc -> {
-                float[] gloam = drawnY(mc, gloamProbe);
-                float[] water = drawnY(mc, waterProbe);
-                check(gloam[1] > 0.99f && gloam[0] > 0.5f,
-                    "a flowing Gloam block is drawn from the top of its block down: " + gloam[0] + " to " + gloam[1]);
-                check(water[0] < 0.01f && water[1] < 0.5f,
-                    "a flowing water block is drawn from its floor up: " + water[0] + " to " + water[1]);
-                float[] beside = drawnY(mc, besideSlab);
-                check(beside[2] > 0, "hanging Gloam beside a bottom slab still draws its side there: "
-                    + (int) beside[2] + " vertices");
+                Drawn gloam = drawn(mc, gloamProbe), water = drawn(mc, waterProbe), slabs = drawn(mc, amongSlabs);
+                check(gloam.maxY() > 0.99f && gloam.minY() > 0.5f,
+                    "a flowing Gloam block is drawn from the top of its block down: " + gloam);
+                check(water.minY() < 0.01f && water.maxY() < 0.5f,
+                    "a flowing water block is drawn from its floor up: " + water);
+                check(gloam.surfaceShade() < 0.52f && gloam.eastShade() > 0.55f,
+                    "its surface is shaded as an underside, its sides as sides: " + gloam);
+                check(slabs.eastVertices() > 0, "among bottom slabs its sides are still drawn: " + slabs);
+                check(Math.abs(slabs.minY() - (1 - 4 / 9f)) < 0.01f,
+                    "and its surface meets them flat, not tapered: " + slabs);
             });
 
             // half full: Gloam in the upper half of the tank, water in the lower
@@ -226,6 +289,18 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                         + (waterSpout == null ? "-" : waterSpout.offset));
             });
 
+            for (Fluid fluid : List.of(Fluids.LAVA, AllFluids.HONEY, AllFluids.CHOCOLATE)) {
+                server.runOnServer(s -> fillTank(s.overworld(), WATER_TANK, fluid));
+                context.waitTicks(10);
+                context.runOnClient(mc -> {
+                    FluidTankRenderer.FluidTankRenderState tank = renderState(mc, WATER_TANK);
+                    float bottom = tank.fluid == null ? -1 : tank.fluid.yMin() + tank.translate;
+                    check(tank.fluid != null && Math.abs(bottom - 0.3125f) < 0.05f,
+                        fluid + " sits on the tank's floor: " + bottom);
+                });
+            }
+            server.runOnServer(s -> fillTank(s.overworld(), WATER_TANK, Fluids.WATER));
+
             // to look at: the tanks and spouts, and the Gloam under the ceiling
             server.runOnServer(s -> look(player(s), new Vec3(-2.5, 100, 15.5), new Vec3(-3, 101.2, 8.5)));
             context.waitTicks(30);
@@ -239,33 +314,66 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
         LOGGER.info("Gloam falls up test passed");
     }
 
+    private record Vertex(float x, float y, float z, int color) {
+    }
+
     /**
-     * The lowest and highest y the fluid renderer draws the fluid at {@code pos} at, within its block (0 to 1), and how
-     * many vertices it puts on the block's east face.
+     * What the fluid renderer draws in one block: the lowest and highest y (0 to 1), the vertices on its east face, and
+     * how bright its surface and that face are shaded (0 to 1).
      */
-    private static float[] drawnY(Minecraft mc, BlockPos pos) {
-        float[] range = {Float.MAX_VALUE, -Float.MAX_VALUE, 0};
+    private record Drawn(float minY, float maxY, int eastVertices, float surfaceShade, float eastShade) {
+    }
+
+    private static Drawn drawn(Minecraft mc, BlockPos pos) {
+        List<Vertex> vertices = new ArrayList<>();
+        new net.minecraft.client.renderer.block.FluidRenderer(mc.getModelManager().getFluidStateModelSet())
+            .tesselate(mc.level, pos, layer -> new CapturingConsumer(vertices), mc.level.getBlockState(pos),
+                mc.level.getFluidState(pos));
         int base = pos.getY() & 15;
         // the east side face, which the renderer sets 0.001 in (the surface reaches the edge itself)
         float east = (pos.getX() & 15) + 1 - 0.001F;
-        com.mojang.blaze3d.vertex.VertexConsumer capture = new CapturingConsumer((x, y) -> {
-            range[0] = Math.min(range[0], y - base);
-            range[1] = Math.max(range[1], y - base);
-            if (Math.abs(x - east) < 0.0005f)
-                range[2]++;
-        });
-        new net.minecraft.client.renderer.block.FluidRenderer(mc.getModelManager().getFluidStateModelSet())
-            .tesselate(mc.level, pos, layer -> capture, mc.level.getBlockState(pos), mc.level.getFluidState(pos));
-        return range;
+        float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE, surfaceShade = -1, eastShade = -1;
+        int eastVertices = 0;
+        for (int quad = 0; quad < vertices.size(); quad += 4) {
+            Vertex a = vertices.get(quad), c = vertices.get(quad + 2);
+            float shade = (a.color() >> 16 & 255) / 255f;
+            for (Vertex vertex : vertices.subList(quad, quad + 4)) {
+                minY = Math.min(minY, vertex.y() - base);
+                maxY = Math.max(maxY, vertex.y() - base);
+            }
+            boolean flat = Math.abs(a.x() - c.x()) > 0.5f && Math.abs(a.z() - c.z()) > 0.5f;
+            if (flat && a.y() - base > 0.01f && a.y() - base < 0.99f)
+                surfaceShade = shade;
+            if (Math.abs(a.x() - east) < 0.0005f && Math.abs(c.x() - east) < 0.0005f) {
+                eastVertices += 4;
+                eastShade = shade;
+            }
+        }
+        return new Drawn(minY, maxY, eastVertices, surfaceShade, eastShade);
     }
 
-    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on x and y. */
-    private record CapturingConsumer(java.util.function.BiConsumer<Float, Float> xy)
+    /** How many blocks of Gloam are floating away from {@code pos}. */
+    private static int floating(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(FloatingGloam.class, new AABB(pos)).size();
+    }
+
+    /** How high above {@code pos} the floating Gloam is drawn and how big, or zeros. */
+    private static float[] drawnFloating(Minecraft mc, BlockPos pos) {
+        for (FloatingGloam gloam : mc.level.getEntitiesOfClass(FloatingGloam.class, new AABB(pos))) {
+            var state = (FloatingGloamRenderer.State) mc.getEntityRenderDispatcher().getRenderer(gloam)
+                .createRenderState(gloam, 0);
+            return new float[] {state.gloam == null ? 0 : state.rise, state.size};
+        }
+        return new float[2];
+    }
+
+    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on x, y, z and colour. */
+    private record CapturingConsumer(List<Vertex> vertices)
         implements com.mojang.blaze3d.vertex.VertexConsumer {
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx,
             float ny, float nz) {
-            xy.accept(x, y);
+            vertices.add(new Vertex(x, y, z, color));
         }
 
         @Override

@@ -116,12 +116,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
   Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
-  dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against
-  it up to the roof's edge, and under open sky (nothing solid
-  above it, up to the top of the world) it rises and is gone, a flowing block at once, a source block after a few
-  seconds. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the lid and
-  grows down (multi-block tanks too, the bucket splash at its surface), a Spout shows it at the top, and so do the
-  Droneport and the Cloning Chamber. In pipes and Gel Cubes nothing changes.
+  dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
+  up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) the whole block lifts off,
+  floats up faster and faster and shrinks away in 4 seconds, also out of water; a flowing block is gone at once.
+  Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
+  clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
+  lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
+  Chamber. In pipes and Gel Cubes nothing changes.
 - **Abyssal Pulley.** A strengthened Hose Pulley that draws Gloam out of the void under the End. At the edge of an End
   island, turned like a Hose Pulley, it lowers an armoured hose down to the bottom of the world. Once the hose is there
   through open air, it fills its own 1000 mB tank with Gloam, 5 mB a second at 256 RPM and less in proportion when
