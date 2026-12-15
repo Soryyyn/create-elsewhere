@@ -115,7 +115,16 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
-  Nothing mixes into it: for now it comes from the creative tab only (an End biome is planned).
+  Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley.
+- **Abyssal Pulley.** A strengthened Hose Pulley that draws Gloam out of the void under the End. At the edge of an End
+  island, turned like a Hose Pulley, it lowers an armoured hose down to the bottom of the world. Once the hose is there
+  through open air, it fills its own 1000 mB tank with Gloam, 5 mB a second at 256 RPM and less in proportion when
+  slower (`ElsewhereConfig.ABYSSAL_PULLEY_*`), and never runs out; a pump pulls it out of the pipe side (opposite the
+  shaft), and when the tank is full it waits, still taking its stress (16 SU per RPM). A block or water in the column,
+  or anywhere but the End: it draws nothing, and a normal Hose Pulley gets nothing from the void. Pulleys side by side
+  all draw. Goggles show how fast it draws or why it doesn't; Gloam specks rise from the hose's end while it draws.
+  Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
+  bottom.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -215,6 +224,12 @@ The numbers are in `ElsewhereConfig`.
   `textures/block/gel_cube_skin.png` (the vanilla slime's face in the Gloam palette, see-through), the 12 bars on its
   edges use the top row of Create's copper casing, the fluid its own still texture. `models/item/gel_cube.json` only
   sets its size on depots, belts and the ground. `tools/gel_textures.py` writes the skin and the Slime Sheet.
+- Abyssal Pulley: Create's Hose Pulley models with its textures swapped, in `models/block/abyssal_pulley/` (`block`,
+  `item`, and the moving `coil`, `hose`, `hose_half`, `nozzle`, `nozzle_half` that `AbyssalPulleyRenderer` and
+  `AbyssalPulleyVisual` draw). Textures: `textures/block/abyssal_pulley.png` (the casing, its copper turned to
+  netherite), `abyssal_pulley_coil.png` and `abyssal_pulley_coil_scroll.png` (the wound hose) and `abyssal_hose.png`
+  (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
+  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the `gloam_bit` sprites.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from

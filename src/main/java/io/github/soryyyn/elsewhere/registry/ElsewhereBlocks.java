@@ -33,6 +33,15 @@ public final class ElsewhereBlocks {
             .requiresCorrectToolForDrops()
             .noOcclusion());
 
+    /** Lowers a hose into the void under the End and draws Gloam from it. */
+    public static final io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlock ABYSSAL_PULLEY = register("abyssal_pulley",
+        io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(3.5F, 1200F)
+            .requiresCorrectToolForDrops()
+            .noOcclusion());
+
     public static void register() {
     }
 

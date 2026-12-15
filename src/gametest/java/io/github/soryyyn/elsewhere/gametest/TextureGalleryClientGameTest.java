@@ -34,6 +34,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
                 "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
                 // cloning: the back row (z 0)
+                "setblock -8 " + row + " 0 create_elsewhere:abyssal_pulley[facing=south]",
                 "setblock -6 " + row + " 0 create_elsewhere:cloning_chamber",
                 item(-4, row, 0, "gloam_bucket"),
                 // Gloam: the front row (z 8)

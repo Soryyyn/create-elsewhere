@@ -27,7 +27,8 @@ public final class ElsewhereCreativeTab {
 
     /** Gloam and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> GLOAM = List.of(
-        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE,
+        // where Gloam comes from, then what uses it
+        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE,
         ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
 
     private ElsewhereCreativeTab() {

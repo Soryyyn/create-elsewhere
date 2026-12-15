@@ -36,9 +36,9 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
             checkBannerRow(failures, items, 0, ElsewhereItems.DRONEPORT, "drones");
-            int gloam = indexOf(items, ElsewhereItems.CLONING_CHAMBER);
+            int gloam = indexOf(items, ElsewhereCreativeTab.GLOAM.getFirst().asItem());
             check(failures, gloam % 9 == 0, "the Gloam items start a row: index " + gloam);
-            checkBannerRow(failures, items, gloam / 9 - 1, ElsewhereItems.CLONING_CHAMBER, "gloam");
+            checkBannerRow(failures, items, gloam / 9 - 1, ElsewhereCreativeTab.GLOAM.getFirst().asItem(), "gloam");
             int lastDrones = indexOf(items, io.github.soryyyn.elsewhere.fluid.ElsewhereFluids.GLOAM_BUCKET.asItem());
             check(failures, lastDrones >= 0 && lastDrones < gloam - 9
                     && items.subList(lastDrones + 1, gloam).stream().allMatch(ItemStack::isEmpty),
@@ -46,7 +46,7 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("creative_banner");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);
-            check(failures, again.size() == items.size() && indexOf(again, ElsewhereItems.CLONING_CHAMBER) == gloam,
+            check(failures, again.size() == items.size() && indexOf(again, ElsewhereCreativeTab.GLOAM.getFirst().asItem()) == gloam,
                 "the same rows after reopening: " + again.size() + " slots, was " + items.size());
             List<ItemStack> other = open(context, CreativeModeTabs.getDefaultTab());
             check(failures, !other.isEmpty() && !other.getFirst().isEmpty(), "other tabs keep their first row");

@@ -24,6 +24,12 @@ public final class ElsewhereConfig {
     public static final int OTHER_DIMENSION_GLOAM_MB = 500;
     public static final int NETHER_GLOAM_MB = 500;
     public static final int END_GLOAM_MB = 500;
+    /** Gloam an Abyssal Pulley draws from the void each second, turning at {@link #ABYSSAL_PULLEY_FULL_RPM}... */
+    public static final int ABYSSAL_PULLEY_MB_PER_SECOND = 5;
+    /** ...and less in proportion when slower. */
+    public static final int ABYSSAL_PULLEY_FULL_RPM = 256;
+    /** How much Gloam an Abyssal Pulley holds until a pump pulls it out. */
+    public static final int ABYSSAL_PULLEY_TANK_MB = 1000;
     /** Gloam for every item stack the drone carries, on top of the trip's. */
     public static final int GLOAM_PER_STACK_MB = 25;
     /**

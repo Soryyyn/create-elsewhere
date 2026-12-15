@@ -17,6 +17,11 @@ public final class ElsewhereBlockEntityTypes {
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity::new,
                 ElsewhereBlocks.CLONING_CHAMBER).build());
 
+    public static final BlockEntityType<io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlockEntity> ABYSSAL_PULLEY =
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("abyssal_pulley"),
+            FabricBlockEntityTypeBuilder.create(io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlockEntity::new,
+                ElsewhereBlocks.ABYSSAL_PULLEY).build());
+
     private ElsewhereBlockEntityTypes() {
     }
 

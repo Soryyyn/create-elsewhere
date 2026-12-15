@@ -47,6 +47,9 @@ public final class ElsewhereItems {
     private ElsewhereItems() {
     }
 
+    /** Draws Gloam from the void under the End. */
+    public static final BlockItem ABYSSAL_PULLEY = registerBlock("abyssal_pulley", ElsewhereBlocks.ABYSSAL_PULLEY);
+
     public static void register() {
     }
 

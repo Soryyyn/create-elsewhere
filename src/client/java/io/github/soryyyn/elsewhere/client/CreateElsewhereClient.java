@@ -65,6 +65,18 @@ public class CreateElsewhereClient implements ClientModInitializer {
             com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
             io.github.soryyyn.elsewhere.client.gloam.CloningChamberTooltipBehaviour::new);
+        // the Abyssal Pulley: its coil and hose, its goggles, the Gloam rising from its hose
+        io.github.soryyyn.elsewhere.client.abyssal.AbyssalPulleyModels.init();
+        com.zurrtum.create.client.AllBlockEntityRenders.visual(ElsewhereBlockEntityTypes.ABYSSAL_PULLEY,
+            io.github.soryyyn.elsewhere.client.abyssal.AbyssalPulleyRenderer::new,
+            io.github.soryyyn.elsewhere.client.abyssal.AbyssalPulleyVisual::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.ABYSSAL_PULLEY,
+            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.ABYSSAL_PULLEY,
+            io.github.soryyyn.elsewhere.client.abyssal.AbyssalPulleyTooltipBehaviour::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_RISE,
+            io.github.soryyyn.elsewhere.client.particle.GloamRiseParticle.Provider::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the Gloam, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,
