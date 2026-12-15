@@ -38,6 +38,8 @@ RIM_TOP, POOL_TOP = 13, 12
 FRAMES, FRAME_TICKS = 32, 10
 BLACK, DARK, DEEP, VIOLET, BRIGHT = 0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
+# round the palette's violets, so the specks and streaks aren't all one shade
+SPECK_VIOLETS = [VIOLET, 0x3D2482, 0x52309E, 0x45206E]
 
 
 def from_middle(i, k):
@@ -227,7 +229,8 @@ def main():
         'gloam_rift_slot': slot,
         'gloam_rift_pool_closed': closed,
         'gloam_rift_ripple': lambda: [[rgb(0xFFFFFF)] * 16] * 16,
-        **{f'../particle/gloam_pull_{n}': lambda c=c: [[rgb(c)] * 4] * 4 for n, c in enumerate([BRIGHT] + STREAKS)},
+        **{f'../particle/gloam_pull_{n}': lambda c=c: [[rgb(c)] * 4] * 4
+           for n, c in enumerate([BRIGHT] + STREAKS + SPECK_VIOLETS)},
         'gloam_rift_pool': lambda: [row for n in range(FRAMES) for row in pool(n / FRAMES)]}
     for name, make in made.items():
         out = os.path.join(TEXTURES, name + '.png')

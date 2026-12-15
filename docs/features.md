@@ -139,7 +139,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few specks
   circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it circles over the pool
   and is sucked down into the middle: its bottom goes first, so it is pulled long and twisted as it shrinks
-  (`WarpedPackage`), and it takes on the pool's colour. Streaks (`gloam_comet`), most of them violet and one in five
+  (`WarpedPackage`), and it takes on the pool's colour. Streaks (`gloam_comet`), most of them in shades of violet and one in five
   in colour, race in with it low over the pool, rings close in on the middle, and where it goes under a coloured ring
   runs out. Arriving, the same backwards, with streaks running out (`gloam_jet`). A package that falls in goes on from
   where it was in the air, one from a belt or funnel slides in over the rim.
