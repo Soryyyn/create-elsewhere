@@ -305,7 +305,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
 
     private void tickPassing(ClientLevel level) {
         for (Moving in : sinking)
-            if (ticks - in.since == RiftPassing.CLOSED_TICK)
+            if (ticks - in.since == RiftPassing.GONE_TICK)
                 startRings(level, 0);
         sinking.removeIf(in -> ticks - in.since >= RiftPassing.IN_TICKS);
         if (leaving != null && ticks - leaving.since >= APPEAR_TICKS)
