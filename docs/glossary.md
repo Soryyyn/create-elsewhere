@@ -7,7 +7,6 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Word            | Meaning                                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Abyssal Pulley  | A pulley that lowers a hose into the void of the End and draws Gloam up into its tank, with rotation.                                             |
-| Buzzer          | A pager item for linked Droneports: order from all their stock, see the ports and the drones in flight, from anywhere.                            |
 | Cloning Chamber | A block that grows Gloam copies of one mob, from a full Gloam Syringe, Gloam and rotation.                                                        |
 | Droneport       | The block next to a packager that houses Gloam Drones and sends and takes in packages, in any dimension.                                          |
 | Drone Flights   | The Display Link source on a Droneport: its drones out, like a train departure board.                                                             |
@@ -17,6 +16,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gloam Drone     | A drone (the vanilla bee's shape in brass and andesite) that flies one stack between ports and to players.                                        |
 | Gloam Rift      | A pool over 3x3 blocks that sends packages to the other Rifts on its frequency, in any dimension, for Gloam.                                      |
 | Gloam Syringe   | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                          |
+| Rift Anchor     | An item with a Gloam Rift's frequency: those Rifts bring its carrier packages, and it orders from the stock behind them.                          |
 | Slime Sheet     | A slimeball pressed flat. Part of the Empty Gel Cube.                                                                                             |
 | address         | A Droneport's name; packages addressed to it go there. `@PlayerName` sends to a player.                                                           |
 | blocked hatch   | A block on a Droneport's hatch: the port sends and takes nothing.                                                                                 |

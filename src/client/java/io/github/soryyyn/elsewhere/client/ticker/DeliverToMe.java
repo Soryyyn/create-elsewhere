@@ -3,10 +3,10 @@ package io.github.soryyyn.elsewhere.client.ticker;
 import com.zurrtum.create.client.content.logistics.AddressEditBox;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import io.github.soryyyn.elsewhere.client.mixin.StockKeeperRequestScreenAccessor;
-import io.github.soryyyn.elsewhere.flight.DroneRoutes;
-import io.github.soryyyn.elsewhere.flight.FlightTimes;
-import io.github.soryyyn.elsewhere.ticker.PortEta;
+import io.github.soryyyn.elsewhere.anchor.PlayerAddress;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
+import io.github.soryyyn.elsewhere.ticker.RiftReach;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -19,25 +19,25 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A "to me" button beside the address field of Create's stock ticker request screen: it addresses the order to the
- * player, so a drone from a Droneport next to the network's packagers brings it. While the address names the
- * player, the screen shows how long the drone takes, or why no drone can come.
+ * player, so a Gloam Rift next to the network's packagers brings it. While the address names the player, the screen
+ * shows whether a Rift can, or why not.
  */
 public final class DeliverToMe {
     private static final int ASK_EVERY = 20;
     /** Room the address field keeps on its right for Create's clipboard icon. */
     private static final int FIELD_ICON = 14;
-    private static ElsewherePackets.@Nullable EtaReply last;
+    private static RiftReach.@Nullable Problem last;
 
     private DeliverToMe() {
     }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(ElsewherePackets.EtaReply.TYPE, (reply, context) -> last = reply);
+        ClientPlayNetworking.registerGlobalReceiver(ElsewherePackets.ReachReply.TYPE, (reply, context) -> last = reply.problem());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof StockKeeperRequestScreen request) || request.addressBox == null)
                 return;
             AddressEditBox address = request.addressBox;
-            String self = DroneRoutes.playerAddress(client.getUser().getName());
+            String self = PlayerAddress.of(client.getUser().getName());
             Button button = Button.builder(Component.literal("@"), b -> {
                     address.setValue(self);
                     ask(request);
@@ -62,11 +62,11 @@ public final class DeliverToMe {
                     return;
                 Font font = Minecraft.getInstance().font;
                 Component text = shortText(last);
-                int color = last.problem() == PortEta.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
+                int color = last == RiftReach.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
                 int nameEnd = address.getX() + 6 + font.width(address.getValue());
-                // too long to fit after the name: a "!" for a problem (the tooltip says what), nothing for a time
+                // too long to fit after the name: a "!" for a problem (the tooltip says what)
                 if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd) {
-                    if (last.problem() == PortEta.Problem.NONE)
+                    if (last == RiftReach.Problem.NONE)
                         return;
                     text = Component.literal("!");
                 }
@@ -83,33 +83,21 @@ public final class DeliverToMe {
     }
 
     private static boolean isSelf(String address) {
-        String name = DroneRoutes.playerName(address);
+        String name = PlayerAddress.name(address);
         return name != null && name.equalsIgnoreCase(Minecraft.getInstance().getUser().getName());
     }
 
     private static void ask(StockKeeperRequestScreen screen) {
         var ticker = ((StockKeeperRequestScreenAccessor) screen).elsewhere$blockEntity();
         if (ticker != null)
-            ClientPlayNetworking.send(new ElsewherePackets.EtaRequest(ticker.getBlockPos()));
+            ClientPlayNetworking.send(new ElsewherePackets.ReachRequest(ticker.getBlockPos()));
     }
 
-    public static Component shortText(ElsewherePackets.EtaReply reply) {
-        return switch (reply.problem()) {
-            case NONE -> Component.translatable("create_elsewhere.ticker.eta_short", FlightTimes.format(reply.seconds()));
-            case NO_GLOAM -> Component.translatable("create_elsewhere.ticker.no_gloam_short");
-            case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone_short");
-            case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked_short");
-            case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port_short");
-        };
+    public static Component shortText(RiftReach.Problem problem) {
+        return Component.translatable("create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT) + ".short");
     }
 
-    public static Component text(ElsewherePackets.EtaReply reply) {
-        return switch (reply.problem()) {
-            case NONE -> Component.translatable("create_elsewhere.ticker.eta", FlightTimes.format(reply.seconds()));
-            case NO_GLOAM -> Component.translatable("create_elsewhere.ticker.no_gloam");
-            case NO_DRONE -> Component.translatable("create_elsewhere.ticker.no_drone");
-            case HATCH_BLOCKED -> Component.translatable("create_elsewhere.ticker.hatch_blocked");
-            case NO_PORT -> Component.translatable("create_elsewhere.ticker.no_port");
-        };
+    public static Component text(RiftReach.Problem problem) {
+        return Component.translatable("create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT));
     }
 }

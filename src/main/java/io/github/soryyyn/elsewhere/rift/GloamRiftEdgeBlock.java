@@ -151,7 +151,7 @@ public class GloamRiftEdgeBlock extends Block implements IBE<GloamRiftEdgeBlockE
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
         BlockHitResult hit) {
         GloamRiftBlockEntity rift = rift(level, pos, state);
-        return rift == null ? InteractionResult.PASS : rift.takeArrived(player);
+        return rift == null ? InteractionResult.PASS : rift.takeOut(player);
     }
 
     @Override

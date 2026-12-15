@@ -15,7 +15,8 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.flight.FlightPath;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
-import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
+import io.github.soryyyn.elsewhere.anchor.AnchorNetwork;
+import io.github.soryyyn.elsewhere.anchor.RiftDeliveries;
 import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
@@ -52,7 +53,8 @@ public class CreateElsewhere implements ModInitializer {
         io.github.soryyyn.elsewhere.gel.GelCubes.register();
         DroneFlights.register();
         ElsewherePackets.register();
-        BuzzerNetwork.register();
         GloamRiftBlockEntity.register();
+        RiftDeliveries.register();
+        AnchorNetwork.register();
     }
 }

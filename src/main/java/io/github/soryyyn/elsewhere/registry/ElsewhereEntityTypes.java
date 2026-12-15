@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.anchor.RiftDelivery;
 import io.github.soryyyn.elsewhere.flight.GloamDrone;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -24,6 +25,19 @@ public final class ElsewhereEntityTypes {
             .noSummon()
             .noSave()
             .build(GLOAM_DRONE_KEY));
+
+    private static final ResourceKey<EntityType<?>> RIFT_DELIVERY_KEY =
+        ResourceKey.create(Registries.ENTITY_TYPE, CreateElsewhere.asResource("rift_delivery"));
+
+    /** A package floating in front of a player. Never saved: the package lives in RiftDeliveries. */
+    public static final EntityType<RiftDelivery> RIFT_DELIVERY = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        RIFT_DELIVERY_KEY, EntityType.Builder.<RiftDelivery>of(RiftDelivery::new, MobCategory.MISC)
+            .sized(0.8F, 1.35F)
+            .clientTrackingRange(4)
+            .noSummon()
+            .noSave()
+            .fireImmune()
+            .build(RIFT_DELIVERY_KEY));
 
     private ElsewhereEntityTypes() {
     }

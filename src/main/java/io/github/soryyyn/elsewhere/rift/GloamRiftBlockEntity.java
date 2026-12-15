@@ -9,6 +9,8 @@ import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.anchor.PlayerAddress;
+import io.github.soryyyn.elsewhere.anchor.RiftDeliveries;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -49,7 +51,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A Gloam Rift, kept by the front block of its nine. While it is open it burns
  * {@link ElsewhereConfig#RIFT_UPKEEP_MB} of Gloam a second and, if it sends, passes one waiting package every 2 seconds on
- * to a Rift on its channel, in any dimension ({@link RiftDirectory}). A redstone signal, an empty tank or two empty
+ * to a Rift on its channel, in any dimension ({@link RiftDirectory}), or to the player it is addressed to
+ * ({@link RiftDeliveries}). A redstone signal, an empty tank or two empty
  * frequency slots close it.
  *
  * <p>A send loads the receiver's chunk for a few seconds; the stack only leaves once the receiver is there and takes
@@ -58,7 +61,7 @@ import org.jspecify.annotations.Nullable;
 public class GloamRiftBlockEntity extends SmartBlockEntity {
     /** What it is doing, for the goggles. The first three mean it is closed. */
     public enum Status {
-        NO_CHANNEL, POWERED, NO_GLOAM, IDLE, SENDING, NO_RECEIVER, FULL, WAKING;
+        NO_CHANNEL, POWERED, NO_GLOAM, IDLE, SENDING, NO_RECEIVER, FULL, WAKING, NO_PLAYER;
 
         public boolean isOpen() {
             return ordinal() >= IDLE.ordinal();
@@ -77,9 +80,12 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     public static final float CARRIED_SIZE = 0.75f;
     /** Where packages that fall into the pool in the next few ticks are, from the middle block's corner. */
     private static final AABB OVER_POOL = new AABB(-2, 0.75, -2, 3, 6, 3);
+    /** In lazy ticks. */
+    private static final int PACKAGERS_EVERY = 4;
 
     public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::contentsChanged);
     private final GloamTank gloam = new GloamTank(ElsewhereConfig.RIFT_TANK_MB * GloamTank.MB, this::contentsChanged);
+    private final RiftPackagers packagers = new RiftPackagers();
     private RiftFrequencyBehaviour frequency;
     private RiftModeBehaviour mode;
 
@@ -89,7 +95,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     private @Nullable GlobalPos lastReceiver;
     private @Nullable GlobalPos waking;
     private int wakingTicks;
-    private int sinceUpkeep, sinceSend;
+    private int sinceUpkeep, sinceSend, untilPackagers;
     private long nextFullTry;
     private boolean powered, syncPending, loading;
 
@@ -106,6 +112,12 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     }
 
     public static void register() {
+    }
+
+    /** The Rift that has the block at {@code pos}, or null. */
+    public static @Nullable GloamRiftBlockEntity at(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof GloamRiftBlockEntity rift ? rift
+            : GloamRiftEdgeBlock.rift(level, pos, level.getBlockState(pos));
     }
 
     @Override
@@ -149,7 +161,23 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     public void lazyTick() {
         super.lazyTick();
         powered = hasSignal();
+        if (!(level instanceof ServerLevel server))
+            return;
+        if (--untilPackagers <= 0) {
+            untilPackagers = PACKAGERS_EVERY;
+            packagers.find(server, center());
+        }
+        takeForPlayers();
         updateDirectory();
+    }
+
+    private void takeForPlayers() {
+        if (level instanceof ServerLevel server && status.isOpen() && direction().sends()
+            && inventory.hasRoomForPlayers()) {
+            ItemStack box = packagers.takeForPlayer(server.getServer(), channel());
+            if (!box.isEmpty())
+                inventory.insertExist(box);
+        }
     }
 
     private void updateOpen() {
@@ -194,18 +222,47 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         return false;
     }
 
+    /** Sends the next waiting package: to its player first, so that one who is away never holds up the rest. */
+    private void send(ServerLevel server) {
+        boolean forPlayer = false;
+        int next = -1;
+        for (int slot : direction().sends() ? inventory.waitingSlots() : List.<Integer>of()) {
+            ItemStack stack = inventory.getItem(slot);
+            String player = PlayerAddress.name(PackageItem.getAddress(stack));
+            if (player == null) {
+                next = next < 0 ? slot : next;
+                continue;
+            }
+            forPlayer = true;
+            if (RiftDeliveries.deliver(server.getServer(), player, channel(), stack)) {
+                sent(stack);
+                inventory.setItem(slot, ItemStack.EMPTY);
+                return;
+            }
+        }
+        if (next >= 0) {
+            send(server, next);
+            return;
+        }
+        waking = null;
+        if (forPlayer)
+            blocked(Status.NO_PLAYER);
+        else
+            setStatus(Status.IDLE);
+    }
+
+    private void sent(ItemStack stack) {
+        pass(stack, true);
+        sinceSend = 0;
+        setStatus(Status.SENDING);
+    }
+
     /**
-     * Sends the next waiting stack to the first Rift, in the order of the mode, that takes any of it. One that isn't
+     * Sends the waiting stack in {@code slot} to the first Rift, in the order of the mode, that takes any of it. One that isn't
      * loaded is woken and waited for. One that was full when it unloaded still is: it can only empty while it is
      * loaded, so it is woken now and then to do that.
      */
-    private void send(ServerLevel server) {
-        int slot = direction().sends() ? inventory.nextWaiting() : -1;
-        if (slot < 0) {
-            waking = null;
-            setStatus(Status.IDLE);
-            return;
-        }
+    private void send(ServerLevel server, int slot) {
         GlobalPos here = globalPos();
         RiftDirectory directory = RiftDirectory.get(server.getServer());
         List<RiftDirectory.Entry> entries = directory.receivers(channel(), here);
@@ -244,11 +301,9 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             if (left.getCount() == stack.getCount())
                 continue;
             there.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
-            pass(stack, true);
+            sent(stack);
             inventory.setItem(slot, left);
             lastReceiver = pos;
-            sinceSend = 0;
-            setStatus(Status.SENDING);
             return;
         }
         blocked(Status.FULL);
@@ -311,12 +366,6 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             && Math.abs(off.y - GloamRiftShapes.POOL_HEIGHT / 16) < 0.01;
     }
 
-    /** The Rift that has the block at {@code pos}, or null. */
-    private static @Nullable GloamRiftBlockEntity at(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof GloamRiftBlockEntity rift ? rift
-            : GloamRiftEdgeBlock.rift(level, pos, level.getBlockState(pos));
-    }
-
     /** Takes in a package that lies in the open pool already: it was thrown in while there was no room, say. */
     void swallow(PackageEntity box) {
         boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16 && box.onGround();
@@ -374,7 +423,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     }
 
     /** {@code Level.isLoaded} is true before the chunk is there, and then looking into it makes the server wait. */
-    private static boolean isReady(ServerLevel level, GlobalPos pos) {
+    static boolean isReady(ServerLevel level, GlobalPos pos) {
         return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.pos().getX()),
             SectionPos.blockToSectionCoord(pos.pos().getZ())) != null;
     }
@@ -474,15 +523,17 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         return landings;
     }
 
-    /** Gives the player everything that arrived. */
-    public InteractionResult takeArrived(Player player) {
-        if (player.isSpectator() || inventory.count(false) == 0)
+    /**
+     * Gives the player everything that arrived. When nothing did, the packages that wait for players instead: one
+     * addressed to a name nobody has would never leave.
+     */
+    public InteractionResult takeOut(Player player) {
+        List<Integer> slots = inventory.count(false) > 0 ? inventory.arrivedSlots() : inventory.slotsForPlayers();
+        if (player.isSpectator() || slots.isEmpty())
             return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            for (int slot = RiftInventory.ARRIVED; slot < RiftInventory.SIZE; slot++) {
+            for (int slot : slots) {
                 ItemStack stack = inventory.getItem(slot);
-                if (stack.isEmpty())
-                    continue;
                 inventory.setItem(slot, ItemStack.EMPTY);
                 player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
             }
@@ -511,7 +562,12 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         if (!(level instanceof ServerLevel server) || isRemoved())
             return;
         RiftDirectory directory = RiftDirectory.get(server.getServer());
-        directory.update(new RiftDirectory.Entry(globalPos(), channel(), receives(), inventory.isFull()));
+        RiftDirectory.Entry before = directory.get(globalPos());
+        List<String> players = inventory.slotsForPlayers().stream()
+            .map(slot -> PlayerAddress.name(PackageItem.getAddress(inventory.getItem(slot)))).distinct().toList();
+        directory.update(new RiftDirectory.Entry(globalPos(), channel(), status.isOpen() ? Status.IDLE : status,
+            direction(), inventory.isFull(), gloam.millibuckets(), inventory.count(true), packagers.networks(),
+            packagers.links(server, before == null ? List.of() : before.links()), players));
         int now = directory.receivers(channel(), globalPos()).size();
         if (now != receivers) {
             receivers = now;

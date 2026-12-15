@@ -28,7 +28,7 @@ import org.joml.Vector3fc;
  * A package that bends: each height of it has a {@link Pose} of its own, so a package whose bottom is further along its
  * way than its top is pulled long, narrow and twisted along that way. Its faces are cut into small pieces for that.
  */
-final class WarpedPackage {
+public final class WarpedPackage {
     /** Of a hovering package, next to one lying in the world. */
     static final float SIZE = 0.72f;
     /** Pieces along each edge of a face. */
@@ -45,7 +45,7 @@ final class WarpedPackage {
      * @param height 1 is hovering
      * @param gloam  how far it has taken on the pool's colour, 0 to 1
      */
-    record Pose(Vec3 pos, float turn, float width, float height, float gloam) {
+    public record Pose(Vec3 pos, float turn, float width, float height, float gloam) {
     }
 
     private record Corner(Vector3f pos, float u, float v, int colour, int light, float gloam) {
@@ -64,7 +64,7 @@ final class WarpedPackage {
      * @param shape  the pose for each height, from 0 at the bottom to 1 at the top
      * @param middle where the poses are measured from, in blocks
      */
-    static List<WarpedPackage> of(ItemStack stack, Function<Float, Pose> shape, Vec3 middle, int light) {
+    public static List<WarpedPackage> of(ItemStack stack, Function<Float, Pose> shape, Vec3 middle, int light) {
         PartialModel model = AllPartialModels.PACKAGES.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         if (model == null)
             return List.of();
@@ -114,7 +114,7 @@ final class WarpedPackage {
         return u ? UVPair.unpackU(quad.packedUV(vertex)) : UVPair.unpackV(quad.packedUV(vertex));
     }
 
-    void submit(PoseStack poseStack, SubmitNodeCollector collector) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector collector) {
         collector.submitCustomGeometry(poseStack, quad.materialInfo().itemRenderType(), this::render);
     }
 

@@ -1,19 +1,17 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
-import java.util.List;
-import net.minecraft.network.codec.ByteBufCodecs;
+import io.github.soryyyn.elsewhere.rift.RiftChannel;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class ElsewhereDataComponents {
-    /** The ports a Buzzer is linked to. */
-    public static final DataComponentType<List<LinkedPort>> LINKED_PORTS = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("linked_ports"),
-        DataComponentType.<List<LinkedPort>>builder().persistent(LinkedPort.CODEC.listOf())
-            .networkSynchronized(LinkedPort.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
+    /** The frequency of a Rift Anchor. */
+    public static final DataComponentType<RiftChannel> RIFT_CHANNEL = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("rift_channel"),
+        DataComponentType.<RiftChannel>builder().persistent(RiftChannel.CODEC)
+            .networkSynchronized(RiftChannel.STREAM_CODEC).build());
 
     /** The mob samples in a Gloam Syringe. */
     public static final DataComponentType<io.github.soryyyn.elsewhere.gloam.CloneSamples> CLONE_SAMPLES = Registry.register(

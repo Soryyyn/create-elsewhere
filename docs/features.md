@@ -20,8 +20,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
   over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
   into the Gloam.
-- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles, its screen
-  and the Buzzer say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
+- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles and its
+  screen say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
   drones still come home, seeping through as Gloam.
 - **Gloam Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
   Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and
@@ -73,31 +73,14 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Receiving.** What drones bring goes into the port's arrived slots; funnels, hoppers and chutes take it out from
   there. A port with no room left sends the drone home with the stack, and the sending port tries again later.
   Redstone power closes a port: it takes nothing while powered.
-- **Buzzer.** A pager for your ports (crafted from a Stock Link and a honeycomb). Use it on a port to link it, up to
-  8 ports; sneak-use a port to unlink it. Use it anywhere to open its screen, from any distance and dimension:
-  - **Order tab:** one stock of every linked port's network together (two ports on the same network count it once),
-    the order, all their Gloam and drones, and Send to me with the flight time. You order items, not ports: each stack
-    comes from the nearest port that has it and can fly to you, same dimension first; if one doesn't have enough, the
-    next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no drone, the
-    hatch is blocked, the port is gone or locked).
-  - **Ports tab:** every linked port with its name, distance (or dimension), Gloam and drones, and a cross to
-    unlink it from afar (or right click the row); hover a row for all of it.
-  - **In flight tab:** every drone of the linked ports that is out, to anyone: what it carries, from which port to
-    where (a port, a player, a packager to fetch from, or home), and when it gets there or that it waits.
-  - Use (right click unless you bound it elsewhere) adds to the order, Attack (left click) takes away; tabs and
-    buttons take either.
-  - While the screen is open, and a minute after, the ports and the blocks on their networks stay loaded, so ordering
-    works from far away.
-- **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
-  addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
+- **Ponder.** No scenes for now: the mechanics still change. The Droneport, Gloam Rift and Rift Anchor are in
+  Create's High Logistics tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
   the palette's own is too dark to read).
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
-  Buzzer and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
+- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone
+  and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -148,11 +131,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
   sent, 9 hold what arrived, and only those can be taken out. The open pool of a Rift that sends also takes packages
   that fall into it, so players can throw them and Weighted Ejectors can aim at it: it catches them in the air, up to
-  7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived. It sends
-  a package every 2 seconds. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or full one is
-  skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is loaded again
-  every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
-  for.
+  7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived, or else
+  the packages that wait for players. It sends a package every 2 seconds. A receiver that isn't loaded is loaded for 5
+  seconds at a time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that
+  was full when it unloaded is loaded again every 30 seconds to see whether it has room. Numbers:
+  `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few specks
   circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it circles over the pool
   and is sucked down into the middle: its bottom goes first, so it is pulled long and twisted as it shrinks
@@ -160,6 +143,25 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   in colour, race in with it low over the pool, rings close in on the middle, and where it goes under a coloured ring
   runs out. Arriving, the same backwards, with streaks running out (`gloam_jet`). A package that falls in goes on from
   where it was in the air, one from a belt or funnel slides in over the rim.
+- **Rift Anchor.** Carry it and Gloam Rifts bring you packages, in any dimension. Use it on a Rift to take over its
+  frequency, sneak-use it to clear it. It works from anywhere in the inventory, also several with different
+  frequencies. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
+  - **What comes:** only packages addressed to `@YourName` in a Rift on that frequency that may send. A package for a
+    player who is offline, a spectator or without an Anchor on the frequency waits in the Rift, and the others go past
+    it. Nothing else on the frequency ever reaches a player.
+  - **How it comes:** a round rift opens on the floor under you, and the package rises out of it and floats in front
+    of you. Without a floor within two blocks it waits. Right click takes it; after 20 seconds it goes into your
+    inventory by itself, or keeps floating while that is full. It stays yours over a logout, a death, a change of
+    dimension and a restart of the server. Numbers: `ElsewhereConfig.ANCHOR_*`.
+  - **Order screen:** use the Anchor in the air. The Order tab shows the stock of every Create stock network that has
+    a packager with a Stock Link next to a Rift on the frequency, and Send to me orders from it. What that packager
+    packs, the Rift takes by itself; other packagers on the network need a belt to the Rift. Items no Rift can bring
+    are greyed out with the reason (it only receives, is closed by redstone or has no Gloam). Networks locked by
+    someone else are left out. The Rifts tab lists the Rifts with their distance or dimension. Use adds to the order,
+    Attack takes away. While the screen is open, and a minute after, the base stays loaded, and longer while a package
+    waits there, so it works with nobody near.
+- **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It addresses the
+  order to you, and the screen says whether a Gloam Rift can bring it or why none can.
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
@@ -251,8 +253,6 @@ The numbers are in `ElsewhereConfig`.
   `drone_gloam.png` (the drone as Gloam, in the Gloam palette), `drone_nether.png` and `drone_end.png` for its other
   coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
   `nether/`, `end/` and `gloam/` folders for the other coats.
-- Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
-  controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 
 - Gloam Syringe: `textures/item/gloam_syringe.png`.
 - Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
@@ -283,13 +283,10 @@ The numbers are in `ElsewhereConfig`.
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
-- Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
-  dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
-  boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
-  over a plaque for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites
-  (tab and open tab, Send to me hovered, the network lights, a Ports tab row's cream plate and its unlink cross),
-  listed at the top of the tool, used by `BuzzerScreen`. The screen draws the rest: the Gloam in the tank, moving as in
-  the world, the drop running down the frame, a Gloam Drone on a pad (sitting still when none are at home).
+- Rift Anchor, written by `tools/rift_anchor_textures.py` (keeps repainted ones): `textures/item/rift_anchor.png`
+  (vanilla's recovery compass in the Gloam palette), `textures/entity/player_rift.png` (the round pool, 16 frames of
+  48x48) and the screen, `textures/gui/rift_anchor.png`, 256x256: the screen is the top 256x196, the sprites below it
+  are listed at the top of the tool. `AnchorScreen` draws the Gloam in the tank.
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel

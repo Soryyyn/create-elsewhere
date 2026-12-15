@@ -56,6 +56,11 @@ public final class ElsewhereConfig {
     /** How often a Gloam Rift wakes a receiver that was full when it unloaded, to see whether it has room now. */
     public static final int RIFT_RETRY_FULL_TICKS = 600;
 
+    /** How long a package a Gloam Rift brought to a player floats before it goes into their inventory. */
+    public static final int ANCHOR_WAIT_TICKS = 400;
+    /** How many packages float round a player at most; more wait in their Rifts. */
+    public static final int ANCHOR_MAX_FLOATING = 8;
+
     private ElsewhereConfig() {
     }
 }

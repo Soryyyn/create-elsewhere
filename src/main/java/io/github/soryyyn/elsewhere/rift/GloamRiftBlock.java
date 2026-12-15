@@ -166,7 +166,7 @@ public class GloamRiftBlock extends Block implements IBE<GloamRiftBlockEntity>, 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
         BlockHitResult hit) {
-        return onBlockEntityUse(level, pos, rift -> rift.takeArrived(player));
+        return onBlockEntityUse(level, pos, rift -> rift.takeOut(player));
     }
 
     /** Turning only this block would tear it from the other eight. */

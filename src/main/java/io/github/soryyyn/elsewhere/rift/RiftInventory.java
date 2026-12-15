@@ -3,6 +3,8 @@ package io.github.soryyyn.elsewhere.rift;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import com.zurrtum.create.infrastructure.items.SidedItemInventory;
+import io.github.soryyyn.elsewhere.anchor.PlayerAddress;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
@@ -14,8 +16,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Rift's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and chutes put packages into the
- * waiting slots and take them out of the arrived ones, so a Rift set to both never sends back what it received.
+ * A Gloam Rift's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and
+ * chutes put packages into the waiting slots and take them out of the arrived ones, so a Rift set to both never sends back what it received.
  */
 public class RiftInventory extends ItemStackHandler implements SidedItemInventory {
     public static final int WAITING = 0, WAITING_SLOTS = 9;
@@ -38,7 +40,13 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return isWaiting(slot) && sends.getAsBoolean() && PackageItem.isPackage(stack);
+        return isWaiting(slot) && sends.getAsBoolean() && PackageItem.isPackage(stack)
+            && (PlayerAddress.name(PackageItem.getAddress(stack)) == null || hasRoomForPlayers());
+    }
+
+    /** The last free slot stays for packages to other Rifts: one for a player who is away can wait for long. */
+    public boolean hasRoomForPlayers() {
+        return freeWaiting() > 1;
     }
 
     @Override
@@ -90,12 +98,23 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
         changed.run();
     }
 
-    /** The slot of the next stack to send, or -1. */
-    public int nextWaiting() {
-        for (int slot = WAITING; slot < WAITING + WAITING_SLOTS; slot++)
-            if (!getItem(slot).isEmpty())
-                return slot;
-        return -1;
+    /** The slots that hold something to send, first to last. */
+    public List<Integer> waitingSlots() {
+        return IntStream.range(WAITING, ARRIVED).filter(slot -> !getItem(slot).isEmpty()).boxed().toList();
+    }
+
+    public List<Integer> arrivedSlots() {
+        return IntStream.range(ARRIVED, SIZE).filter(slot -> !getItem(slot).isEmpty()).boxed().toList();
+    }
+
+    /** The slots that hold a package for a player. */
+    public List<Integer> slotsForPlayers() {
+        return waitingSlots().stream().filter(slot -> PlayerAddress.name(PackageItem.getAddress(getItem(slot))) != null)
+            .toList();
+    }
+
+    public int freeWaiting() {
+        return WAITING_SLOTS - waitingSlots().size();
     }
 
     /** Puts what fits of {@code stack} into the arrived slots; returns what is left. */

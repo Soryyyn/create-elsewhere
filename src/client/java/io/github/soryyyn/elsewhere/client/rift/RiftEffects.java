@@ -306,7 +306,8 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         int passes = blockEntity.passes();
         if (seenPasses >= 0 && passes != seenPasses) {
             if (blockEntity.passingIn()) {
-                sinking.add(resting == null ? still(blockEntity.passing(), hovering(ticks), 0, 1) : goOn(resting));
+                sinking.add(resting == null || !ItemStack.isSameItemSameComponents(resting.stack, blockEntity.passing())
+                    ? still(blockEntity.passing(), hovering(ticks), 0, 1) : goOn(resting));
                 for (int delay : new int[] {2, 10, 18})
                     startRipple(delay, Vec3.ZERO, VIOLET, true);
             } else {
@@ -378,8 +379,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         for (int slot = RiftInventory.SIZE - 1; slot >= RiftInventory.ARRIVED; slot--)
             if (!inventory.getItem(slot).isEmpty())
                 return inventory.getItem(slot);
-        int next = inventory.nextWaiting();
-        return next < 0 ? ItemStack.EMPTY : inventory.getItem(next);
+        return inventory.waitingSlots().stream().findFirst().map(inventory::getItem).orElse(ItemStack.EMPTY);
     }
 
     /** What a package on its way in draws with it. */
