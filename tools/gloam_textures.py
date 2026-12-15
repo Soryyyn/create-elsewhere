@@ -1,9 +1,11 @@
 """Placeholder textures for Gloam, the dark matter from the End, in the Gloam palette (palettes/gloam.gpl):
 
-- textures/block/gloam_still.png and gloam_flow.png (+ .mcmeta): vanilla's lava, every frame, its brightness smeared
-  sideways into wide stripes and mapped onto Gloam's dark ramp; comets of streak colour fly across it, a pixel a frame with a
-  fading tail, and come and go. The still texture's there-and-back frame order is baked into its frames, so the
-  comets only fly forwards.
+- textures/block/gloam_still.png and gloam_flow.png, each with variants _1.png to _7.png (+ .mcmeta): vanilla's lava, every frame, its brightness smeared
+  sideways into wide stripes and mapped onto Gloam's dark ramp, played slowly and blended from frame to frame; single
+  pixels of streak colour fade in and out, carried along by the flow in the flowing ones. The variants differ only in
+  their specks: blocks next to each other show different ones (GloamFluidRenderHandler), and the specks start spread
+  evenly over the loop. Lava's there-and-back frame order is baked into the still frames, and the flowing ones hold its
+  loop twice, so the specks come up less often.
 - textures/item/gloam_bucket.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
 
@@ -11,6 +13,7 @@ Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
 import argparse
 import json
+import math
 import os
 import random
 import sys
@@ -29,17 +32,12 @@ RAMP = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
 # how much of the fluid each shade of the ramp covers: mostly the darkest two
 SHARES = [0.40, 0.30, 0.14, 0.10, 0.06]
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
-# comets: specks of streak colour that fly across the fluid, a pixel a frame, with a tail, and fade in and out.
-# About this many are in sight in every 16x16 at a time.
-COMETS = 1.5
-# a comet lives this many frames, at random in between (it fades in for 2 and out for 2)
-LIFE = (6, 11)
-# how strong the tail behind the head is, pixel by pixel (the head is 1)
-TAIL = (0.55, 0.25)
+VARIANTS = 8
+TILES = ((0, 0), (16, 16), (16, 0), (0, 16))
+TICKS_PER_FRAME = 6
 # the lava's brightness is smeared sideways over this many pixels (wrapping round the frame), so its round blobs
 # become wide stripes
 SMEAR = 7
-DIRECTIONS = ((1, 1), (-1, 1), (1, -1), (-1, -1), (2, 1), (-2, 1), (1, 0), (-1, 0))
 
 
 def rgb(c):
@@ -62,49 +60,50 @@ def frames_of(rows):
 
 
 def body(frames):
-    """Every frame in Gloam's dark ramp: the lava's brightness, smeared sideways (SMEAR), picks a shade by rank
-    (SHARES)."""
-    w = len(frames[0])
-    shade = [[[sum(luma(row[(x + d) % w]) for d in range(-(SMEAR // 2), SMEAR - SMEAR // 2)) / SMEAR
-               for x in range(w)] for row in frame] for frame in frames]
-    values = sorted(v for frame in shade for line in frame for v in line)
-    n = len(values)
-    cuts = [values[int(n * sum(SHARES[:i + 1])) - 1] for i in range(len(RAMP) - 1)]
-    return [[[rgb(RAMP[sum(1 for cut in cuts if v > cut)]) + (frame[y][x][3],) for x, v in enumerate(line)]
-             for y, line in enumerate(sframe)] for frame, sframe in zip(frames, shade)]
+    """Every frame in Gloam's dark ramp: the lava's brightness, smeared sideways (SMEAR), picks a shade by its rank in
+    the frame (SHARES), so every frame is as dark as the next: lava itself pulses."""
+    return [shaded(frame) for frame in frames]
 
 
-def comets(frames, seed):
-    """Flies comets over the frames, looping: a comet born near the end carries on at the start."""
+def shaded(frame):
+    w = len(frame)
+    smeared = [[sum(luma(row[(x + d) % w]) for d in range(-(SMEAR // 2), SMEAR - SMEAR // 2)) / SMEAR
+                for x in range(w)] for row in frame]
+    values = sorted(v for line in smeared for v in line)
+    cuts = [values[int(len(values) * sum(SHARES[:i + 1])) - 1] for i in range(len(RAMP) - 1)]
+    return [[rgb(RAMP[sum(1 for cut in cuts if v > cut)]) + (frame[y][x][3],) for x, v in enumerate(line)]
+            for y, line in enumerate(smeared)]
+
+
+def specks(spots, seed, life, flow):
+    """Puts a speck on every spot (its frames, the left and top of a 16x16 tile in them). Each fades in and out over
+    {@code life} (from, to) frames, moving {@code flow} pixels down a frame. They loop, and start in the spots' order,
+    spread evenly over the loop."""
     rnd = random.Random(seed)
-    count, w = len(frames), len(frames[0])
-    average = (LIFE[0] + LIFE[1]) / 2
-    for _ in range(max(1, round(COMETS * w * w / 256 * count / average))):
-        born, life = rnd.randrange(count), rnd.randint(*LIFE)
-        x, y = rnd.randrange(w), rnd.randrange(w)
-        dx, dy = rnd.choice(DIRECTIONS)
+    for number, (frames, left, top) in enumerate(spots):
+        count, w = len(frames), len(frames[0])
+        born, lives = number * count // len(spots), rnd.randint(*life)
+        x, y = left + rnd.randrange(16), top + rnd.randrange(16)
         colour = rgb(rnd.choice(STREAKS))
-        for age in range(life):
-            frame = frames[(born + age) % count]
-            fade = min(1.0, (age + 1) / 2, (life - age) / 2)
-            hx, hy = x + dx * age, y + dy * age
-            for back, strength in enumerate((1.0,) + TAIL):
-                if back > age:
-                    break
-                px, py = (hx - dx * back) % w, (hy - dy * back) % w
-                under = frame[py][px]
-                frame[py][px] = mix(under[:3], colour, strength * fade) + (under[3],)
+        for age in range(lives):
+            row = frames[(born + age) % count][(y + flow * age) % w]
+            row[x] = mix(row[x][:3], colour, math.sin(math.pi * (age + 1) / (lives + 1))) + (row[x][3],)
 
 
 def ping_pong(frames, mcmeta):
-    """Lava's still texture plays its frames there and back (an mcmeta frame list); comets must only fly forwards,
-    so bake that order into the frames and play them straight."""
+    """Lava's still texture plays its frames there and back (an mcmeta frame list), which would show every speck twice:
+    bake that order into the frames and play them straight."""
     order = json.loads(mcmeta)['animation'].get('frames')
-    if not order:
-        return frames, mcmeta
-    baked = [[list(row) for row in frames[i]] for i in order]
-    time = json.loads(mcmeta)['animation'].get('frametime', 1)
-    return baked, json.dumps({'animation': {'frametime': time}}, indent=2).encode() + b'\n'
+    return [[list(row) for row in frames[i]] for i in order] if order else frames
+
+
+def variants(frames):
+    return [[[list(row) for row in frame] for frame in frames] for _ in range(VARIANTS)]
+
+
+def lava_body(jar, name):
+    texture = 'assets/minecraft/textures/block/' + name + '.png'
+    return body(ping_pong(frames_of(decode(jar.read(texture))[2]), jar.read(texture + '.mcmeta')))
 
 
 def bucket(rows):
@@ -126,19 +125,23 @@ def main():
     parser.add_argument('--jar', default=JAR)
     args = parser.parse_args()
     with zipfile.ZipFile(args.jar) as jar:
-        for seed, (lava, gloam) in enumerate((('lava_still', 'gloam_still'), ('lava_flow', 'gloam_flow'))):
-            out = os.path.join(ROOT, gloam + '.png')
+        still = lava_body(jar, 'lava_still')
+        stills = variants(still)
+        spots = [(frames, 0, 0) for frames in stills for _ in range(3)]
+        random.Random(0).shuffle(spots)
+        specks(spots, 0, (12, 20), 0)
+        flows = variants(lava_body(jar, 'lava_flow') * 2)
+        specks([(frames, *tile) for tile in TILES * 2 for frames in flows], 1, (8, 14), 1)
+        names = [name + (f'_{n}' if n else '') for name in ('gloam_still', 'gloam_flow') for n in range(VARIANTS)]
+        for name, frames in zip(names, stills + flows):
+            out = os.path.join(ROOT, name + '.png')
             if os.path.exists(out) and not args.force:
                 print('kept', out)
                 continue
-            _, _, rows = decode(jar.read('assets/minecraft/textures/block/' + lava + '.png'))
-            frames, mcmeta = ping_pong(frames_of(rows),
-                                       jar.read('assets/minecraft/textures/block/' + lava + '.png.mcmeta'))
-            frames = body(frames)
-            comets(frames, seed)
             png(out, [row for frame in frames for row in frame])
-            with open(out + '.mcmeta', 'wb') as f:
-                f.write(mcmeta)
+            with open(out + '.mcmeta', 'w') as f:
+                json.dump({'animation': {'frametime': TICKS_PER_FRAME, 'interpolate': True}}, f, indent=2)
+                f.write('\n')
             print('wrote', out)
         out = os.path.join(ROOT, '..', 'item', 'gloam_bucket.png')
         if os.path.exists(out) and not args.force:

@@ -10,13 +10,13 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
 /**
- * Gloam named in Ponder text and goggle tooltips is coloured like the fluid: in the pink of its streaks (its body is
- * too dark to read).
+ * Gloam named in Ponder text and goggle tooltips is coloured like the fluid: in its violet, made lighter (the fluid's own
+ * is too dark to read).
  */
 public final class PaletteWords {
     private static final Pattern WORDS = Pattern.compile("(?i)\\bgloam\\b");
-    /** palettes/gloam.gpl, its pink streak */
-    public static final int GLOAM = 0xF773DB;
+    /** The hue of 2B195B, the lightest violet in palettes/gloam.gpl. */
+    public static final int GLOAM = 0x6A48C4;
     private static final TextColor GLOAM_COLOR = TextColor.fromRgb(GLOAM);
 
     private PaletteWords() {

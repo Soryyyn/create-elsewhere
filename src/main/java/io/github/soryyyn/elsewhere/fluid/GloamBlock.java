@@ -65,7 +65,7 @@ public class GloamBlock extends FluidBlock {
         }
         // not removeBlock: it puts the fluid back
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6,
-            0.3, 0.3, 0.3, 0.02);
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 7,
+            0.4, 0.4, 0.4, 0.01);
     }
 }

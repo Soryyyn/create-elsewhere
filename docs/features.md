@@ -91,12 +91,13 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
 - **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in the pink of its streaks (F773DB).
+  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
+  the palette's own is too dark to read).
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
-  Buzzer and a Gloam bucket), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
+  Buzzer and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -114,12 +115,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
-- **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
+- **Gloam.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
   Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
-  climbs to the top of the world. Under water it can't rise and is gone after the 4 seconds.
+  climbs to the top of the world, each block leaving a few rising specks. Now and then a speck rises into the
+  underside of a pool under a roof. Under water it can't rise and is gone after the 4 seconds.
   Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
@@ -130,7 +132,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   slower (`ElsewhereConfig.ABYSSAL_PULLEY_*`), and never runs out; a pump pulls it out of the pipe side (opposite the
   shaft), and when the tank is full it waits, still taking its stress (16 SU per RPM). A block or water in the column,
   or anywhere but the End: it draws nothing, and a normal Hose Pulley gets nothing from the void. Pulleys side by side
-  all draw. Goggles show how fast it draws or why it doesn't; Gloam specks rise from the hose's end while it draws.
+  all draw. Goggles show how fast it draws or why it doesn't; Gloam specks rise slowly in a ring round the
+  top of the hose while it draws.
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
@@ -237,12 +240,15 @@ The numbers are in `ElsewhereConfig`.
   `AbyssalPulleyVisual` draw). Textures: `textures/block/abyssal_pulley.png` (the casing, its copper turned to
   netherite), `abyssal_pulley_coil.png` and `abyssal_pulley_coil_scroll.png` (the wound hose) and `abyssal_hose.png`
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
-  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the `gloam_bit` sprites.
+  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
+  sprites (not the pink one), at full brightness so they show in the End.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
-  (38 frames of 16x16, frametime 2) and `textures/block/gloam_flow.png` (16 frames of 32x32, frametime 3):
+  (38 frames of 16x16) and `gloam_flow.png` (32 frames of 32x32), 6 ticks a frame and interpolated, each with variants
+  `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
+  (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
@@ -258,7 +264,7 @@ The numbers are in `ElsewhereConfig`.
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's pink
+  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Elsewhere" in Gloam's violet
   (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
   in the Gloam palette, among them).

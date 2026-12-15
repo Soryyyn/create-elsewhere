@@ -15,14 +15,14 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The banners over the mod's creative tab, one over each section: drones ("Droneworks" in brass) over the first row,
- * Gloam ("Gloamworks" in its pink streak) over the row before the Gloam items. The rows under them are kept empty
+ * Gloam ("Elsewhere" in its violet) over the row before the Gloam items. The rows under them are kept empty
  * (CreativeBannerPickerMixin), the banners drawn over them (CreativeBannerScreenMixin); they scroll with their rows.
  * Art: {@code textures/gui/creative_banner_drones.png} and {@code creative_banner_gloam.png}, 162x18, their slot-like
  * border painted in.
  */
 public final class CreativeBanner {
     private static final Banner DRONES = new Banner("drones", 0xFFC0882A, 0xFFF8DC86);
-    private static final Banner GLOAM = new Banner("gloam", 0xFFB04A9C, 0xFFF773DB);
+    private static final Banner GLOAM = new Banner("gloam", 0xFF000000 | PaletteWords.GLOAM, 0xFF8C69E0);
     private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18;
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
     public static int scrolledRow;

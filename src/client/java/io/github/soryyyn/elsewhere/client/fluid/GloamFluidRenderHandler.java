@@ -1,10 +1,18 @@
 package io.github.soryyyn.elsewhere.client.fluid;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.soryyyn.elsewhere.CreateElsewhere;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
@@ -25,15 +33,61 @@ import org.jspecify.annotations.Nullable;
  * faces out. The renderer hides faces against its neighbours' shapes, measured from the floor; mirrored, a partial
  * shape (a slab, stairs) would hide the wrong part, so glass stands in for those: solid, so the surface still meets
  * them, but hiding nothing.
+ *
+ * <p>Blocks next to each other show different specks, so a pool's don't all light up at once: one of the 8 variants of
+ * the still and the flowing texture (gloam_still, gloam_still_1 to _7). Their dark part is the same, so no seam shows.
  */
 public final class GloamFluidRenderHandler implements FluidRenderHandler {
+    private static final List<Identifier> STILL = variants("gloam_still"), FLOW = variants("gloam_flow");
+
+    private static List<Identifier> variants(String name) {
+        return IntStream.range(0, 8)
+            .mapToObj(n -> CreateElsewhere.asResource("block/" + name + (n == 0 ? "" : "_" + n))).toList();
+    }
+
     @Override
     public void renderFluid(FluidRenderer renderer, BlockPos pos, BlockAndTintGetter level, FluidRenderer.Output output,
         BlockState blockState, FluidState fluidState) {
         // the renderer works in section coordinates: y & 15, the block spanning [y, y + 1]
         float mirror = 2 * (pos.getY() & 15) + 1;
         FluidRenderHandler.super.renderFluid(renderer, pos, new Mirrored(level, pos.immutable()),
-            layer -> new Flipped(output.getBuilder(layer), mirror, level.cardinalLighting()), blockState, fluidState);
+            layer -> new Flipped(output.getBuilder(layer), mirror, level.cardinalLighting(), Specks.at(pos)), blockState,
+            fluidState);
+    }
+
+    /** Which specks a block shows: moves a quad's texture coordinates from the model's sprite to the block's own. */
+    private record Specks(TextureAtlasSprite still, TextureAtlasSprite ownStill, TextureAtlasSprite flow,
+        TextureAtlasSprite ownFlow) {
+        static Specks at(BlockPos pos) {
+            TextureAtlas blocks = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
+            int variant = unlikeNeighbours(pos);
+            return new Specks(blocks.getSprite(STILL.getFirst()), blocks.getSprite(STILL.get(variant)),
+                blocks.getSprite(FLOW.getFirst()), blocks.getSprite(FLOW.get(variant)));
+        }
+
+        private static int unlikeNeighbours(BlockPos pos) {
+            return Math.floorMod(pos.getX() + 3 * pos.getZ() + 5 * pos.getY(), STILL.size());
+        }
+
+        /** {@code quad}: 4 vertices of 8 floats, u and v the fourth and fifth. */
+        void apply(float[] quad) {
+            float u = (quad[3] + quad[19]) / 2, v = (quad[4] + quad[20]) / 2;
+            if (within(still, u, v))
+                move(quad, still, ownStill);
+            else if (within(flow, u, v))
+                move(quad, flow, ownFlow);
+        }
+
+        private static boolean within(TextureAtlasSprite sprite, float u, float v) {
+            return u > sprite.getU0() && u < sprite.getU1() && v > sprite.getV0() && v < sprite.getV1();
+        }
+
+        private static void move(float[] quad, TextureAtlasSprite from, TextureAtlasSprite to) {
+            for (int f = 0; f < quad.length; f += 8) {
+                quad[f + 3] = to.getU((quad[f + 3] - from.getU0()) / (from.getU1() - from.getU0()));
+                quad[f + 4] = to.getV((quad[f + 4] - from.getV0()) / (from.getV1() - from.getV0()));
+            }
+        }
     }
 
     /** The world as seen upside down around one block's y. */
@@ -104,20 +158,22 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
     /**
      * Takes the renderer's quads (4 vertices each, all through the one {@code addVertex} it uses), mirrors y back and
      * hands them on in reverse order. The surface came shaded as a top and the flat face opposite as a bottom: each gets
-     * the other's shade.
+     * the other's shade. Their specks are the block's own.
      */
     private static final class Flipped implements VertexConsumer {
         private final VertexConsumer out;
         private final float mirror;
         private final CardinalLighting lighting;
+        private final Specks specks;
         private final float[] floats = new float[4 * 8];
         private final int[] ints = new int[4 * 3];
         private int count;
 
-        Flipped(VertexConsumer out, float mirror, CardinalLighting lighting) {
+        Flipped(VertexConsumer out, float mirror, CardinalLighting lighting, Specks specks) {
             this.out = out;
             this.mirror = mirror;
             this.lighting = lighting;
+            this.specks = specks;
         }
 
         /** What the quad's shade is multiplied by, now that it faces the other way. Sides keep theirs. */
@@ -150,6 +206,7 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
                 return;
             count = 0;
             float shade = reshade();
+            specks.apply(floats);
             for (int k = 3; k >= 0; k--) {
                 int g = k * 8, j = k * 3;
                 out.addVertex(floats[g], floats[g + 1], floats[g + 2], ARGB.scaleRGB(ints[j], shade), floats[g + 3], floats[g + 4],

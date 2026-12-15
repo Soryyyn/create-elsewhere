@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.fluid;
 import com.google.common.collect.Maps;
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import com.zurrtum.create.infrastructure.fluids.FluidBlock;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -114,8 +115,30 @@ public abstract class GloamFluid extends FlowableFluid {
     /** What a bucket aims at: it hangs from the top of its block, as it is drawn. */
     @Override
     public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
-        return isSame(level.getFluidState(pos.below()).getType()) ? Shapes.block()
-            : Shapes.box(0, 1 - state.getOwnHeight(), 0, 1, 1, 1);
+        return Shapes.box(0, surface(level, pos, state), 0, 1, 1, 1);
+    }
+
+    /** How high in its block the underside of the Gloam at {@code pos} is: 0 with more Gloam below. */
+    public static float surface(BlockGetter level, BlockPos pos, FluidState state) {
+        return floats(level.getFluidState(pos.below()).getType()) ? 0 : 1 - state.getOwnHeight();
+    }
+
+    /** Now and then a speck rises into the underside of a pool. */
+    @Override
+    public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
+        if (random.nextInt(10) != 0 || !level.getBlockState(pos.below()).isAir() || !underRoof(level, pos))
+            return;
+        double y = pos.getY() + surface(level, pos, state) - 0.1 - random.nextDouble() * 0.5;
+        level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + random.nextDouble(), y,
+            pos.getZ() + random.nextDouble(), 0, 0.014, 0);
+    }
+
+    /** Whether the Gloam at {@code pos} reaches up to a roof. {@link #openSky} only knows on the server. */
+    private static boolean underRoof(Level level, BlockPos pos) {
+        BlockPos.MutableBlockPos above = pos.mutable().move(Direction.UP);
+        while (floats(level.getFluidState(above).getType()))
+            above.move(Direction.UP);
+        return level.getBlockState(above).isSolid();
     }
 
     // vanilla's spread, upside down

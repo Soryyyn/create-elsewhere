@@ -328,13 +328,18 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             // drawn in the world: a lone flowing Gloam block hangs from the top of its block, a lone flowing water block
             // sits on its floor (looked at before their first tick, when they would change)
             BlockPos gloamProbe = new BlockPos(18, 118, -4), waterProbe = new BlockPos(21, 118, -4);
-            BlockPos amongSlabs = new BlockPos(18, 118, 0);
+            BlockPos amongSlabs = new BlockPos(18, 118, 0), stillProbe = new BlockPos(18, 118, 4);
+            BlockPos flowProbe = new BlockPos(18, 118, 7);
             server.runOnServer(s -> {
                 for (BlockPos pos : BlockPos.betweenClosed(amongSlabs.offset(-1, 0, -1), amongSlabs.offset(1, 0, 1)))
                     s.overworld().setBlock(pos, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 2);
                 BlockState flowing = ((FlowingFluid) ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock();
                 s.overworld().setBlock(amongSlabs, flowing, 2);
                 s.overworld().setBlock(gloamProbe, flowing, 2);
+                for (BlockPos pos : List.of(flowProbe, flowProbe.east()))
+                    s.overworld().setBlock(pos, flowing, 2);
+                for (BlockPos pos : List.of(stillProbe, stillProbe.east()))
+                    s.overworld().setBlock(pos, ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock(), 2);
                 s.overworld().setBlock(waterProbe, Fluids.FLOWING_WATER.getFlowing(4, false).createLegacyBlock(), 2);
             });
             context.waitTicks(3);
@@ -346,6 +351,12 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                     "a flowing water block is drawn from its floor up: " + water);
                 check(gloam.surfaceShade() > 0 && gloam.surfaceShade() < 0.52f && gloam.eastShade() > 0.55f,
                     "its surface is shaded as an underside, its sides as sides: " + gloam);
+                for (BlockPos pos : List.of(stillProbe, flowProbe)) {
+                    Set<List<Float>> one = texturePatches(mc, pos), next = texturePatches(mc, pos.east());
+                    check(!one.isEmpty() && !next.isEmpty() && java.util.Collections.disjoint(one, next),
+                        (pos == stillProbe ? "still" : "flowing") + " blocks side by side show other specks: " + one
+                            + " and " + next);
+                }
                 check(slabs.eastVertices() > 0, "among bottom slabs its sides are still drawn: " + slabs);
                 check(Math.abs(slabs.minY() - (1 - 4 / 9f)) < 0.01f,
                     "and its surface meets them flat, not tapered: " + slabs);
@@ -420,7 +431,7 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
         LOGGER.info("Gloam falls up test passed");
     }
 
-    private record Vertex(float x, float y, float z, int color) {
+    private record Vertex(float x, float y, float z, int color, float u, float v) {
     }
 
     /**
@@ -430,11 +441,28 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private record Drawn(float minY, float maxY, int eastVertices, float surfaceShade, float eastShade) {
     }
 
-    private static Drawn drawn(Minecraft mc, BlockPos pos) {
+    private static List<Vertex> vertices(Minecraft mc, BlockPos pos) {
         List<Vertex> vertices = new ArrayList<>();
         new net.minecraft.client.renderer.block.FluidRenderer(mc.getModelManager().getFluidStateModelSet())
             .tesselate(mc.level, pos, layer -> new CapturingConsumer(vertices), mc.level.getBlockState(pos),
                 mc.level.getFluidState(pos));
+        return vertices;
+    }
+
+    /** Where on the atlas each quad drawn in one block takes its texture from: its u and v, from and to. */
+    private static Set<List<Float>> texturePatches(Minecraft mc, BlockPos pos) {
+        List<Vertex> vertices = vertices(mc, pos);
+        Set<List<Float>> patches = new java.util.HashSet<>();
+        for (int quad = 0; quad < vertices.size(); quad += 4) {
+            var u = vertices.subList(quad, quad + 4).stream().mapToDouble(Vertex::u).summaryStatistics();
+            var v = vertices.subList(quad, quad + 4).stream().mapToDouble(Vertex::v).summaryStatistics();
+            patches.add(List.of((float) u.getMin(), (float) u.getMax(), (float) v.getMin(), (float) v.getMax()));
+        }
+        return patches;
+    }
+
+    private static Drawn drawn(Minecraft mc, BlockPos pos) {
+        List<Vertex> vertices = vertices(mc, pos);
         int base = pos.getY() & 15;
         // the east side face, which the renderer sets 0.001 in (the surface reaches the edge itself)
         float east = (pos.getX() & 15) + 1 - 0.001F;
@@ -458,13 +486,13 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
         return new Drawn(minY, maxY, eastVertices, surfaceShade, eastShade);
     }
 
-    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on x, y, z and colour. */
+    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and keeps them. */
     private record CapturingConsumer(List<Vertex> vertices)
         implements com.mojang.blaze3d.vertex.VertexConsumer {
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx,
             float ny, float nz) {
-            vertices.add(new Vertex(x, y, z, color));
+            vertices.add(new Vertex(x, y, z, color, u, v));
         }
 
         @Override
