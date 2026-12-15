@@ -105,11 +105,11 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private void paletteWords() {
         String marked = marked(PaletteWords.tint(FormattedText.of(
             "Fill it with Gloam, or gloam, or GLOAM; not gloaming or Gloams")));
-        String expected = "Fill it with [Gloam#F773DB], or [gloam#F773DB], or [GLOAM#F773DB]; not gloaming or Gloams";
+        String expected = "Fill it with [Gloam#6A48C4], or [gloam#6A48C4], or [GLOAM#6A48C4]; not gloaming or Gloams";
         if (!marked.equals(expected))
             failures.add("palette words: " + marked);
         marked = marked(PaletteWords.tint(Component.literal("2000 mB Gloam").withStyle(ChatFormatting.GRAY)));
-        if (!marked.equals("[2000 mB #AAAAAA][Gloam#F773DB]"))
+        if (!marked.equals("[2000 mB #AAAAAA][Gloam#6A48C4]"))
             failures.add("palette words keep the line's own colour: " + marked);
     }
 

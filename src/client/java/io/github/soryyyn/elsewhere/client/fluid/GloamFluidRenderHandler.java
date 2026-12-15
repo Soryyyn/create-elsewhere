@@ -34,14 +34,16 @@ import org.jspecify.annotations.Nullable;
  * shape (a slab, stairs) would hide the wrong part, so glass stands in for those: solid, so the surface still meets
  * them, but hiding nothing.
  *
- * <p>Blocks next to each other show different specks, so a pool's don't all light up at once: one of the still textures
- * (gloam_still, gloam_still_1 to _7) or of the four quarters of the flowing one. Their dark part is the same, so no
- * seam shows.
+ * <p>Blocks next to each other show different specks, so a pool's don't all light up at once: one of the 8 variants of
+ * the still and the flowing texture (gloam_still, gloam_still_1 to _7). Their dark part is the same, so no seam shows.
  */
 public final class GloamFluidRenderHandler implements FluidRenderHandler {
-    private static final List<Identifier> STILL = IntStream.range(0, 8)
-        .mapToObj(n -> CreateElsewhere.asResource("block/gloam_still" + (n == 0 ? "" : "_" + n))).toList();
-    private static final Identifier FLOW = CreateElsewhere.asResource("block/gloam_flow");
+    private static final List<Identifier> STILL = variants("gloam_still"), FLOW = variants("gloam_flow");
+
+    private static List<Identifier> variants(String name) {
+        return IntStream.range(0, 8)
+            .mapToObj(n -> CreateElsewhere.asResource("block/" + name + (n == 0 ? "" : "_" + n))).toList();
+    }
 
     @Override
     public void renderFluid(FluidRenderer renderer, BlockPos pos, BlockAndTintGetter level, FluidRenderer.Output output,
@@ -54,12 +56,13 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
     }
 
     /** Which specks a block shows: moves a quad's texture coordinates from the model's sprite to the block's own. */
-    private record Specks(TextureAtlasSprite still, TextureAtlasSprite ownStill, TextureAtlasSprite flow, int quarter) {
+    private record Specks(TextureAtlasSprite still, TextureAtlasSprite ownStill, TextureAtlasSprite flow,
+        TextureAtlasSprite ownFlow) {
         static Specks at(BlockPos pos) {
             TextureAtlas blocks = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
             int variant = unlikeNeighbours(pos);
             return new Specks(blocks.getSprite(STILL.getFirst()), blocks.getSprite(STILL.get(variant)),
-                blocks.getSprite(FLOW), variant & 3);
+                blocks.getSprite(FLOW.getFirst()), blocks.getSprite(FLOW.get(variant)));
         }
 
         private static int unlikeNeighbours(BlockPos pos) {
@@ -68,39 +71,23 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
 
         /** {@code quad}: 4 vertices of 8 floats, u and v the fourth and fifth. */
         void apply(float[] quad) {
-            if (within(still, quad, 1)) {
-                move(quad, still, ownStill, 0, 0);
-            } else if (within(flow, quad, 0.5f)) {
-                // vanilla draws sides with the top left quarter; a flowing surface uses the middle, turned, and can't move
-                move(quad, flow, flow, (quarter & 1) * 0.5f, (quarter >> 1) * 0.5f);
-            }
+            float u = (quad[3] + quad[19]) / 2, v = (quad[4] + quad[20]) / 2;
+            if (within(still, u, v))
+                move(quad, still, ownStill);
+            else if (within(flow, u, v))
+                move(quad, flow, ownFlow);
         }
 
-        private static boolean within(TextureAtlasSprite sprite, float[] quad, float size) {
+        private static boolean within(TextureAtlasSprite sprite, float u, float v) {
+            return u > sprite.getU0() && u < sprite.getU1() && v > sprite.getV0() && v < sprite.getV1();
+        }
+
+        private static void move(float[] quad, TextureAtlasSprite from, TextureAtlasSprite to) {
             for (int f = 0; f < quad.length; f += 8) {
-                float u = across(sprite, quad[f + 3]), v = down(sprite, quad[f + 4]);
-                if (u < -EDGE || u > size + EDGE || v < -EDGE || v > size + EDGE)
-                    return false;
-            }
-            return true;
-        }
-
-        private static void move(float[] quad, TextureAtlasSprite from, TextureAtlasSprite to, float right, float below) {
-            for (int f = 0; f < quad.length; f += 8) {
-                quad[f + 3] = to.getU(across(from, quad[f + 3]) + right);
-                quad[f + 4] = to.getV(down(from, quad[f + 4]) + below);
+                quad[f + 3] = to.getU((quad[f + 3] - from.getU0()) / (from.getU1() - from.getU0()));
+                quad[f + 4] = to.getV((quad[f + 4] - from.getV0()) / (from.getV1() - from.getV0()));
             }
         }
-
-        private static float across(TextureAtlasSprite sprite, float u) {
-            return (u - sprite.getU0()) / (sprite.getU1() - sprite.getU0());
-        }
-
-        private static float down(TextureAtlasSprite sprite, float v) {
-            return (v - sprite.getV0()) / (sprite.getV1() - sprite.getV0());
-        }
-
-        private static final float EDGE = 0.001f;
     }
 
     /** The world as seen upside down around one block's y. */

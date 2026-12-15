@@ -91,7 +91,8 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
 - **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in the pink of its streaks (F773DB).
+  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
+  the palette's own is too dark to read).
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
@@ -247,9 +248,9 @@ The numbers are in `ElsewhereConfig`.
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
-  and `gloam_still_1.png` to `_7.png` (38 frames of 16x16) and `gloam_flow.png` (16 frames of 32x32), 6 ticks a frame
-  and interpolated. The still ones differ only in their specks, as do the quarters of the flowing one; neighbouring
-  blocks in the world show different ones (`GloamFluidRenderHandler`), tanks and machines only `gloam_still`. They are
+  (38 frames of 16x16) and `gloam_flow.png` (32 frames of 32x32), 6 ticks a frame and interpolated, each with variants
+  `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
+  (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
