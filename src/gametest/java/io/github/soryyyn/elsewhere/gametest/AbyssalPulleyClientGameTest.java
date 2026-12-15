@@ -115,7 +115,7 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 AbyssalPulleyBlockEntity pulley = pulley(s, Level.END, PULLEY);
                 check(pulley.status() == Status.RAISING, "turned backwards it raises the hose: " + pulley.status());
-                check(pulley.tank().getFluid().getAmount() - atReverse[0] <= 2 * GloamTank.MB,
+                check(pulley.tank().getFluid().getAmount() == atReverse[0],
                     "and draws nothing more: " + (pulley.tank().getFluid().getAmount() - atReverse[0]) + " droplets");
                 motor(s.getLevel(Level.END), PULLEY, 128);
             });
@@ -146,6 +146,14 @@ public class AbyssalPulleyClientGameTest implements FabricClientGameTest {
                     }
                 }
                 check(got == 10 * GloamTank.MB, "Fabric Transfer pulls Gloam from the pipe side: " + got);
+                long put = -1;
+                if (storage != null) {
+                    try (var transaction = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+                        put = storage.insert(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(
+                            ElsewhereFluids.GLOAM), 10 * GloamTank.MB, transaction);
+                    }
+                }
+                check(put == 0, "Fabric Transfer can't put Gloam in: " + put);
                 check(block.getFluidInventory(s.getLevel(Level.END), PULLEY, pulley.getBlockState(), pulley,
                     pipe.getOpposite()) == null && block.getFluidInventory(s.getLevel(Level.END), PULLEY,
                     pulley.getBlockState(), pulley, Direction.UP) == null, "no other side gives anything");
