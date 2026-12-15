@@ -100,6 +100,7 @@ public class RiftAnchorClientGameTest implements FabricClientGameTest {
             testTuning(context, server);
             testWaiting(context, server);
             testTaking(context, server);
+            testRow(context, server);
             testTicker(context, server);
             testOrderFromNether(context, server);
             testOutlasting(context, server);
@@ -254,6 +255,38 @@ public class RiftAnchorClientGameTest implements FabricClientGameTest {
             rift(s, BASE).inventory.clearContent();
         });
         waitUntil(context, server, s -> shown(s).isEmpty(), 100, "then the rift closes");
+    }
+
+    /** Three packages in a row: they come out of one rift, each once the one before is taken. */
+    private void testRow(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            for (int i = 0; i < 3; i++)
+                rift(s, BASE).inventory.setItem(i, box(new ItemStack(Items.COAL, 1 + 10 * i), PlayerAddress.of(name(s))));
+        });
+        waitUntil(context, server, s -> RiftDeliveries.get(s).count(player(s)) == 3, 200, "three packages come");
+        int rift = server.computeOnServer(s -> shown(s).size() == 1 ? shown(s).getFirst().getId() : -1);
+        check(rift >= 0, "out of one rift");
+        int held = server.computeOnServer(s -> count(player(s), Items.COAL));
+        for (int i = 0; i < 3; i++) {
+            int coal = 1 + 10 * i, before = held;
+            waitUntil(context, server, s -> shown(s).size() == 1 && shown(s).getFirst().isPickable()
+                && shown(s).getFirst().box().getOrDefault(AllDataComponents.PACKAGE_CONTENTS, ItemContainerContents.EMPTY)
+                .nonEmptyItemCopyStream().anyMatch(stack -> stack.getCount() == coal), 100, "number " + (i + 1) + " floats");
+            server.runOnServer(s -> {
+                check(shown(s).getFirst().getId() == rift, "over the same rift");
+                shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO);
+                check(count(player(s), Items.COAL) == before + coal, "a right click takes only that one");
+            });
+            held += coal;
+        }
+        waitUntil(context, server, s -> shown(s).isEmpty(), 60, "the rift closes after the last");
+        server.runOnServer(s -> {
+            for (int i = 0; i < 2; i++)
+                rift(s, BASE).inventory.setItem(i, box(new ItemStack(Items.COAL, 5), PlayerAddress.of(name(s))));
+        });
+        int all = held + 10;
+        waitUntil(context, server, s -> count(player(s), Items.COAL) == all && shown(s).isEmpty(),
+            ElsewhereConfig.ANCHOR_WAIT_TICKS + 200, "left alone, all go into the inventory, one after the other");
     }
 
     private void testTicker(ClientGameTestContext context, TestServerContext server) {

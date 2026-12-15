@@ -62,8 +62,8 @@ public final class ElsewhereConfig {
 
     /** How long a package a Gloam Rift brought to a player floats before it goes into their inventory. */
     public static final int ANCHOR_WAIT_TICKS = 400;
-    /** How many packages float round a player at most; more wait in their Rifts. */
-    public static final int ANCHOR_MAX_FLOATING = 8;
+    /** How many packages a player's rift holds at most, the floating one too; more wait in their Gloam Rifts. */
+    public static final int ANCHOR_MAX_PACKAGES = 8;
 
     private ElsewhereConfig() {
     }

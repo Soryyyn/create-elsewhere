@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.anchor;
 
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.minecraft.core.particles.ParticleOptions;
@@ -24,8 +25,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A package a Gloam Rift brought to a player: a small rift opens on the floor in front of them, the package rises out of
- * it and floats over it until they click it, and the rift closes. Only how it looks: {@link RiftDeliveries} has the package.
+ * The rift that brings a player packages: it opens on the floor in front of them, and one package after the other rises
+ * out of it and floats over it until they click it. Only how it looks: {@link RiftDeliveries} has the packages and says
+ * when the next comes and when the rift closes.
  */
 public class RiftDelivery extends Entity {
     /** How high the middle of the floating package is over the floor. */
@@ -34,10 +36,10 @@ public class RiftDelivery extends Entity {
     /** How wide the pool stays open under the floating package. */
     private static final float WAITING = 0.7f;
     private static final int OPEN_TICKS = 14, NARROW_TICKS = 24, CLOSE_TICKS = 14;
-    /** The way out takes as long as the client's RiftPassing.OUT_TICKS. */
-    private static final int RISE_AT = 14, RISEN_AT = RISE_AT + 31;
+    /** How long after the rift opened a package sets off, and how long after the one before it. */
+    private static final int FIRST_AFTER = 14, NEXT_AFTER = 6;
     public static final int TAKE_TICKS = 8;
-    private static final int PULL_UNTIL = 24, SPECKS_EVERY = 9, COMETS_EVERY = 6;
+    private static final int PULL_UNTIL = 10, SPECKS_EVERY = 9, COMETS_EVERY = 6;
 
     private static final EntityDataAccessor<ItemStack> BOX =
         SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.ITEM_STACK);
@@ -45,8 +47,16 @@ public class RiftDelivery extends Entity {
         SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TAKEN =
         SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.BOOLEAN);
+    /** Which package of this rift it is. */
+    private static final EntityDataAccessor<Integer> NUMBER =
+        SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CLOSING =
+        SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.BOOLEAN);
 
-    private int takenAt = -1;
+    private int number = -1;
+    private int risesAt = FIRST_AFTER, takenAt = -1, closesAt = -1;
+    /** How wide the pool was when the package now shown was next. */
+    private float widthBefore = 1;
 
     public RiftDelivery(EntityType<? extends RiftDelivery> type, Level level) {
         super(type, level);
@@ -71,6 +81,8 @@ public class RiftDelivery extends Entity {
         builder.define(BOX, ItemStack.EMPTY);
         builder.define(PLAYER, -1);
         builder.define(TAKEN, false);
+        builder.define(NUMBER, 0);
+        builder.define(CLOSING, false);
     }
 
     public ItemStack box() {
@@ -93,14 +105,24 @@ public class RiftDelivery extends Entity {
         float now = tickCount + partialTick;
         float left = 1 - Mth.clamp(now / OPEN_TICKS, 0, 1);
         float opened = 1 - 2.7f * left * left * left + 1.7f * left * left;
-        float narrow = Mth.smoothstep(Mth.clamp((now - RISEN_AT) / NARROW_TICKS, 0, 1));
-        float closing = takenAt < 0 ? 0 : Mth.clamp((now - takenAt) / CLOSE_TICKS, 0, 1);
-        return opened * Mth.lerp(narrow, 1, WAITING) * (1 - closing * closing);
+        float closing = closesAt < 0 ? 0 : Mth.clamp((now - closesAt) / CLOSE_TICKS, 0, 1);
+        return opened * width(now) * (1 - closing * closing);
+    }
+
+    /** It is wide while a package comes through and narrower while one floats. */
+    private float width(float now) {
+        float widen = Mth.smoothstep(Mth.clamp(1 + (now - risesAt) / NEXT_AFTER, 0, 1));
+        float narrow = Mth.smoothstep(Mth.clamp((now - risenAt()) / NARROW_TICKS, 0, 1));
+        return Mth.lerp(narrow, Mth.lerp(widen, widthBefore, 1), WAITING);
+    }
+
+    private int risenAt() {
+        return risesAt + ElsewhereConfig.RIFT_OUT_TICKS;
     }
 
     /** How many ticks the package has been on its way out of the pool. */
     public float rising(float partialTick) {
-        return tickCount + partialTick - RISE_AT;
+        return tickCount + partialTick - risesAt;
     }
 
     /** How far the package is on its way to the player who took it, 0 to 1. */
@@ -112,23 +134,67 @@ public class RiftDelivery extends Entity {
         entityData.set(TAKEN, true);
     }
 
+    /** The next package comes. The one before has to be {@link #isEmpty gone}. */
+    void bring(ItemStack box) {
+        entityData.set(BOX, box.copy());
+        entityData.set(TAKEN, false);
+        entityData.set(NUMBER, entityData.get(NUMBER) + 1);
+    }
+
+    void close() {
+        entityData.set(CLOSING, true);
+    }
+
+    boolean isTaken() {
+        return entityData.get(TAKEN);
+    }
+
+    boolean isClosing() {
+        return entityData.get(CLOSING);
+    }
+
+    /** Whether its last package was taken and has reached the player. */
+    boolean isEmpty() {
+        return entityData.get(TAKEN) && emptyFor() >= 0;
+    }
+
+    int emptyFor() {
+        return takenAt < 0 ? -1 : tickCount - takenAt - TAKE_TICKS;
+    }
+
+    /** For how long its package has been floating. */
+    int floatingFor() {
+        return entityData.get(NUMBER) == number ? tickCount - risenAt() : -1;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        int shown = entityData.get(NUMBER);
+        if (shown != number) {
+            if (number >= 0) {
+                widthBefore = width(tickCount);
+                risesAt = tickCount + NEXT_AFTER;
+                takenAt = -1;
+            }
+            number = shown;
+        }
         if (entityData.get(TAKEN) && takenAt < 0)
             takenAt = tickCount;
+        if (isClosing() && closesAt < 0)
+            closesAt = tickCount;
         if (level().isClientSide())
             addSpecks();
-        else if (takenAt >= 0 && tickCount - takenAt > CLOSE_TICKS)
+        else if (closesAt >= 0 && tickCount - closesAt > CLOSE_TICKS)
             discard();
     }
 
     private void addSpecks() {
-        if (takenAt >= 0)
+        if (closesAt >= 0)
             return;
-        if (tickCount < PULL_UNTIL && tickCount % COMETS_EVERY == 0)
+        if (tickCount < risesAt + PULL_UNTIL && tickCount % COMETS_EVERY == 0)
             addFromRim(ElsewhereParticleTypes.GLOAM_COMET, 1);
-        if (tickCount > RISEN_AT && tickCount % SPECKS_EVERY == 0)
+        if (tickCount > risenAt() && tickCount % SPECKS_EVERY == 0)
             addFromRim(ElsewhereParticleTypes.GLOAM_PULL, WAITING);
     }
 
@@ -154,7 +220,7 @@ public class RiftDelivery extends Entity {
 
     @Override
     public boolean isPickable() {
-        return !entityData.get(TAKEN) && tickCount >= RISEN_AT;
+        return !entityData.get(TAKEN) && floatingFor() >= 0;
     }
 
     @Override

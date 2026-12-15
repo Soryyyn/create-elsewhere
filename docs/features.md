@@ -141,7 +141,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
   and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
-  taken out, or dives back in when the next one arrives. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then
+  taken out, or dives back in when the next one arrives. Sent, it soaks up Gloam from the bottom up and is as dark as
+  the pool within half a second. Then
   square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). Other rings
   close in on the middle of the pool meanwhile, and run out to the rim once it is gone. Arriving, the package rises
   dark with the rings, then the Gloam drains from it. A package that falls in goes on from where it was in the air, one
@@ -156,9 +157,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     it. Nothing else on the frequency ever reaches a player.
   - **How it comes:** a small, square rift opens on the floor in front of you, with the pool of a Gloam Rift. The
     package rises out of it, dark and with rings round it, and floats over it. Without a floor within two blocks it
-    waits. Right click takes it, and the rift closes; after 20 seconds it goes into your inventory by itself, or keeps
-    floating while that is full. It stays yours over a logout, a death, a change of
-    dimension and a restart of the server. Numbers: `ElsewhereConfig.ANCHOR_*`.
+    waits. Right click takes it; after 20 seconds it goes into your inventory by itself, or keeps floating while that
+    is full. More packages come out of the same rift, each once the one before is taken. It closes after the last one,
+    and waits up to 3 seconds for those still in a Gloam Rift. It holds 8 packages at most. A package
+    stays yours over a logout, a death, a change of dimension and a restart of the server. Numbers:
+    `ElsewhereConfig.ANCHOR_*`.
   - **Order screen:** use the Anchor in the air. The Order tab shows the stock of every Create stock network that has
     a packager with a Stock Link next to a Rift on the frequency, and Send to me orders from it. What that packager
     packs, the Rift takes by itself; other packagers on the network need a belt to the Rift. Items no Rift can bring

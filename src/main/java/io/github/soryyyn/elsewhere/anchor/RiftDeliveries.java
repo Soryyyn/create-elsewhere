@@ -8,7 +8,11 @@ import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.rift.RiftChannel;
 import io.github.soryyyn.elsewhere.rift.RiftDirectory;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -36,9 +40,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The packages that came to players through a Gloam Rift and float in front of them until they take them. They are kept
- * here and not in the entity ({@link RiftDelivery}), which is only how one looks: so a package is there again, at a
- * new rift, when its player comes back from a logout, a death or another dimension.
+ * The packages that came to players through a Gloam Rift. A player has one rift, out of which they come one after the
+ * other, each once the one before is taken. They are kept here and not in the entity ({@link RiftDelivery}), which is only
+ * how that rift looks: so they are there again, at a new rift, when the player comes back from a logout, a death or
+ * another dimension.
  */
 public class RiftDeliveries extends SavedData {
     private static final class Delivery {
@@ -51,18 +56,11 @@ public class RiftDeliveries extends SavedData {
         final UUID player;
         final ItemStack box;
         int age;
-        @Nullable RiftDelivery shown;
 
         Delivery(UUID player, ItemStack box, int age) {
             this.player = player;
             this.box = box;
             this.age = age;
-        }
-
-        void hide() {
-            if (shown != null)
-                shown.discard();
-            shown = null;
         }
     }
 
@@ -72,17 +70,20 @@ public class RiftDeliveries extends SavedData {
     private static final SavedDataType<RiftDeliveries> TYPE =
         new SavedDataType<>(CreateElsewhere.asResource("rift_deliveries"), RiftDeliveries::new, CODEC, null);
 
-    /** A package this far from its player comes out of a new rift. */
-    private static final double TOO_FAR = 24;
+    /** A package this far from its player comes out of a new rift, and so does the next one this far from them. */
+    private static final double TOO_FAR = 24, TOO_FAR_FOR_NEXT = 6;
+    /** How long a rift stays open for packages that still wait in a Gloam Rift, and how long each is seen at least. */
+    private static final int MORE_TICKS = 60, SEEN_TICKS = 10;
     private static final int RETRY_TICKS = 10, WAKE_EVERY = 40;
-    /** Where packages float round the player: from where they look, outwards. */
+    /** Where the rift opens round the player: from where they look, outwards. */
     private static final int[] TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
     private static final double[] DISTANCES = {1.6, 2.7};
-    private static final double APART = 1.5;
     /** How far over and under the player's feet the floor may be. */
     private static final int FLOOR_UP = 1, FLOOR_DOWN = 2;
 
+    /** In the order they came; of each player's, the first is the one that floats. */
     private final List<Delivery> deliveries;
+    private final Map<UUID, RiftDelivery> rifts = new HashMap<>();
 
     public RiftDeliveries() {
         this(List.of());
@@ -121,20 +122,21 @@ public class RiftDeliveries extends SavedData {
         return player.isAlive() && !player.isSpectator() && !player.isRemoved();
     }
 
-    /** Opens a rift at the player called {@code name} and brings them {@code box}; false while that can't be done. */
+    /** Brings the player called {@code name} {@code box}, through the rift they have or a new one; false while that can't be done. */
     public static boolean deliver(MinecraftServer server, String name, RiftChannel channel, ItemStack box) {
         ServerPlayer player = reachable(server, name, channel);
         if (player == null)
             return false;
         RiftDeliveries all = get(server);
-        if (all.count(player) >= ElsewhereConfig.ANCHOR_MAX_FLOATING)
+        if (all.count(player) >= ElsewhereConfig.ANCHOR_MAX_PACKAGES)
             return false;
-        Vec3 place = all.place(player);
-        if (place == null)
-            return false;
-        Delivery delivery = new Delivery(player.getUUID(), box.copy(), 0);
-        all.deliveries.add(delivery);
-        all.show(delivery, player, place);
+        if (!all.rifts.containsKey(player.getUUID())) {
+            Vec3 place = place(player);
+            if (place == null)
+                return false;
+            all.open(player, place, box);
+        }
+        all.deliveries.add(new Delivery(player.getUUID(), box.copy(), 0));
         all.setDirty();
         // chunks are saved long before this would be: after a crash the package would be neither in the Rift nor here
         server.getDataStorage().scheduleSave();
@@ -158,50 +160,85 @@ public class RiftDeliveries extends SavedData {
     }
 
     private void tick(MinecraftServer server) {
-        if (deliveries.isEmpty())
+        if (deliveries.isEmpty() && rifts.isEmpty())
             return;
-        for (Delivery delivery : List.copyOf(deliveries))
-            tick(server, delivery);
-        setDirty();
+        Set<UUID> players = new LinkedHashSet<>(rifts.keySet());
+        deliveries.forEach(delivery -> players.add(delivery.player));
+        for (UUID id : players) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null || !isThere(player))
+                drop(id);
+            else
+                tick(server, player);
+        }
+        if (!deliveries.isEmpty())
+            setDirty();
     }
 
-    private void tick(MinecraftServer server, Delivery delivery) {
-        ServerPlayer player = server.getPlayerList().getPlayer(delivery.player);
-        if (player == null || !isThere(player)) {
-            delivery.hide();
-            return;
+    private void tick(MinecraftServer server, ServerPlayer player) {
+        UUID id = player.getUUID();
+        RiftDelivery rift = rifts.get(id);
+        if (rift != null && (rift.isRemoved() || rift.level() != player.level()
+            || rift.distanceToSqr(player) > TOO_FAR * TOO_FAR)) {
+            drop(id);
+            rift = null;
         }
-        RiftDelivery shown = delivery.shown;
-        if (shown == null || shown.isRemoved() || shown.level() != player.level()
-            || shown.distanceToSqr(player) > TOO_FAR * TOO_FAR) {
-            delivery.hide();
-            Vec3 place = delivery.age % RETRY_TICKS == 0 ? place(player) : null;
+        deliveries.stream().filter(delivery -> delivery.player.equals(id)).forEach(delivery -> delivery.age++);
+        Delivery first = first(player);
+        if (rift == null) {
+            Vec3 place = first != null && first.age % RETRY_TICKS == 0 ? place(player) : null;
             if (place != null)
-                show(delivery, player, place);
+                rift = open(player, place, first.box);
+        } else if (rift.isEmpty() && !rift.isClosing()) {
+            if (rift.distanceToSqr(player) > TOO_FAR_FOR_NEXT * TOO_FAR_FOR_NEXT
+                || first == null && (rift.emptyFor() > MORE_TICKS || !isMoreComing(server, player)))
+                rift.close();
+            else if (first != null) {
+                rift.bring(first.box);
+                player.level().playSound(null, rift.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS,
+                    0.15f, 0.7f);
+            }
         }
-        delivery.age++;
-        if (delivery.age >= ElsewhereConfig.ANCHOR_WAIT_TICKS && delivery.age % RETRY_TICKS == 0)
-            give(delivery, player);
+        if (first != null && first.age >= ElsewhereConfig.ANCHOR_WAIT_TICKS && first.age % RETRY_TICKS == 0
+            && (rift == null || !rift.isTaken() && rift.floatingFor() >= SEEN_TICKS))
+            give(first, player);
     }
 
-    private static void show(Delivery delivery, ServerPlayer player, Vec3 place) {
-        delivery.shown = new RiftDelivery(player, place, delivery.box);
-        player.level().addFreshEntity(delivery.shown);
+    /** Whether a Gloam Rift that reaches {@code player} holds packages for them. */
+    private static boolean isMoreComing(MinecraftServer server, ServerPlayer player) {
+        String name = player.getGameProfile().name();
+        return RiftDirectory.get(server).all().stream().anyMatch(rift -> rift.sends() && rift.players().contains(name)
+            && RiftAnchorItem.carries(player, rift.channel()));
+    }
+
+    private @Nullable Delivery first(ServerPlayer player) {
+        return deliveries.stream().filter(delivery -> delivery.player.equals(player.getUUID())).findFirst().orElse(null);
+    }
+
+    private void drop(UUID player) {
+        RiftDelivery rift = rifts.remove(player);
+        if (rift != null)
+            rift.discard();
+    }
+
+    private RiftDelivery open(ServerPlayer player, Vec3 place, ItemStack box) {
+        RiftDelivery rift = new RiftDelivery(player, place, box);
+        rifts.put(player.getUUID(), rift);
+        player.level().addFreshEntity(rift);
         player.level().playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS,
             0.6f, 0.6f);
         player.sendOverlayMessage(Component.translatable("create_elsewhere.anchor.arrived"));
+        return rift;
     }
 
     /** {@code player} takes the package they clicked; false when it is someone else's. */
     boolean take(ServerPlayer player, RiftDelivery clicked) {
-        for (Delivery delivery : List.copyOf(deliveries))
-            if (delivery.shown == clicked && delivery.player.equals(player.getUUID())) {
-                if (!give(delivery, player))
-                    player.sendOverlayMessage(Component.translatable("create_elsewhere.anchor.no_room")
-                        .withStyle(ChatFormatting.RED));
-                return true;
-            }
-        return false;
+        Delivery first = first(player);
+        if (first == null || rifts.get(player.getUUID()) != clicked || clicked.isTaken())
+            return false;
+        if (!give(first, player))
+            player.sendOverlayMessage(Component.translatable("create_elsewhere.anchor.no_room").withStyle(ChatFormatting.RED));
+        return true;
     }
 
     private boolean give(Delivery delivery, ServerPlayer player) {
@@ -213,27 +250,23 @@ public class RiftDeliveries extends SavedData {
         inventory.setItem(slot, delivery.box);
         deliveries.remove(delivery);
         setDirty();
-        if (delivery.shown != null)
-            delivery.shown.take();
+        RiftDelivery rift = rifts.get(player.getUUID());
+        if (rift != null)
+            rift.take();
         player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
         return true;
     }
 
-    /** Where the next package floats: on the floor round the player, in sight and clear of the others. */
-    private @Nullable Vec3 place(ServerPlayer player) {
+    /** Where a rift opens: on the floor near the player, in sight. */
+    private static @Nullable Vec3 place(ServerPlayer player) {
         for (double distance : DISTANCES)
             for (int turn : TURNS) {
                 double yaw = (player.getYRot() + turn) * Mth.DEG_TO_RAD;
                 Vec3 place = floor(player, player.getX() - Math.sin(yaw) * distance, player.getZ() + Math.cos(yaw) * distance);
-                if (place != null && isFree(player, place))
+                if (place != null)
                     return place;
             }
         return null;
-    }
-
-    private boolean isFree(ServerPlayer player, Vec3 place) {
-        return deliveries.stream().noneMatch(other -> other.shown != null && !other.shown.isRemoved()
-            && other.shown.level() == player.level() && other.shown.position().distanceTo(place) < APART);
     }
 
     private static @Nullable Vec3 floor(ServerPlayer player, double x, double z) {
