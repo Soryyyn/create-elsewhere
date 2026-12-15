@@ -18,6 +18,7 @@ import io.github.soryyyn.elsewhere.fluid.GloamBlock;
 import io.github.soryyyn.elsewhere.fluid.GloamFluid;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,6 +37,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.BucketItem;
@@ -425,6 +427,22 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> look(player(s), new Vec3(2.5, Y - 3, 6.5), new Vec3(1, CEILING - 1, 0)));
             context.waitTicks(30);
             context.takeScreenshot("gloam_under_ceiling");
+            context.runOnClient(mc -> {
+                RandomSource random = RandomSource.create(1);
+                BlockPos pool = CAVE.atY(CEILING - 1).east(2);
+                Vec3 from = new Vec3(pool.getX() + 0.5, pool.getY() + GloamFluid.surface(mc.level, pool,
+                    mc.level.getFluidState(pool)), pool.getZ() + 0.5);
+                Vec3 across = GloamFluid.arcAcross(mc.level, from, random);
+                check(across != null && GloamFluid.floats(mc.level.getFluidState(BlockPos.containing(from.add(across)
+                    .add(0, 0.01, 0))).getType()), "an arc comes down in the pool it left: " + across);
+                check(GloamFluid.arcAcross(mc.level, from.add(0, -2, 0), random) == null, "no arc without a pool");
+                mc.level.addParticle(ElsewhereParticleTypes.GLOAM_DRIP, from.x, from.y, from.z, 0, 0, 0);
+                if (across != null)
+                    mc.level.addParticle(ElsewhereParticleTypes.GLOAM_ARC, from.x, from.y, from.z, across.x, -0.8, across.z);
+            });
+            context.waitTicks(26);
+            context.takeScreenshot("gloam_drip_and_arc");
+            context.waitTicks(60);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Gloam falls up test failed: " + failures);

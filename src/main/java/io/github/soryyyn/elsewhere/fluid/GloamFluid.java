@@ -27,6 +27,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -123,14 +124,50 @@ public abstract class GloamFluid extends FlowableFluid {
         return floats(level.getFluidState(pos.below()).getType()) ? 0 : 1 - state.getOwnHeight();
     }
 
-    /** Now and then a speck rises into the underside of a pool. */
+    /**
+     * The underside of a pool: now and then a speck rises into it or a drip comes out, seldom an arc. The game calls this
+     * for random blocks near the player, 2 to 4 times a second for each.
+     */
     @Override
     public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
-        if (random.nextInt(10) != 0 || !level.getBlockState(pos.below()).isAir() || !underRoof(level, pos))
+        boolean speck = random.nextInt(10) == 0, drip = random.nextInt(650) == 0, arc = random.nextInt(3000) == 0;
+        if (!speck && !drip && !arc || !isUnderside(level, pos) || !underRoof(level, pos))
             return;
-        double y = pos.getY() + surface(level, pos, state) - 0.1 - random.nextDouble() * 0.5;
-        level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + random.nextDouble(), y,
-            pos.getZ() + random.nextDouble(), 0, 0.014, 0);
+        double x = pos.getX() + random.nextDouble(), z = pos.getZ() + random.nextDouble();
+        double y = pos.getY() + surface(level, pos, state);
+        if (speck)
+            level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, x, y - 0.1 - random.nextDouble() * 0.5, z, 0, 0.014, 0);
+        if (drip)
+            level.addParticle(ElsewhereParticleTypes.GLOAM_DRIP, x, y, z, 0, 0, 0);
+        Vec3 across = arc ? arcAcross(level, new Vec3(x, y, z), random) : null;
+        if (across != null)
+            level.addParticle(ElsewhereParticleTypes.GLOAM_ARC, x, y, z, across.x, -0.7 - random.nextDouble() * 0.2,
+                across.z);
+    }
+
+    /** Where an arc that leaves a pool at {@code from} comes down in the same pool, seen from there; null if it can't. */
+    public static @Nullable Vec3 arcAcross(Level level, Vec3 from, RandomSource random) {
+        for (int tries = 0; tries < 6; tries++) {
+            Vec3 across = new Vec3(1.2 + random.nextDouble(), 0, 0)
+                .yRot((float) (random.nextDouble() * Math.PI * 2));
+            if (isUnderside(level, across(from, across.scale(0.5))) && isUnderside(level, across(from, across)))
+                return across.add(0, rise(level, from, across), 0);
+        }
+        return null;
+    }
+
+    /** How much higher a pool's underside is at {@code across} than at {@code from}: flowing Gloam slopes. */
+    public static double rise(BlockGetter level, Vec3 from, Vec3 across) {
+        BlockPos pos = across(from, across);
+        return pos.getY() + surface(level, pos, level.getFluidState(pos)) - from.y;
+    }
+
+    private static BlockPos across(Vec3 from, Vec3 across) {
+        return BlockPos.containing(from.x + across.x, from.y + 0.01, from.z + across.z);
+    }
+
+    private static boolean isUnderside(Level level, BlockPos pos) {
+        return floats(level.getFluidState(pos).getType()) && level.getBlockState(pos.below()).isAir();
     }
 
     /** Whether the Gloam at {@code pos} reaches up to a roof. {@link #openSky} only knows on the server. */

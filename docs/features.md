@@ -121,7 +121,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
   climbs to the top of the world, each block leaving a few rising specks. Now and then a speck rises into the
-  underside of a pool under a roof. Under water it can't rise and is gone after the 4 seconds.
+  underside of a pool under a roof. About every 10 seconds a pool of 5x5 drips: a drop stretches out of its underside,
+  snaps off and floats back up. About once a minute an arc leaves it, curves through the air below and dives back in
+  nearby, like a solar flare. Both with a quiet sound; bigger pools do it more often. Under water it can't rise and is gone after the 4 seconds.
   Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
