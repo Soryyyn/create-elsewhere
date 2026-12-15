@@ -6,7 +6,9 @@
     "GloamCopyAnimalMixin",
     "GloamCopyExperienceMixin",
     "GloamCopyTraderMixin",
-    "FluidTankBlockGloamMixin"
+    "FluidTankBlockGloamMixin",
+    "BucketItemGloamMixin",
+    "OpenEndedPipeGloamMixin"
   ],
   "injectors": {
     "defaultRequire": 1

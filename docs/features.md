@@ -116,7 +116,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
   Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
-  dimension: poured out it rises, spreads out under a ceiling and pools against it, and under open sky (nothing solid
+  dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against
+  it up to the roof's edge, and under open sky (nothing solid
   above it, up to the top of the world) it rises and is gone, a flowing block at once, a source block after a few
   seconds. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the lid and
   grows down (multi-block tanks too, the bucket splash at its surface), a Spout shows it at the top, and so do the

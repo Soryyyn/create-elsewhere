@@ -83,7 +83,7 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
     }
 
     public static class State extends BlockEntityRenderState {
-        FluidRenderHelper.@Nullable FluidRenderState fluid;
+        public FluidRenderHelper.@Nullable FluidRenderState fluid;
         @Nullable SuperByteBufferRenderState hatchLeft, hatchRight, pad, spring;
         float padTop, yaw;
         final BeeRenderState drone = new BeeRenderState();

@@ -30,7 +30,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Gloam falls upward, in every dimension: vanilla's fluid spread (FlowingFluid) mirrored, so it flows up where water
  * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) it rises and
- * is gone: a flowing block at once, a source block after a few seconds. Like Create Fly's FluidEntry, a still and a
+ * is gone: a flowing block at once, a source block after a few seconds. It never spreads out into open sky, so a pool
+ * stops at the edge of its roof. Like Create Fly's FluidEntry, a still and a
  * flowing fluid share one block and one bucket.
  */
 public abstract class GloamFluid extends FlowableFluid {
@@ -170,7 +171,7 @@ public abstract class GloamFluid extends FlowableFluid {
             BlockPos testPos = pos.relative(direction);
             BlockState testState = level.getBlockState(testPos);
             FluidState testFluid = testState.getFluidState();
-            if (!canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluid))
+            if (openSky(level, testPos) || !canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluid))
                 continue;
             FluidState newFluid = getNewLiquid(level, testPos, testState);
             if (!canHoldSpecificFluid(level, testPos, testState, newFluid.getType()))
@@ -196,7 +197,8 @@ public abstract class GloamFluid extends FlowableFluid {
                 continue;
             BlockPos testPos = pos.relative(direction);
             BlockState testState = level.getBlockState(testPos);
-            if (!canMaybePassThrough(level, pos, state, direction, testPos, testState, testState.getFluidState())
+            if (openSky(level, testPos)
+                || !canMaybePassThrough(level, pos, state, direction, testPos, testState, testState.getFluidState())
                 || !canHoldSpecificFluid(level, testPos, testState, getFlowing()))
                 continue;
             if (isHoleAt(level, testPos))
@@ -259,13 +261,6 @@ public abstract class GloamFluid extends FlowableFluid {
     private static boolean canHoldSpecificFluid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
         return !(state.getBlock() instanceof LiquidBlockContainer container)
             || container.canPlaceLiquid(null, level, pos, state, fluid);
-    }
-
-    /** Full height where the column goes on below it (vanilla: above it). */
-    @Override
-    public float getHeight(FluidState fluidState, BlockGetter level, BlockPos pos) {
-        return fluidState.getType().isSame(level.getFluidState(pos.below()).getType()) ? 1.0F
-            : fluidState.getOwnHeight();
     }
 
     static final class Still extends GloamFluid {

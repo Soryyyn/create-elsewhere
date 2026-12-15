@@ -7,8 +7,12 @@ import com.zurrtum.create.client.content.fluids.tank.FluidTankRenderer;
 import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer;
+import io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer;
+import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.fluid.GloamFluid;
+import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +31,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
@@ -37,9 +42,10 @@ import org.slf4j.Logger;
 
 /**
  * Gloam falls upward: poured under a ceiling it rises to it and spreads under it, in the Overworld and in the End,
- * while water next to it still falls; under open sky it rises and is gone. A flowing block is drawn hanging from the top
- * of its block. A half-full 3-block Fluid Tank shows its
- * Gloam in the upper half and its water in the lower, and a Spout draws Gloam at the top.
+ * while water next to it still falls; emptied from a bucket in the Nether it rises too; a pool stops at the edge of its
+ * roof; under open sky it rises and is gone. A flowing block is drawn hanging from the top of its block. A half-full
+ * 3-block Fluid Tank shows its Gloam in the upper half and its water in the lower, a Spout draws Gloam at the top, and
+ * the Droneport's and the Cloning Chamber's Gloam hang from their tops.
  */
 public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -53,6 +59,12 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private static final BlockPos WATER_TANK = GLOAM_TANK.east(2);
     private static final BlockPos GLOAM_SPOUT = GLOAM_TANK.east(4);
     private static final BlockPos WATER_SPOUT = GLOAM_TANK.east(5);
+    private static final BlockPos DRONEPORT = new BlockPos(2, 100, 10);
+    private static final BlockPos CHAMBER = new BlockPos(4, 100, 10);
+    /** Poured under a 3x3 roof at y 125: Gloam spreads 3 blocks, past the roof's edge. */
+    private static final BlockPos SMALL_ROOF = new BlockPos(5, 121, 9);
+    /** Emptied from a bucket in the Nether, under a roof at 106. */
+    private static final BlockPos NETHER = new BlockPos(0, 100, 0);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -77,6 +89,11 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 // the tanks: 3 high, and the spouts on a floor
                 "fill -6 100 8 -6 102 8 create:fluid_tank", "fill -4 100 8 -4 102 8 create:fluid_tank",
                 "fill -6 99 6 0 99 10 minecraft:stone",
+                "fill 4 125 8 6 125 10 minecraft:stone",
+                setblock(DRONEPORT, "create_elsewhere:droneport"), setblock(CHAMBER, "create_elsewhere:cloning_chamber"),
+                "execute in minecraft:the_nether run forceload add -8 -8 8 8",
+                "execute in minecraft:the_nether run fill -3 95 -3 3 105 3 minecraft:air",
+                "execute in minecraft:the_nether run fill -3 106 -3 3 106 3 minecraft:netherrack",
                 setblock(GLOAM_SPOUT, "create:spout"), setblock(WATER_SPOUT, "create:spout")))
                 server.runCommand(command);
             context.waitTicks(10);
@@ -87,8 +104,11 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 place(s.overworld(), CAVE, ElsewhereFluids.GLOAM);
                 place(s.overworld(), WATER, Fluids.WATER);
-                place(s.overworld(), OPEN, ElsewhereFluids.GLOAM);
                 place(s.getLevel(Level.END), END_CAVE, ElsewhereFluids.GLOAM);
+                place(s.overworld(), SMALL_ROOF, ElsewhereFluids.GLOAM);
+                check(((BucketItem) ElsewhereFluids.GLOAM_BUCKET).emptyContents(null, s.getLevel(Level.NETHER), NETHER,
+                    null) && isGloam(s.getLevel(Level.NETHER), NETHER), "a Gloam bucket empties in the Nether: "
+                    + s.getLevel(Level.NETHER).getFluidState(NETHER));
             });
             waitUntil(context, server, s -> isGloam(s.overworld(), CAVE.atY(CEILING - 1)), 300,
                 "Overworld: Gloam rises to the ceiling");
@@ -96,9 +116,8 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 "Overworld: and spreads out under it");
             waitUntil(context, server, s -> isGloam(s.getLevel(Level.END), END_CAVE.atY(CEILING - 1).east(2)), 300,
                 "End: Gloam rises to the ceiling and spreads out under it too");
-            waitUntil(context, server, s -> s.overworld().getFluidState(OPEN).isEmpty()
-                    && s.overworld().getFluidState(OPEN.above()).isEmpty(), 400,
-                "under open sky it rises and is gone");
+            waitUntil(context, server, s -> isGloam(s.getLevel(Level.NETHER), NETHER.above(5)), 300,
+                "Nether: Gloam rises to the ceiling");
             server.runOnServer(s -> {
                 for (ResourceKey<Level> dimension : List.of(Level.OVERWORLD, Level.END)) {
                     ServerLevel level = s.getLevel(dimension);
@@ -110,6 +129,32 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                     && s.overworld().getFluidState(WATER.above()).isEmpty(), "water still falls: below "
                     + s.overworld().getFluidState(WATER.below()) + ", above " + s.overworld().getFluidState(WATER.above()));
             });
+
+            // the pool stops at the edge of its roof: nothing appears (and vanishes) out under open sky beside it
+            waitUntil(context, server, s -> isGloam(s.overworld(), SMALL_ROOF.above(3).east()), 300,
+                "Gloam pools under a small roof");
+            List<BlockPos> outside = new ArrayList<>();
+            server.runOnServer(s -> {
+                for (BlockPos pos : BlockPos.betweenClosed(1, 124, 5, 9, 124, 12))
+                    if (GloamFluid.openSky(s.overworld(), pos))
+                        outside.add(pos.immutable());
+            });
+            List<BlockPos> leaked = new ArrayList<>();
+            for (int tick = 0; tick < 120; tick += 2) {
+                server.runOnServer(s -> outside.stream().filter(pos -> isGloam(s.overworld(), pos))
+                    .forEach(leaked::add));
+                context.waitTicks(2);
+            }
+            check(!outside.isEmpty() && leaked.isEmpty(),
+                "the pool stays under its roof (" + outside.size() + " open spots beside it): " + leaked);
+
+            // under open sky it rises, then it is gone
+            server.runOnServer(s -> place(s.overworld(), OPEN, ElsewhereFluids.GLOAM));
+            boolean[] rose = new boolean[1];
+            waitUntil(context, server, s -> {
+                rose[0] |= isGloam(s.overworld(), OPEN.above());
+                return rose[0] && !isGloam(s.overworld(), OPEN) && !isGloam(s.overworld(), OPEN.above());
+            }, 400, "under open sky it rises and is gone");
 
             // drawn in the world: a lone flowing Gloam block hangs from the top of its block, a lone flowing water block
             // sits on its floor (looked at before their first tick, when they would change)
@@ -135,6 +180,10 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 fillTank(s.overworld(), WATER_TANK, Fluids.WATER);
                 fillSpout(s.overworld(), GLOAM_SPOUT, ElsewhereFluids.GLOAM);
                 fillSpout(s.overworld(), WATER_SPOUT, Fluids.WATER);
+                if (s.overworld().getBlockEntity(DRONEPORT) instanceof DroneportBlockEntity port)
+                    port.gloam().fill(port.gloam().capacityMillibuckets() / 2);
+                if (s.overworld().getBlockEntity(CHAMBER) instanceof CloningChamberBlockEntity chamber)
+                    chamber.tank().fill(CloningChamberBlockEntity.CAPACITY_MB / 2);
             });
             context.waitTicks(60);
             context.runOnClient(mc -> {
@@ -151,6 +200,16 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 check(gloam.fluid.renderBottom(), "its underside (its surface) is drawn");
                 check(Math.abs(waterBottom - 0.3125f) < 0.05f && waterTop < 1.6f,
                     "the water sits on the tank's floor, in its lower half: " + waterBottom + " to " + waterTop);
+                DroneportRenderer.State port = extract(mc, mc.level.getBlockEntity(DRONEPORT));
+                check(port != null && port.fluid != null && Math.abs(port.fluid.yMax() - 14 / 16f) < 0.02f
+                        && Math.abs(port.fluid.yMin() - 0.5f) < 0.05f,
+                    "a half-full Droneport's Gloam hangs from its rim: " + (port == null || port.fluid == null ? "-"
+                        : port.fluid.yMin() + " to " + port.fluid.yMax()));
+                CloningChamberRenderer.State chamber = extract(mc, mc.level.getBlockEntity(CHAMBER));
+                check(chamber != null && chamber.gloam != null && Math.abs(chamber.gloam.yMax() - 15 / 16f) < 0.02f
+                        && Math.abs(chamber.gloam.yMin() - 0.5f) < 0.05f,
+                    "a half-full Cloning Chamber's Gloam hangs from its top: " + (chamber == null || chamber.gloam == null
+                        ? "-" : chamber.gloam.yMin() + " to " + chamber.gloam.yMax()));
                 SpoutRenderer.SpoutRenderState gloamSpout = spoutState(mc, GLOAM_SPOUT);
                 SpoutRenderer.SpoutRenderState waterSpout = spoutState(mc, WATER_SPOUT);
                 check(gloamSpout != null && waterSpout != null && gloamSpout.offset > waterSpout.offset + 0.2f,

@@ -45,7 +45,7 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
     public static class State extends BlockEntityRenderState {
         SuperByteBufferRenderState shaftHalf;
         float shaftAngle;
-        @Nullable FluidRenderState gloam;
+        public @Nullable FluidRenderState gloam;
         @Nullable FluidRenderState stream;
     }
 

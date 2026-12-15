@@ -8,17 +8,21 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Gloam in the world, drawn upside down: it falls upward, so a flowing block hangs from the top of its block and a
  * column ends in a surface underneath. Vanilla's fluid renderer draws it, looking at the world mirrored in y around the
  * block (what is above is shown below), and its vertices are mirrored back, each quad wound the other way so it still
- * faces out.
+ * faces out. The renderer hides faces against its neighbours' shapes, measured from the floor; mirrored, a partial
+ * shape (a slab, stairs) would hide the wrong part, so those count as air: drawn a little too much, never with holes.
  */
 public final class GloamFluidRenderHandler implements FluidRenderHandler {
     @Override
@@ -36,9 +40,12 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
             return pos.getY() == pivot ? pos : new BlockPos(pos.getX(), 2 * pivot - pos.getY(), pos.getZ());
         }
 
+        /** Up and down swapped: the surface underneath is shaded as a downward face. */
         @Override
         public CardinalLighting cardinalLighting() {
-            return level.cardinalLighting();
+            CardinalLighting light = level.cardinalLighting();
+            return new CardinalLighting(light.up(), light.down(), light.north(), light.south(), light.west(),
+                light.east());
         }
 
         @Override
@@ -68,7 +75,11 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
-            return level.getBlockState(flip(pos));
+            BlockState state = level.getBlockState(flip(pos));
+            if (pos.getY() == pivot)
+                return state;
+            VoxelShape shape = state.getOcclusionShape();
+            return shape.isEmpty() || shape == Shapes.block() ? state : Blocks.AIR.defaultBlockState();
         }
 
         @Override
