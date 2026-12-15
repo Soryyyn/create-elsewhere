@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "create_elsewhere:vestige_block",
-  "result": {
-    "id": "create_elsewhere:vestige_pillar"
-  }
-}

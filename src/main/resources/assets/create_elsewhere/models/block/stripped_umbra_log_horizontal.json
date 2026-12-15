@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column_horizontal",
-  "textures": {
-    "end": "create_elsewhere:block/stripped_umbra_log_top",
-    "side": "create_elsewhere:block/stripped_umbra_log"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "create_elsewhere:block/umbra_planks",
-    "side": "create_elsewhere:block/umbra_planks",
-    "top": "create_elsewhere:block/umbra_planks"
-  }
-}

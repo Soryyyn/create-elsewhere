@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "minecraft:block/end_stone",
-    "side": "create_elsewhere:block/umbra_grass_side",
-    "top": "create_elsewhere:block/umbra_grass"
-  }
-}

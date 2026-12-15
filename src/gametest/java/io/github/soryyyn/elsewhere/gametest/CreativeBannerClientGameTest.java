@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 /**
  * The banners over the mod's creative tab, one per section: the first row is left empty for the drones banner and the
  * drone items start on the second; the drones section's last row is filled up and a row left empty for the Gloam banner
- * before the Gloam items, and the same again before the End's blocks. Other tabs are left as they are. Screenshot: creative_banner.
+ * before the Gloam items. Other tabs are left as they are. Screenshot: creative_banner.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -43,14 +43,6 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, lastDrones >= 0 && lastDrones < gloam - 9
                     && items.subList(lastDrones + 1, gloam).stream().allMatch(ItemStack::isEmpty),
                 "only empty slots between the drone and the Gloam items: " + lastDrones + " to " + gloam);
-            int end = indexOf(items, ElsewhereItems.UMBRA_GRASS);
-            check(failures, end > gloam && end % 9 == 0, "the End's blocks start a row after the Gloam items: index " + end);
-            checkBannerRow(failures, items, end / 9 - 1, ElsewhereItems.UMBRA_GRASS, "elsewhere");
-            int lastGloam = end - 1;
-            while (lastGloam > gloam && items.get(lastGloam).isEmpty())
-                lastGloam--;
-            check(failures, lastGloam > gloam && lastGloam < end - 9,
-                "a banner row between the Gloam items and the End's blocks: " + lastGloam + " to " + end);
             context.takeScreenshot("creative_banner");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);

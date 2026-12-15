@@ -14,17 +14,12 @@ import org.slf4j.Logger;
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
  * and the Gloam bucket), Gloam still and flowing, the drones (step 3: five Droneports filling with Gloam from left to right,
- * and the Gloam Drone), the syringes and, behind the cloning row, the End's blocks. Screenshots: everything, each row
- * up close, the full and the half-full Droneport close, and the Umbra wood set behind the End's blocks. Each build
- * step adds its blocks here.
+ * and the Gloam Drone) and the syringes. Screenshots: everything, each row up close, the full and the
+ * half-full Droneport close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200;
-    /** The End's blocks, in the creative tab's order. */
-    private static final List<String> END_BLOCKS = List.of("umbra_grass", "vestige_block",
-        "vestige_stairs", "vestige_slab", "vestige_pillar", "vestige_bricks", "vestige_brick_stairs",
-        "vestige_brick_slab", "vestige_brick_wall", "cracked_vestige_bricks", "carved_vestige");
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -36,8 +31,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
                 "gamemode creative @a",
-                "fill -12 " + (Y - 1) + " -12 14 " + (Y + 12) + " 36 minecraft:air",
-                "fill -12 " + (Y - 1) + " -12 14 " + Y + " 36 minecraft:smooth_stone",
+                "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
+                "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
                 // cloning: the back row (z 0)
                 "setblock -6 " + row + " 0 create_elsewhere:cloning_chamber",
                 item(-4, row, 0, "gloam_bucket"),
@@ -56,34 +51,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 // the syringes: the fourth row (z 24)
                 item(-4, row, 24, "gloam_syringe")))
                 server.runCommand(command);
-            // the End's blocks: the back row (z -8), on End stone
-            server.runCommand("fill -12 " + Y + " -9 12 " + Y + " -7 minecraft:end_stone");
-            for (int i = 0; i < END_BLOCKS.size(); i++) {
-                String id = END_BLOCKS.get(i);
-                server.runCommand("setblock " + (-11 + 2 * i) + " " + row + " -8 create_elsewhere:" + id
-                    + (id.endsWith("_stairs") ? "[facing=west]" : ""));
-                server.runCommand(label(-11 + 2 * i, row, -8, id.replace('_', ' ')));
-            }
-            // the Umbra wood set: behind the End's blocks (z -15), on Umbra Grass, filmed from the north
-            server.runCommand("fill -22 " + (Y - 1) + " -20 22 " + (Y + 6) + " -13 minecraft:air");
-            server.runCommand("fill -22 " + Y + " -16 22 " + Y + " -14 create_elsewhere:umbra_grass");
-            for (int i = 0; i < UmbraWoodClientGameTest.SET.size(); i++) {
-                String id = UmbraWoodClientGameTest.SET.get(i);
-                int x = -18 + 2 * i;
-                if (id.equals("umbra_hanging_sign"))
-                    server.runCommand("setblock " + x + " " + (row + 1) + " -15 create_elsewhere:umbra_planks");
-                server.runCommand("setblock " + x + " " + row + " -15 create_elsewhere:" + id + switch (id) {
-                    case "umbra_stairs" -> "[facing=east]";
-                    case "umbra_button" -> "[face=floor]";
-                    case "umbra_door" -> "[half=lower,facing=south]";
-                    case "umbra_sign" -> "[rotation=8]";
-                    case "umbra_hanging_sign" -> "[rotation=8]";
-                    default -> "";
-                });
-                if (id.equals("umbra_door"))
-                    server.runCommand("setblock " + x + " " + (row + 1) + " -15 create_elsewhere:umbra_door[half=upper,facing=south]");
-                server.runCommand(label(x, row + 1, -15, id.replace('_', ' ')));
-            }
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Gloam bucket"},
                 {4.5, Y, 8.5, "Gloam"},
@@ -91,8 +58,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {-6, row, 16, "Droneport"}, {-4, row, 16, "1/4 Gloam"}, {-2, row, 16, "1/2 Gloam"},
                 {0, row, 16, "3/4 Gloam"}, {2, row, 16, "Full"}, {4, row, 16, "Gloam Drone"},
                 {-4, row, 24, "Gloam Syringe"}})
-                server.runCommand(label(((Number) label[0]).doubleValue(), ((Number) label[1]).intValue(),
-                    ((Number) label[2]).doubleValue(), (String) label[3]));
+                server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
+                    + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
+                    + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
+                    + "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}");
             // the ports fill up from left to right: empty, a quarter, half, three quarters, full
             server.runOnServer(s -> {
                 for (int i = 0; i < 5; i++)
@@ -144,27 +113,12 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 27.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 3.0,
-                2.0, Set.of(), 180, 16, true));
-            settle(context);
-            context.takeScreenshot("gallery_end_row");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 6.0,
-                -32.0, Set.of(), 0, 14, true));
-            settle(context);
-            context.takeScreenshot("gallery_umbra_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
         }
         LOGGER.info("Texture gallery done");
-    }
-
-    /** A label over the block at x, y, z, turned to the camera. */
-    private static String label(double x, int y, double z, String text) {
-        return "summon minecraft:text_display " + (x + 0.5) + " " + (y + 1.25) + " " + (z + 0.5) + " {text:\"" + text
-            + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
-            + "translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}";
     }
 
     /** An item shown floating over the floor at x, z 16, turned to the camera. */

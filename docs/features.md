@@ -95,9 +95,8 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Three sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
-  Buzzer and a Gloam bucket), Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam), then The
-  Elsewhere (the End's blocks). The rows under the banners are left empty; each section
+- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
+  Buzzer and a Gloam bucket), then Gloamworks (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -116,7 +115,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
-  Nothing mixes into it: it comes from the Gloam pools of the Umbra Grove, out on the End's islands (below).
+  Nothing mixes into it: for now it comes from the creative tab only (an End biome is planned).
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -133,43 +132,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-
-## The End
-
-The End's biome and its building blocks (issue #3).
-
-- **Umbra Grove.** A biome on the End's outer islands (`create_elsewhere:umbra_grove`), never on the main island: it
-  takes the place of some highlands, with their midlands and barrens, through Fabric's `TheEndBiomes`: about a fifth
-  of the outer islands (weight 2 against the highlands' 1; Fabric picks by noise, so the weight is no share). Its ground is Umbra Grass on End stone, Umbra trees stand on it (0 to 3 a chunk) and Gloam pools
-  lie in hollows between them. A thick dark violet fog (`#231747`, from 12 to 80 blocks, where the rest of the End sees
-  far), now and then a sky-blue speck in the air, and Endermen as in the highlands. End cities and gateways come here
-  too. The features, in `worldgen/`: the pools, the grass (End stone on top turns to Umbra Grass, as the End has no
-  surface rules), Vestige ruin pieces and the trees.
-- **Gloam pools.** Round pools of Gloam source blocks, 1 to 3 deep, sunk a block into the ground, at least 45 blocks on
-  top (one chunk in 3 tries one; it goes only where the ground holds it all round). A Hose Pulley pumps a pool forever:
-  Gloam is in `create:bottomless/allow`, and a body of 32 Gloam blocks is bottomless for it, not Create's 10000
-  (`hosePulleyBlockThreshold`; -1 still turns it off). Now and then a Carved Vestige stands on a pool's rim.
-- **Ruin pieces.** Scattered Vestige, no rooms and no loot (real ruins come later): broken pillars 1 to 4 tall on a
-  Vestige Block, pillars toppled beside their stump, a toppled arch lying flat, and cracked floors of bricks and slabs
-  set into the ground, with rubble round them. One chunk in 3 has a piece.
-- **Vestige.** Ruin stone, dark grey, built like purpur: Vestige Block, Vestige Pillar (turns with its axis),
-  Vestige Stairs and Slab, Vestige Bricks with their stairs, slab and wall, Cracked Vestige Bricks and Carved
-  Vestige, whose carved lines glow sky blue (light 12, a little under a sea lantern). Mined with a pickaxe, as hard
-  as purpur. Nothing crafts the Vestige Block: it is found in the ruins. Everything else comes from it, by
-  crafting where vanilla has the same recipe (2 slabs make a pillar, 4 blocks 4 bricks, 2 brick slabs a Carved
-  Vestige, the usual stairs, slabs and wall) and by the stonecutter (the brick ones also from the bricks). Smelting
-  Vestige Bricks cracks them.
-- **Umbra Grass.** End stone with grass on top, the biome's ground, like nylium. Bone meal on End stone with Umbra
-  Grass in the 3x3x3 around it turns it to grass; bone meal on the grass turns one End stone next to it. Either needs
-  an open top (a block that lets light through). Covered by a block that keeps the light out, it turns back to End
-  stone on a random tick. Without silk touch it drops End stone.
-- **Umbra wood.** The biome's trees, a wood set built like vanilla's poplar, only darker: log, wood, stripped log and
-  wood, planks, stairs, slab, fence, fence gate, door, trapdoor, pressure plate, button, sign, hanging sign, shelf,
-  leaves and sapling (no boats). Crafted, stripped with an axe and mined like any wood. From the End, it doesn't burn,
-  like crimson and warped wood (no fire spread, no lava, no furnace fuel). The sapling lives on Umbra Grass only;
-  bone meal or time (in the dark too, like a crimson fungus: the End has no daylight) grows it into a tall narrow tree like a poplar
-  (`worldgen/feature/umbra_tree.json`), and the grass under it stays. The leaves keep Umbra Grass's colour in every
-  biome and drop saplings and sticks.
 
 ## Gel Cubes
 
@@ -261,21 +223,7 @@ The numbers are in `ElsewhereConfig`.
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
-  colours), `palettes/vestige.gpl` for the End's blocks (Vestige's grey stone, Umbra Grass, then Umbra wood's bark and wood).
-- The End's blocks: `textures/block/vestige_block.png` (from purpur), `vestige_pillar_side.png` and
-  `vestige_pillar_top.png` (purpur pillar), `vestige_bricks.png` (End stone bricks), `cracked_vestige_bricks.png`
-  (cracked stone bricks), `carved_vestige.png` (chiseled stone bricks, the carved ring in Gloam's sky streak
-  `8BDCF7`), all on Vestige's stone ramp; `umbra_grass.png` (top, from crimson nylium) and `umbra_grass_side.png`
-  (End stone with the nylium side's edge) on the grass ramp. Placeholders from `tools/vestige_textures.py` (keeps repainted ones). The models use vanilla's
-  parents (cube_all, cube_column, cube_bottom_top, stairs, slab, wall).
-- Umbra wood: vanilla's poplar textures recoloured onto the Umbra ramps of `palettes/vestige.gpl` (the bark ramp, the
-  wood ramp, the leaves on the grass ramp): `textures/block/umbra_log.png`, `umbra_log_top.png`,
-  `stripped_umbra_log.png`, `stripped_umbra_log_top.png`, `umbra_planks.png`, `umbra_door_top.png`,
-  `umbra_door_bottom.png`, `umbra_trapdoor.png`, `umbra_sign.png` and `umbra_hanging_sign.png` (32x32, the sign
-  models'), `umbra_shelf.png`, `umbra_leaves.png`, `umbra_sapling.png`; `textures/item/umbra_door.png`,
-  `umbra_sign.png`, `umbra_hanging_sign.png`; the edit screens' `textures/gui/signs/umbra.png` and
-  `textures/gui/hanging_signs/umbra.png`. Placeholders from `tools/umbra_textures.py` (keeps repainted ones). The
-  models are poplar's, with vanilla's parents.
+  colours).
 - Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
   dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
   boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
@@ -284,11 +232,11 @@ The numbers are in `ElsewhereConfig`.
   listed at the top of the tool, used by `BuzzerScreen`. The screen draws the rest: the Gloam in the tank, moving as in
   the world, the drop running down the frame, a Gloam Drone on a pad (sitting still when none are at home).
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
-  palette, and `creative_banner_elsewhere.png` in the Vestige palette, 162x18 (the width
+  palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass, "Gloamworks" in Gloam's pink and "The
-  Elsewhere" in Gloam's sky blue (`create_elsewhere.creative_banner.*` in `en_us.json`).
+  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's pink
+  (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
   in the Gloam palette, among them).
 

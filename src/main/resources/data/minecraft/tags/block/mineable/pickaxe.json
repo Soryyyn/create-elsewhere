@@ -1,17 +1,6 @@
 {
   "values": [
     "create_elsewhere:cloning_chamber",
-    "create_elsewhere:droneport",
-    "create_elsewhere:vestige_block",
-    "create_elsewhere:vestige_pillar",
-    "create_elsewhere:vestige_stairs",
-    "create_elsewhere:vestige_slab",
-    "create_elsewhere:vestige_bricks",
-    "create_elsewhere:vestige_brick_stairs",
-    "create_elsewhere:vestige_brick_slab",
-    "create_elsewhere:vestige_brick_wall",
-    "create_elsewhere:cracked_vestige_bricks",
-    "create_elsewhere:carved_vestige",
-    "create_elsewhere:umbra_grass"
+    "create_elsewhere:droneport"
   ]
 }

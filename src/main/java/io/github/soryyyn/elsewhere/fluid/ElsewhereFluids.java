@@ -26,11 +26,6 @@ public final class ElsewhereFluids {
     public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_ENTRY.flowing);
     public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_GREEN);
     public static final BucketItem GLOAM_BUCKET = bucket("gloam_bucket", GLOAM);
-    /**
-     * A Hose Pulley pumps Gloam forever from a body of this many blocks (GloamBottomlessMixin), so the End's Gloam
-     * pools (at least GloamPoolFeature.MIN_SURFACE on top) are bottomless.
-     */
-    public static final int GLOAM_BOTTOMLESS_BLOCKS = 32;
 
     static {
         GLOAM_ENTRY.block = GLOAM_BLOCK;

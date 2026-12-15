@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "create_elsewhere:block/vestige_bricks",
-    "side": "create_elsewhere:block/vestige_bricks",
-    "top": "create_elsewhere:block/vestige_bricks"
-  }
-}

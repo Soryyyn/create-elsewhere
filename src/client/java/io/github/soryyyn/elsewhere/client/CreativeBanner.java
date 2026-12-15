@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.client;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -13,31 +12,22 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 
 /**
  * The banners over the mod's creative tab, one over each section: drones ("Droneworks" in brass) over the first row,
- * Gloam ("Gloamworks" in its pink streak) over the row before the Gloam items, the End's blocks ("The Elsewhere" in
- * Carved Vestige's sky-blue glow) over the row before those. The rows under them are kept empty
+ * Gloam ("Gloamworks" in its pink streak) over the row before the Gloam items. The rows under them are kept empty
  * (CreativeBannerPickerMixin), the banners drawn over them (CreativeBannerScreenMixin); they scroll with their rows.
- * Art: {@code textures/gui/creative_banner_drones.png}, {@code creative_banner_gloam.png} and
- * {@code creative_banner_elsewhere.png}, 162x18, their slot-like border painted in.
+ * Art: {@code textures/gui/creative_banner_drones.png} and {@code creative_banner_gloam.png}, 162x18, their slot-like
+ * border painted in.
  */
 public final class CreativeBanner {
     private static final Banner DRONES = new Banner("drones", 0xFFC0882A, 0xFFF8DC86);
-    /** The later sections, each with the items that start it, in the tab's order. */
-    private static final List<Section> SECTIONS = List.of(
-        new Section(new Banner("gloam", 0xFFB04A9C, 0xFFF773DB), ElsewhereCreativeTab.GLOAM),
-        new Section(new Banner("elsewhere", 0xFF3E8FB0, 0xFF8BDCF7), ElsewhereCreativeTab.ELSEWHERE));
+    private static final Banner GLOAM = new Banner("gloam", 0xFFB04A9C, 0xFFF773DB);
     private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18;
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
     public static int scrolledRow;
-    /** The row of each later section's banner, -1 while the tab has none of its items. */
-    private static final int[] sectionRows = new int[SECTIONS.size()];
-
-    static {
-        Arrays.fill(sectionRows, -1);
-    }
+    /** The row of the Gloam banner, -1 while the tab has no Gloam items. */
+    private static int gloamRow = -1;
 
     private CreativeBanner() {
     }
@@ -47,24 +37,21 @@ public final class CreativeBanner {
     }
 
     /**
-     * Puts an empty row first, for the drones banner, and one before the first item of each later section, for its
-     * banner, the section before's last row filled up with empty slots first; once, as the first item then is empty.
+     * Puts an empty row first, for the drones banner, and one before the Gloam items, for the Gloam banner, the drones
+     * section's last row filled up with empty slots first; once, as the first item then is empty.
      */
     public static void makeRoom(List<ItemStack> items) {
         if (items.isEmpty() || items.getFirst().isEmpty())
             return;
         emptySlots(items, 0, ROW);
-        for (int s = 0; s < SECTIONS.size(); s++) {
-            sectionRows[s] = -1;
-            List<ItemLike> starts = SECTIONS.get(s).items();
-            for (int i = 0; i < items.size(); i++) {
-                ItemStack stack = items.get(i);
-                if (starts.stream().anyMatch(item -> stack.is(item.asItem()))) {
-                    int fill = (ROW - i % ROW) % ROW;
-                    emptySlots(items, i, fill + ROW);
-                    sectionRows[s] = (i + fill) / ROW;
-                    break;
-                }
+        gloamRow = -1;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            if (ElsewhereCreativeTab.GLOAM.stream().anyMatch(item -> stack.is(item.asItem()))) {
+                int fill = (ROW - i % ROW) % ROW;
+                emptySlots(items, i, fill + ROW);
+                gloamRow = (i + fill) / ROW;
+                break;
             }
         }
     }
@@ -77,12 +64,8 @@ public final class CreativeBanner {
     /** Draws each banner over its row while that row is in view, its title on the left. */
     public static void draw(GuiGraphicsExtractor graphics, int left, int top) {
         DRONES.draw(graphics, left, top, 0);
-        for (int s = 0; s < SECTIONS.size(); s++)
-            if (sectionRows[s] >= 0)
-                SECTIONS.get(s).banner().draw(graphics, left, top, sectionRows[s]);
-    }
-
-    private record Section(Banner banner, List<ItemLike> items) {
+        if (gloamRow >= 0)
+            GLOAM.draw(graphics, left, top, gloamRow);
     }
 
     private record Banner(Identifier texture, String titleKey, int dark, int light) {

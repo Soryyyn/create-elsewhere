@@ -13,10 +13,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-/**
- * The mod's creative tab, in three sections, each under a banner of its own (CreativeBanner): drones, Gloam, then the
- * End's blocks.
- */
+/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): drones, then Gloam. */
 public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
@@ -32,20 +29,6 @@ public final class ElsewhereCreativeTab {
     public static final List<ItemLike> GLOAM = List.of(
         ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE,
         ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
-
-    /** The End's blocks: its ground, its trees' wood (in vanilla's order), then the Vestige ruin stone. */
-    public static final List<ItemLike> ELSEWHERE = List.of(
-        ElsewhereItems.UMBRA_GRASS,
-        ElsewhereItems.UMBRA_LOG, ElsewhereItems.UMBRA_WOOD, ElsewhereItems.STRIPPED_UMBRA_LOG,
-        ElsewhereItems.STRIPPED_UMBRA_WOOD, ElsewhereItems.UMBRA_PLANKS, ElsewhereItems.UMBRA_STAIRS,
-        ElsewhereItems.UMBRA_SLAB, ElsewhereItems.UMBRA_FENCE, ElsewhereItems.UMBRA_FENCE_GATE,
-        ElsewhereItems.UMBRA_DOOR, ElsewhereItems.UMBRA_TRAPDOOR, ElsewhereItems.UMBRA_PRESSURE_PLATE,
-        ElsewhereItems.UMBRA_BUTTON, ElsewhereItems.UMBRA_SIGN, ElsewhereItems.UMBRA_HANGING_SIGN,
-        ElsewhereItems.UMBRA_SHELF, ElsewhereItems.UMBRA_LEAVES, ElsewhereItems.UMBRA_SAPLING,
-        ElsewhereItems.VESTIGE_BLOCK, ElsewhereItems.VESTIGE_STAIRS, ElsewhereItems.VESTIGE_SLAB,
-        ElsewhereItems.VESTIGE_PILLAR, ElsewhereItems.VESTIGE_BRICKS, ElsewhereItems.VESTIGE_BRICK_STAIRS,
-        ElsewhereItems.VESTIGE_BRICK_SLAB, ElsewhereItems.VESTIGE_BRICK_WALL, ElsewhereItems.CRACKED_VESTIGE_BRICKS,
-        ElsewhereItems.CARVED_VESTIGE);
 
     private ElsewhereCreativeTab() {
     }
@@ -65,7 +48,6 @@ public final class ElsewhereCreativeTab {
                         io.github.soryyyn.elsewhere.gel.GelContents.of(new com.zurrtum.create.infrastructure.fluids.FluidStack(
                             fluid, io.github.soryyyn.elsewhere.gel.GelContents.BUCKET),
                             io.github.soryyyn.elsewhere.gel.GelContents.MAX_BUCKETS)));
-                ELSEWHERE.forEach(output::accept);
             })
             .build());
     }
