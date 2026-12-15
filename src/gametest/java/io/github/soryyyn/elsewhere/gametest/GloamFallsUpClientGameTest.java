@@ -227,6 +227,69 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 return true;
             }, 1200, "a pool whose roof is taken off flows away and is gone");
 
+            BlockPos again = new BlockPos(-8, 130, -4), over = new BlockPos(-8, 130, 2);
+            BlockState thin = ((FlowingFluid) ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock();
+            server.runOnServer(s -> {
+                place(s.overworld(), again, ElsewhereFluids.GLOAM);
+                s.overworld().setBlockAndUpdate(over, thin);
+            });
+            context.waitTicks(60);
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(again, Blocks.AIR.defaultBlockState()));
+            context.waitTicks(5);
+            server.runOnServer(s -> {
+                place(s.overworld(), again, ElsewhereFluids.GLOAM);
+                place(s.overworld(), over, ElsewhereFluids.GLOAM);
+            });
+            context.waitTicks(60);
+            server.runOnServer(s -> check(s.overworld().getFluidState(again).isSource()
+                && s.overworld().getFluidState(over).isSource(), "Gloam poured again gets its full time: "
+                + s.overworld().getFluidState(again) + ", " + s.overworld().getFluidState(over)));
+            context.waitTicks(30);
+            server.runOnServer(s -> check(!isGloam(s.overworld(), again) && !isGloam(s.overworld(), over),
+                "and is gone after it"));
+
+            BlockPos tall = new BlockPos(14, 122, -3);
+            server.runCommand("fill 13 132 -4 15 132 -2 minecraft:stone");
+            server.runOnServer(s -> place(s.overworld(), tall, ElsewhereFluids.GLOAM));
+            waitUntil(context, server, s -> isGloam(s.overworld(), tall.above(9)), 400, "a tall column under a roof");
+            context.waitTicks(60);
+            server.runCommand("fill 13 132 -4 15 132 -2 minecraft:air");
+            waitUntil(context, server, s -> {
+                for (int up = 0; up <= 9; up++)
+                    if (isGloam(s.overworld(), tall.above(up)))
+                        return false;
+                return true;
+            }, 140, "without it the whole column is gone");
+
+            // a roof far above tells the Gloam under water nothing when it goes: a random tick finds out
+            BlockPos farRoof = UNDER_WATER.atY(122);
+            server.runOnServer(s -> {
+                s.overworld().setBlockAndUpdate(farRoof, Blocks.STONE.defaultBlockState());
+                place(s.overworld(), UNDER_WATER, ElsewhereFluids.GLOAM);
+            });
+            context.waitTicks(120);
+            server.runOnServer(s -> {
+                check(isGloam(s.overworld(), UNDER_WATER), "under water and a far roof it stays");
+                s.overworld().setBlockAndUpdate(farRoof, Blocks.AIR.defaultBlockState());
+            });
+            server.runCommand("gamerule random_tick_speed 400");
+            waitUntil(context, server, s -> !isGloam(s.overworld(), UNDER_WATER), 300, "without that roof it is gone");
+            server.runCommand("gamerule random_tick_speed 3");
+
+            BlockPos orphan = new BlockPos(-8, 122, 8);
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(orphan, thin));
+            context.waitTicks(60);
+            server.runOnServer(s -> {
+                check(isGloam(s.overworld(), orphan), "flowing Gloam in the open");
+                s.overworld().setBlockAndUpdate(orphan.above(5), Blocks.STONE.defaultBlockState());
+            });
+            waitUntil(context, server, s -> {
+                for (int up = 0; up < 5; up++)
+                    if (isGloam(s.overworld(), orphan.above(up)))
+                        return false;
+                return true;
+            }, 400, "roofed over, unfed Gloam drains away");
+
             Entity[] stands = new Entity[2];
             server.runOnServer(s -> {
                 check(isGloam(s.overworld(), CAVE.above()), "a column of Gloam to fall through");

@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.BucketItem;
@@ -84,13 +85,25 @@ public abstract class GloamFluid extends FlowableFluid {
     @Override
     public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState fluidState) {
         if (openSky(level, pos)) {
-            // its timer takes it away, not a lost supply; the timer starts here if its roof was only just taken off
+            // its timer takes it away, not a lost supply
             if (blockState.getBlock() instanceof GloamBlock gloam)
-                gloam.startTimer(level, pos);
+                gloam.roofGone(level, pos);
             spread(level, pos, blockState, fluidState);
             return;
         }
         super.tick(level, pos, blockState, fluidState);
+    }
+
+    @Override
+    protected boolean isRandomlyTicking() {
+        return true;
+    }
+
+    /** Finds out about a roof taken off far above, which doesn't update the Gloam under it. */
+    @Override
+    protected void randomTick(ServerLevel level, BlockPos pos, FluidState fluidState, RandomSource random) {
+        if (openSky(level, pos) && level.getBlockState(pos).getBlock() instanceof GloamBlock gloam)
+            gloam.roofGone(level, pos);
     }
 
     /** Nothing: water would put out a burning entity here. */
