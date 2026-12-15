@@ -1,12 +1,22 @@
-# The full test suite on every push to main: the dedicated server smoke run, then every client game test on a virtual
-# display with Mesa's software renderer (Fabric docs, "Automated Testing"). The screenshots are kept as an artifact.
-# A push that only changes what the tests can't see (docs, skills, Blockbench and Aseprite sources, palettes, tools)
-# runs nothing; /bump starts a run by hand when the commit it releases had none.
+# The full test suite on every pull request and every push to main: the dedicated server smoke run, then every client
+# game test on a virtual display with Mesa's software renderer (Fabric docs, "Automated Testing"). The screenshots are
+# kept as an artifact. A change to only what the tests can't see (docs, skills, Blockbench and Aseprite sources,
+# palettes, tools) runs nothing; /bump starts a run by hand when the commit it releases had none.
 name: Tests
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '.claude/**'
+      - 'models/**'
+      - 'palettes/**'
+      - 'tools/**'
+      - '**.ase'
+      - '**.aseprite'
+      - '.gitignore'
+  pull_request:
     paths-ignore:
       - '**.md'
       - '.claude/**'

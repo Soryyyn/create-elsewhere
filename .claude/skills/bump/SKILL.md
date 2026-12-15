@@ -14,7 +14,7 @@ The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title 
 under `## <version> - <date>`, newest first.
 
 The user's unfinished art sits uncommitted in the tree, so the jar comes from a clean worktree of the commit, never
-from the working tree. The tests run on GitHub Actions (`.github/workflows/tests.yml`) on every push to `main`.
+from the working tree. The tests run on GitHub Actions (`.github/workflows/tests.yml`) on every pull request and every push to `main`.
 
 ## 1. Check
 

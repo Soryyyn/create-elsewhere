@@ -1,20 +1,22 @@
 # Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly). `docs/features.md` describes what is built, `docs/glossary.md` the words
-we use. Ideas, features, bugs and art to do are GitHub issues: `docs/workflow.md` says how to pick one up. For 26.3,
-Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
+we use. Ideas, features, bugs and art to do are GitHub issues: `docs/workflow.md` says how to pick one up and take it
+through its pull request. For 26.3, Create and Fabric APIs, builds and game tests, use the `create-addon` skill.
 
 ## Working in this repo
 
+- **An issue is built on its own branch, in a worktree, and goes to `main` through a pull request** with
+  `Closes #<issue>`. The user merges. Only small things go straight to `main` (`docs/workflow.md`).
 - **Stage only your own files.** Run `git status --short` first, then `git add <paths>`. Never `git add -A` or
   `git add .`: the user works in the same tree (Blockbench models under `models/`, Aseprite files next to textures),
   and `-A` once pushed their unfinished Apiary remodel. Anything under `models/` is the user's unless you made it in
   this session.
 - **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only new test classes
   and the ones whose tests use the feature you changed. Leave the rest out. Screenshots land in
-  `build/run/clientGameTest/screenshots`. The full suite runs on GitHub Actions on every push to `main` (`.github/workflows/tests.yml`, about 12 minutes:
-  `runServerSmoke`, where a dedicated server boots with the mod and stops, then every client game test); `/bump`
-  waits for it.
+  `build/run/clientGameTest/screenshots`. The full suite runs on GitHub Actions on every pull
+  request and push to `main` (`.github/workflows/tests.yml`, about 12 minutes: `runServerSmoke`, where a dedicated
+  server boots with the mod and stops, then every client game test); `/bump` waits for it.
 - **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
   components and tags, tests, tools and docs (the glossary too). Search the old name before you finish; none of it
