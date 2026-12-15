@@ -36,7 +36,7 @@ public final class ElsewhereConfig {
      * How long a drone waits in front of a player for them to take the stack (right click, empty hand), before it puts
      * it in their inventory itself.
      */
-    public static final int PLAYER_WAIT_TICKS = FAST_CLOCK ? 60 : 400;
+    public static final int PLAYER_WAIT_TICKS = FAST_CLOCK ? 80 : 400;
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 

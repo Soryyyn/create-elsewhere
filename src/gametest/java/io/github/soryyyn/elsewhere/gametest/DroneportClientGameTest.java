@@ -318,7 +318,7 @@ public class DroneportClientGameTest implements FabricClientGameTest {
             AABB twoAtPlayer = new AABB(new BlockPos(10, Y1, 12)).inflate(5, 5, 5);
             waitUntil(context, server, s -> waitingDrones(s, twoAtPlayer).size() == 2, 400, "both drones wait at the player");
             // a drone goes to where the player looked when it came (give or take the glance above): turning while it
-            // settles doesn't move its spot (quick: the test's drones wait only 3 seconds)
+            // settles doesn't move its spot (quick: the test's drones wait only 4 seconds)
             float[] cameFacing = new float[1];
             server.runOnServer(s -> {
                 ServerPlayer p = player(s);

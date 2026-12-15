@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.fluid;
 import com.google.common.collect.Maps;
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import com.zurrtum.create.infrastructure.fluids.FluidBlock;
-import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,9 +31,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Gloam falls upward, in every dimension: vanilla's fluid spread (FlowingFluid) mirrored, so it flows up where water
- * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) a whole source
- * block floats away ({@link FloatingGloam}) and a flowing block is gone at once. It never spreads out into open sky, so
- * a pool stops at the edge of its roof. Entities go through it as through air: it is not in the water tag, which is what
+ * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) it flows up the
+ * same way, but each block of it only lasts a few seconds ({@link GloamBlock}). A pool under a roof doesn't spread out
+ * into open sky: it would feed that forever. Entities go through it as through air: it is not in the water tag, which is what
  * makes them swim, drown or drift. Like Create Fly's FluidEntry, a still and a flowing fluid share one block and one
  * bucket.
  */
@@ -85,12 +84,10 @@ public abstract class GloamFluid extends FlowableFluid {
     @Override
     public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState fluidState) {
         if (openSky(level, pos)) {
-            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            if (fluidState.isSource())
-                FloatingGloam.release(level, pos);
-            else
-                level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5,
-                    pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.02);
+            // its timer takes it away, not a lost supply; the timer starts here if its roof was only just taken off
+            if (blockState.getBlock() instanceof GloamBlock gloam)
+                gloam.startTimer(level, pos);
+            spread(level, pos, blockState, fluidState);
             return;
         }
         super.tick(level, pos, blockState, fluidState);
@@ -177,12 +174,14 @@ public abstract class GloamFluid extends FlowableFluid {
     @Override
     protected Map<Direction, FluidState> getSpread(ServerLevel level, BlockPos pos, BlockState state) {
         int lowest = 1000;
+        boolean roofed = !openSky(level, pos);
         Map<Direction, FluidState> result = Maps.newEnumMap(Direction.class);
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos testPos = pos.relative(direction);
             BlockState testState = level.getBlockState(testPos);
             FluidState testFluid = testState.getFluidState();
-            if (openSky(level, testPos) || !canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluid))
+            if (roofed && openSky(level, testPos)
+                || !canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluid))
                 continue;
             FluidState newFluid = getNewLiquid(level, testPos, testState);
             if (!canHoldSpecificFluid(level, testPos, testState, newFluid.getType()))

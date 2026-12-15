@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Gloam: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. Gloam Drones burn it and a
- * Cloning Chamber grows its copies from it. It is water, as Create's honey is, but falls upward (GloamFluid).
+ * Cloning Chamber grows its copies from it. It falls upward (GloamFluid).
  */
 public final class ElsewhereFluids {
     private static final GloamFluid[] GLOAM_PAIR = GloamFluid.pair();
@@ -49,7 +49,7 @@ public final class ElsewhereFluids {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, CreateElsewhere.asResource(name));
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(color)
             .setId(key);
-        return Registry.register(BuiltInRegistries.BLOCK, key, new FluidBlock(fluid, properties));
+        return Registry.register(BuiltInRegistries.BLOCK, key, new GloamBlock(fluid, properties));
     }
 
     private static BucketItem bucket(String name, FlowableFluid fluid) {

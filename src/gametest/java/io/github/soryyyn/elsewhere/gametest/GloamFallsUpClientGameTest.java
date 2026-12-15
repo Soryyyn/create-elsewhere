@@ -11,11 +11,10 @@ import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer;
-import io.github.soryyyn.elsewhere.client.fluid.FloatingGloamRenderer;
 import io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.fluid.FloatingGloam;
+import io.github.soryyyn.elsewhere.fluid.GloamBlock;
 import io.github.soryyyn.elsewhere.fluid.GloamFluid;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
@@ -48,14 +47,13 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
  * Gloam falls upward: poured under a ceiling it rises to it and spreads under it, in the Overworld and in the End,
  * while water next to it still falls; emptied from a bucket in the Nether it rises too; a pool stops at the edge of its
- * roof; under open sky, or under water, a whole source floats away. Entities go through it as through air. A flowing block is drawn hanging from the top of its block. A half-full
+ * roof; under open sky it flows up too, but each block is gone after 4 seconds. Entities go through it as through air. A flowing block is drawn hanging from the top of its block. A half-full
  * 3-block Fluid Tank shows its Gloam in the upper half and its water in the lower, a Spout draws Gloam at the top, and
  * the Droneport's and the Cloning Chamber's Gloam hang from their tops.
  */
@@ -65,7 +63,7 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private static final int Y = 106, CEILING = 110;
     private static final BlockPos CAVE = new BlockPos(0, Y, 0);
     private static final BlockPos WATER = new BlockPos(8, Y, 0);
-    private static final BlockPos OPEN = new BlockPos(16, Y, 0);
+    private static final BlockPos OPEN = new BlockPos(20, Y, 8);
     private static final BlockPos END_CAVE = new BlockPos(200, Y, 200);
     private static final BlockPos GLOAM_TANK = new BlockPos(-6, 100, 8);
     private static final BlockPos WATER_TANK = GLOAM_TANK.east(2);
@@ -77,6 +75,8 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
     private static final BlockPos SMALL_ROOF = new BlockPos(5, 121, 9);
     /** At the bottom of a tub of water 2 deep, with nothing over it. */
     private static final BlockPos UNDER_WATER = new BlockPos(15, 113, 9);
+    /** Two blocks under the build limit. */
+    private static final BlockPos SKY_TOP = new BlockPos(20, 317, -4);
     /** Emptied from a bucket in the Nether, under a roof at 106. */
     private static final BlockPos NETHER = new BlockPos(0, 100, 0);
 
@@ -163,27 +163,69 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             check(!outside.isEmpty() && leaked.isEmpty(),
                 "the pool stays under its roof (" + outside.size() + " open spots beside it): " + leaked);
 
-            for (BlockPos pour : List.of(OPEN, UNDER_WATER)) {
-                String where = pour == OPEN ? "under open sky" : "under water";
-                server.runOnServer(s -> place(s.overworld(), pour, ElsewhereFluids.GLOAM));
-                waitUntil(context, server, s -> floating(s.overworld(), pour) == 1, 60,
-                    where + " the source lifts off");
-                server.runOnServer(s -> check(!isGloam(s.overworld(), pour) && !isGloam(s.overworld(), pour.above()),
-                    where + " no Gloam block is left behind"));
-                context.waitTicks(30);
-                float[] early = context.computeOnClient(mc -> drawnFloating(mc, pour));
-                if (pour == OPEN) {
-                    server.runOnServer(s -> look(player(s), new Vec3(16.5, Y - 1, 7.5), new Vec3(16.5, Y + 2.5, 0.5)));
-                    context.waitTicks(5);
-                    context.takeScreenshot("gloam_floating_away");
-                }
-                context.waitTicks(25);
-                float[] late = context.computeOnClient(mc -> drawnFloating(mc, pour));
-                check(early[0] > 0.5f && early[1] == 1 && late[0] > early[0] + 2 && late[1] > 0 && late[1] < 1,
-                    where + " it is drawn rising, then shrinking (height, size): " + java.util.Arrays.toString(early)
-                        + " then " + java.util.Arrays.toString(late));
-                waitUntil(context, server, s -> floating(s.overworld(), pour) == 0, 60, where + " it is gone");
+            server.runOnServer(s -> {
+                look(player(s), new Vec3(20.5, Y + 1, 15.5), new Vec3(20.5, Y + 4, 8.5));
+                place(s.overworld(), OPEN, ElsewhereFluids.GLOAM);
+            });
+            List<BlockPos> segments = new ArrayList<>();
+            for (int up = 0; up <= 6; up++)
+                segments.add(OPEN.above(up));
+            segments.add(OPEN.east());
+            int[] appeared = new int[segments.size()], vanished = new int[segments.size()];
+            java.util.Arrays.fill(appeared, -1);
+            java.util.Arrays.fill(vanished, -1);
+            for (int tick = 0; tick < 260; tick++) {
+                int now = tick;
+                server.runOnServer(s -> {
+                    for (int i = 0; i < segments.size(); i++) {
+                        boolean there = isGloam(s.overworld(), segments.get(i));
+                        if (there && appeared[i] < 0)
+                            appeared[i] = now;
+                        if (!there && appeared[i] >= 0 && vanished[i] < 0)
+                            vanished[i] = now;
+                        if (there && vanished[i] >= 0)
+                            vanished[i] = Integer.MAX_VALUE;
+                    }
+                });
+                if (tick == 70)
+                    context.takeScreenshot("gloam_open_sky_early");
+                if (tick == 140)
+                    context.takeScreenshot("gloam_open_sky_late");
+                context.waitTick();
             }
+            String times = java.util.Arrays.toString(appeared) + " to " + java.util.Arrays.toString(vanished);
+            boolean climbs = true, lasts = true;
+            for (int i = 0; i < segments.size(); i++) {
+                lasts &= appeared[i] >= 0 && Math.abs(vanished[i] - appeared[i] - GloamBlock.LIFETIME) <= 2;
+                if (i > 0 && i <= 6)
+                    climbs &= Math.abs(appeared[i] - appeared[i - 1] - 25) <= 2;
+            }
+            check(climbs, "under open sky it flows up a block every 25 ticks: " + times);
+            check(lasts, "and each block, source or flowing, is gone for good after 80 ticks: " + times);
+
+            server.runOnServer(s -> {
+                place(s.overworld(), UNDER_WATER, ElsewhereFluids.GLOAM);
+                place(s.overworld(), SKY_TOP, ElsewhereFluids.GLOAM);
+            });
+            context.waitTicks(40);
+            server.runOnServer(s -> check(isGloam(s.overworld(), UNDER_WATER) && isGloam(s.overworld(), SKY_TOP.above()),
+                "it is there under water and at the top of the world"));
+            context.waitTicks(200);
+            server.runOnServer(s -> {
+                check(!isGloam(s.overworld(), UNDER_WATER), "under water it is gone too");
+                boolean left = false;
+                for (BlockPos pos : BlockPos.betweenClosed(SKY_TOP.offset(-3, -1, -3), SKY_TOP.offset(3, 3, 3)))
+                    left |= isGloam(s.overworld(), pos);
+                check(!left, "at the top of the world nothing of it stays");
+            });
+
+            server.runCommand("fill 4 125 8 6 125 10 minecraft:air");
+            waitUntil(context, server, s -> {
+                for (BlockPos pos : BlockPos.betweenClosed(1, SMALL_ROOF.getY(), 5, 9, 126, 12))
+                    if (isGloam(s.overworld(), pos))
+                        return false;
+                return true;
+            }, 1200, "a pool whose roof is taken off flows away and is gone");
 
             Entity[] stands = new Entity[2];
             server.runOnServer(s -> {
@@ -238,7 +280,7 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                     "a flowing Gloam block is drawn from the top of its block down: " + gloam);
                 check(water.minY() < 0.01f && water.maxY() < 0.5f,
                     "a flowing water block is drawn from its floor up: " + water);
-                check(gloam.surfaceShade() < 0.52f && gloam.eastShade() > 0.55f,
+                check(gloam.surfaceShade() > 0 && gloam.surfaceShade() < 0.52f && gloam.eastShade() > 0.55f,
                     "its surface is shaded as an underside, its sides as sides: " + gloam);
                 check(slabs.eastVertices() > 0, "among bottom slabs its sides are still drawn: " + slabs);
                 check(Math.abs(slabs.minY() - (1 - 4 / 9f)) < 0.01f,
@@ -350,21 +392,6 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             }
         }
         return new Drawn(minY, maxY, eastVertices, surfaceShade, eastShade);
-    }
-
-    /** How many blocks of Gloam are floating away from {@code pos}. */
-    private static int floating(ServerLevel level, BlockPos pos) {
-        return level.getEntitiesOfClass(FloatingGloam.class, new AABB(pos)).size();
-    }
-
-    /** How high above {@code pos} the floating Gloam is drawn and how big, or zeros. */
-    private static float[] drawnFloating(Minecraft mc, BlockPos pos) {
-        for (FloatingGloam gloam : mc.level.getEntitiesOfClass(FloatingGloam.class, new AABB(pos))) {
-            var state = (FloatingGloamRenderer.State) mc.getEntityRenderDispatcher().getRenderer(gloam)
-                .createRenderState(gloam, 0);
-            return new float[] {state.gloam == null ? 0 : state.rise, state.size};
-        }
-        return new float[2];
     }
 
     /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on x, y, z and colour. */

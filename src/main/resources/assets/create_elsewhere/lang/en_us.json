@@ -11,7 +11,6 @@
   "block.create_elsewhere.droneport.tooltip.condition3": "When powered",
   "block.create_elsewhere.droneport.tooltip.behaviour3": "Takes no packages.",
   "entity.create_elsewhere.gloam_drone": "Gloam Drone",
-  "entity.create_elsewhere.floating_gloam": "Floating Gloam",
   "create_elsewhere.ticker.to_me": "Deliver to me: a drone from a Droneport next to this network's packagers brings the order",
   "create_elsewhere.ticker.eta": "Drone arrives in about %s",
   "create_elsewhere.ticker.no_gloam": "Droneport is out of Gloam",

@@ -117,8 +117,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
   Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
-  up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) the whole block lifts off,
-  floats up faster and faster and shrinks away in 4 seconds, also out of water; a flowing block is gone at once.
+  up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
+  0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
+  climbs to the top of the world. Under water it can't rise and is gone after the 4 seconds.
   Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
