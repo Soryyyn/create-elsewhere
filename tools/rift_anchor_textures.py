@@ -3,7 +3,6 @@
 Keeps files that are there (they may have been repainted), unless --force.
 
 textures/item/rift_anchor.png     vanilla's recovery compass in Gloam's colours
-textures/entity/player_rift.png   the round pool under a player: 16 frames of 48x48, one under the other
 textures/gui/rift_anchor.png      the order screen, 256x256: the screen is the top 256x196, light from the top left,
                                   the sprites below it are at the positions AnchorScreen uses:
     0,200  tab, 22x21           22,200  open tab, 22x21     48,200  Send to me hovered, 70x20
@@ -24,7 +23,6 @@ from rift_model import BLACK, BRIGHT, DARK, DEEP, JAR, STREAKS, VIOLET, rgb  # n
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                         'create_elsewhere', 'textures')
-FRAMES = 16
 NETHERITE = [rgb(c) for c in (0x7D7480, 0x5A525E, 0x463F49, 0x352F38, 0x231F27)]
 PALE = [rgb(c) for c in (0xF1ECFF, 0xDBD2F4, 0xBDB1E0, 0x9587C0, 0x6A5C98)]
 GLOAM = [rgb(c) for c in (BRIGHT, VIOLET, DEEP, DARK, BLACK)]
@@ -161,32 +159,8 @@ def item():
             for row in decode(zipfile.ZipFile(JAR).read('assets/minecraft/textures/item/recovery_compass_00.png'))[2]]
 
 
-def player_rift():
-    rnd = random.Random(12)
-    specks = {(rnd.randrange(8, 40), rnd.randrange(8, 40)): (rnd.random(), rnd.choice(STREAKS)) for _ in range(8)}
-    rows = []
-    for frame in range(FRAMES):
-        phase = frame / FRAMES
-        for z in range(48):
-            row = []
-            for x in range(48):
-                r, angle = math.hypot(x - 23.5, z - 23.5), math.atan2(z - 23.5, x - 23.5) / (2 * math.pi)
-                arm = (angle * 3 - r / 22 - phase) % 1
-                # the arms reach out over the rim, so its edge turns with them
-                if r > 20 + 3.5 * math.cos((arm - .1) * 2 * math.pi):
-                    row.append(CLEAR)
-                    continue
-                c = BLACK if r < 5 else BRIGHT if arm < .12 else VIOLET if arm < .25 else DEEP if arm < .45 else DARK \
-                    if arm < .6 or arm > .92 else BLACK
-                if (x, z) in specks and .1 < (specks[x, z][0] + phase) % 1 < .35:
-                    c = specks[x, z][1]
-                row.append(rgb(c))
-            rows.append(row)
-    return rows
-
-
 def main():
-    for name, make in (('item/rift_anchor', item), ('entity/player_rift', player_rift), ('gui/rift_anchor', gui)):
+    for name, make in (('item/rift_anchor', item), ('gui/rift_anchor', gui)):
         out = os.path.join(TEXTURES, name + '.png')
         if os.path.exists(out) and '--force' not in sys.argv:
             print('kept', name)

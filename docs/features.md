@@ -143,14 +143,15 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   in colour, race in with it low over the pool, rings close in on the middle, and where it goes under a coloured ring
   runs out. Arriving, the same backwards, with streaks running out (`gloam_jet`). A package that falls in goes on from
   where it was in the air, one from a belt or funnel slides in over the rim.
+  Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Rift Anchor.** Carry it and Gloam Rifts bring you packages, in any dimension. Use it on a Rift to take over its
   frequency, sneak-use it to clear it. It works from anywhere in the inventory, also several with different
   frequencies. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
   - **What comes:** only packages addressed to `@YourName` in a Rift on that frequency that may send. A package for a
     player who is offline, a spectator or without an Anchor on the frequency waits in the Rift, and the others go past
     it. Nothing else on the frequency ever reaches a player.
-  - **How it comes:** a round rift opens on the floor under you, and the package rises out of it and floats in front
-    of you. Without a floor within two blocks it waits. Right click takes it; after 20 seconds it goes into your
+  - **How it comes:** a round rift opens on the floor in front of you, and the package rises out of it and floats over
+    it. Without a floor within two blocks it waits. Right click takes it, and the rift closes; after 20 seconds it goes into your
     inventory by itself, or keeps floating while that is full. It stays yours over a logout, a death, a change of
     dimension and a restart of the server. Numbers: `ElsewhereConfig.ANCHOR_*`.
   - **Order screen:** use the Anchor in the air. The Order tab shows the stock of every Create stock network that has
@@ -162,7 +163,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     waits there, so it works with nobody near.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It addresses the
   order to you, and the screen says whether a Gloam Rift can bring it or why none can.
-  Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -284,9 +284,9 @@ The numbers are in `ElsewhereConfig`.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Rift Anchor, written by `tools/rift_anchor_textures.py` (keeps repainted ones): `textures/item/rift_anchor.png`
-  (vanilla's recovery compass in the Gloam palette), `textures/entity/player_rift.png` (the round pool, 16 frames of
-  48x48) and the screen, `textures/gui/rift_anchor.png`, 256x256: the screen is the top 256x196, the sprites below it
+  (vanilla's recovery compass in the Gloam palette), and the screen, `textures/gui/rift_anchor.png`, 256x256: the screen is the top 256x196, the sprites below it
   are listed at the top of the tool. `AnchorScreen` draws the Gloam in the tank.
+  The round rift has no texture: `PlayerRiftPool` works out each of its pixels, so that it looks deep from every side.
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel

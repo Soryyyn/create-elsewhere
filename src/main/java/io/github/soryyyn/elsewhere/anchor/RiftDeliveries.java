@@ -76,8 +76,9 @@ public class RiftDeliveries extends SavedData {
     private static final double TOO_FAR = 24;
     private static final int RETRY_TICKS = 10, WAKE_EVERY = 40;
     /** Where packages float round the player: from where they look, outwards. */
-    private static final int[] TURNS = {0, 40, -40, 80, -80, 120, -120, 180};
-    private static final double DISTANCE = 1.5, APART = 0.8;
+    private static final int[] TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+    private static final double[] DISTANCES = {1.6, 2.7};
+    private static final double APART = 1.5;
     /** How far over and under the player's feet the floor may be. */
     private static final int FLOOR_UP = 1, FLOOR_DOWN = 2;
 
@@ -220,14 +221,19 @@ public class RiftDeliveries extends SavedData {
 
     /** Where the next package floats: on the floor round the player, in sight and clear of the others. */
     private @Nullable Vec3 place(ServerPlayer player) {
-        for (int turn : TURNS) {
-            double yaw = (player.getYRot() + turn) * Mth.DEG_TO_RAD;
-            Vec3 place = floor(player, player.getX() - Math.sin(yaw) * DISTANCE, player.getZ() + Math.cos(yaw) * DISTANCE);
-            if (place != null && deliveries.stream().noneMatch(other -> other.shown != null && !other.shown.isRemoved()
-                && other.shown.level() == player.level() && other.shown.position().distanceTo(place) < APART))
-                return place;
-        }
+        for (double distance : DISTANCES)
+            for (int turn : TURNS) {
+                double yaw = (player.getYRot() + turn) * Mth.DEG_TO_RAD;
+                Vec3 place = floor(player, player.getX() - Math.sin(yaw) * distance, player.getZ() + Math.cos(yaw) * distance);
+                if (place != null && isFree(player, place))
+                    return place;
+            }
         return null;
+    }
+
+    private boolean isFree(ServerPlayer player, Vec3 place) {
+        return deliveries.stream().noneMatch(other -> other.shown != null && !other.shown.isRemoved()
+            && other.shown.level() == player.level() && other.shown.position().distanceTo(place) < APART);
     }
 
     private static @Nullable Vec3 floor(ServerPlayer player, double x, double z) {
