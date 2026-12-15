@@ -146,9 +146,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
   2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
   Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
-  sent, 9 hold what arrived, and only those can be taken out. An empty hand takes everything that arrived. It sends a package every 2 seconds. A receiver that
-  isn't loaded is loaded for 5 seconds at a time; a closed or full one is skipped, and when none has room the packages
-  wait in the sender. One that was full when it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits for.
+  sent, 9 hold what arrived, and only those can be taken out. A package that lands in the open pool of a Rift that
+  sends sinks in too, so players can throw them and Weighted Ejectors can aim at it. An empty hand takes everything
+  that arrived. It sends a package every 2 seconds. A receiver that isn't loaded is loaded for 5 seconds at a time; a
+  closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when it
+  unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles
+  show what it does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few
   specks circle down into its middle. A package hovers over it until it is sent
   or taken out. Sent, it spins, shrinks and takes on the pool's colour until it is gone; arriving, the same backwards.

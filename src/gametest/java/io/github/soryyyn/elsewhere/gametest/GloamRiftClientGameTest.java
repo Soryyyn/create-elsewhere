@@ -1,11 +1,17 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.content.redstone.link.LinkHandler;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
@@ -15,8 +21,8 @@ import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity.Status;
+import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.rift.GloamRiftEdgeBlock;
 import io.github.soryyyn.elsewhere.rift.GloamRiftEdgeBlockEntity;
 import io.github.soryyyn.elsewhere.rift.RiftDirection;
@@ -26,8 +32,10 @@ import io.github.soryyyn.elsewhere.rift.RiftPart;
 import io.github.soryyyn.elsewhere.rift.RiftSplit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -35,6 +43,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -43,7 +52,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +64,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluids;
@@ -71,6 +83,8 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     /** The fronts, all facing south. */
     private static final BlockPos SENDER = new BlockPos(0, Y1, 0), NEAR = new BlockPos(6, Y1, 0),
         FAR = new BlockPos(12, Y1, 0), NETHER = new BlockPos(1000, 101, 1000);
+    private static final BlockPos BELT = new BlockPos(0, Y1, -7), EJECTOR = new BlockPos(-6, Y1, -1),
+        FUNNEL = new BlockPos(14, Y1, -1), CHUTE = new BlockPos(6, Y, -1);
     private static final BlockPos SPARE = new BlockPos(0, Y1, 10);
 
     private final List<String> failures = new ArrayList<>();
@@ -108,7 +122,10 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             testOpening(context, server);
             testSlots(context, server);
             testSharing(context, server);
+            testRandom(context, server);
+            testMachines(context, server);
             testOtherDimension(context, server);
+            testEnd(context, server);
             testUpkeep(context, server);
             testReloadedFront(server);
 
@@ -338,6 +355,176 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             && rift(s, SENDER).inventory.count(true) == 1, "nobody receives: it waits (" + rift(s, SENDER).status() + ")"));
     }
 
+    private void testRandom(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            GlobalPos here = rift(s, SENDER).globalPos(), near = rift(s, NEAR).globalPos(),
+                far = rift(s, FAR).globalPos();
+            Random random = new Random(4);
+            long nearFirst = IntStream.range(0, 1000)
+                .filter(i -> RiftSplit.RANDOM.order(List.of(near, far), here, near, random).getFirst().equals(near))
+                .count();
+            check(nearFirst > 400 && nearFirst < 600, "random: the near one is first " + nearFirst + " times in 1000");
+            for (BlockPos pos : List.of(SENDER, NEAR, FAR))
+                rift(s, pos).inventory.clearContent();
+            tune(rift(s, NEAR), RiftDirection.RECEIVE);
+            tune(rift(s, FAR), RiftDirection.RECEIVE);
+            rift(s, SENDER).mode().set(RiftDirection.SEND, RiftSplit.RANDOM);
+            wait(rift(s, SENDER), 0, 3);
+        });
+        waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) == 3, 160, "three packages sent at random arrive");
+    }
+
+    /** From a running belt and a Weighted Ejector to a funnel, a chute and a hopper, which waited for something to take. */
+    private void testMachines(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (BlockPos pos : List.of(SENDER, NEAR, FAR))
+                rift(s, pos).inventory.clearContent();
+            tune(rift(s, SENDER), RiftDirection.SEND);
+            for (int z : new int[] {-7, -3})
+                level.setBlockAndUpdate(new BlockPos(0, Y1, z),
+                    AllBlocks.SHAFT.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            BeltConnectorItem.createBelts(level, BELT, new BlockPos(0, Y1, -3));
+            motor(level, BELT.east(), Direction.WEST);
+            level.setBlockAndUpdate(EJECTOR, AllBlocks.WEIGHTED_EJECTOR.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            motor(level, EJECTOR.north(), Direction.SOUTH);
+            ((EjectorBlockEntity) level.getBlockEntity(EJECTOR)).setTarget(6, 0);
+            level.setBlockAndUpdate(FUNNEL, AllBlocks.ANDESITE_FUNNEL.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST).setValue(FunnelBlock.EXTRACTING, true));
+            level.setBlockAndUpdate(CHUTE.below(), Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(CHUTE, AllBlocks.CHUTE.defaultBlockState());
+        });
+        context.waitTicks(80);
+        ItemStack onBelt = box(new ItemStack(Items.COPPER_INGOT, 5)), thrown = box(new ItemStack(Items.IRON_INGOT, 6));
+        server.runOnServer(s -> {
+            check(input(s, BELT).handleInsertion(onBelt.copy(), Direction.SOUTH, false).isEmpty(), "the belt takes a package");
+            check(rift(s, SENDER).inventory.count(true) == 0, "and carries it for a while");
+        });
+        waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) + taken(s) == 1, 200,
+            "the belt brings it into the Rift, which sends it");
+        waitUntil(context, server, s -> input(s, EJECTOR).handleInsertion(thrown.copy(), Direction.SOUTH, false).isEmpty(),
+            200, "the Weighted Ejector takes a package");
+        waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) + taken(s) == 2, 200,
+            "it throws it into the middle of the Rift, which sends it");
+        waitUntil(context, server, s -> taken(s) == 2, 200, "a funnel and a chute take them out");
+        server.runOnServer(s -> {
+            List<ItemStack> out = new ArrayList<>(atFunnel(s));
+            out.addAll(inBarrel(s));
+            check(atFunnel(s).size() == 1 && inBarrel(s).size() == 1, "one each: " + atFunnel(s) + " and " + inBarrel(s));
+            check(out.stream().anyMatch(stack -> ItemStack.matches(stack, onBelt))
+                && out.stream().anyMatch(stack -> ItemStack.matches(stack, thrown)), "with what was packed: " + out);
+            check(s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(SENDER).inflate(8)).stream()
+                .noneMatch(entity -> entity.getX() < 4), "and nothing lies beside the sender");
+            s.overworld().setBlockAndUpdate(CHUTE.below(), Blocks.AIR.defaultBlockState());
+            s.overworld().setBlockAndUpdate(CHUTE, Blocks.HOPPER.defaultBlockState());
+            rift(s, FAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+        });
+        context.waitTicks(20);
+        for (int i = 0; i < 4; i++)
+            waitUntil(context, server, s -> input(s, EJECTOR).handleInsertion(thrown.copy(), Direction.SOUTH, false)
+                .isEmpty(), 200, "the ejector takes the next");
+        waitUntil(context, server, s -> held((Container) s.overworld().getBlockEntity(CHUTE)).size() == 4, 500,
+            "all four it throws go in, and a hopper takes them out");
+        testPool(context, server, thrown);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int z = -7; z <= -3; z++)
+                level.setBlockAndUpdate(new BlockPos(0, Y1, z), Blocks.AIR.defaultBlockState());
+            for (BlockPos pos : List.of(BELT.east(), EJECTOR, EJECTOR.north(), FUNNEL))
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            ((Container) level.getBlockEntity(CHUTE)).clearContent();
+            level.setBlockAndUpdate(CHUTE, Blocks.GRASS_BLOCK.defaultBlockState());
+            rift(s, NEAR).inventory.clearContent();
+            tune(rift(s, NEAR), RiftDirection.SEND);
+        });
+    }
+
+    /** A package that lies in the pool sinks in, unless the Rift only receives. */
+    private void testPool(ClientGameTestContext context, TestServerContext server, ItemStack box) {
+        Vec3 corner = new Vec3(1.2, Y1 + 1.2, 0.2);
+        server.runOnServer(s -> {
+            tune(rift(s, SENDER), RiftDirection.RECEIVE);
+            s.overworld().addFreshEntity(PackageEntity.fromItemStack(s.overworld(), corner, box.copy()));
+        });
+        context.waitTicks(60);
+        server.runOnServer(s -> {
+            check(inPool(s) == 1 && rift(s, SENDER).inventory.count(true) == 0, "a Rift that only receives leaves it");
+            tune(rift(s, SENDER), RiftDirection.SEND);
+            rift(s, NEAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+        });
+        waitUntil(context, server, s -> inPool(s) == 0 && rift(s, SENDER).inventory.count(true) == 1, 60,
+            "one that sends takes it in from the corner");
+        server.runOnServer(s -> {
+            check(ItemStack.matches(rift(s, SENDER).inventory.getItem(0), box), "as it was packed");
+            rift(s, SENDER).inventory.clearContent();
+        });
+    }
+
+    private static int inPool(MinecraftServer s) {
+        return s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(SENDER.north()).inflate(2)).size();
+    }
+
+    private static void motor(ServerLevel level, BlockPos pos, Direction facing) {
+        level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, facing));
+        ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(-128);
+    }
+
+    private static DirectBeltInputBehaviour input(MinecraftServer s, BlockPos pos) {
+        return BlockEntityBehaviour.get(s.overworld(), pos, DirectBeltInputBehaviour.TYPE);
+    }
+
+    private static List<ItemStack> atFunnel(MinecraftServer s) {
+        return s.overworld().getEntities((Entity) null, new AABB(FUNNEL).inflate(1.5), entity -> true).stream()
+            .map(entity -> entity instanceof PackageEntity box ? box.box
+                : entity instanceof ItemEntity item ? item.getItem() : ItemStack.EMPTY)
+            .filter(stack -> !stack.isEmpty()).toList();
+    }
+
+    private static List<ItemStack> inBarrel(MinecraftServer s) {
+        return s.overworld().getBlockEntity(CHUTE.below()) instanceof Container barrel ? held(barrel) : List.of();
+    }
+
+    private static List<ItemStack> held(Container container) {
+        return IntStream.range(0, container.getContainerSize()).mapToObj(container::getItem)
+            .filter(stack -> !stack.isEmpty()).toList();
+    }
+
+    private static int taken(MinecraftServer s) {
+        return atFunnel(s).size() + inBarrel(s).size();
+    }
+
+    /** Overworld to the End and the Nether in turn, both unloaded. */
+    private void testEnd(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("execute in minecraft:the_end run forceload add 996 996 1004 1004");
+        server.runCommand("execute in minecraft:the_nether run forceload add 996 996 1004 1004");
+        waitUntil(context, server, s -> s.getLevel(Level.END).isLoaded(NETHER)
+            && s.getLevel(Level.NETHER).isLoaded(NETHER), 200, "the End and Nether spots load");
+        server.runOnServer(s -> {
+            place(s.getLevel(Level.END), NETHER);
+            rift(s, SENDER).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+        });
+        context.waitTicks(10);
+        server.runOnServer(s -> {
+            for (ResourceKey<Level> dimension : List.of(Level.END, Level.NETHER)) {
+                rift(s, dimension, NETHER).gloam().fill(1000);
+                tune(rift(s, dimension, NETHER), RiftDirection.RECEIVE);
+                rift(s, dimension, NETHER).inventory.clearContent();
+            }
+        });
+        context.waitTicks(10);
+        server.runCommand("execute in minecraft:the_end run forceload remove all");
+        server.runCommand("execute in minecraft:the_nether run forceload remove all");
+        waitUntil(context, server, s -> !s.getLevel(Level.END).isLoaded(NETHER)
+            && !s.getLevel(Level.NETHER).isLoaded(NETHER), 600, "both unload");
+        server.runOnServer(s -> wait(rift(s, SENDER), 0, 2));
+        waitUntil(context, server, s -> rift(s, SENDER).inventory.count(true) == 0, 300, "two packages leave");
+        waitUntil(context, server, s -> s.getLevel(Level.END).isLoaded(NETHER) && s.getLevel(Level.NETHER).isLoaded(NETHER)
+            && rift(s, Level.END, NETHER).inventory.count(false) == 1
+            && rift(s, Level.NETHER, NETHER).inventory.count(false) == 1, 40, "one arrives in the End, one in the Nether");
+    }
+
     private void testOtherDimension(ClientGameTestContext context, TestServerContext server) {
         ItemStack cube = box(GelCubes.filled(GelContents.of(new FluidStack(Fluids.LAVA, GelContents.BUCKET),
             GelContents.MAX_BUCKETS)));
@@ -358,7 +545,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             GloamRiftBlockEntity there = rift(s, Level.NETHER, NETHER);
             ItemStack got = there.inventory.getItem(RiftInventory.ARRIVED);
             check(ItemStack.matches(got, cube), "it arrives with its lava: " + got);
-            check(there.inventory.count(true) == 0, "and isn't sent back");
+            check(there.inventory.count(false) == 1 && there.inventory.count(true) == 0, "once, and isn't sent back");
             there.inventory.setItem(RiftInventory.ARRIVED, ItemStack.EMPTY);
             rift(s, SENDER).mode().set(RiftDirection.BOTH, RiftSplit.ROUND_ROBIN);
             there.inventory.setItem(0, cube.copy());

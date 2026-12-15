@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.rift;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -228,6 +230,19 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             return;
         }
         blocked(Status.FULL);
+    }
+
+    /**
+     * Draws a package that lies in the open pool to the middle and takes it in. Weighted Ejectors need this: a package
+     * they throw looks for its target in a random direction and mostly lands as an entity instead.
+     */
+    void swallow(PackageEntity box) {
+        Vec3 pool = Vec3.atBottomCenterOf(center()).add(0, GloamRiftShapes.POOL_HEIGHT / 16, 0);
+        boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16;
+        if (box.isRemoved() || onRim || !status.isOpen() || inventory.countSpace(box.box, 1) == 0)
+            return;
+        if (PackageEntity.centerPackage(box, pool) && inventory.insertExist(box.box) > 0)
+            box.discard();
     }
 
     private void blocked(Status status) {

@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.rift;
 
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
@@ -18,6 +19,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -117,6 +120,14 @@ public class GloamRiftBlock extends Block implements IBE<GloamRiftBlockEntity>, 
 
     private static boolean isEdge(BlockState state, RiftPart part) {
         return state.is(ElsewhereBlocks.GLOAM_RIFT_EDGE) && state.getValue(GloamRiftEdgeBlock.PART) == part;
+    }
+
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+        InsideBlockEffectApplier effects, boolean precise) {
+        GloamRiftBlockEntity rift = getBlockEntity(level, pos);
+        if (rift != null && !level.isClientSide() && entity instanceof PackageEntity box)
+            rift.swallow(box);
     }
 
     @Override

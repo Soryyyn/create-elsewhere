@@ -11,7 +11,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@code tools/rift_model.py} writes.
  */
 final class GloamRiftShapes {
-    private static final double RIM_WIDTH = 6, RIM_HEIGHT = 13, POOL_HEIGHT = 12;
+    static final double RIM_HEIGHT = 13, POOL_HEIGHT = 12;
+    private static final double RIM_WIDTH = 6;
 
     private static final Map<RiftPart, VoxelShape> SHAPES = new EnumMap<>(RiftPart.class);
 
