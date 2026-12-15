@@ -266,7 +266,7 @@ The numbers are in `ElsewhereConfig`.
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
   as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's pink
+  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Gloamworks" in Gloam's violet
   (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
   in the Gloam palette, among them).
