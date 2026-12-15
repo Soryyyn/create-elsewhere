@@ -25,8 +25,9 @@ import org.jspecify.annotations.Nullable;
 public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEntity, GloamRiftRenderer.State> {
     private static final PartialModel RIPPLE = PartialModel.of(CreateElsewhere.asResource("block/gloam_rift/ripple"));
 
-    /** Loads the partial model: called once, before models load. */
+    /** Loads the partial model and the shaders: called once, before models load. */
     public static void init() {
+        RiftRenderTypes.init();
     }
 
     public GloamRiftRenderer(BlockEntityRendererProvider.Context context) {
@@ -36,6 +37,7 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
     public static class State extends SmartRenderState {
         final List<SuperByteBufferRenderState> parts = new ArrayList<>();
         final List<RiftPackage> packages = new ArrayList<>();
+        final List<RiftPassing> passing = new ArrayList<>();
     }
 
     @Override
@@ -49,6 +51,7 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         super.extractRenderState(rift, state, partialTick, camera, crumbling);
         state.parts.clear();
         state.packages.clear();
+        state.passing.clear();
         RiftEffects effects = rift.getBehaviour(RiftEffects.TYPE);
         if (effects == null || rift.getLevel() == null)
             return;
@@ -58,7 +61,10 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         for (RiftEffects.Ring ring : effects.rings(partialTick))
             state.parts.add(ripple(rift, middle, ring));
         for (RiftEffects.Shape shape : effects.shapes(partialTick))
-            state.packages.add(shape.draw(middle, light));
+            if (shape.way() == RiftEffects.Way.NONE)
+                state.packages.add(shape.whole(middle, light));
+            else
+                state.passing.add(shape.passing(middle, light));
     }
 
     /** A ring round the spot it belongs to, as dark as the pool where it ends. */
@@ -76,5 +82,6 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         super.submit(state, poseStack, collector, camera);
         state.parts.forEach(part -> part.submit(poseStack, collector));
         state.packages.forEach(box -> box.submit(poseStack, collector));
+        state.passing.forEach(passing -> passing.submit(poseStack, collector, camera));
     }
 }

@@ -34,10 +34,10 @@ public class RiftDelivery extends Entity {
     /** How wide the pool stays open under the floating package. */
     private static final float WAITING = 0.7f;
     private static final int OPEN_TICKS = 14, NARROW_TICKS = 24, CLOSE_TICKS = 14;
-    /** The way out takes as long as the client's RiftPackage.OUT_TICKS. */
+    /** The way out takes as long as the client's RiftPassing.OUT_TICKS. */
     private static final int RISE_AT = 14, RISEN_AT = RISE_AT + 31;
     public static final int TAKE_TICKS = 8;
-    private static final int PULL_UNTIL = 24, SPECKS_EVERY = 9, JETS = 12;
+    private static final int PULL_UNTIL = 24, SPECKS_EVERY = 9, COMETS_EVERY = 6;
 
     private static final EntityDataAccessor<ItemStack> BOX =
         SynchedEntityData.defineId(RiftDelivery.class, EntityDataSerializers.ITEM_STACK);
@@ -121,17 +121,10 @@ public class RiftDelivery extends Entity {
     private void addSpecks() {
         if (takenAt >= 0)
             return;
-        if (tickCount < PULL_UNTIL)
+        if (tickCount < PULL_UNTIL && tickCount % COMETS_EVERY == 0)
             addFromRim(ElsewhereParticleTypes.GLOAM_COMET, 1);
         if (tickCount > RISEN_AT && tickCount % SPECKS_EVERY == 0)
             addFromRim(ElsewhereParticleTypes.GLOAM_PULL, WAITING);
-        if (tickCount == RISE_AT + 2)
-            for (int i = 0; i < JETS; i++) {
-                double angle = (i + level().getRandom().nextDouble()) / JETS * Mth.TWO_PI;
-                double out = POOL_RADIUS * (0.8 + level().getRandom().nextDouble() * 0.4);
-                add(ElsewhereParticleTypes.GLOAM_JET, position(),
-                    new Vec3(Math.cos(angle) * out, 0.04, Math.sin(angle) * out));
-            }
     }
 
     /** A particle that circles into the middle from near the rim, low over the pool. */

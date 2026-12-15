@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.anchor.RiftDelivery;
 import io.github.soryyyn.elsewhere.client.rift.RiftPackage;
+import io.github.soryyyn.elsewhere.client.rift.RiftPassing;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,10 +32,10 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
     private static final RenderType POOL =
         RenderTypes.entityCutoutZOffset(CreateElsewhere.asResource("textures/block/gloam_rift_ripple.png"));
     private static final float LYING_OVER = 0.01f;
-    /** How far a package turns while it is built, in degrees, and how far it rises, in blocks. */
-    private static final float SPIN = 300, LIFT = 0.3f;
+    /** How far a package turns on its way out, in degrees. */
+    private static final float SPIN = 300;
     private static final float PIXEL = 1 / 16f;
-    private static final RiftPackage.Pool CUBES = new RiftPackage.Pool(0, 10);
+    private static final RiftPassing.Pool PASSING = new RiftPassing.Pool(0.5f, RiftDelivery.POOL_RADIUS * 16 - 1.5f);
     /** Blocks the pool can reach along each side. */
     private static final int FLOORS = 3;
 
@@ -51,6 +52,7 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         private final float[] floors = new float[FLOORS * FLOORS];
         private int floorX, floorZ;
         private @Nullable RiftPackage box;
+        private @Nullable RiftPassing passing;
         private float radius;
         private int seed;
     }
@@ -76,7 +78,16 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         for (int i = 0; i < state.floors.length; i++)
             state.floors[i] = (float) (floor(entity.level(), state.floorX + i % FLOORS, state.floorZ + i / FLOORS,
                 entity.getY()) - entity.getY());
-        state.box = box(entity, state, partialTick);
+        state.box = null;
+        state.passing = null;
+        float rising = entity.rising(partialTick);
+        if (rising <= 0 || entity.taken(partialTick) >= 1)
+            return;
+        RiftPackage.Pose pose = pose(entity, state, partialTick, rising);
+        if (rising < RiftPassing.OUT_TICKS)
+            state.passing = new RiftPassing(entity.box(), false, rising, pose, PASSING, Vec3.ZERO, state.lightCoords);
+        else
+            state.box = new RiftPackage(entity.box(), pose, 0, Vec3.ZERO, state.lightCoords);
     }
 
     /** The floor at x, z from the entity, or NaN. */
@@ -98,20 +109,10 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         return Double.NaN;
     }
 
-    private static @Nullable RiftPackage box(RiftDelivery entity, State state, float partialTick) {
-        float rising = entity.rising(partialTick);
-        if (rising <= 0 || entity.taken(partialTick) >= 1)
-            return null;
-        if (rising < RiftPackage.OUT_TICKS)
-            return RiftPackage.passing(entity.box(), false, rising, at -> pose(entity, state, partialTick, at), CUBES,
-                Vec3.ZERO, state.lightCoords);
-        return RiftPackage.whole(entity.box(), pose(entity, state, partialTick, rising), Vec3.ZERO, state.lightCoords);
-    }
-
     private static RiftPackage.Pose pose(RiftDelivery entity, State state, float partialTick, float rising) {
-        float left = 1 - Math.min(1, rising / RiftPackage.OUT_TICKS), taken = entity.taken(partialTick);
+        float left = 1 - Math.min(1, rising / RiftPassing.OUT_TICKS), taken = entity.taken(partialTick);
         double bob = 0.04 * Mth.sin(state.ageInTicks / 60 * Mth.TWO_PI);
-        Vec3 pos = new Vec3(0, RiftDelivery.HEIGHT + bob - LIFT * Mth.smoothstep(left), 0)
+        Vec3 pos = new Vec3(0, RiftDelivery.HEIGHT + bob, 0)
             .lerp(entity.toPlayer(partialTick), taken * taken);
         float size = 1 - 0.8f * taken;
         return new RiftPackage.Pose(pos.scale(16), SPIN * left * left - state.ageInTicks, size, size);
@@ -130,6 +131,8 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
             }));
         if (state.box != null)
             state.box.submit(poseStack, collector);
+        if (state.passing != null)
+            state.passing.submit(poseStack, collector, camera);
     }
 
     /** The pixels lie on those of the blocks under them. */
