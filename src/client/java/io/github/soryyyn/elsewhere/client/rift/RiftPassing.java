@@ -29,7 +29,7 @@ public final class RiftPassing {
     /** When each ring round the package sets off on the way in and on the way out, and how long it takes. */
     private static final int[] HOOPS_IN = {5, 10, 15}, HOOPS_OUT = {3, 7, 11};
     private static final int HOOP_TICKS = 13;
-    private static final float HOOP_THICK = 0.7f;
+    private static final float HOOP_LINE = 1;
     /** How far it is from the middle to a ring, far from the pool and at it, in pixels: the package turns inside it. */
     private static final float WIDE = 10, NARROW = 6.5f;
     /** How far over the middle of a hovering package a ring starts, in pixels. */
@@ -81,7 +81,7 @@ public final class RiftPassing {
                 continue;
             float height = Mth.lerp(square(down), top, -1);
             hoops.add(new RiftHoop(new Vector3f(this.middle).add(0, height / 16, 0),
-                Mth.lerp(smooth(down, 0, 0.6f), WIDE, NARROW), HOOP_THICK * smooth(down, 0, 0.35f), HOOP));
+                Mth.lerp(smooth(down, 0, 0.6f), WIDE, NARROW), HOOP_LINE * smooth(down, 0, 0.35f), HOOP));
         }
     }
 
