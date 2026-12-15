@@ -96,6 +96,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     private @Nullable GlobalPos waking;
     private int wakingTicks;
     private int sinceUpkeep, sinceSend, untilPackagers;
+    /** The game time when what goes through the pool is through. Nothing else goes in or comes out until then. */
+    private long busyUntil;
     private long nextFullTry;
     private boolean powered, syncPending, loading;
 
@@ -142,7 +144,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
                 sinceUpkeep = 0;
                 gloam.drain(ElsewhereConfig.RIFT_UPKEEP_MB);
             }
-            if (++sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS)
+            if (++sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && !isBusy())
                 send(server);
         }
         if (syncPending && server.getGameTime() % SYNC_TICKS == 0) {
@@ -236,7 +238,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             forPlayer = true;
             if (RiftDeliveries.deliver(server.getServer(), player, channel(), stack)) {
                 sent(stack);
-                inventory.setItem(slot, ItemStack.EMPTY);
+                inventory.sent(slot, ItemStack.EMPTY);
                 return;
             }
         }
@@ -297,12 +299,14 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
                 directory.remove(pos);
                 continue;
             }
+            if (receiver.isBusy() && receiver.receives() && !receiver.inventory.isFull())
+                return;
             ItemStack left = receiver.receive(stack, channel());
             if (left.getCount() == stack.getCount())
                 continue;
             there.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
             sent(stack);
-            inventory.setItem(slot, left);
+            inventory.sent(slot, left);
             lastReceiver = pos;
             return;
         }
@@ -390,6 +394,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
      */
     ItemStack insert(BlockPos block, TransportedItemStack item, Direction side, boolean simulate) {
         ItemStack stack = item.stack;
+        if (isBusy())
+            return stack;
         int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
         if (count > 0 && !simulate && side != Direction.DOWN) {
             Vec3 at = Vec3.atBottomCenterOf(block.subtract(center())), way = side.getUnitVec3();
@@ -410,8 +416,9 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         landings++;
         if (!(level instanceof ServerLevel server))
             return;
-        if (sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS)
+        if (sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && !isBusy())
             send(server);
+        keepBusy(ElsewhereConfig.RIFT_SETTLE_TICKS);
         level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
         for (ServerPlayer player : PlayerLookup.tracking(server, worldPosition))
             player.connection.send(getUpdatePacket());
@@ -457,9 +464,20 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         passing = stack.copyWithCount(1);
         passingIn = in;
         passes++;
+        keepBusy(in ? ElsewhereConfig.RIFT_IN_TICKS
+            : ElsewhereConfig.RIFT_OUT_TICKS + ElsewhereConfig.RIFT_SEEN_TICKS);
         syncPending = true;
         if (level != null)
             level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
+    }
+
+    private boolean isBusy() {
+        return level.getGameTime() < busyUntil;
+    }
+
+    private void keepBusy(int ticks) {
+        if (level != null)
+            busyUntil = Math.max(busyUntil, level.getGameTime() + ticks);
     }
 
     public GlobalPos globalPos() {

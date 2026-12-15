@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.client.rift;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.client.rift.RiftPackage.Pose;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,11 +21,13 @@ import org.joml.Vector3f;
  * Gloam drains from it.
  */
 public final class RiftPassing {
-    public static final int IN_TICKS = 36, OUT_TICKS = 31;
+    public static final int IN_TICKS = ElsewhereConfig.RIFT_IN_TICKS, OUT_TICKS = ElsewhereConfig.RIFT_OUT_TICKS;
     /** The tick of the way in that the package is gone. */
     static final int GONE_TICK = 27;
-    /** How far under the surface a package is out of sight, in pixels, and how small it is there. */
-    private static final float UNDER = 6, SMALL = 0.75f;
+    /** How far under the surface a package is out of sight, in pixels. */
+    static final float UNDER = 6;
+    /** How small it is there. */
+    private static final float SMALL = 0.75f;
 
     /** When each ring round the package sets off on the way in and on the way out, and how long it takes. */
     private static final int[] HOOPS_IN = {5, 10, 15}, HOOPS_OUT = {3, 7, 11};

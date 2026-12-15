@@ -132,13 +132,16 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   sent, 9 hold what arrived, and only those can be taken out. The open pool of a Rift that sends also takes packages
   that fall into it, so players can throw them and Weighted Ejectors can aim at it: it catches them in the air, up to
   7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived, or else
-  the packages that wait for players. It sends a package every 2 seconds. A receiver that isn't loaded is loaded for 5
-  seconds at a time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that
-  was full when it unloaded is loaded again every 30 seconds to see whether it has room. Numbers:
-  `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits for.
+  the packages that wait for players. It sends a package every 2 seconds, first in first out. Only one package goes
+  through a pool at a time, in or out: belts and funnels hold theirs back until then, thrown ones are still caught and
+  hover over a corner of the pool, and senders wait for a receiver that is busy. So a Rift gets a package every 2
+  seconds too, however many send to it. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or
+  full one is skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is
+  loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it
+  does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
   and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
-  taken out. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then
+  taken out, or dives back in when the next one arrives. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then
   square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). Other rings
   close in on the middle of the pool meanwhile, and run out to the rim once it is gone. Arriving, the package rises
   dark with the rings, then the Gloam drains from it. A package that falls in goes on from where it was in the air, one
