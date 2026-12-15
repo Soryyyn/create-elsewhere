@@ -169,5 +169,5 @@ where it spawns them, lighting and glow, light levels, how things look next to e
 mod at work. A scene shows how a part looks and moves; the game shows that the code does it. Run only the tests involved, hidden:
 
 ```bash
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=FlightRoute
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamRift
 ```

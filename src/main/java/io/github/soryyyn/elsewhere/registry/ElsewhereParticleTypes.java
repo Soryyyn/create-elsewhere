@@ -27,6 +27,10 @@ public final class ElsewhereParticleTypes {
     public static final SimpleParticleType GLOAM_ARC = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_arc"), FabricParticleTypes.simple(false));
 
+    /** A speck circling down into an open Gloam Rift. Its speed is the way to the middle of the Rift. */
+    public static final SimpleParticleType GLOAM_PULL = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_pull"), FabricParticleTypes.simple(false));
+
     private ElsewhereParticleTypes() {
     }
 

@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere;
 
-/** Flight times and Gloam costs. Fixed for now; meant to become a server config. */
+/** Flight times, Gloam costs and Gloam Rifts. Fixed for now; meant to become a server config. */
 public final class ElsewhereConfig {
     /**
      * For the client game tests ({@code -Dcreate_elsewhere.fastClock}): drones rest and fly between dimensions in a
@@ -39,6 +39,20 @@ public final class ElsewhereConfig {
     public static final int PLAYER_WAIT_TICKS = FAST_CLOCK ? 80 : 400;
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
+
+    /** Gloam an open Gloam Rift burns each second, whether anything passes through or not. */
+    public static final int RIFT_UPKEEP_MB = 1;
+    /** How much Gloam a Gloam Rift holds: a little over half an hour. */
+    public static final int RIFT_TANK_MB = 2000;
+    /** Time between two packages a Gloam Rift sends. */
+    public static final int RIFT_SEND_TICKS = 40;
+    /** How long a Gloam Rift waits for a receiver's chunk to load, and how long that chunk stays loaded. */
+    public static final int RIFT_WAKE_TICKS = 100;
+
+    /** Time between two tries of a Gloam Rift that can't send. */
+    public static final int RIFT_RETRY_TICKS = 10;
+    /** How often a Gloam Rift wakes a receiver that was full when it unloaded, to see whether it has room now. */
+    public static final int RIFT_RETRY_FULL_TICKS = 600;
 
     private ElsewhereConfig() {
     }

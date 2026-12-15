@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_elsewhere:block/gloam_rift",
+    "rim": "create_elsewhere:block/gloam_rift",
+    "pool": "create_elsewhere:block/gloam_rift_pool"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pool",
+          "uv": [
+            5.333,
+            10.667,
+            10.667,
+            14.0
+          ]
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#rim"
+        },
+        "down": {
+          "texture": "#rim",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#rim"
+        },
+        "south": {
+          "texture": "#rim",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
+import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
+import io.github.soryyyn.elsewhere.rift.GloamRiftEdgeBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class ElsewhereBlocks {
     public static final DroneportBlock DRONEPORT = register("droneport", DroneportBlock::new,
@@ -41,6 +44,25 @@ public final class ElsewhereBlocks {
             .strength(3.5F, 1200F)
             .requiresCorrectToolForDrops()
             .noOcclusion());
+
+    /** Sends packages to other Gloam Rifts, in any dimension. The front of nine blocks. */
+    public static final GloamRiftBlock GLOAM_RIFT = register("gloam_rift", GloamRiftBlock::new, rift());
+
+    /** The other eight blocks of a Gloam Rift. It has no item. */
+    public static final GloamRiftEdgeBlock GLOAM_RIFT_EDGE = register("gloam_rift_edge", GloamRiftEdgeBlock::new,
+        rift().noLootTable());
+
+    private static BlockBehaviour.Properties rift() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(3.5F, 1200F)
+            .requiresCorrectToolForDrops()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .lightLevel(state -> state.getValue(GloamRiftBlock.OPEN) ? 7 : 0)
+            .isValidSpawn((state, level, pos, type) -> false)
+            .noOcclusion();
+    }
 
     public static void register() {
     }

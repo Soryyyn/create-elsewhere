@@ -1,0 +1,100 @@
+{
+  "textures": {
+    "particle": "create_elsewhere:block/gloam_rift",
+    "ripple": "create_elsewhere:block/gloam_rift_ripple"
+  },
+  "elements": [
+    {
+      "from": [
+        -9,
+        12.1,
+        -9
+      ],
+      "to": [
+        25,
+        12.1,
+        -8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ripple",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -9,
+        12.1,
+        24
+      ],
+      "to": [
+        25,
+        12.1,
+        25
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ripple",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -9,
+        12.1,
+        -8
+      ],
+      "to": [
+        -8,
+        12.1,
+        24
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ripple",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        24,
+        12.1,
+        -8
+      ],
+      "to": [
+        25,
+        12.1,
+        24
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ripple",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

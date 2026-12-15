@@ -138,6 +138,22 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   top of the hose while it draws.
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
+- **Gloam Rift.** A square pool over 3x3 blocks that sends packages to other Rifts, in any dimension. One item puts all
+  nine blocks down; its front, with three slots, faces you. Breaking any block breaks them all. The first two slots are
+  the frequency, set like a Redstone Link's: Rifts with the same two items in the same order are connected, however
+  many. They are not on the redstone network. The third slot is the mode: send and receive, only send or only receive,
+  and how it shares out between several receivers: round robin, random or nearest first (its own dimension first).
+  It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
+  2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
+  Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
+  sent, 9 hold what arrived, and only those can be taken out. An empty hand takes everything that arrived. It sends a package every 2 seconds. A receiver that
+  isn't loaded is loaded for 5 seconds at a time; a closed or full one is skipped, and when none has room the packages
+  wait in the sender. One that was full when it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits for.
+  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few
+  specks circle down into its middle. A package hovers over it until it is sent
+  or taken out. Sent, it spins, shrinks and takes on the pool's colour until it is gone; arriving, the same backwards.
+  A ripple runs over the pool each time.
+  Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -244,6 +260,11 @@ The numbers are in `ElsewhereConfig`.
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
   `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
   sprites (not the pink one), at full brightness so they show in the End.
+- Gloam Rift: models and blockstates from `tools/rift_model.py`, in `models/block/gloam_rift/` (nine parts, open and
+  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_rift.png` (a copy of
+  vanilla's netherite block), `gloam_rift_slot.png`, `gloam_rift_pool.png` (32 frames of 48x48, over all 3x3 blocks),
+  `gloam_rift_pool_closed.png` and `gloam_rift_ripple.png`; the specks are `textures/particle/gloam_pull_*.png`. The
+  tool keeps repainted ones.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
@@ -277,7 +298,7 @@ The numbers are in `ElsewhereConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Droneport,FlightRoute   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamRift,GelCube   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 python3 -I tools/block_preview.py out.png create_elsewhere:droneport create:mechanical_press   # draw blocks, no game

@@ -7,6 +7,11 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.client.rift.GloamRiftRenderer;
+import io.github.soryyyn.elsewhere.client.rift.GloamRiftTooltipBehaviour;
+import io.github.soryyyn.elsewhere.client.rift.RiftEffects;
+import io.github.soryyyn.elsewhere.client.rift.RiftLinkBehaviour;
+import io.github.soryyyn.elsewhere.client.rift.RiftModeScrollBehaviour;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -84,6 +89,16 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_ARC,
             io.github.soryyyn.elsewhere.client.particle.GloamArcParticle.Provider::new);
+        GloamRiftRenderer.init();
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.GLOAM_RIFT,
+            GloamRiftRenderer::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_RIFT, RiftLinkBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_RIFT, RiftModeScrollBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_RIFT, GloamRiftTooltipBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_RIFT, RiftEffects::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_PULL,
+            io.github.soryyyn.elsewhere.client.particle.GloamPullParticle.Provider::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the Gloam, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,

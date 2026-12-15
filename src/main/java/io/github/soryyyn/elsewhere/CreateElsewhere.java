@@ -16,6 +16,7 @@ import io.github.soryyyn.elsewhere.flight.FlightPath;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
+import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -52,5 +53,6 @@ public class CreateElsewhere implements ModInitializer {
         DroneFlights.register();
         ElsewherePackets.register();
         BuzzerNetwork.register();
+        GloamRiftBlockEntity.register();
     }
 }
