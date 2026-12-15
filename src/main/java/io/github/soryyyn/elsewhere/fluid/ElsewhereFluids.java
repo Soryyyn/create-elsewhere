@@ -24,7 +24,7 @@ public final class ElsewhereFluids {
     /** Falls upward (GloamFluid). */
     public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_PAIR[0]);
     public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_PAIR[1]);
-    public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_GREEN);
+    public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_BLACK);
     public static final BucketItem GLOAM_BUCKET = bucket("gloam_bucket", GLOAM);
 
     static {
