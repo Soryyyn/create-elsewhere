@@ -71,6 +71,8 @@ public class GloamCometParticle extends SingleQuadParticle {
             if (done < 0 || done > 1)
                 continue;
             Vec3 at = at(done).subtract(camera.position());
+            float shade = 1 - 0.5f * i / TAIL;
+            setColor(shade, shade, shade);
             quadSize = headSize * (1 - i / (float) TAIL) * Math.min(1, 5 * (1 - done));
             extractRotatedQuad(state, rotation, (float) at.x, (float) at.y, (float) at.z, partialTick);
         }
