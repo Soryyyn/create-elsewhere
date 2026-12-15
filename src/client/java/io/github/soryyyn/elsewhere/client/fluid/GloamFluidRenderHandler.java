@@ -30,22 +30,21 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
         BlockState blockState, FluidState fluidState) {
         // the renderer works in section coordinates: y & 15, the block spanning [y, y + 1]
         float mirror = 2 * (pos.getY() & 15) + 1;
-        FluidRenderHandler.super.renderFluid(renderer, pos, new Mirrored(level, pos.getY()),
+        FluidRenderHandler.super.renderFluid(renderer, pos, new Mirrored(level, pos.immutable()),
             layer -> new Flipped(output.getBuilder(layer), mirror), blockState, fluidState);
     }
 
     /** The world as seen upside down around one block's y. */
-    private record Mirrored(BlockAndTintGetter level, int pivot) implements BlockAndTintGetter {
+    private record Mirrored(BlockAndTintGetter level, BlockPos center) implements BlockAndTintGetter {
         private BlockPos flip(BlockPos pos) {
+            int pivot = center.getY();
             return pos.getY() == pivot ? pos : new BlockPos(pos.getX(), 2 * pivot - pos.getY(), pos.getZ());
         }
 
-        /** Up and down swapped: the surface underneath is shaded as a downward face. */
+        // not swapped: the renderer shades the sides with up() too, so the surface underneath stays lit like a floor
         @Override
         public CardinalLighting cardinalLighting() {
-            CardinalLighting light = level.cardinalLighting();
-            return new CardinalLighting(light.up(), light.down(), light.north(), light.south(), light.west(),
-                light.east());
+            return level.cardinalLighting();
         }
 
         @Override
@@ -76,7 +75,7 @@ public final class GloamFluidRenderHandler implements FluidRenderHandler {
         @Override
         public BlockState getBlockState(BlockPos pos) {
             BlockState state = level.getBlockState(flip(pos));
-            if (pos.getY() == pivot)
+            if (pos.equals(center))
                 return state;
             VoxelShape shape = state.getOcclusionShape();
             return shape.isEmpty() || shape == Shapes.block() ? state : Blocks.AIR.defaultBlockState();

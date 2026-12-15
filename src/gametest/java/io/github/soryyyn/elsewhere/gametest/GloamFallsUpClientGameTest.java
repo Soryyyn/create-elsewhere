@@ -154,12 +154,17 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> {
                 rose[0] |= isGloam(s.overworld(), OPEN.above());
                 return rose[0] && !isGloam(s.overworld(), OPEN) && !isGloam(s.overworld(), OPEN.above());
-            }, 400, "under open sky it rises and is gone");
+            }, 1200, "under open sky it rises and is gone");
 
             // drawn in the world: a lone flowing Gloam block hangs from the top of its block, a lone flowing water block
             // sits on its floor (looked at before their first tick, when they would change)
             BlockPos gloamProbe = new BlockPos(18, 118, -4), waterProbe = new BlockPos(21, 118, -4);
+            BlockPos besideSlab = new BlockPos(18, 118, 0);
             server.runOnServer(s -> {
+                s.overworld().setBlock(besideSlab, ((net.minecraft.world.level.material.FlowingFluid)
+                    ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock(), 2);
+                s.overworld().setBlock(besideSlab.east(), net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB
+                    .defaultBlockState(), 2);
                 s.overworld().setBlock(gloamProbe, ((net.minecraft.world.level.material.FlowingFluid)
                     ElsewhereFluids.FLOWING_GLOAM).getFlowing(4, false).createLegacyBlock(), 2);
                 s.overworld().setBlock(waterProbe, Fluids.FLOWING_WATER.getFlowing(4, false).createLegacyBlock(), 2);
@@ -172,6 +177,9 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                     "a flowing Gloam block is drawn from the top of its block down: " + gloam[0] + " to " + gloam[1]);
                 check(water[0] < 0.01f && water[1] < 0.5f,
                     "a flowing water block is drawn from its floor up: " + water[0] + " to " + water[1]);
+                float[] beside = drawnY(mc, besideSlab);
+                check(beside[2] > 0, "hanging Gloam beside a bottom slab still draws its side there: "
+                    + (int) beside[2] + " vertices");
             });
 
             // half full: Gloam in the upper half of the tank, water in the lower
@@ -231,26 +239,33 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
         LOGGER.info("Gloam falls up test passed");
     }
 
-    /** The lowest and highest y the fluid renderer draws the fluid at {@code pos} at, within its block (0 to 1). */
+    /**
+     * The lowest and highest y the fluid renderer draws the fluid at {@code pos} at, within its block (0 to 1), and how
+     * many vertices it puts on the block's east face.
+     */
     private static float[] drawnY(Minecraft mc, BlockPos pos) {
-        float[] range = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        float[] range = {Float.MAX_VALUE, -Float.MAX_VALUE, 0};
         int base = pos.getY() & 15;
-        com.mojang.blaze3d.vertex.VertexConsumer capture = new CapturingConsumer(y -> {
+        // the east side face, which the renderer sets 0.001 in (the surface reaches the edge itself)
+        float east = (pos.getX() & 15) + 1 - 0.001F;
+        com.mojang.blaze3d.vertex.VertexConsumer capture = new CapturingConsumer((x, y) -> {
             range[0] = Math.min(range[0], y - base);
             range[1] = Math.max(range[1], y - base);
+            if (Math.abs(x - east) < 0.0005f)
+                range[2]++;
         });
         new net.minecraft.client.renderer.block.FluidRenderer(mc.getModelManager().getFluidStateModelSet())
             .tesselate(mc.level, pos, layer -> capture, mc.level.getBlockState(pos), mc.level.getFluidState(pos));
         return range;
     }
 
-    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on their y. */
-    private record CapturingConsumer(java.util.function.Consumer<Float> y)
+    /** Takes the vertices the fluid renderer adds (all through the one {@code addVertex}) and passes on x and y. */
+    private record CapturingConsumer(java.util.function.BiConsumer<Float, Float> xy)
         implements com.mojang.blaze3d.vertex.VertexConsumer {
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx,
             float ny, float nz) {
-            this.y.accept(y);
+            xy.accept(x, y);
         }
 
         @Override

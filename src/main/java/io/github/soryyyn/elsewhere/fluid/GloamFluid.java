@@ -81,8 +81,8 @@ public abstract class GloamFluid extends FlowableFluid {
     @Override
     public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState fluidState) {
         if (openSky(level, pos)) {
-            // a source lingers a little (it rises), a flowing block is gone at once
-            if (!fluidState.isSource() || level.getRandom().nextInt(3) == 0) {
+            boolean risen = isSame(level.getFluidState(pos.above()).getType()) || !isHoleAt(level, pos);
+            if (!fluidState.isSource() || risen && level.getRandom().nextInt(2) == 0) {
                 evaporate(level, pos);
                 return;
             }
