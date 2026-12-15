@@ -169,15 +169,17 @@ public class AbyssalPulleyBlockEntity extends KineticBlockEntity {
     }
 
     /**
-     * Gloam rising up the hose into the pulley, now and then: just under the block, where the player sees it (the client
+     * Gloam rising in a ring round the hose, now and then: just under the block, where the player sees it (the client
      * drops particles further than 32 blocks from the camera, and the hose's end is far below).
      */
     private void rise(RandomSource random) {
-        if (random.nextInt(3) != 0)
+        if (random.nextInt(4) != 0)
             return;
+        double angle = random.nextDouble() * Math.PI * 2;
+        double out = 0.35 + random.nextDouble() * 0.3;
         double y = worldPosition.getY() - Math.min(offset.getValue(), 3) * random.nextDouble();
-        level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, worldPosition.getX() + 0.3 + random.nextDouble() * 0.4, y,
-            worldPosition.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02 + random.nextDouble() * 0.03, 0);
+        level.addParticle(ElsewhereParticleTypes.GLOAM_RISE, worldPosition.getX() + 0.5 + Math.cos(angle) * out, y,
+            worldPosition.getZ() + 0.5 + Math.sin(angle) * out, 0, 0.01, 0);
     }
 
     @Override

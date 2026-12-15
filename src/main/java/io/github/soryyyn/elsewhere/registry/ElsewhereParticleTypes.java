@@ -17,7 +17,7 @@ public final class ElsewhereParticleTypes {
     public static final SimpleParticleType GLOAM_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_bit"), FabricParticleTypes.simple(false));
 
-    /** A speck of Gloam rising from an Abyssal Pulley's hose while it draws from the void. */
+    /** A speck of Gloam rising slowly: round an Abyssal Pulley's hose, into a pool, where a block of Gloam vanishes. */
     public static final SimpleParticleType GLOAM_RISE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_rise"), FabricParticleTypes.simple(false));
 

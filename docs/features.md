@@ -114,12 +114,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
-- **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
+- **Gloam.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
   Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
-  climbs to the top of the world. Under water it can't rise and is gone after the 4 seconds.
+  climbs to the top of the world, each block leaving a few rising specks. Now and then a speck rises into the
+  underside of a pool under a roof. Under water it can't rise and is gone after the 4 seconds.
   Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
@@ -130,7 +131,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   slower (`ElsewhereConfig.ABYSSAL_PULLEY_*`), and never runs out; a pump pulls it out of the pipe side (opposite the
   shaft), and when the tank is full it waits, still taking its stress (16 SU per RPM). A block or water in the column,
   or anywhere but the End: it draws nothing, and a normal Hose Pulley gets nothing from the void. Pulleys side by side
-  all draw. Goggles show how fast it draws or why it doesn't; Gloam specks rise from the hose's end while it draws.
+  all draw. Goggles show how fast it draws or why it doesn't; Gloam specks rise slowly in a ring round the
+  top of the hose while it draws.
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
@@ -242,7 +244,9 @@ The numbers are in `ElsewhereConfig`.
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
-  (38 frames of 16x16, frametime 2) and `textures/block/gloam_flow.png` (16 frames of 32x32, frametime 3):
+  and `gloam_still_1.png` to `_7.png` (38 frames of 16x16) and `gloam_flow.png` (16 frames of 32x32), 6 ticks a frame
+  and interpolated. The still ones differ only in their specks, as do the quarters of the flowing one; neighbouring
+  blocks in the world show different ones (`GloamFluidRenderHandler`), tanks and machines only `gloam_still`. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
