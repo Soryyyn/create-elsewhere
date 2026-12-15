@@ -239,7 +239,8 @@ The numbers are in `ElsewhereConfig`.
   `AbyssalPulleyVisual` draw). Textures: `textures/block/abyssal_pulley.png` (the casing, its copper turned to
   netherite), `abyssal_pulley_coil.png` and `abyssal_pulley_coil_scroll.png` (the wound hose) and `abyssal_hose.png`
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
-  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the `gloam_bit` sprites.
+  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
+  sprites (not the pink one), at full brightness so they show in the End.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from

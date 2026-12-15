@@ -8,6 +8,7 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.material.FluidState;
 
@@ -48,6 +49,12 @@ public class GloamRiseParticle extends SingleQuadParticle {
         BlockPos pos = BlockPos.containing(x, y, z);
         FluidState fluid = level.getFluidState(pos);
         return GloamFluid.floats(fluid.getType()) && y - pos.getY() >= GloamFluid.surface(level, pos, fluid);
+    }
+
+    /** At full brightness: in the End's light the dark specks are too dark to see. */
+    @Override
+    public int getLightCoords(float partialTick) {
+        return LightCoordsUtil.FULL_BRIGHT;
     }
 
     @Override
