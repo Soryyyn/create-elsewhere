@@ -155,12 +155,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
   and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
-  taken out. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then the pool
-  swallows it (`RiftPassing`): a ring of Gloam with three arms rises round it (`RiftWave`), lit from the inside, closes
-  over it and sinks back. Square rings close in on the middle as it rises and run out to the rim once it is closed. Arriving, the package is pushed up dark under a hill of Gloam
-  that opens and runs off to the rim with more rings, then the Gloam drains from it. A package that falls in goes on from where it was
-  in the air, one from a belt or funnel slides in over the rim. The dark on the package and the light in the pool are
-  shaders (`shaders/core/rift_package`, `rift_glow`).
+  taken out. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then
+  square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). Other rings
+  close in on the middle of the pool meanwhile, and run out to the rim once it is gone. Arriving, the package rises
+  dark with the rings, then the Gloam drains from it. A package that falls in goes on from where it was in the air, one
+  from a belt or funnel slides in over the rim. The dark on the package and the light of the pool are shaders
+  (`shaders/core/rift_package`, `rift_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn

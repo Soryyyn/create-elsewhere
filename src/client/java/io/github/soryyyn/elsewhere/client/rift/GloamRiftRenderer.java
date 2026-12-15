@@ -82,6 +82,6 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         super.submit(state, poseStack, collector, camera);
         state.parts.forEach(part -> part.submit(poseStack, collector));
         state.packages.forEach(box -> box.submit(poseStack, collector));
-        state.passing.forEach(passing -> passing.submit(poseStack, collector, camera));
+        state.passing.forEach(passing -> passing.submit(poseStack, collector));
     }
 }
