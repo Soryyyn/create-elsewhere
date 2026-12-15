@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.anchor.RiftDelivery;
-import io.github.soryyyn.elsewhere.client.rift.WarpedPackage;
+import io.github.soryyyn.elsewhere.client.rift.RiftPackage;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,20 +23,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /** The round rift on the floor, laid over the blocks there, and the package that rises out of it. */
 public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliveryRenderer.State> {
     /** White: the colours are {@link PlayerRiftPool}'s. */
     private static final RenderType POOL =
         RenderTypes.entityCutoutZOffset(CreateElsewhere.asResource("textures/block/gloam_rift_ripple.png"));
-    private static final float SPIN = 540, HOP = 0.3f, SUNK = -0.45f, LYING_OVER = 0.01f;
-    /** How far the package swings out over the pool on its way up, and how far round, in degrees. */
-    private static final float SWING = 0.22f, SWIRL = 300;
+    private static final float LYING_OVER = 0.01f;
+    /** How far a package turns while it is built, in degrees, and how far it rises, in blocks. */
+    private static final float SPIN = 300, LIFT = 0.3f;
     private static final float PIXEL = 1 / 16f;
+    private static final RiftPackage.Pool CUBES = new RiftPackage.Pool(0, 10);
     /** Blocks the pool can reach along each side. */
     private static final int FLOORS = 3;
-    /** In ticks. */
-    private static final float LAG = 7;
 
     public RiftDeliveryRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -50,7 +50,7 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         /** The floor of the blocks round the entity, by {@link #floorAt}. */
         private final float[] floors = new float[FLOORS * FLOORS];
         private int floorX, floorZ;
-        private List<WarpedPackage> box = List.of();
+        private @Nullable RiftPackage box;
         private float radius;
         private int seed;
     }
@@ -98,27 +98,23 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
         return Double.NaN;
     }
 
-    /** Its bottom leaves the pool later than its top, so it is pulled long on the way out. */
-    private static List<WarpedPackage> box(RiftDelivery entity, State state, float partialTick) {
-        float taken = entity.taken(partialTick);
-        if (entity.risen(partialTick) <= 0 || taken >= 1)
-            return List.of();
-        float lag = LAG * (1 - Mth.smoothstep(entity.risen(partialTick)));
-        return WarpedPackage.of(entity.box(), height -> pose(entity, state, partialTick, lag * (1 - height)), Vec3.ZERO,
-            state.lightCoords);
+    private static @Nullable RiftPackage box(RiftDelivery entity, State state, float partialTick) {
+        float rising = entity.rising(partialTick);
+        if (rising <= 0 || entity.taken(partialTick) >= 1)
+            return null;
+        if (rising < RiftPackage.OUT_TICKS)
+            return RiftPackage.passing(entity.box(), false, rising, at -> pose(entity, state, partialTick, at), CUBES,
+                Vec3.ZERO, state.lightCoords);
+        return RiftPackage.whole(entity.box(), pose(entity, state, partialTick, rising), Vec3.ZERO, state.lightCoords);
     }
 
-    private static WarpedPackage.Pose pose(RiftDelivery entity, State state, float partialTick, float behind) {
-        float risen = entity.risen(partialTick - behind), taken = entity.taken(partialTick);
-        float left = 1 - risen, gone = left * left;
-        double bob = 0.04 * Mth.sin(state.ageInTicks / 60 * Mth.TWO_PI) * risen;
-        double hop = HOP * 6.75 * risen * risen * left, swing = Mth.sin(Mth.PI * risen);
-        Vec3 out = new Vec3(SWING * swing * swing, Mth.lerp(gone, RiftDelivery.HEIGHT, SUNK) + hop + bob, 0)
-            .yRot(SWIRL * gone * Mth.DEG_TO_RAD);
-        Vec3 pos = out.lerp(entity.toPlayer(partialTick), taken * taken);
-        float size = (1 - 0.95f * gone) * (1 - 0.8f * taken);
-        return new WarpedPackage.Pose(pos.scale(16), state.ageInTicks + SPIN * gone, size, size,
-            Math.min(1, 1.3f * gone));
+    private static RiftPackage.Pose pose(RiftDelivery entity, State state, float partialTick, float rising) {
+        float left = 1 - Math.min(1, rising / RiftPackage.OUT_TICKS), taken = entity.taken(partialTick);
+        double bob = 0.04 * Mth.sin(state.ageInTicks / 60 * Mth.TWO_PI);
+        Vec3 pos = new Vec3(0, RiftDelivery.HEIGHT + bob - LIFT * Mth.smoothstep(left), 0)
+            .lerp(entity.toPlayer(partialTick), taken * taken);
+        float size = 1 - 0.8f * taken;
+        return new RiftPackage.Pose(pos.scale(16), SPIN * left * left - state.ageInTicks, size, size);
     }
 
     @Override
@@ -132,7 +128,8 @@ public class RiftDeliveryRenderer extends EntityRenderer<RiftDelivery, RiftDeliv
                 corner(row, pose, buffer, row.x1, row.z + PIXEL);
                 corner(row, pose, buffer, row.x1, row.z);
             }));
-        state.box.forEach(face -> face.submit(poseStack, collector));
+        if (state.box != null)
+            state.box.submit(poseStack, collector);
     }
 
     /** The pixels lie on those of the blocks under them. */

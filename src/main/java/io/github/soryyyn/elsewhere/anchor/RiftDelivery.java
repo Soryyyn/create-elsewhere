@@ -34,7 +34,8 @@ public class RiftDelivery extends Entity {
     /** How wide the pool stays open under the floating package. */
     private static final float WAITING = 0.7f;
     private static final int OPEN_TICKS = 14, NARROW_TICKS = 24, CLOSE_TICKS = 14;
-    private static final int RISE_AT = 22, RISEN_AT = 48;
+    /** The way out takes as long as the client's RiftPackage.OUT_TICKS. */
+    private static final int RISE_AT = 14, RISEN_AT = RISE_AT + 31;
     public static final int TAKE_TICKS = 8;
     private static final int PULL_UNTIL = 24, SPECKS_EVERY = 9, JETS = 12;
 
@@ -92,9 +93,9 @@ public class RiftDelivery extends Entity {
         return opened * Mth.lerp(narrow, 1, WAITING) * (1 - closing * closing);
     }
 
-    /** How far the package has risen out of the pool, 0 to 1. */
-    public float risen(float partialTick) {
-        return Mth.clamp((tickCount + partialTick - RISE_AT) / (RISEN_AT - RISE_AT), 0, 1);
+    /** How many ticks the package has been on its way out of the pool. */
+    public float rising(float partialTick) {
+        return tickCount + partialTick - RISE_AT;
     }
 
     /** How far the package is on its way to the player who took it, 0 to 1. */
@@ -155,7 +156,7 @@ public class RiftDelivery extends Entity {
 
     @Override
     public boolean isPickable() {
-        return !entityData.get(TAKEN) && risen(0) >= 1;
+        return !entityData.get(TAKEN) && tickCount >= RISEN_AT;
     }
 
     @Override

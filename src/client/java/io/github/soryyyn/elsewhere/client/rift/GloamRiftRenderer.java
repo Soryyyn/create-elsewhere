@@ -35,7 +35,7 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
 
     public static class State extends SmartRenderState {
         final List<SuperByteBufferRenderState> parts = new ArrayList<>();
-        final List<WarpedPackage> packages = new ArrayList<>();
+        final List<RiftPackage> packages = new ArrayList<>();
     }
 
     @Override
@@ -58,7 +58,7 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         for (RiftEffects.Ring ring : effects.rings(partialTick))
             state.parts.add(ripple(rift, middle, ring));
         for (RiftEffects.Shape shape : effects.shapes(partialTick))
-            state.packages.addAll(WarpedPackage.of(shape.stack(), shape.at(), middle, light));
+            state.packages.add(shape.draw(middle, light));
     }
 
     /** A ring round the spot it belongs to, as dark as the pool where it ends. */
