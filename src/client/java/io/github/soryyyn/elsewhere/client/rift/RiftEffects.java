@@ -43,7 +43,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     /** The top of the pool, in blocks. */
     private static final double POOL = 12 / 16.0;
     private static final RiftPassing.Pool PASSING = new RiftPassing.Pool(12, 18);
-    private static final int DARK = 0xFF151026, VIOLET = 0xFF2B195B;
+    private static final int DARK = 0xFF151026, VIOLET = 0xFF2B195B, BRIGHT = 0xFF6A48C4;
     private static final int[] STREAKS = {0xFFF773DB, 0xFF81F7B0, 0xFF8BDCF7, 0xFFF3AF7B};
 
     enum Way {
@@ -289,12 +289,14 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             if (blockEntity.passingIn()) {
                 sinking.add(resting == null || !ItemStack.isSameItemSameComponents(resting.stack, blockEntity.passing())
                     ? still(blockEntity.passing(), hovering(ticks), 0, 1) : goOn(resting));
-                startRipple(2, Vec3.ZERO, VIOLET, true);
+                for (int delay : new int[] {0, 4, 8})
+                    startRipple(delay, Vec3.ZERO, BRIGHT, true);
             } else {
                 leave();
                 rising = new Moving(blockEntity.passing(), ticks, Vec3.ZERO, Vec3.ZERO, 0, 0, 1,
                     ticks + RiftPassing.OUT_TICKS - 2);
-                startRing(level, 12);
+                startRipple(1, Vec3.ZERO, BRIGHT, false);
+                startRings(level, 12);
             }
             resting = null;
         }
@@ -304,7 +306,7 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     private void tickPassing(ClientLevel level) {
         for (Moving in : sinking)
             if (ticks - in.since == RiftPassing.CLOSED_TICK)
-                startRing(level, 4);
+                startRings(level, 0);
         sinking.removeIf(in -> ticks - in.since >= RiftPassing.IN_TICKS);
         if (leaving != null && ticks - leaving.since >= APPEAR_TICKS)
             leaving = null;
@@ -361,9 +363,11 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         return inventory.waitingSlots().stream().findFirst().map(inventory::getItem).orElse(ItemStack.EMPTY);
     }
 
-    /** A coloured ring that runs from the middle to the rim. */
-    private void startRing(ClientLevel level, int delay) {
+    /** Three rings that run from the middle to the rim, the first in colour. */
+    private void startRings(ClientLevel level, int delay) {
         startRipple(delay, Vec3.ZERO, STREAKS[level.getRandom().nextInt(STREAKS.length)], false);
+        startRipple(delay + 4, Vec3.ZERO, BRIGHT, false);
+        startRipple(delay + 8, Vec3.ZERO, BRIGHT, false);
     }
 
     /** A particle that circles in from near the rim, low over the pool. */

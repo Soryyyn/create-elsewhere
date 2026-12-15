@@ -140,8 +140,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
   taken out. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then the pool
   swallows it (`RiftPassing`): a ring of Gloam with three arms rises round it (`RiftWave`), lit from the inside, closes
-  over it and sinks back, and a coloured ring runs out. Arriving, the package is pushed up dark under a hill of Gloam
-  that opens and runs off to the rim, then the Gloam drains from it. A package that falls in goes on from where it was
+  over it and sinks back. Square rings close in on the middle as it rises and run out to the rim once it is closed. Arriving, the package is pushed up dark under a hill of Gloam
+  that opens and runs off to the rim with more rings, then the Gloam drains from it. A package that falls in goes on from where it was
   in the air, one from a belt or funnel slides in over the rim. The dark on the package and the light in the pool are
   shaders (`shaders/core/rift_package`, `rift_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
