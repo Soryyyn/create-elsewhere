@@ -154,19 +154,19 @@ public class DroneportRenderer implements BlockEntityRenderer<DroneportBlockEnti
             state.droppedSpin = fallen * 90;
         }
 
-        // the Gloam
+        // the Gloam: it falls upward, so it hangs from the rim and its surface goes down as it fills
         FluidStack stack = port.gloam().getFluid();
         if (stack.isEmpty())
             return;
-        float top = FLOOR + port.shownGloam(partialTick) * (RIM - FLOOR);
-        if (top <= FLOOR + 0.01f)
+        float surface = RIM - port.shownGloam(partialTick) * (RIM - FLOOR);
+        if (surface >= RIM - 0.01f)
             return;
         FluidRenderHelper.FluidRenderState fluid = FluidRenderHelper.extractFluidRenderState(level,
             port.getBlockPos(), Minecraft.getInstance().getModelManager().getFluidStateModelSet(), stack.getFluid(),
-            stack.getComponentChanges(), WALL, FLOOR, WALL, 1 - WALL, top, 1 - WALL, light, false, false);
+            stack.getComponentChanges(), WALL, surface, WALL, 1 - WALL, RIM, 1 - WALL, light, true, false);
         state.fluid = new FluidRenderHelper.FluidRenderState(RenderTypes.translucentMovingBlock(),
             fluid.fluidTexture(), fluid.tint() & 0xFFFFFF | GLOAM_ALPHA << 24, fluid.lightEmission(), fluid.xMin(),
-            fluid.yMin(), fluid.zMin(), fluid.xMax(), fluid.yMax(), fluid.zMax(), fluid.lightCoords(), false, false);
+            fluid.yMin(), fluid.zMin(), fluid.xMax(), fluid.yMax(), fluid.zMax(), fluid.lightCoords(), true, false);
     }
 
     @Override

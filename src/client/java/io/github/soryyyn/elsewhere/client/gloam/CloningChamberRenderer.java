@@ -30,12 +30,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Cloning Chamber's Gloam, filling it up to its level, with a stream pouring in from the top while it is
- * piped in and a heaving surface while a copy comes out; and the half shaft coming up from below.
+ * The Cloning Chamber's Gloam, which falls upward: it hangs from the top and grows down to its level, with a stream
+ * rising from the floor while it is piped in and a heaving surface while a copy comes out; and the half shaft coming up
+ * from below.
  */
 public class CloningChamberRenderer implements BlockEntityRenderer<CloningChamberBlockEntity, CloningChamberRenderer.State> {
     private static final float INSET = 2 / 16f;
     private static final float STREAM = 1 / 16f;
+    private static final float FLOOR = 1 / 16f;
 
     public CloningChamberRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -67,19 +69,19 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
         state.stream = null;
         float fill = chamber.gloamLevel(partialTick);
         BlockAndTintGetter tint = level instanceof BlockAndTintGetter getter ? getter : null;
-        float bottom = CloningChamberBlockEntity.GLOAM_BOTTOM;
-        float surface = bottom + fill * CloningChamberBlockEntity.GLOAM_DEPTH;
+        float top = CloningChamberBlockEntity.GLOAM_TOP;
+        float surface = top - fill * CloningChamberBlockEntity.GLOAM_DEPTH;
         if (fill > 0.002f) {
             if (chamber.status() == CloningChamberBlockEntity.Status.BUBBLING)
                 surface += (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 18f;
-            surface = Math.min(surface, 1 - INSET / 2);
-            state.gloam = gloam(tint, state, INSET, bottom, INSET, 1 - INSET, surface, 1 - INSET, true);
+            surface = Math.max(surface, INSET / 2);
+            state.gloam = gloam(tint, state, INSET, surface, INSET, 1 - INSET, top, 1 - INSET, true);
         }
         if (chamber.pouring()) {
             float sway = Mth.sin(time * 0.9f) / 128f;
             float min = 0.5f - STREAM + sway;
             float max = 0.5f + STREAM + sway;
-            state.stream = gloam(tint, state, min, Math.max(bottom, surface - 0.02f), min, max, 1, max, false);
+            state.stream = gloam(tint, state, min, FLOOR, min, max, Math.min(top, surface + 0.02f), max, false);
         }
     }
 

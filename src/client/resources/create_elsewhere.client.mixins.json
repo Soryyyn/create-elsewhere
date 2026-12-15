@@ -12,7 +12,9 @@
     "CreativeModeInventoryScreenAccessor",
     "AbstractContainerScreenAccessor",
     "CreativeBannerScreenMixin",
-    "CreativeBannerPickerMixin"
+    "CreativeBannerPickerMixin",
+    "FluidTankRendererGloamMixin",
+    "SpoutRendererGloamMixin"
   ],
   "injectors": {
     "defaultRequire": 1

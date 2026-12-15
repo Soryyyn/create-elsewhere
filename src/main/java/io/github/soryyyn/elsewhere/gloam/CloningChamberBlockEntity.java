@@ -47,8 +47,11 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     public static final int MAX_BATCH = 6;
     public static final int MAX_NEARBY = 6;
     public static final int RANGE = 4;
-    /** Where the gloam inside sits, in blocks: its floor and its depth when full. */
-    public static final float GLOAM_BOTTOM = 1 / 16f;
+    /**
+     * Where the gloam inside sits, in blocks: it falls upward, so it hangs from its top ({@code GLOAM_TOP}) and its
+     * surface goes down to {@code GLOAM_TOP - GLOAM_DEPTH} when full.
+     */
+    public static final float GLOAM_TOP = 15 / 16f;
     public static final float GLOAM_DEPTH = 14 / 16f;
     public static final float FAST_RPM = 256;
     public static final float FAST_TICKS = 200;
@@ -140,7 +143,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return mb <= 0 ? 0 : 1 + mb * 14 / CAPACITY_MB;
     }
 
-    /** Client: whether gloam is pouring in from the top right now. */
+    /** Client: whether gloam is rising in from below right now. */
     public boolean pouring() {
         return pouring > 0;
     }
@@ -276,20 +279,23 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             bubble();
     }
 
-    /** Client: the gloam bubbling while the copy comes out: green blobs and pops on top, now and then a green puff. */
+    /**
+     * Client: the gloam bubbling while the copy comes out: blobs and pops at its surface (underneath, as it hangs from
+     * the top), now and then a puff.
+     */
     private void bubble() {
         RandomSource random = level.getRandom();
         double x = worldPosition.getX();
         double z = worldPosition.getZ();
-        double surface = worldPosition.getY() + GLOAM_BOTTOM + shown * GLOAM_DEPTH;
+        double surface = worldPosition.getY() + GLOAM_TOP - shown * GLOAM_DEPTH;
         level.addParticle(any(BLOBS, random), x + 0.2 + random.nextDouble() * 0.6, surface, z + 0.2 + random.nextDouble() * 0.6, 0,
-            0.05, 0);
+            -0.05, 0);
         if (random.nextInt(2) == 0)
             level.addParticle(any(PUFFS, random), x + 0.25 + random.nextDouble() * 0.5, worldPosition.getY() + 1,
                 z + 0.25 + random.nextDouble() * 0.5, 0, 0, 0);
         if (random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
-                z + 0.2 + random.nextDouble() * 0.6, 0, 0.03, 0);
+                z + 0.2 + random.nextDouble() * 0.6, 0, -0.03, 0);
         if (random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
                 z + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);

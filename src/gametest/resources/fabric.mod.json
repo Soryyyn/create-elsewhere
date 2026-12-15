@@ -16,6 +16,7 @@
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.AbyssalPulleyClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.GloamFallsUpClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GelCubeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",

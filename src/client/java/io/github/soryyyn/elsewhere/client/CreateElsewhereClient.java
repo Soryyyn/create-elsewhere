@@ -53,6 +53,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
         AllFluidConfigs.MODEL.replaceAll((fluid, model) ->
             fluid == ElsewhereFluids.GLOAM || fluid == ElsewhereFluids.FLOWING_GLOAM ? gloam : model);
         AllFluidConfigs.fog(ElsewhereFluids.GLOAM, ARGB.vector3fFromRGB24(0x151026), () -> 1 / 8f);
+        // it falls upward: drawn hanging from the top of its block
+        net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(ElsewhereFluids.GLOAM,
+            ElsewhereFluids.FLOWING_GLOAM, gloam, new io.github.soryyyn.elsewhere.client.fluid.GloamFluidRenderHandler());
         // Gel Cubes: drawn in code, with their fluid inside (items/gel_cube.json)
         net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(
             io.github.soryyyn.elsewhere.client.gloam.GelCubeRenderer.ID,

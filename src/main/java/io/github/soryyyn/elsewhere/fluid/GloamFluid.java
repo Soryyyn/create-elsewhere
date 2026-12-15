@@ -1,0 +1,311 @@
+package io.github.soryyyn.elsewhere.fluid;
+
+import com.google.common.collect.Maps;
+import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
+import com.zurrtum.create.infrastructure.fluids.FluidBlock;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Gloam falls upward, in every dimension: vanilla's fluid spread (FlowingFluid) mirrored, so it flows up where water
+ * flows down and pools against a ceiling. With open sky above (nothing solid up to the top of the world) it rises and
+ * is gone: a flowing block at once, a source block after a few seconds. Like Create Fly's FluidEntry, a still and a
+ * flowing fluid share one block and one bucket.
+ */
+public abstract class GloamFluid extends FlowableFluid {
+    /** Whether {@code fluid} is Gloam, which floats: in the world and drawn in tanks and spouts. */
+    public static boolean floats(@Nullable Fluid fluid) {
+        return fluid instanceof GloamFluid;
+    }
+
+    @Nullable FluidBlock block;
+    @Nullable BucketItem bucket;
+    GloamFluid still;
+    GloamFluid flowing;
+
+    @Override
+    public Item getBucket() {
+        return bucket != null ? bucket : Items.AIR;
+    }
+
+    @Override
+    public BlockState createLegacyBlock(FluidState state) {
+        return block == null ? Blocks.AIR.defaultBlockState()
+            : block.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
+    }
+
+    @Override
+    public boolean isSame(Fluid fluid) {
+        return fluid == still || fluid == flowing;
+    }
+
+    @Override
+    public Fluid getFlowing() {
+        return flowing;
+    }
+
+    @Override
+    public Fluid getSource() {
+        return still;
+    }
+
+    /** Nothing solid above it, up to the top of the world. */
+    public static boolean openSky(BlockGetter level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server))
+            return false;
+        return server.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) <= pos.getY();
+    }
+
+    @Override
+    public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState fluidState) {
+        if (openSky(level, pos)) {
+            // a source lingers a little (it rises), a flowing block is gone at once
+            if (!fluidState.isSource() || level.getRandom().nextInt(3) == 0) {
+                evaporate(level, pos);
+                return;
+            }
+            level.scheduleTick(pos, this, 20);
+        }
+        super.tick(level, pos, blockState, fluidState);
+    }
+
+    private static void evaporate(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_RISE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+            6, 0.3, 0.3, 0.3, 0.02);
+    }
+
+    // vanilla's spread, upside down
+
+    @Override
+    protected void spread(ServerLevel level, BlockPos pos, BlockState state, FluidState fluidState) {
+        if (fluidState.isEmpty())
+            return;
+        BlockPos abovePos = pos.above();
+        BlockState aboveState = level.getBlockState(abovePos);
+        FluidState aboveFluid = aboveState.getFluidState();
+        if (canMaybePassThrough(level, pos, state, Direction.UP, abovePos, aboveState, aboveFluid)) {
+            FluidState newAbove = getNewLiquid(level, abovePos, aboveState);
+            Fluid newAboveType = newAbove.getType();
+            if (aboveFluid.canBeReplacedWith(level, abovePos, newAboveType, Direction.UP)
+                && canHoldSpecificFluid(level, abovePos, aboveState, newAboveType)) {
+                spreadTo(level, abovePos, aboveState, Direction.UP, newAbove);
+                if (sourceNeighborCount(level, pos) >= 3)
+                    spreadToSides(level, pos, fluidState, state);
+                return;
+            }
+        }
+        if (fluidState.isSource() || !isHole(level, pos, state, abovePos, aboveState))
+            spreadToSides(level, pos, fluidState, state);
+    }
+
+    private void spreadToSides(ServerLevel level, BlockPos pos, FluidState fluidState, BlockState state) {
+        int neighbor = fluidState.getAmount() - getDropOff(level);
+        if (fluidState.getValue(FALLING))
+            neighbor = 7;
+        if (neighbor <= 0)
+            return;
+        for (Map.Entry<Direction, FluidState> entry : getSpread(level, pos, state).entrySet()) {
+            BlockPos neighborPos = pos.relative(entry.getKey());
+            spreadTo(level, neighborPos, level.getBlockState(neighborPos), entry.getKey(), entry.getValue());
+        }
+    }
+
+    @Override
+    protected FluidState getNewLiquid(ServerLevel level, BlockPos pos, BlockState state) {
+        int highestNeighbor = 0;
+        int neighbourSources = 0;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos relative = mutable.setWithOffset(pos, direction);
+            BlockState blockState = level.getBlockState(relative);
+            FluidState fluid = blockState.getFluidState();
+            if (fluid.getType().isSame(this) && canPassThroughWall(direction, level, pos, state, relative, blockState)) {
+                if (fluid.isSource())
+                    neighbourSources++;
+                highestNeighbor = Math.max(highestNeighbor, fluid.getAmount());
+            }
+        }
+        if (neighbourSources >= 2 && canConvertToSource(level)) {
+            BlockState aboveState = level.getBlockState(mutable.setWithOffset(pos, Direction.UP));
+            if (aboveState.isSolid() || isSourceOfThis(aboveState.getFluidState()))
+                return getSource(false);
+        }
+        BlockPos belowPos = mutable.setWithOffset(pos, Direction.DOWN);
+        BlockState belowState = level.getBlockState(belowPos);
+        FluidState belowFluid = belowState.getFluidState();
+        if (!belowFluid.isEmpty() && belowFluid.getType().isSame(this)
+            && canPassThroughWall(Direction.DOWN, level, pos, state, belowPos, belowState))
+            return getFlowing(8, true);
+        int amount = highestNeighbor - getDropOff(level);
+        return amount <= 0 ? Fluids.EMPTY.defaultFluidState() : getFlowing(amount, false);
+    }
+
+    @Override
+    protected Map<Direction, FluidState> getSpread(ServerLevel level, BlockPos pos, BlockState state) {
+        int lowest = 1000;
+        Map<Direction, FluidState> result = Maps.newEnumMap(Direction.class);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos testPos = pos.relative(direction);
+            BlockState testState = level.getBlockState(testPos);
+            FluidState testFluid = testState.getFluidState();
+            if (!canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluid))
+                continue;
+            FluidState newFluid = getNewLiquid(level, testPos, testState);
+            if (!canHoldSpecificFluid(level, testPos, testState, newFluid.getType()))
+                continue;
+            int distance = isHoleAt(level, testPos) ? 0
+                : slopeDistance(level, testPos, 1, direction.getOpposite(), testState);
+            if (distance < lowest)
+                result.clear();
+            if (distance <= lowest) {
+                if (testFluid.canBeReplacedWith(level, testPos, newFluid.getType(), direction))
+                    result.put(direction, newFluid);
+                lowest = distance;
+            }
+        }
+        return result;
+    }
+
+    /** How far, sideways, the nearest way up is (vanilla looks for the nearest way down). */
+    private int slopeDistance(ServerLevel level, BlockPos pos, int pass, Direction from, BlockState state) {
+        int lowest = 1000;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (direction == from)
+                continue;
+            BlockPos testPos = pos.relative(direction);
+            BlockState testState = level.getBlockState(testPos);
+            if (!canMaybePassThrough(level, pos, state, direction, testPos, testState, testState.getFluidState())
+                || !canHoldSpecificFluid(level, testPos, testState, getFlowing()))
+                continue;
+            if (isHoleAt(level, testPos))
+                return pass;
+            if (pass < getSlopeFindDistance(level))
+                lowest = Math.min(lowest, slopeDistance(level, testPos, pass + 1, direction.getOpposite(), testState));
+        }
+        return lowest;
+    }
+
+    private boolean isHoleAt(BlockGetter level, BlockPos pos) {
+        return isHole(level, pos, level.getBlockState(pos), pos.above(), level.getBlockState(pos.above()));
+    }
+
+    /** Whether Gloam can rise from {@code pos} into {@code abovePos}. */
+    private boolean isHole(BlockGetter level, BlockPos pos, BlockState state, BlockPos abovePos, BlockState aboveState) {
+        if (!canPassThroughWall(Direction.UP, level, pos, state, abovePos, aboveState))
+            return false;
+        return aboveState.getFluidState().getType().isSame(this)
+            || canHoldAnyFluid(aboveState) && canHoldSpecificFluid(level, abovePos, aboveState, getFlowing());
+    }
+
+    private boolean canMaybePassThrough(BlockGetter level, BlockPos pos, BlockState state, Direction direction,
+        BlockPos testPos, BlockState testState, FluidState testFluid) {
+        return !isSourceOfThis(testFluid) && canHoldAnyFluid(testState)
+            && canPassThroughWall(direction, level, pos, state, testPos, testState);
+    }
+
+    private boolean isSourceOfThis(FluidState state) {
+        return state.getType().isSame(this) && state.isSource();
+    }
+
+    private int sourceNeighborCount(BlockGetter level, BlockPos pos) {
+        int count = 0;
+        for (Direction direction : Direction.Plane.HORIZONTAL)
+            if (isSourceOfThis(level.getFluidState(pos.relative(direction))))
+                count++;
+        return count;
+    }
+
+    private static boolean canPassThroughWall(Direction direction, BlockGetter level, BlockPos pos, BlockState state,
+        BlockPos targetPos, BlockState targetState) {
+        VoxelShape target = targetState.getCollisionShape(level, targetPos);
+        if (target == Shapes.block())
+            return false;
+        VoxelShape source = state.getCollisionShape(level, pos);
+        if (source == Shapes.block())
+            return false;
+        if (source == Shapes.empty() && target == Shapes.empty())
+            return true;
+        return !Shapes.mergedFaceOccludes(source, target, direction);
+    }
+
+    /** Vanilla's check, plus Gloam's own block: water and lava are in {@code washed_away_by_fluids}, Gloam is not. */
+    private boolean canHoldAnyFluid(BlockState state) {
+        return state.getBlock() instanceof LiquidBlockContainer || state.is(BlockTags.WASHED_AWAY_BY_FLUIDS)
+            || state.getFluidState().getType().isSame(this);
+    }
+
+    private static boolean canHoldSpecificFluid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+        return !(state.getBlock() instanceof LiquidBlockContainer container)
+            || container.canPlaceLiquid(null, level, pos, state, fluid);
+    }
+
+    /** Full height where the column goes on below it (vanilla: above it). */
+    @Override
+    public float getHeight(FluidState fluidState, BlockGetter level, BlockPos pos) {
+        return fluidState.getType().isSame(level.getFluidState(pos.below()).getType()) ? 1.0F
+            : fluidState.getOwnHeight();
+    }
+
+    static final class Still extends GloamFluid {
+        @Override
+        public int getAmount(FluidState state) {
+            return 8;
+        }
+
+        @Override
+        public boolean isSource(FluidState state) {
+            return true;
+        }
+    }
+
+    static final class Flowing extends GloamFluid {
+        @Override
+        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+            super.createFluidStateDefinition(builder);
+            builder.add(LEVEL);
+        }
+
+        @Override
+        public int getAmount(FluidState state) {
+            return state.getValue(LEVEL);
+        }
+
+        @Override
+        public boolean isSource(FluidState state) {
+            return false;
+        }
+    }
+
+    /** A still and a flowing Gloam that know each other. */
+    static GloamFluid[] pair() {
+        Still still = new Still();
+        Flowing flowing = new Flowing();
+        for (GloamFluid fluid : new GloamFluid[] {still, flowing}) {
+            fluid.still = still;
+            fluid.flowing = flowing;
+        }
+        return new GloamFluid[] {still, flowing};
+    }
+}

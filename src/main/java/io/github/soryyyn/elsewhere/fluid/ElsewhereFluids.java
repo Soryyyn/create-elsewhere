@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.fluid;
 
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import com.zurrtum.create.infrastructure.fluids.FluidBlock;
-import com.zurrtum.create.infrastructure.fluids.FluidEntry;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,18 +17,21 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Gloam: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. Gloam Drones burn it and a
- * Cloning Chamber grows its copies from it. It is water, as Create's honey is.
+ * Cloning Chamber grows its copies from it. It is water, as Create's honey is, but falls upward (GloamFluid).
  */
 public final class ElsewhereFluids {
-    private static final FluidEntry GLOAM_ENTRY = new FluidEntry();
-    public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_ENTRY.still);
-    public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_ENTRY.flowing);
+    private static final GloamFluid[] GLOAM_PAIR = GloamFluid.pair();
+    /** Falls upward (GloamFluid). */
+    public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_PAIR[0]);
+    public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_PAIR[1]);
     public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_GREEN);
     public static final BucketItem GLOAM_BUCKET = bucket("gloam_bucket", GLOAM);
 
     static {
-        GLOAM_ENTRY.block = GLOAM_BLOCK;
-        GLOAM_ENTRY.bucket = GLOAM_BUCKET;
+        for (GloamFluid fluid : GLOAM_PAIR) {
+            fluid.block = GLOAM_BLOCK;
+            fluid.bucket = GLOAM_BUCKET;
+        }
     }
 
     private ElsewhereFluids() {

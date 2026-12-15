@@ -8,7 +8,7 @@ All Rights Reserved. The models and textures in here are placeholders.
 ## How it works
 
 - **Droneport.** One block of brass casing (its front faces you when placed), with a slim window in each side: you
-  see the Gloam filling up (gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
+  see the Gloam filling up from the top down (it falls upward; gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
   hatch, two brass flaps, in a rim. It houses up to 4 Gloam Drones and holds
   4000 mB of Gloam; more throughput means more Droneports.
   Use it with an empty hand to open its screen: the address on top, the drone slots (empty ones show
@@ -115,7 +115,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet with comets of colour drifting through it.
-  Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley.
+  Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
+  dimension: poured out it rises, spreads out under a ceiling and pools against it, and under open sky (nothing solid
+  above it, up to the top of the world) it rises and is gone, a flowing block at once, a source block after a few
+  seconds. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the lid and
+  grows down (multi-block tanks too, the bucket splash at its surface), a Spout shows it at the top, and so do the
+  Droneport and the Cloning Chamber. In pipes and Gel Cubes nothing changes.
 - **Abyssal Pulley.** A strengthened Hose Pulley that draws Gloam out of the void under the End. At the edge of an End
   island, turned like a Hose Pulley, it lowers an armoured hose down to the bottom of the world. Once the hose is there
   through open air, it fills its own 1000 mB tank with Gloam, 5 mB a second at 256 RPM and less in proportion when
