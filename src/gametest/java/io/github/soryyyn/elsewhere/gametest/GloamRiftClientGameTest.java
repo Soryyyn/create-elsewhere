@@ -421,11 +421,15 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             rift(s, FAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
         });
         context.waitTicks(20);
+        boolean[] landed = {false};
         for (int i = 0; i < 4; i++)
             waitUntil(context, server, s -> input(s, EJECTOR).handleInsertion(thrown.copy(), Direction.SOUTH, false)
                 .isEmpty(), 200, "the ejector takes the next");
-        waitUntil(context, server, s -> held((Container) s.overworld().getBlockEntity(CHUTE)).size() == 4, 500,
-            "all four it throws go in, and a hopper takes them out");
+        waitUntil(context, server, s -> {
+            landed[0] |= inPool(s) > 0;
+            return held((Container) s.overworld().getBlockEntity(CHUTE)).size() == 4;
+        }, 500, "all four it throws go in, and a hopper takes them out");
+        check(!landed[0], "the pool takes them out of the air before they land");
         testPool(context, server, thrown);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();

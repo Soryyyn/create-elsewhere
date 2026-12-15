@@ -34,7 +34,7 @@ public class GloamRiftEdgeBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(new DirectBeltInputBehaviour(this).setInsertionHandler((item, side, simulate) -> {
             GloamRiftBlockEntity rift = rift();
-            return rift == null ? item.stack : rift.insert(worldPosition, item.stack, side, simulate);
+            return rift == null ? item.stack : rift.insert(worldPosition, item, side, simulate);
         }));
     }
 

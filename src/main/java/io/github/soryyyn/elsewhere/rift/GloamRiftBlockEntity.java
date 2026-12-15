@@ -2,7 +2,10 @@ package io.github.soryyyn.elsewhere.rift;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
+import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
@@ -26,15 +29,21 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,6 +71,12 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
     private static final int SECOND = 20;
     private static final int SYNC_TICKS = 5;
+    /** Where a belt stops a package before it hands it on, from the belt's end, and about how fast it got there. */
+    private static final double BELT_END = 0.25, BELT_SPEED = 0.15;
+    /** How large belts and Weighted Ejectors draw a package, next to one lying in the world. */
+    public static final float CARRIED_SIZE = 0.75f;
+    /** Where packages that fall into the pool in the next few ticks are, from the middle block's corner. */
+    private static final AABB OVER_POOL = new AABB(-2, 0.75, -2, 3, 6, 3);
 
     public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::contentsChanged);
     private final GloamTank gloam = new GloamTank(ElsewhereConfig.RIFT_TANK_MB * GloamTank.MB, this::contentsChanged);
@@ -100,7 +115,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         mode.withCallback(value -> settingsChanged());
         behaviours.add(mode);
         behaviours.add(new DirectBeltInputBehaviour(this).setInsertionHandler((item, side, simulate) ->
-            insert(worldPosition, item.stack, side, simulate)));
+            insert(worldPosition, item, side, simulate)));
     }
 
     @Override
@@ -110,6 +125,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             return;
         updateOpen();
         if (status.isOpen()) {
+            catchFalling(server);
             if (++sinceUpkeep >= SECOND) {
                 sinceUpkeep = 0;
                 gloam.drain(ElsewhereConfig.RIFT_UPKEEP_MB);
@@ -238,34 +254,115 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         blocked(Status.FULL);
     }
 
-    /**
-     * Takes in a package that falls into the open pool. Weighted Ejectors need this: a package they throw looks for its
-     * target in a random direction and mostly lands as an entity instead.
-     */
-    void swallow(PackageEntity box) {
-        boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16 && box.onGround();
-        if (box.isRemoved() || onRim || !status.isOpen() || inventory.insertExist(box.box) == 0)
+    /** Takes packages that are about to hit the pool while they are still in the air, so that they never land. */
+    private void catchFalling(ServerLevel server) {
+        if (!direction().sends())
             return;
-        land(new RiftLanding(box.getId(), box.box.copy(), box.position().subtract(Vec3.atLowerCornerOf(center())),
-            box.getDeltaMovement(), box.getYRot()));
-        box.discard();
+        for (PackageEntity box : server.getEntitiesOfClass(PackageEntity.class, OVER_POOL.move(center()))) {
+            if (box.onGround() || box.isPassenger())
+                continue;
+            Vec3 pos = box.position(), motion = box.getDeltaMovement();
+            for (int i = 0; i < ElsewhereConfig.RIFT_CATCH_TICKS; i++) {
+                Vec3 next = pos.add(motion);
+                if (next.y < pos.y && hitsPool(pos, next)) {
+                    take(box, box.box, box.position(), box.getDeltaMovement(), box.getYRot());
+                    break;
+                }
+                pos = next;
+                // as LivingEntity falls
+                motion = new Vec3(motion.x * 0.91, (motion.y - 0.08) * 0.98, motion.z * 0.91);
+            }
+        }
     }
 
-    /** What belts and ejectors put in at {@code block}. From above it falls into the pool there. */
-    ItemStack insert(BlockPos block, ItemStack stack, Direction side, boolean simulate) {
+    /**
+     * Takes a package a Weighted Ejector threw, shortly before it hits the pool. At the end of its flight the ejector
+     * would replace it with a new entity, turned some random way.
+     */
+    public static boolean catchThrown(EjectorItemEntity thrown) {
+        if (!(thrown.level() instanceof ServerLevel level) || thrown.launcher == null
+            || !PackageItem.isPackage(thrown.getItem()))
+            return false;
+        Vec3 now = thrown.getLaunchedItemLocation(thrown.progress), pos = now;
+        for (int i = 1; i <= ElsewhereConfig.RIFT_CATCH_TICKS; i++) {
+            Vec3 next = thrown.getLaunchedItemLocation(thrown.progress + i);
+            BlockHitResult hit = clip(level, pos, next);
+            if (hit.getType() != HitResult.Type.MISS) {
+                GloamRiftBlockEntity rift = at(level, hit.getBlockPos());
+                return rift != null && rift.direction().sends() && rift.hitsPool(pos, next)
+                    && rift.take(thrown, thrown.getItem(), now, thrown.getLaunchedItemLocation(thrown.progress + 1)
+                        .subtract(now), 0);
+            }
+            pos = next;
+        }
+        return false;
+    }
+
+    private static BlockHitResult clip(Level level, Vec3 from, Vec3 to) {
+        return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+            CollisionContext.empty()));
+    }
+
+    private boolean hitsPool(Vec3 from, Vec3 to) {
+        BlockHitResult hit = clip(level, from, to);
+        Vec3 off = hit.getLocation().subtract(Vec3.atBottomCenterOf(center()));
+        return hit.getType() != HitResult.Type.MISS && hit.getDirection() == Direction.UP
+            && Math.max(Math.abs(off.x), Math.abs(off.z)) < GloamRiftShapes.POOL_RADIUS / 16
+            && Math.abs(off.y - GloamRiftShapes.POOL_HEIGHT / 16) < 0.01;
+    }
+
+    /** The Rift that has the block at {@code pos}, or null. */
+    private static @Nullable GloamRiftBlockEntity at(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof GloamRiftBlockEntity rift ? rift
+            : GloamRiftEdgeBlock.rift(level, pos, level.getBlockState(pos));
+    }
+
+    /** Takes in a package that lies in the open pool already: it was thrown in while there was no room, say. */
+    void swallow(PackageEntity box) {
+        boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16 && box.onGround();
+        if (!onRim)
+            take(box, box.box, box.position(), box.getDeltaMovement(), box.getYRot());
+    }
+
+    private boolean take(Entity entity, ItemStack box, Vec3 pos, Vec3 motion, float yaw) {
+        if (entity.isRemoved() || !status.isOpen() || inventory.insertExist(box) == 0)
+            return false;
+        // the packet goes out before the entity's removal: the client looks up where it saw the package last
+        land(new RiftLanding(entity.getId(), box.copy(), pos.subtract(Vec3.atLowerCornerOf(center())), motion, yaw, 1));
+        entity.discard();
+        return true;
+    }
+
+    /**
+     * What belts, funnels and ejectors put in at {@code block}. From above it falls into the pool there, from the side it
+     * slides in over the rim.
+     *
+     * @param side the way it moves, or up from above
+     */
+    ItemStack insert(BlockPos block, TransportedItemStack item, Direction side, boolean simulate) {
+        ItemStack stack = item.stack;
         int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
-        if (count > 0 && !simulate && side == Direction.UP)
-            land(new RiftLanding(-1, stack.copyWithCount(1), Vec3.atLowerCornerOf(block.subtract(center()))
-                .add(0.5, 1, 0.5), new Vec3(0, -0.3, 0), 0));
+        if (count > 0 && !simulate && side != Direction.DOWN) {
+            Vec3 at = Vec3.atBottomCenterOf(block.subtract(center())), way = side.getUnitVec3();
+            boolean above = side == Direction.UP;
+            land(new RiftLanding(-1, stack.copyWithCount(1), above ? at.add(0, 1, 0)
+                : at.subtract(way.scale(0.5 + BELT_END)).add(0, GloamRiftShapes.RIM_HEIGHT / 16, 0),
+                above ? new Vec3(0, -0.3, 0) : way.scale(BELT_SPEED), -90 - item.angle, CARRIED_SIZE));
+        }
         return stack.copyWithCount(stack.getCount() - count);
     }
 
-    /** Sent at once and not with the next sync: the entity's removal is, and nothing would be there in between. */
+    /**
+     * Sent at once and not with the next sync: the entity's removal is, and nothing would be there in between. If the
+     * package can go on right away, the same packet says so and it never stops over the pool.
+     */
     private void land(RiftLanding landing) {
         this.landing = landing;
         landings++;
         if (!(level instanceof ServerLevel server))
             return;
+        if (sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS)
+            send(server);
         level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
         for (ServerPlayer player : PlayerLookup.tracking(server, worldPosition))
             player.connection.send(getUpdatePacket());
@@ -458,7 +555,6 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
-        super.read(view, clientPacket);
         loading = true;
         view.child("Gloam").ifPresent(gloam::read);
         inventory.read(view);
@@ -476,5 +572,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             passingIn = view.getBooleanOr("PassingIn", false);
             passing = view.read("Passing", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
+        // last: the client's behaviours look at what was just read
+        super.read(view, clientPacket);
     }
 }

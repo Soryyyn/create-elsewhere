@@ -30,6 +30,12 @@ public final class ElsewhereParticleTypes {
     /** A speck circling down into an open Gloam Rift. Its speed is the way to the middle of the Rift. */
     public static final SimpleParticleType GLOAM_PULL = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_pull"), FabricParticleTypes.simple(false));
+    /** A streak racing round and into a Gloam Rift with a package. Its speed is the way to the middle. */
+    public static final SimpleParticleType GLOAM_COMET = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_comet"), FabricParticleTypes.simple(false));
+    /** A streak out of a Gloam Rift's middle when a package arrives. Its speed is the way it goes. */
+    public static final SimpleParticleType GLOAM_JET = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_jet"), FabricParticleTypes.simple(false));
 
     private ElsewhereParticleTypes() {
     }

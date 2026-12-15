@@ -146,17 +146,20 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
   2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
   Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
-  sent, 9 hold what arrived, and only those can be taken out. A package that lands in the open pool of a Rift that
-  sends sinks in too, so players can throw them and Weighted Ejectors can aim at it. An empty hand takes everything
-  that arrived. It sends a package every 2 seconds. A receiver that isn't loaded is loaded for 5 seconds at a time; a
-  closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when it
-  unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles
-  show what it does or waits for.
-  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few
-  specks circle down into its middle. A package hovers over it until it is sent
-  or taken out. Sent, the pool draws it round the middle: it spins, leans, shrinks and takes on the pool's colour until
-  it is gone. Arriving, the same backwards. One that falls in goes on from where it hit, with a ripple and a small
-  splash of specks.
+  sent, 9 hold what arrived, and only those can be taken out. The open pool of a Rift that sends also takes packages
+  that fall into it, so players can throw them and Weighted Ejectors can aim at it: it catches them in the air, up to
+  7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived. It sends
+  a package every 2 seconds. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or full one is
+  skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is loaded again
+  every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
+  for.
+  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few specks
+  circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it circles over the pool
+  and is sucked down into the middle: its bottom goes first, so it is pulled long and twisted as it shrinks
+  (`WarpedPackage`), and it takes on the pool's colour. Streaks (`gloam_comet`), most of them violet and one in five
+  in colour, race in with it low over the pool, rings close in on the middle, and where it goes under a coloured ring
+  runs out. Arriving, the same backwards, with streaks running out (`gloam_jet`). A package that falls in goes on from
+  where it was in the air, one from a belt or funnel slides in over the rim.
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
@@ -265,10 +268,10 @@ The numbers are in `ElsewhereConfig`.
   `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
   sprites (not the pink one), at full brightness so they show in the End.
 - Gloam Rift: models and blockstates from `tools/rift_model.py`, in `models/block/gloam_rift/` (nine parts, open and
-  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_rift.png` (a copy of
-  vanilla's netherite block), `gloam_rift_slot.png`, `gloam_rift_pool.png` (32 frames of 48x48, over all 3x3 blocks),
-  `gloam_rift_pool_closed.png` and `gloam_rift_ripple.png`; the specks are `textures/particle/gloam_pull_*.png`. The
-  tool keeps repainted ones.
+  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_rift.png` (a copy of vanilla's
+  netherite block), `gloam_rift_slot.png`, `gloam_rift_pool.png` (32 frames of 48x48, over all 3x3 blocks),
+  `gloam_rift_pool_closed.png` and `gloam_rift_ripple.png`; the specks and streaks are
+  `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from

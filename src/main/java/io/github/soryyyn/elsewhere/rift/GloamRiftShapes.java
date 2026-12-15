@@ -13,6 +13,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class GloamRiftShapes {
     static final double RIM_HEIGHT = 13, POOL_HEIGHT = 12;
     private static final double RIM_WIDTH = 6;
+    /** From the middle of the Rift to its rim. */
+    static final double POOL_RADIUS = 24 - RIM_WIDTH;
 
     private static final Map<RiftPart, VoxelShape> SHAPES = new EnumMap<>(RiftPart.class);
 
