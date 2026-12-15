@@ -7,12 +7,6 @@ final class TestFilter {
 	private TestFilter() {
 	}
 
-	/** For a test that only films: runs only when {@code -PonlyTest} names it. */
-	static boolean skipUnlessNamed(Class<?> test) {
-		String only = System.getProperty("create_elsewhere.onlyTest", "");
-		return only.isEmpty() || skip(test);
-	}
-
 	static boolean skip(Class<?> test) {
 		String only = System.getProperty("create_elsewhere.onlyTest", "");
 		if (only.isEmpty())

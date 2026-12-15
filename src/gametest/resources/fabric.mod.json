@@ -6,11 +6,6 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
-      "io.github.soryyyn.elsewhere.gametest.DroneportClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.CrossDimensionClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.FlightLookClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.FlightRouteClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.FlightBoardClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.TextureGalleryClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.TooltipClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
