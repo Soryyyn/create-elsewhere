@@ -153,14 +153,14 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is loaded again
   every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
   for.
-  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few specks
-  circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it sinks towards the
-  pool and comes apart (`RiftPackage`): a glowing edge winds up round it, and behind the edge its walls break into small
-  cubes of Gloam that stream off in a spiral, circle over the pool, glow near its middle and are swallowed there.
-  Streaks (`gloam_comet`), most of them in shades of violet and one in five in colour, race in with them low over the
-  pool, and rings close in on the middle; after the last cube a coloured ring runs out. Arriving, the cubes spiral out
-  of the middle with streaks (`gloam_jet`) and build the package from the bottom up. A package that falls in goes on
-  from where it was in the air, one from a belt or funnel slides in over the rim.
+  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
+  and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
+  taken out. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then the pool
+  swallows it (`RiftPassing`): a ring of Gloam with three arms rises round it (`RiftWave`), lit from the inside, closes
+  over it and sinks back, and a coloured ring runs out. Arriving, the package is pushed up dark under a hill of Gloam
+  that opens and runs off to the rim, then the Gloam drains from it. A package that falls in goes on from where it was
+  in the air, one from a belt or funnel slides in over the rim. The dark on the package and the light in the pool are
+  shaders (`shaders/core/rift_package`, `rift_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn

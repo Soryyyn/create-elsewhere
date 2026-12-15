@@ -101,10 +101,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.client.particle.GloamPullParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_COMET,
-            sprites -> new io.github.soryyyn.elsewhere.client.particle.GloamCometParticle.Provider(sprites, false));
-        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_JET,
-            sprites -> new io.github.soryyyn.elsewhere.client.particle.GloamCometParticle.Provider(sprites, true));
+            io.github.soryyyn.elsewhere.client.particle.GloamCometParticle.Provider::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the Gloam, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,
