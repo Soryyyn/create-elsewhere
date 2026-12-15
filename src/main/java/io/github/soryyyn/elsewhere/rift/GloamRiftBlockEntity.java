@@ -11,12 +11,15 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,8 +39,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A Gloam Rift, kept by the front block of its nine. While it is open it burns
- * {@link ElsewhereConfig#RIFT_UPKEEP_MB} of Gloam a second and, if it sends, passes one waiting package every 2 seconds on to a
- * Rift on its channel, in any dimension ({@link RiftDirectory}). A redstone signal, an empty tank or two empty
+ * {@link ElsewhereConfig#RIFT_UPKEEP_MB} of Gloam a second and, if it sends, passes one waiting package every 2 seconds on
+ * to a Rift on its channel, in any dimension ({@link RiftDirectory}). A redstone signal, an empty tank or two empty
  * frequency slots close it.
  *
  * <p>A send loads the receiver's chunk for a few seconds; the stack only leaves once the receiver is there and takes
@@ -79,6 +82,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     private ItemStack passing = ItemStack.EMPTY;
     private boolean passingIn;
     private int passes;
+    private @Nullable RiftLanding landing;
+    private int landings;
 
     public GloamRiftBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.GLOAM_RIFT, pos, state);
@@ -94,7 +99,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         mode = new RiftModeBehaviour(this);
         mode.withCallback(value -> settingsChanged());
         behaviours.add(mode);
-        behaviours.add(new DirectBeltInputBehaviour(this));
+        behaviours.add(new DirectBeltInputBehaviour(this).setInsertionHandler((item, side, simulate) ->
+            insert(worldPosition, item.stack, side, simulate)));
     }
 
     @Override
@@ -233,16 +239,36 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     }
 
     /**
-     * Draws a package that lies in the open pool to the middle and takes it in. Weighted Ejectors need this: a package
-     * they throw looks for its target in a random direction and mostly lands as an entity instead.
+     * Takes in a package that falls into the open pool. Weighted Ejectors need this: a package they throw looks for its
+     * target in a random direction and mostly lands as an entity instead.
      */
     void swallow(PackageEntity box) {
-        Vec3 pool = Vec3.atBottomCenterOf(center()).add(0, GloamRiftShapes.POOL_HEIGHT / 16, 0);
-        boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16;
-        if (box.isRemoved() || onRim || !status.isOpen() || inventory.countSpace(box.box, 1) == 0)
+        boolean onRim = box.getY() >= center().getY() + GloamRiftShapes.RIM_HEIGHT / 16 && box.onGround();
+        if (box.isRemoved() || onRim || !status.isOpen() || inventory.insertExist(box.box) == 0)
             return;
-        if (PackageEntity.centerPackage(box, pool) && inventory.insertExist(box.box) > 0)
-            box.discard();
+        land(new RiftLanding(box.getId(), box.box.copy(), box.position().subtract(Vec3.atLowerCornerOf(center())),
+            box.getDeltaMovement(), box.getYRot()));
+        box.discard();
+    }
+
+    /** What belts and ejectors put in at {@code block}. From above it falls into the pool there. */
+    ItemStack insert(BlockPos block, ItemStack stack, Direction side, boolean simulate) {
+        int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
+        if (count > 0 && !simulate && side == Direction.UP)
+            land(new RiftLanding(-1, stack.copyWithCount(1), Vec3.atLowerCornerOf(block.subtract(center()))
+                .add(0.5, 1, 0.5), new Vec3(0, -0.3, 0), 0));
+        return stack.copyWithCount(stack.getCount() - count);
+    }
+
+    /** Sent at once and not with the next sync: the entity's removal is, and nothing would be there in between. */
+    private void land(RiftLanding landing) {
+        this.landing = landing;
+        landings++;
+        if (!(level instanceof ServerLevel server))
+            return;
+        level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
+        for (ServerPlayer player : PlayerLookup.tracking(server, worldPosition))
+            player.connection.send(getUpdatePacket());
     }
 
     private void blocked(Status status) {
@@ -342,6 +368,15 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         return passes;
     }
 
+    /** The last package that fell into the pool; {@link #landings} tells when there is a new one. */
+    public @Nullable RiftLanding landing() {
+        return landing;
+    }
+
+    public int landings() {
+        return landings;
+    }
+
     /** Gives the player everything that arrived. */
     public InteractionResult takeArrived(Player player) {
         if (player.isSpectator() || inventory.count(false) == 0)
@@ -412,6 +447,9 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         if (clientPacket) {
             view.putInt("Receivers", receivers);
             view.putInt("Passes", passes);
+            view.putInt("Landings", landings);
+            if (landing != null)
+                view.store("Landing", RiftLanding.CODEC, landing);
             view.putBoolean("PassingIn", passingIn);
             if (!passing.isEmpty())
                 view.store("Passing", ItemStack.CODEC, passing);
@@ -433,6 +471,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         if (clientPacket) {
             receivers = view.getIntOr("Receivers", 0);
             passes = view.getIntOr("Passes", 0);
+            landings = view.getIntOr("Landings", 0);
+            landing = view.read("Landing", RiftLanding.CODEC).orElse(null);
             passingIn = view.getBooleanOr("PassingIn", false);
             passing = view.read("Passing", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }

@@ -30,7 +30,8 @@ import org.jspecify.annotations.Nullable;
 public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEntity, GloamRiftRenderer.State> {
     private static final PartialModel RIPPLE = PartialModel.of(CreateElsewhere.asResource("block/gloam_rift/ripple"));
     private static final int RIPPLE_START = 0xFF48548A, RIPPLE_END = 0xFF151026;
-    private static final float PACKAGE_SIZE = 0.72f;
+    /** Of a hovering package, next to one lying in the world. */
+    static final float PACKAGE_SIZE = 0.72f;
     /** Turns the brown of cardboard into the pool's colour. */
     private static final int GLOAM_TINT = 0xFF1B1958;
 
@@ -64,7 +65,7 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         int light = LightCoordsUtil.getLightCoords(rift.getLevel(), center.above());
         float ripple = effects.ripple(partialTick);
         if (ripple >= 0)
-            state.parts.add(ripple(rift, middle, ripple));
+            state.parts.add(ripple(rift, middle, effects.rippleFrom(), ripple));
         for (RiftEffects.Pose pose : effects.poses(partialTick)) {
             PartialModel box = AllPartialModels.PACKAGES.get(BuiltInRegistries.ITEM.getKey(pose.stack().getItem()));
             if (box != null)
@@ -77,8 +78,10 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         RiftEffects.Pose pose, int light) {
         float size = PACKAGE_SIZE * pose.size();
         return CachedBuffers.partial(box, rift.getBlockState())
-            .translate((float) middle.x, pose.height() / 16, (float) middle.z)
-            .rotateY(pose.turn() * Mth.DEG_TO_RAD).scale(size, size, size)
+            .translate((float) (middle.x + pose.pos().x / 16), (float) pose.pos().y / 16,
+                (float) (middle.z + pose.pos().z / 16))
+            .rotateY(pose.turn() * Mth.DEG_TO_RAD).rotateX(pose.lean() * Mth.DEG_TO_RAD)
+            .scale(size, size * pose.stretch(), size)
             .translate(-0.5f, -PackageItem.getHeight(pose.stack()) / 2, -0.5f)
             .color(ARGB.srgbLerp(pose.gloam(), -1, GLOAM_TINT))
             .light(LightCoordsUtil.pack(Mth.lerpInt(pose.gloam(), LightCoordsUtil.block(light), 15),
@@ -86,12 +89,13 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
             .extractRenderState();
     }
 
-    /** A ring growing from the middle to the rim, fading into the pool's colour. */
-    private static SuperByteBufferRenderState ripple(GloamRiftBlockEntity rift, Vec3 middle, float run) {
+    /** A ring growing from where something went in to the rim, fading into the pool's colour. */
+    private static SuperByteBufferRenderState ripple(GloamRiftBlockEntity rift, Vec3 middle, Vec3 from, float run) {
         float size = Mth.lerp(1 - (1 - run) * (1 - run), 0.2f, 1);
         int colour = ARGB.srgbLerp(run, RIPPLE_START, RIPPLE_END);
         return CachedBuffers.partial(RIPPLE, rift.getBlockState())
-            .translate((float) middle.x, 0, (float) middle.z).scale(size, 1, size).translate(-0.5f, 0, -0.5f)
+            .translate((float) (middle.x + from.x / 16 * (1 - size)), 0, (float) (middle.z + from.z / 16 * (1 - size)))
+            .scale(size, 1, size).translate(-0.5f, 0, -0.5f)
             .color(colour).disableDiffuse().light(LightCoordsUtil.FULL_BRIGHT).extractRenderState();
     }
 

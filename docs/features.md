@@ -154,8 +154,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   show what it does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few
   specks circle down into its middle. A package hovers over it until it is sent
-  or taken out. Sent, it spins, shrinks and takes on the pool's colour until it is gone; arriving, the same backwards.
-  A ripple runs over the pool each time.
+  or taken out. Sent, the pool draws it round the middle: it spins, leans, shrinks and takes on the pool's colour until
+  it is gone. Arriving, the same backwards. One that falls in goes on from where it hit, with a ripple and a small
+  splash of specks.
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
