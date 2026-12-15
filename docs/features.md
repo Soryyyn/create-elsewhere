@@ -154,12 +154,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
   for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly and a few specks
-  circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it circles over the pool
-  and is sucked down into the middle: its bottom goes first, so it is pulled long and twisted as it shrinks
-  (`WarpedPackage`), and it takes on the pool's colour. Streaks (`gloam_comet`), most of them in shades of violet and one in five
-  in colour, race in with it low over the pool, rings close in on the middle, and where it goes under a coloured ring
-  runs out. Arriving, the same backwards, with streaks running out (`gloam_jet`). A package that falls in goes on from
-  where it was in the air, one from a belt or funnel slides in over the rim.
+  circle down into its middle. A package hovers over it until it is sent or taken out. Sent, it sinks towards the
+  pool and comes apart (`RiftPackage`): a glowing edge winds up round it, and behind the edge its walls break into small
+  cubes of Gloam that stream off in a spiral, circle over the pool, glow near its middle and are swallowed there.
+  Streaks (`gloam_comet`), most of them in shades of violet and one in five in colour, race in with them low over the
+  pool, and rings close in on the middle; after the last cube a coloured ring runs out. Arriving, the cubes spiral out
+  of the middle with streaks (`gloam_jet`) and build the package from the bottom up. A package that falls in goes on
+  from where it was in the air, one from a belt or funnel slides in over the rim.
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
