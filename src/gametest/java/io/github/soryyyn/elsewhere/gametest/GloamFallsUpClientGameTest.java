@@ -234,7 +234,8 @@ public class GloamFallsUpClientGameTest implements FabricClientGameTest {
                 s.overworld().setBlockAndUpdate(over, thin);
             });
             context.waitTicks(60);
-            server.runOnServer(s -> s.overworld().setBlockAndUpdate(again, Blocks.AIR.defaultBlockState()));
+            // as Create's Hose Pulley takes a block away: without telling the block
+            server.runOnServer(s -> s.overworld().setBlock(again, Blocks.AIR.defaultBlockState(), 2 | 16));
             context.waitTicks(5);
             server.runOnServer(s -> {
                 place(s.overworld(), again, ElsewhereFluids.GLOAM);

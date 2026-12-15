@@ -28,22 +28,16 @@ public class GloamBlock extends FluidBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
         super.onPlace(state, level, pos, oldState, moved);
-        if (!(level instanceof ServerLevel server) || !GloamFluid.openSky(server, pos))
+        if (!(level instanceof ServerLevel server))
             return;
-        boolean pouredOverFlowing = state.getFluidState().isSource() && oldState.is(this)
-            && !oldState.getFluidState().isSource();
-        if (pouredOverFlowing)
+        boolean pouredOverFlowing = state.getFluidState().isSource() && !oldState.getFluidState().isSource();
+        if (!oldState.is(this) || pouredOverFlowing)
             stopTimer(server, pos);
-        server.scheduleTick(pos, this, LIFETIME);
+        if (GloamFluid.openSky(server, pos))
+            server.scheduleTick(pos, this, LIFETIME);
     }
 
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        super.affectNeighborsAfterRemoval(state, level, pos, moved);
-        stopTimer(level, pos);
-    }
-
-    /** A scheduled tick outlives its block: the next Gloam poured here would get what is left of this one's time. */
+    /** A scheduled tick outlives its block: Gloam poured here again would get what is left of the old one's time. */
     private void stopTimer(ServerLevel level, BlockPos pos) {
         if (level.getBlockTicks().hasScheduledTick(pos, this))
             level.getBlockTicks().clearArea(new BoundingBox(pos));
