@@ -23,13 +23,21 @@ public class ElsewherePonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
-        // no scenes for now: the mechanics still change
+        PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
+        items.forComponents(ElsewhereItems.GLOAM_RIFT)
+            .addStoryBoard("gloam_rift_opening", GloamRiftScenes::opening)
+            .addStoryBoard("gloam_rift_feeding", GloamRiftScenes::feeding)
+            .addStoryBoard("gloam_rift_falling", GloamRiftScenes::falling)
+            .addStoryBoard("gloam_rift_dimensions", GloamRiftScenes::dimensions)
+            .addStoryBoard("gloam_rift_many", GloamRiftScenes::sharing)
+            .addStoryBoard("gloam_rift_many", GloamRiftScenes::linking);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.BUZZER);
+        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.BUZZER)
+            .add(ElsewhereItems.GLOAM_RIFT);
     }
 
     private static Identifier id(ItemLike item) {

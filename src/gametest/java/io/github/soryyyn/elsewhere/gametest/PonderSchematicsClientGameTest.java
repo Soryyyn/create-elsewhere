@@ -1,7 +1,16 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
+import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
+import io.github.soryyyn.elsewhere.rift.RiftDirection;
+import io.github.soryyyn.elsewhere.rift.RiftSplit;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -21,6 +30,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,8 +59,12 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
-        // no scenes for now: add a schematic here for each new scene
-        List<Schematic> schematics = List.of();
+        List<Schematic> schematics = List.of(
+            new Schematic("gloam_rift_opening", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftOpening),
+            new Schematic("gloam_rift_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftFeeding),
+            new Schematic("gloam_rift_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::riftFalling),
+            new Schematic("gloam_rift_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::riftDimensions),
+            new Schematic("gloam_rift_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftMany));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -57,7 +72,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 Schematic schematic = schematics.get(i);
                 BlockPos origin = new BlockPos(i * 20, Y, 0);
                 server.runOnServer(s -> schematic.build().accept(s.overworld(), origin));
-                context.waitTicks(30);
+                context.waitTicks(100);
                 server.runOnServer(s -> {
                     ServerLevel level = s.overworld();
                     save(level, origin, schematic);
@@ -100,6 +115,84 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             throw new UncheckedIOException(e);
         }
         LOGGER.info("Ponder schematic {} written", path);
+    }
+
+    private static void riftOpening(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        rift(level, origin.offset(6, 1, 2));
+        rift(level, origin.offset(2, 1, 6));
+    }
+
+    private static void riftFeeding(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        open(rift(level, origin.offset(6, 1, 2)), RiftDirection.SEND);
+        open(rift(level, origin.offset(3, 1, 6)), RiftDirection.RECEIVE);
+        BlockPos belt = origin.offset(6, 1, 8);
+        for (BlockPos end : List.of(belt, belt.north(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        BeltConnectorItem.createBelts(level, belt, belt.north(4));
+        motor(level, belt.east(), Direction.WEST, 32);
+        BlockPos ejector = origin.offset(1, 1, 2);
+        level.setBlockAndUpdate(ejector, AllBlocks.WEIGHTED_EJECTOR.defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        ((EjectorBlockEntity) level.getBlockEntity(ejector)).setTarget(5, 0);
+        motor(level, ejector.north(), Direction.SOUTH, 64);
+    }
+
+    private static void riftFalling(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        open(rift(level, origin.offset(4, 5, 4)), RiftDirection.RECEIVE);
+        for (int y = 1; y <= 4; y++)
+            for (BlockPos post : List.of(origin.offset(3, y, 5), origin.offset(5, y, 3)))
+                level.setBlockAndUpdate(post, AllBlocks.METAL_GIRDER.defaultBlockState());
+        BlockPos belt = origin.offset(4, 1, 4);
+        for (BlockPos end : List.of(belt, belt.west(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        BeltConnectorItem.createBelts(level, belt, belt.west(4));
+        motor(level, belt.south(), Direction.NORTH, -32);
+    }
+
+    private static void riftDimensions(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        open(rift(level, origin.offset(4, 1, 2)), RiftDirection.SEND);
+        open(rift(level, origin.offset(2, 4, 5)), RiftDirection.RECEIVE);
+        BlockPos belt = origin.offset(2, 1, 5);
+        for (BlockPos end : List.of(belt, belt.north(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        BeltConnectorItem.createBelts(level, belt, belt.north(4));
+        motor(level, belt.east(), Direction.WEST, 32);
+    }
+
+    private static void riftMany(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        open(rift(level, origin.offset(7, 1, 1)), RiftDirection.SEND);
+        for (BlockPos middle : List.of(origin.offset(1, 1, 1), origin.offset(1, 1, 7), origin.offset(7, 1, 5)))
+            open(rift(level, middle), RiftDirection.RECEIVE);
+        level.setBlockAndUpdate(origin.offset(1, 1, 5), Blocks.LEVER.defaultBlockState()
+            .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+    }
+
+    /** A Rift facing north with its middle there. */
+    private static GloamRiftBlockEntity rift(ServerLevel level, BlockPos middle) {
+        level.setBlockAndUpdate(middle.north(), ElsewhereBlocks.GLOAM_RIFT.defaultBlockState()
+            .setValue(GloamRiftBlock.FACING, Direction.NORTH));
+        return (GloamRiftBlockEntity) level.getBlockEntity(middle.north());
+    }
+
+    private static void open(GloamRiftBlockEntity rift, RiftDirection direction) {
+        rift.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
+        rift.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
+        rift.mode().set(direction, RiftSplit.ROUND_ROBIN);
+        rift.gloam().fill(ElsewhereConfig.RIFT_TANK_MB);
+    }
+
+    private static void motor(ServerLevel level, BlockPos pos, Direction facing, int speed) {
+        level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, facing));
+        ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(speed);
     }
 
     private static Block block(String id) {
