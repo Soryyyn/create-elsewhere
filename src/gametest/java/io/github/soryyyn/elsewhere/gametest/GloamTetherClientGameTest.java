@@ -431,7 +431,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             tether.use(player(s).level(), player(s), InteractionHand.MAIN_HAND);
         });
         waitUntilClient(context, mc -> screen(mc) != null
-            && screen(mc).status().equals(DeliverToMe.key(GulletReach.Problem.NOT_LOADED)), 60,
+            && DeliverToMe.key(GulletReach.Problem.NOT_LOADED).equals(screen(mc).status()), 60,
             "the order screen says that the base isn't loaded");
         context.waitTicks(100);
         context.takeScreenshot("gloam_tether_not_loaded");
@@ -451,7 +451,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("gloam_tether_order");
         check(context.computeOnClient(mc -> screen(mc).send()), "the order goes out");
-        waitUntilClient(context, mc -> screen(mc).status().equals("create_elsewhere.tether.result.ordered"), 60,
+        waitUntilClient(context, mc -> "create_elsewhere.tether.result.ordered".equals(screen(mc).status()), 60,
             "and the screen says so");
         context.runOnClient(mc -> mc.gui.setScreen(null));
         waitUntil(context, server, s -> shown(s).size() == 1, 400, "and comes to the Nether");

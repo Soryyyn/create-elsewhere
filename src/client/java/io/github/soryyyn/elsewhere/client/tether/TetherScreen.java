@@ -179,24 +179,20 @@ public class TetherScreen extends Screen {
         return TetherStock.canOrder(state) ? null : DeliverToMe.key(problem());
     }
 
-    /** What came of the last order, else what stops one or that one can come. Its text in the corner is {@code .short}. */
-    public String status() {
+    /** What came of the last order, else what stops one, or null. Its text in the corner is {@code .short}. */
+    public @Nullable String status() {
         if (result != TetherNetwork.Result.NONE)
             return "create_elsewhere.tether.result." + result.name().toLowerCase(Locale.ROOT);
-        String blocked = blocked();
-        return blocked == null ? DeliverToMe.key(GulletReach.Problem.NONE) : blocked;
+        return blocked();
     }
 
     private ChatFormatting statusColour() {
-        return switch (result) {
-            case ORDERED -> ChatFormatting.GREEN;
-            case NONE -> blocked() == null ? ChatFormatting.GREEN : ChatFormatting.RED;
-            default -> ChatFormatting.RED;
-        };
+        return result == TetherNetwork.Result.ORDERED ? ChatFormatting.GREEN : ChatFormatting.RED;
     }
 
     private Component brief() {
-        return Component.translatable(status() + ".short").withStyle(statusColour());
+        String status = status();
+        return status == null ? Component.empty() : Component.translatable(status + ".short").withStyle(statusColour());
     }
 
     private boolean canSend() {

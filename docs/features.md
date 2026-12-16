@@ -148,7 +148,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
   time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
   it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
-  show what it does or waits for.
+  show what it does or waits for, and nothing while it is just open.
   Whoever holds a Gullet sees a see-through one where it would go (`GulletPreview`). It is red if it doesn't fit, with a box
   round each block that is in the way.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
@@ -181,8 +181,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     a Stock Link next to a Gullet on one of the links, all together, and Send to me orders from it. Use adds to the order,
     Attack takes away. What that packager packs, the Gullet takes by itself; other packagers on the network need a belt to
     the Gullet. Items no Gullet can bring are greyed out with the reason (it only receives, is not loaded, is closed by redstone or
-    has no Gloam). Networks locked by someone else are left out. The corner says whether a Gullet can bring something and what came
-    of an order.
+    has no Gloam). Networks locked by someone else are left out. The corner says what stops an order and what came of the
+    last one.
   - **Loading:** the Tether never loads chunks, that is up to the players. Ordering and delivery work from any distance, but
     only while the Gullet, its packagers and their Stock Links are loaded. If the Gullet isn't, the order screen and the
     stock ticker say so, and packages wait in it until it is loaded again.

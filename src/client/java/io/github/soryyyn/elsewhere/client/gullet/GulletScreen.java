@@ -141,7 +141,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics, int mx, int my) {
         graphics.text(font, title, titleLabelX, titleLabelY, TITLE, false);
         GloamGulletBlockEntity gullet = gullet();
-        if (gullet != null) {
+        if (gullet != null && gullet.status() != Status.IDLE) {
             Component status = brief(gullet.status());
             graphics.text(font, status, statusX(status), titleLabelY, 0xFFFFFFFF, false);
         }
@@ -172,7 +172,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
         super.extractTooltip(graphics, mx, my);
         GloamGulletBlockEntity gullet = gullet();
         List<Component> lines = new ArrayList<>();
-        if (gullet != null) {
+        if (gullet != null && gullet.status() != Status.IDLE) {
             int x = statusX(brief(gullet.status()));
             if (isHovering(x, titleLabelY, WIDTH - 10 - x, 8, mx, my))
                 lines.add(GulletNames.status(gullet).withStyle(GulletNames.colour(gullet.status())));
