@@ -27,14 +27,13 @@ public class AbyssalPulleyTooltipBehaviour extends KineticTooltipBehaviour<Abyss
         lang().translate("goggles.abyssal_pulley").forGoggles(tooltip);
         Status status = pulley.status();
         if (status == Status.DRAWING)
-            lang().translate("goggles.abyssal_pulley.drawing", String.format(Locale.ROOT, "%.1f", pulley.rate()))
-                .style(ChatFormatting.GREEN).forGoggles(tooltip, 1);
+            lang().translate("goggles.abyssal_pulley.drawing", String.format(Locale.ROOT, "%.1f", pulley.rate())).forGoggles(tooltip, 1);
         else
             lang().translate("goggles.abyssal_pulley." + status.name().toLowerCase(Locale.ROOT))
-                .style(status == Status.LOWERING || status == Status.RAISING ? ChatFormatting.GOLD : ChatFormatting.RED)
+                .style(status == Status.LOWERING || status == Status.RAISING ? ChatFormatting.WHITE : ChatFormatting.RED)
                 .forGoggles(tooltip, 1);
         lang().translate("goggles.abyssal_pulley.tank", pulley.tank().millibuckets(),
-            ElsewhereConfig.ABYSSAL_PULLEY_TANK_MB).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+            ElsewhereConfig.ABYSSAL_PULLEY_TANK_MB).forGoggles(tooltip, 1);
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         return true;
     }

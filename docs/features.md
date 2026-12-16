@@ -164,7 +164,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
   time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
   it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
-  show what it does or waits for.
+  show what it does or waits for, and nothing while it is just open.
   Whoever holds a Gullet sees a see-through one where it would go (`GulletPreview`). It is red if it doesn't fit, with a box
   round each block that is in the way.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks

@@ -23,18 +23,16 @@ public class CloningChamberTooltipBehaviour extends KineticTooltipBehaviour<Clon
         CloningChamberBlockEntity chamber = blockEntity;
         lang().translate("goggles.cloning_chamber").forGoggles(tooltip);
         if (chamber.mob() == null) {
-            lang().translate("goggles.cloning_chamber.no_mob").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
+            lang().translate("goggles.cloning_chamber.no_mob").forGoggles(tooltip, 1);
         } else {
-            lang().translate("goggles.cloning_chamber.mob", chamber.mob().getDescription())
-                .style(ChatFormatting.GREEN).forGoggles(tooltip, 1);
+            lang().translate("goggles.cloning_chamber.mob", chamber.mob().getDescription()).forGoggles(tooltip, 1);
             lang().translate("goggles.cloning_chamber.gloam", chamber.tank().millibuckets(),
-                CloningChamberBlockEntity.CAPACITY_MB).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+                CloningChamberBlockEntity.CAPACITY_MB).forGoggles(tooltip, 1);
             CloningChamberBlockEntity.Status status = chamber.status();
             if (status == CloningChamberBlockEntity.Status.GROWING)
-                lang().translate("goggles.cloning_chamber.growing", Math.max(0, chamber.secondsLeft()))
-                    .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+                lang().translate("goggles.cloning_chamber.growing", Math.max(0, chamber.secondsLeft())).forGoggles(tooltip, 1);
             else if (status == CloningChamberBlockEntity.Status.BUBBLING)
-                lang().translate("goggles.cloning_chamber.bubbling").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+                lang().translate("goggles.cloning_chamber.bubbling").forGoggles(tooltip, 1);
             else if (status == CloningChamberBlockEntity.Status.NO_GLOAM)
                 lang().translate("goggles.cloning_chamber.no_gloam", chamber.gloamNeeded(), chamber.batch())
                     .style(ChatFormatting.RED).forGoggles(tooltip, 1);
