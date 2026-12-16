@@ -152,14 +152,6 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         return left;
     }
 
-    /** Whether every arrived slot holds something. */
-    public boolean isFull() {
-        for (int slot = ARRIVED; slot < SIZE; slot++)
-            if (getItem(slot).isEmpty())
-                return false;
-        return true;
-    }
-
     public int count(boolean waiting) {
         int count = 0;
         for (int slot = waiting ? WAITING : ARRIVED; slot < (waiting ? ARRIVED : SIZE); slot++)

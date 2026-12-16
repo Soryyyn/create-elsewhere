@@ -20,8 +20,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every Gloam Gullet in every dimension, so a sender finds receivers that aren't loaded. Gullets keep their own entry up to
- * date while loaded and take it out when they're broken.
+ * Every Gloam Gullet in every dimension, also those that aren't loaded. Gullets keep their own entry up to date
+ * while loaded and take it out when they're broken.
  */
 public class GulletDirectory extends SavedData {
     /**
@@ -29,19 +29,17 @@ public class GulletDirectory extends SavedData {
      *
      * @param address  which packages it takes; blank for all that are sent on its channel
      * @param status   {@code IDLE} when it was open, else what closed it
-     * @param full     whether every slot for what arrives held something
      * @param networks the stock networks of the packagers next to it
      * @param players  who the waiting packages for players are for
      */
     public record Entry(GlobalPos pos, GulletChannel channel, String address, Status status, GulletDirection direction,
-                        boolean full, List<UUID> networks, List<String> players) {
+                        List<UUID> networks, List<String> players) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             GulletChannel.CODEC.fieldOf("channel").forGetter(Entry::channel),
             Codec.STRING.optionalFieldOf("address", "").forGetter(Entry::address),
             Codec.STRING.xmap(Status::valueOf, Status::name).fieldOf("status").forGetter(Entry::status),
             Codec.STRING.xmap(GulletDirection::valueOf, GulletDirection::name).fieldOf("direction").forGetter(Entry::direction),
-            Codec.BOOL.fieldOf("full").forGetter(Entry::full),
             UUIDUtil.CODEC.listOf().fieldOf("networks").forGetter(Entry::networks),
             Codec.STRING.listOf().fieldOf("players").forGetter(Entry::players)
         ).apply(i, Entry::new));
@@ -57,8 +55,7 @@ public class GulletDirectory extends SavedData {
 
         /** Whether it runs. Nothing here loads it: keeping it loaded is up to the players. */
         public boolean isLoaded(MinecraftServer server) {
-            ServerLevel level = server.getLevel(pos.dimension());
-            return level != null && level.shouldTickBlocksAt(pos.pos());
+            return GulletDirectory.isLoaded(server, pos);
         }
 
         /** Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts. */
@@ -85,6 +82,12 @@ public class GulletDirectory extends SavedData {
 
     public static GulletDirectory get(MinecraftServer server) {
         return server.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    /** The chunk gets its ticking ticket before it is there, and looking into it then makes the server wait for it. */
+    static boolean isLoaded(MinecraftServer server, GlobalPos pos) {
+        ServerLevel level = server.getLevel(pos.dimension());
+        return level != null && level.shouldTickBlocksAt(pos.pos()) && GloamGulletBlockEntity.isReady(level, pos);
     }
 
     public void update(Entry entry) {

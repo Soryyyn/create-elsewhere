@@ -41,7 +41,7 @@ final class GulletNames {
 
     static ChatFormatting colour(Status status) {
         return switch (status) {
-            case IDLE, SENDING, WAKING -> ChatFormatting.WHITE;
+            case IDLE, SENDING -> ChatFormatting.WHITE;
             default -> ChatFormatting.RED;
         };
     }
