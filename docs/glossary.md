@@ -15,11 +15,13 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gloam           | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. Drones burn it, the Cloning Chamber grows copies from it.   |
 | Gloam copy      | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                     |
 | Gloam Drone     | A drone (the vanilla bee's shape in brass and andesite) that flies one stack between ports and to players.                                        |
+| Gloam Gullet    | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                        |
 | Gloam Syringe   | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                          |
 | Slime Sheet     | A slimeball pressed flat. Part of the Empty Gel Cube.                                                                                             |
-| address         | A Droneport's name; packages addressed to it go there. `@PlayerName` sends to a player.                                                           |
+| address         | A Droneport's or Gloam Gullet's name; packages addressed to it go there. `@PlayerName` sends to a player.                                         |
 | blocked hatch   | A block on a Droneport's hatch: the port sends and takes nothing.                                                                                 |
 | coat            | How a drone looks in a dimension: brass in the Overworld, red-hot brass in the Nether, purpur in the End. It changes coat going through a portal. |
+| link            | The two items in a Gloam Gullet's screen. Gullets with the same two send only to each other. `GulletChannel` in the code.                         |
 | network         | The Stock Link network of the packager next to a Droneport.                                                                                       |
 | sample          | One poke of a mob with the Gloam Syringe. Each mob gives one.                                                                                     |
 | section         | A group of features around one theme, with its own creative tab banner: Droneworks, Elsewhere.                                                    |

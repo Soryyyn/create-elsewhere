@@ -1,0 +1,71 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_elsewhere:block/gloam_gullet",
+    "rim": "create_elsewhere:block/gloam_gullet",
+    "pool": "create_elsewhere:block/gloam_gullet_pool_closed"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        10,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pool",
+          "uv": [
+            10.667,
+            5.333,
+            14.0,
+            10.667
+          ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            10.667,
+            10.667,
+            14.0,
+            5.333
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#rim"
+        },
+        "down": {
+          "texture": "#rim",
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#rim"
+        },
+        "east": {
+          "texture": "#rim",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
+import io.github.soryyyn.elsewhere.gullet.GulletDirection;
+import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,6 +29,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,8 +58,12 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
-        // no scenes for now: add a schematic here for each new scene
-        List<Schematic> schematics = List.of();
+        List<Schematic> schematics = List.of(
+            new Schematic("gloam_gullet_opening", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletOpening),
+            new Schematic("gloam_gullet_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletFeeding),
+            new Schematic("gloam_gullet_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::gulletFalling),
+            new Schematic("gloam_gullet_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::gulletDimensions),
+            new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -57,7 +71,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 Schematic schematic = schematics.get(i);
                 BlockPos origin = new BlockPos(i * 20, Y, 0);
                 server.runOnServer(s -> schematic.build().accept(s.overworld(), origin));
-                context.waitTicks(30);
+                context.waitTicks(100);
                 server.runOnServer(s -> {
                     ServerLevel level = s.overworld();
                     save(level, origin, schematic);
@@ -100,6 +114,84 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             throw new UncheckedIOException(e);
         }
         LOGGER.info("Ponder schematic {} written", path);
+    }
+
+    private static void gulletOpening(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        gullet(level, origin.offset(6, 1, 2));
+        gullet(level, origin.offset(2, 1, 6));
+    }
+
+    private static void gulletFeeding(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        open(gullet(level, origin.offset(6, 1, 2)), GulletDirection.SEND);
+        open(gullet(level, origin.offset(3, 1, 6)), GulletDirection.RECEIVE);
+        BlockPos belt = origin.offset(6, 1, 8);
+        for (BlockPos end : List.of(belt, belt.north(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        BeltConnectorItem.createBelts(level, belt, belt.north(4));
+        motor(level, belt.east(), Direction.WEST, 32);
+        BlockPos ejector = origin.offset(1, 1, 2);
+        level.setBlockAndUpdate(ejector, AllBlocks.WEIGHTED_EJECTOR.defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        ((EjectorBlockEntity) level.getBlockEntity(ejector)).setTarget(5, 0);
+        motor(level, ejector.north(), Direction.SOUTH, 64);
+    }
+
+    private static void gulletFalling(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        open(gullet(level, origin.offset(4, 5, 4)), GulletDirection.RECEIVE);
+        for (int y = 1; y <= 4; y++)
+            for (BlockPos post : List.of(origin.offset(3, y, 5), origin.offset(5, y, 3)))
+                level.setBlockAndUpdate(post, AllBlocks.METAL_GIRDER.defaultBlockState());
+        BlockPos belt = origin.offset(4, 1, 4);
+        for (BlockPos end : List.of(belt, belt.west(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        BeltConnectorItem.createBelts(level, belt, belt.west(4));
+        motor(level, belt.south(), Direction.NORTH, -32);
+    }
+
+    private static void gulletDimensions(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        open(gullet(level, origin.offset(4, 1, 2)), GulletDirection.SEND);
+        open(gullet(level, origin.offset(2, 4, 5)), GulletDirection.RECEIVE);
+        BlockPos belt = origin.offset(2, 1, 5);
+        for (BlockPos end : List.of(belt, belt.north(4)))
+            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        BeltConnectorItem.createBelts(level, belt, belt.north(4));
+        motor(level, belt.east(), Direction.WEST, 32);
+    }
+
+    private static void gulletMany(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        open(gullet(level, origin.offset(7, 1, 1)), GulletDirection.SEND);
+        for (BlockPos middle : List.of(origin.offset(1, 1, 1), origin.offset(1, 1, 7), origin.offset(7, 1, 5)))
+            open(gullet(level, middle), GulletDirection.RECEIVE);
+        level.setBlockAndUpdate(origin.offset(1, 1, 5), Blocks.LEVER.defaultBlockState()
+            .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+    }
+
+    /** A Gullet facing north with its middle there. */
+    private static GloamGulletBlockEntity gullet(ServerLevel level, BlockPos middle) {
+        level.setBlockAndUpdate(middle.north(), ElsewhereBlocks.GLOAM_GULLET.defaultBlockState()
+            .setValue(GloamGulletBlock.FACING, Direction.NORTH));
+        return (GloamGulletBlockEntity) level.getBlockEntity(middle.north());
+    }
+
+    private static void open(GloamGulletBlockEntity gullet, GulletDirection direction) {
+        gullet.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
+        gullet.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
+        gullet.setMode(direction, GulletSplit.ROUND_ROBIN);
+        gullet.activate();
+    }
+
+    private static void motor(ServerLevel level, BlockPos pos, Direction facing, int speed) {
+        level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, facing));
+        ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(speed);
     }
 
     private static Block block(String id) {

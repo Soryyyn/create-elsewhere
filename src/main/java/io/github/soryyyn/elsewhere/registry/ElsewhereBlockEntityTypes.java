@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlockEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +23,14 @@ public final class ElsewhereBlockEntityTypes {
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("abyssal_pulley"),
             FabricBlockEntityTypeBuilder.create(io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlockEntity::new,
                 ElsewhereBlocks.ABYSSAL_PULLEY).build());
+
+    public static final BlockEntityType<GloamGulletBlockEntity> GLOAM_GULLET = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_gullet"),
+        FabricBlockEntityTypeBuilder.create(GloamGulletBlockEntity::new, ElsewhereBlocks.GLOAM_GULLET).build());
+
+    public static final BlockEntityType<GloamGulletEdgeBlockEntity> GLOAM_GULLET_EDGE = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_gullet_edge"),
+        FabricBlockEntityTypeBuilder.create(GloamGulletEdgeBlockEntity::new, ElsewhereBlocks.GLOAM_GULLET_EDGE).build());
 
     private ElsewhereBlockEntityTypes() {
     }
