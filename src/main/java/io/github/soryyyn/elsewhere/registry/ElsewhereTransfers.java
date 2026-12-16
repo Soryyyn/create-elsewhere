@@ -10,8 +10,8 @@ import net.minecraft.core.Direction;
 
 /**
  * Exposes the Droneport's slots (packages in, arrived items out) and Gloam, the Cloning Chamber's Gloam and Gel Cube
- * slots, and the Abyssal Pulley's Gloam to Fabric Transfer users (Create Fly itself finds the slots through the
- * blocks' inventory providers).
+ * slots, the Abyssal Pulley's Gloam, and a Gloam Gullet's slots to Fabric Transfer users (Create Fly itself finds the
+ * slots through the blocks' inventory providers).
  */
 public final class ElsewhereTransfers {
     private ElsewhereTransfers() {
@@ -34,5 +34,10 @@ public final class ElsewhereTransfers {
         FluidStorage.SIDED.registerForBlockEntity((pulley, side) -> side == null
                 || io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlock.hasPipeTowards(pulley.getBlockState(), side)
             ? FluidInventoryStorage.of(pulley.tank(), side) : null, ElsewhereBlockEntityTypes.ABYSSAL_PULLEY);
+        ItemStorage.SIDED.registerForBlockEntity((gullet, side) ->
+            ContainerStorage.of(gullet.inventory(side), side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.GLOAM_GULLET);
+        ItemStorage.SIDED.registerForBlockEntity((edge, side) ->
+            ContainerStorage.of(edge.inventory(side), side == null ? Direction.UP : side),
+            ElsewhereBlockEntityTypes.GLOAM_GULLET_EDGE);
     }
 }

@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class ElsewhereBlocks {
     public static final DroneportBlock DRONEPORT = register("droneport", DroneportBlock::new,
@@ -41,6 +44,25 @@ public final class ElsewhereBlocks {
             .strength(3.5F, 1200F)
             .requiresCorrectToolForDrops()
             .noOcclusion());
+
+    /** Sends packages to other Gloam Gullets, in any dimension. The front of nine blocks. */
+    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, gullet());
+
+    /** The other eight blocks of a Gloam Gullet. It has no item. */
+    public static final GloamGulletEdgeBlock GLOAM_GULLET_EDGE = register("gloam_gullet_edge", GloamGulletEdgeBlock::new,
+        gullet().noLootTable());
+
+    private static BlockBehaviour.Properties gullet() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(3.5F, 1200F)
+            .requiresCorrectToolForDrops()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .lightLevel(state -> state.getValue(GloamGulletBlock.OPEN) ? 7 : 0)
+            .isValidSpawn((state, level, pos, type) -> false)
+            .noOcclusion();
+    }
 
     public static void register() {
     }

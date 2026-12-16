@@ -1,10 +1,5 @@
 package io.github.soryyyn.elsewhere.droneport;
 
-import org.jspecify.annotations.Nullable;
-import net.minecraft.server.level.ServerLevel;
-import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.logistics.box.PackageItem;
@@ -34,7 +29,7 @@ public class PortDirectory extends SavedData {
      * when it last ticked.
      */
     public record Entry(GlobalPos pos, String address, boolean accepts, Optional<UUID> network, int drones,
-                        int gloamMb, int capacityMb, Vec3 launchPoint, int waiting, List<GlobalPos> links,
+                        int gloamMb, int capacityMb, Vec3 launchPoint, int waiting,
                         boolean hatchBlocked) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
@@ -46,36 +41,14 @@ public class PortDirectory extends SavedData {
             Codec.INT.optionalFieldOf("capacity", 0).forGetter(Entry::capacityMb),
             Vec3.CODEC.optionalFieldOf("launch", Vec3.ZERO).forGetter(Entry::launchPoint),
             Codec.INT.optionalFieldOf("waiting", 0).forGetter(Entry::waiting),
-            GlobalPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(Entry::links),
             Codec.BOOL.optionalFieldOf("hatch_blocked", false).forGetter(Entry::hatchBlocked)
         ).apply(i, Entry::new));
 
-        static Entry of(DroneportBlockEntity port, @Nullable Entry before) {
+        static Entry of(DroneportBlockEntity port) {
             return new Entry(port.globalPos(), port.ownAddress(), port.acceptsPackages(),
                 Optional.ofNullable(port.network()), port.drones(), port.gloam().millibuckets(),
                 port.gloam().capacityMillibuckets(), port.launchPoint(), port.packagesWaiting(),
-                links(port, before), port.hatchBlocked());
-        }
-
-        /**
-         * Where the blocks on the port's network are (stock links, tickers): the ones loaded now, and the ones seen
-         * before that are unloaded now, so the Buzzer can load them.
-         */
-        private static List<GlobalPos> links(DroneportBlockEntity port, @Nullable Entry before) {
-            UUID network = port.network();
-            if (network == null)
-                return List.of();
-            Set<GlobalPos> links = new LinkedHashSet<>();
-            for (LogisticallyLinkedBehaviour link : LogisticallyLinkedBehaviour.getAllPresent(network, false))
-                if (link.blockEntity.getLevel() != null)
-                    links.add(GlobalPos.of(link.blockEntity.getLevel().dimension(), link.getPos()));
-            if (before != null && network.equals(before.network().orElse(null)) && port.getLevel() != null)
-                for (GlobalPos pos : before.links()) {
-                    ServerLevel level = port.getLevel().getServer().getLevel(pos.dimension());
-                    if (level != null && !level.isLoaded(pos.pos()))
-                        links.add(pos);
-                }
-            return links.stream().limit(MAX_LINKS).toList();
+                port.hatchBlocked());
         }
     }
 
@@ -84,8 +57,6 @@ public class PortDirectory extends SavedData {
     ).apply(i, PortDirectory::new));
     private static final SavedDataType<PortDirectory> TYPE =
         new SavedDataType<>(CreateElsewhere.asResource("ports"), PortDirectory::new, CODEC, null);
-
-    private static final int MAX_LINKS = 64;
 
     private final Map<GlobalPos, Entry> entries = new LinkedHashMap<>();
 
@@ -102,7 +73,7 @@ public class PortDirectory extends SavedData {
 
     /** Records the port (a controller) as it is now. */
     public void update(DroneportBlockEntity port) {
-        Entry entry = Entry.of(port, entries.get(port.globalPos()));
+        Entry entry = Entry.of(port);
         if (!entry.equals(entries.put(entry.pos(), entry)))
             setDirty();
     }

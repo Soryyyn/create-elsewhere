@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.flight;
 
 import net.minecraft.server.MinecraftServer;
+import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.droneport.PortDirectory;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import java.util.UUID;
@@ -18,8 +19,6 @@ import org.jspecify.annotations.Nullable;
  * addresses (with {@code *} wildcards).
  */
 public final class DroneRoutes {
-    public static final String PLAYER_PREFIX = "@";
-
     private DroneRoutes() {
     }
 
@@ -31,20 +30,6 @@ public final class DroneRoutes {
         }
     }
 
-    public static @Nullable String playerName(@Nullable String address) {
-        if (address == null)
-            return null;
-        String trimmed = address.trim();
-        if (!trimmed.startsWith(PLAYER_PREFIX))
-            return null;
-        String name = trimmed.substring(PLAYER_PREFIX.length()).trim();
-        return name.isEmpty() ? null : name;
-    }
-
-    public static String playerAddress(String name) {
-        return PLAYER_PREFIX + name;
-    }
-
     public static @Nullable Route resolve(ServerLevel level, DroneportBlockEntity from, String address) {
         return resolve(level.getServer(), from.globalPos(), address);
     }
@@ -54,7 +39,7 @@ public final class DroneRoutes {
      * that address, preferring one in the same dimension, then the nearest.
      */
     public static @Nullable Route resolve(MinecraftServer server, GlobalPos from, String address) {
-        String name = playerName(address);
+        String name = PlayerAddress.name(address);
         if (name != null) {
             ServerPlayer player = server.getPlayerList().getPlayerByName(name);
             if (player == null || player.isSpectator())

@@ -20,8 +20,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
   over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
   into the Gloam.
-- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles, its screen
-  and the Buzzer say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
+- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles and its
+  screen say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
   drones still come home, seeping through as Gloam.
 - **Gloam Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
   Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and
@@ -73,31 +73,17 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Receiving.** What drones bring goes into the port's arrived slots; funnels, hoppers and chutes take it out from
   there. A port with no room left sends the drone home with the stack, and the sending port tries again later.
   Redstone power closes a port: it takes nothing while powered.
-- **Buzzer.** A pager for your ports (crafted from a Stock Link and a honeycomb). Use it on a port to link it, up to
-  8 ports; sneak-use a port to unlink it. Use it anywhere to open its screen, from any distance and dimension:
-  - **Order tab:** one stock of every linked port's network together (two ports on the same network count it once),
-    the order, all their Gloam and drones, and Send to me with the flight time. You order items, not ports: each stack
-    comes from the nearest port that has it and can fly to you, same dimension first; if one doesn't have enough, the
-    next adds the rest. Items only ports that can't reach you have are greyed out, with the reason (no drone, the
-    hatch is blocked, the port is gone or locked).
-  - **Ports tab:** every linked port with its name, distance (or dimension), Gloam and drones, and a cross to
-    unlink it from afar (or right click the row); hover a row for all of it.
-  - **In flight tab:** every drone of the linked ports that is out, to anyone: what it carries, from which port to
-    where (a port, a player, a packager to fetch from, or home), and when it gets there or that it waits.
-  - Use (right click unless you bound it elsewhere) adds to the order, Attack (left click) takes away; tabs and
-    buttons take either.
-  - While the screen is open, and a minute after, the ports and the blocks on their networks stay loaded, so ordering
-    works from far away.
-- **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
-  addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
-  the palette's own is too dark to read).
+- **Ponder.** The Gloam Gullet has six scenes: opening one and sending by address, feeding one, packages
+  falling out, into another dimension, who gets the next package, and a private link. The
+  other blocks have none for now: their mechanics still change. The Gloam Gullet, Gloam Tether and Droneport are in Create's
+  High Logistics tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in a lighter shade
+  of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
+  `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone, the
-  Buzzer and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
+- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone
+  and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
   starts on the row after its banner. Only the mod's own items, in the order you use them.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
   it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
@@ -138,6 +124,72 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   top of the hose while it draws.
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
+- **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
+  nine blocks down; its front faces you. Breaking any block breaks them all.
+  A Gloam Bucket or a Gel Cube of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
+  A redstone signal closes it while it lasts. Broken, the Gloam is lost.
+  A click opens its screen, as with a Frogport: the address, the two items it is linked by, the mode (send, receive or
+  both), who gets the packages (round robin, random or nearest first, its own dimension first), what waits and what
+  arrived. Packages can be taken out of there, and put in to be sent.
+  Without items a package goes to a Gullet whose address fits the one on it, with `*` for anything as in Create. Such
+  Gullets are open to everyone on a server. Two items make a private link: Gullets with the same two in the same order
+  send only to each other, all packages, or only those with its address to one that has an address. They are not on the
+  redstone network. The front shows the two items. A Gullet with neither can only send. A package nobody takes waits and
+  doesn't hold up the others. One addressed to a player goes to them, if they carry a Gloam Tether with the Gullet's link.
+  A clipboard copies all settings.
+  Packages go in at the top and the sides and come out at the bottom. Only packages go in, no loose items. Belts,
+  funnels, hoppers and chutes feed all nine blocks: 9 slots wait to be sent, 9 hold what arrived. Once the first 9 are
+  full, belts and hoppers wait, as at any full machine. Nothing pulls packages out. What arrived falls out of the middle
+  of the underside, one after the other, as soon as the first block below it, up to 4 down, has room for it: a belt, a
+  depot, a chute, a chest or anything else that takes items from above (`GulletOutlet`). A package stays in its slot until
+  what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Gullet that sends also takes packages that fall into it, so players can throw them and
+  Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Gullet they
+  don't go, they lie on the pool. It sends a package every 2 seconds, first
+  in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
+  time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
+  it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
+  show what it does or waits for, and nothing while it is just open.
+  Whoever holds a Gullet sees a see-through one where it would go (`GulletPreview`). It is red if it doesn't fit, with a box
+  round each block that is in the way.
+  Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
+  and now and then a streak (`gloam_comet`) circle down into its middle. Nothing rests over the pool. A package that
+  falls in alone floats to the middle and soaks up Gloam from the bottom up, as dark as the pool within half a second.
+  Then square rings slide down round it (`GloamHoop`) and take it into the pool, which shines (`GloamPassing`). One that
+  comes while another is still going in falls straight on, darkens near the pool and goes under where it fell, within
+  a second. The underside has the same pool. Of what arrives only rings are seen: on the underside if something below
+  takes it, else on both pools. It falls out dark, in a burst of specks (`gloam_shed`). The Gloam drains from it on the
+  way down, and the Gullet pulls the specks back up.
+  The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
+  Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
+- **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
+  that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
+  in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
+  - **Linking:** click a Gullet with it to add the Gullet's link, or set the two items on its links page. Looked at with
+    goggles, a Gullet whose link you carry says "Gloam Tether linked". If it has that link already, all 6 are taken or the
+    Gullet has no items, the click opens the Gullet's screen instead.
+  - **What comes:** only packages addressed to you. Those for a player who is offline, a spectator or without a Tether on
+    that link wait in the Gullet, and the others go past them; nobody gets a message. A Gullet without items has no link
+    and brings nothing to players. Nothing else on a link ever reaches a player.
+  - **How it comes:** a small, square pool opens on the floor in front of you, as the Gloam Gullet's. The
+    package rises out of it, dark and with rings round it, and floats over it. Without a floor within two blocks it
+    waits. Right click takes it; after 20 seconds it goes into your inventory by itself, or keeps floating while that
+    is full. More packages come out of the same pool, each once the one before is taken. It closes after the last one,
+    and waits up to 3 seconds for those still in a Gloam Gullet. It holds 8 packages at most. A package
+    stays yours over a logout, a death, a change of dimension and a restart of the server. Numbers:
+    `ElsewhereConfig.TETHER_*`.
+  - **Order screen:** use the Tether in the air. It shows the stock of every Create stock network that has a packager with
+    a Stock Link next to a Gullet on one of the links, all together, and Send to me orders from it. Use adds to the order,
+    Attack takes away. What that packager packs, the Gullet takes by itself; other packagers on the network need a belt to
+    the Gullet. Items no Gullet can bring are greyed out with the reason (it only receives, is not loaded, is closed by redstone or
+    has no Gloam). Networks locked by someone else are left out. The corner says what stops an order and what came of the
+    last one.
+  - **Loading:** the Tether never loads chunks, that is up to the players. Ordering and delivery work from any distance, but
+    only while the Gullet, its packagers and their Stock Links are loaded. If the Gullet isn't, the order screen and the
+    stock ticker say so, and packages wait in it until it is loaded again.
+  - **Links page:** the button at the top right of the order screen, and back. The items are only copied, you keep yours.
+- **Players as address.** Type `@` in one of Create's address fields (stock ticker, redstone requester, factory gauge,
+  package filter) and it suggests the players who are online, you first. Tab or a click takes one. In the stock ticker
+  the field also says why, when no Gloam Gullet can bring you the order; point at it for a sentence.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
@@ -228,8 +280,6 @@ The numbers are in `ElsewhereConfig`.
   `drone_gloam.png` (the drone as Gloam, in the Gloam palette), `drone_nether.png` and `drone_end.png` for its other
   coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
   `nether/`, `end/` and `gloam/` folders for the other coats.
-- Buzzer: `textures/item/buzzer.png`, a honey recolor of the texture of Create's Linked Controller, on that
-  controller's 3D model (`models/item/buzzer.json`). A stand-in until the Buzzer has a look of its own.
 
 - Gloam Syringe: `textures/item/gloam_syringe.png`.
 - Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
@@ -244,6 +294,12 @@ The numbers are in `ElsewhereConfig`.
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
   `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
   sprites (not the pink one), at full brightness so they show in the End.
+- Gloam Gullet: models and blockstates from `tools/gullet_model.py`, in `models/block/gloam_gullet/` (nine parts, open and
+  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_gullet.png` (a copy of vanilla's
+  netherite block), `gloam_gullet_slot.png`, `gloam_gullet_pool.png` (32 frames of 48x48, over all 3x3 blocks),
+  `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
+  `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
+  placeholder from `tools/gullet_gui.py`, which writes over it.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
@@ -255,13 +311,10 @@ The numbers are in `ElsewhereConfig`.
   `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
-- Buzzer screen: `textures/gui/buzzer.png`, 256x256, written by `tools/buzzer_gui.py` (a Droneport in brass casing:
-  dark boards in a brass rim, a brass nameplate banner with cream glaze dripping over it, the dark port with faint
-  boards for the stock, a cream shelf for the order, three sprung pads in cream for the drones, a cream Send button
-  over a plaque for the flight time, the hatch at the bottom). The screen is the top 256x196; below it are the sprites
-  (tab and open tab, Send to me hovered, the network lights, a Ports tab row's cream plate and its unlink cross),
-  listed at the top of the tool, used by `BuzzerScreen`. The screen draws the rest: the Gloam in the tank, moving as in
-  the world, the drop running down the frame, a Gloam Drone on a pad (sitting still when none are at home).
+- Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`
+  (vanilla's recovery compass in the Gloam palette), the order screen, `textures/gui/gloam_tether.png`, and the links page,
+  `gloam_tether_links.png`, both drawn like the Gloam Gullet's screen. The sprites are listed at the top of the tool.
+  The player's pool shows the middle of the Gloam Gullet's pool, `textures/block/gloam_gullet_pool.png`.
 - Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
   palette, 162x18 (the width
   of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
@@ -277,7 +330,7 @@ The numbers are in `ElsewhereConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Droneport,FlightRoute   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamGullet,GelCube   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 python3 -I tools/block_preview.py out.png create_elsewhere:droneport create:mechanical_press   # draw blocks, no game

@@ -7,7 +7,6 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Word            | Meaning                                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Abyssal Pulley  | A pulley that lowers a hose into the void of the End and draws Gloam up into its tank, with rotation.                                             |
-| Buzzer          | A pager item for linked Droneports: order from all their stock, see the ports and the drones in flight, from anywhere.                            |
 | Cloning Chamber | A block that grows Gloam copies of one mob, from a full Gloam Syringe, Gloam and rotation.                                                        |
 | Droneport       | The block next to a packager that houses Gloam Drones and sends and takes in packages, in any dimension.                                          |
 | Drone Flights   | The Display Link source on a Droneport: its drones out, like a train departure board.                                                             |
@@ -15,11 +14,14 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gloam           | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. Drones burn it, the Cloning Chamber grows copies from it.   |
 | Gloam copy      | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                     |
 | Gloam Drone     | A drone (the vanilla bee's shape in brass and andesite) that flies one stack between ports and to players.                                        |
+| Gloam Gullet    | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                        |
 | Gloam Syringe   | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                          |
+| Gloam Tether    | An item with up to 6 links: the Gloam Gullets on them bring its carrier packages, and it orders from the stock behind them.                       |
 | Slime Sheet     | A slimeball pressed flat. Part of the Empty Gel Cube.                                                                                             |
-| address         | A Droneport's name; packages addressed to it go there. `@PlayerName` sends to a player.                                                           |
+| address         | A Droneport's or Gloam Gullet's name; packages addressed to it go there. `@PlayerName` sends to a player.                                         |
 | blocked hatch   | A block on a Droneport's hatch: the port sends and takes nothing.                                                                                 |
 | coat            | How a drone looks in a dimension: brass in the Overworld, red-hot brass in the Nether, purpur in the End. It changes coat going through a portal. |
+| link            | Two items that link Gullets: those with the same two send only to each other. A Gloam Tether holds up to 6. `GulletChannel` in the code.          |
 | network         | The Stock Link network of the packager next to a Droneport.                                                                                       |
 | sample          | One poke of a mob with the Gloam Syringe. Each mob gives one.                                                                                     |
 | section         | A group of features around one theme, with its own creative tab banner: Droneworks, Elsewhere.                                                    |

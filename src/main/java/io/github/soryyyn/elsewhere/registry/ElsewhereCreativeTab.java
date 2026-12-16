@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
-import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
@@ -21,15 +21,15 @@ public final class ElsewhereCreativeTab {
     /** The drones, in the order you use them. */
     public static final List<ItemLike> DRONES = List.of(
         // the Droneport and what goes in it
-        ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE, ElsewhereItems.BUZZER,
+        ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE,
         // the Gloam the drones burn
         ElsewhereFluids.GLOAM_BUCKET);
 
     /** Gloam and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> GLOAM = List.of(
         // where Gloam comes from, then what uses it
-        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE,
-        ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
+        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_TETHER,
+        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE, ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
 
     private ElsewhereCreativeTab() {
     }

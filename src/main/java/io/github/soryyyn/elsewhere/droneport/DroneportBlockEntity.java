@@ -650,27 +650,9 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             }
             return InteractionResult.SUCCESS;
         }
-        if (held.is(ElsewhereFluids.GLOAM_BUCKET)) {
-            int mb = 1000;
-            if (gloam.capacityMillibuckets() - gloam.millibuckets() < mb)
-                return InteractionResult.FAIL;
-            if (!level.isClientSide()) {
-                gloam.fill(mb);
-                level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
-                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (GelCubes.holds(held, ElsewhereFluids.GLOAM)) {
-            if (gloam.capacityMillibuckets() - gloam.millibuckets() < 1000)
-                return InteractionResult.FAIL;
-            if (!level.isClientSide()) {
-                gloam.fill(1000);
-                level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
-                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, GelCubes.takeBucket(held)));
-            }
-            return InteractionResult.SUCCESS;
-        }
+        InteractionResult filled = gloam.useItem(level, worldPosition, player, hand, held);
+        if (filled != InteractionResult.PASS)
+            return filled;
         if (held.is(Items.NAME_TAG) && held.has(DataComponents.CUSTOM_NAME)) {
             if (!level.isClientSide()) {
                 String name = held.getHoverName().getString();
@@ -680,8 +662,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             }
             return InteractionResult.SUCCESS;
         }
-        // a Buzzer links the port, a wrench wrenches it; anything else opens the screen
-        if (held.getItem() instanceof io.github.soryyyn.elsewhere.buzzer.BuzzerItem || held.is(AllItems.WRENCH))
+        if (held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
