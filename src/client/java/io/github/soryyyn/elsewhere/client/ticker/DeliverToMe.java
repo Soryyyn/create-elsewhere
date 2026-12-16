@@ -15,14 +15,15 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * While an order in Create's stock ticker is addressed to the player, the address field shows whether a Gloam Gullet can
- * bring it, or why not. The names come from {@link PlayerSuggestions}.
+ * While an order in Create's stock ticker is addressed to the player, the address field shows why no Gloam Gullet can bring
+ * it, if none can. The names come from {@link PlayerSuggestions}.
  */
 public final class DeliverToMe {
     private static final int ASK_EVERY = 20;
     /** Room the address field keeps on its right for Create's clipboard icon. */
     private static final int FIELD_ICON = 14;
     private static final int TOOLTIP_WIDTH = 170;
+    private static final int PROBLEM_COLOUR = 0xFFB0412E;
     private static GulletReach.@Nullable Problem last;
 
     private DeliverToMe() {
@@ -41,20 +42,16 @@ public final class DeliverToMe {
                     ask(request);
             });
             ScreenEvents.afterExtract(request).register((s, graphics, mouseX, mouseY, delta) -> {
-                if (!isSelf(address.getValue()) || last == null)
+                if (!isSelf(address.getValue()) || last == null || last == GulletReach.Problem.NONE)
                     return;
                 Font font = Minecraft.getInstance().font;
                 Component text = shortText(last);
-                int color = last == GulletReach.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
                 int nameEnd = address.getX() + 6 + font.width(address.getValue());
-                if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd) {
-                    if (last == GulletReach.Problem.NONE)
-                        return;
+                if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd)
                     text = Component.literal("!");
-                }
                 int x = address.getX() + address.getWidth() - FIELD_ICON - font.width(text);
                 int y = address.getY() + (address.getHeight() - font.lineHeight) / 2 + 1;
-                graphics.text(font, text, x, y, color, false);
+                graphics.text(font, text, x, y, PROBLEM_COLOUR, false);
                 if (address.isHovered())
                     graphics.setTooltipForNextFrame(font, font.split(text(last), TOOLTIP_WIDTH), mouseX, mouseY);
             });
@@ -63,7 +60,7 @@ public final class DeliverToMe {
 
     /** What the screen shows now, empty when nothing (for tests). */
     public static String lastText() {
-        return last == null ? "" : text(last).getString();
+        return last == null || last == GulletReach.Problem.NONE ? "" : text(last).getString();
     }
 
     private static boolean isSelf(String address) {

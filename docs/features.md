@@ -189,7 +189,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   - **Links page:** the button at the top right of the order screen, and back. The items are only copied, you keep yours.
 - **Players as address.** Type `@` in one of Create's address fields (stock ticker, redstone requester, factory gauge,
   package filter) and it suggests the players who are online, you first. Tab or a click takes one. In the stock ticker
-  the field also says whether a Gloam Gullet can bring you the order or why none can; point at it for a sentence.
+  the field also says why, when no Gloam Gullet can bring you the order; point at it for a sentence.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a

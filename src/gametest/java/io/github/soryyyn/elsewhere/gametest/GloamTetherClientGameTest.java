@@ -408,9 +408,9 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> ticker(mc).addressBox.setFocused(false));
         waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.POWERED)
             .getString()), 60, "and says that redstone closes the Gullet");
+        context.takeScreenshot("gloam_tether_ticker_closed");
         server.runOnServer(s -> s.overworld().removeBlock(BASE.south(), false));
-        waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.NONE)
-            .getString()), 80, "and that it can bring it once it isn't");
+        waitUntilClient(context, mc -> DeliverToMe.lastText().isEmpty(), 80, "and nothing once a Gullet can bring the order");
         context.takeScreenshot("gloam_tether_ticker");
         context.runOnClient(mc -> mc.gui.setScreen(null));
     }
