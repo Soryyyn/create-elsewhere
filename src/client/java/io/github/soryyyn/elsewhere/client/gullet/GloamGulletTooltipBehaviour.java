@@ -13,7 +13,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Goggles on a Gloam Gullet: what it does or why it doesn't, its mode, the Gullets it reaches, its items and Gloam. */
+/** Goggles on a Gloam Gullet: what it does or why it doesn't, its address and mode, the Gullets it
+ * reaches and its packages. */
 public class GloamGulletTooltipBehaviour extends TooltipBehaviour<GloamGulletBlockEntity> implements IHaveGoggleInformation {
     public GloamGulletTooltipBehaviour(GloamGulletBlockEntity gullet) {
         super(gullet);
@@ -23,27 +24,21 @@ public class GloamGulletTooltipBehaviour extends TooltipBehaviour<GloamGulletBlo
         return new LangBuilder(CreateElsewhere.ID);
     }
 
-    private static ChatFormatting colour(Status status) {
-        return switch (status) {
-            case IDLE, SENDING -> ChatFormatting.GREEN;
-            case WAKING -> ChatFormatting.GOLD;
-            default -> ChatFormatting.RED;
-        };
-    }
-
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         GloamGulletBlockEntity gullet = blockEntity;
         Status status = gullet.status();
         GulletDirection direction = gullet.direction();
         lang().translate("goggles.gullet").forGoggles(tooltip);
-        lang().translate("goggles.gullet." + status.name().toLowerCase(Locale.ROOT)).style(colour(status))
-            .forGoggles(tooltip, 1);
-        MutableComponent mode = GulletModeScrollBehaviour.name(direction);
+        lang().add(GulletNames.status(gullet)).style(GulletNames.colour(status)).forGoggles(tooltip, 1);
+        if (direction.receives() && !gullet.address().isBlank())
+            lang().translate("goggles.gullet.address", gullet.address()).style(ChatFormatting.AQUA)
+                .forGoggles(tooltip, 1);
+        MutableComponent mode = GulletNames.of(direction);
         if (direction.sends())
-            mode.append(", ").append(GulletModeScrollBehaviour.name(gullet.mode().split()));
+            mode.append(", ").append(GulletNames.of(gullet.split()));
         lang().add(mode).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
-        if (direction.sends() && !gullet.channel().isEmpty())
+        if (direction.sends())
             lang().translate("goggles.gullet.receivers", gullet.receivers()).style(ChatFormatting.GRAY)
                 .forGoggles(tooltip, 1);
         int waiting = gullet.inventory.count(true), arrived = gullet.inventory.count(false);
@@ -53,8 +48,6 @@ public class GloamGulletTooltipBehaviour extends TooltipBehaviour<GloamGulletBlo
             lang().translate("goggles.gullet.arrived", arrived).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         if (arrived > 0 && !gullet.hasOutlet())
             lang().translate("goggles.gullet.no_outlet").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        lang().translate("goggles.gullet.gloam", gullet.gloam().millibuckets(), gullet.gloam().capacityMillibuckets())
-            .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         return true;
     }
 }

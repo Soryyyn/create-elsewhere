@@ -35,12 +35,11 @@ final class GloamGulletScenes {
     /** From a package falling in to the rings on the pool of the Gullet it goes to. */
     private static final int WAY = 22;
     private static final int FALL = 12;
-    private static final ItemStack FIRST = new ItemStack(Items.ENDER_PEARL), SECOND = new ItemStack(Items.AMETHYST_SHARD);
 
     private GloamGulletScenes() {
     }
 
-    /** gloam_gullet_opening: two closed Gullets without items or Gloam, their middles at (6, 1, 2) and (2, 1, 6). */
+    /** gloam_gullet_opening: two closed Gullets that had no Gloam yet, their middles at (6, 1, 2) and (2, 1, 6). */
     static void opening(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("gloam_gullet_opening", "Opening a Gloam Gullet");
@@ -57,49 +56,42 @@ final class GloamGulletScenes {
             .pointAt(util.vector().topOf(here)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
-        scene.addKeyframe();
-        tune(scene, here, FIRST, SECOND);
-        scene.overlay().showText(90)
-            .text("Set _two items_ as its frequency. Gloam Gullets with the _same two items_ are linked together")
-            .pointAt(slot(here, 1)).placeNearTarget();
-        scene.idle(100);
-
         scene.overlay().showControls(util.vector().topOf(here), Pointing.DOWN, 50).rightClick()
             .withItem(new ItemStack(ElsewhereFluids.GLOAM_BUCKET));
         scene.idle(7);
-        scene.overlay().showText(80)
-            .text("Then feed it Gloam, with a *bucket*, a *Gel Cube* or a *pipe*")
+        scene.overlay().showText(90)
+            .text("Pour in _one bucket_ of Gloam. The pool begins to turn, and it stays open _for good_")
             .pointAt(util.vector().topOf(here)).placeNearTarget().attachKeyFrame();
-        scene.idle(30);
+        scene.idle(25);
         wake(scene, util, here);
-        scene.idle(60);
-        scene.overlay().showText(60)
-            .text("The pool begins to turn: it is _open_")
-            .pointAt(util.vector().topOf(here)).placeNearTarget();
-        scene.idle(75);
+        scene.idle(80);
 
         scene.world().showSection(around(util, there), Direction.DOWN);
-        scene.idle(20);
-        scene.addKeyframe();
-        tune(scene, there, FIRST, SECOND);
+        scene.idle(15);
         wake(scene, util, there);
+        scene.idle(15);
+        scene.overlay().showControls(front(there), Pointing.RIGHT, 60).rightClick();
+        scene.idle(7);
         scene.overlay().showText(90)
-            .text("Give another Gloam Gullet the _same two items_, and they find each other")
-            .pointAt(slot(there, 1)).placeNearTarget();
+            .text("_Right-click_ a Gloam Gullet to open its menu. Give this one an _address_, such as *Farm*")
+            .pointAt(front(there)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
-        throwIn(scene, here, box(0));
-        scene.overlay().showText(60)
-            .text("Let a package fall into one...")
+        scene.overlay().showText(80)
+            .text("Let a package with the address *Farm* fall into the other one...")
             .pointAt(util.vector().topOf(here)).placeNearTarget().attachKeyFrame();
+        scene.idle(30);
+        throwIn(scene, here, box(0));
         scene.idle(WAY);
         arrive(scene, there);
-        scene.idle(50);
+        scene.idle(35);
         scene.overlay().showText(80)
-            .text("...and it waits in the other. _Right-click with an empty hand_ to take it out")
+            .text("...and it finds its way to the _right one_")
             .pointAt(util.vector().topOf(there)).placeNearTarget();
-        scene.idle(15);
-        scene.overlay().showControls(util.vector().topOf(there), Pointing.DOWN, 50).rightClick();
-        scene.idle(80);
+        scene.idle(90);
+        scene.overlay().showText(80)
+            .text("There it waits inside. You can take it out _in the menu_")
+            .pointAt(util.vector().topOf(there)).placeNearTarget();
+        scene.idle(90);
         scene.markAsFinished();
     }
 
@@ -220,7 +212,7 @@ final class GloamGulletScenes {
         }
         scene.idle(15);
         scene.overlay().showText(90)
-            .text("*Funnels* !can't pull packages out!. Only your _empty hand_ can reach in")
+            .text("*Funnels* !can't pull packages out!. You can, _in the menu_")
             .pointAt(edge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.markAsFinished();
@@ -296,34 +288,35 @@ final class GloamGulletScenes {
         Many gullets = many(scene, util);
         BlockPos sender = gullets.sender;
 
-        scene.overlay().showFilterSlotInput(slot(sender, 2), Direction.NORTH, 180);
+        scene.overlay().showControls(front(sender), Pointing.RIGHT, 60).rightClick();
+        scene.idle(7);
         scene.overlay().showText(80)
-            .text("The _third slot_ sets what a Gloam Gullet does: _send_, _receive_ or _both_")
-            .pointAt(slot(sender, 2)).placeNearTarget().attachKeyFrame();
+            .text("In the menu you choose what a Gloam Gullet does: _send_, _receive_ or _both_")
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(80)
-            .text("It also sets who gets the next package, if there are several to choose from")
-            .pointAt(slot(sender, 2)).placeNearTarget();
+            .text("You also choose _who gets_ the next package, if several could take it")
+            .pointAt(front(sender)).placeNearTarget();
         scene.idle(90);
 
         split(scene, sender, GulletSplit.ROUND_ROBIN);
         scene.overlay().showText(70)
             .text("_Round robin_: each one gets a package in turn")
-            .pointAt(slot(sender, 2)).placeNearTarget().attachKeyFrame();
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
         scene.idle(75);
         send(scene, util, sender, gullets.first, gullets.second, gullets.nearest, gullets.first);
 
         split(scene, sender, GulletSplit.RANDOM);
         scene.overlay().showText(70)
             .text("_Random_: any of them can be next")
-            .pointAt(slot(sender, 2)).placeNearTarget().attachKeyFrame();
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
         scene.idle(75);
         send(scene, util, sender, gullets.second, gullets.nearest, gullets.nearest, gullets.first);
 
         split(scene, sender, GulletSplit.NEAREST);
         scene.overlay().showText(90)
             .text("_Nearest first_: the closest one gets them all. Only when it is !full! the next one does")
-            .pointAt(slot(sender, 2)).placeNearTarget().attachKeyFrame();
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
         scene.idle(95);
         send(scene, util, sender, gullets.nearest, gullets.nearest, gullets.nearest);
         scene.idle(10);
@@ -333,21 +326,31 @@ final class GloamGulletScenes {
     /** The same four Gullets as {@link #sharing}. */
     static void linking(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("gloam_gullet_linking", "Many Gloam Gullets together");
+        scene.title("gloam_gullet_linking", "A private link");
         Many gullets = many(scene, util);
         BlockPos sender = gullets.sender, lever = util.grid().at(1, 1, 5);
 
-        scene.overlay().showText(80)
-            .text("_Any number_ of Gloam Gullets can share the same two items")
-            .pointAt(slot(sender, 1)).placeNearTarget().attachKeyFrame();
-        scene.idle(90);
+        scene.overlay().showText(90)
+            .text("Put _two items_ into the menu. All Gloam Gullets with the _same two items_ are linked together")
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.overlay().showText(90)
+            .text("They send to _each other_, and to nobody else. Packages don't need an address")
+            .pointAt(front(sender)).placeNearTarget();
+        scene.idle(40);
+        send(scene, util, sender, gullets.nearest);
+        scene.idle(20);
         scene.addKeyframe();
         tune(scene, gullets.nearest, new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.BLAZE_POWDER));
-        scene.overlay().showText(90)
+        scene.overlay().showText(80)
             .text("_Other items_ make a link of their own. This one no longer gets their packages")
-            .pointAt(slot(gullets.nearest, 1)).placeNearTarget();
-        scene.idle(95);
+            .pointAt(front(gullets.nearest)).placeNearTarget();
+        scene.idle(85);
         send(scene, util, sender, gullets.first, gullets.second);
+        scene.overlay().showText(90)
+            .text("Without items, !everyone! on a server can send to it by address")
+            .pointAt(front(sender)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
 
         scene.world().showSection(util.select().position(lever), Direction.DOWN);
         scene.idle(15);
@@ -360,15 +363,6 @@ final class GloamGulletScenes {
         scene.idle(95);
         send(scene, util, sender, gullets.first, gullets.first);
 
-        scene.overlay().showText(90)
-            .text("While open, it sips _1 mB of Gloam a second_, even with nothing to send")
-            .pointAt(util.vector().topOf(gullets.first)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-        show(scene, util, gullets.first, Status.NO_GLOAM);
-        scene.overlay().showText(80)
-            .text("Without Gloam it !falls asleep! until you feed it again")
-            .pointAt(util.vector().topOf(gullets.first)).placeNearTarget();
-        scene.idle(90);
         scene.markAsFinished();
     }
 
@@ -391,7 +385,7 @@ final class GloamGulletScenes {
     }
 
     private static void split(CreateSceneBuilder scene, BlockPos middle, GulletSplit split) {
-        gullet(scene, middle, gullet -> gullet.mode().set(GulletDirection.SEND, split));
+        gullet(scene, middle, gullet -> gullet.setMode(GulletDirection.SEND, split));
     }
 
     /** One package after the other to each of them, with a frame round the one that gets it. */
@@ -411,9 +405,9 @@ final class GloamGulletScenes {
         return util.select().fromTo(middle.offset(-1, 0, -1), middle.offset(1, 0, 1));
     }
 
-    /** A slot on the front, counted from the left. */
-    private static Vec3 slot(BlockPos middle, int number) {
-        return Vec3.atLowerCornerOf(middle.north()).add(1 - (3.25 + 4.75 * number) / 16, 6 / 16.0, 0);
+    /** Between the two items on the front. */
+    private static Vec3 front(BlockPos middle) {
+        return Vec3.atLowerCornerOf(middle.north()).add(0.5, 6 / 16.0, 0);
     }
 
     private static void gullet(CreateSceneBuilder scene, BlockPos middle, Consumer<GloamGulletBlockEntity> change) {
@@ -424,19 +418,14 @@ final class GloamGulletScenes {
         gullet(scene, middle, gullet -> play.accept(gullet.getBehaviour(GulletEffects.TYPE)));
     }
 
-    /** Clicks both frequency slots, one after the other: takes 45 ticks. */
+    /** Opens the menu and changes both items: takes 45 ticks. */
     private static void tune(CreateSceneBuilder scene, BlockPos middle, ItemStack left, ItemStack right) {
-        for (int i = 0; i < 2; i++) {
-            ItemStack item = i == 0 ? left : right;
-            boolean first = i == 0;
-            scene.overlay().showFilterSlotInput(slot(middle, i), Direction.NORTH, 30);
-            scene.overlay().showControls(slot(middle, i), first ? Pointing.RIGHT : Pointing.LEFT, 25).rightClick()
-                .withItem(item);
-            scene.idle(7);
-            gullet(scene, middle, gullet -> gullet.frequency().setFrequency(first, item));
-            scene.idle(8);
-        }
+        scene.overlay().showControls(front(middle), Pointing.RIGHT, 35).rightClick();
         scene.idle(15);
+        gullet(scene, middle, gullet -> gullet.frequency().setFrequency(true, left));
+        scene.idle(10);
+        gullet(scene, middle, gullet -> gullet.frequency().setFrequency(false, right));
+        scene.idle(20);
     }
 
     private static void wake(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos middle) {

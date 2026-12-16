@@ -90,8 +90,8 @@ All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** The Gloam Gullet has six scenes: opening and linking two, feeding one, packages falling out,
-  into another dimension, who gets the next package, and many on one frequency. The
+- **Ponder.** The Gloam Gullet has six scenes: opening one and sending by address, feeding one, packages
+  falling out, into another dimension, who gets the next package, and a private link. The
   other blocks have none for now: their mechanics still change. The Gloam Gullet, Droneport and Buzzer are in Create's
   High Logistics tag. Ponder text and goggle tooltips colour "Gloam" and "Gloam Gullet" like the fluid, in a lighter shade
   of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
@@ -142,12 +142,17 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
 - **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
-  nine blocks down; its front, with three slots, faces you. Breaking any block breaks them all. The first two slots are
-  the frequency, set like a Redstone Link's: Gullets with the same two items in the same order are connected, however
-  many. They are not on the redstone network. The third slot is the mode: send and receive, only send or only receive,
-  and how it shares out between several receivers: round robin, random or nearest first (its own dimension first).
-  It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
-  2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
+  nine blocks down; its front faces you. Breaking any block breaks them all.
+  A Gloam Bucket or a Gel Cube of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
+  A redstone signal closes it while it lasts. Broken, the Gloam is lost.
+  A click opens its screen, as with a Frogport: the address, the two items it is linked by, the mode (send, receive or
+  both), who gets the packages (round robin, random or nearest first, its own dimension first), what waits and what
+  arrived. Packages can be taken out of there, and put in to be sent.
+  Without items a package goes to a Gullet whose address fits the one on it, with `*` for anything as in Create. Such
+  Gullets are open to everyone on a server. Two items make a private link: Gullets with the same two in the same order
+  send only to each other, all packages, or only those with its address to one that has an address. They are not on the
+  redstone network. The front shows the two items. A Gullet with neither can only send. A package nobody takes waits and
+  doesn't hold up the others. A clipboard copies all settings.
   Packages go in at the top and the sides and come out at the bottom. Only packages go in, no loose items. Belts,
   funnels, hoppers and chutes feed all nine blocks: 9 slots wait to be sent, 9 hold what arrived. Once the first 9 are
   full, belts and hoppers wait, as at any full machine. Nothing pulls packages out. What arrived falls out of the middle
@@ -155,7 +160,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   depot, a chute, a chest or anything else that takes items from above (`GulletOutlet`). A package stays in its slot until
   what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Gullet that sends also takes packages that fall into it, so players can throw them and
   Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Gullet they
-  don't go, they lie on the pool. An empty hand takes everything that arrived. It sends a package every 2 seconds, first
+  don't go, they lie on the pool. It sends a package every 2 seconds, first
   in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
   time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
   it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
@@ -282,7 +287,8 @@ The numbers are in `ElsewhereConfig`.
   closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_gullet.png` (a copy of vanilla's
   netherite block), `gloam_gullet_slot.png`, `gloam_gullet_pool.png` (32 frames of 48x48, over all 3x3 blocks),
   `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
-  `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones.
+  `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
+  placeholder from `tools/gullet_gui.py`, which writes over it.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from

@@ -40,10 +40,6 @@ public final class ElsewhereConfig {
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 
-    /** Gloam an open Gloam Gullet burns each second, whether anything passes through or not. */
-    public static final int GULLET_UPKEEP_MB = 1;
-    /** How much Gloam a Gloam Gullet holds: a little over half an hour. */
-    public static final int GULLET_TANK_MB = 2000;
     /** Time between two packages a Gloam Gullet sends, and while more than one waits. */
     public static final int GULLET_SEND_TICKS = 40, GULLET_SEND_MANY_TICKS = 10;
     /** How long a package takes into a gullet, and out of it. */

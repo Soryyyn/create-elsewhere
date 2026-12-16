@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.ticker;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
+import io.github.soryyyn.elsewhere.gullet.GulletMenu;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -12,8 +13,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * The stock ticker screen asking how long a drone takes to bring an order to the player, and the answer; and the Droneport
- * screen naming its port.
+ * The stock ticker screen asking how long a drone takes to bring an order to the player, and the answer; and the Droneport's
+ * and the Gloam Gullet's screen setting their address.
  */
 public final class ElsewherePackets {
     private ElsewherePackets() {
@@ -43,11 +44,11 @@ public final class ElsewherePackets {
         }
     }
 
-    /** The Droneport screen's address field, sent when it changes. */
-    public record SetAddress(BlockPos port, String address) implements CustomPacketPayload {
+    /** The address field of the Droneport's or a Gloam Gullet's screen, sent when it changes. */
+    public record SetAddress(BlockPos block, String address) implements CustomPacketPayload {
         public static final Type<SetAddress> TYPE = new Type<>(CreateElsewhere.asResource("set_address"));
         public static final StreamCodec<ByteBuf, SetAddress> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, SetAddress::port,
+            BlockPos.STREAM_CODEC, SetAddress::block,
             ByteBufCodecs.stringUtf8(64), SetAddress::address,
             SetAddress::new);
 
@@ -60,10 +61,12 @@ public final class ElsewherePackets {
     public static void register() {
         PayloadTypeRegistry.serverboundPlay().register(SetAddress.TYPE, CODEC(SetAddress.CODEC));
         ServerPlayNetworking.registerGlobalReceiver(SetAddress.TYPE, (request, context) -> {
-            // only from the open screen of that port
-            if (context.player().containerMenu instanceof DroneportMenu menu && menu.pos.equals(request.port())
+            if (context.player().containerMenu instanceof GulletMenu menu && menu.pos.equals(request.block())
+                && menu.stillValid(context.player()))
+                menu.setAddress(request.address());
+            if (context.player().containerMenu instanceof DroneportMenu menu && menu.pos.equals(request.block())
                 && menu.stillValid(context.player())
-                && context.player().level().getBlockEntity(request.port()) instanceof DroneportBlockEntity port)
+                && context.player().level().getBlockEntity(request.block()) instanceof DroneportBlockEntity port)
                 port.setAddress(request.address());
         });
         PayloadTypeRegistry.serverboundPlay().register(EtaRequest.TYPE, CODEC(EtaRequest.CODEC));

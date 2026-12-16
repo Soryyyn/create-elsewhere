@@ -3,8 +3,6 @@ package io.github.soryyyn.elsewhere.gullet;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.block.IBE;
-import com.zurrtum.create.infrastructure.fluids.FluidInventory;
-import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -45,12 +43,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Gullet: a square basin over 3x3 blocks. This is the block in the middle of its front, with the frequency slots
- * and the mode; it faces whoever placed it and puts the other eight ({@link GloamGulletEdgeBlock}) down behind it.
+ * A Gloam Gullet: a square basin over 3x3 blocks. This is the block in the middle of its front, which shows the two
+ * items it is linked by; it faces whoever placed it and puts the other eight ({@link GloamGulletEdgeBlock}) down behind it.
  * Breaking any of them breaks them all.
  */
 public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntity>, IWrenchable,
-    ItemInventoryProvider<GloamGulletBlockEntity>, FluidInventoryProvider<GloamGulletBlockEntity> {
+    ItemInventoryProvider<GloamGulletBlockEntity> {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -181,13 +179,13 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
         InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty())
             return InteractionResult.TRY_WITH_EMPTY_HAND;
-        return onBlockEntityUseItemOn(level, pos, gullet -> gullet.gloam().useItem(level, pos, player, hand, stack));
+        return onBlockEntityUseItemOn(level, pos, gullet -> gullet.useItem(player, hand, stack));
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
         BlockHitResult hit) {
-        return onBlockEntityUse(level, pos, gullet -> gullet.takeArrived(player));
+        return onBlockEntityUse(level, pos, gullet -> gullet.openScreen(player));
     }
 
     /** Turning only this block would tear it from the other eight. */
@@ -200,12 +198,6 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state,
         GloamGulletBlockEntity gullet, @Nullable Direction side) {
         return gullet.inventory(side);
-    }
-
-    @Override
-    public @Nullable FluidInventory getFluidInventory(LevelAccessor level, BlockPos pos, BlockState state,
-        GloamGulletBlockEntity gullet, @Nullable Direction side) {
-        return gullet.gloam();
     }
 
     @Override

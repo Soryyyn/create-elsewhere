@@ -4,7 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency;
 
-/** The two items in a Gloam Gullet's frequency slots. Gullets with the same two, in the same order, are connected. */
+/**
+ * The two items in a Gloam Gullet's link slots. Gullets with the same two, in the same order, are linked. Those without
+ * any find each other by address.
+ */
 public record GulletChannel(Frequency first, Frequency last) {
     public static final GulletChannel NONE = new GulletChannel(Frequency.EMPTY, Frequency.EMPTY);
 

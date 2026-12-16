@@ -8,9 +8,8 @@ import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
-import io.github.soryyyn.elsewhere.client.gullet.GulletLinkBehaviour;
-import io.github.soryyyn.elsewhere.client.gullet.GulletModeScrollBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
+import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
@@ -94,8 +93,8 @@ public class CreateElsewhereClient implements ClientModInitializer {
         GulletPreview.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.GLOAM_GULLET,
             GloamGulletRenderer::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletLinkBehaviour::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletModeScrollBehaviour::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.GLOAM_GULLET, GulletScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GloamGulletTooltipBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletEffects::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(

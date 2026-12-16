@@ -14,8 +14,7 @@
     "CreativeBannerScreenMixin",
     "CreativeBannerPickerMixin",
     "FluidTankRendererGloamMixin",
-    "SpoutRendererGloamMixin",
-    "LinkBehaviourAccessor"
+    "SpoutRendererGloamMixin"
   ],
   "injectors": {
     "defaultRequire": 1

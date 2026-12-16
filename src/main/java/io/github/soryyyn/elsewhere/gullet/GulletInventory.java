@@ -99,6 +99,12 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         return -1;
     }
 
+    /** Moves what arrived up to the first slot: a player may have taken that one out. */
+    void moveUp() {
+        while (getItem(ARRIVED).isEmpty() && count(false) > 0)
+            gone(ARRIVED, ItemStack.EMPTY);
+    }
+
     /** Leaves {@code left} in a slot; once it is empty the ones behind it move up, so the first in goes first. */
     public void gone(int slot, ItemStack left) {
         setItem(slot, left);

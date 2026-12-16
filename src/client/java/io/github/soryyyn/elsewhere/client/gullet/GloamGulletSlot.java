@@ -11,29 +11,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A slot on a Gloam Gullet's front, over its plate in {@code models/block/gloam_gullet/slots.json}: from the left the two
- * frequency slots, then the mode.
+ * Where a Gloam Gullet's front shows an item it is linked by, over its plate in
+ * {@code models/block/gloam_gullet/slots.json}.
  */
 public class GloamGulletSlot extends ValueBoxTransform.Dual {
     private static final double UP = 6, FRONT = 16.25;
-    private final double across;
 
-    private GloamGulletSlot(boolean first, double across) {
+
+    public GloamGulletSlot(boolean first) {
         super(first);
-        this.across = across;
-    }
-
-    public static GloamGulletSlot frequency(boolean first) {
-        return new GloamGulletSlot(first, first ? 3.25 : 8);
-    }
-
-    public static GloamGulletSlot mode() {
-        return new GloamGulletSlot(false, 12.75);
     }
 
     @Override
     public Vec3 getLocalOffset(BlockState state) {
-        return rotateHorizontally(state, VecHelper.voxelSpace(across, UP, FRONT));
+        return rotateHorizontally(state, VecHelper.voxelSpace(isFirst() ? 5.5 : 10.5, UP, FRONT));
     }
 
     @Override

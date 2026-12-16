@@ -5,7 +5,6 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
-import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GulletDirection;
@@ -185,8 +184,8 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     private static void open(GloamGulletBlockEntity gullet, GulletDirection direction) {
         gullet.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
         gullet.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
-        gullet.mode().set(direction, GulletSplit.ROUND_ROBIN);
-        gullet.gloam().fill(ElsewhereConfig.GULLET_TANK_MB);
+        gullet.setMode(direction, GulletSplit.ROUND_ROBIN);
+        gullet.activate();
     }
 
     private static void motor(ServerLevel level, BlockPos pos, Direction facing, int speed) {

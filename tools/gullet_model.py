@@ -3,7 +3,7 @@
 The Gullet is a square basin over 3x3 blocks, one model a block (nw, n, ne, w, c, e, sw, s, se), each open and closed:
 models/block/gloam_gullet/<part>_open.json    the rim and the pool, level, 1 px below it and on the underside, at full brightness
 models/block/gloam_gullet/<part>_closed.json  the same with still, dark Gloam
-models/block/gloam_gullet/slots.json          the plates of the two frequency slots and the mode, on the north side
+models/block/gloam_gullet/slots.json          the plates of the two items it is linked by, on the north side
 models/block/gloam_gullet/ripple.json         the ring that runs over the pool (moved by GloamGulletRenderer), and
                                             ripple_below.json for the underside
 models/block/gloam_gullet/item.json           all of it, for the item
@@ -114,11 +114,11 @@ def element(i, k, i1, k1, what, open_, px, pz, shift):
 
 
 def plates():
-    """The two frequency slots and the mode on the north side (GloamGulletSlots.java: 3.25, 8 and 12.75, 6 up)."""
+    """The two items it is linked by, on the north side (GloamGulletSlot.java: 5.5 and 10.5, 6 up)."""
     return [{'from': [x - 2, 4, -.2], 'to': [x + 2, 8, 0],
              'faces': dict({'north': {'texture': '#slot', 'uv': [0, 0, 16, 16]}},
                            **{d: {'texture': '#slot', 'uv': [0, 0, 16, 1]} for d in ('up', 'down', 'east', 'west')})}
-            for x in (3.25, 8, 12.75)]
+            for x in (5.5, 10.5)]
 
 
 def ripple(y, face):

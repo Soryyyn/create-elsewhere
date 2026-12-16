@@ -2,12 +2,14 @@ package io.github.soryyyn.elsewhere.gullet;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -19,16 +21,25 @@ public class GulletDirectory extends SavedData {
     /**
      * A Gullet when it last ticked.
      *
-     * @param receives whether it was open and set to receive
+     * @param address  which packages it takes; blank for all that are sent on its channel
+     * @param receives whether it was open, set to receive and had a channel or an address
      * @param full     whether every slot for what arrives held something
      */
-    public record Entry(GlobalPos pos, GulletChannel channel, boolean receives, boolean full) {
+    public record Entry(GlobalPos pos, GulletChannel channel, String address, boolean receives,
+        boolean full) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             GulletChannel.CODEC.fieldOf("channel").forGetter(Entry::channel),
+            Codec.STRING.optionalFieldOf("address", "").forGetter(Entry::address),
             Codec.BOOL.fieldOf("receives").forGetter(Entry::receives),
             Codec.BOOL.fieldOf("full").forGetter(Entry::full)
         ).apply(i, Entry::new));
+
+        /** Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts. */
+        boolean takes(GulletChannel channel, ItemStack box) {
+            return receives && this.channel.equals(channel)
+                && (address.isBlank() ? !channel.isEmpty() : PackageItem.matchAddress(box, address));
+        }
     }
 
     private static final Codec<GulletDirectory> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -60,12 +71,15 @@ public class GulletDirectory extends SavedData {
             setDirty();
     }
 
-    /** The other Gullets on {@code channel} that receive. An empty channel connects nothing. */
-    public List<Entry> receivers(GulletChannel channel, GlobalPos except) {
-        if (channel.isEmpty())
-            return List.of();
+    /** The other Gullets that take {@code box} from one on {@code channel}. */
+    public List<Entry> receivers(GulletChannel channel, ItemStack box, GlobalPos except) {
         return entries.values().stream()
-            .filter(entry -> entry.receives() && entry.channel().equals(channel) && !entry.pos().equals(except))
-            .toList();
+            .filter(entry -> entry.takes(channel, box) && !entry.pos().equals(except)).toList();
+    }
+
+    /** How many other Gullets on {@code channel} receive, whatever their address. */
+    public int count(GulletChannel channel, GlobalPos except) {
+        return (int) entries.values().stream()
+            .filter(entry -> entry.receives() && entry.channel().equals(channel) && !entry.pos().equals(except)).count();
     }
 }
