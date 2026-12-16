@@ -9,23 +9,20 @@ import io.github.soryyyn.elsewhere.ticker.GulletReach;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A "to me" button beside the address field of Create's stock ticker request screen: it addresses the order to the
- * player, so a Gloam Gullet next to the network's packagers brings it. While the address names the player, the screen
- * shows whether a Gullet can, or why not.
+ * While an order in Create's stock ticker is addressed to the player, the address field shows whether a Gloam Gullet can
+ * bring it, or why not. The names come from {@link PlayerSuggestions}.
  */
 public final class DeliverToMe {
     private static final int ASK_EVERY = 20;
     /** Room the address field keeps on its right for Create's clipboard icon. */
     private static final int FIELD_ICON = 14;
+    private static final int TOOLTIP_WIDTH = 170;
     private static GulletReach.@Nullable Problem last;
 
     private DeliverToMe() {
@@ -37,26 +34,12 @@ public final class DeliverToMe {
             if (!(screen instanceof StockKeeperRequestScreen request) || request.addressBox == null)
                 return;
             AddressEditBox address = request.addressBox;
-            String self = PlayerAddress.of(client.getUser().getName());
-            Button button = Button.builder(Component.literal("@"), b -> {
-                    address.setValue(self);
-                    ask(request);
-                })
-                .bounds(address.getX() - 16, address.getY() - 2, 12, 12)
-                .tooltip(Tooltip.create(Component.translatable("create_elsewhere.ticker.to_me")))
-                .build();
-            Screens.getWidgets(request).add(button);
             last = null;
             int[] ticks = {0};
             ScreenEvents.afterTick(request).register(s -> {
                 if (ticks[0]++ % ASK_EVERY == 0 && isSelf(address.getValue()))
                     ask(request);
-                Component hint = Component.translatable("create_elsewhere.ticker.to_me");
-                if (isSelf(address.getValue()) && last != null)
-                    hint = hint.copy().append("\n").append(text(last));
-                button.setTooltip(Tooltip.create(hint));
             });
-            // short, inside the address field after the name; the full sentence is the button's tooltip
             ScreenEvents.afterExtract(request).register((s, graphics, mouseX, mouseY, delta) -> {
                 if (!isSelf(address.getValue()) || last == null)
                     return;
@@ -64,7 +47,6 @@ public final class DeliverToMe {
                 Component text = shortText(last);
                 int color = last == GulletReach.Problem.NONE ? 0xFF3C7A26 : 0xFFB0412E;
                 int nameEnd = address.getX() + 6 + font.width(address.getValue());
-                // too long to fit after the name: a "!" for a problem (the tooltip says what)
                 if (address.getX() + address.getWidth() - FIELD_ICON - font.width(text) < nameEnd) {
                     if (last == GulletReach.Problem.NONE)
                         return;
@@ -73,6 +55,8 @@ public final class DeliverToMe {
                 int x = address.getX() + address.getWidth() - FIELD_ICON - font.width(text);
                 int y = address.getY() + (address.getHeight() - font.lineHeight) / 2 + 1;
                 graphics.text(font, text, x, y, color, false);
+                if (address.isHovered())
+                    graphics.setTooltipForNextFrame(font, font.split(text(last), TOOLTIP_WIDTH), mouseX, mouseY);
             });
         });
     }
@@ -98,7 +82,7 @@ public final class DeliverToMe {
         return "create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT);
     }
 
-    public static Component shortText(GulletReach.Problem problem) {
+    private static Component shortText(GulletReach.Problem problem) {
         return Component.translatable(key(problem) + ".short");
     }
 

@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -45,7 +46,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -394,18 +395,19 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             StockTickerInteractionHandler.interactWithLogisticsManagerAt(player(s), s.overworld(), TICKER);
         });
         context.waitTicks(20);
-        boolean pressed = context.computeOnClient(mc -> {
-            if (mc.gui.screen() instanceof StockKeeperRequestScreen screen)
-                for (var widget : Screens.getWidgets(screen))
-                    if (widget instanceof Button button && "@".equals(button.getMessage().getString())) {
-                        button.onPress(new KeyEvent(257, 0, 0));
-                        return true;
-                    }
-            return false;
-        });
-        check(pressed, "the stock ticker has the @ button");
+        context.runOnClient(mc -> ticker(mc).addressBox.setFocused(true));
+        context.waitTicks(3);
+        context.runOnClient(mc -> ticker(mc).charTyped(new CharacterEvent('@')));
+        context.waitTicks(3);
+        context.takeScreenshot("gloam_tether_players");
+        context.runOnClient(mc -> ticker(mc).keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0)));
+        context.waitTicks(3);
+        String self = server.computeOnServer(s -> PlayerAddress.of(name(s)));
+        check(context.computeOnClient(mc -> ticker(mc).addressBox.getValue().equals(self)),
+            "after an @ the address field of the stock ticker suggests the player");
+        context.runOnClient(mc -> ticker(mc).addressBox.setFocused(false));
         waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.POWERED)
-            .getString()), 60, "which says that redstone closes the Gullet");
+            .getString()), 60, "and says that redstone closes the Gullet");
         server.runOnServer(s -> s.overworld().removeBlock(BASE.south(), false));
         waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.NONE)
             .getString()), 80, "and that it can bring it once it isn't");
@@ -482,6 +484,10 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> player(s).level().dimension() == Level.NETHER && shown(s).size() == 1, 100,
             "and in another dimension");
         server.runOnServer(s -> check(count(player(s), Items.DIAMOND) == 0, "not taken yet"));
+    }
+
+    private static StockKeeperRequestScreen ticker(Minecraft mc) {
+        return (StockKeeperRequestScreen) mc.gui.screen();
     }
 
     private static TetherScreen screen(Minecraft mc) {

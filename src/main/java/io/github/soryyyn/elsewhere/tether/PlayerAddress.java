@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A package address that names a player: {@code @PlayerName}. */
 public final class PlayerAddress {
-    private static final String PREFIX = "@";
+    public static final String PREFIX = "@";
 
     private PlayerAddress() {
     }

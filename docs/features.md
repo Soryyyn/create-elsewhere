@@ -187,8 +187,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     only while the Gullet, its packagers and their Stock Links are loaded. If the Gullet isn't, the order screen and the
     stock ticker say so, and packages wait in it until it is loaded again.
   - **Links page:** the button at the top right of the order screen, and back. The items are only copied, you keep yours.
-- **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It addresses the
-  order to you, and the screen says whether a Gloam Gullet can bring it or why none can.
+- **Players as address.** Type `@` in one of Create's address fields (stock ticker, redstone requester, factory gauge,
+  package filter) and it suggests the players who are online, you first. Tab or a click takes one. In the stock ticker
+  the field also says whether a Gloam Gullet can bring you the order or why none can; point at it for a sentence.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
