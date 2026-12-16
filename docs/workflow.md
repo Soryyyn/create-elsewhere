@@ -41,7 +41,7 @@ Each issue gets its own branch and pull request. The user's checkout stays on `m
 4. Push and open a draft pull request: what and why in 1-3 lines, what to try in game, and `Closes #<issue>`. The full
    test suite runs on it.
 5. Tests green: mark it ready. The user play-tests it, with the game launched from the worktree.
-6. The user merges it with a merge commit, which closes the issue and deletes the branch. Then remove the worktree.
+6. The user squash merges it, which closes the issue and deletes the branch. Then remove the worktree.
 7. New work found along the way becomes a new issue, not part of this one.
 
 Straight to `main`, without an issue or a pull request: the user's own art, docs, and fixes of a line or two. Releases
