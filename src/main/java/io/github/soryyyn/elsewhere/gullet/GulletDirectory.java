@@ -15,6 +15,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
@@ -84,10 +85,13 @@ public class GulletDirectory extends SavedData {
         return server.getDataStorage().computeIfAbsent(TYPE);
     }
 
-    /** The chunk gets its ticking ticket before it is there, and looking into it then makes the server wait for it. */
+    /**
+     * Whether the chunk ticks and those next to it are there too: taking a package in looks at the blocks around, and the
+     * server would wait for a chunk that is still loading.
+     */
     static boolean isLoaded(MinecraftServer server, GlobalPos pos) {
         ServerLevel level = server.getLevel(pos.dimension());
-        return level != null && level.shouldTickBlocksAt(pos.pos()) && GloamGulletBlockEntity.isReady(level, pos);
+        return level != null && level.getChunkSource().isPositionTicking(ChunkPos.pack(pos.pos()));
     }
 
     public void update(Entry entry) {
