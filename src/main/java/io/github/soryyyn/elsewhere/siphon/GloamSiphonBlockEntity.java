@@ -280,6 +280,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         server.setBlock(exit, SiphonPartBlock.exit(facing).setValue(SiphonPartBlock.OPEN, open), flags);
         if (server.getBlockEntity(exit) instanceof GloamSiphonBlockEntity turned) {
             turned.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), saved));
+            turned.powered = powered;
             turned.settingsChanged();
         }
         for (BlockPos pos : List.of(worldPosition, exit))
@@ -339,11 +340,11 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     }
 
     boolean sends() {
-        return status.works() && direction.sends();
+        return !isRemoved() && status.works() && direction.sends();
     }
 
-    boolean receives() {
-        return status.works() && direction.receives();
+    public boolean receives() {
+        return !isRemoved() && status.works() && direction.receives();
     }
 
     public int receivers() {

@@ -8,14 +8,15 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Exposes the Droneport's slots (packages in, arrived items out) and Gloam, the Cloning Chamber's Gloam and Gel Cube
- * slots, the Abyssal Pulley's Gloam, a Gloam Gullet's slots and a Gloam Siphon's liquid to Fabric Transfer users (Create Fly itself finds the
- * slots through the blocks' inventory providers).
+ * slots, the Abyssal Pulley's Gloam, a Gloam Gullet's slots and a Gloam Siphon's liquid to Fabric Transfer users (Create
+ * Fly itself finds the slots through the blocks' inventory providers).
  */
 public final class ElsewhereTransfers {
     private ElsewhereTransfers() {
@@ -43,13 +44,18 @@ public final class ElsewhereTransfers {
         ItemStorage.SIDED.registerForBlockEntity((edge, side) ->
             ContainerStorage.of(edge.inventory(side), side == null ? Direction.UP : side),
             ElsewhereBlockEntityTypes.GLOAM_GULLET_EDGE);
-        FluidStorage.SIDED.registerForBlockEntity((siphon, side) -> end(siphon.tank(side), side),
+        FluidStorage.SIDED.registerForBlockEntity((siphon, side) -> end(siphon.tank(side), side, false, siphon.receives()),
             ElsewhereBlockEntityTypes.GLOAM_SIPHON);
-        FluidStorage.SIDED.registerForBlockEntity((entry, side) -> end(entry.tank(side), side),
+        FluidStorage.SIDED.registerForBlockEntity((entry, side) -> end(entry.tank(side), side, true, false),
             ElsewhereBlockEntityTypes.GLOAM_SIPHON_ENTRY);
     }
 
-    private static @Nullable Storage<FluidVariant> end(@Nullable SiphonTank tank, @Nullable Direction side) {
-        return tank == null ? null : FluidInventoryStorage.of(tank, side);
+    /**
+     * An end of a Gloam Siphon. Create's pipes let the liquid of any storage that supports extraction flow, without asking
+     * whether it comes out.
+     */
+    private static @Nullable Storage<FluidVariant> end(@Nullable SiphonTank tank, @Nullable Direction side, boolean in,
+        boolean out) {
+        return tank == null ? null : FilteringStorage.of(FluidInventoryStorage.of(tank, side), in, out);
     }
 }

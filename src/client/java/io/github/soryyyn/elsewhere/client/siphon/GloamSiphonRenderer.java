@@ -88,7 +88,7 @@ public class GloamSiphonRenderer implements BlockEntityRenderer<GloamSiphonBlock
         boolean flows = state.flow > 0.02f && !siphon.passing().isEmpty();
         state.liquid = flows ? liquid(siphon.passing(), level, state) : null;
         state.specks = flows ? SiphonSpecks.flowing(siphon, state.sends, state.time, state.flow)
-            : siphon.status().isOpen() ? SiphonSpecks.idle(siphon, state.time, 1) : List.of();
+            : siphon.status().isOpen() ? SiphonSpecks.idle(siphon, state.time) : List.of();
     }
 
     private static Liquid liquid(FluidStack stack, @Nullable Level level, State state) {

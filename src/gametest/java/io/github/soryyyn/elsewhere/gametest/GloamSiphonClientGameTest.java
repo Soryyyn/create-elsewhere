@@ -3,10 +3,16 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.api.contraption.BlockMovementChecks;
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
+import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.content.fluids.pump.PumpBlock;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.foundation.fluid.FluidHelper;
+import com.zurrtum.create.foundation.utility.BlockHelper;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
@@ -17,8 +23,8 @@ import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
-import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.SiphonPartBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,13 +37,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -45,11 +54,17 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -86,6 +101,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
 
             testPlacing(context, server);
             testWrench(context, server);
+            testCopying(context, server);
 
             server.runOnServer(s -> {
                 for (BlockPos pos : List.of(SENDER, NEAR, FAR))
@@ -93,9 +109,11 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             testOpening(context, server);
+            testClipboard(server);
             testSharing(context, server);
             testPouring(context, server);
             testPump(context, server);
+            testTurningWhilePumped(context, server);
             testOtherDimensions(context, server);
             testScreen(context, server);
         }
@@ -127,7 +145,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> {
                     check(isGone(s, TARGET.relative(face)) && isGone(s, TARGET.relative(face, 2)) && dropped(s) == 1,
                         "breaking its entry breaks both and drops one: " + dropped(s));
-                    s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(8)).forEach(Entity::discard);
+                    s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(20)).forEach(Entity::discard);
                 });
             }
         server.runOnServer(s -> {
@@ -183,6 +201,81 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             s.overworld().removeBlock(TARGET, false);
         });
         context.waitTicks(3);
+    }
+
+    /** Copies made by commands, structures and schematics are whole, and contraptions leave it alone. */
+    private void testCopying(ClientGameTestContext context, TestServerContext server) {
+        BlockPos exit = TARGET.above(), cloned = new BlockPos(5, Y1 + 5, 10), turned = new BlockPos(10, Y1 + 5, 10),
+            printed = new BlockPos(15, Y1 + 5, 10);
+        server.runOnServer(s -> {
+            s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(20)).forEach(Entity::discard);
+            place(s.overworld(), exit, Direction.EAST);
+            place(s.overworld(), printed, Direction.DOWN);
+        });
+        context.waitTicks(3);
+        server.runOnServer(s -> {
+            check(isEntry(s, exit.west()), "a command that places only the exit gets the entry too");
+            siphon(s, exit).activate();
+        });
+        server.runCommand("clone " + at(exit.west()) + " " + at(exit) + " " + at(cloned.west()));
+        server.runOnServer(s -> {
+            StructureTemplate template = new StructureTemplate();
+            template.fillFromWorld(s.overworld(), exit.west(), new Vec3i(2, 1, 1), false, List.of());
+            template.placeInWorld(s.overworld(), turned, turned,
+                new StructurePlaceSettings().setRotation(Rotation.CLOCKWISE_90), s.overworld().getRandom(),
+                Block.UPDATE_CLIENTS);
+            BlockHelper.placeSchematicBlock(s.overworld(), s.overworld().getBlockState(exit)
+                .setValue(SiphonPartBlock.FACING, Direction.DOWN).setValue(SiphonPartBlock.OPEN, true), printed, null, null);
+        });
+        context.waitTicks(4);
+        server.runOnServer(s -> {
+            check(siphon(s, cloned) != null && isEntry(s, cloned.west()), "a cloned Siphon is whole");
+            check(siphon(s, turned.south()) != null && siphon(s, turned.south()).facing() == Direction.SOUTH
+                && isEntry(s, turned), "a structure turned by 90 degrees is whole");
+            check(!s.overworld().getBlockState(printed).getValue(SiphonPartBlock.OPEN), "a printed one is closed");
+            check(dropped(s) == 0, "none of them dropped anything");
+            for (BlockPos pos : List.of(exit, exit.west()))
+                check(!BlockMovementChecks.isMovementAllowed(s.overworld().getBlockState(pos), s.overworld(), pos),
+                    "contraptions don't take it");
+            for (BlockPos pos : List.of(exit, cloned, turned.south(), printed))
+                s.overworld().destroyBlock(pos, false);
+        });
+        context.waitTicks(3);
+    }
+
+    /** A clipboard copies the link and the modes, from and to either half. */
+    private void testClipboard(TestServerContext server) {
+        server.runOnServer(s -> {
+            GloamSiphonBlockEntity from = siphon(s, SENDER), to = siphon(s, NEAR);
+            from.setMode(GulletDirection.SEND, GulletSplit.NEAREST);
+            to.frequency().setFrequency(true, new ItemStack(Items.CLOCK));
+            TagValueOutput copied = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, s.registryAccess());
+            clipboard(s, SENDER.above()).writeToClipboard(copied, Direction.NORTH);
+            clipboard(s, NEAR.above()).readFromClipboard(TagValueInput.create(ProblemReporter.DISCARDING,
+                s.registryAccess(), copied.buildResult()), player(s), Direction.NORTH, false);
+            check(to.channel().equals(from.channel()) && to.direction() == GulletDirection.SEND
+                && to.split() == GulletSplit.NEAREST, "a clipboard copies its link and modes: " + to.direction() + ", " + to.split());
+            tune(from, GulletDirection.SEND);
+            tune(to, GulletDirection.RECEIVE);
+        });
+    }
+
+    private static ClipboardCloneable clipboard(MinecraftServer s, BlockPos pos) {
+        return (ClipboardCloneable) s.overworld().getBlockEntity(pos);
+    }
+
+    private static String at(BlockPos pos) {
+        return pos.getX() + " " + pos.getY() + " " + pos.getZ();
+    }
+
+    /** What goggles show on the Siphon with its exit there. */
+    private static List<String> goggles(ClientGameTestContext context, BlockPos exit) {
+        return context.computeOnClient(mc -> {
+            List<Component> lines = new ArrayList<>();
+            if (BlockEntityBehaviour.get(mc.level, exit, TooltipBehaviour.TYPE) instanceof IHaveGoggleInformation goggles)
+                goggles.addToGoggleTooltip(lines, false);
+            return lines.stream().map(line -> line.getString().strip()).toList();
+        });
     }
 
     private void testOpening(ClientGameTestContext context, TestServerContext server) {
@@ -247,6 +340,12 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             check(held(s, FAR) == 4000 && held(s, SENDER) == 800 && siphon(s, SENDER).status() == Status.FULL,
                 "with all full the rest waits: " + held(s, SENDER) + " " + siphon(s, SENDER).status());
             check(pumpIn(s, 4000) == 3200, "and it takes in no more than fits");
+        });
+        context.waitTicks(30);
+        List<String> goggles = goggles(context, SENDER);
+        check(goggles.size() == 4 && goggles.get(1).contains("Water") && goggles.get(1).contains("4")
+            && goggles.get(2).contains("2"), "goggles show the liquid, how many it reaches and why it waits: " + goggles);
+        server.runOnServer(s -> {
             siphon(s, NEAR).tank().clearContent();
             siphon(s, FAR).tank().clearContent();
             siphon(s, NEAR).tank().setFluid(liquid(Fluids.LAVA, 10));
@@ -350,6 +449,44 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             siphon(s, FAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
             for (BlockPos pos : List.of(SENDER, NEAR, FAR))
                 siphon(s, pos).tank().clearContent();
+        });
+        context.waitTicks(5);
+    }
+
+    /** Turned or closed while a pump pulls from its exit: the pump gets nothing more, and nothing is doubled. */
+    private void testTurningWhilePumped(ClientGameTestContext context, TestServerContext server) {
+        BlockPos pulled = FAR.below(2);
+        server.runOnServer(s -> {
+            ((FluidTankBlockEntity) s.overworld().getBlockEntity(pulled)).getTankInventory().clearContent();
+            tune(siphon(s, FAR), GulletDirection.RECEIVE);
+            siphon(s, FAR).tank().setFluid(water(4000));
+            pump(s.overworld(), FAR.below(), Direction.DOWN, 32);
+        });
+        waitUntil(context, server, s -> inTank(s, pulled) > 200, 150, "a slow pump pulls from it");
+        server.runOnServer(s -> clickFace(s, FAR, Direction.NORTH, new ItemStack(AllItems.WRENCH), false));
+        int after = server.computeOnServer(s -> inTank(s, pulled));
+        context.waitTicks(40);
+        server.runOnServer(s -> check(inTank(s, pulled) == after && held(s, FAR.above()) == 4000 - after,
+            "turned meanwhile, it keeps the rest: " + inTank(s, pulled) + " + " + held(s, FAR.above())));
+        server.runOnServer(s -> clickFace(s, FAR, Direction.NORTH, new ItemStack(AllItems.WRENCH), false));
+        waitUntil(context, server, s -> inTank(s, pulled) > after + 200, 150, "turned back, the pump goes on");
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(FAR.west(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
+        context.waitTicks(10);
+        int closed = server.computeOnServer(s -> inTank(s, pulled));
+        context.waitTicks(20);
+        server.runOnServer(s -> {
+            FluidInventory end = tank(s, FAR, Direction.DOWN);
+            check(inTank(s, pulled) == closed && held(s, FAR) == 4000 - closed, "closed, it gives nothing");
+            check(end != null && end.stream(Direction.DOWN).findAny().isEmpty(), "and shows pipes no liquid, but they stay joined");
+            clickFace(s, FAR, Direction.NORTH, new ItemStack(AllItems.WRENCH), false);
+            check(siphon(s, FAR.above()).status() == Status.POWERED, "turned while closed, it stays closed");
+            clickFace(s, FAR, Direction.NORTH, new ItemStack(AllItems.WRENCH), false);
+            s.overworld().removeBlock(FAR.west(), false);
+        });
+        waitUntil(context, server, s -> inTank(s, pulled) == 4000 && held(s, FAR) == 0, 300, "open again, the pump gets all the rest");
+        server.runOnServer(s -> {
+            s.overworld().removeBlock(FAR.below(), false);
+            siphon(s, FAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
         });
         context.waitTicks(5);
     }
@@ -516,7 +653,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
     }
 
     private static int dropped(MinecraftServer s) {
-        return s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(8)).stream()
+        return s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(20)).stream()
             .filter(entity -> entity.getItem().is(ElsewhereItems.GLOAM_SIPHON)).mapToInt(entity -> entity.getItem().getCount())
             .sum();
     }

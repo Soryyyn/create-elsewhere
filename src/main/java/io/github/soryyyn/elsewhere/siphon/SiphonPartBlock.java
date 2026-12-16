@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.siphon;
 
 import com.zurrtum.create.api.equipment.goggles.IProxyHoveringInformation;
+import com.zurrtum.create.api.schematic.state.SchematicStateFilter;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * One of the two blocks of a Gloam Siphon: its exit ({@link GloamSiphonBlock}), which keeps everything, or its entry
  * ({@link GloamSiphonEntryBlock}). Clicks and goggles on either go to the exit's block entity.
  */
-public abstract class SiphonPartBlock extends Block implements IWrenchable, IProxyHoveringInformation {
+public abstract class SiphonPartBlock extends Block implements IWrenchable, IProxyHoveringInformation,
+    SchematicStateFilter {
     /** The way the liquid goes: from the entry to the exit, and out. The same in both blocks. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
@@ -123,6 +126,12 @@ public abstract class SiphonPartBlock extends Block implements IWrenchable, IPro
         Direction facing = state.getValue(FACING);
         BlockState other = state.is(ElsewhereBlocks.GLOAM_SIPHON) ? entry(facing) : exit(facing);
         level.setBlockAndUpdate(other(pos, state), other.setValue(OPEN, state.getValue(OPEN)));
+    }
+
+    /** A printed Siphon has no Gloam yet. */
+    @Override
+    public BlockState filterStates(@Nullable BlockEntity be, BlockState state) {
+        return state.setValue(OPEN, false);
     }
 
     @Override

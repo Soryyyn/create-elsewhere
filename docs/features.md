@@ -168,6 +168,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
   - **Placing:** the spout points at the block it is placed against, sneaking turns it round, a wrench swaps the two ends.
     The exit's block keeps everything (`GloamSiphonBlockEntity`), the entry's passes pipes, clicks and goggles on to it.
+    Contraptions can't move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
     a Mechanical Pump at 256 RPM. A receiver pours out of its spout into the first block within 4 that takes liquids
     (`SiphonOutlet`), or a pump pulls it out. Nothing spills into the world. Numbers: `ElsewhereConfig.SIPHON_*`.

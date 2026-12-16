@@ -30,8 +30,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * While a player holds a Gloam Gullet or a Gloam Siphon: a see-through one where it would go. Red if it doesn't fit, with a box round each
- * block that is in the way.
+ * While a player holds a Gloam Gullet or a Gloam Siphon: a see-through one where it would go. Red if it doesn't fit,
+ * with a box round each block that is in the way.
  */
 public final class GulletPreview {
     private static final String SLOT = "gloam_gullet_preview";
@@ -56,13 +56,12 @@ public final class GulletPreview {
             return;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
-            BlockPlaceContext context = new BlockPlaceContext(player, hand, stack, hit);
             if (stack.is(ElsewhereItems.GLOAM_GULLET)) {
-                show(context, GloamGulletBlock::blocks, GloamGulletBlock::blocked);
+                show(new BlockPlaceContext(player, hand, stack, hit), GloamGulletBlock::blocks, GloamGulletBlock::blocked);
                 return;
             }
             if (stack.is(ElsewhereItems.GLOAM_SIPHON)) {
-                show(context, SiphonPartBlock::blocks, SiphonPartBlock::blocked);
+                show(new BlockPlaceContext(player, hand, stack, hit), SiphonPartBlock::blocks, SiphonPartBlock::blocked);
                 return;
             }
         }

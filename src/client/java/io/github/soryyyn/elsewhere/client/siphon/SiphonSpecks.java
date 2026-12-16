@@ -46,7 +46,7 @@ final class SiphonSpecks {
     }
 
     /** A few slow specks of Gloam that go into the funnel and come out of the spout: which end is which. */
-    static List<Speck> idle(GloamSiphonBlockEntity siphon, float time, float shown) {
+    static List<Speck> idle(GloamSiphonBlockEntity siphon, float time) {
         Random random = new Random(siphon.getBlockPos().asLong());
         List<Speck> specks = new ArrayList<>();
         for (int i = 0; i < IDLE; i++) {
@@ -55,7 +55,7 @@ final class SiphonSpecks {
             boolean in = i % 2 == 1;
             float height = in ? 35 - 15 * (float) Math.pow(t, 1.3) : GLOAM_LOW - 15 * (float) Math.pow(t, 1.2);
             float out = in ? 4.5f - 2 * t + off : 1.2f + off * 1.5f;
-            specks.add(new Speck(round(angle, out, height), half * shown * Math.min(1, Math.min(6 * t, 5 * (1 - t))),
+            specks.add(new Speck(round(angle, out, height), half * Math.min(1, Math.min(6 * t, 5 * (1 - t))),
                 colour(random, i), false, 0));
         }
         return specks;
