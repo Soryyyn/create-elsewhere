@@ -7,7 +7,10 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** The two items in a Gloam Gullet's frequency slots. Gullets with the same two, in the same order, are connected. */
+/**
+ * The two items in a Gloam Gullet's link slots. Gullets with the same two, in the same order, are linked. Those without
+ * any find each other by address.
+ */
 public record GulletChannel(Frequency first, Frequency last) {
     public static final GulletChannel NONE = new GulletChannel(Frequency.EMPTY, Frequency.EMPTY);
 

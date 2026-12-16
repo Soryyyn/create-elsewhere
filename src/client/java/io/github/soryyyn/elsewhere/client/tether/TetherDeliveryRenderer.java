@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** The gullet on the floor ({@link TetherPool}) and the package that rises out of it. */
+/** The pool on the floor ({@link TetherPool}) and the package that rises out of it. */
 public class TetherDeliveryRenderer extends EntityRenderer<TetherDelivery, TetherDeliveryRenderer.State> {
     private static final SpriteId SWIRL =
         new SpriteId(TextureAtlas.LOCATION_BLOCKS, CreateElsewhere.asResource("block/gloam_gullet_pool"));

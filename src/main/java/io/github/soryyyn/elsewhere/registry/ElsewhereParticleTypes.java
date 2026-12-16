@@ -33,6 +33,9 @@ public final class ElsewhereParticleTypes {
     /** A streak circling into an open Gloam Gullet. Its speed is the way to the middle. */
     public static final SimpleParticleType GLOAM_COMET = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_comet"), FabricParticleTypes.simple(false));
+    /** A speck that comes out of a Gloam Gullet's underside with a package and is pulled back up. */
+    public static final SimpleParticleType GLOAM_SHED = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_shed"), FabricParticleTypes.simple(false));
 
     private ElsewhereParticleTypes() {
     }

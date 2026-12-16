@@ -1,22 +1,23 @@
 package io.github.soryyyn.elsewhere.client;
 
-import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
-import io.github.soryyyn.elsewhere.client.tether.TetherDeliveryRenderer;
-import io.github.soryyyn.elsewhere.tether.TetherNetwork;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
-import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
-import io.github.soryyyn.elsewhere.client.gullet.GulletLinkBehaviour;
-import io.github.soryyyn.elsewhere.client.gullet.GulletModeScrollBehaviour;
+import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
+import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
+import io.github.soryyyn.elsewhere.client.tether.TetherDeliveryRenderer;
+import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
+import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
+import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public class CreateElsewhereClient implements ClientModInitializer {
@@ -44,6 +45,8 @@ public class CreateElsewhereClient implements ClientModInitializer {
             new io.github.soryyyn.elsewhere.client.ponder.ElsewherePonderPlugin());
         ClientPlayNetworking.registerGlobalReceiver(TetherNetwork.State.TYPE,
             (state, context) -> TetherScreen.receive(state));
+        net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.TETHER_LINKS,
+            TetherLinksScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.DRONEPORT, DroneportTooltipBehaviour::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.DRONEPORT,
             io.github.soryyyn.elsewhere.client.droneport.DroneportScreen::new);
@@ -91,10 +94,11 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_ARC,
             io.github.soryyyn.elsewhere.client.particle.GloamArcParticle.Provider::new);
         GloamGulletRenderer.init();
+        GulletPreview.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.GLOAM_GULLET,
             GloamGulletRenderer::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletLinkBehaviour::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletModeScrollBehaviour::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.GLOAM_GULLET, GulletScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GloamGulletTooltipBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletEffects::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
@@ -103,6 +107,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_COMET,
             io.github.soryyyn.elsewhere.client.particle.GloamCometParticle.Provider::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_SHED,
+            io.github.soryyyn.elsewhere.client.particle.GloamShedParticle.Provider::new);
         // the Droneport's hatch, pad and spring, the drone docked on the pad and the Gloam, seen through its windows
         io.github.soryyyn.elsewhere.client.droneport.DroneportRenderer.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.DRONEPORT,

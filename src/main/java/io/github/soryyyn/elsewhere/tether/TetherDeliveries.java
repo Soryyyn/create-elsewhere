@@ -16,11 +16,9 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,9 +38,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The packages that came to players through a Gloam Gullet. A player has one gullet, out of which they come one after the
+ * The packages that came to players through a Gloam Gullet. A player has one pool, out of which they come one after the
  * other, each once the one before is taken. They are kept here and not in the entity ({@link TetherDelivery}), which is only
- * how that gullet looks: so they are there again, at a new gullet, when the player comes back from a logout, a death or
+ * how that pool looks: so they are there again, at a new pool, when the player comes back from a logout, a death or
  * another dimension.
  */
 public class TetherDeliveries extends SavedData {
@@ -70,12 +68,12 @@ public class TetherDeliveries extends SavedData {
     private static final SavedDataType<TetherDeliveries> TYPE =
         new SavedDataType<>(CreateElsewhere.asResource("tether_deliveries"), TetherDeliveries::new, CODEC, null);
 
-    /** A package this far from its player comes out of a new gullet, and so does the next one this far from them. */
+    /** A package this far from its player comes out of a new pool, and so does the next one this far from them. */
     private static final double TOO_FAR = 24, TOO_FAR_FOR_NEXT = 6;
-    /** How long a gullet stays open for packages that still wait in a Gloam Gullet, and how long each is seen at least. */
+    /** How long a pool stays open for packages that still wait in a Gloam Gullet, and how long each is seen at least. */
     private static final int MORE_TICKS = 60, SEEN_TICKS = 10;
     private static final int RETRY_TICKS = 10, WAKE_EVERY = 40;
-    /** Where the gullet opens round the player: from where they look, outwards. */
+    /** Where the pool opens round the player: from where they look, outwards. */
     private static final int[] TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
     private static final double[] DISTANCES = {1.6, 2.7};
     /** How far over and under the player's feet the floor may be. */
@@ -83,7 +81,7 @@ public class TetherDeliveries extends SavedData {
 
     /** In the order they came; of each player's, the first is the one that floats. */
     private final List<Delivery> deliveries;
-    private final Map<UUID, TetherDelivery> gullets = new HashMap<>();
+    private final Map<UUID, TetherDelivery> pools = new HashMap<>();
 
     public TetherDeliveries() {
         this(List.of());
@@ -122,7 +120,7 @@ public class TetherDeliveries extends SavedData {
         return player.isAlive() && !player.isSpectator() && !player.isRemoved();
     }
 
-    /** Brings the player called {@code name} {@code box}, through the gullet they have or a new one; false while that can't be done. */
+    /** Brings the player called {@code name} {@code box}, through the pool they have or a new one; false while that can't be done. */
     public static boolean deliver(MinecraftServer server, String name, GulletChannel channel, ItemStack box) {
         ServerPlayer player = reachable(server, name, channel);
         if (player == null)
@@ -130,7 +128,7 @@ public class TetherDeliveries extends SavedData {
         TetherDeliveries all = get(server);
         if (all.count(player) >= ElsewhereConfig.TETHER_MAX_PACKAGES)
             return false;
-        if (!all.gullets.containsKey(player.getUUID())) {
+        if (!all.pools.containsKey(player.getUUID())) {
             Vec3 place = place(player);
             if (place == null)
                 return false;
@@ -160,9 +158,9 @@ public class TetherDeliveries extends SavedData {
     }
 
     private void tick(MinecraftServer server) {
-        if (deliveries.isEmpty() && gullets.isEmpty())
+        if (deliveries.isEmpty() && pools.isEmpty())
             return;
-        Set<UUID> players = new LinkedHashSet<>(gullets.keySet());
+        Set<UUID> players = new LinkedHashSet<>(pools.keySet());
         deliveries.forEach(delivery -> players.add(delivery.player));
         for (UUID id : players) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
@@ -177,30 +175,30 @@ public class TetherDeliveries extends SavedData {
 
     private void tick(MinecraftServer server, ServerPlayer player) {
         UUID id = player.getUUID();
-        TetherDelivery gullet = gullets.get(id);
-        if (gullet != null && (gullet.isRemoved() || gullet.level() != player.level()
-            || gullet.distanceToSqr(player) > TOO_FAR * TOO_FAR)) {
+        TetherDelivery pool = pools.get(id);
+        if (pool != null && (pool.isRemoved() || pool.level() != player.level()
+            || pool.distanceToSqr(player) > TOO_FAR * TOO_FAR)) {
             drop(id);
-            gullet = null;
+            pool = null;
         }
         deliveries.stream().filter(delivery -> delivery.player.equals(id)).forEach(delivery -> delivery.age++);
         Delivery first = first(player);
-        if (gullet == null) {
+        if (pool == null) {
             Vec3 place = first != null && first.age % RETRY_TICKS == 0 ? place(player) : null;
             if (place != null)
-                gullet = open(player, place, first.box);
-        } else if (gullet.isEmpty() && !gullet.isClosing()) {
-            if (gullet.distanceToSqr(player) > TOO_FAR_FOR_NEXT * TOO_FAR_FOR_NEXT
-                || first == null && (gullet.emptyFor() > MORE_TICKS || !isMoreComing(server, player)))
-                gullet.close();
+                pool = open(player, place, first.box);
+        } else if (pool.isEmpty() && !pool.isClosing()) {
+            if (pool.distanceToSqr(player) > TOO_FAR_FOR_NEXT * TOO_FAR_FOR_NEXT
+                || first == null && (pool.emptyFor() > MORE_TICKS || !isMoreComing(server, player)))
+                pool.close();
             else if (first != null) {
-                gullet.bring(first.box);
-                player.level().playSound(null, gullet.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS,
+                pool.bring(first.box);
+                player.level().playSound(null, pool.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS,
                     0.15f, 0.7f);
             }
         }
         if (first != null && first.age >= ElsewhereConfig.TETHER_WAIT_TICKS && first.age % RETRY_TICKS == 0
-            && (gullet == null || !gullet.isTaken() && gullet.floatingFor() >= SEEN_TICKS))
+            && (pool == null || !pool.isTaken() && pool.floatingFor() >= SEEN_TICKS))
             give(first, player);
     }
 
@@ -216,29 +214,26 @@ public class TetherDeliveries extends SavedData {
     }
 
     private void drop(UUID player) {
-        TetherDelivery gullet = gullets.remove(player);
-        if (gullet != null)
-            gullet.discard();
+        TetherDelivery pool = pools.remove(player);
+        if (pool != null)
+            pool.discard();
     }
 
     private TetherDelivery open(ServerPlayer player, Vec3 place, ItemStack box) {
-        TetherDelivery gullet = new TetherDelivery(player, place, box);
-        gullets.put(player.getUUID(), gullet);
-        player.level().addFreshEntity(gullet);
+        TetherDelivery pool = new TetherDelivery(player, place, box);
+        pools.put(player.getUUID(), pool);
+        player.level().addFreshEntity(pool);
         player.level().playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS,
             0.6f, 0.6f);
-        player.sendOverlayMessage(Component.translatable("create_elsewhere.tether.arrived"));
-        return gullet;
+        return pool;
     }
 
-    /** {@code player} takes the package they clicked; false when it is someone else's. */
+    /** {@code player} takes the package they clicked; false when it is someone else's or they have no room. */
     boolean take(ServerPlayer player, TetherDelivery clicked) {
         Delivery first = first(player);
-        if (first == null || gullets.get(player.getUUID()) != clicked || clicked.isTaken())
+        if (first == null || pools.get(player.getUUID()) != clicked || clicked.isTaken())
             return false;
-        if (!give(first, player))
-            player.sendOverlayMessage(Component.translatable("create_elsewhere.tether.no_room").withStyle(ChatFormatting.RED));
-        return true;
+        return give(first, player);
     }
 
     private boolean give(Delivery delivery, ServerPlayer player) {
@@ -250,14 +245,14 @@ public class TetherDeliveries extends SavedData {
         inventory.setItem(slot, delivery.box);
         deliveries.remove(delivery);
         setDirty();
-        TetherDelivery gullet = gullets.get(player.getUUID());
-        if (gullet != null)
-            gullet.take();
+        TetherDelivery pool = pools.get(player.getUUID());
+        if (pool != null)
+            pool.take();
         player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
         return true;
     }
 
-    /** Where a gullet opens: on the floor near the player, in sight. */
+    /** Where a pool opens: on the floor near the player, in sight. */
     private static @Nullable Vec3 place(ServerPlayer player) {
         for (double distance : DISTANCES)
             for (int turn : TURNS) {

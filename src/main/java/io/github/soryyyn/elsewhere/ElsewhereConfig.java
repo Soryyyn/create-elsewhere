@@ -40,16 +40,12 @@ public final class ElsewhereConfig {
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 
-    /** Gloam an open Gloam Gullet burns each second, whether anything passes through or not. */
-    public static final int GULLET_UPKEEP_MB = 1;
-    /** How much Gloam a Gloam Gullet holds: a little over half an hour. */
-    public static final int GULLET_TANK_MB = 2000;
-    /** Time between two packages a Gloam Gullet sends. */
-    public static final int GULLET_SEND_TICKS = 40;
-    /** How long a package takes into a Gloam Gullet's pool, out of it, and to the middle after it fell in: one at a time. */
-    public static final int GULLET_IN_TICKS = 36, GULLET_OUT_TICKS = 31, GULLET_SETTLE_TICKS = 14;
-    /** How long a package that came out of a Gloam Gullet is seen over the pool before the next comes. */
-    public static final int GULLET_SEEN_TICKS = 10;
+    /** Time between two packages a Gloam Gullet sends, and while more than one waits. */
+    public static final int GULLET_SEND_TICKS = 40, GULLET_SEND_MANY_TICKS = 10;
+    /** How long a package takes into a gullet, and out of it. */
+    public static final int GULLET_IN_TICKS = 36, GULLET_OUT_TICKS = 31;
+    /** How far below a Gloam Gullet something can take the packages that fall out of it, in blocks. */
+    public static final int GULLET_DROP_BLOCKS = 4;
     /** How long before a falling package hits the pool a Gloam Gullet takes it. */
     public static final int GULLET_CATCH_TICKS = 7;
     /** How long a Gloam Gullet waits for a receiver's chunk to load, and how long that chunk stays loaded. */
@@ -62,7 +58,7 @@ public final class ElsewhereConfig {
 
     /** How long a package a Gloam Gullet brought to a player floats before it goes into their inventory. */
     public static final int TETHER_WAIT_TICKS = 400;
-    /** How many packages a player's gullet holds at most, the floating one too; more wait in their Gloam Gullets. */
+    /** How many packages a player's pool holds at most, the floating one too; more wait in their Gloam Gullets. */
     public static final int TETHER_MAX_PACKAGES = 8;
 
     private ElsewhereConfig() {

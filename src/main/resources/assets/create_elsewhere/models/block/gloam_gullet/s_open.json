@@ -9,7 +9,7 @@
     {
       "from": [
         0,
-        0,
+        1,
         0
       ],
       "to": [
@@ -26,9 +26,20 @@
             10.667,
             14.0
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            5.333,
+            14.0,
+            10.667,
+            10.667
+          ],
+          "cullface": "down"
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [

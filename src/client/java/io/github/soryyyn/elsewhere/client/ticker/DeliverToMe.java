@@ -93,11 +93,16 @@ public final class DeliverToMe {
             ClientPlayNetworking.send(new ElsewherePackets.ReachRequest(ticker.getBlockPos()));
     }
 
+    /** The key of what it says about {@code problem}; {@code .short} for a few words. */
+    public static String key(GulletReach.Problem problem) {
+        return "create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT);
+    }
+
     public static Component shortText(GulletReach.Problem problem) {
-        return Component.translatable("create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT) + ".short");
+        return Component.translatable(key(problem) + ".short");
     }
 
     public static Component text(GulletReach.Problem problem) {
-        return Component.translatable("create_elsewhere.reach." + problem.name().toLowerCase(Locale.ROOT));
+        return Component.translatable(key(problem));
     }
 }

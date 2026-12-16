@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gullet;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity.Status;
 import java.util.Collection;
@@ -13,6 +14,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
@@ -25,34 +27,40 @@ public class GulletDirectory extends SavedData {
     /**
      * A Gullet when it last ticked.
      *
+     * @param address  which packages it takes; blank for all that are sent on its channel
      * @param status   {@code IDLE} when it was open, else what closed it
      * @param full     whether every slot for what arrives held something
-     * @param waiting  how many packages waited to be sent
      * @param networks the stock networks of the packagers next to it
      * @param links    where the blocks on those networks are
      * @param players  who the waiting packages for players are for
      */
-    public record Entry(GlobalPos pos, GulletChannel channel, Status status, GulletDirection direction, boolean full,
-                        int gloamMb, int waiting, List<UUID> networks, List<GlobalPos> links, List<String> players) {
+    public record Entry(GlobalPos pos, GulletChannel channel, String address, Status status, GulletDirection direction,
+                        boolean full, List<UUID> networks, List<GlobalPos> links, List<String> players) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             GulletChannel.CODEC.fieldOf("channel").forGetter(Entry::channel),
+            Codec.STRING.optionalFieldOf("address", "").forGetter(Entry::address),
             Codec.STRING.xmap(Status::valueOf, Status::name).fieldOf("status").forGetter(Entry::status),
             Codec.STRING.xmap(GulletDirection::valueOf, GulletDirection::name).fieldOf("direction").forGetter(Entry::direction),
             Codec.BOOL.fieldOf("full").forGetter(Entry::full),
-            Codec.INT.fieldOf("gloam").forGetter(Entry::gloamMb),
-            Codec.INT.fieldOf("waiting").forGetter(Entry::waiting),
             UUIDUtil.CODEC.listOf().fieldOf("networks").forGetter(Entry::networks),
             GlobalPos.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
             Codec.STRING.listOf().fieldOf("players").forGetter(Entry::players)
         ).apply(i, Entry::new));
 
+        /** Others can only send to it if it has a channel or an address. */
         public boolean receives() {
-            return status.isOpen() && direction.receives();
+            return status.isOpen() && direction.receives() && !(channel.isEmpty() && address.isBlank());
         }
 
         public boolean sends() {
             return status.isOpen() && direction.sends();
+        }
+
+        /** Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts. */
+        boolean takes(GulletChannel channel, ItemStack box) {
+            return receives() && this.channel.equals(channel)
+                && (address.isBlank() ? !channel.isEmpty() : PackageItem.matchAddress(box, address));
         }
     }
 
@@ -109,8 +117,15 @@ public class GulletDirectory extends SavedData {
             : entries.values().stream().filter(entry -> entry.channel().equals(channel)).toList();
     }
 
-    /** The other Gullets on {@code channel} that receive. */
-    public List<Entry> receivers(GulletChannel channel, GlobalPos except) {
-        return on(channel).stream().filter(entry -> entry.receives() && !entry.pos().equals(except)).toList();
+    /** The other Gullets that take {@code box} from one on {@code channel}. */
+    public List<Entry> receivers(GulletChannel channel, ItemStack box, GlobalPos except) {
+        return entries.values().stream()
+            .filter(entry -> entry.takes(channel, box) && !entry.pos().equals(except)).toList();
+    }
+
+    /** How many other Gullets on {@code channel} receive, whatever their address. */
+    public int count(GulletChannel channel, GlobalPos except) {
+        return (int) entries.values().stream()
+            .filter(entry -> entry.receives() && entry.channel().equals(channel) && !entry.pos().equals(except)).count();
     }
 }

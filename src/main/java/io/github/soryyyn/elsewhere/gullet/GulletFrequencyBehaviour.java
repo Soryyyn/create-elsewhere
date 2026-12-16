@@ -6,8 +6,8 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The two frequency slots of a Gloam Gullet: Create's Redstone Link slots (set by hand, by packet and by clipboard the
- * same way), but never on the redstone network, so Redstone Links with the same items don't notice the Gullet.
+ * The two items a Gloam Gullet is linked by: Create's Redstone Link slots, so that a clipboard copies them between the two,
+ * but never on the redstone network, so Redstone Links with the same items don't notice the Gullet.
  */
 public class GulletFrequencyBehaviour extends ServerLinkBehaviour {
     private final Runnable changed;

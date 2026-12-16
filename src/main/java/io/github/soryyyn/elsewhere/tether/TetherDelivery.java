@@ -25,9 +25,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The gullet that brings a player packages: it opens on the floor in front of them, and one package after the other rises
+ * The pool that brings a player packages: it opens on the floor in front of them, and one package after the other rises
  * out of it and floats over it until they click it. Only how it looks: {@link TetherDeliveries} has the packages and says
- * when the next comes and when the gullet closes.
+ * when the next comes and when the pool closes.
  */
 public class TetherDelivery extends Entity {
     /** How high the middle of the floating package is over the floor. */
@@ -36,7 +36,7 @@ public class TetherDelivery extends Entity {
     /** How wide the pool stays open under the floating package. */
     private static final float WAITING = 0.7f;
     private static final int OPEN_TICKS = 14, NARROW_TICKS = 24, CLOSE_TICKS = 14;
-    /** How long after the gullet opened a package sets off, and how long after the one before it. */
+    /** How long after the pool opened a package sets off, and how long after the one before it. */
     private static final int FIRST_AFTER = 14, NEXT_AFTER = 6;
     public static final int TAKE_TICKS = 8;
     private static final int PULL_UNTIL = 10, SPECKS_EVERY = 9, COMETS_EVERY = 6;
@@ -47,7 +47,7 @@ public class TetherDelivery extends Entity {
         SynchedEntityData.defineId(TetherDelivery.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TAKEN =
         SynchedEntityData.defineId(TetherDelivery.class, EntityDataSerializers.BOOLEAN);
-    /** Which package of this gullet it is. */
+    /** Which package of this pool it is. */
     private static final EntityDataAccessor<Integer> NUMBER =
         SynchedEntityData.defineId(TetherDelivery.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CLOSING =

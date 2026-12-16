@@ -11,8 +11,9 @@ import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerInteractionHandler;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
-import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
+import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
 import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
@@ -20,7 +21,6 @@ import io.github.soryyyn.elsewhere.tether.TetherDelivery;
 import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
@@ -28,6 +28,7 @@ import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity.Status;
 import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
 import io.github.soryyyn.elsewhere.gullet.GulletInventory;
+import io.github.soryyyn.elsewhere.gullet.GulletMenu;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.ticker.GulletReach;
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
@@ -50,6 +52,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -57,12 +60,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -99,7 +103,8 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             save = singleplayer.getWorldSave();
             TestServerContext server = singleplayer.getServer();
             build(context, server);
-            testTuning(context, server);
+            testLinking(context, server);
+            testPages(context, server);
             testWaiting(context, server);
             testTaking(context, server);
             testRow(context, server);
@@ -162,31 +167,117 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             ((StockTickerBlockEntity) s.overworld().getBlockEntity(TICKER))
                 .getBehaviour(LogisticallyLinkedBehaviour.TYPE).freqId = network;
             for (BlockPos pos : List.of(BASE, OTHER))
-                gullet(s, pos).gloam().fill(ElsewhereConfig.GULLET_TANK_MB);
+                gullet(s, pos).activate();
             gullet(s, OTHER).frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
-            gullet(s, OTHER).mode().set(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
+            gullet(s, OTHER).setMode(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
         });
     }
 
-    private void testTuning(ClientGameTestContext context, TestServerContext server) {
+    private void testLinking(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             ServerPlayer player = player(s);
             player.getInventory().clearContent();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ElsewhereItems.GLOAM_TETHER));
-            useOn(player, BASE.north());
-            check(GloamTetherItem.channel(player.getMainHandItem()).isEmpty(), "a Gullet without a frequency gives none");
+            click(player, BASE.north());
+            check(links(player) == 0 && player.containerMenu instanceof GulletMenu,
+                "a Gullet without items gives no link, the click opens its screen");
+            player.closeContainer();
             gullet(s, BASE).frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
-            gullet(s, BASE).mode().set(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
-            useOn(player, BASE.north(2).west());
-            check(GloamTetherItem.channel(player.getMainHandItem()).equals(gullet(s, BASE).channel()),
-                "used on any of its blocks it takes over the frequency");
-            player.setShiftKeyDown(true);
-            player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
-            check(GloamTetherItem.channel(player.getMainHandItem()).isEmpty(), "sneaking clears it");
-            player.setShiftKeyDown(false);
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            gullet(s, BASE).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
+            click(player, BASE.north(2).west());
+            check(links(player) == 1 && GloamTetherItem.carries(player, gullet(s, BASE).channel())
+                && player.containerMenu == player.inventoryMenu, "a click on any of its blocks adds its link");
+            click(player, BASE);
+            check(links(player) == 1 && player.containerMenu instanceof GulletMenu,
+                "a second click opens the Gullet's screen");
+            player.closeContainer();
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(BuiltInRegistries.ITEM.getValue(
+                Identifier.parse("create:goggles"))));
+            look(player, new Vec3(0.5, Y1, 3.5), Vec3.atCenterOf(BASE));
+        });
+        context.waitTicks(20);
+        check(goggles(context, BASE).contains("Gloam Tether linked"), "goggles show it: " + goggles(context, BASE));
+        context.takeScreenshot("gloam_tether_goggles");
+        server.runOnServer(s -> gullet(s, BASE).frequency().setFrequency(false, new ItemStack(Items.CLOCK)));
+        context.waitTicks(15);
+        check(!goggles(context, BASE).contains("Gloam Tether linked"), "not at a Gullet with other items");
+        server.runOnServer(s -> {
+            gullet(s, BASE).frequency().setFrequency(false, ItemStack.EMPTY);
+            player(s).setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         });
         context.waitTicks(10);
+    }
+
+    private void testPages(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ElsewhereItems.GLOAM_TETHER));
+            player(s).getInventory().setItem(9, new ItemStack(Items.ENDER_PEARL, 16));
+            player(s).getInventory().setItem(10, new ItemStack(Items.CLOCK, 16));
+            player(s).getMainHandItem().use(player(s).level(), player(s), InteractionHand.MAIN_HAND);
+        });
+        waitUntilClient(context, mc -> screen(mc) != null, 40, "used in the air the Tether opens the order screen");
+        context.waitTicks(5);
+        context.takeScreenshot("gloam_tether_no_links");
+        turn(context, "Links");
+        waitUntilClient(context, mc -> mc.gui.screen() instanceof TetherLinksScreen, 40, "its button opens the links page");
+        place(context, 12, 0);
+        place(context, 12, 4);
+        place(context, 13, 5);
+        context.waitTicks(10);
+        context.takeScreenshot("gloam_tether_links");
+        server.runOnServer(s -> check(links(player(s)) == 2
+            && GloamTetherItem.carries(player(s), gullet(s, BASE).channel())
+            && player(s).getInventory().countItem(Items.ENDER_PEARL) == 16, "items set two links and stay the player's: "
+            + links(player(s))));
+        turn(context, "Order");
+        waitUntilClient(context, mc -> screen(mc) != null && !screen(mc).gullets().isEmpty()
+            && mc.player.containerMenu == mc.player.inventoryMenu, 60, "back on the order screen a linked Gullet is there");
+        server.runOnServer(s -> check(player(s).containerMenu == player(s).inventoryMenu, "the links page is closed"));
+        turn(context, "Links");
+        waitUntilClient(context, mc -> mc.gui.screen() instanceof TetherLinksScreen page && page.getMenu().slots.get(4)
+            .hasItem(), 40, "the links are still there");
+        context.runOnClient(mc -> mc.gameMode.handleContainerInput(
+            ((TetherLinksScreen) mc.gui.screen()).getMenu().containerId, 0, 0, ContainerInput.PICKUP, mc.player));
+        context.waitTicks(10);
+        server.runOnServer(s -> {
+            check(links(player(s)) == 1 && !GloamTetherItem.carries(player(s), gullet(s, BASE).channel()),
+                "a click with an empty hand clears a link");
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        });
+        waitUntilClient(context, mc -> mc.gui.screen() == null, 20, "without the Tether in hand the page closes");
+        server.runOnServer(s -> player(s).getInventory().clearContent());
+        context.waitTicks(5);
+    }
+
+    private static void turn(ClientGameTestContext context, String button) {
+        context.runOnClient(mc -> {
+            mc.gui.toastManager().clear();
+            for (var widget : Screens.getWidgets(mc.gui.screen()))
+                if (widget instanceof AbstractButton turn && button.equals(turn.getMessage().getString()))
+                    turn.onPress(new KeyEvent(257, 0, 0));
+        });
+    }
+
+    /** Clicks the inventory's slot, the link slot, and puts the rest back. */
+    private static void place(ClientGameTestContext context, int from, int link) {
+        for (int slot : new int[] {from, link, from}) {
+            context.runOnClient(mc -> mc.gameMode.handleContainerInput(
+                ((TetherLinksScreen) mc.gui.screen()).getMenu().containerId, slot, 0, ContainerInput.PICKUP, mc.player));
+            context.waitTicks(2);
+        }
+    }
+
+    private static List<String> goggles(ClientGameTestContext context, BlockPos pos) {
+        return context.computeOnClient(mc -> {
+            List<Component> lines = new ArrayList<>();
+            new GloamGulletTooltipBehaviour((GloamGulletBlockEntity) mc.level.getBlockEntity(pos))
+                .addToGoggleTooltip(lines, false);
+            return lines.stream().map(line -> line.getString().trim()).toList();
+        });
+    }
+
+    private static int links(ServerPlayer player) {
+        return GloamTetherItem.links(player.getMainHandItem()).size();
     }
 
     private void testWaiting(ClientGameTestContext context, TestServerContext server) {
@@ -198,13 +289,10 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
                 + gullet.inventory.freeWaiting());
             check(gullet.inventory.insertExist(box(new ItemStack(Items.COAL), "Storage")) == 1, "for one to a Gullet");
             gullet.inventory.setItem(GulletInventory.WAITING_SLOTS - 1, ItemStack.EMPTY);
-            gullet.takeOut(player(s));
-            check(count(player(s), Items.COAL) == 8 && gullet.inventory.count(true) == 0,
-                "an empty hand takes those that can't leave: " + count(player(s), Items.COAL));
-            player(s).getInventory().clearContent();
+            gullet.inventory.clearContent();
             GulletDirectory directory = GulletDirectory.get(s);
             GlobalPos gone = GlobalPos.of(Level.OVERWORLD, BASE.above(3));
-            directory.update(new GulletDirectory.Entry(gone, gullet.channel(), Status.IDLE, GulletDirection.SEND, false, 1000, 1,
+            directory.update(new GulletDirectory.Entry(gone, gullet.channel(), "", Status.IDLE, GulletDirection.SEND, false,
                 List.of(), List.of(), List.of(name(s))));
             directory.dropMissing(s);
             check(directory.get(gone) == null && directory.get(gullet.globalPos()) != null,
@@ -231,7 +319,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ItemStack tether = new ItemStack(ElsewhereItems.GLOAM_TETHER);
             player(s).setItemInHand(InteractionHand.MAIN_HAND, tether);
-            useOn(player(s), BASE);
+            click(player(s), BASE);
             player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player(s).getInventory().setItem(20, tether);
             player(s).setGameMode(GameType.SPECTATOR);
@@ -240,7 +328,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(TetherDeliveries.get(s).count(player(s)) == 0, "a spectator gets nothing");
             gullet(s, OTHER).frequency().setFrequency(false, new ItemStack(Items.CLOCK));
-            gullet(s, OTHER).mode().set(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
+            gullet(s, OTHER).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
             gullet(s, OTHER).inventory.clearContent();
             gullet(s, OTHER).inventory.setItem(0, box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
             player(s).setGameMode(GameType.CREATIVE);
@@ -254,7 +342,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("tether_delivery");
         server.runOnServer(s -> {
             check(count(player(s), Items.DIAMOND) == 0, "it floats until it is taken");
-            check(gullet(s, OTHER).inventory.count(true) == 1, "a Gullet on another frequency keeps its package");
+            check(gullet(s, OTHER).inventory.count(true) == 1, "a Gullet on another link keeps its package");
             gullet(s, OTHER).inventory.clearContent();
             shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO);
             check(count(player(s), Items.DIAMOND) == 1 && TetherDeliveries.get(s).count(player(s)) == 0,
@@ -262,18 +350,18 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             check(count(player(s), Items.GOLD_INGOT) == 0, "what wasn't for the player never came");
             gullet(s, BASE).inventory.clearContent();
         });
-        waitUntil(context, server, s -> shown(s).isEmpty(), 100, "then the gullet closes");
+        waitUntil(context, server, s -> shown(s).isEmpty(), 100, "then the pool closes");
     }
 
-    /** Three packages in a row: they come out of one gullet, each once the one before is taken. */
+    /** Three packages in a row: they come out of one pool, each once the one before is taken. */
     private void testRow(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             for (int i = 0; i < 3; i++)
                 gullet(s, BASE).inventory.setItem(i, box(new ItemStack(Items.COAL, 1 + 10 * i), PlayerAddress.of(name(s))));
         });
         waitUntil(context, server, s -> TetherDeliveries.get(s).count(player(s)) == 3, 200, "three packages come");
-        int gullet = server.computeOnServer(s -> shown(s).size() == 1 ? shown(s).getFirst().getId() : -1);
-        check(gullet >= 0, "out of one gullet");
+        int pool = server.computeOnServer(s -> shown(s).size() == 1 ? shown(s).getFirst().getId() : -1);
+        check(pool >= 0, "out of one pool");
         int held = server.computeOnServer(s -> count(player(s), Items.COAL));
         for (int i = 0; i < 3; i++) {
             int coal = 1 + 10 * i, before = held;
@@ -281,13 +369,13 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
                 && shown(s).getFirst().box().getOrDefault(AllDataComponents.PACKAGE_CONTENTS, ItemContainerContents.EMPTY)
                 .nonEmptyItemCopyStream().anyMatch(stack -> stack.getCount() == coal), 100, "number " + (i + 1) + " floats");
             server.runOnServer(s -> {
-                check(shown(s).getFirst().getId() == gullet, "over the same gullet");
+                check(shown(s).getFirst().getId() == pool, "over the same pool");
                 shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO);
                 check(count(player(s), Items.COAL) == before + coal, "a right click takes only that one");
             });
             held += coal;
         }
-        waitUntil(context, server, s -> shown(s).isEmpty(), 60, "the gullet closes after the last");
+        waitUntil(context, server, s -> shown(s).isEmpty(), 60, "the pool closes after the last");
         server.runOnServer(s -> {
             for (int i = 0; i < 2; i++)
                 gullet(s, BASE).inventory.setItem(i, box(new ItemStack(Items.COAL, 5), PlayerAddress.of(name(s))));
@@ -301,7 +389,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(GulletReach.forTicker(player(s), TICKER) == GulletReach.Problem.NONE, "a Gullet can bring orders: "
                 + GulletReach.forTicker(player(s), TICKER));
-            gullet(s, BASE).gloam().setFluid(FluidStack.EMPTY);
+            s.overworld().setBlockAndUpdate(BASE.south(), Blocks.REDSTONE_BLOCK.defaultBlockState());
             look(player(s), new Vec3(4.5, Y1, 6.5), Vec3.atCenterOf(TICKER));
             StockTickerInteractionHandler.interactWithLogisticsManagerAt(player(s), s.overworld(), TICKER);
         });
@@ -316,9 +404,9 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             return false;
         });
         check(pressed, "the stock ticker has the @ button");
-        waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.NO_GLOAM)
-            .getString()), 60, "which says that the Gullet is out of Gloam");
-        server.runOnServer(s -> gullet(s, BASE).gloam().fill(ElsewhereConfig.GULLET_TANK_MB));
+        waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.POWERED)
+            .getString()), 60, "which says that redstone closes the Gullet");
+        server.runOnServer(s -> s.overworld().removeBlock(BASE.south(), false));
         waitUntilClient(context, mc -> DeliverToMe.lastText().equals(DeliverToMe.text(GulletReach.Problem.NONE)
             .getString()), 80, "and that it can bring it once it isn't");
         context.takeScreenshot("gloam_tether_ticker");
@@ -343,13 +431,9 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> screen(mc).changeOrder(new ItemStack(Items.EMERALD), 3));
         context.waitTicks(5);
         context.takeScreenshot("gloam_tether_order");
-        context.runOnClient(mc -> screen(mc).showTab(TetherScreen.GULLETS));
-        context.waitTicks(5);
-        context.takeScreenshot("gloam_tether_gullets");
-        check(context.computeOnClient(mc -> {
-            screen(mc).showTab(TetherScreen.ORDER);
-            return screen(mc).send();
-        }), "the order goes out");
+        check(context.computeOnClient(mc -> screen(mc).send()), "the order goes out");
+        waitUntilClient(context, mc -> screen(mc).status().equals("create_elsewhere.tether.result.ordered"), 60,
+            "and the screen says so");
         context.runOnClient(mc -> mc.gui.setScreen(null));
         waitUntil(context, server, s -> shown(s).size() == 1, 400, "and comes to the Nether");
         waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, ElsewhereConfig.TETHER_WAIT_TICKS + 40,
@@ -363,7 +447,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             player(s).getInventory().setItem(20, tether);
             s.overworld().getChunk(BASE);
             GloamGulletBlockEntity gullet = gullet(s, BASE);
-            tether.set(ElsewhereDataComponents.GULLET_CHANNEL, gullet.channel());
+            GloamTetherItem.link(tether, gullet.channel());
             check(TetherDeliveries.deliver(s, name(s), gullet.channel(), box(new ItemStack(Items.DIAMOND, 3),
                 PlayerAddress.of(name(s)))), "a package comes");
         });
@@ -382,9 +466,9 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         return mc.gui.screen() instanceof TetherScreen screen ? screen : null;
     }
 
-    private static void useOn(ServerPlayer player, BlockPos pos) {
-        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+    private static void click(ServerPlayer player, BlockPos pos) {
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     /** The packages that float at the player. */

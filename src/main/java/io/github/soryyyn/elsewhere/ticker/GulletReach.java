@@ -18,7 +18,7 @@ public final class GulletReach {
         NO_GULLET, NO_TETHER, ONLY_RECEIVES, POWERED, NO_GLOAM, NONE
     }
 
-    /** What stops {@code gullet} from sending to a player with an Tether on its frequency. */
+    /** What stops {@code gullet} from sending to a player with a Tether linked to it. */
     public static Problem of(GulletDirectory.Entry gullet) {
         if (!gullet.direction().sends())
             return Problem.ONLY_RECEIVES;

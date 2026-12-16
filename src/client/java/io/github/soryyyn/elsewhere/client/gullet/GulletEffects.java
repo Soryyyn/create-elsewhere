@@ -5,12 +5,11 @@ import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
-import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.client.gullet.SoakedPackage.Pose;
-import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
-import io.github.soryyyn.elsewhere.gullet.GulletInventory;
+import io.github.soryyyn.elsewhere.gullet.GulletDrop;
 import io.github.soryyyn.elsewhere.gullet.GulletLanding;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,65 +19,55 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Gullet on the client: the specks circling into its open pool, the packages over the pool, and the rings that run
- * over the pool when a package goes through it. {@link GloamGulletRenderer} draws the last two.
+ * A Gloam Gullet on the client: the specks circling into its open pool, the packages that fall into it and out of its
+ * underside, and the rings that run over both. {@link GloamGulletRenderer} draws the last two.
  */
 public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> {
     public static final BehaviourType<GulletEffects> TYPE = new BehaviourType<>();
-    private static final int LEAVE_TICKS = 6, DIVE_TICKS = 10, RING_TICKS = 16;
-    /** In degrees, over the whole way in or out, the way the pool turns. */
+    private static final int RING_TICKS = 16;
+    /** In degrees, over the whole way in, the way the pool turns. */
     private static final float SPIN = -300;
-    /** How long a package on its way in takes to reach the middle. */
+    /** How long a package that falls in alone takes to reach the middle. */
     private static final int CENTRED_TICKS = 11;
-    /** How long a package that fell in takes to float to the middle, and to lose the speed it fell with. */
-    private static final int SETTLE_TICKS = ElsewhereConfig.GULLET_SETTLE_TICKS, PLUNGE_TICKS = 11;
-    private static final double MAX_SPEED = 16;
-    /** How far from the middle packages wait while another goes through, along both sides, in pixels. */
-    private static final double ASIDE = 15;
+    /** How long one takes that falls in with others: all of it, and to where it goes under. */
+    private static final int QUICK_TICKS = 15, STRAIGHT_TICKS = 6;
+    /** How far from the middle of the pool packages go under and come up at most, in pixels. */
+    private static final double REACH = 11;
+    private static final float QUICK_POOL = 9;
+    /** How long a package that fell in takes to lose the speed it fell with. */
+    private static final int PLUNGE_TICKS = 11;
+    private static final double MAX_SPEED = 16, MIN_FALL = 2;
     private static final int SPECK_TICKS = 8, COMET_TICKS = 34;
-    /** How high the middle of a hovering package is, in pixels. */
-    private static final float HOVERING = 22;
+    private static final int BURST_SPECKS = 16, SHED_SPECKS = 2;
+    /** How high the middle of a package is before it sinks in, in pixels: alone, and with others. */
+    private static final float HOVERING = 22, OVER_POOL = 17;
+    private static final double NEAR_POOL = 28;
     /** The top of the pool, in blocks. */
     private static final double POOL = 12 / 16.0;
-    private static final GloamPassing.Pool PASSING = new GloamPassing.Pool(12, 18);
+    /** The one on the underside, in pixels. */
+    private static final float POOL_BOTTOM = 1;
+    private static final GloamPassing.Pool PASSING = new GloamPassing.Pool(12, 18),
+        QUICK_PASSING = new GloamPassing.Pool(12, QUICK_POOL);
     private static final int DARK = 0xFF151026, VIOLET = 0xFF2B195B, BRIGHT = 0xFF6A48C4;
     private static final int[] STREAKS = {0xFFF773DB, 0xFF81F7B0, 0xFF8BDCF7, 0xFFF3AF7B};
-
-    enum Way {
-        NONE, IN, OUT
-    }
-
-    /**
-     * A package over the pool.
-     *
-     * @param now the ticks since it set off
-     */
-    record Shape(ItemStack stack, Way way, float now, Pose pose) {
-        GloamPassing passing(Vec3 middle, int light) {
-            return new GloamPassing(stack, way == Way.IN, now, pose, PASSING, middle, light);
-        }
-
-        SoakedPackage whole(Vec3 middle, int light) {
-            return new SoakedPackage(stack, pose, 0, middle, light);
-        }
-    }
 
     /**
      * A ring on the pool.
      *
      * @param size 1 is as wide as the pool
      * @param from where its middle is while it is small, in pixels from the middle of the pool
-     * @param lift keeps two rings from being drawn at the same height, in blocks
+     * @param lift  keeps two rings from being drawn at the same height, in blocks
+     * @param below on the Gullet's underside
      */
-    record Ring(float size, Vec3 from, int colour, float lift) {
+    record Ring(float size, Vec3 from, int colour, float lift, boolean below) {
     }
 
-    private record Ripple(int since, Vec3 from, int colour, boolean inward) {
+    private record Ripple(int since, Vec3 from, int colour, boolean inward, boolean below) {
     }
 
     /**
@@ -87,10 +76,8 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
      * @param from    its middle, in pixels from the bottom of the Gullet's middle
      * @param motion  it had there, in pixels a tick
      * @param turning how fast it turned there, in degrees a tick
-     * @param jolted  when it was caught or popped out, and began to wobble
      */
-    private record Moving(ItemStack stack, int since, Vec3 from, Vec3 motion, float turn, float turning, float size,
-                          int jolted) {
+    private record Moving(ItemStack stack, int since, Vec3 from, Vec3 motion, float turn, float turning, float size) {
         /** How many ticks' worth of the motion it had it has gone on for, as it slows to a stop. */
         private static float carried(float ticks) {
             float left = Mth.clamp(1 - ticks / PLUNGE_TICKS, 0, 1);
@@ -106,29 +93,44 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
         }
 
         Pose pose(Vec3 pos, float turn, float size, float now) {
-            float ticks = now - jolted;
-            float tall = ticks < 0 ? 1 : 1 + 0.06f * Mth.sin(ticks * 0.75f) * (float) Math.exp(-ticks / 5);
+            float ticks = now - since;
+            float tall = 1 + 0.06f * Mth.sin(ticks * 0.75f) * (float) Math.exp(-ticks / 5);
             return new Pose(pos, turn, size / Mth.sqrt(tall), size * tall);
         }
     }
 
-    /** A package that fell in while another was there, over the corner of the pool it waits at. */
-    private record Waiting(Moving moving, Vec3 corner) {
+    /**
+     * A package on its way into the pool.
+     *
+     * @param under where it goes under, from the middle
+     * @param quick others are on their way too: it goes in where it fell
+     */
+    private record Sinking(Moving moving, Vec3 under, boolean quick) {
+        /** How long it still falls until it is near the pool. Only then Gloam takes it. */
+        float falling() {
+            return quick ? (float) Math.max(0, (moving.from.y - NEAR_POOL) / fall()) : 0;
+        }
+
+        double fall() {
+            return Math.max(-moving.motion.y, MIN_FALL);
+        }
+
+        int ticks() {
+            return quick ? QUICK_TICKS + Mth.ceil(falling()) : GloamPassing.IN_TICKS;
+        }
     }
 
-    private final List<Waiting> waiting = new ArrayList<>();
-    private final List<Moving> sinking = new ArrayList<>();
-    private @Nullable Moving rising;
-    /** Taken out, or making room for the next one to arrive. */
-    private @Nullable Moving leaving;
-    /** Whether the one leaving stays in the Gullet: it dives into the pool and comes up again when its turn comes. */
-    private boolean dives;
-    private @Nullable Moving resting;
-    private boolean restingFell;
+    /** How far down the Gloam has drained from a package that falls out, 1 being at the end. */
+    private static final float CLEAN = 0.8f;
+
+    private record Dropping(GulletDrop drop, int since) {
+    }
+
+    private final List<Sinking> sinking = new ArrayList<>();
+    private final List<Dropping> dropping = new ArrayList<>();
     private int ticks;
-    private int seenLandings = -1;
+    private int seenLandings = -1, seenDrops = -1, seenSent, seenReceived;
     private final List<Ripple> ripples = new ArrayList<>();
-    private int seenPasses = -1;
     private boolean wasOpen;
 
     public GulletEffects(GloamGulletBlockEntity gullet) {
@@ -144,10 +146,11 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
     @Override
     public void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        if (!clientPacket || !(getLevel() instanceof ClientLevel level))
+        if (!clientPacket || !(getLevel() instanceof ClientLevel))
             return;
-        startLanding(level);
-        startPassing(level);
+        startRings();
+        startLandings();
+        startDrops();
     }
 
     List<Ring> rings(float partialTick) {
@@ -159,46 +162,44 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
             float run = ripple.inward ? (1 - done) * (1 - done) : 1 - (1 - done) * (1 - done);
             float shown = ripple.inward ? Math.min(1, 4 * done) * (1 - done * done * done) : 1 - done;
             rings.add(new Ring(Mth.lerp(run, 0.12f, 1), ripple.from, ARGB.srgbLerp(shown, DARK, ripple.colour),
-                0.002f * rings.size()));
+                0.002f * rings.size(), ripple.below));
         }
         return rings;
     }
 
     private void startRipple(int delay, Vec3 from, int colour, boolean inward) {
-        ripples.add(new Ripple(ticks + delay, from, colour, inward));
+        ripples.add(new Ripple(ticks + delay, from, colour, inward, false));
     }
 
-    List<Shape> shapes(float partialTick) {
-        float now = ticks + partialTick;
-        List<Shape> shapes = new ArrayList<>();
-        for (Moving in : sinking)
-            shapes.add(new Shape(in.stack, Way.IN, now - in.since, sinkingPose(in, now - in.since)));
-        for (Waiting next : waiting)
-            shapes.add(new Shape(next.moving.stack, Way.NONE, now, fallenPose(next.moving, next.corner, now)));
-        if (leaving != null) {
-            float gone = done(leaving, now, LEAVE_TICKS);
-            shapes.add(new Shape(leaving.stack, Way.NONE, now, dives
-                ? leaving.pose(dived(leaving.from, Mth.smoothstep(gone)), leaving.turn, leaving.size, now)
-                : leaving.pose(leaving.from, leaving.turn, leaving.size * (1 - gone), now)));
-        }
-        if (rising != null)
-            shapes.add(new Shape(rising.stack, Way.OUT, now - rising.since, risingPose(rising, now - rising.since)));
-        else if (resting != null)
-            shapes.add(new Shape(resting.stack, Way.NONE, now, restingPose(resting, now)));
-        return shapes;
+    /** The packages going in, {@code middle} being the middle of the Gullet's floor. */
+    List<GloamPassing> sinking(float partialTick, Vec3 middle, int light) {
+        return sinking.stream().map(in -> {
+            float now = ticks + partialTick - in.moving.since;
+            if (!in.quick)
+                return new GloamPassing(in.moving.stack, true, now, alonePose(in.moving, now), PASSING, middle, light);
+            return new GloamPassing(in.moving.stack, true, (now - in.falling()) * GloamPassing.IN_TICKS / QUICK_TICKS,
+                quickPose(in, now), QUICK_PASSING, middle.add(in.under.scale(1 / 16.0)), light);
+        }).toList();
     }
 
-    /** Where a package waits; it bobs a little. */
-    private static Vec3 hovering(float now) {
-        return new Vec3(0, HOVERING + 0.6f * Mth.sin(now / 80 * Mth.TWO_PI), 0);
+    /** The packages falling out below. */
+    List<SoakedPackage> dropping(float partialTick, Vec3 middle, int light) {
+        return dropping.stream().map(out -> {
+            float done = Math.min(1, (ticks + partialTick - out.since) / out.drop.ticks());
+            float size = out.drop.onto() ? Mth.lerp(done, 1, GloamGulletBlockEntity.CARRIED_SIZE / SoakedPackage.SIZE) : 1;
+            float half = PackageItem.getHeight(out.drop.stack()) * 8 * SoakedPackage.SIZE * size;
+            return new SoakedPackage(out.drop.stack(), new Pose(new Vec3(0, height(out.drop, done, half), 0), 0, size, size),
+                1 - Mth.clamp((done - 0.3f) / (CLEAN - 0.3f), 0, 1), middle, light);
+        }).toList();
     }
 
-    private static float done(Moving moving, float now, int ticks) {
-        return Mth.clamp((now - moving.since) / ticks, 0, 1);
+    /** How high the middle of a package that falls out is, in pixels, {@code half} being half as tall as it is. */
+    private static double height(GulletDrop drop, float done, float half) {
+        return Mth.lerp(done * done, POOL_BOTTOM + GloamPassing.UNDER, half - 16 * drop.depth());
     }
 
     /** It floats to the middle, turning faster and faster. It never goes up. */
-    private static Pose sinkingPose(Moving in, float ticks) {
+    private static Pose alonePose(Moving in, float ticks) {
         float now = in.since + ticks, centred = Mth.smoothstep(Math.min(1, ticks / CENTRED_TICKS));
         Vec3 from = in.carriedTo(now);
         double height = Mth.lerp(centred, from.y, Math.min(from.y, HOVERING));
@@ -207,88 +208,106 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
             in.turnedTo(now) + SPIN * done * done, Mth.lerp(centred, in.size, 1), now);
     }
 
-    /** It turns slower and slower until it hovers. */
-    private static Pose risingPose(Moving out, float ticks) {
-        float now = out.since + ticks, left = 1 - Math.min(1, ticks / GloamPassing.OUT_TICKS);
-        return out.pose(hovering(now), -SPIN * left * left, 1, now);
-    }
-
-    private Pose restingPose(Moving moving, float now) {
-        if (!restingFell)
-            return moving.pose(dived(hovering(now), square(1 - done(moving, now, DIVE_TICKS))), 0, 1, now);
-        return fallenPose(moving, Vec3.ZERO, now);
-    }
-
-    /** It floats to where it hovers, {@code off} from the middle. */
-    private static Pose fallenPose(Moving moving, Vec3 off, float now) {
-        float done = Mth.smoothstep(done(moving, now, SETTLE_TICKS));
-        return moving.pose(moving.carriedTo(now).lerp(hovering(now).add(off), done), moving.turnedTo(now),
-            Mth.lerp(done, moving.size, 1), now);
-    }
-
-    /** @param deep 0 is at {@code pos}, 1 out of sight under the pool */
-    private static Vec3 dived(Vec3 pos, float deep) {
-        return new Vec3(pos.x, Mth.lerp(deep, pos.y, PASSING.height() - GloamPassing.UNDER), pos.z);
-    }
-
-    private static float square(float part) {
-        return part * part;
+    /** It falls on as it fell and goes under where it should, from where this is measured. */
+    private static Pose quickPose(Sinking sinking, float ticks) {
+        Moving in = sinking.moving;
+        float now = in.since + ticks, there = Mth.smoothstep(Math.min(1, ticks / (STRAIGHT_TICKS + sinking.falling())));
+        double fallen = in.from.y - sinking.fall() * ticks;
+        Vec3 off = in.carriedTo(now).subtract(sinking.under).multiply(1, 0, 1).scale(1 - there);
+        return in.pose(off.add(0, Math.max(Math.min(in.from.y, OVER_POOL), fallen), 0), in.turnedTo(now),
+            Mth.lerp(there, in.size, 1), now);
     }
 
     @Override
     public void tick() {
-        if (!(getLevel() instanceof ClientLevel level))
+        Level level = getLevel();
+        if (level == null || !level.isClientSide())
             return;
+        if (blockEntity.isVirtual())
+            startLandings();
         boolean open = blockEntity.status().isOpen();
         ticks++;
         ripples.removeIf(ripple -> ticks - ripple.since >= RING_TICKS);
         if (open && !wasOpen)
             startRipple(0, Vec3.ZERO, VIOLET, false);
         wasOpen = open;
-        tickPassing(level);
-        tickWaiting();
-        tickResting();
+        for (Sinking in : sinking)
+            if (in.ticks() - (ticks - in.moving.since) == (in.quick ? QUICK_TICKS : GloamPassing.IN_TICKS) / 4)
+                startRipple(0, in.under, STREAKS[level.getRandom().nextInt(STREAKS.length)], false);
+        sinking.removeIf(in -> ticks - in.moving.since >= in.ticks());
+        dropping.removeIf(out -> ticks - out.since >= out.drop.ticks());
+        for (Dropping out : dropping) {
+            float done = (float) (ticks - out.since) / out.drop.ticks();
+            if (done < CLEAN)
+                shed(level, SHED_SPECKS, height(out.drop, done, 4) / 16, 0.3, 0.03);
+        }
         if (!open)
             return;
         if (level.getGameTime() % SPECK_TICKS == 0)
-            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL);
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL, false);
+        if (level.getGameTime() % SPECK_TICKS == SPECK_TICKS / 2)
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL, true);
         if (level.getGameTime() % COMET_TICKS == 0)
-            addFromRim(level, ElsewhereParticleTypes.GLOAM_COMET);
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_COMET, false);
     }
 
-    /** Goes on from where this client saw the package last: the server is a few ticks ahead. */
-    private void startLanding(ClientLevel level) {
-        int landings = blockEntity.landings();
-        GulletLanding sent = blockEntity.landing();
-        if (seenLandings >= 0 && landings != seenLandings && sent != null) {
-            Moving fell = fell(level, sent);
-            startRipple(0, fell.from, VIOLET, true);
-            Vec3 corner = freeCorner(fell.from);
-            if (resting == null && rising == null && sinking.isEmpty()) {
-                resting = fell;
-                restingFell = true;
-            } else if (corner != null)
-                waiting.add(new Waiting(fell, corner));
-            else
-                sinking.add(fell);
+    /** Goes on from where this client saw each package last: the server is a few ticks ahead. */
+    private void startLandings() {
+        for (GulletLanding landing : unseen(blockEntity.lastLandings(), blockEntity.landings(), seenLandings))
+            fallIn(landing);
+        seenLandings = blockEntity.landings();
+    }
+
+    public void fallIn(GulletLanding landing) {
+        Moving fell = fell(getLevel(), landing);
+        boolean quick = !sinking.isEmpty();
+        Vec3 under = !quick ? Vec3.ZERO : new Vec3(Mth.clamp(fell.from.x + 2 * fell.motion.x, -REACH, REACH), 0,
+            Mth.clamp(fell.from.z + 2 * fell.motion.z, -REACH, REACH));
+        sinking.add(new Sinking(fell, under, quick));
+        startRipple(0, under, VIOLET, true);
+    }
+
+    private void startDrops() {
+        for (GulletDrop drop : unseen(blockEntity.lastDrops(), blockEntity.drops(), seenDrops))
+            fallOut(drop);
+        seenDrops = blockEntity.drops();
+    }
+
+    public void fallOut(GulletDrop drop) {
+        dropping.add(new Dropping(drop, ticks));
+        ripples.add(new Ripple(ticks, Vec3.ZERO, BRIGHT, false, true));
+        shed(getLevel(), BURST_SPECKS, 0, 0.2, 0.08);
+    }
+
+    /** Those of {@code last} that came after the first {@code seen}, {@code count} being how many there were in all. */
+    private static <T> List<T> unseen(List<T> last, int count, int seen) {
+        return seen < 0 ? List.of() : last.subList(Math.max(0, last.size() - Math.max(0, count - seen)), last.size());
+    }
+
+    /**
+     * What arrives stays in the pool, and only rings tell of it. With something below that takes it they are only on the
+     * underside: on top they would look as if it came out there.
+     */
+    public void arrive() {
+        int colour = STREAKS[getLevel().getRandom().nextInt(STREAKS.length)];
+        for (boolean below : new boolean[] {false, true}) {
+            if (!below && blockEntity.hasOutlet())
+                continue;
+            ripples.add(new Ripple(ticks, Vec3.ZERO, colour, false, below));
+            ripples.add(new Ripple(ticks + 4, Vec3.ZERO, BRIGHT, false, below));
         }
-        seenLandings = landings;
     }
 
-    /** The corner nearest to {@code from} that no package waits at, or null. */
-    private @Nullable Vec3 freeCorner(Vec3 from) {
-        Vec3 nearest = null;
-        for (int x = -1; x <= 1; x += 2)
-            for (int z = -1; z <= 1; z += 2) {
-                Vec3 corner = new Vec3(x * ASIDE, 0, z * ASIDE);
-                if (waiting.stream().noneMatch(other -> other.corner.equals(corner)) && (nearest == null
-                    || corner.distanceToSqr(from) < nearest.distanceToSqr(from)))
-                    nearest = corner;
-            }
-        return nearest;
+    private void startRings() {
+        if (seenLandings >= 0 && blockEntity.received() != seenReceived)
+            arrive();
+        if (seenLandings >= 0 && blockEntity.sent() != seenSent && sinking.isEmpty())
+            startRipple(0, Vec3.ZERO, BRIGHT, true);
+        seenReceived = blockEntity.received();
+        seenSent = blockEntity.sent();
     }
 
-    private Moving fell(ClientLevel level, GulletLanding sent) {
+    private Moving fell(Level level, GulletLanding sent) {
         Vec3 bottom = Vec3.atBottomCenterOf(blockEntity.center());
         float half = PackageItem.getHeight(sent.stack()) / 2;
         Entity entity = level.getEntity(sent.entity());
@@ -318,132 +337,29 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
         double room = Math.max(0, from.y - HOVERING) / Moving.carried(PLUNGE_TICKS);
         if (speed.y < -room)
             speed = new Vec3(speed.x, -room, speed.z);
-        return new Moving(stack, ticks, from, speed, turn, turning, size / SoakedPackage.SIZE, ticks);
+        return new Moving(stack, ticks, from, speed, turn, turning, size / SoakedPackage.SIZE);
     }
 
-    private void startPassing(ClientLevel level) {
-        int passes = blockEntity.passes();
-        if (seenPasses >= 0 && passes != seenPasses) {
-            risen();
-            if (blockEntity.passingIn()) {
-                sinking.add(resting == null || !ItemStack.isSameItemSameComponents(resting.stack, blockEntity.passing())
-                    ? still(blockEntity.passing(), hovering(ticks), 0, 1) : goOn(resting));
-                for (int delay : new int[] {0, 4, 8})
-                    startRipple(delay, Vec3.ZERO, BRIGHT, true);
-            } else {
-                leave();
-                rising = new Moving(blockEntity.passing(), ticks, Vec3.ZERO, Vec3.ZERO, 0, 0, 1,
-                    ticks + GloamPassing.OUT_TICKS - 2);
-                startRipple(1, Vec3.ZERO, BRIGHT, false);
-                startRings(level, 12);
-            }
-            resting = null;
+    /** Specks round the middle, {@code off} from it, that fly outwards and down, {@code height} blocks up the Gullet. */
+    private void shed(Level level, int count, double height, double off, double speed) {
+        RandomSource random = level.getRandom();
+        Vec3 middle = Vec3.atBottomCenterOf(blockEntity.center()).add(0, Math.min(height, -0.03), 0);
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI, x = Math.cos(angle), z = Math.sin(angle),
+                fast = speed * (0.4 + random.nextDouble());
+            level.addParticle(ElsewhereParticleTypes.GLOAM_SHED, middle.x + x * off, middle.y, middle.z + z * off,
+                x * fast, -0.04 - random.nextDouble() * 0.08, z * fast);
         }
-        seenPasses = passes;
     }
 
-    private void tickPassing(ClientLevel level) {
-        for (Moving in : sinking)
-            if (ticks - in.since == GloamPassing.GONE_TICK)
-                startRings(level, 0);
-        sinking.removeIf(in -> ticks - in.since >= GloamPassing.IN_TICKS);
-        if (leaving != null && ticks - leaving.since >= LEAVE_TICKS)
-            leaving = null;
-        if (rising != null && ticks - rising.since >= GloamPassing.OUT_TICKS)
-            risen();
-    }
-
-    private void risen() {
-        if (rising != null)
-            rest(rising.stack, ticks - DIVE_TICKS, rising.jolted);
-        rising = null;
-    }
-
-    /** The next one floats to the middle as soon as the pool has closed over the last. */
-    private void tickWaiting() {
-        waiting.removeIf(next -> !holds(next.moving.stack));
-        if (waiting.isEmpty() || resting != null || rising != null
-            || sinking.stream().anyMatch(in -> ticks - in.since < GloamPassing.GONE_TICK))
-            return;
-        Waiting next = waiting.removeFirst();
-        Pose pose = fallenPose(next.moving, next.corner, ticks);
-        resting = new Moving(next.moving.stack, ticks, pose.pos(), Vec3.ZERO, pose.turn(), 0, pose.width(),
-            next.moving.jolted);
-        restingFell = true;
-    }
-
-    private void tickResting() {
-        if (rising != null || resting == null && !sinking.isEmpty())
-            return;
-        ItemStack next = nextResting();
-        if (ItemStack.matches(next, resting == null ? ItemStack.EMPTY : resting.stack))
-            return;
-        leave();
-        if (next.isEmpty())
-            resting = null;
-        else
-            rest(next, ticks, ticks);
-    }
-
-    private void rest(ItemStack stack, int since, int jolted) {
-        resting = new Moving(stack, since, Vec3.ZERO, Vec3.ZERO, 0, 0, 1, jolted);
-        restingFell = false;
-    }
-
-    private void leave() {
-        if (resting == null)
-            return;
-        Pose pose = restingPose(resting, ticks);
-        leaving = still(resting.stack, pose.pos(), pose.turn(), pose.width());
-        dives = holds(resting.stack);
-    }
-
-    private Moving still(ItemStack stack, Vec3 pos, float turn, float size) {
-        return new Moving(stack, ticks, pos, Vec3.ZERO, turn, 0, size, ticks);
-    }
-
-    /** The resting package from where it is, as fast as it is. */
-    private Moving goOn(Moving resting) {
-        float moment = 0.01f;
-        Pose pose = restingPose(resting, ticks), next = restingPose(resting, ticks + moment);
-        float size = restingFell ? Mth.lerp(Mth.smoothstep(done(resting, ticks, SETTLE_TICKS)), resting.size, 1) : 1;
-        return new Moving(resting.stack, ticks, pose.pos(), next.pos().subtract(pose.pos()).scale(1 / moment),
-            pose.turn(), (next.turn() - pose.turn()) / moment, size, resting.jolted);
-    }
-
-    private boolean holds(ItemStack stack) {
-        for (int slot = 0; slot < GulletInventory.SIZE; slot++)
-            if (ItemStack.matches(blockEntity.inventory.getItem(slot), stack))
-                return true;
-        return false;
-    }
-
-    /** The package that arrived last, else the next to be sent. */
-    private ItemStack nextResting() {
-        GulletInventory inventory = blockEntity.inventory;
-        for (int slot = GulletInventory.SIZE - 1; slot >= GulletInventory.ARRIVED; slot--)
-            if (!inventory.getItem(slot).isEmpty())
-                return inventory.getItem(slot);
-        return inventory.waitingSlots().stream().findFirst().map(inventory::getItem).orElse(ItemStack.EMPTY);
-    }
-
-    /** Three rings that run from the middle to the rim, the first in colour. */
-    private void startRings(ClientLevel level, int delay) {
-        startRipple(delay, Vec3.ZERO, STREAKS[level.getRandom().nextInt(STREAKS.length)], false);
-        startRipple(delay + 4, Vec3.ZERO, BRIGHT, false);
-        startRipple(delay + 8, Vec3.ZERO, BRIGHT, false);
-    }
-
-    /** A particle that circles in from near the rim, low over the pool. */
-    private void addFromRim(ClientLevel level, SimpleParticleType type) {
+    /** A particle that circles in from near the rim, close to the pool on top or the one {@code below}. */
+    private void addFromRim(Level level, SimpleParticleType type, boolean below) {
         RandomSource random = level.getRandom();
         double angle = random.nextDouble() * Mth.TWO_PI, from = 0.8 + random.nextDouble() * 0.5;
         Vec3 off = new Vec3(Math.cos(angle) * from, 0.07 + random.nextDouble() * 0.05, Math.sin(angle) * from);
-        Vec3 start = pool().add(off);
+        if (below)
+            off = off.multiply(1, -1, 1);
+        Vec3 start = Vec3.atBottomCenterOf(blockEntity.center()).add(0, below ? POOL_BOTTOM / 16 - 0.05 : POOL, 0).add(off);
         level.addParticle(type, start.x, start.y, start.z, -off.x, -off.y, -off.z);
-    }
-
-    private Vec3 pool() {
-        return Vec3.atBottomCenterOf(blockEntity.center()).add(0, POOL, 0);
     }
 }

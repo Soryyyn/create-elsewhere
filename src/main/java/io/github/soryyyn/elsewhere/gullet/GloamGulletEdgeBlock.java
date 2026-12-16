@@ -4,8 +4,6 @@ import com.zurrtum.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.block.IBE;
-import com.zurrtum.create.infrastructure.fluids.FluidInventory;
-import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -42,11 +40,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One of the eight blocks of a Gloam Gullet besides its front ({@link GloamGulletBlock}). It has no contents of its own:
- * items, Gloam, clicks and goggles go through to the front's block entity.
+ * items, clicks and goggles go through to the front's block entity.
  */
 public class GloamGulletEdgeBlock extends Block implements IBE<GloamGulletEdgeBlockEntity>, IWrenchable,
-    IProxyHoveringInformation, ItemInventoryProvider<GloamGulletEdgeBlockEntity>,
-    FluidInventoryProvider<GloamGulletEdgeBlockEntity> {
+    IProxyHoveringInformation, ItemInventoryProvider<GloamGulletEdgeBlockEntity> {
     public static final EnumProperty<GulletPart> PART = EnumProperty.create("part", GulletPart.class);
     public static final BooleanProperty OPEN = GloamGulletBlock.OPEN;
 
@@ -144,14 +141,14 @@ public class GloamGulletEdgeBlock extends Block implements IBE<GloamGulletEdgeBl
         if (stack.isEmpty())
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         GloamGulletBlockEntity gullet = gullet(level, pos, state);
-        return gullet == null ? InteractionResult.PASS : gullet.gloam().useItem(level, pos, player, hand, stack);
+        return gullet == null ? InteractionResult.PASS : gullet.useItem(player, hand, stack);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
         BlockHitResult hit) {
         GloamGulletBlockEntity gullet = gullet(level, pos, state);
-        return gullet == null ? InteractionResult.PASS : gullet.takeOut(player);
+        return gullet == null ? InteractionResult.PASS : gullet.openScreen(player);
     }
 
     @Override
@@ -178,13 +175,7 @@ public class GloamGulletEdgeBlock extends Block implements IBE<GloamGulletEdgeBl
     @Override
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state,
         GloamGulletEdgeBlockEntity edge, @Nullable Direction side) {
-        return edge.inventory;
-    }
-
-    @Override
-    public @Nullable FluidInventory getFluidInventory(LevelAccessor level, BlockPos pos, BlockState state,
-        GloamGulletEdgeBlockEntity edge, @Nullable Direction side) {
-        return edge.gloam;
+        return edge.inventory(side);
     }
 
     @Override

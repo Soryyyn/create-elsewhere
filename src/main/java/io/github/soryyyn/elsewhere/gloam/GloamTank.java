@@ -20,8 +20,8 @@ import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A tank of Gloam that takes it in and never gives it back out: the Droneport's fuel, the Cloning Chamber's
- * Gloam and a Gloam Gullet's upkeep. Which sides take it is up to the block (the chamber only exposes it on top, see ElsewhereTransfers).
+ * A tank of Gloam that takes it in and never gives it back out: the Droneport's fuel and the Cloning Chamber's
+ * Gloam. Which sides take it is up to the block (the chamber only exposes it on top, see ElsewhereTransfers).
  * Amounts are in droplets, like every Create Fly fluid inventory; {@link #MB} droplets are one millibucket.
  */
 public class GloamTank extends FluidTank implements SidedFluidInventory {
@@ -60,18 +60,27 @@ public class GloamTank extends FluidTank implements SidedFluidInventory {
 
     /** A Gloam bucket or a Gel Cube of Gloam gives the tank at {@code pos} a bucket; PASS for any other item. */
     public InteractionResult useItem(Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack held) {
-        boolean bucket = held.is(ElsewhereFluids.GLOAM_BUCKET);
-        if (!bucket && !GelCubes.holds(held, ElsewhereFluids.GLOAM))
+        if (!holdsBucket(held))
             return InteractionResult.PASS;
         if (capacityMillibuckets() - millibuckets() < BUCKET_MB)
             return InteractionResult.FAIL;
         if (!level.isClientSide()) {
             fill(BUCKET_MB);
-            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
-            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player,
-                bucket ? new ItemStack(Items.BUCKET) : GelCubes.takeBucket(held)));
+            emptyBucket(level, pos, player, hand, held);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Whether {@code held} is a Gloam bucket or a Gel Cube of Gloam. */
+    public static boolean holdsBucket(ItemStack held) {
+        return held.is(ElsewhereFluids.GLOAM_BUCKET) || GelCubes.holds(held, ElsewhereFluids.GLOAM);
+    }
+
+    /** Takes a bucket of Gloam out of what the player holds, if it {@link #holdsBucket}. */
+    public static void emptyBucket(Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack held) {
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player,
+            held.is(ElsewhereFluids.GLOAM_BUCKET) ? new ItemStack(Items.BUCKET) : GelCubes.takeBucket(held)));
     }
 
     /** Takes {@code mb} millibuckets out, if the tank holds that much. */

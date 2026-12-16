@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What is in stock behind the Gullets on an Tether's frequency, all together, and which networks an order comes from: the
+ * What is in stock behind the Gullets on a Tether's links, all together, and which networks an order comes from: the
  * same on the server, which sends the order, and in the screen, which shows the stock.
  */
 public final class TetherStock {

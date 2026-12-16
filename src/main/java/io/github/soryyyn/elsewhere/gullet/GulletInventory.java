@@ -16,8 +16,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Gullet's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and
- * chutes put packages into the waiting slots and take them out of the arrived ones, so a Gullet set to both never sends back what it received.
+ * A Gloam Gullet's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and chutes
+ * put packages into the waiting slots. Nothing pulls any out: what arrived falls out of the Gullet's underside
+ * ({@link GulletOutlet}).
  */
 public class GulletInventory extends ItemStackHandler implements SidedItemInventory {
     public static final int WAITING = 0, WAITING_SLOTS = 9;
@@ -25,18 +26,16 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
     public static final int SIZE = ARRIVED + ARRIVED_SLOTS;
     private static final int[] SLOTS = IntStream.range(0, SIZE).toArray();
 
-    private final BooleanSupplier sends, ready;
+    private final BooleanSupplier sends;
     private final Runnable changed;
 
-    /** @param ready whether machines may put a package in now */
-    public GulletInventory(BooleanSupplier sends, BooleanSupplier ready, Runnable changed) {
+    public GulletInventory(BooleanSupplier sends, Runnable changed) {
         super(SIZE);
         this.sends = sends;
-        this.ready = ready;
         this.changed = changed;
     }
 
-    private static boolean isWaiting(int slot) {
+    static boolean isWaiting(int slot) {
         return slot < ARRIVED;
     }
 
@@ -61,15 +60,14 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         return SLOTS;
     }
 
-    /** Machines come from a side; without one it is the Gullet itself, which also takes thrown packages while it is busy. */
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return (side == null || ready.getAsBoolean()) && canPlaceItem(slot, stack);
+        return canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return !isWaiting(slot);
+        return false;
     }
 
     // saved with each slot's number: Create's ItemStackHandler saves only the filled slots and loads them from slot 0
@@ -106,10 +104,6 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         return IntStream.range(WAITING, ARRIVED).filter(slot -> !getItem(slot).isEmpty()).boxed().toList();
     }
 
-    public List<Integer> arrivedSlots() {
-        return IntStream.range(ARRIVED, SIZE).filter(slot -> !getItem(slot).isEmpty()).boxed().toList();
-    }
-
     /** The slots that hold a package for a player. */
     public List<Integer> slotsForPlayers() {
         return waitingSlots().stream().filter(slot -> PlayerAddress.name(PackageItem.getAddress(getItem(slot))) != null)
@@ -120,14 +114,21 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         return WAITING_SLOTS - waitingSlots().size();
     }
 
-    /** Leaves {@code left} in a waiting slot; once it is empty the ones behind it move up, so the first in goes first. */
-    public void sent(int slot, ItemStack left) {
+    /** Moves what arrived up to the first slot: a player may have taken that one out. */
+    void moveUp() {
+        while (getItem(ARRIVED).isEmpty() && count(false) > 0)
+            gone(ARRIVED, ItemStack.EMPTY);
+    }
+
+    /** Leaves {@code left} in a slot; once it is empty the ones behind it move up, so the first in goes first. */
+    public void gone(int slot, ItemStack left) {
         setItem(slot, left);
         if (!left.isEmpty())
             return;
-        for (int to = slot; to < ARRIVED - 1; to++)
+        int last = (isWaiting(slot) ? ARRIVED : SIZE) - 1;
+        for (int to = slot; to < last; to++)
             setItem(to, getItem(to + 1));
-        setItem(ARRIVED - 1, ItemStack.EMPTY);
+        setItem(last, ItemStack.EMPTY);
     }
 
     /** Puts what fits of {@code stack} into the arrived slots; returns what is left. */

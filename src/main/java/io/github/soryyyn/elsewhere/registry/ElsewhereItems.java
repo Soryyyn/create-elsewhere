@@ -52,7 +52,7 @@ public final class ElsewhereItems {
     /** Puts down all nine blocks of a Gloam Gullet. */
     public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
 
-    /** Lets the Gloam Gullets on its frequency bring packages to its player. */
+    /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
 
     public static void register() {

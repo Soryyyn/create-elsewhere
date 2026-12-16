@@ -23,13 +23,21 @@ public class ElsewherePonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
-        // no scenes for now: the mechanics still change
+        PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
+        items.forComponents(ElsewhereItems.GLOAM_GULLET)
+            .addStoryBoard("gloam_gullet_opening", GloamGulletScenes::opening)
+            .addStoryBoard("gloam_gullet_feeding", GloamGulletScenes::feeding)
+            .addStoryBoard("gloam_gullet_falling", GloamGulletScenes::falling)
+            .addStoryBoard("gloam_gullet_dimensions", GloamGulletScenes::dimensions)
+            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::sharing)
+            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::linking);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.GLOAM_TETHER);
+        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.GLOAM_TETHER)
+            .add(ElsewhereItems.GLOAM_GULLET);
     }
 
     private static Identifier id(ItemLike item) {

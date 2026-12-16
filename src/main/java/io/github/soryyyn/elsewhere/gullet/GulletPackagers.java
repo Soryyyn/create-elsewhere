@@ -55,7 +55,7 @@ final class GulletPackagers {
 
     /**
      * The next package for a player, taken out of its packager, or empty. One for a player whose Tethers are all on
-     * other frequencies stays: a Gullet on one of those may stand at the same packager.
+     * other links stays: a Gullet on one of those may stand at the same packager.
      */
     ItemStack takeForPlayer(MinecraftServer server, GulletChannel channel) {
         for (PackagerBlockEntity packager : packagers) {
@@ -78,7 +78,7 @@ final class GulletPackagers {
 
     /**
      * Where the blocks on the networks are: the ones there now, and those of {@code known} that don't tick. Such a
-     * block is off its network, so an Tether has to load it before it can order.
+     * block is off its network, so a Tether has to load it before it can order.
      */
     List<GlobalPos> links(ServerLevel level, Collection<GlobalPos> known) {
         if (networks.isEmpty())
