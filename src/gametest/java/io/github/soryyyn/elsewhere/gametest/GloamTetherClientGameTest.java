@@ -7,6 +7,7 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.zurrtum.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.zurrtum.create.content.logistics.stockTicker.StockTickerBlockEntity;
@@ -175,6 +176,13 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
     }
 
     private void testLinking(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> packager(s).heldBox = box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
+        context.waitTicks(30);
+        server.runOnServer(s -> {
+            check(!packager(s).heldBox.isEmpty() && gullet(s, BASE).inventory.count(true) == 0,
+                "a Gullet without a link leaves packages for players in the packager");
+            packager(s).heldBox = ItemStack.EMPTY;
+        });
         server.runOnServer(s -> {
             ServerPlayer player = player(s);
             player.getInventory().clearContent();
@@ -458,6 +466,10 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, ElsewhereConfig.TETHER_WAIT_TICKS + 40,
             "left alone, it goes into the inventory");
         server.runCommand("execute in minecraft:overworld run forceload remove all");
+    }
+
+    private static PackagerBlockEntity packager(MinecraftServer s) {
+        return (PackagerBlockEntity) s.overworld().getBlockEntity(PACKAGER);
     }
 
     private static GulletDirectory.Entry base(MinecraftServer s) {

@@ -99,11 +99,12 @@ public class TetherDeliveries extends SavedData {
             if (server.getTickCount() % DROP_MISSING_EVERY == 0)
                 GulletDirectory.get(server).dropMissing(server);
         });
-        // a player is saved when they leave: without this, a package they took comes back after a crash
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+        // a player is saved when they leave: without this, a package they took comes back after a crash.
+        // Fabric calls this on the network thread when the connection drops
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> {
             if (server.isRunning())
                 server.getDataStorage().scheduleSave();
-        });
+        }));
     }
 
     /** The player called {@code name}, if Gullets on {@code channel} may bring them something now. */

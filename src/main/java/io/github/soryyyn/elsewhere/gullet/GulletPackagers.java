@@ -49,9 +49,12 @@ final class GulletPackagers {
 
     /**
      * The next package for a player, taken out of its packager, or empty. One for a player whose Tethers are all on
-     * other links stays: a Gullet on one of those may stand at the same packager.
+     * other links stays: a Gullet on one of those may stand at the same packager. Without a link a Gullet reaches no
+     * player and takes none.
      */
     ItemStack takeForPlayer(MinecraftServer server, GulletChannel channel) {
+        if (channel.isEmpty())
+            return ItemStack.EMPTY;
         for (PackagerBlockEntity packager : packagers) {
             if (packager.isRemoved())
                 continue;
