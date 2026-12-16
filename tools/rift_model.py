@@ -1,10 +1,11 @@
 """Writes the Gloam Rift's models, blockstates and placeholder textures. Run: python3 -I tools/rift_model.py [--force]
 
 The Rift is a square basin over 3x3 blocks, one model a block (nw, n, ne, w, c, e, sw, s, se), each open and closed:
-models/block/gloam_rift/<part>_open.json    the rim and the pool, level, 1 px below it, at full brightness
+models/block/gloam_rift/<part>_open.json    the rim and the pool, level, 1 px below it and on the underside, at full brightness
 models/block/gloam_rift/<part>_closed.json  the same with still, dark Gloam
 models/block/gloam_rift/slots.json          the plates of the two frequency slots and the mode, on the north side
-models/block/gloam_rift/ripple.json         the ring that runs over the pool (moved by GloamRiftRenderer)
+models/block/gloam_rift/ripple.json         the ring that runs over the pool (moved by GloamRiftRenderer), and
+                                            ripple_below.json for the underside
 models/block/gloam_rift/item.json           all of it, for the item
 The parts are never turned, so the pool runs on from block to block. GloamRiftShapes.java has the same rim.
 
@@ -34,7 +35,7 @@ PARTS = {name: (x, z) for z, row in enumerate((('nw', 'n', 'ne'), ('w', 'c', 'e'
 NAMES = dict(nw='north_west', n='north', ne='north_east', w='west', c='center', e='east', sw='south_west', s='south',
              se='south_east')
 HALF_POOL, CELL_PIXELS = 18, 2
-RIM_TOP, POOL_TOP = 13, 12
+RIM_TOP, POOL_TOP, POOL_BOTTOM = 13, 12, 1
 FRAMES, FRAME_TICKS = 32, 10
 BLACK, DARK, DEEP, VIOLET, BRIGHT = 0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
@@ -51,7 +52,7 @@ def cell(i, k):
     """What stands in the cell: (bottom, top, texture), or None."""
     if not (0 <= i < 24 and 0 <= k < 24):
         return None
-    return (0, RIM_TOP, '#rim') if from_middle(i, k) > HALF_POOL else (0, POOL_TOP, '#pool')
+    return (0, RIM_TOP, '#rim') if from_middle(i, k) > HALF_POOL else (POOL_BOTTOM, POOL_TOP, '#pool')
 
 
 def elements(part, open_, shift=(0, 0)):
@@ -94,8 +95,8 @@ def element(i, k, i1, k1, what, open_, px, pz, shift):
         return f
 
     faces = {'up': face([x0, z0, x1, z1])}
-    if not pool:
-        faces['down'] = face(None, 'down')
+    # from below the same pool, so its v runs the other way round
+    faces['down'] = face([x0, z1, x1, z0] if pool else None, 'down')
     sides = {
         'north': ([(a, k - 1) for a in range(i, i1 + 1)], [x0, z0, x1, z0 + 1], z0 == 0),
         'south': ([(a, k1 + 1) for a in range(i, i1 + 1)], [x0, z1 - 1, x1, z1], z1 == 48),
@@ -108,6 +109,7 @@ def element(i, k, i1, k1, what, open_, px, pz, shift):
     out = {'from': [x0 - ox, bottom, z0 - oz], 'to': [x1 - ox, top, z1 - oz], 'faces': faces}
     if pool and open_:
         out['light_emission'] = 15
+        out['shade'] = False
     return out
 
 
@@ -119,12 +121,12 @@ def plates():
             for x in (3.25, 8, 12.75)]
 
 
-def ripple():
-    """A flat square ring as wide as the pool, round the middle of a block, just over the pool."""
-    low, high, width, y = 8 - HALF_POOL + 1, 8 + HALF_POOL - 1, 1, POOL_TOP + .1
+def ripple(y, face):
+    """A flat square ring as wide as the pool, round the middle of a block."""
+    low, high, width = 8 - HALF_POOL + 1, 8 + HALF_POOL - 1, 1
     strips = [(low, low, high, low + width), (low, high - width, high, high),
               (low, low + width, low + width, high - width), (high - width, low + width, high, high - width)]
-    return [{'from': [x0, y, z0], 'to': [x1, y, z1], 'faces': {'up': {'texture': '#ripple', 'uv': [0, 0, 16, 16]}}}
+    return [{'from': [x0, y, z0], 'to': [x1, y, z1], 'faces': {face: {'texture': '#ripple', 'uv': [0, 0, 16, 16]}}}
             for x0, z0, x1, z1 in strips]
 
 
@@ -148,8 +150,9 @@ def models():
                   {'parent': 'minecraft:block/block', 'textures': textures(open_), 'elements': elements(part, open_)})
     write('models/block/gloam_rift/slots.json',
           {'textures': {'particle': ID, 'slot': ID + '_slot'}, 'elements': plates()})
-    write('models/block/gloam_rift/ripple.json',
-          {'textures': {'particle': ID, 'ripple': ID + '_ripple'}, 'elements': ripple()})
+    for name, y, face in ('ripple', POOL_TOP + .1, 'up'), ('ripple_below', POOL_BOTTOM - .1, 'down'):
+        write(f'models/block/gloam_rift/{name}.json',
+              {'textures': {'particle': ID, 'ripple': ID + '_ripple'}, 'elements': ripple(y, face)})
 
     whole = []
     for part, (x, z) in PARTS.items():

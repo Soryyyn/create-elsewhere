@@ -48,6 +48,8 @@ public final class ElsewhereConfig {
     public static final int RIFT_SEND_TICKS = 40, RIFT_SEND_MANY_TICKS = 10;
     /** How long a package takes into a rift, and out of it. */
     public static final int RIFT_IN_TICKS = 36, RIFT_OUT_TICKS = 31;
+    /** How far below a Gloam Rift something can take the packages that fall out of it, in blocks. */
+    public static final int RIFT_DROP_BLOCKS = 4;
     /** How long before a falling package hits the pool a Gloam Rift takes it. */
     public static final int RIFT_CATCH_TICKS = 7;
     /** How long a Gloam Rift waits for a receiver's chunk to load, and how long that chunk stays loaded. */

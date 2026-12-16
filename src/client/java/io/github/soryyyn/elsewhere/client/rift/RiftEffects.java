@@ -8,24 +8,24 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import io.github.soryyyn.elsewhere.client.rift.RiftPackage.Pose;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
-import io.github.soryyyn.elsewhere.rift.RiftExit;
+import io.github.soryyyn.elsewhere.rift.RiftDrop;
 import io.github.soryyyn.elsewhere.rift.RiftLanding;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A Gloam Rift on the client: the specks circling into its open pool, the packages that fall into it or are taken out,
- * and the rings that run over the pool. {@link GloamRiftRenderer} draws the last two.
+ * A Gloam Rift on the client: the specks circling into its open pool, the packages that fall into it and out of its
+ * underside, and the rings that run over both. {@link GloamRiftRenderer} draws the last two.
  */
 public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     public static final BehaviourType<RiftEffects> TYPE = new BehaviourType<>();
@@ -39,17 +39,18 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     /** How far from the middle of the pool packages go under and come up at most, in pixels. */
     private static final double REACH = 11;
     private static final float QUICK_POOL = 9;
-    /** How long a package takes out, and how far it goes over the rim or up until it is gone, in pixels. */
-    private static final int EXIT_TICKS = 13, EXIT_WAY = 14;
     /** How long a package that fell in takes to lose the speed it fell with. */
     private static final int PLUNGE_TICKS = 11;
     private static final double MAX_SPEED = 16, MIN_FALL = 2;
     private static final int SPECK_TICKS = 8, COMET_TICKS = 34;
+    private static final int BURST_SPECKS = 16, SHED_SPECKS = 2;
     /** How high the middle of a package is before it sinks in, in pixels: alone, and with others. */
     private static final float HOVERING = 22, OVER_POOL = 17;
     private static final double NEAR_POOL = 28;
     /** The top of the pool, in blocks. */
     private static final double POOL = 12 / 16.0;
+    /** The one on the underside, in pixels. */
+    private static final float POOL_BOTTOM = 1;
     private static final RiftPassing.Pool PASSING = new RiftPassing.Pool(12, 18),
         QUICK_PASSING = new RiftPassing.Pool(12, QUICK_POOL);
     private static final int DARK = 0xFF151026, VIOLET = 0xFF2B195B, BRIGHT = 0xFF6A48C4;
@@ -60,12 +61,13 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
      *
      * @param size 1 is as wide as the pool
      * @param from where its middle is while it is small, in pixels from the middle of the pool
-     * @param lift keeps two rings from being drawn at the same height, in blocks
+     * @param lift  keeps two rings from being drawn at the same height, in blocks
+     * @param below on the Rift's underside
      */
-    record Ring(float size, Vec3 from, int colour, float lift) {
+    record Ring(float size, Vec3 from, int colour, float lift, boolean below) {
     }
 
-    private record Ripple(int since, Vec3 from, int colour, boolean inward) {
+    private record Ripple(int since, Vec3 from, int colour, boolean inward, boolean below) {
     }
 
     /**
@@ -118,14 +120,16 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         }
     }
 
-    /** A package that a machine takes out: it comes up near that machine and hops over to it. */
-    private record Leaving(RiftExit exit, int since) {
+    /** How far down the Gloam has drained from a package that falls out, 1 being at the end. */
+    private static final float CLEAN = 0.8f;
+
+    private record Dropping(RiftDrop drop, int since) {
     }
 
     private final List<Sinking> sinking = new ArrayList<>();
-    private final List<Leaving> leaving = new ArrayList<>();
+    private final List<Dropping> dropping = new ArrayList<>();
     private int ticks;
-    private int seenLandings = -1, seenExits = -1, seenSent, seenReceived;
+    private int seenLandings = -1, seenDrops = -1, seenSent, seenReceived;
     private final List<Ripple> ripples = new ArrayList<>();
     private boolean wasOpen;
 
@@ -142,11 +146,11 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
     @Override
     public void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        if (!clientPacket || !(getLevel() instanceof ClientLevel level))
+        if (!clientPacket || !(getLevel() instanceof ClientLevel))
             return;
-        startRings(level);
-        startLandings(level);
-        startExits();
+        startRings();
+        startLandings();
+        startDrops();
     }
 
     List<Ring> rings(float partialTick) {
@@ -158,13 +162,13 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             float run = ripple.inward ? (1 - done) * (1 - done) : 1 - (1 - done) * (1 - done);
             float shown = ripple.inward ? Math.min(1, 4 * done) * (1 - done * done * done) : 1 - done;
             rings.add(new Ring(Mth.lerp(run, 0.12f, 1), ripple.from, ARGB.srgbLerp(shown, DARK, ripple.colour),
-                0.002f * rings.size()));
+                0.002f * rings.size(), ripple.below));
         }
         return rings;
     }
 
     private void startRipple(int delay, Vec3 from, int colour, boolean inward) {
-        ripples.add(new Ripple(ticks + delay, from, colour, inward));
+        ripples.add(new Ripple(ticks + delay, from, colour, inward, false));
     }
 
     /** The packages going in, {@code middle} being the middle of the Rift's floor. */
@@ -178,20 +182,20 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         }).toList();
     }
 
-    /** The packages being taken out. */
-    List<RiftPackage> leaving(float partialTick, Vec3 middle, int light) {
-        return leaving.stream().map(out -> {
-            float done = Math.min(1, (ticks + partialTick - out.since) / EXIT_TICKS);
-            float up = Mth.sin(Math.min(1, done / 0.55f) * Mth.HALF_PI);
-            float away = Mth.smoothstep(Mth.clamp((done - 0.3f) / 0.7f, 0, 1));
-            BlockPos block = out.exit.block();
-            double height = Mth.lerp(up, PASSING.height() - RiftPassing.UNDER, HOVERING);
-            Vec3 pos = new Vec3(Mth.clamp(block.getX(), -1, 1) * REACH, height, Mth.clamp(block.getZ(), -1, 1) * REACH)
-                .add(out.exit.side().getUnitVec3().scale(EXIT_WAY * away));
-            float size = Mth.lerp(away * away, 1, 0.35f);
-            return new RiftPackage(out.exit.stack(), new Pose(pos, SPIN * 0.3f * (1 - done), size, size),
-                1 - Mth.clamp((done - 0.2f) / 0.5f, 0, 1), middle, light);
+    /** The packages falling out below. */
+    List<RiftPackage> dropping(float partialTick, Vec3 middle, int light) {
+        return dropping.stream().map(out -> {
+            float done = Math.min(1, (ticks + partialTick - out.since) / out.drop.ticks());
+            float size = out.drop.onto() ? Mth.lerp(done, 1, GloamRiftBlockEntity.CARRIED_SIZE / RiftPackage.SIZE) : 1;
+            float half = PackageItem.getHeight(out.drop.stack()) * 8 * RiftPackage.SIZE * size;
+            return new RiftPackage(out.drop.stack(), new Pose(new Vec3(0, height(out.drop, done, half), 0), 0, size, size),
+                1 - Mth.clamp((done - 0.3f) / (CLEAN - 0.3f), 0, 1), middle, light);
         }).toList();
+    }
+
+    /** How high the middle of a package that falls out is, in pixels, {@code half} being half as tall as it is. */
+    private static double height(RiftDrop drop, float done, float half) {
+        return Mth.lerp(done * done, POOL_BOTTOM + RiftPassing.UNDER, half - 16 * drop.depth());
     }
 
     /** It floats to the middle, turning faster and faster. It never goes up. */
@@ -216,8 +220,11 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
 
     @Override
     public void tick() {
-        if (!(getLevel() instanceof ClientLevel level))
+        Level level = getLevel();
+        if (level == null || !level.isClientSide())
             return;
+        if (blockEntity.isVirtual())
+            startLandings();
         boolean open = blockEntity.status().isOpen();
         ticks++;
         ripples.removeIf(ripple -> ticks - ripple.since >= RING_TICKS);
@@ -228,34 +235,48 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
             if (in.ticks() - (ticks - in.moving.since) == (in.quick ? QUICK_TICKS : RiftPassing.IN_TICKS) / 4)
                 startRipple(0, in.under, STREAKS[level.getRandom().nextInt(STREAKS.length)], false);
         sinking.removeIf(in -> ticks - in.moving.since >= in.ticks());
-        leaving.removeIf(out -> ticks - out.since >= EXIT_TICKS);
+        dropping.removeIf(out -> ticks - out.since >= out.drop.ticks());
+        for (Dropping out : dropping) {
+            float done = (float) (ticks - out.since) / out.drop.ticks();
+            if (done < CLEAN)
+                shed(level, SHED_SPECKS, height(out.drop, done, 4) / 16, 0.3, 0.03);
+        }
         if (!open)
             return;
         if (level.getGameTime() % SPECK_TICKS == 0)
-            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL);
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL, false);
+        if (level.getGameTime() % SPECK_TICKS == SPECK_TICKS / 2)
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_PULL, true);
         if (level.getGameTime() % COMET_TICKS == 0)
-            addFromRim(level, ElsewhereParticleTypes.GLOAM_COMET);
+            addFromRim(level, ElsewhereParticleTypes.GLOAM_COMET, false);
     }
 
     /** Goes on from where this client saw each package last: the server is a few ticks ahead. */
-    private void startLandings(ClientLevel level) {
-        for (RiftLanding landing : unseen(blockEntity.lastLandings(), blockEntity.landings(), seenLandings)) {
-            Moving fell = fell(level, landing);
-            boolean quick = !sinking.isEmpty();
-            Vec3 under = !quick ? Vec3.ZERO : new Vec3(Mth.clamp(fell.from.x + 2 * fell.motion.x, -REACH, REACH), 0,
-                Mth.clamp(fell.from.z + 2 * fell.motion.z, -REACH, REACH));
-            sinking.add(new Sinking(fell, under, quick));
-            startRipple(0, under, VIOLET, true);
-        }
+    private void startLandings() {
+        for (RiftLanding landing : unseen(blockEntity.lastLandings(), blockEntity.landings(), seenLandings))
+            fallIn(landing);
         seenLandings = blockEntity.landings();
     }
 
-    private void startExits() {
-        for (RiftExit exit : unseen(blockEntity.lastExits(), blockEntity.exits(), seenExits)) {
-            leaving.add(new Leaving(exit, ticks));
-            startRipple(0, Vec3.ZERO, BRIGHT, false);
-        }
-        seenExits = blockEntity.exits();
+    public void fallIn(RiftLanding landing) {
+        Moving fell = fell(getLevel(), landing);
+        boolean quick = !sinking.isEmpty();
+        Vec3 under = !quick ? Vec3.ZERO : new Vec3(Mth.clamp(fell.from.x + 2 * fell.motion.x, -REACH, REACH), 0,
+            Mth.clamp(fell.from.z + 2 * fell.motion.z, -REACH, REACH));
+        sinking.add(new Sinking(fell, under, quick));
+        startRipple(0, under, VIOLET, true);
+    }
+
+    private void startDrops() {
+        for (RiftDrop drop : unseen(blockEntity.lastDrops(), blockEntity.drops(), seenDrops))
+            fallOut(drop);
+        seenDrops = blockEntity.drops();
+    }
+
+    public void fallOut(RiftDrop drop) {
+        dropping.add(new Dropping(drop, ticks));
+        ripples.add(new Ripple(ticks, Vec3.ZERO, BRIGHT, false, true));
+        shed(getLevel(), BURST_SPECKS, 0, 0.2, 0.08);
     }
 
     /** Those of {@code last} that came after the first {@code seen}, {@code count} being how many there were in all. */
@@ -263,19 +284,30 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         return seen < 0 ? List.of() : last.subList(Math.max(0, last.size() - Math.max(0, count - seen)), last.size());
     }
 
-    /** What arrives stays in the pool, and only rings tell of it. */
-    private void startRings(ClientLevel level) {
-        if (seenLandings >= 0 && blockEntity.received() != seenReceived) {
-            startRipple(0, Vec3.ZERO, STREAKS[level.getRandom().nextInt(STREAKS.length)], false);
-            startRipple(4, Vec3.ZERO, BRIGHT, false);
+    /**
+     * What arrives stays in the pool, and only rings tell of it. With something below that takes it they are only on the
+     * underside: on top they would look as if it came out there.
+     */
+    public void arrive() {
+        int colour = STREAKS[getLevel().getRandom().nextInt(STREAKS.length)];
+        for (boolean below : new boolean[] {false, true}) {
+            if (!below && blockEntity.hasOutlet())
+                continue;
+            ripples.add(new Ripple(ticks, Vec3.ZERO, colour, false, below));
+            ripples.add(new Ripple(ticks + 4, Vec3.ZERO, BRIGHT, false, below));
         }
+    }
+
+    private void startRings() {
+        if (seenLandings >= 0 && blockEntity.received() != seenReceived)
+            arrive();
         if (seenLandings >= 0 && blockEntity.sent() != seenSent && sinking.isEmpty())
             startRipple(0, Vec3.ZERO, BRIGHT, true);
         seenReceived = blockEntity.received();
         seenSent = blockEntity.sent();
     }
 
-    private Moving fell(ClientLevel level, RiftLanding sent) {
+    private Moving fell(Level level, RiftLanding sent) {
         Vec3 bottom = Vec3.atBottomCenterOf(blockEntity.center());
         float half = PackageItem.getHeight(sent.stack()) / 2;
         Entity entity = level.getEntity(sent.entity());
@@ -308,16 +340,26 @@ public class RiftEffects extends BlockEntityBehaviour<GloamRiftBlockEntity> {
         return new Moving(stack, ticks, from, speed, turn, turning, size / RiftPackage.SIZE);
     }
 
-    /** A particle that circles in from near the rim, low over the pool. */
-    private void addFromRim(ClientLevel level, SimpleParticleType type) {
+    /** Specks round the middle, {@code off} from it, that fly outwards and down, {@code height} blocks up the Rift. */
+    private void shed(Level level, int count, double height, double off, double speed) {
+        RandomSource random = level.getRandom();
+        Vec3 middle = Vec3.atBottomCenterOf(blockEntity.center()).add(0, Math.min(height, -0.03), 0);
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI, x = Math.cos(angle), z = Math.sin(angle),
+                fast = speed * (0.4 + random.nextDouble());
+            level.addParticle(ElsewhereParticleTypes.GLOAM_SHED, middle.x + x * off, middle.y, middle.z + z * off,
+                x * fast, -0.04 - random.nextDouble() * 0.08, z * fast);
+        }
+    }
+
+    /** A particle that circles in from near the rim, close to the pool on top or the one {@code below}. */
+    private void addFromRim(Level level, SimpleParticleType type, boolean below) {
         RandomSource random = level.getRandom();
         double angle = random.nextDouble() * Mth.TWO_PI, from = 0.8 + random.nextDouble() * 0.5;
         Vec3 off = new Vec3(Math.cos(angle) * from, 0.07 + random.nextDouble() * 0.05, Math.sin(angle) * from);
-        Vec3 start = pool().add(off);
+        if (below)
+            off = off.multiply(1, -1, 1);
+        Vec3 start = Vec3.atBottomCenterOf(blockEntity.center()).add(0, below ? POOL_BOTTOM / 16 - 0.05 : POOL, 0).add(off);
         level.addParticle(type, start.x, start.y, start.z, -off.x, -off.y, -off.z);
-    }
-
-    private Vec3 pool() {
-        return Vec3.atBottomCenterOf(blockEntity.center()).add(0, POOL, 0);
     }
 }

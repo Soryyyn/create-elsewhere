@@ -14,8 +14,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Rift's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and chutes put packages into the
- * waiting slots and take them out of the arrived ones, so a Rift set to both never sends back what it received.
+ * A Gloam Rift's slots, for packages only: what waits to be sent, then what arrived. Belts, funnels, hoppers and chutes
+ * put packages into the waiting slots. Nothing pulls any out: what arrived falls out of the Rift's underside
+ * ({@link RiftOutlet}).
  */
 public class RiftInventory extends ItemStackHandler implements SidedItemInventory {
     public static final int WAITING = 0, WAITING_SLOTS = 9;
@@ -58,7 +59,7 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return !isWaiting(slot);
+        return false;
     }
 
     // saved with each slot's number: Create's ItemStackHandler saves only the filled slots and loads them from slot 0
@@ -98,14 +99,15 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
         return -1;
     }
 
-    /** Leaves {@code left} in a waiting slot; once it is empty the ones behind it move up, so the first in goes first. */
-    public void sent(int slot, ItemStack left) {
+    /** Leaves {@code left} in a slot; once it is empty the ones behind it move up, so the first in goes first. */
+    public void gone(int slot, ItemStack left) {
         setItem(slot, left);
         if (!left.isEmpty())
             return;
-        for (int to = slot; to < ARRIVED - 1; to++)
+        int last = (isWaiting(slot) ? ARRIVED : SIZE) - 1;
+        for (int to = slot; to < last; to++)
             setItem(to, getItem(to + 1));
-        setItem(ARRIVED - 1, ItemStack.EMPTY);
+        setItem(last, ItemStack.EMPTY);
     }
 
     /** Puts what fits of {@code stack} into the arrived slots; returns what is left. */

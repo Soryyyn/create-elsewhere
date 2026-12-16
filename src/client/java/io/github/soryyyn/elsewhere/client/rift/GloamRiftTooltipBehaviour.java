@@ -51,6 +51,8 @@ public class GloamRiftTooltipBehaviour extends TooltipBehaviour<GloamRiftBlockEn
             lang().translate("goggles.rift.waiting", waiting).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         if (arrived > 0)
             lang().translate("goggles.rift.arrived", arrived).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+        if (arrived > 0 && !rift.hasOutlet())
+            lang().translate("goggles.rift.no_outlet").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
         lang().translate("goggles.rift.gloam", rift.gloam().millibuckets(), rift.gloam().capacityMillibuckets())
             .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
         return true;

@@ -12,9 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Rift's slots as machines find them at one side of one of its nine blocks. It tells the Rift where a package went in or
- * out: Create's wrapper round other mods' inventories leaves the side out. It is empty and closed while {@code rift} is
- * null.
+ * A Rift's slots as machines find them at one side of one of its nine blocks. It tells the Rift where a package went in:
+ * Create's wrapper round other mods' inventories leaves the side out. The underside takes none. It is
+ * empty and closed while {@code rift} is null.
  */
 final class RiftFace implements SidedItemInventory {
     private static final int[] SLOTS = IntStream.range(0, RiftInventory.SIZE).toArray();
@@ -80,7 +80,7 @@ final class RiftFace implements SidedItemInventory {
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         GloamRiftBlockEntity rift = this.rift.get();
-        return rift != null && rift.inventory.canPlaceItem(slot, stack);
+        return rift != null && face != Direction.DOWN && rift.inventory.canPlaceItem(slot, stack);
     }
 
     @Override
@@ -91,13 +91,11 @@ final class RiftFace implements SidedItemInventory {
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         asked = side;
-        return canPlaceItem(slot, stack);
+        return side != Direction.DOWN && canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        asked = side;
-        GloamRiftBlockEntity rift = this.rift.get();
-        return rift != null && rift.inventory.canTakeItemThroughFace(slot, stack, side);
+        return false;
     }
 }

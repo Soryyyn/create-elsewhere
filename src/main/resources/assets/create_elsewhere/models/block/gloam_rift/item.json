@@ -223,7 +223,7 @@
     {
       "from": [
         -10,
-        0,
+        1,
         -10
       ],
       "to": [
@@ -240,9 +240,19 @@
             5.333,
             5.333
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            2.0,
+            5.333,
+            5.333,
+            2.0
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -297,7 +307,7 @@
     {
       "from": [
         0,
-        0,
+        1,
         -10
       ],
       "to": [
@@ -314,9 +324,19 @@
             10.667,
             5.333
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            5.333,
+            5.333,
+            10.667,
+            2.0
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -380,7 +400,7 @@
     {
       "from": [
         16,
-        0,
+        1,
         -10
       ],
       "to": [
@@ -397,9 +417,19 @@
             14.0,
             5.333
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            10.667,
+            5.333,
+            14.0,
+            2.0
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -504,7 +534,7 @@
     {
       "from": [
         -10,
-        0,
+        1,
         0
       ],
       "to": [
@@ -521,14 +551,24 @@
             5.333,
             10.667
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            2.0,
+            10.667,
+            5.333,
+            5.333
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
         0,
-        0,
+        1,
         0
       ],
       "to": [
@@ -545,14 +585,24 @@
             10.667,
             10.667
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            5.333,
+            10.667,
+            10.667,
+            5.333
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
         16,
-        0,
+        1,
         0
       ],
       "to": [
@@ -569,9 +619,19 @@
             14.0,
             10.667
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            10.667,
+            10.667,
+            14.0,
+            5.333
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -685,7 +745,7 @@
     {
       "from": [
         -10,
-        0,
+        1,
         16
       ],
       "to": [
@@ -702,9 +762,19 @@
             5.333,
             14.0
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            2.0,
+            14.0,
+            5.333,
+            10.667
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -759,7 +829,7 @@
     {
       "from": [
         0,
-        0,
+        1,
         16
       ],
       "to": [
@@ -776,9 +846,19 @@
             10.667,
             14.0
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            5.333,
+            14.0,
+            10.667,
+            10.667
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [
@@ -833,7 +913,7 @@
     {
       "from": [
         16,
-        0,
+        1,
         16
       ],
       "to": [
@@ -850,9 +930,19 @@
             14.0,
             14.0
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            10.667,
+            14.0,
+            14.0,
+            10.667
+          ]
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     },
     {
       "from": [

@@ -69,7 +69,7 @@
     {
       "from": [
         6,
-        0,
+        1,
         6
       ],
       "to": [
@@ -86,9 +86,20 @@
             5.333,
             5.333
           ]
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            2.0,
+            5.333,
+            5.333,
+            2.0
+          ],
+          "cullface": "down"
         }
       },
-      "light_emission": 15
+      "light_emission": 15,
+      "shade": false
     }
   ]
 }

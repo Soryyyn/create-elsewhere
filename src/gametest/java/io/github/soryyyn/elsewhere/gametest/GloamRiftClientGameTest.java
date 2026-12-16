@@ -13,6 +13,7 @@ import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
@@ -87,7 +88,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     private static final BlockPos SENDER = new BlockPos(0, Y1, 0), NEAR = new BlockPos(6, Y1, 0),
         FAR = new BlockPos(12, Y1, 0), NETHER = new BlockPos(1000, 101, 1000);
     private static final BlockPos BELT = new BlockPos(0, Y1, -7), EJECTOR = new BlockPos(-6, Y1, -1),
-        FUNNEL = new BlockPos(14, Y1, -1), CHUTE = new BlockPos(6, Y, -1);
+        FUNNEL = new BlockPos(14, Y1, -1), CHUTE = new BlockPos(6, Y, -1), BARREL = new BlockPos(12, Y - 2, -1);
     private static final BlockPos SPARE = new BlockPos(0, Y1, 10);
 
     private final List<String> failures = new ArrayList<>();
@@ -190,6 +191,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             check(blocks(s) == 0, "breaking a corner breaks them all: " + blocks(s) + " left");
             check(dropped(s, ElsewhereItems.GLOAM_RIFT) == 1, "and drops one Rift: "
                 + dropped(s, ElsewhereItems.GLOAM_RIFT));
+            s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(SPARE).inflate(6)).forEach(Entity::discard);
             place(s.overworld(), SPARE);
         });
         context.waitTicks(4);
@@ -200,7 +202,8 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         server.runOnServer(s -> {
             check(blocks(s) == 0, "in creative too: " + blocks(s) + " left");
-            check(dropped(s, ElsewhereItems.GLOAM_RIFT) == 1, "without dropping a Rift");
+            check(dropped(s, ElsewhereItems.GLOAM_RIFT) == 0, "without dropping a Rift: "
+                + dropped(s, ElsewhereItems.GLOAM_RIFT));
             check(dropped(s, Items.EMERALD) == 7, "but with what was in it: " + dropped(s, Items.EMERALD));
             s.overworld().setBlockAndUpdate(SPARE.north(2), Blocks.STONE.defaultBlockState());
             place(s.overworld(), SPARE);
@@ -358,8 +361,14 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(arrived(s, NEAR) == 2 && arrived(s, FAR) == 2,
                 "round robin: " + arrived(s, NEAR) + " and " + arrived(s, FAR));
-            check(ItemStorage.SIDED.find(s.overworld(), NEAR.north(), Direction.DOWN) != null,
-                "a funnel can take them out of the middle");
+            check(!ItemStorage.SIDED.find(s.overworld(), NEAR.north(), Direction.DOWN).supportsExtraction()
+                || !rift(s, NEAR).inventory(Direction.DOWN).canTakeItemThroughFace(RiftInventory.ARRIVED,
+                    rift(s, NEAR).inventory.getItem(RiftInventory.ARRIVED), Direction.DOWN), "nothing pulls them out");
+            ItemStack one = box(new ItemStack(Items.COAL));
+            check(rift(s, SENDER).inventory(Direction.UP).countSpace(one, 1, Direction.UP) == 1
+                && rift(s, SENDER).inventory(Direction.DOWN).countSpace(one, 1, Direction.DOWN) == 0,
+                "they go in at the top and not at the bottom");
+            check(rift(s, NEAR).drops() == 0 && !rift(s, NEAR).hasOutlet(), "and none falls out onto the ground");
             fill(rift(s, NEAR));
             wait(rift(s, SENDER), 0, 2);
         });
@@ -407,7 +416,6 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) == 3, 160, "three packages sent at random arrive");
     }
 
-    /** From a running belt and a Weighted Ejector to a funnel, a chute and a hopper, which waited for something to take. */
     /** Two Rifts send to one at the same moment, then three packages are thrown into one together. */
     private void testTogether(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
@@ -434,6 +442,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) == 3, 70, "and are sent quickly");
     }
 
+    /** From a running belt and a Weighted Ejector out of the bottom into a chute, a hopper and a barrel further down. */
     private void testMachines(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
@@ -453,6 +462,8 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
                 .setValue(BlockStateProperties.FACING, Direction.EAST).setValue(FunnelBlock.EXTRACTING, true));
             level.setBlockAndUpdate(CHUTE.below(), Blocks.BARREL.defaultBlockState());
             level.setBlockAndUpdate(CHUTE, AllBlocks.CHUTE.defaultBlockState());
+            level.setBlockAndUpdate(BARREL.above(2), Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(BARREL, Blocks.BARREL.defaultBlockState());
         });
         context.waitTicks(80);
         ItemStack onBelt = box(new ItemStack(Items.COPPER_INGOT, 5)), thrown = box(new ItemStack(Items.IRON_INGOT, 6));
@@ -466,11 +477,12 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             200, "the Weighted Ejector takes a package");
         waitUntil(context, server, s -> arrived(s, NEAR) + arrived(s, FAR) + taken(s) == 2, 200,
             "it throws it into the middle of the Rift, which sends it");
-        waitUntil(context, server, s -> taken(s) == 2, 200, "a funnel and a chute take them out");
+        waitUntil(context, server, s -> taken(s) == 2, 200, "one falls into a chute and one into a barrel two blocks further down");
         server.runOnServer(s -> {
-            List<ItemStack> out = new ArrayList<>(atFunnel(s));
-            out.addAll(inBarrel(s));
-            check(atFunnel(s).size() == 1 && inBarrel(s).size() == 1, "one each: " + atFunnel(s) + " and " + inBarrel(s));
+            List<ItemStack> out = new ArrayList<>(in(s, BARREL));
+            out.addAll(in(s, CHUTE.below()));
+            check(in(s, BARREL).size() == 1 && out.size() == 2, "one each: " + out);
+            check(atFunnel(s).isEmpty(), "and a funnel at the side gets none: " + atFunnel(s));
             check(out.stream().anyMatch(stack -> ItemStack.matches(stack, onBelt))
                 && out.stream().anyMatch(stack -> ItemStack.matches(stack, thrown)), "with what was packed: " + out);
             check(s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(SENDER).inflate(8)).stream()
@@ -487,7 +499,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> {
             landed[0] |= inPool(s) > 0;
             return held((Container) s.overworld().getBlockEntity(CHUTE)).size() == 4;
-        }, 500, "all four it throws go in, and a hopper takes them out");
+        }, 500, "all four it throws go in, and fall out into a hopper");
         check(!landed[0], "the pool takes them out of the air before they land");
         testPool(context, server, thrown);
         testQueue(context, server);
@@ -499,12 +511,13 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             ((Container) level.getBlockEntity(CHUTE)).clearContent();
             level.setBlockAndUpdate(CHUTE, Blocks.GRASS_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(BARREL, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(BARREL.above(2), Blocks.GRASS_BLOCK.defaultBlockState());
             rift(s, NEAR).inventory.clearContent();
             tune(rift(s, NEAR), RiftDirection.SEND);
         });
     }
 
-    /** A package that lies in the pool sinks in, unless the Rift only receives. */
     /** A Rift that can't send fills up, then packages stay on the belt and in a hopper. */
     private void testQueue(ClientGameTestContext context, TestServerContext server) {
         BlockPos hopper = SENDER.north().east().above();
@@ -532,30 +545,42 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             rift(s, FAR).mode().set(RiftDirection.RECEIVE, RiftSplit.ROUND_ROBIN);
             return rift(s, SENDER).landings();
         });
-        waitUntil(context, server, s -> {
-            clearFunnel(s);
-            return onBelt(s) == 0 && held((Container) s.overworld().getBlockEntity(hopper)).isEmpty()
-                && rift(s, SENDER).inventory.count(true) == 0;
-        }, 300, "once one receives, they all leave");
+        waitUntil(context, server, s -> onBelt(s) == 0 && rift(s, SENDER).inventory.count(true) == 0
+            && held((Container) s.overworld().getBlockEntity(hopper)).isEmpty(), 300, "once one receives, they all leave");
         server.runOnServer(s -> check(rift(s, SENDER).landings() == landings + 3,
             "those from the belt and the hopper are seen falling in"));
-        waitUntil(context, server, s -> {
-            clearFunnel(s);
-            return arrived(s, FAR) == 0;
-        }, 300, "a funnel takes out all that arrived");
+        waitUntil(context, server, s -> arrived(s, FAR) == 0, 300, "and fall out at the other end");
+        ItemStack first = box(new ItemStack(Items.COAL, 1)), last = box(new ItemStack(Items.COAL, 3));
         server.runOnServer(s -> {
-            check(rift(s, FAR).exits() >= 12, "and each is seen coming up at it: " + rift(s, FAR).exits());
-            check(rift(s, NEAR).exits() == 0, "what a hopper takes out from below isn't");
+            check(in(s, BARREL).size() == 13 && rift(s, FAR).drops() == 13, "none is lost or doubled: "
+                + in(s, BARREL).size() + " in the barrel, " + rift(s, FAR).drops() + " fell");
+            s.overworld().setBlockAndUpdate(BARREL, AllBlocks.DEPOT.defaultBlockState());
+            rift(s, FAR).inventory.setItem(RiftInventory.ARRIVED, first.copy());
+            rift(s, FAR).inventory.setItem(RiftInventory.ARRIVED + 1, box(new ItemStack(Items.COAL, 2)));
+        });
+        context.waitTicks(60);
+        server.runOnServer(s -> {
+            DepotBlockEntity depot = (DepotBlockEntity) s.overworld().getBlockEntity(BARREL);
+            check(depot.getHeldItem() != null && ItemStack.matches(depot.getHeldItem().stack, first)
+                && arrived(s, FAR) == 1, "a depot takes the first, the second waits inside");
+            s.overworld().setBlockAndUpdate(BARREL, Blocks.BARREL.defaultBlockState());
+            rift(s, FAR).inventory.setItem(RiftInventory.ARRIVED, last.copy());
+        });
+        waitUntil(context, server, s -> rift(s, FAR).drops() == 15, 20, "another one falls");
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(BARREL, Blocks.AIR.defaultBlockState()));
+        context.waitTicks(20);
+        server.runOnServer(s -> {
+            List<PackageEntity> fell = s.overworld().getEntitiesOfClass(PackageEntity.class,
+                new AABB(BARREL).inflate(1, 300, 1), entity -> ItemStack.matches(entity.box, last));
+            check(fell.size() == 1 && arrived(s, FAR) == 0, "with the barrel gone meanwhile it falls on: " + fell.size());
+            fell.forEach(Entity::discard);
+            s.overworld().setBlockAndUpdate(BARREL, Blocks.BARREL.defaultBlockState());
+        });
+        server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(hopper, Blocks.AIR.defaultBlockState());
             rift(s, FAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
             rift(s, NEAR).inventory.clearContent();
-            clearFunnel(s);
         });
-    }
-
-    /** It drops no package while another lies in front of it. */
-    private static void clearFunnel(MinecraftServer s) {
-        s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(FUNNEL).inflate(2)).forEach(Entity::discard);
     }
 
     private static int onBelt(MinecraftServer s) {
@@ -563,6 +588,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             .getTransportedItems().size();
     }
 
+    /** A package that lies in the pool sinks in, unless the Rift only receives. */
     private void testPool(ClientGameTestContext context, TestServerContext server, ItemStack box) {
         Vec3 corner = new Vec3(1.2, Y1 + 1.2, 0.2);
         server.runOnServer(s -> {
@@ -604,8 +630,8 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
             .filter(stack -> !stack.isEmpty()).toList();
     }
 
-    private static List<ItemStack> inBarrel(MinecraftServer s) {
-        return s.overworld().getBlockEntity(CHUTE.below()) instanceof Container barrel ? held(barrel) : List.of();
+    private static List<ItemStack> in(MinecraftServer s, BlockPos pos) {
+        return s.overworld().getBlockEntity(pos) instanceof Container container ? held(container) : List.of();
     }
 
     private static List<ItemStack> held(Container container) {
@@ -614,7 +640,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     }
 
     private static int taken(MinecraftServer s) {
-        return atFunnel(s).size() + inBarrel(s).size();
+        return in(s, BARREL).size() + in(s, CHUTE.below()).size();
     }
 
     /** Overworld to the End and the Nether in turn, both unloaded. */

@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * in its frequency slots, as on a Redstone Link. The rim and the pool are block models.
  */
 public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEntity, GloamRiftRenderer.State> {
-    private static final PartialModel RIPPLE = PartialModel.of(CreateElsewhere.asResource("block/gloam_rift/ripple"));
+    private static final PartialModel RIPPLE = PartialModel.of(CreateElsewhere.asResource("block/gloam_rift/ripple")),
+        RIPPLE_BELOW = PartialModel.of(CreateElsewhere.asResource("block/gloam_rift/ripple_below"));
 
     /** Loads the partial model and the shaders: called once, before models load. */
     public static void init() {
@@ -60,15 +61,15 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         int light = LightCoordsUtil.getLightCoords(rift.getLevel(), center.above());
         for (RiftEffects.Ring ring : effects.rings(partialTick))
             state.parts.add(ripple(rift, middle, ring));
-        state.packages.addAll(effects.leaving(partialTick, middle, light));
+        state.packages.addAll(effects.dropping(partialTick, middle, light));
         state.passing.addAll(effects.sinking(partialTick, middle, light));
     }
 
     /** A ring round the spot it belongs to, as dark as the pool where it ends. */
     private static SuperByteBufferRenderState ripple(GloamRiftBlockEntity rift, Vec3 middle, RiftEffects.Ring ring) {
         float size = ring.size();
-        return CachedBuffers.partial(RIPPLE, rift.getBlockState())
-            .translate((float) (middle.x + ring.from().x / 16 * (1 - size)), ring.lift(),
+        return CachedBuffers.partial(ring.below() ? RIPPLE_BELOW : RIPPLE, rift.getBlockState())
+            .translate((float) (middle.x + ring.from().x / 16 * (1 - size)), ring.below() ? -ring.lift() : ring.lift(),
                 (float) (middle.z + ring.from().z / 16 * (1 - size)))
             .scale(size, 1, size).translate(-0.5f, 0, -0.5f)
             .color(ring.colour()).disableDiffuse().light(LightCoordsUtil.FULL_BRIGHT).extractRenderState();

@@ -90,9 +90,12 @@ All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** No scenes for now: the mechanics still change. The Droneport and Buzzer are in Create's High Logistics
-  tag. Ponder text and goggle tooltips colour "Gloam" like the fluid, in a lighter shade of its violet (6A48C4;
-  the palette's own is too dark to read).
+- **Ponder.** The Gloam Rift has six scenes: opening and linking two, feeding one, packages falling out,
+  into another dimension, who gets the next package, and many on one frequency. The
+  other blocks have none for now: their mechanics still change. The Gloam Rift, Droneport and Buzzer are in Create's
+  High Logistics tag. Ponder text and goggle tooltips colour "Gloam" and "Gloam Rift" like the fluid, in a lighter shade
+  of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
+  `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
@@ -145,9 +148,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   and how it shares out between several receivers: round robin, random or nearest first (its own dimension first).
   It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
   2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
-  Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
-  sent, 9 hold what arrived, and only those can be taken out. Once the 9 are full, belts and hoppers wait, as at any
-  full machine. The open pool of a Rift that sends also takes packages that fall into it, so players can throw them and
+  Packages go in at the top and the sides and come out at the bottom. Only packages go in, no loose items. Belts,
+  funnels, hoppers and chutes feed all nine blocks: 9 slots wait to be sent, 9 hold what arrived. Once the first 9 are
+  full, belts and hoppers wait, as at any full machine. Nothing pulls packages out. What arrived falls out of the middle
+  of the underside, one after the other, as soon as the first block below it, up to 4 down, has room for it: a belt, a
+  depot, a chute, a chest or anything else that takes items from above (`RiftOutlet`). A package stays in its slot until
+  what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Rift that sends also takes packages that fall into it, so players can throw them and
   Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Rift they
   don't go, they lie on the pool. An empty hand takes everything that arrived. It sends a package every 2 seconds, first
   in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
@@ -161,8 +167,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   falls in alone floats to the middle and soaks up Gloam from the bottom up, as dark as the pool within half a second.
   Then square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). One that
   comes while another is still going in falls straight on, darkens near the pool and goes under where it fell, within
-  a second. Of what arrives only rings on the pool are seen. It stays inside until a machine takes it out: then it comes
-  up dark next to that machine, the Gloam drains from it and it slips in. What leaves through the bottom isn't shown.
+  a second. The underside has the same pool. Of what arrives only rings are seen: on the underside if something below
+  takes it, else on both pools. It falls out dark, in a burst of specks (`gloam_shed`). The Gloam drains from it on the
+  way down, and the Rift pulls the specks back up.
   The dark on the package and the light of the pool are shaders (`shaders/core/rift_package`, `rift_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
