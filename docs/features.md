@@ -154,6 +154,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
   it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles
   show what it does or waits for.
+  Whoever holds a Rift sees a see-through one where it would go (`RiftPreview`). It is red if it doesn't fit, with a box
+  round each block that is in the way.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
   and now and then a streak (`gloam_comet`) circle down into its middle. Nothing rests over the pool. A package that
   falls in alone floats to the middle and soaks up Gloam from the bottom up, as dark as the pool within half a second.

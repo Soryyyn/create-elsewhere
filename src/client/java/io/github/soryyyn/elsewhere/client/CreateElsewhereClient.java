@@ -12,6 +12,7 @@ import io.github.soryyyn.elsewhere.client.rift.GloamRiftTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.rift.RiftEffects;
 import io.github.soryyyn.elsewhere.client.rift.RiftLinkBehaviour;
 import io.github.soryyyn.elsewhere.client.rift.RiftModeScrollBehaviour;
+import io.github.soryyyn.elsewhere.client.rift.RiftPreview;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -90,6 +91,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_ARC,
             io.github.soryyyn.elsewhere.client.particle.GloamArcParticle.Provider::new);
         GloamRiftRenderer.init();
+        RiftPreview.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.GLOAM_RIFT,
             GloamRiftRenderer::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_RIFT, RiftLinkBehaviour::new);

@@ -9,7 +9,9 @@ import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,16 +70,35 @@ public class GloamRiftBlock extends Block implements IBE<GloamRiftBlockEntity>, 
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-        BlockPos center = center(context.getClickedPos(), state);
+        if (blocked(context).isEmpty())
+            return placed(context);
+        if (context.getPlayer() != null && context.getLevel().isClientSide())
+            context.getPlayer().sendOverlayMessage(
+                Component.translatable("create_elsewhere.rift.no_room").withStyle(ChatFormatting.RED));
+        return null;
+    }
+
+    private static BlockState placed(BlockPlaceContext context) {
+        return ElsewhereBlocks.GLOAM_RIFT.defaultBlockState()
+            .setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** The nine blocks a Rift would be there, open. */
+    public static Map<BlockPos, BlockState> blocks(BlockPlaceContext context) {
+        BlockState front = placed(context).setValue(OPEN, true);
+        BlockPos center = center(context.getClickedPos(), front);
+        Map<BlockPos, BlockState> blocks = new HashMap<>();
         for (RiftPart part : RiftPart.values())
-            if (!hasRoom(context, part.from(center), edge(part))) {
-                if (context.getPlayer() != null && context.getLevel().isClientSide())
-                    context.getPlayer().sendOverlayMessage(
-                        Component.translatable("create_elsewhere.rift.no_room").withStyle(ChatFormatting.RED));
-                return null;
-            }
-        return state;
+            blocks.put(part.from(center), edge(part).setValue(OPEN, true));
+        blocks.put(context.getClickedPos(), front);
+        return blocks;
+    }
+
+    /** Which of the nine blocks a Rift can't take up there. */
+    public static List<BlockPos> blocked(BlockPlaceContext context) {
+        BlockPos center = center(context.getClickedPos(), placed(context));
+        return Arrays.stream(RiftPart.values()).filter(part -> !hasRoom(context, part.from(center), edge(part)))
+            .map(part -> part.from(center)).toList();
     }
 
     /** What the game checks only for the clicked block. */

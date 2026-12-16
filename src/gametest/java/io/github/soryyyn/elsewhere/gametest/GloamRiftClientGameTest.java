@@ -1,5 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import io.github.soryyyn.elsewhere.client.rift.RiftPreview;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
@@ -112,6 +114,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
                 "execute in minecraft:the_nether run fill 996 101 996 1004 104 1004 minecraft:air"))
                 server.runCommand(command);
 
+            testPreview(context, server);
             testPlacing(context, server);
 
             server.runOnServer(s -> {
@@ -142,6 +145,33 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Gloam Rift test failed: " + failures);
         LOGGER.info("Gloam Rift test passed");
+    }
+
+    /** Holding a Rift shows one where it would go (see the screenshots), and what is in the way. */
+    private void testPreview(ClientGameTestContext context, TestServerContext server) {
+        BlockPos inTheWay = SPARE.north(2).east();
+        server.runOnServer(s -> {
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ElsewhereItems.GLOAM_RIFT));
+            look(player(s), Vec3.atBottomCenterOf(SPARE).add(0, 0, 2.5), Vec3.atBottomCenterOf(SPARE));
+        });
+        context.waitTicks(15);
+        check(outlines(context).isEmpty(), "nothing is in the way of a Rift: " + outlines(context));
+        context.takeScreenshot("gloam_rift_preview");
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(inTheWay, Blocks.OAK_LOG.defaultBlockState()));
+        context.waitTicks(15);
+        check(outlines(context).equals(Set.of(RiftPreview.inTheWay(inTheWay))),
+            "a log in the way is marked: " + outlines(context));
+        context.takeScreenshot("gloam_rift_preview_blocked");
+        server.runOnServer(s -> {
+            s.overworld().removeBlock(inTheWay, false);
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        });
+        context.waitTicks(15);
+        check(outlines(context).isEmpty(), "an empty hand shows nothing: " + outlines(context));
+    }
+
+    private static Set<Object> outlines(ClientGameTestContext context) {
+        return context.computeOnClient(client -> Set.copyOf(Outliner.getInstance().getOutlines().keySet()));
     }
 
     private void testPlacing(ClientGameTestContext context, TestServerContext server) {
