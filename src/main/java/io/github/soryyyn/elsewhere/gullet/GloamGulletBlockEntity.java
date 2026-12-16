@@ -286,7 +286,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             setStatus(Status.IDLE);
         } else {
             setStatus(blocked);
-            sinceSend -= ElsewhereConfig.GULLET_RETRY_TICKS;
+            sinceSend = Math.min(sinceSend, sendEvery()) - ElsewhereConfig.GULLET_RETRY_TICKS;
         }
     }
 
@@ -533,8 +533,11 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
 
     /** It sends faster while packages pile up. */
     private boolean canSend() {
-        return sinceSend >= (inventory.count(true) > 1 ? ElsewhereConfig.GULLET_SEND_MANY_TICKS
-            : ElsewhereConfig.GULLET_SEND_TICKS);
+        return sinceSend >= sendEvery();
+    }
+
+    private int sendEvery() {
+        return inventory.count(true) > 1 ? ElsewhereConfig.GULLET_SEND_MANY_TICKS : ElsewhereConfig.GULLET_SEND_TICKS;
     }
 
     private void syncNow() {

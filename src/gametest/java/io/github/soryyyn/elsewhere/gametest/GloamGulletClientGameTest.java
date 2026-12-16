@@ -49,7 +49,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -315,6 +317,12 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             GloamGulletBlockEntity gullet = gullet(s, SENDER);
             check(gullet.status() == Status.IDLE, "open with two items: " + gullet.status());
+            ItemStack named = new ItemStack(Items.ENDER_PEARL);
+            named.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
+            link(gullet, new ItemStack(Items.CLOCK), ItemStack.EMPTY);
+            link(gullet, named, new ItemStack(Items.AMETHYST_SHARD));
+            check(gullet.channel().first().getStack().getComponentsPatch().isEmpty()
+                && gullet.channel().equals(gullet(s, NEAR).channel()), "a link keeps only which item it is");
             for (GulletPart part : GulletPart.values())
                 check(s.overworld().getBlockState(part.from(gullet.center())).getValue(GloamGulletBlock.OPEN),
                     part + " shows it open");
