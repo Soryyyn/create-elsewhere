@@ -44,12 +44,10 @@ public final class ElsewhereConfig {
     public static final int RIFT_UPKEEP_MB = 1;
     /** How much Gloam a Gloam Rift holds: a little over half an hour. */
     public static final int RIFT_TANK_MB = 2000;
-    /** Time between two packages a Gloam Rift sends. */
-    public static final int RIFT_SEND_TICKS = 40;
-    /** How long a package takes into a Gloam Rift's pool, out of it, and to the middle after it fell in: one at a time. */
-    public static final int RIFT_IN_TICKS = 36, RIFT_OUT_TICKS = 31, RIFT_SETTLE_TICKS = 14;
-    /** How long a package that came out of a Gloam Rift is seen over the pool before the next comes. */
-    public static final int RIFT_SEEN_TICKS = 10;
+    /** Time between two packages a Gloam Rift sends, and while more than one waits. */
+    public static final int RIFT_SEND_TICKS = 40, RIFT_SEND_MANY_TICKS = 10;
+    /** How long a package takes into a rift, and out of it. */
+    public static final int RIFT_IN_TICKS = 36, RIFT_OUT_TICKS = 31;
     /** How long before a falling package hits the pool a Gloam Rift takes it. */
     public static final int RIFT_CATCH_TICKS = 7;
     /** How long a Gloam Rift waits for a receiver's chunk to load, and how long that chunk stays loaded. */

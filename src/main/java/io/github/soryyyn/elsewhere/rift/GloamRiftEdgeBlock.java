@@ -178,7 +178,7 @@ public class GloamRiftEdgeBlock extends Block implements IBE<GloamRiftEdgeBlockE
     @Override
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state,
         GloamRiftEdgeBlockEntity edge, @Nullable Direction side) {
-        return edge.inventory;
+        return edge.inventory(side);
     }
 
     @Override

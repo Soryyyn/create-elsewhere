@@ -60,11 +60,8 @@ public class GloamRiftRenderer extends SmartBlockEntityRenderer<GloamRiftBlockEn
         int light = LightCoordsUtil.getLightCoords(rift.getLevel(), center.above());
         for (RiftEffects.Ring ring : effects.rings(partialTick))
             state.parts.add(ripple(rift, middle, ring));
-        for (RiftEffects.Shape shape : effects.shapes(partialTick))
-            if (shape.way() == RiftEffects.Way.NONE)
-                state.packages.add(shape.whole(middle, light));
-            else
-                state.passing.add(shape.passing(middle, light));
+        state.packages.addAll(effects.leaving(partialTick, middle, light));
+        state.passing.addAll(effects.sinking(partialTick, middle, light));
     }
 
     /** A ring round the spot it belongs to, as dark as the pool where it ends. */

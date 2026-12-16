@@ -178,7 +178,7 @@ public class GloamRiftBlock extends Block implements IBE<GloamRiftBlockEntity>, 
     @Override
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state,
         GloamRiftBlockEntity rift, @Nullable Direction side) {
-        return rift.inventory;
+        return rift.inventory(side);
     }
 
     @Override

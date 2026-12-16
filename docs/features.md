@@ -146,23 +146,22 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
   2000 mB tank, receivers too, and needs no rotation. Pipe Gloam in or use a bucket or Gel Cube on it.
   Only packages go in, no loose items. Belts, funnels, hoppers and chutes work on all nine blocks: 9 slots wait to be
-  sent, 9 hold what arrived, and only those can be taken out. The open pool of a Rift that sends also takes packages
-  that fall into it, so players can throw them and Weighted Ejectors can aim at it: it catches them in the air, up to
-  7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived. It sends
-  a package every 2 seconds, first in first out. Only one package goes through a pool at a time, in or out, and senders
-  wait for a receiver that is busy. Belts, funnels, hoppers and chutes keep theirs until it can leave at once, so
-  packages queue on the belt. Thrown ones are still caught and hover over a corner of the pool. So a Rift gets a package every 2 seconds too, however many send to it. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or full one is
-  skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is loaded again
-  every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
-  for.
+  sent, 9 hold what arrived, and only those can be taken out. Once the 9 are full, belts and hoppers wait, as at any
+  full machine. The open pool of a Rift that sends also takes packages that fall into it, so players can throw them and
+  Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Rift they
+  don't go, they lie on the pool. An empty hand takes everything that arrived. It sends a package every 2 seconds, first
+  in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
+  time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
+  it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles
+  show what it does or waits for.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
-  and now and then a streak (`gloam_comet`) circle down into its middle. A package hovers over it until it is sent or
-  taken out, or dives back in when the next one arrives. Sent, it soaks up Gloam from the bottom up and is as dark as the pool within half a second. Then
-  square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). Other rings
-  close in on the middle of the pool meanwhile, and run out to the rim once it is gone. Arriving, the package rises
-  dark with the rings, then the Gloam drains from it. A package that falls in goes on from where it was in the air, one
-  from a belt or funnel slides in over the rim. The dark on the package and the light of the pool are shaders
-  (`shaders/core/rift_package`, `rift_glow`).
+  and now and then a streak (`gloam_comet`) circle down into its middle. Nothing rests over the pool. A package that
+  falls in alone floats to the middle and soaks up Gloam from the bottom up, as dark as the pool within half a second.
+  Then square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). One that
+  comes while another is still going in falls straight on, darkens near the pool and goes under where it fell, within
+  a second. Of what arrives only rings on the pool are seen. It stays inside until a machine takes it out: then it comes
+  up dark next to that machine, the Gloam drains from it and it slips in. What leaves through the bottom isn't shown.
+  The dark on the package and the light of the pool are shaders (`shaders/core/rift_package`, `rift_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn

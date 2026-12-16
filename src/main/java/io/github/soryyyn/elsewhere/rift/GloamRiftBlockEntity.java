@@ -7,17 +7,20 @@ import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.infrastructure.items.SidedItemInventory;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,6 +74,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
     private static final int SECOND = 20;
     private static final int SYNC_TICKS = 5;
+    /** How many packages that fell in or were taken out between two syncs are shown. */
+    private static final int SHOWN_AT_ONCE = 8;
     /** Where a belt stops a package before it hands it on, from the belt's end, and about how fast it got there. */
     private static final double BELT_END = 0.25, BELT_SPEED = 0.15;
     /** How large belts and Weighted Ejectors draw a package, next to one lying in the world. */
@@ -78,8 +83,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     /** Where packages that fall into the pool in the next few ticks are, from the middle block's corner. */
     private static final AABB OVER_POOL = new AABB(-2, 0.75, -2, 3, 6, 3);
 
-    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::takesFromMachines,
-        this::contentsChanged);
+    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::contentsChanged);
+    private final List<SidedItemInventory> faces = RiftFace.of(() -> isRemoved() ? null : this, worldPosition);
     private final GloamTank gloam = new GloamTank(ElsewhereConfig.RIFT_TANK_MB * GloamTank.MB, this::contentsChanged);
     private RiftFrequencyBehaviour frequency;
     private RiftModeBehaviour mode;
@@ -91,17 +96,20 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     private @Nullable GlobalPos waking;
     private int wakingTicks;
     private int sinceUpkeep, sinceSend;
-    /** The game time when what goes through the pool is through. Nothing else goes in or comes out until then. */
-    private long busyUntil;
     private long nextFullTry;
     private boolean powered, syncPending, loading;
 
-    /** The last stack that went in or came out, and how many did: the client plays each one when the count goes up. */
-    private ItemStack passing = ItemStack.EMPTY;
-    private boolean passingIn;
-    private int passes;
-    private @Nullable RiftLanding landing;
-    private int landings;
+    /** How many packages this Rift sent and how many it received, for the rings on the pool. */
+    private int sent, received;
+    /** The last packages that fell in or were taken out, and how many did: the client plays the ones it hasn't seen. */
+    private final List<RiftLanding> lastLandings = new ArrayList<>();
+    private final List<RiftExit> lastExits = new ArrayList<>();
+    private int landings, exits;
+
+    /** What the slots held before the last change, and where a machine is changing them right now. */
+    private final NonNullList<ItemStack> held = NonNullList.withSize(RiftInventory.SIZE, ItemStack.EMPTY);
+    private BlockPos machineAt = BlockPos.ZERO;
+    private @Nullable Direction machineSide;
 
     public GloamRiftBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.GLOAM_RIFT, pos, state);
@@ -133,7 +141,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
                 sinceUpkeep = 0;
                 gloam.drain(ElsewhereConfig.RIFT_UPKEEP_MB);
             }
-            if (++sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && !isBusy())
+            sinceSend++;
+            if (canSend())
                 send(server);
         }
         if (syncPending && server.getGameTime() % SYNC_TICKS == 0) {
@@ -243,13 +252,11 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
                 directory.remove(pos);
                 continue;
             }
-            if (receiver.isBusy() && receiver.receives() && !receiver.inventory.isFull())
-                return;
             ItemStack left = receiver.receive(stack, channel());
             if (left.getCount() == stack.getCount())
                 continue;
             there.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
-            pass(stack, true);
+            pass(true);
             inventory.sent(slot, left);
             lastReceiver = pos;
             sinceSend = 0;
@@ -346,31 +353,74 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
      */
     ItemStack insert(BlockPos block, TransportedItemStack item, Direction side, boolean simulate) {
         ItemStack stack = item.stack;
-        if (!takesFromMachines())
-            return stack;
         int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
-        if (count > 0 && !simulate && side != Direction.DOWN) {
-            Vec3 at = Vec3.atBottomCenterOf(block.subtract(center())), way = side.getUnitVec3();
-            boolean above = side == Direction.UP;
-            land(new RiftLanding(-1, stack.copyWithCount(1), above ? at.add(0, 1, 0)
-                : at.subtract(way.scale(0.5 + BELT_END)).add(0, GloamRiftShapes.RIM_HEIGHT / 16, 0),
-                above ? new Vec3(0, -0.3, 0) : way.scale(BELT_SPEED), -90 - item.angle, CARRIED_SIZE));
-        }
+        if (count > 0 && !simulate && side != Direction.DOWN)
+            land(putIn(stack, block, side, item.angle));
         return stack.copyWithCount(stack.getCount() - count);
     }
 
+    /** @param side the way it moves, or up from above */
+    private RiftLanding putIn(ItemStack stack, BlockPos block, Direction side, int angle) {
+        Vec3 at = Vec3.atBottomCenterOf(block.subtract(center())), way = side.getUnitVec3();
+        boolean above = side == Direction.UP;
+        return new RiftLanding(-1, stack.copyWithCount(1), above ? at.add(0, 1, 0)
+            : at.subtract(way.scale(0.5 + BELT_END)).add(0, GloamRiftShapes.RIM_HEIGHT / 16, 0),
+            above ? new Vec3(0, -0.3, 0) : way.scale(BELT_SPEED), -90 - angle, CARRIED_SIZE);
+    }
+
+    /** The Rift's slots at one side of its front block. */
+    public SidedItemInventory inventory(@Nullable Direction side) {
+        return RiftFace.at(faces, side);
+    }
+
+    /** Runs a change that a machine at {@code side} of {@code block} makes to the slots. */
+    void changeFrom(BlockPos block, @Nullable Direction side, Runnable change) {
+        machineAt = block;
+        machineSide = side;
+        change.run();
+        machineSide = null;
+    }
+
+    /** Shows what hoppers, chutes and funnels put in and take out: they work on the slots and don't tell the Rift. */
+    private void noticeMachines() {
+        for (int slot = 0; slot < RiftInventory.SIZE; slot++) {
+            ItemStack before = held.get(slot), now = inventory.getItem(slot);
+            if (before.isEmpty() == now.isEmpty())
+                continue;
+            held.set(slot, now.copy());
+            if (machineSide == null || machineSide == Direction.DOWN)
+                continue;
+            if (RiftInventory.isWaiting(slot) && !now.isEmpty())
+                addLanding(putIn(now, machineAt, machineSide == Direction.UP ? machineSide
+                    : machineSide.getOpposite(), 0));
+            else if (!RiftInventory.isWaiting(slot) && now.isEmpty())
+                addExit(new RiftExit(before.copyWithCount(1), machineAt.subtract(center()), machineSide));
+        }
+    }
+
+    private void addLanding(RiftLanding landing) {
+        landings++;
+        lastLandings.add(landing);
+        if (lastLandings.size() > SHOWN_AT_ONCE)
+            lastLandings.removeFirst();
+    }
+
+    private void addExit(RiftExit exit) {
+        exits++;
+        lastExits.add(exit);
+        if (lastExits.size() > SHOWN_AT_ONCE)
+            lastExits.removeFirst();
+    }
+
     /**
-     * Sent at once and not with the next sync: the entity's removal is, and nothing would be there in between. If the
-     * package can go on right away, the same packet says so and it never stops over the pool.
+     * Synced at once and not with the next sync: the entity's removal is, and nothing would be there in between.
      */
     private void land(RiftLanding landing) {
-        this.landing = landing;
-        landings++;
+        addLanding(landing);
         if (!(level instanceof ServerLevel server))
             return;
-        if (sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && !isBusy())
+        if (canSend())
             send(server);
-        keepBusy(ElsewhereConfig.RIFT_SETTLE_TICKS);
         level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
         for (ServerPlayer player : PlayerLookup.tracking(server, worldPosition))
             player.connection.send(getUpdatePacket());
@@ -408,33 +458,24 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             return stack;
         ItemStack left = inventory.arrive(stack);
         if (left.getCount() < stack.getCount())
-            pass(stack, false);
+            pass(false);
         return left;
     }
 
-    private void pass(ItemStack stack, boolean in) {
-        passing = stack.copyWithCount(1);
-        passingIn = in;
-        passes++;
-        keepBusy(in ? ElsewhereConfig.RIFT_IN_TICKS
-            : ElsewhereConfig.RIFT_OUT_TICKS + ElsewhereConfig.RIFT_SEEN_TICKS);
+    private void pass(boolean in) {
+        if (in)
+            sent++;
+        else
+            received++;
         syncPending = true;
         if (level != null)
             level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
     }
 
-    /** Whether a package put in now can go on at once. Until then machines keep theirs, so that they queue on the belt. */
-    private boolean takesFromMachines() {
-        return status.isOpen() && !isBusy() && sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && inventory.count(true) == 0;
-    }
-
-    private boolean isBusy() {
-        return level.getGameTime() < busyUntil;
-    }
-
-    private void keepBusy(int ticks) {
-        if (level != null)
-            busyUntil = Math.max(busyUntil, level.getGameTime() + ticks);
+    /** It sends faster while packages pile up. */
+    private boolean canSend() {
+        return sinceSend >= (inventory.count(true) > 1 ? ElsewhereConfig.RIFT_SEND_MANY_TICKS
+            : ElsewhereConfig.RIFT_SEND_TICKS);
     }
 
     public GlobalPos globalPos() {
@@ -477,25 +518,29 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         return status.isOpen() && direction().receives();
     }
 
-    public ItemStack passing() {
-        return passing;
+    public int sent() {
+        return sent;
     }
 
-    public boolean passingIn() {
-        return passingIn;
+    public int received() {
+        return received;
     }
 
-    public int passes() {
-        return passes;
-    }
-
-    /** The last package that fell into the pool; {@link #landings} tells when there is a new one. */
-    public @Nullable RiftLanding landing() {
-        return landing;
+    /** The last packages that fell into the pool; {@link #landings} tells how many there were. */
+    public List<RiftLanding> lastLandings() {
+        return lastLandings;
     }
 
     public int landings() {
         return landings;
+    }
+
+    public List<RiftExit> lastExits() {
+        return lastExits;
+    }
+
+    public int exits() {
+        return exits;
     }
 
     /** Gives the player everything that arrived. */
@@ -518,6 +563,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     private void contentsChanged() {
         if (loading || level == null)
             return;
+        if (!level.isClientSide())
+            noticeMachines();
         setChanged();
         syncPending = true;
     }
@@ -567,13 +614,12 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
             view.store("LastReceiver", GlobalPos.CODEC, lastReceiver);
         if (clientPacket) {
             view.putInt("Receivers", receivers);
-            view.putInt("Passes", passes);
+            view.putInt("Sent", sent);
+            view.putInt("Received", received);
             view.putInt("Landings", landings);
-            if (landing != null)
-                view.store("Landing", RiftLanding.CODEC, landing);
-            view.putBoolean("PassingIn", passingIn);
-            if (!passing.isEmpty())
-                view.store("Passing", ItemStack.CODEC, passing);
+            view.store("LastLandings", RiftLanding.CODEC.listOf(), List.copyOf(lastLandings));
+            view.putInt("Exits", exits);
+            view.store("LastExits", RiftExit.CODEC.listOf(), List.copyOf(lastExits));
         }
     }
 
@@ -583,6 +629,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         view.child("Gloam").ifPresent(gloam::read);
         inventory.read(view);
         loading = false;
+        for (int slot = 0; slot < RiftInventory.SIZE; slot++)
+            held.set(slot, inventory.getItem(slot).copy());
         String name = view.getStringOr("Status", "");
         for (Status value : Status.values())
             if (value.name().equals(name))
@@ -590,11 +638,14 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         lastReceiver = view.read("LastReceiver", GlobalPos.CODEC).orElse(null);
         if (clientPacket) {
             receivers = view.getIntOr("Receivers", 0);
-            passes = view.getIntOr("Passes", 0);
+            sent = view.getIntOr("Sent", 0);
+            received = view.getIntOr("Received", 0);
             landings = view.getIntOr("Landings", 0);
-            landing = view.read("Landing", RiftLanding.CODEC).orElse(null);
-            passingIn = view.getBooleanOr("PassingIn", false);
-            passing = view.read("Passing", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+            lastLandings.clear();
+            view.read("LastLandings", RiftLanding.CODEC.listOf()).ifPresent(lastLandings::addAll);
+            exits = view.getIntOr("Exits", 0);
+            lastExits.clear();
+            view.read("LastExits", RiftExit.CODEC.listOf()).ifPresent(lastExits::addAll);
         }
         // last: the client's behaviours look at what was just read
         super.read(view, clientPacket);

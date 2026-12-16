@@ -110,7 +110,7 @@
   "block.create_elsewhere.gloam_rift.tooltip.condition1": "With items in its frequency slots",
   "block.create_elsewhere.gloam_rift.tooltip.behaviour1": "Opens, and connects to every Rift with the _same two items_. The third slot sets whether it _sends_, _receives_ or both, and how it shares out: _round robin_, _random_ or _nearest first_.",
   "block.create_elsewhere.gloam_rift.tooltip.condition2": "While open",
-  "block.create_elsewhere.gloam_rift.tooltip.behaviour2": "Burns _1 mB of Gloam a second_ and sends _a package every 2 seconds_. Belts, funnels and chutes put packages in and take out what arrived. A _redstone signal_ closes it.",
+  "block.create_elsewhere.gloam_rift.tooltip.behaviour2": "Burns _1 mB of Gloam a second_ and sends _a package every 2 seconds_, faster while they pile up. Belts, funnels and chutes put packages in and take out what arrived. A _redstone signal_ closes it.",
   "create_elsewhere.rift.no_room": "Needs 3x3 free blocks",
   "create_elsewhere.rift.mode": "Mode",
   "create_elsewhere.rift.direction.both": "Send and receive",

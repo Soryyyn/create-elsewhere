@@ -35,9 +35,9 @@ public final class ElsewhereTransfers {
                 || io.github.soryyyn.elsewhere.abyssal.AbyssalPulleyBlock.hasPipeTowards(pulley.getBlockState(), side)
             ? FluidInventoryStorage.of(pulley.tank(), side) : null, ElsewhereBlockEntityTypes.ABYSSAL_PULLEY);
         ItemStorage.SIDED.registerForBlockEntity((rift, side) ->
-            ContainerStorage.of(rift.inventory, side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.GLOAM_RIFT);
+            ContainerStorage.of(rift.inventory(side), side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.GLOAM_RIFT);
         ItemStorage.SIDED.registerForBlockEntity((edge, side) ->
-            ContainerStorage.of(edge.inventory, side == null ? Direction.UP : side),
+            ContainerStorage.of(edge.inventory(side), side == null ? Direction.UP : side),
             ElsewhereBlockEntityTypes.GLOAM_RIFT_EDGE);
         FluidStorage.SIDED.registerForBlockEntity((rift, side) -> FluidInventoryStorage.of(rift.gloam(), side),
             ElsewhereBlockEntityTypes.GLOAM_RIFT);
