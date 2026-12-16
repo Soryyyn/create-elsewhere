@@ -36,13 +36,13 @@ public class GulletFrequencyBehaviour extends ServerLinkBehaviour {
 
     @Override
     public void setFrequency(boolean first, ItemStack stack) {
-        ItemStack one = stack.copyWithCount(1);
-        if (ItemStack.isSameItemSameComponents(one, (first ? frequencyFirst : frequencyLast).getStack()))
+        Frequency plain = GulletChannel.plain(stack);
+        if (plain.equals(first ? frequencyFirst : frequencyLast))
             return;
         if (first)
-            frequencyFirst = Frequency.of(one);
+            frequencyFirst = plain;
         else
-            frequencyLast = Frequency.of(one);
+            frequencyLast = plain;
         changed.run();
     }
 }
