@@ -5,6 +5,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.content.redstone.link.LinkHandler;
+import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -313,13 +314,16 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {
+        context.waitTicks(ElsewhereConfig.RIFT_SEND_TICKS);
         server.runOnServer(s -> {
             DirectBeltInputBehaviour belt = BlockEntityBehaviour.get(s.overworld(), SENDER.north(2),
                 DirectBeltInputBehaviour.TYPE);
             check(belt.handleInsertion(new ItemStack(Items.IRON_INGOT, 64), Direction.SOUTH, false).getCount() == 64,
                 "loose items don't go in");
             check(belt.handleInsertion(box(new ItemStack(Items.IRON_INGOT, 64)), Direction.SOUTH, false).isEmpty()
-                && rift(s, SENDER).inventory.count(true) == 1, "a belt puts a package in at the back");
+                && arrived(s, NEAR) + arrived(s, FAR) == 1, "a belt puts a package in at the back, and it goes at once");
+            check(!belt.handleInsertion(box(new ItemStack(Items.IRON_INGOT, 64)), Direction.SOUTH, false).isEmpty(),
+                "the next has to wait");
             wait(rift(s, SENDER), 1, 4);
         });
         waitUntil(context, server, s -> rift(s, SENDER).inventory.count(true) == 0, 200, "four packages leave");
@@ -475,6 +479,7 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
         }, 500, "all four it throws go in, and a hopper takes them out");
         check(!landed[0], "the pool takes them out of the air before they land");
         testPool(context, server, thrown);
+        testQueue(context, server);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
             for (int z = -7; z <= -3; z++)
@@ -489,6 +494,52 @@ public class GloamRiftClientGameTest implements FabricClientGameTest {
     }
 
     /** A package that lies in the pool sinks in, unless the Rift only receives. */
+    /** Packages stay on the belt and in a hopper until the Rift can send them. */
+    private void testQueue(ClientGameTestContext context, TestServerContext server) {
+        BlockPos hopper = SENDER.north().east().above();
+        server.runOnServer(s -> {
+            rift(s, SENDER).inventory.clearContent();
+            rift(s, NEAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+            rift(s, FAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+        });
+        for (int i = 0; i < 3; i++) {
+            server.runOnServer(s -> check(input(s, BELT).handleInsertion(box(new ItemStack(Items.COAL)), Direction.SOUTH,
+                false).isEmpty(), "the belt takes another"));
+            context.waitTicks(12);
+        }
+        context.waitTicks(100);
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(hopper, Blocks.HOPPER.defaultBlockState());
+            ((Container) s.overworld().getBlockEntity(hopper)).setItem(0, box(new ItemStack(Items.COAL)));
+        });
+        context.waitTicks(60);
+        server.runOnServer(s -> {
+            check(rift(s, SENDER).inventory.count(true) == 1 && onBelt(s) == 2,
+                "while nobody receives, one waits in the Rift and two on the belt: " + onBelt(s));
+            check(held((Container) s.overworld().getBlockEntity(hopper)).size() == 1, "and the hopper keeps its own");
+            rift(s, FAR).mode().set(RiftDirection.RECEIVE, RiftSplit.ROUND_ROBIN);
+        });
+        int[] most = {0};
+        waitUntil(context, server, s -> {
+            most[0] = Math.max(most[0], rift(s, SENDER).inventory.count(true));
+            return onBelt(s) == 0 && held((Container) s.overworld().getBlockEntity(hopper)).isEmpty()
+                && rift(s, SENDER).inventory.count(true) == 0;
+        }, 400, "once one does, they all leave");
+        check(most[0] <= 1, "never more than one at a time in the Rift: " + most[0]);
+        context.waitTicks(60);
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(hopper, Blocks.AIR.defaultBlockState());
+            rift(s, FAR).mode().set(RiftDirection.SEND, RiftSplit.ROUND_ROBIN);
+            rift(s, NEAR).inventory.clearContent();
+            rift(s, FAR).inventory.clearContent();
+        });
+    }
+
+    private static int onBelt(MinecraftServer s) {
+        return ((BeltBlockEntity) s.overworld().getBlockEntity(BELT)).getControllerBE().getInventory()
+            .getTransportedItems().size();
+    }
+
     private void testPool(ClientGameTestContext context, TestServerContext server, ItemStack box) {
         Vec3 corner = new Vec3(1.2, Y1 + 1.2, 0.2);
         server.runOnServer(s -> {

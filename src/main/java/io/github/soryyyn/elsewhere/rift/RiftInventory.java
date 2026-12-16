@@ -23,12 +23,14 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
     public static final int SIZE = ARRIVED + ARRIVED_SLOTS;
     private static final int[] SLOTS = IntStream.range(0, SIZE).toArray();
 
-    private final BooleanSupplier sends;
+    private final BooleanSupplier sends, ready;
     private final Runnable changed;
 
-    public RiftInventory(BooleanSupplier sends, Runnable changed) {
+    /** @param ready whether machines may put a package in now */
+    public RiftInventory(BooleanSupplier sends, BooleanSupplier ready, Runnable changed) {
         super(SIZE);
         this.sends = sends;
+        this.ready = ready;
         this.changed = changed;
     }
 
@@ -51,9 +53,10 @@ public class RiftInventory extends ItemStackHandler implements SidedItemInventor
         return SLOTS;
     }
 
+    /** Machines come from a side; without one it is the Rift itself, which also takes thrown packages while it is busy. */
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return canPlaceItem(slot, stack);
+        return (side == null || ready.getAsBoolean()) && canPlaceItem(slot, stack);
     }
 
     @Override

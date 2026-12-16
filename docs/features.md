@@ -149,9 +149,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   sent, 9 hold what arrived, and only those can be taken out. The open pool of a Rift that sends also takes packages
   that fall into it, so players can throw them and Weighted Ejectors can aim at it: it catches them in the air, up to
   7 ticks before they land, and sends them right away if it can. An empty hand takes everything that arrived. It sends
-  a package every 2 seconds, first in first out. Only one package goes through a pool at a time, in or out: belts and
-  funnels hold theirs back until then, thrown ones are still caught and hover over a corner of the pool, and senders
-  wait for a receiver that is busy. So a Rift gets a package every 2 seconds too, however many send to it. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or full one is
+  a package every 2 seconds, first in first out. Only one package goes through a pool at a time, in or out, and senders
+  wait for a receiver that is busy. Belts, funnels, hoppers and chutes keep theirs until it can leave at once, so
+  packages queue on the belt. Thrown ones are still caught and hover over a corner of the pool. So a Rift gets a package every 2 seconds too, however many send to it. A receiver that isn't loaded is loaded for 5 seconds at a time; a closed or full one is
   skipped, and when none has room the packages wait in the sender. One that was full when it unloaded is loaded again
   every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles show what it does or waits
   for.

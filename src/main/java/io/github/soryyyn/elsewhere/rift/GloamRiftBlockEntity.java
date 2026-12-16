@@ -78,7 +78,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     /** Where packages that fall into the pool in the next few ticks are, from the middle block's corner. */
     private static final AABB OVER_POOL = new AABB(-2, 0.75, -2, 3, 6, 3);
 
-    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::contentsChanged);
+    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::takesFromMachines,
+        this::contentsChanged);
     private final GloamTank gloam = new GloamTank(ElsewhereConfig.RIFT_TANK_MB * GloamTank.MB, this::contentsChanged);
     private RiftFrequencyBehaviour frequency;
     private RiftModeBehaviour mode;
@@ -345,7 +346,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
      */
     ItemStack insert(BlockPos block, TransportedItemStack item, Direction side, boolean simulate) {
         ItemStack stack = item.stack;
-        if (isBusy())
+        if (!takesFromMachines())
             return stack;
         int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
         if (count > 0 && !simulate && side != Direction.DOWN) {
@@ -420,6 +421,11 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         syncPending = true;
         if (level != null)
             level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
+    }
+
+    /** Whether a package put in now can go on at once. Until then machines keep theirs, so that they queue on the belt. */
+    private boolean takesFromMachines() {
+        return status.isOpen() && !isBusy() && sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && inventory.count(true) == 0;
     }
 
     private boolean isBusy() {
