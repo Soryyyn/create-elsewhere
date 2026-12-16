@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere;
 
-/** Flight times, Gloam costs and Gloam Rifts. Fixed for now; meant to become a server config. */
+/** Flight times, Gloam costs and Gloam Gullets. Fixed for now; meant to become a server config. */
 public final class ElsewhereConfig {
     /**
      * For the client game tests ({@code -Dcreate_elsewhere.fastClock}): drones rest and fly between dimensions in a
@@ -40,25 +40,25 @@ public final class ElsewhereConfig {
     /** How long a drone rests in the port after coming home before it flies again. */
     public static final int REST_TICKS = FAST_CLOCK ? 20 : 200;
 
-    /** Gloam an open Gloam Rift burns each second, whether anything passes through or not. */
-    public static final int RIFT_UPKEEP_MB = 1;
-    /** How much Gloam a Gloam Rift holds: a little over half an hour. */
-    public static final int RIFT_TANK_MB = 2000;
-    /** Time between two packages a Gloam Rift sends, and while more than one waits. */
-    public static final int RIFT_SEND_TICKS = 40, RIFT_SEND_MANY_TICKS = 10;
-    /** How long a package takes into a rift, and out of it. */
-    public static final int RIFT_IN_TICKS = 36, RIFT_OUT_TICKS = 31;
-    /** How far below a Gloam Rift something can take the packages that fall out of it, in blocks. */
-    public static final int RIFT_DROP_BLOCKS = 4;
-    /** How long before a falling package hits the pool a Gloam Rift takes it. */
-    public static final int RIFT_CATCH_TICKS = 7;
-    /** How long a Gloam Rift waits for a receiver's chunk to load, and how long that chunk stays loaded. */
-    public static final int RIFT_WAKE_TICKS = 100;
+    /** Gloam an open Gloam Gullet burns each second, whether anything passes through or not. */
+    public static final int GULLET_UPKEEP_MB = 1;
+    /** How much Gloam a Gloam Gullet holds: a little over half an hour. */
+    public static final int GULLET_TANK_MB = 2000;
+    /** Time between two packages a Gloam Gullet sends, and while more than one waits. */
+    public static final int GULLET_SEND_TICKS = 40, GULLET_SEND_MANY_TICKS = 10;
+    /** How long a package takes into a gullet, and out of it. */
+    public static final int GULLET_IN_TICKS = 36, GULLET_OUT_TICKS = 31;
+    /** How far below a Gloam Gullet something can take the packages that fall out of it, in blocks. */
+    public static final int GULLET_DROP_BLOCKS = 4;
+    /** How long before a falling package hits the pool a Gloam Gullet takes it. */
+    public static final int GULLET_CATCH_TICKS = 7;
+    /** How long a Gloam Gullet waits for a receiver's chunk to load, and how long that chunk stays loaded. */
+    public static final int GULLET_WAKE_TICKS = 100;
 
-    /** Time between two tries of a Gloam Rift that can't send. */
-    public static final int RIFT_RETRY_TICKS = 10;
-    /** How often a Gloam Rift wakes a receiver that was full when it unloaded, to see whether it has room now. */
-    public static final int RIFT_RETRY_FULL_TICKS = 600;
+    /** Time between two tries of a Gloam Gullet that can't send. */
+    public static final int GULLET_RETRY_TICKS = 10;
+    /** How often a Gloam Gullet wakes a receiver that was full when it unloaded, to see whether it has room now. */
+    public static final int GULLET_RETRY_FULL_TICKS = 600;
 
     private ElsewhereConfig() {
     }

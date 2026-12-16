@@ -24,20 +24,20 @@ public class ElsewherePonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
         PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.forComponents(ElsewhereItems.GLOAM_RIFT)
-            .addStoryBoard("gloam_rift_opening", GloamRiftScenes::opening)
-            .addStoryBoard("gloam_rift_feeding", GloamRiftScenes::feeding)
-            .addStoryBoard("gloam_rift_falling", GloamRiftScenes::falling)
-            .addStoryBoard("gloam_rift_dimensions", GloamRiftScenes::dimensions)
-            .addStoryBoard("gloam_rift_many", GloamRiftScenes::sharing)
-            .addStoryBoard("gloam_rift_many", GloamRiftScenes::linking);
+        items.forComponents(ElsewhereItems.GLOAM_GULLET)
+            .addStoryBoard("gloam_gullet_opening", GloamGulletScenes::opening)
+            .addStoryBoard("gloam_gullet_feeding", GloamGulletScenes::feeding)
+            .addStoryBoard("gloam_gullet_falling", GloamGulletScenes::falling)
+            .addStoryBoard("gloam_gullet_dimensions", GloamGulletScenes::dimensions)
+            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::sharing)
+            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::linking);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.BUZZER)
-            .add(ElsewhereItems.GLOAM_RIFT);
+            .add(ElsewhereItems.GLOAM_GULLET);
     }
 
     private static Identifier id(ItemLike item) {

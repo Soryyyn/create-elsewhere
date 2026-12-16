@@ -90,10 +90,10 @@ All Rights Reserved. The models and textures in here are placeholders.
     works from far away.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It
   addresses the order to you, and the screen shows how long the drone takes, or why no drone can come.
-- **Ponder.** The Gloam Rift has six scenes: opening and linking two, feeding one, packages falling out,
+- **Ponder.** The Gloam Gullet has six scenes: opening and linking two, feeding one, packages falling out,
   into another dimension, who gets the next package, and many on one frequency. The
-  other blocks have none for now: their mechanics still change. The Gloam Rift, Droneport and Buzzer are in Create's
-  High Logistics tag. Ponder text and goggle tooltips colour "Gloam" and "Gloam Rift" like the fluid, in a lighter shade
+  other blocks have none for now: their mechanics still change. The Gloam Gullet, Droneport and Buzzer are in Create's
+  High Logistics tag. Ponder text and goggle tooltips colour "Gloam" and "Gloam Gullet" like the fluid, in a lighter shade
   of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -141,9 +141,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   top of the hose while it draws.
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
-- **Gloam Rift.** A square pool over 3x3 blocks that sends packages to other Rifts, in any dimension. One item puts all
+- **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
   nine blocks down; its front, with three slots, faces you. Breaking any block breaks them all. The first two slots are
-  the frequency, set like a Redstone Link's: Rifts with the same two items in the same order are connected, however
+  the frequency, set like a Redstone Link's: Gullets with the same two items in the same order are connected, however
   many. They are not on the redstone network. The third slot is the mode: send and receive, only send or only receive,
   and how it shares out between several receivers: round robin, random or nearest first (its own dimension first).
   It is open while it has a frequency and Gloam and no redstone signal. Open, it burns 1 mB of Gloam a second from its
@@ -152,25 +152,25 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   funnels, hoppers and chutes feed all nine blocks: 9 slots wait to be sent, 9 hold what arrived. Once the first 9 are
   full, belts and hoppers wait, as at any full machine. Nothing pulls packages out. What arrived falls out of the middle
   of the underside, one after the other, as soon as the first block below it, up to 4 down, has room for it: a belt, a
-  depot, a chute, a chest or anything else that takes items from above (`RiftOutlet`). A package stays in its slot until
-  what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Rift that sends also takes packages that fall into it, so players can throw them and
-  Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Rift they
+  depot, a chute, a chest or anything else that takes items from above (`GulletOutlet`). A package stays in its slot until
+  what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Gullet that sends also takes packages that fall into it, so players can throw them and
+  Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Gullet they
   don't go, they lie on the pool. An empty hand takes everything that arrived. It sends a package every 2 seconds, first
   in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
   time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
-  it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.RIFT_*`. Goggles
+  it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
   show what it does or waits for.
-  Whoever holds a Rift sees a see-through one where it would go (`RiftPreview`). It is red if it doesn't fit, with a box
+  Whoever holds a Gullet sees a see-through one where it would go (`GulletPreview`). It is red if it doesn't fit, with a box
   round each block that is in the way.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
   and now and then a streak (`gloam_comet`) circle down into its middle. Nothing rests over the pool. A package that
   falls in alone floats to the middle and soaks up Gloam from the bottom up, as dark as the pool within half a second.
-  Then square rings slide down round it (`RiftHoop`) and take it into the pool, which shines (`RiftPassing`). One that
+  Then square rings slide down round it (`GloamHoop`) and take it into the pool, which shines (`GloamPassing`). One that
   comes while another is still going in falls straight on, darkens near the pool and goes under where it fell, within
   a second. The underside has the same pool. Of what arrives only rings are seen: on the underside if something below
   takes it, else on both pools. It falls out dark, in a burst of specks (`gloam_shed`). The Gloam drains from it on the
-  way down, and the Rift pulls the specks back up.
-  The dark on the package and the light of the pool are shaders (`shaders/core/rift_package`, `rift_glow`).
+  way down, and the Gullet pulls the specks back up.
+  The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
@@ -278,10 +278,10 @@ The numbers are in `ElsewhereConfig`.
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
   `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
   sprites (not the pink one), at full brightness so they show in the End.
-- Gloam Rift: models and blockstates from `tools/rift_model.py`, in `models/block/gloam_rift/` (nine parts, open and
-  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_rift.png` (a copy of vanilla's
-  netherite block), `gloam_rift_slot.png`, `gloam_rift_pool.png` (32 frames of 48x48, over all 3x3 blocks),
-  `gloam_rift_pool_closed.png` and `gloam_rift_ripple.png`; the specks and streaks are
+- Gloam Gullet: models and blockstates from `tools/gullet_model.py`, in `models/block/gloam_gullet/` (nine parts, open and
+  closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_gullet.png` (a copy of vanilla's
+  netherite block), `gloam_gullet_slot.png`, `gloam_gullet_pool.png` (32 frames of 48x48, over all 3x3 blocks),
+  `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
   `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
@@ -316,7 +316,7 @@ The numbers are in `ElsewhereConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamRift,GelCube   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamGullet,GelCube   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 python3 -I tools/block_preview.py out.png create_elsewhere:droneport create:mechanical_press   # draw blocks, no game

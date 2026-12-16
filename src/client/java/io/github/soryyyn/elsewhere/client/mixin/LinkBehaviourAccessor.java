@@ -5,7 +5,7 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransf
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Create's frequency slots always sit where the Redstone Link has them; a Gloam Rift has them on its front. */
+/** Create's frequency slots always sit where the Redstone Link has them; a Gloam Gullet has them on its front. */
 @Mixin(value = LinkBehaviour.class, remap = false)
 public interface LinkBehaviourAccessor {
     @Accessor("firstSlot")

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * A bright head with a tail of squares behind it, round a Gloam Rift and into its middle the way its pool turns. It
+ * A bright head with a tail of squares behind it, round a Gloam Gullet and into its middle the way its pool turns. It
  * stays low over the pool and only ever sinks.
  */
 public class GloamCometParticle extends SingleQuadParticle {

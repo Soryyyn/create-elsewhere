@@ -6,11 +6,11 @@ import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
+import io.github.soryyyn.elsewhere.gullet.GulletDirection;
+import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
-import io.github.soryyyn.elsewhere.rift.RiftDirection;
-import io.github.soryyyn.elsewhere.rift.RiftSplit;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -60,11 +60,11 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
         List<Schematic> schematics = List.of(
-            new Schematic("gloam_rift_opening", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftOpening),
-            new Schematic("gloam_rift_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftFeeding),
-            new Schematic("gloam_rift_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::riftFalling),
-            new Schematic("gloam_rift_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::riftDimensions),
-            new Schematic("gloam_rift_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::riftMany));
+            new Schematic("gloam_gullet_opening", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletOpening),
+            new Schematic("gloam_gullet_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletFeeding),
+            new Schematic("gloam_gullet_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::gulletFalling),
+            new Schematic("gloam_gullet_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::gulletDimensions),
+            new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -117,16 +117,16 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         LOGGER.info("Ponder schematic {} written", path);
     }
 
-    private static void riftOpening(ServerLevel level, BlockPos origin) {
+    private static void gulletOpening(ServerLevel level, BlockPos origin) {
         plate(level, origin, 9, null);
-        rift(level, origin.offset(6, 1, 2));
-        rift(level, origin.offset(2, 1, 6));
+        gullet(level, origin.offset(6, 1, 2));
+        gullet(level, origin.offset(2, 1, 6));
     }
 
-    private static void riftFeeding(ServerLevel level, BlockPos origin) {
+    private static void gulletFeeding(ServerLevel level, BlockPos origin) {
         plate(level, origin, 9, null);
-        open(rift(level, origin.offset(6, 1, 2)), RiftDirection.SEND);
-        open(rift(level, origin.offset(3, 1, 6)), RiftDirection.RECEIVE);
+        open(gullet(level, origin.offset(6, 1, 2)), GulletDirection.SEND);
+        open(gullet(level, origin.offset(3, 1, 6)), GulletDirection.RECEIVE);
         BlockPos belt = origin.offset(6, 1, 8);
         for (BlockPos end : List.of(belt, belt.north(4)))
             level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
@@ -140,9 +140,9 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         motor(level, ejector.north(), Direction.SOUTH, 64);
     }
 
-    private static void riftFalling(ServerLevel level, BlockPos origin) {
+    private static void gulletFalling(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        open(rift(level, origin.offset(4, 5, 4)), RiftDirection.RECEIVE);
+        open(gullet(level, origin.offset(4, 5, 4)), GulletDirection.RECEIVE);
         for (int y = 1; y <= 4; y++)
             for (BlockPos post : List.of(origin.offset(3, y, 5), origin.offset(5, y, 3)))
                 level.setBlockAndUpdate(post, AllBlocks.METAL_GIRDER.defaultBlockState());
@@ -154,10 +154,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         motor(level, belt.south(), Direction.NORTH, -32);
     }
 
-    private static void riftDimensions(ServerLevel level, BlockPos origin) {
+    private static void gulletDimensions(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        open(rift(level, origin.offset(4, 1, 2)), RiftDirection.SEND);
-        open(rift(level, origin.offset(2, 4, 5)), RiftDirection.RECEIVE);
+        open(gullet(level, origin.offset(4, 1, 2)), GulletDirection.SEND);
+        open(gullet(level, origin.offset(2, 4, 5)), GulletDirection.RECEIVE);
         BlockPos belt = origin.offset(2, 1, 5);
         for (BlockPos end : List.of(belt, belt.north(4)))
             level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
@@ -166,27 +166,27 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         motor(level, belt.east(), Direction.WEST, 32);
     }
 
-    private static void riftMany(ServerLevel level, BlockPos origin) {
+    private static void gulletMany(ServerLevel level, BlockPos origin) {
         plate(level, origin, 9, null);
-        open(rift(level, origin.offset(7, 1, 1)), RiftDirection.SEND);
+        open(gullet(level, origin.offset(7, 1, 1)), GulletDirection.SEND);
         for (BlockPos middle : List.of(origin.offset(1, 1, 1), origin.offset(1, 1, 7), origin.offset(7, 1, 5)))
-            open(rift(level, middle), RiftDirection.RECEIVE);
+            open(gullet(level, middle), GulletDirection.RECEIVE);
         level.setBlockAndUpdate(origin.offset(1, 1, 5), Blocks.LEVER.defaultBlockState()
             .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
     }
 
-    /** A Rift facing north with its middle there. */
-    private static GloamRiftBlockEntity rift(ServerLevel level, BlockPos middle) {
-        level.setBlockAndUpdate(middle.north(), ElsewhereBlocks.GLOAM_RIFT.defaultBlockState()
-            .setValue(GloamRiftBlock.FACING, Direction.NORTH));
-        return (GloamRiftBlockEntity) level.getBlockEntity(middle.north());
+    /** A Gullet facing north with its middle there. */
+    private static GloamGulletBlockEntity gullet(ServerLevel level, BlockPos middle) {
+        level.setBlockAndUpdate(middle.north(), ElsewhereBlocks.GLOAM_GULLET.defaultBlockState()
+            .setValue(GloamGulletBlock.FACING, Direction.NORTH));
+        return (GloamGulletBlockEntity) level.getBlockEntity(middle.north());
     }
 
-    private static void open(GloamRiftBlockEntity rift, RiftDirection direction) {
-        rift.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
-        rift.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
-        rift.mode().set(direction, RiftSplit.ROUND_ROBIN);
-        rift.gloam().fill(ElsewhereConfig.RIFT_TANK_MB);
+    private static void open(GloamGulletBlockEntity gullet, GulletDirection direction) {
+        gullet.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
+        gullet.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
+        gullet.mode().set(direction, GulletSplit.ROUND_ROBIN);
+        gullet.gloam().fill(ElsewhereConfig.GULLET_TANK_MB);
     }
 
     private static void motor(ServerLevel level, BlockPos pos, Direction facing, int speed) {

@@ -50,8 +50,8 @@ public final class ElsewhereItems {
     /** Draws Gloam from the void under the End. */
     public static final BlockItem ABYSSAL_PULLEY = registerBlock("abyssal_pulley", ElsewhereBlocks.ABYSSAL_PULLEY);
 
-    /** Puts down all nine blocks of a Gloam Rift. */
-    public static final BlockItem GLOAM_RIFT = registerBlock("gloam_rift", ElsewhereBlocks.GLOAM_RIFT);
+    /** Puts down all nine blocks of a Gloam Gullet. */
+    public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
 
     public static void register() {
     }

@@ -2,8 +2,8 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
-import io.github.soryyyn.elsewhere.rift.GloamRiftEdgeBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,21 +45,21 @@ public final class ElsewhereBlocks {
             .requiresCorrectToolForDrops()
             .noOcclusion());
 
-    /** Sends packages to other Gloam Rifts, in any dimension. The front of nine blocks. */
-    public static final GloamRiftBlock GLOAM_RIFT = register("gloam_rift", GloamRiftBlock::new, rift());
+    /** Sends packages to other Gloam Gullets, in any dimension. The front of nine blocks. */
+    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, gullet());
 
-    /** The other eight blocks of a Gloam Rift. It has no item. */
-    public static final GloamRiftEdgeBlock GLOAM_RIFT_EDGE = register("gloam_rift_edge", GloamRiftEdgeBlock::new,
-        rift().noLootTable());
+    /** The other eight blocks of a Gloam Gullet. It has no item. */
+    public static final GloamGulletEdgeBlock GLOAM_GULLET_EDGE = register("gloam_gullet_edge", GloamGulletEdgeBlock::new,
+        gullet().noLootTable());
 
-    private static BlockBehaviour.Properties rift() {
+    private static BlockBehaviour.Properties gullet() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .sound(SoundType.NETHERITE_BLOCK)
             .strength(3.5F, 1200F)
             .requiresCorrectToolForDrops()
             .pushReaction(PushReaction.IMMOVEABLE)
-            .lightLevel(state -> state.getValue(GloamRiftBlock.OPEN) ? 7 : 0)
+            .lightLevel(state -> state.getValue(GloamGulletBlock.OPEN) ? 7 : 0)
             .isValidSpawn((state, level, pos, type) -> false)
             .noOcclusion();
     }

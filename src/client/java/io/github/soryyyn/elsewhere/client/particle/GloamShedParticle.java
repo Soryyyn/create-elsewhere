@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.particle;
 
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlock;
-import io.github.soryyyn.elsewhere.rift.GloamRiftEdgeBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 
-/** A speck that comes out of a Gloam Rift's underside with a package. It slows down, and the Rift pulls it back up. */
+/** A speck that comes out of a Gloam Gullet's underside with a package. It slows down, and the Gullet pulls it back up. */
 public class GloamShedParticle extends SingleQuadParticle {
     private static final int SHRINK_TICKS = 10;
 
@@ -35,7 +35,7 @@ public class GloamShedParticle extends SingleQuadParticle {
     public void tick() {
         super.tick();
         Block block = level.getBlockState(BlockPos.containing(x, y, z)).getBlock();
-        if (block instanceof GloamRiftBlock || block instanceof GloamRiftEdgeBlock)
+        if (block instanceof GloamGulletBlock || block instanceof GloamGulletEdgeBlock)
             remove();
     }
 

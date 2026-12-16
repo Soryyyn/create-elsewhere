@@ -1,24 +1,24 @@
 package io.github.soryyyn.elsewhere;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
+import io.github.soryyyn.elsewhere.flight.FlightPath;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
-import io.github.soryyyn.elsewhere.flight.FlightPath;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
-import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,6 +53,6 @@ public class CreateElsewhere implements ModInitializer {
         DroneFlights.register();
         ElsewherePackets.register();
         BuzzerNetwork.register();
-        GloamRiftBlockEntity.register();
+        GloamGulletBlockEntity.register();
     }
 }

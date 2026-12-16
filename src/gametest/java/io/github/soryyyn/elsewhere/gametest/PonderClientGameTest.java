@@ -25,8 +25,8 @@ import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -52,7 +52,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
-        SCREENS.put(ElsewhereItems.GLOAM_RIFT, 6);
+        SCREENS.put(ElsewhereItems.GLOAM_GULLET, 6);
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -111,8 +111,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         marked = marked(PaletteWords.tint(Component.literal("2000 mB Gloam").withStyle(ChatFormatting.GRAY)));
         if (!marked.equals("[2000 mB #AAAAAA][Gloam#6A48C4]"))
             failures.add("palette words keep the line's own colour: " + marked);
-        marked = marked(PaletteWords.marked("A Gloam Rift: _1 mB of Gloam_, a *belt*, !closes!"));
-        if (!marked.equals("A [Gloam Rift#6A48C4]: [1 mB of #F3AF7B][Gloam#6A48C4], a [belt#8BDCF7], [closes#FF7A7A]"))
+        marked = marked(PaletteWords.marked("A Gloam Gullet: _1 mB of Gloam_, a *belt*, !closes!"));
+        if (!marked.equals("A [Gloam Gullet#6A48C4]: [1 mB of #F3AF7B][Gloam#6A48C4], a [belt#8BDCF7], [closes#FF7A7A]"))
             failures.add("marked words: " + marked);
     }
 
