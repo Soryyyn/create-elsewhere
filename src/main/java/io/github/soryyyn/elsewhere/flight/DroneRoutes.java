@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.flight;
 
 import net.minecraft.server.MinecraftServer;
-import io.github.soryyyn.elsewhere.anchor.PlayerAddress;
+import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.droneport.PortDirectory;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import java.util.UUID;

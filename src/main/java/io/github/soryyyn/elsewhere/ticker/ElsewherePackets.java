@@ -12,7 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * The stock ticker screen asking whether a Gloam Rift can bring an order to the player, and the answer; and the Droneport
+ * The stock ticker screen asking whether a Gloam Gullet can bring an order to the player, and the answer; and the Droneport
  * screen naming its port.
  */
 public final class ElsewherePackets {
@@ -30,10 +30,10 @@ public final class ElsewherePackets {
         }
     }
 
-    public record ReachReply(RiftReach.Problem problem) implements CustomPacketPayload {
+    public record ReachReply(GulletReach.Problem problem) implements CustomPacketPayload {
         public static final Type<ReachReply> TYPE = new Type<>(CreateElsewhere.asResource("reach_reply"));
         public static final StreamCodec<ByteBuf, ReachReply> CODEC = StreamCodec.composite(
-            ByteBufCodecs.idMapper(i -> RiftReach.Problem.values()[i], RiftReach.Problem::ordinal), ReachReply::problem,
+            ByteBufCodecs.idMapper(i -> GulletReach.Problem.values()[i], GulletReach.Problem::ordinal), ReachReply::problem,
             ReachReply::new);
 
         @Override
@@ -70,7 +70,7 @@ public final class ElsewherePackets {
         ServerPlayNetworking.registerGlobalReceiver(ReachRequest.TYPE, (request, context) -> {
             if (context.player().blockPosition().distSqr(request.ticker()) > 64 * 64)
                 return;
-            context.responseSender().sendPacket(new ReachReply(RiftReach.forTicker(context.player(), request.ticker())));
+            context.responseSender().sendPacket(new ReachReply(GulletReach.forTicker(context.player(), request.ticker())));
         });
     }
 

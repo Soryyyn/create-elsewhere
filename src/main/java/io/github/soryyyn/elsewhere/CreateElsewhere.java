@@ -15,9 +15,9 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.flight.FlightPath;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
-import io.github.soryyyn.elsewhere.anchor.AnchorNetwork;
-import io.github.soryyyn.elsewhere.anchor.RiftDeliveries;
-import io.github.soryyyn.elsewhere.rift.GloamRiftBlockEntity;
+import io.github.soryyyn.elsewhere.tether.TetherNetwork;
+import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -53,8 +53,8 @@ public class CreateElsewhere implements ModInitializer {
         io.github.soryyyn.elsewhere.gel.GelCubes.register();
         DroneFlights.register();
         ElsewherePackets.register();
-        GloamRiftBlockEntity.register();
-        RiftDeliveries.register();
-        AnchorNetwork.register();
+        GloamGulletBlockEntity.register();
+        TetherDeliveries.register();
+        TetherNetwork.register();
     }
 }

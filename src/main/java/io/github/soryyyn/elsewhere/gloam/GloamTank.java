@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A tank of Gloam that takes it in and never gives it back out: the Droneport's fuel, the Cloning Chamber's
- * Gloam and a Gloam Rift's upkeep. Which sides take it is up to the block (the chamber only exposes it on top, see ElsewhereTransfers).
+ * Gloam and a Gloam Gullet's upkeep. Which sides take it is up to the block (the chamber only exposes it on top, see ElsewhereTransfers).
  * Amounts are in droplets, like every Create Fly fluid inventory; {@link #MB} droplets are one millibucket.
  */
 public class GloamTank extends FluidTank implements SidedFluidInventory {

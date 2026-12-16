@@ -12,7 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A speck circling down into a Gloam Rift, the way its pool turns: faster and smaller towards the middle, where it is
+ * A speck circling down into a Gloam Gullet, the way its pool turns: faster and smaller towards the middle, where it is
  * swallowed.
  */
 public class GloamPullParticle extends SingleQuadParticle {

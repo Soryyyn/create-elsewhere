@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "open=true,part=north_west": {
+      "model": "create_elsewhere:block/gloam_gullet/nw_open"
+    },
+    "open=false,part=north_west": {
+      "model": "create_elsewhere:block/gloam_gullet/nw_closed"
+    },
+    "open=true,part=north": {
+      "model": "create_elsewhere:block/gloam_gullet/n_open"
+    },
+    "open=false,part=north": {
+      "model": "create_elsewhere:block/gloam_gullet/n_closed"
+    },
+    "open=true,part=north_east": {
+      "model": "create_elsewhere:block/gloam_gullet/ne_open"
+    },
+    "open=false,part=north_east": {
+      "model": "create_elsewhere:block/gloam_gullet/ne_closed"
+    },
+    "open=true,part=west": {
+      "model": "create_elsewhere:block/gloam_gullet/w_open"
+    },
+    "open=false,part=west": {
+      "model": "create_elsewhere:block/gloam_gullet/w_closed"
+    },
+    "open=true,part=center": {
+      "model": "create_elsewhere:block/gloam_gullet/c_open"
+    },
+    "open=false,part=center": {
+      "model": "create_elsewhere:block/gloam_gullet/c_closed"
+    },
+    "open=true,part=east": {
+      "model": "create_elsewhere:block/gloam_gullet/e_open"
+    },
+    "open=false,part=east": {
+      "model": "create_elsewhere:block/gloam_gullet/e_closed"
+    },
+    "open=true,part=south_west": {
+      "model": "create_elsewhere:block/gloam_gullet/sw_open"
+    },
+    "open=false,part=south_west": {
+      "model": "create_elsewhere:block/gloam_gullet/sw_closed"
+    },
+    "open=true,part=south": {
+      "model": "create_elsewhere:block/gloam_gullet/s_open"
+    },
+    "open=false,part=south": {
+      "model": "create_elsewhere:block/gloam_gullet/s_closed"
+    },
+    "open=true,part=south_east": {
+      "model": "create_elsewhere:block/gloam_gullet/se_open"
+    },
+    "open=false,part=south_east": {
+      "model": "create_elsewhere:block/gloam_gullet/se_closed"
+    }
+  }
+}

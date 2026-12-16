@@ -1,0 +1,111 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "open": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/n_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "open": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/n_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/slots"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/e_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/e_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/slots",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/s_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/s_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/slots",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/w_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/w_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/gloam_gullet/slots",
+        "y": 270
+      }
+    }
+  ]
+}
