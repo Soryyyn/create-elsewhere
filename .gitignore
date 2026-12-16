@@ -34,3 +34,6 @@ runs
 run/
 
 __pycache__/
+
+# macOS
+.DS_Store
