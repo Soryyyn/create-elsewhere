@@ -52,6 +52,9 @@ public final class ElsewhereItems {
     /** Puts down all nine blocks of a Gloam Gullet. */
     public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
 
+    /** Puts down both blocks of a Gloam Siphon. */
+    public static final BlockItem GLOAM_SIPHON = registerBlock("gloam_siphon", ElsewhereBlocks.GLOAM_SIPHON);
+
     /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
 

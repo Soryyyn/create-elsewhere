@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 /** What a Gloam Gullet's screen and goggles call its modes and what it is doing. */
-final class GulletNames {
+public final class GulletNames {
     private GulletNames() {
     }
 
@@ -22,7 +22,7 @@ final class GulletNames {
         return Component.translatable("create_elsewhere.gullet.direction." + key(direction));
     }
 
-    static MutableComponent of(GulletSplit split) {
+    public static MutableComponent of(GulletSplit split) {
         return Component.translatable("create_elsewhere.gullet.split." + key(split));
     }
 

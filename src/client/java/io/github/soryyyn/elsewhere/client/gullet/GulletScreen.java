@@ -10,16 +10,11 @@ import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -35,7 +30,6 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
     private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_gullet.png");
     private static final int WIDTH = 178, HEIGHT = 216;
     private static final int ADDRESS_Y = 21, LABEL_Y = 35, BUTTON_Y = 44, DIRECTION_X = 56, SPLIT_X = 114;
-    private static final int SPRITES_X = 180, ICONS_Y = 20;
     private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
     /** From the left, not in the order of {@link GulletDirection}. */
     private static final GulletDirection[] DIRECTIONS =
@@ -80,12 +74,13 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
         addRenderableWidget(address);
         for (int i = 0; i < DIRECTIONS.length; i++) {
             GulletDirection direction = DIRECTIONS[i];
-            addRenderableWidget(new ModeButton(DIRECTION_X + 18 * i, direction.ordinal(),
+            addRenderableWidget(new ModeButton(menu, leftPos + DIRECTION_X + 18 * i, topPos + BUTTON_Y, ModeButton.icon(direction),
                 GulletMenu.DIRECTION_BUTTONS + direction.ordinal(), GulletNames.of(direction),
                 () -> direction() == direction, () -> true));
         }
         for (GulletSplit split : GulletSplit.values())
-            addRenderableWidget(new ModeButton(SPLIT_X + 18 * split.ordinal(), DIRECTIONS.length + split.ordinal(),
+            addRenderableWidget(new ModeButton(menu, leftPos + SPLIT_X + 18 * split.ordinal(), topPos + BUTTON_Y,
+                ModeButton.icon(split),
                 GulletMenu.SPLIT_BUTTONS + split.ordinal(), GulletNames.of(split),
                 () -> gullet() != null && gullet().split() == split, () -> direction().sends()));
     }
@@ -192,41 +187,5 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
 
     private static Component tip(String key) {
         return Component.translatable("create_elsewhere.gullet.tip." + key).withStyle(ChatFormatting.GRAY);
-    }
-
-    /** One of a row of which one is on. */
-    private class ModeButton extends AbstractButton {
-        private final int icon, id;
-        private final BooleanSupplier on, usable;
-
-        ModeButton(int x, int icon, int id, Component name, BooleanSupplier on, BooleanSupplier usable) {
-            super(GulletScreen.this.leftPos + x, GulletScreen.this.topPos + BUTTON_Y, 18, 18, name);
-            this.icon = icon;
-            this.id = id;
-            this.on = on;
-            this.usable = usable;
-            setTooltip(Tooltip.create(name));
-        }
-
-        @Override
-        public void onPress(InputWithModifiers input) {
-            if (usable.getAsBoolean())
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
-        }
-
-        @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
-            active = usable.getAsBoolean();
-            int look = !active ? 3 : on.getAsBoolean() ? 2 : isHovered() ? 1 : 0;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), SPRITES_X + 18 * look, 0, 18, 18, 256,
-                256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + 5, getY() + 5, SPRITES_X + 8 * icon, ICONS_Y, 8,
-                8, 256, 256, look == 2 ? 0xFFFFFFFF : look == 3 ? FAINT : 0xFF9A93A8);
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
-            defaultButtonNarrationText(output);
-        }
     }
 }

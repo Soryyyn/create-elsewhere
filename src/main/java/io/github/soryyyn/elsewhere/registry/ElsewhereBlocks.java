@@ -4,6 +4,8 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonEntryBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,13 +48,21 @@ public final class ElsewhereBlocks {
             .noOcclusion());
 
     /** Sends packages to other Gloam Gullets, in any dimension. The front of nine blocks. */
-    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, gullet());
+    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, opened());
 
     /** The other eight blocks of a Gloam Gullet. It has no item. */
     public static final GloamGulletEdgeBlock GLOAM_GULLET_EDGE = register("gloam_gullet_edge", GloamGulletEdgeBlock::new,
-        gullet().noLootTable());
+        opened().noLootTable());
 
-    private static BlockBehaviour.Properties gullet() {
+    /** Passes liquids on to other Gloam Siphons, in any dimension. The block with its exit. */
+    public static final GloamSiphonBlock GLOAM_SIPHON = register("gloam_siphon", GloamSiphonBlock::new, opened());
+
+    /** The block with a Gloam Siphon's entry. It has no item. */
+    public static final GloamSiphonEntryBlock GLOAM_SIPHON_ENTRY = register("gloam_siphon_entry",
+        GloamSiphonEntryBlock::new, opened().noLootTable());
+
+    /** What a bucket of Gloam opens: it lights up then. */
+    private static BlockBehaviour.Properties opened() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .sound(SoundType.NETHERITE_BLOCK)

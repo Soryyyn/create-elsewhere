@@ -8,8 +8,10 @@ import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.siphon.SiphonPartBlock;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -28,7 +30,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * While a player holds a Gloam Gullet: a see-through one where it would go. Red if it doesn't fit, with a box round each
+ * While a player holds a Gloam Gullet or a Gloam Siphon: a see-through one where it would go. Red if it doesn't fit, with a box round each
  * block that is in the way.
  */
 public final class GulletPreview {
@@ -54,18 +56,24 @@ public final class GulletPreview {
             return;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
+            BlockPlaceContext context = new BlockPlaceContext(player, hand, stack, hit);
             if (stack.is(ElsewhereItems.GLOAM_GULLET)) {
-                show(new BlockPlaceContext(player, hand, stack, hit));
+                show(context, GloamGulletBlock::blocks, GloamGulletBlock::blocked);
+                return;
+            }
+            if (stack.is(ElsewhereItems.GLOAM_SIPHON)) {
+                show(context, SiphonPartBlock::blocks, SiphonPartBlock::blocked);
                 return;
             }
         }
     }
 
-    private static void show(BlockPlaceContext context) {
+    private static void show(BlockPlaceContext context, Function<BlockPlaceContext, Map<BlockPos, BlockState>> wouldBe,
+        Function<BlockPlaceContext, List<BlockPos>> inTheWay) {
         if (!context.canPlace())
             return;
-        List<BlockPos> blocked = GloamGulletBlock.blocked(context);
-        Map<BlockPos, BlockState> blocks = GloamGulletBlock.blocks(context);
+        List<BlockPos> blocked = inTheWay.apply(context);
+        Map<BlockPos, BlockState> blocks = wouldBe.apply(context);
         GhostBlocks.getInstance().showGhost(SLOT, new Ghost(blocks, blocked.isEmpty() ? FITS : DOES_NOT_FIT),
             GhostBlockParams.of(context.getLevel().getBlockState(context.getClickedPos())), 1);
         for (BlockPos pos : blocked)
@@ -73,7 +81,7 @@ public final class GulletPreview {
                 .lineWidth(1 / 32f);
     }
 
-    /** All nine blocks at full size. Create's own ghosts shrink every block by itself, which tears the Gullet apart. */
+    /** All blocks at full size. Create's own ghosts shrink every block by itself, which tears the Gullet apart. */
     private static final class Ghost extends GhostBlockRenderer {
         private final Map<BlockPos, BlockState> blocks;
         private final int color;

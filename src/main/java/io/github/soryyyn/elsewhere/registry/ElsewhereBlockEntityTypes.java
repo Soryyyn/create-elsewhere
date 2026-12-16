@@ -4,6 +4,8 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlockEntity;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonEntryBlockEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +33,14 @@ public final class ElsewhereBlockEntityTypes {
     public static final BlockEntityType<GloamGulletEdgeBlockEntity> GLOAM_GULLET_EDGE = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_gullet_edge"),
         FabricBlockEntityTypeBuilder.create(GloamGulletEdgeBlockEntity::new, ElsewhereBlocks.GLOAM_GULLET_EDGE).build());
+
+    public static final BlockEntityType<GloamSiphonBlockEntity> GLOAM_SIPHON = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_siphon"),
+        FabricBlockEntityTypeBuilder.create(GloamSiphonBlockEntity::new, ElsewhereBlocks.GLOAM_SIPHON).build());
+
+    public static final BlockEntityType<GloamSiphonEntryBlockEntity> GLOAM_SIPHON_ENTRY = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_siphon_entry"),
+        FabricBlockEntityTypeBuilder.create(GloamSiphonEntryBlockEntity::new, ElsewhereBlocks.GLOAM_SIPHON_ENTRY).build());
 
     private ElsewhereBlockEntityTypes() {
     }

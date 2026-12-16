@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere;
 
-/** Flight times, Gloam costs and Gloam Gullets. Fixed for now; meant to become a server config. */
+/** Flight times, Gloam costs, Gloam Gullets and Gloam Siphons. Fixed for now; meant to become a server config. */
 public final class ElsewhereConfig {
     /**
      * For the client game tests ({@code -Dcreate_elsewhere.fastClock}): drones rest and fly between dimensions in a
@@ -55,6 +55,13 @@ public final class ElsewhereConfig {
     public static final int GULLET_RETRY_TICKS = 10;
     /** How often a Gloam Gullet wakes a receiver that was full when it unloaded, to see whether it has room now. */
     public static final int GULLET_RETRY_FULL_TICKS = 600;
+
+    /** How much liquid a Gloam Siphon holds, and how much of it a sender passes on each tick. */
+    public static final int SIPHON_MB = 4000, SIPHON_MB_PER_TICK = 256;
+    /** How far from a Gloam Siphon's exit something can take the liquid it pours out, in blocks. */
+    public static final int SIPHON_POUR_BLOCKS = 4;
+    /** Time between two tries of a Gloam Siphon whose liquid has to wait. */
+    public static final int SIPHON_RETRY_TICKS = 10;
 
     /** How long a package a Gloam Gullet brought to a player floats before it goes into their inventory. */
     public static final int TETHER_WAIT_TICKS = 400;

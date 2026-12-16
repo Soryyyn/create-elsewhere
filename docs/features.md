@@ -76,7 +76,7 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Ponder.** The Gloam Gullet has six scenes: opening one and sending by address, feeding one, packages
   falling out, into another dimension, who gets the next package, and a private link. The
   other blocks have none for now: their mechanics still change. The Gloam Gullet, Gloam Tether and Droneport are in Create's
-  High Logistics tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in a lighter shade
+  High Logistics tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in a lighter shade
   of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -161,6 +161,21 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   way down, and the Gullet pulls the specks back up.
   The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
+- **Gloam Siphon.** A Gloam Gullet for liquids, one block wide and two long, in any of the six directions: liquid goes into
+  the funnel and comes out of the spout of another one, in any dimension (package `siphon`).
+  - **Opening and linking:** a bucket of Gloam opens it for good, a redstone signal at either half closes it. A click opens its
+    screen: the two items, send or receive, and round robin or nearest first. There is no address, so without items it does
+    nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
+  - **Placing:** the spout points at the block it is placed against, sneaking turns it round, a wrench swaps the two ends.
+    The exit's block keeps everything (`GloamSiphonBlockEntity`), the entry's passes pipes, clicks and goggles on to it.
+  - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
+    a Mechanical Pump at 256 RPM. A receiver pours out of its spout into the first block within 4 that takes liquids
+    (`SiphonOutlet`), or a pump pulls it out. Nothing spills into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
+  - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else
+    or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
+  - **Look:** open and idle, a few specks of Gloam go in at the funnel and out at the spout. While liquid passes, a column
+    of it gets darker towards the Gloam, or clears up coming out, with rings on the Gloam and droplets. All of it is drawn
+    in code (`GloamSiphonRenderer`, `SiphonSpecks`): particles can't follow a Siphon that lies down.
 - **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
   that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
   in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
@@ -300,6 +315,11 @@ The numbers are in `ElsewhereConfig`.
   `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
   `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
   placeholder from `tools/gullet_gui.py`, which writes over it.
+- Gloam Siphon: models, blockstates and `textures/block/gloam_siphon.png` (a copy of vanilla's netherite block) from
+  `tools/siphon_model.py`, in `models/block/gloam_siphon/`. The Gloam in it shows `gloam_still.png` and the Gullet's pool. To
+  model and paint it: `models/blocks/gloam_siphon/gloam_siphon.bbmodel`. The liquid needs a funnel 12 px wide inside, the
+  Gloam from 12 to 20 px high and 12 wide, and a spout 7 px wide inside. Its screen: `textures/gui/gloam_siphon.png`, from
+  `tools/siphon_gui.py`, with the buttons of the Gullet's.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from

@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "key": {
+    "O": "minecraft:obsidian",
+    "I": "minecraft:netherite_ingot",
+    "P": "create:mechanical_pump",
+    "T": "create:fluid_tank",
+    "F": "create:fluid_pipe",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    " OOO ",
+    "OIPIO",
+    "OTNTO",
+    "OIFIO",
+    " OOO "
+  ],
+  "result": {
+    "count": 2,
+    "id": "create_elsewhere:gloam_siphon"
+  }
+}

@@ -522,7 +522,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     }
 
     /** {@code Level.isLoaded} is true before the chunk is there, and then looking into it makes the server wait. */
-    static boolean isReady(ServerLevel level, GlobalPos pos) {
+    public static boolean isReady(ServerLevel level, GlobalPos pos) {
         return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.pos().getX()),
             SectionPos.blockToSectionCoord(pos.pos().getZ())) != null;
     }
