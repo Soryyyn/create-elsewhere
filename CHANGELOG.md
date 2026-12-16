@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.18.0 - 2026-12-16
+
+**Gloam, the Gloam Gullet and the Gloam Tether**
+
+- The mod is now called **Create: Elsewhere** and has a new mod id. Worlds from 0.17 lose all of the mod's blocks and items.
+- New fluid **Gloam**, a near-black dark matter from the End. It replaces Mysterious Ooze and Molten Wax.
+  - It falls upward in every dimension, pools under ceilings and, under open sky, is gone after 4 seconds.
+  - It also floats in Fluid Tanks, Spouts and the mod's own machines. You can walk through it.
+- New **Abyssal Pulley**. At the edge of an End island it lowers a hose to the bottom of the world and draws Gloam out of the void, up to 5 mB a second. It is crafted in mechanical crafters from 2 shulker shells, a Hose Pulley and a netherite ingot.
+- New **Gloam Gullet**, a 3x3 pool that sends packages to other Gullets in any dimension.
+  - One bucket of Gloam opens it for good. A redstone signal closes it.
+  - Packages go to the Gullet with their address. Two items set in its menu make a private link between Gullets.
+  - Belts, funnels, hoppers and chutes feed it, or throw packages into the pool. They come out of the underside onto a belt, chute or chest.
+  - Two are crafted in mechanical crafters from 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
+- New **Gloam Tether**, which replaces the Buzzer.
+  - Click a Gullet with it to add its link, up to 6. Packages addressed to `@YourName` at those Gullets then rise out of a small pool in front of you.
+  - Use it in the air to order from the stock behind those Gullets, from any dimension. The base has to be loaded.
+  - It is crafted from a netherite scrap, an Eye of Ender and a Stock Link.
+- Typing `@` in Create's address fields suggests the players who are online. The `@` button in the stock ticker is gone.
+- New **Gel Cubes**, which hold up to 8 buckets of one fluid as an item. A spout fills them and an item drain empties them. An Empty Gel Cube is crafted from 4 copper sheets and 4 **Slime Sheets**, which are pressed from slimeballs.
+- The Droneport now runs on Gloam, and Wax Drones are **Gloam Drones**. Every port flies to the Nether, the End and players, so the Blaze, Chorus and Compass Modules are gone.
+- The Ooze Syringe is now the **Gloam Syringe**, and the Cloning Chamber takes Gloam.
+- Removed: the Grease Syringe, the Wax Recorder, the Cylinder Player, wax cylinders and Bulk Waxing.
+- The Gloam Gullet has six Ponder scenes.
+- The art for the new items and blocks is placeholder.
+
 ## 0.17.1 - 2026-12-13
 
 **A waxier Grease Syringe**
