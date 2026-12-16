@@ -83,7 +83,8 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     /** In lazy ticks. */
     private static final int PACKAGERS_EVERY = 4;
 
-    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::contentsChanged);
+    public final RiftInventory inventory = new RiftInventory(() -> direction().sends(), this::takesFromMachines,
+        this::contentsChanged);
     private final GloamTank gloam = new GloamTank(ElsewhereConfig.RIFT_TANK_MB * GloamTank.MB, this::contentsChanged);
     private final RiftPackagers packagers = new RiftPackagers();
     private RiftFrequencyBehaviour frequency;
@@ -174,7 +175,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
     }
 
     private void takeForPlayers() {
-        if (level instanceof ServerLevel server && status.isOpen() && direction().sends()
+        if (level instanceof ServerLevel server && takesFromMachines() && direction().sends()
             && inventory.hasRoomForPlayers()) {
             ItemStack box = packagers.takeForPlayer(server.getServer(), channel());
             if (!box.isEmpty())
@@ -394,7 +395,7 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
      */
     ItemStack insert(BlockPos block, TransportedItemStack item, Direction side, boolean simulate) {
         ItemStack stack = item.stack;
-        if (isBusy())
+        if (!takesFromMachines())
             return stack;
         int count = simulate ? inventory.countSpace(stack, stack.getCount()) : inventory.insertExist(stack);
         if (count > 0 && !simulate && side != Direction.DOWN) {
@@ -469,6 +470,15 @@ public class GloamRiftBlockEntity extends SmartBlockEntity {
         syncPending = true;
         if (level != null)
             level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
+    }
+
+    /** Whether a package put in now can go on at once. Until then machines keep theirs, so that they queue on the belt. */
+    private boolean takesFromMachines() {
+        if (!status.isOpen() || isBusy())
+            return false;
+        // all that wait are for players who can't be reached, and the others go past them
+        return status == Status.NO_PLAYER
+            || sinceSend >= ElsewhereConfig.RIFT_SEND_TICKS && inventory.count(true) == 0;
     }
 
     private boolean isBusy() {

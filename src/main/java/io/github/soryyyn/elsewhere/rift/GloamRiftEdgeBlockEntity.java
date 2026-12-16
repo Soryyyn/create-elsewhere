@@ -98,7 +98,8 @@ public class GloamRiftEdgeBlockEntity extends SmartBlockEntity {
 
         @Override
         public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-            return canPlaceItem(slot, stack);
+            GloamRiftBlockEntity rift = rift();
+            return rift != null && rift.inventory.canPlaceItemThroughFace(slot, stack, side);
         }
 
         @Override

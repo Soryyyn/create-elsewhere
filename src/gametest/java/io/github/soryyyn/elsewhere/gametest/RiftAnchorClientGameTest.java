@@ -1,6 +1,8 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.client.content.logistics.stockTicker.StockKeeperRequestScreen;
 import com.zurrtum.create.content.logistics.box.PackageItem;
@@ -221,6 +223,12 @@ public class RiftAnchorClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(rift(s, BASE).inventory.count(true) == 2, "both wait: one is offline, one has no Anchor");
             check(RiftDeliveries.get(s).count(player(s)) == 0, "and nothing came");
+            check(BlockEntityBehaviour.get(s.overworld(), BASE, DirectBeltInputBehaviour.TYPE).handleInsertion(
+                box(new ItemStack(Items.GOLD_INGOT), "Storage"), Direction.NORTH, false).isEmpty(),
+                "a belt can still put one in for another Rift");
+        });
+        waitUntil(context, server, s -> rift(s, OTHER).inventory.count(false) == 3, 100, "which gets it");
+        server.runOnServer(s -> {
             ItemStack anchor = new ItemStack(ElsewhereItems.RIFT_ANCHOR);
             player(s).setItemInHand(InteractionHand.MAIN_HAND, anchor);
             useOn(player(s), BASE);
