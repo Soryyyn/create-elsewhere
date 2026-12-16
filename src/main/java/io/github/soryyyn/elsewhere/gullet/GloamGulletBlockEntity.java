@@ -780,12 +780,10 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         if (!(level instanceof ServerLevel server) || isRemoved())
             return;
         GulletDirectory directory = GulletDirectory.get(server.getServer());
-        GulletDirectory.Entry before = directory.get(globalPos());
         List<String> players = inventory.slotsForPlayers().stream()
             .map(slot -> PlayerAddress.name(PackageItem.getAddress(inventory.getItem(slot)))).distinct().toList();
         directory.update(new GulletDirectory.Entry(globalPos(), channel(), address, status.isOpen() ? Status.IDLE : status,
-            direction, inventory.isFull(), packagers.networks(),
-            packagers.links(server, before == null ? List.of() : before.links()), players));
+            direction, inventory.isFull(), packagers.networks(), players));
         int now = directory.count(channel(), globalPos());
         if (now != receivers) {
             receivers = now;

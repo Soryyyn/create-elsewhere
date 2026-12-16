@@ -80,7 +80,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The Gloam Tether: what a Gullet brings to a player and what it keeps, an order from the Nether to a base nobody is near,
+ * The Gloam Tether: what a Gullet brings to a player and what it keeps, an order from the Nether, a base that isn't loaded,
  * and a floating package that outlasts death, a trip and a restart.
  */
 public class GloamTetherClientGameTest implements FabricClientGameTest {
@@ -293,7 +293,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             GulletDirectory directory = GulletDirectory.get(s);
             GlobalPos gone = GlobalPos.of(Level.OVERWORLD, BASE.above(3));
             directory.update(new GulletDirectory.Entry(gone, gullet.channel(), "", Status.IDLE, GulletDirection.SEND, false,
-                List.of(), List.of(), List.of(name(s))));
+                List.of(), List.of(name(s))));
             directory.dropMissing(s);
             check(directory.get(gone) == null && directory.get(gullet.globalPos()) != null,
                 "a Gullet that is gone without being broken leaves the directory");
@@ -414,20 +414,37 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
     }
 
     private void testOrderFromNether(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            player(s).getInventory().clearContent();
+            gullet(s, BASE).inventory.setItem(0, box(new ItemStack(Items.DIAMOND), PlayerAddress.of(name(s))));
+        });
         server.runCommand("execute in minecraft:the_nether run tp @a " + NETHER_SPOT.x + " " + NETHER_SPOT.y + " "
             + NETHER_SPOT.z + " 0 25");
         waitUntil(context, server, s -> player(s).level().dimension() == Level.NETHER
             && !s.overworld().isLoaded(BASE), 800, "nobody is near the base and it unloads");
         server.runOnServer(s -> {
-            ServerPlayer player = player(s);
-            ItemStack tether = player.getInventory().getItem(20);
-            player.getInventory().setItem(20, ItemStack.EMPTY);
-            player.setItemInHand(InteractionHand.MAIN_HAND, tether);
-            tether.use(player.level(), player, InteractionHand.MAIN_HAND);
+            ItemStack tether = new ItemStack(ElsewhereItems.GLOAM_TETHER);
+            GloamTetherItem.link(tether, base(s).channel());
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, tether);
+            tether.use(player(s).level(), player(s), InteractionHand.MAIN_HAND);
         });
         waitUntilClient(context, mc -> screen(mc) != null
+            && screen(mc).status().equals(DeliverToMe.key(GulletReach.Problem.NOT_LOADED)), 60,
+            "the order screen says that the base isn't loaded");
+        context.waitTicks(100);
+        context.takeScreenshot("gloam_tether_not_loaded");
+        server.runOnServer(s -> {
+            check(!s.overworld().isLoaded(BASE), "neither the open screen nor a waiting package loads it");
+            check(TetherDeliveries.get(s).count(player(s)) == 0, "the package waits there");
+            check(GulletReach.of(s, base(s)) == GulletReach.Problem.NOT_LOADED, "the stock ticker would say the same");
+        });
+        server.runCommand("execute in minecraft:overworld run forceload add -16 -16 15 15");
+        waitUntil(context, server, s -> shown(s).size() == 1 && shown(s).getFirst().isPickable(), 400,
+            "once it is loaded again, the Gullet brings it to the Nether");
+        server.runOnServer(s -> shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO));
+        waitUntilClient(context, mc -> screen(mc) != null
             && screen(mc).shown().stream().anyMatch(entry -> entry.stack().is(Items.EMERALD) && !entry.greyed()), 200,
-            "the order screen shows the Overworld stock in the Nether");
+            "and the order screen shows the Overworld stock");
         context.runOnClient(mc -> screen(mc).changeOrder(new ItemStack(Items.EMERALD), 3));
         context.waitTicks(5);
         context.takeScreenshot("gloam_tether_order");
@@ -438,6 +455,11 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> shown(s).size() == 1, 400, "and comes to the Nether");
         waitUntil(context, server, s -> count(player(s), Items.EMERALD) == 3, ElsewhereConfig.TETHER_WAIT_TICKS + 40,
             "left alone, it goes into the inventory");
+        server.runCommand("execute in minecraft:overworld run forceload remove all");
+    }
+
+    private static GulletDirectory.Entry base(MinecraftServer s) {
+        return GulletDirectory.get(s).get(GlobalPos.of(Level.OVERWORLD, BASE));
     }
 
     private void testOutlasting(ClientGameTestContext context, TestServerContext server) {

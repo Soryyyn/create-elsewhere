@@ -113,8 +113,7 @@ public class TetherScreen extends Screen {
         super.tick();
         if (resultTicks > 0 && --resultTicks == 0)
             result = TetherNetwork.Result.NONE;
-        // soon after opening too: the Gullets' networks may have only just been loaded
-        if (++ticks % REFRESH_EVERY == 0 || ticks == 10)
+        if (++ticks % REFRESH_EVERY == 0)
             ClientPlayNetworking.send(new TetherNetwork.Refresh());
     }
 

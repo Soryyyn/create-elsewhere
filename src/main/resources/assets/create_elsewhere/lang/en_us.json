@@ -27,6 +27,8 @@
   "create_elsewhere.reach.no_tether.short": "no Tether",
   "create_elsewhere.reach.only_receives": "The Gullet only receives: let it send too",
   "create_elsewhere.reach.only_receives.short": "only receives",
+  "create_elsewhere.reach.not_loaded": "The Gullet is not loaded: its chunks have to stay loaded",
+  "create_elsewhere.reach.not_loaded.short": "Not loaded",
   "create_elsewhere.reach.powered": "The Gullet is closed by redstone",
   "create_elsewhere.reach.powered.short": "redstone",
   "create_elsewhere.reach.no_gloam": "The Gullet needs a Bucket of Gloam",

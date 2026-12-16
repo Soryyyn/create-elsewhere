@@ -31,11 +31,10 @@ public class GulletDirectory extends SavedData {
      * @param status   {@code IDLE} when it was open, else what closed it
      * @param full     whether every slot for what arrives held something
      * @param networks the stock networks of the packagers next to it
-     * @param links    where the blocks on those networks are
      * @param players  who the waiting packages for players are for
      */
     public record Entry(GlobalPos pos, GulletChannel channel, String address, Status status, GulletDirection direction,
-                        boolean full, List<UUID> networks, List<GlobalPos> links, List<String> players) {
+                        boolean full, List<UUID> networks, List<String> players) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
             GlobalPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
             GulletChannel.CODEC.fieldOf("channel").forGetter(Entry::channel),
@@ -44,7 +43,6 @@ public class GulletDirectory extends SavedData {
             Codec.STRING.xmap(GulletDirection::valueOf, GulletDirection::name).fieldOf("direction").forGetter(Entry::direction),
             Codec.BOOL.fieldOf("full").forGetter(Entry::full),
             UUIDUtil.CODEC.listOf().fieldOf("networks").forGetter(Entry::networks),
-            GlobalPos.CODEC.listOf().fieldOf("links").forGetter(Entry::links),
             Codec.STRING.listOf().fieldOf("players").forGetter(Entry::players)
         ).apply(i, Entry::new));
 
@@ -55,6 +53,12 @@ public class GulletDirectory extends SavedData {
 
         public boolean sends() {
             return status.isOpen() && direction.sends();
+        }
+
+        /** Whether it runs. Nothing here loads it: keeping it loaded is up to the players. */
+        public boolean isLoaded(MinecraftServer server) {
+            ServerLevel level = server.getLevel(pos.dimension());
+            return level != null && level.shouldTickBlocksAt(pos.pos());
         }
 
         /** Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts. */

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
-import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
 import java.util.ArrayList;
@@ -27,7 +26,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -72,7 +70,7 @@ public class TetherDeliveries extends SavedData {
     private static final double TOO_FAR = 24, TOO_FAR_FOR_NEXT = 6;
     /** How long a pool stays open for packages that still wait in a Gloam Gullet, and how long each is seen at least. */
     private static final int MORE_TICKS = 60, SEEN_TICKS = 10;
-    private static final int RETRY_TICKS = 10, WAKE_EVERY = 40;
+    private static final int RETRY_TICKS = 10, DROP_MISSING_EVERY = 40;
     /** Where the pool opens round the player: from where they look, outwards. */
     private static final int[] TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
     private static final double[] DISTANCES = {1.6, 2.7};
@@ -98,10 +96,8 @@ public class TetherDeliveries extends SavedData {
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             get(server).tick(server);
-            if (server.getTickCount() % WAKE_EVERY == 0) {
+            if (server.getTickCount() % DROP_MISSING_EVERY == 0)
                 GulletDirectory.get(server).dropMissing(server);
-                wakeGullets(server);
-            }
         });
         // a player is saved when they leave: without this, a package they took comes back after a crash
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -139,18 +135,6 @@ public class TetherDeliveries extends SavedData {
         // chunks are saved long before this would be: after a crash the package would be neither in the Gullet nor here
         server.getDataStorage().scheduleSave();
         return true;
-    }
-
-    /** Loads Gullets that hold a package for a player who can be reached by now. */
-    private static void wakeGullets(MinecraftServer server) {
-        for (GulletDirectory.Entry gullet : GulletDirectory.get(server).all()) {
-            if (!gullet.sends() || gullet.players().stream().noneMatch(name -> reachable(server, name, gullet.channel()) != null))
-                continue;
-            ServerLevel level = server.getLevel(gullet.pos().dimension());
-            if (level != null)
-                level.getChunkSource().addTicketWithRadius(GloamGulletBlockEntity.TICKET,
-                    ChunkPos.containing(gullet.pos().pos()), 2);
-        }
     }
 
     public int count(ServerPlayer player) {
@@ -202,10 +186,10 @@ public class TetherDeliveries extends SavedData {
             give(first, player);
     }
 
-    /** Whether a Gloam Gullet that reaches {@code player} holds packages for them. */
+    /** Whether a loaded Gloam Gullet that reaches {@code player} holds packages for them. */
     private static boolean isMoreComing(MinecraftServer server, ServerPlayer player) {
         String name = player.getGameProfile().name();
-        return GulletDirectory.get(server).all().stream().anyMatch(gullet -> gullet.sends() && gullet.players().contains(name)
+        return GulletDirectory.get(server).all().stream().anyMatch(gullet -> gullet.sends() && gullet.isLoaded(server) && gullet.players().contains(name)
             && GloamTetherItem.carries(player, gullet.channel()));
     }
 

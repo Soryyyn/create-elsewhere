@@ -18,19 +18,14 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -47,14 +42,6 @@ public final class TetherNetwork {
     /** Fewest ticks between two refreshes or two orders of a player. */
     private static final int REFRESH_EVERY = 10, ORDER_EVERY = 5;
     private static final Map<ServerPlayer, Integer> REFRESHED = new WeakHashMap<>(), ORDERED = new WeakHashMap<>();
-    /**
-     * Keeps the Gullets and the blocks on their networks loaded while the screen is open, and a minute after: an
-     * unloaded Stock Link is off the network, so from far away there would be no stock and nothing would be packed.
-     */
-    public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
-        CreateElsewhere.asResource("gloam_tether"), new TicketType(1200, TicketType.FLAG_LOADING
-            | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
-
     private TetherNetwork() {
     }
 
@@ -177,16 +164,6 @@ public final class TetherNetwork {
         return !player.isAlive() || player.isSpectator() ? ItemStack.EMPTY : GloamTetherItem.held(player);
     }
 
-    private static void keepLoaded(MinecraftServer server, GulletDirectory.Entry gullet) {
-        List<GlobalPos> places = new ArrayList<>(gullet.links());
-        places.add(gullet.pos());
-        for (GlobalPos pos : places) {
-            ServerLevel level = server.getLevel(pos.dimension());
-            if (level != null)
-                level.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
-        }
-    }
-
     /** What the player's Tether shows, and the networks its stocks are of. */
     private record Seen(State state, List<UUID> networks) {
     }
@@ -201,13 +178,12 @@ public final class TetherNetwork {
         entries.sort(Comparator.comparingInt(entry -> distance(player, entry) < 0 ? Integer.MAX_VALUE
             : distance(player, entry)));
         for (GulletDirectory.Entry entry : entries.subList(0, Math.min(MAX_GULLETS, entries.size()))) {
-            keepLoaded(server, entry);
             List<UUID> allowed = entry.networks().stream().filter(id -> Create.LOGISTICS.mayInteract(id, player)).toList();
             for (UUID id : allowed)
                 if (!networks.contains(id))
                     networks.add(id);
             gullets.add(new Gullet(entry.pos(), allowed.stream().map(networks::indexOf).toList(),
-                allowed.size() < entry.networks().size(), GulletReach.of(entry)));
+                allowed.size() < entry.networks().size(), GulletReach.of(server, entry)));
         }
         List<List<BigItemStack>> stocks = new ArrayList<>();
         for (UUID network : networks)

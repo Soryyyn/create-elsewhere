@@ -180,10 +180,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   - **Order screen:** use the Tether in the air. It shows the stock of every Create stock network that has a packager with
     a Stock Link next to a Gullet on one of the links, all together, and Send to me orders from it. Use adds to the order,
     Attack takes away. What that packager packs, the Gullet takes by itself; other packagers on the network need a belt to
-    the Gullet. Items no Gullet can bring are greyed out with the reason (it only receives, is closed by redstone or has no
-    Gloam). Networks locked by someone else are left out. The corner says whether a Gullet can bring something and what came
-    of an order. While the screen is open, and a minute after, the base stays loaded, and longer while a package waits
-    there, so it works with nobody near.
+    the Gullet. Items no Gullet can bring are greyed out with the reason (it only receives, is not loaded, is closed by redstone or
+    has no Gloam). Networks locked by someone else are left out. The corner says whether a Gullet can bring something and what came
+    of an order.
+  - **Loading:** the Tether never loads chunks, that is up to the players. Ordering and delivery work from any distance, but
+    only while the Gullet, its packagers and their Stock Links are loaded. If the Gullet isn't, the order screen and the
+    stock ticker say so, and packages wait in it until it is loaded again.
   - **Links page:** the button at the top right of the order screen, and back. The items are only copied, you keep yours.
 - **Deliver to me.** Create's stock ticker request screen gets an `@` button beside the address field. It addresses the
   order to you, and the screen says whether a Gloam Gullet can bring it or why none can.
