@@ -662,8 +662,7 @@ public class DroneportBlockEntity extends SmartBlockEntity implements ExtendedMe
             }
             return InteractionResult.SUCCESS;
         }
-        // a Buzzer links the port, a wrench wrenches it; anything else opens the screen
-        if (held.getItem() instanceof io.github.soryyyn.elsewhere.buzzer.BuzzerItem || held.is(AllItems.WRENCH))
+        if (held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }

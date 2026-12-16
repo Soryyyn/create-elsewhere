@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.FlightPath;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
@@ -16,6 +15,8 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
+import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
+import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
@@ -52,7 +53,8 @@ public class CreateElsewhere implements ModInitializer {
         io.github.soryyyn.elsewhere.gel.GelCubes.register();
         DroneFlights.register();
         ElsewherePackets.register();
-        BuzzerNetwork.register();
         GloamGulletBlockEntity.register();
+        TetherDeliveries.register();
+        TetherNetwork.register();
     }
 }

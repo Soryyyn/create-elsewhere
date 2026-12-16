@@ -13,33 +13,32 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * The stock ticker screen asking how long a drone takes to bring an order to the player, and the answer; and the Droneport's
- * and the Gloam Gullet's screen setting their address.
+ * The stock ticker screen asking whether a Gloam Gullet can bring an order to the player, and the answer; and the
+ * Droneport's and the Gloam Gullet's screen setting their address.
  */
 public final class ElsewherePackets {
     private ElsewherePackets() {
     }
 
-    public record EtaRequest(BlockPos ticker) implements CustomPacketPayload {
-        public static final Type<EtaRequest> TYPE = new Type<>(CreateElsewhere.asResource("eta_request"));
-        public static final StreamCodec<ByteBuf, EtaRequest> CODEC =
-            StreamCodec.composite(BlockPos.STREAM_CODEC, EtaRequest::ticker, EtaRequest::new);
+    public record ReachRequest(BlockPos ticker) implements CustomPacketPayload {
+        public static final Type<ReachRequest> TYPE = new Type<>(CreateElsewhere.asResource("reach_request"));
+        public static final StreamCodec<ByteBuf, ReachRequest> CODEC =
+            StreamCodec.composite(BlockPos.STREAM_CODEC, ReachRequest::ticker, ReachRequest::new);
 
         @Override
-        public Type<EtaRequest> type() {
+        public Type<ReachRequest> type() {
             return TYPE;
         }
     }
 
-    public record EtaReply(int seconds, PortEta.Problem problem) implements CustomPacketPayload {
-        public static final Type<EtaReply> TYPE = new Type<>(CreateElsewhere.asResource("eta_reply"));
-        public static final StreamCodec<ByteBuf, EtaReply> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, EtaReply::seconds,
-            ByteBufCodecs.idMapper(i -> PortEta.Problem.values()[i], PortEta.Problem::ordinal), EtaReply::problem,
-            EtaReply::new);
+    public record ReachReply(GulletReach.Problem problem) implements CustomPacketPayload {
+        public static final Type<ReachReply> TYPE = new Type<>(CreateElsewhere.asResource("reach_reply"));
+        public static final StreamCodec<ByteBuf, ReachReply> CODEC = StreamCodec.composite(
+            ByteBufCodecs.idMapper(i -> GulletReach.Problem.values()[i], GulletReach.Problem::ordinal), ReachReply::problem,
+            ReachReply::new);
 
         @Override
-        public Type<EtaReply> type() {
+        public Type<ReachReply> type() {
             return TYPE;
         }
     }
@@ -69,13 +68,12 @@ public final class ElsewherePackets {
                 && context.player().level().getBlockEntity(request.block()) instanceof DroneportBlockEntity port)
                 port.setAddress(request.address());
         });
-        PayloadTypeRegistry.serverboundPlay().register(EtaRequest.TYPE, CODEC(EtaRequest.CODEC));
-        PayloadTypeRegistry.clientboundPlay().register(EtaReply.TYPE, CODEC(EtaReply.CODEC));
-        ServerPlayNetworking.registerGlobalReceiver(EtaRequest.TYPE, (request, context) -> {
+        PayloadTypeRegistry.serverboundPlay().register(ReachRequest.TYPE, CODEC(ReachRequest.CODEC));
+        PayloadTypeRegistry.clientboundPlay().register(ReachReply.TYPE, CODEC(ReachReply.CODEC));
+        ServerPlayNetworking.registerGlobalReceiver(ReachRequest.TYPE, (request, context) -> {
             if (context.player().blockPosition().distSqr(request.ticker()) > 64 * 64)
                 return;
-            PortEta.Estimate estimate = PortEta.forTicker(context.player(), request.ticker());
-            context.responseSender().sendPacket(new EtaReply(estimate.seconds(), estimate.problem()));
+            context.responseSender().sendPacket(new ReachReply(GulletReach.forTicker(context.player(), request.ticker())));
         });
     }
 

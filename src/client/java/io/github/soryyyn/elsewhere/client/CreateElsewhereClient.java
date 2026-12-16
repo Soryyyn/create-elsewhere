@@ -2,18 +2,20 @@ package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
-import io.github.soryyyn.elsewhere.buzzer.BuzzerNetwork;
-import io.github.soryyyn.elsewhere.client.buzzer.BuzzerScreen;
 import io.github.soryyyn.elsewhere.client.droneport.DroneportTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
+import io.github.soryyyn.elsewhere.client.tether.TetherDeliveryRenderer;
+import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
+import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
+import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -41,8 +43,10 @@ public class CreateElsewhereClient implements ClientModInitializer {
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
             new io.github.soryyyn.elsewhere.client.ponder.ElsewherePonderPlugin());
-        ClientPlayNetworking.registerGlobalReceiver(BuzzerNetwork.State.TYPE,
-            (state, context) -> BuzzerScreen.receive(state));
+        ClientPlayNetworking.registerGlobalReceiver(TetherNetwork.State.TYPE,
+            (state, context) -> TetherScreen.receive(state));
+        net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.TETHER_LINKS,
+            TetherLinksScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.DRONEPORT, DroneportTooltipBehaviour::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.DRONEPORT,
             io.github.soryyyn.elsewhere.client.droneport.DroneportScreen::new);
@@ -117,6 +121,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("gloam_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.elsewhere.client.gloam.GloamCopyTextures.clear());
+        EntityRenderers.register(ElsewhereEntityTypes.TETHER_DELIVERY, TetherDeliveryRenderer::new);
         EntityRenderers.register(ElsewhereEntityTypes.GLOAM_DRONE, context -> (net.minecraft.client.renderer.entity.EntityRenderer) new GloamDroneRenderer(context));
     }
 }

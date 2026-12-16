@@ -3,6 +3,8 @@ package io.github.soryyyn.elsewhere.gullet;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import com.zurrtum.create.infrastructure.items.SidedItemInventory;
+import io.github.soryyyn.elsewhere.tether.PlayerAddress;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
@@ -39,7 +41,13 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return isWaiting(slot) && sends.getAsBoolean() && PackageItem.isPackage(stack);
+        return isWaiting(slot) && sends.getAsBoolean() && PackageItem.isPackage(stack)
+            && (PlayerAddress.name(PackageItem.getAddress(stack)) == null || hasRoomForPlayers());
+    }
+
+    /** The last free slot stays for packages to other Gullets: one for a player who is away can wait for long. */
+    public boolean hasRoomForPlayers() {
+        return freeWaiting() > 1;
     }
 
     @Override
@@ -91,12 +99,19 @@ public class GulletInventory extends ItemStackHandler implements SidedItemInvent
         changed.run();
     }
 
-    /** The slot of the next stack to send, or -1. */
-    public int nextWaiting() {
-        for (int slot = WAITING; slot < WAITING + WAITING_SLOTS; slot++)
-            if (!getItem(slot).isEmpty())
-                return slot;
-        return -1;
+    /** The slots that hold something to send, first to last. */
+    public List<Integer> waitingSlots() {
+        return IntStream.range(WAITING, ARRIVED).filter(slot -> !getItem(slot).isEmpty()).boxed().toList();
+    }
+
+    /** The slots that hold a package for a player. */
+    public List<Integer> slotsForPlayers() {
+        return waitingSlots().stream().filter(slot -> PlayerAddress.name(PackageItem.getAddress(getItem(slot))) != null)
+            .toList();
+    }
+
+    public int freeWaiting() {
+        return WAITING_SLOTS - waitingSlots().size();
     }
 
     /** Moves what arrived up to the first slot: a player may have taken that one out. */

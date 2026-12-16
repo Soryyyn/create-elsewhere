@@ -18,10 +18,9 @@ from png_read import decode  # noqa: E402
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                         'create_elsewhere', 'textures')
-WIDTH, HEIGHT, RIM = 178, 216, 5
+RIM = 5
 BLACK, DARK, VIOLET, BRIGHT, MINT, PINK = 0x0F0C18, 0x1B1433, 0x2B195B, 0x6A48C4, 0x81F7B0, 0xF773DB
 WELL = 0x08060F
-LABELS = [8, 35, 66, 97]
 BUTTONS = [(0x2A2733, 0x3B3746, 0x1D1B24, WELL), (0x3A3350, 0x554A78, 0x262138, BRIGHT),
            (VIOLET, BRIGHT, DARK, 0x8C69E0), (0x17141F, 0x1D1926, 0x121018, WELL)]
 ICONS = [
@@ -53,46 +52,74 @@ def well(x, y, colour=VIOLET):
     rect(x + 1, y + 1, 16, 16, WELL)
 
 
-def screen():
+def clear():
+    for row in img:
+        row[:] = [(0, 0, 0, 0)] * 256
+
+
+def panel(width, height, labels):
+    """The netherite frame round the dark pool. No specks where the labels are, each 9 px high."""
     with open(os.path.join(TEXTURES, 'block', 'gloam_gullet.png'), 'rb') as f:
         rim = decode(f.read())[2]
-    for y in range(HEIGHT):
-        for x in range(WIDTH):
+    for y in range(height):
+        for x in range(width):
             img[y][x] = tuple(rim[y % 16][x % 16])
-    frame(0, 0, WIDTH, HEIGHT, 0x17141C)
-    rect(RIM, RIM, WIDTH - 2 * RIM, HEIGHT - 2 * RIM, WELL)
-    rect(RIM + 1, RIM + 1, WIDTH - 2 * RIM - 2, HEIGHT - 2 * RIM - 2, BLACK)
+    frame(0, 0, width, height, 0x17141C)
+    rect(RIM, RIM, width - 2 * RIM, height - 2 * RIM, WELL)
+    rect(RIM + 1, RIM + 1, width - 2 * RIM - 2, height - 2 * RIM - 2, BLACK)
     rnd = random.Random(8)
     for _ in range(60):
-        x, y = rnd.randrange(8, WIDTH - 8), rnd.randrange(8, HEIGHT - 8)
-        if not any(top - 1 <= y <= top + 8 for top in LABELS):
+        x, y = rnd.randrange(8, width - 8), rnd.randrange(8, height - 8)
+        if not any(top - 1 <= y <= top + 8 for top in labels):
             rect(x, y, 1, 1, rnd.choice([VIOLET] * 3 + [BRIGHT, MINT, PINK]))
-    rect(10, 18, WIDTH - 20, 14, VIOLET)
-    rect(11, 19, WIDTH - 22, 12, WELL)
+
+
+def field(x, y, w):
+    rect(x, y, w, 14, VIOLET)
+    rect(x + 1, y + 1, w - 2, 12, WELL)
+
+
+def inventory(y):
+    rect(8, y - 5, 162, 1, VIOLET)
+    for i in range(9):
+        for row in (0, 18, 36, 58):
+            well(8 + 18 * i, y + row)
+
+
+def button(x, y, w, look):
+    fill, light, dark, edge = look
+    rect(x, y, w, 18, fill)
+    rect(x + 1, y + 1, w - 2, 1, light)
+    rect(x + 1, y + 16, w - 2, 1, dark)
+    frame(x, y, w, 18, edge)
+
+
+def icon(x, y, rows):
+    for j, row in enumerate(rows.split()):
+        for i, c in enumerate(row):
+            if c == '#':
+                rect(x + i, y + j, 1, 1, 0xFFFFFF)
+
+
+def screen():
+    panel(178, 216, [8, 35, 66, 97])
+    field(10, 18, 158)
     for i in range(2):
         well(10 + 19 * i, 44, BRIGHT)
     for i in range(9):
         well(8 + 18 * i, 75)
         well(8 + 18 * i, 106)
-        for y in (133, 151, 169, 191):
-            well(8 + 18 * i, y)
-    rect(8, 128, WIDTH - 16, 1, VIOLET)
+    inventory(133)
 
 
 def sprites():
-    for n, (fill, light, dark, edge) in enumerate(BUTTONS):
-        x = 180 + 18 * n
-        rect(x, 0, 18, 18, fill)
-        rect(x + 1, 1, 16, 1, light)
-        rect(x + 1, 16, 16, 1, dark)
-        frame(x, 0, 18, 18, edge)
-    for n, icon in enumerate(ICONS):
-        for j, row in enumerate(icon.split()):
-            for i, c in enumerate(row):
-                if c == '#':
-                    rect(180 + 8 * n + i, 20 + j, 1, 1, 0xFFFFFF)
+    for n, look in enumerate(BUTTONS):
+        button(180 + 18 * n, 0, 18, look)
+    for n, rows in enumerate(ICONS):
+        icon(180 + 8 * n, 20, rows)
 
 
-screen()
-sprites()
-png(os.path.join(TEXTURES, 'gui', 'gloam_gullet.png'), img)
+if __name__ == '__main__':
+    screen()
+    sprites()
+    png(os.path.join(TEXTURES, 'gui', 'gloam_gullet.png'), img)

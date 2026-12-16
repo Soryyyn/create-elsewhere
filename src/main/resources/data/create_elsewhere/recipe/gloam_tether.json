@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "minecraft:ender_eye",
+    "L": "create:stock_link",
+    "N": "minecraft:netherite_scrap"
+  },
+  "pattern": [
+    "N",
+    "E",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_elsewhere:gloam_tether"
+  }
+}

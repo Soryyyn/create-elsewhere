@@ -56,6 +56,11 @@ public final class ElsewhereConfig {
     /** How often a Gloam Gullet wakes a receiver that was full when it unloaded, to see whether it has room now. */
     public static final int GULLET_RETRY_FULL_TICKS = 600;
 
+    /** How long a package a Gloam Gullet brought to a player floats before it goes into their inventory. */
+    public static final int TETHER_WAIT_TICKS = 400;
+    /** How many packages a player's pool holds at most, the floating one too; more wait in their Gloam Gullets. */
+    public static final int TETHER_MAX_PACKAGES = 8;
+
     private ElsewhereConfig() {
     }
 }

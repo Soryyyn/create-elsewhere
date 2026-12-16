@@ -1,19 +1,19 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.buzzer.LinkedPort;
+import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import java.util.List;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 public final class ElsewhereDataComponents {
-    /** The ports a Buzzer is linked to. */
-    public static final DataComponentType<List<LinkedPort>> LINKED_PORTS = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("linked_ports"),
-        DataComponentType.<List<LinkedPort>>builder().persistent(LinkedPort.CODEC.listOf())
-            .networkSynchronized(LinkedPort.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
+    /** A Gloam Tether's links, as they are on its page: some may be empty. */
+    public static final DataComponentType<List<GulletChannel>> TETHER_LINKS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("tether_links"),
+        DataComponentType.<List<GulletChannel>>builder().persistent(GulletChannel.CODEC.listOf())
+            .networkSynchronized(GulletChannel.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
     /** The mob samples in a Gloam Syringe. */
     public static final DataComponentType<io.github.soryyyn.elsewhere.gloam.CloneSamples> CLONE_SAMPLES = Registry.register(

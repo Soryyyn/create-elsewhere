@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.buzzer.BuzzerItem;
+import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,7 +15,6 @@ public final class ElsewhereItems {
     public static final BlockItem DRONEPORT = registerBlock("droneport", ElsewhereBlocks.DRONEPORT);
     /** Lives in a Droneport (4 at most) and flies one stack at a time. */
     public static final Item GLOAM_DRONE = register("gloam_drone", properties -> new Item(properties.stacksTo(16)));
-    public static final BuzzerItem BUZZER = register("buzzer", BuzzerItem::new);
     /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
     public static final io.github.soryyyn.elsewhere.gloam.GloamSyringeItem GLOAM_SYRINGE = register("gloam_syringe",
         io.github.soryyyn.elsewhere.gloam.GloamSyringeItem::new);
@@ -52,6 +51,9 @@ public final class ElsewhereItems {
 
     /** Puts down all nine blocks of a Gloam Gullet. */
     public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
+
+    /** Lets the Gloam Gullets on its links bring packages to its player. */
+    public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
 
     public static void register() {
     }

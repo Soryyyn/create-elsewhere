@@ -15,6 +15,9 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
+import io.github.soryyyn.elsewhere.tether.PlayerAddress;
+import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -61,7 +64,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A Gloam Gullet, kept by the front block of its nine. A bucket of Gloam opens it for good; a redstone signal closes it.
  * If it sends, it passes one waiting package every 2 seconds on to another Gullet that takes it, in any dimension
- * ({@link GulletDirectory}): one with the same two items, or, without items, one with the package's address.
+ * ({@link GulletDirectory}): one with the same two items, or, without items, one with the package's address. A package
+ * addressed to a player goes to them instead ({@link TetherDeliveries}).
  *
  * <p>A send loads the receiver's chunk for a few seconds; the stack only leaves once the receiver is there and takes
  * it, all on the server thread, so nothing is ever between two Gullets.
@@ -70,7 +74,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     ClipboardCloneable {
     /** What it is doing, for the goggles. The first three mean it is closed. */
     public enum Status {
-        NO_GLOAM, POWERED, UNSET, IDLE, SENDING, NO_RECEIVER, FULL, WAKING;
+        NO_GLOAM, POWERED, UNSET, IDLE, SENDING, NO_RECEIVER, FULL, WAKING, NO_PLAYER;
 
         public boolean isOpen() {
             return ordinal() >= IDLE.ordinal();
@@ -91,9 +95,12 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     public static final float CARRIED_SIZE = 0.75f;
     /** Where packages that fall into the pool in the next few ticks are, from the middle block's corner. */
     private static final AABB OVER_POOL = new AABB(-2, 0.75, -2, 3, 6, 3);
+    /** In lazy ticks. */
+    private static final int PACKAGERS_EVERY = 4;
 
     public final GulletInventory inventory = new GulletInventory(() -> direction().sends(), this::contentsChanged);
     private final List<SidedItemInventory> faces = GulletFace.of(() -> isRemoved() ? null : this, worldPosition);
+    private final GulletPackagers packagers = new GulletPackagers();
     private GulletFrequencyBehaviour frequency;
     private GulletDirection direction = GulletDirection.BOTH;
     private GulletSplit split = GulletSplit.ROUND_ROBIN;
@@ -108,7 +115,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     private @Nullable GlobalPos lastReceiver;
     private @Nullable GlobalPos waking;
     private int wakingTicks;
-    private int sinceSend;
+    private int sinceSend, untilPackagers;
     /** When to wake a Gullet again that was full when it unloaded. */
     private final Map<GlobalPos, Long> fullTries = new HashMap<>();
     private boolean powered, syncPending, loading;
@@ -177,12 +184,25 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     public void lazyTick() {
         super.lazyTick();
         powered = hasSignal();
-        updateDirectory();
-        if (level.isClientSide())
+        if (!(level instanceof ServerLevel server))
             return;
+        if (--untilPackagers <= 0) {
+            untilPackagers = PACKAGERS_EVERY;
+            packagers.find(server, center());
+        }
+        takeForPlayers(server);
+        updateDirectory();
         boolean had = hasOutlet;
         hasOutlet = GulletOutlet.below(level, center()) != null;
         syncPending |= had != hasOutlet;
+    }
+
+    private void takeForPlayers(ServerLevel server) {
+        if (!status.isOpen() || !direction.sends() || !inventory.hasRoomForPlayers())
+            return;
+        ItemStack box = packagers.takeForPlayer(server.getServer(), channel());
+        if (!box.isEmpty())
+            inventory.insertExist(box);
     }
 
     /** Lets the next package that arrived fall out below, if something there takes it. */
@@ -296,6 +316,13 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
      * is woken now and then to do that.
      */
     private Status send(ServerLevel server, int slot, ItemStack stack) {
+        String player = PlayerAddress.name(PackageItem.getAddress(stack));
+        if (player != null) {
+            if (!TetherDeliveries.deliver(server.getServer(), player, channel(), stack))
+                return Status.NO_PLAYER;
+            inventory.gone(slot, ItemStack.EMPTY);
+            return sentOn();
+        }
         GlobalPos here = globalPos();
         GulletDirectory directory = GulletDirectory.get(server.getServer());
         List<GulletDirectory.Entry> entries = directory.receivers(channel(), stack, here);
@@ -330,14 +357,18 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             if (left.getCount() == stack.getCount())
                 continue;
             there.getChunkSource().addTicketWithRadius(TICKET, ChunkPos.containing(pos.pos()), 2);
-            pass(true);
             inventory.gone(slot, left);
             fullTries.remove(pos);
             lastReceiver = pos;
-            sinceSend = 0;
-            return Status.SENDING;
+            return sentOn();
         }
         return Status.FULL;
+    }
+
+    private Status sentOn() {
+        pass(true);
+        sinceSend = 0;
+        return Status.SENDING;
     }
 
     /** Takes packages that are about to hit the pool while they are still in the air, so that they never land. */
@@ -398,7 +429,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     }
 
     /** The Gullet that has the block at {@code pos}, or null. */
-    private static @Nullable GloamGulletBlockEntity at(Level level, BlockPos pos) {
+    public static @Nullable GloamGulletBlockEntity at(Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof GloamGulletBlockEntity gullet ? gullet
             : GloamGulletEdgeBlock.gullet(level, pos, level.getBlockState(pos));
     }
@@ -491,7 +522,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     }
 
     /** {@code Level.isLoaded} is true before the chunk is there, and then looking into it makes the server wait. */
-    private static boolean isReady(ServerLevel level, GlobalPos pos) {
+    static boolean isReady(ServerLevel level, GlobalPos pos) {
         return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.pos().getX()),
             SectionPos.blockToSectionCoord(pos.pos().getZ())) != null;
     }
@@ -513,7 +544,8 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
 
     /** Takes what fits of a stack sent on {@code channel}; returns the rest, all of it if it isn't for this Gullet. */
     private ItemStack receive(ItemStack stack, GulletChannel channel) {
-        if (!entry().takes(channel, stack))
+        GulletDirectory.Entry here = GulletDirectory.get(level.getServer()).get(globalPos());
+        if (here == null || !here.takes(channel, stack))
             return stack;
         ItemStack left = inventory.arrive(stack);
         if (left.getCount() < stack.getCount())
@@ -649,10 +681,17 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         return hasOutlet;
     }
 
-    /** A click with something in hand: Gloam wakes a closed Gullet, anything else opens the screen. */
+    /**
+     * A click with something in hand: Gloam wakes a closed Gullet, a Gloam Tether takes over its link, anything else opens
+     * the screen.
+     */
     InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
+        if (GloamTetherItem.link(held, channel())) {
+            level.playSound(player, center(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.8f, 0.8f);
+            return InteractionResult.SUCCESS;
+        }
         if (active || !GloamTank.holdsBucket(held))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
@@ -740,15 +779,14 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         notifyUpdate();
     }
 
-    private GulletDirectory.Entry entry() {
-        return new GulletDirectory.Entry(globalPos(), channel(), address, receives(), inventory.isFull());
-    }
-
     private void updateDirectory() {
         if (!(level instanceof ServerLevel server) || isRemoved())
             return;
         GulletDirectory directory = GulletDirectory.get(server.getServer());
-        directory.update(entry());
+        List<String> players = inventory.slotsForPlayers().stream()
+            .map(slot -> PlayerAddress.name(PackageItem.getAddress(inventory.getItem(slot)))).distinct().toList();
+        directory.update(new GulletDirectory.Entry(globalPos(), channel(), address, status.isOpen() ? Status.IDLE : status,
+            direction, inventory.isFull(), packagers.networks(), players));
         int now = directory.count(channel(), globalPos());
         if (now != receivers) {
             receivers = now;

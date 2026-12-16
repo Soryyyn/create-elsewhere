@@ -3,10 +3,13 @@ package io.github.soryyyn.elsewhere.registry;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
 import io.github.soryyyn.elsewhere.gullet.GulletMenu;
+import io.github.soryyyn.elsewhere.tether.TetherLinksMenu;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 
 public final class ElsewhereMenuTypes {
     /** The Droneport's screen; the client gets the port's position with it. */
@@ -15,6 +18,10 @@ public final class ElsewhereMenuTypes {
     /** A Gloam Gullet's screen; the client gets its front's position with it. */
     public static final ExtendedMenuType<GulletMenu, BlockPos> GLOAM_GULLET = Registry.register(BuiltInRegistries.MENU,
         CreateElsewhere.asResource("gloam_gullet"), new ExtendedMenuType<>(GulletMenu::new, BlockPos.STREAM_CODEC));
+
+    /** A Gloam Tether's links page. */
+    public static final MenuType<TetherLinksMenu> TETHER_LINKS = Registry.register(BuiltInRegistries.MENU,
+        CreateElsewhere.asResource("tether_links"), new MenuType<>(TetherLinksMenu::new, FeatureFlags.VANILLA_SET));
 
     private ElsewhereMenuTypes() {
     }

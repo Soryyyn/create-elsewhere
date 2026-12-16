@@ -4,6 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler.Frequency;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 
@@ -18,6 +21,9 @@ public record GulletChannel(Frequency first, Frequency last) {
         Frequency.CODEC.fieldOf("first").forGetter(GulletChannel::first),
         Frequency.CODEC.fieldOf("last").forGetter(GulletChannel::last)
     ).apply(i, GulletChannel::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, GulletChannel> STREAM_CODEC =
+        ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     public GulletChannel {
         first = plain(first.getStack());
