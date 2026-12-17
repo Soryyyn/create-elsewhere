@@ -158,8 +158,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   `AbyssalPulleyVisual` draw). Textures: `textures/block/abyssal_pulley.png` (the casing, its copper turned to
   netherite), `abyssal_pulley_coil.png` and `abyssal_pulley_coil_scroll.png` (the wound hose) and `abyssal_hose.png`
   (the hose and its nozzle), netherite with ring lines for an armoured hose. Placeholders from
-  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the `gloam_bit`
-  sprites, at full brightness so they show in the End.
+  `tools/abyssal_textures.py` (keeps repainted ones). The rising specks use the two dark `gloam_bit`
+  sprites (not the pink one), at full brightness so they show in the End.
 - Gloam Gullet: models and blockstates from `tools/gullet_model.py`, in `models/block/gloam_gullet/` (nine parts, open and
   closed, the slots' plates and the `ripple`). Textures in `textures/block/`: `gloam_gullet.png` (a copy of vanilla's
   netherite block), `gloam_gullet_slot.png`, `gloam_gullet_pool.png` (32 frames of 48x48, over all 3x3 blocks),

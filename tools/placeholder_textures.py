@@ -27,8 +27,9 @@ def hexc(value, alpha=255):
 
 
 GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
+STREAK = 0xF773DB
 
 
 # one flat colour each: the game draws a bit 1/16 of a block across, a single pixel
-for index, colour in enumerate((GLOAM[2], GLOAM[4])):
+for index, colour in enumerate((GLOAM[2], GLOAM[4], STREAK)):
     png(os.path.join(ROOT, 'particle', 'gloam_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

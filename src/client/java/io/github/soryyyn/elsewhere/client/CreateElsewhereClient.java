@@ -23,6 +23,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         DeliverToMe.register();
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_BIT,
+            io.github.soryyyn.elsewhere.client.particle.GloamBitParticle.Provider::new);
         ElsewhereTooltips.register();
         // hold W over the mod's items
         com.zurrtum.create.client.ponder.foundation.PonderIndex.addPlugin(
