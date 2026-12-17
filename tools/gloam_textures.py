@@ -121,23 +121,23 @@ def bucket(rows):
              if lava(px) else px for px in row] for row in rows]
 
 
-CLUMP = ('........xx......',
-         '.......xgcx.....',
-         '......xffax.....',
-         '....xxedbax.....',
-         '...xpecaaafxxx..',
-         '...xdpfaaebedx..',
-         '...xccogcaaacx..',
-         '....xbfdecabbbx.',
-         '...xaabddcaacngx',
-         '..xfebaaaabaffbx',
-         '.xfgfcaaeggabxx.',
-         '.xdaacaeaafdx...',
-         '.xaaaaebaaafx...',
-         '..xcbaxaaabtx...',
-         '...xxx.xcfcx....',
-         '........xxx.....')
-CLUMP_COLOURS = {'x': RAMP[0], 'a': RAMP[2], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x341E6F, 'e': 0x3D2482, 'f': 0x52309E,
+CLUMP = ('........ra......',
+         '.......agca.....',
+         '......affaa.....',
+         '....rredbaa.....',
+         '...rpecaaafraa..',
+         '...rdpfaaebeda..',
+         '...accogcaaaca..',
+         '....abfdecabbbr.',
+         '...aaabddcaacnga',
+         '..rfebaaaabaffba',
+         '.afgfcaaeggabra.',
+         '.adaacaeaafdr...',
+         '.aaaaaebaaafr...',
+         '..acbaaaaabta...',
+         '...rra.acfca....',
+         '........rrr.....')
+CLUMP_COLOURS = {'a': RAMP[0], 'r': RAMP[2], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x341E6F, 'e': 0x3D2482, 'f': 0x52309E,
                  'g': 0x6A48C4, 'p': STREAKS[0], 'n': STREAKS[1], 't': STREAKS[2], 'o': STREAKS[3]}
 
 
