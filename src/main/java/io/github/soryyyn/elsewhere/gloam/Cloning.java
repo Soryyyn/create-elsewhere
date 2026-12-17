@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
@@ -32,7 +33,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * per mob, with a {@link #POKE_DAMAGE} poke), and {@link #SAMPLES} of one kind grow gloam copies of it in a Cloning
  * Chamber fed with Gloam. The copies are the mob in gloam: its AI, half its drops, a quarter of its
  * experience, no breeding or trading; they stay copies when they split or turn into another mob, and splat when they
- * die, leaving Coagulated Gloam.
+ * die, some leaving Coagulated Gloam.
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
@@ -55,9 +56,12 @@ public final class Cloning {
     public static final AttachmentType<Boolean> GLOAM_COPY = AttachmentRegistry.create(
         CreateElsewhere.asResource("gloam_copy"),
         builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    /** Set on a copy that leaves Coagulated Gloam: the one a chamber grew, not the pieces it splits into. */
+    /** Set on a copy that can leave Coagulated Gloam: the one a chamber grew, not the pieces it splits into. */
     public static final AttachmentType<Boolean> COAGULATES = AttachmentRegistry.createPersistent(
         CreateElsewhere.asResource("coagulates"), Codec.BOOL);
+    /** The chance of Coagulated Gloam from a copy that {@link #COAGULATES}. */
+    public static final ResourceKey<LootTable> COAGULATED_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
+        CreateElsewhere.asResource("entities/coagulated_gloam"));
 
     private Cloning() {
     }
@@ -66,7 +70,7 @@ public final class Cloning {
         UseEntityCallback.EVENT.register(SamplingSyringeItem::sample);
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
-            if (entity != null && isCopy(entity))
+            if (entity != null && isCopy(entity) && !table.is(COAGULATED_LOOT))
                 halve(drops, context.getRandom());
         });
         // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy; a

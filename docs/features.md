@@ -150,10 +150,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Coagulated Gloam.** A copy a Cloning Chamber grew leaves one with its loot when it dies, unless the game rule for mob drops
+- **Coagulated Gloam.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
+  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
-  into leave none: one big slime would give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Gloam, so a copy of 250 mB gives back 50. Gloam Gullets are crafted with it.
+  into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
+  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets are crafted with it.
 
 ## Replacing the placeholder art
 

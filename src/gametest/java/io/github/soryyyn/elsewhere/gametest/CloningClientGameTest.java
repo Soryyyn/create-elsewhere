@@ -37,6 +37,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -45,6 +46,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.cubemob.Slime;
@@ -54,6 +56,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluids;
@@ -67,7 +70,8 @@ import org.slf4j.Logger;
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
  * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
  * batch comes out, waits when crowded, out of gloam or still; copies do not breed or trade, give a quarter of the
- * experience, half the drops and 1 Coagulated Gloam, however often they split. The recipes: a mechanical crafter makes
+ * experience, half the drops and at most 1 Coagulated Gloam, however often they split (half leave one, all do with the Looting III
+ * the tests kill with). The recipes: a mechanical crafter makes
  * the chamber, a mixer makes Gloam of Coagulated Gloam, sticky
  * things take slimeballs again.
  * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
@@ -287,7 +291,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 slime.snapTo(9.5, Y1, 2.5, 0, 0);
                 Cloning.markGrown(slime);
                 level.addFreshEntity(slime);
-                slime.kill(level);
+                killWithLooting(slime);
                 Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 zombie.snapTo(9.5, Y1, -2.5, 0, 0);
                 zombie.setNoAi(true);
@@ -311,7 +315,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 return small.size() >= 2 && small.stream().allMatch(Cloning::isCopy);
             }), "a copied slime splits into copies");
             server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class,
-                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(mob -> mob.kill(s.overworld())));
+                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(CloningClientGameTest::killWithLooting));
             context.waitTicks(30);
             check(server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, 2.5))) == 1,
                 "a slime and all it splits into leave 1 Coagulated Gloam: "
@@ -413,11 +417,11 @@ public class CloningClientGameTest implements FabricClientGameTest {
         Vec3 real = new Vec3(-11.5, Y1, -2.5);
         Vec3 ruled = new Vec3(-11.5, Y1, 2.5);
         server.runOnServer(s -> {
-            spawnCow(s, real).kill(s.overworld());
+            killWithLooting(spawnCow(s, real));
             Mob copy = spawnCow(s, ruled);
             Cloning.markGrown(copy);
             s.overworld().getGameRules().set(GameRules.MOB_DROPS, false, s);
-            copy.kill(s.overworld());
+            killWithLooting(copy);
             s.overworld().getGameRules().set(GameRules.MOB_DROPS, true, s);
         });
         context.waitTicks(5);
@@ -442,9 +446,20 @@ public class CloningClientGameTest implements FabricClientGameTest {
             List<Mob> infected = mobs(s, EntityTypes.ZOMBIE_VILLAGER, new AABB(real, real).inflate(1));
             check(infected.size() == 1 && Cloning.isCopy(infected.getFirst()) && coagulated(s, real) == 0,
                 "a copied villager a zombie infects leaves none yet");
-            infected.forEach(mob -> mob.kill(level));
-            check(coagulated(s, real) == 1, "it leaves 1 once it dies as a zombie: " + coagulated(s, real));
             s.setDifficulty(before, true);
+            infected.forEach(CloningClientGameTest::killWithLooting);
+            check(coagulated(s, real) == 1, "it leaves 1 once it dies as a zombie: " + coagulated(s, real));
+
+            Mob grown = spawnCow(s, ruled);
+            Cloning.markGrown(grown);
+            int plain = rolls(grown, level.damageSources().generic());
+            check(plain > 400 && plain < 600, "about half the copies leave one: " + plain + " of 1000");
+            int looting = rolls(grown, level.damageSources().mobAttack(butcher(level, 1)));
+            check(looting > 610 && looting < 790, "about 70% do with Looting I: " + looting + " of 1000");
+            int all = rolls(grown, level.damageSources().mobAttack(butcher(level, 3)));
+            check(all == 1000, "all do with Looting III: " + all + " of 1000");
+            LOGGER.info("Coagulated Gloam from 1000 copies: {}, with Looting I: {}, with Looting III: {}", plain, looting, all);
+            grown.discard();
         });
 
         for (String command : List.of(setblock(BASIN, "create:basin"), setblock(BASIN.above(2), "create:mechanical_mixer"),
@@ -468,6 +483,27 @@ public class CloningClientGameTest implements FabricClientGameTest {
         }, 400, "4 Coagulated Gloam, a Nugget of Experience and 250 mB of water mix into 200 mB of Gloam");
         check(server.computeOnServer(s -> basin(s).itemCapability.isEmpty()
             && basin(s).fluidCapability.getStack(2).isEmpty()), "nothing else is left in the basin");
+    }
+
+    private static int rolls(Mob copy, DamageSource source) {
+        List<ItemStack> drops = new ArrayList<>();
+        for (int i = 0; i < 1000; i++)
+            copy.dropFromLootTable((ServerLevel) copy.level(), source, false, Cloning.COAGULATED_LOOT, drops::add);
+        return drops.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** Looting III makes Coagulated Gloam a sure drop. */
+    private static void killWithLooting(Mob mob) {
+        ServerLevel level = (ServerLevel) mob.level();
+        mob.hurtServer(level, level.damageSources().mobAttack(butcher(level, 3)), 1000);
+    }
+
+    private static Mob butcher(ServerLevel level, int looting) {
+        Mob butcher = EntityTypes.SKELETON.create(level, EntitySpawnReason.COMMAND);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), looting);
+        butcher.setItemSlot(EquipmentSlot.MAINHAND, sword);
+        return butcher;
     }
 
     private static Mob spawnCow(MinecraftServer s, Vec3 at) {
