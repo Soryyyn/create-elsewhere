@@ -193,7 +193,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - Creative tab banner: `textures/gui/creative_banner_gloam.png`, in the Gloam palette, 162x18 (the width of the 9 item
   slots, a row high). Keep the left third calm, the title goes there. Its border, a slot-like bevel as Aeronautics'
   banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
-  drawn over it by `CreativeBanner`, in Gloam's violet (`create_elsewhere.creative_banner.gloam` in `en_us.json`).
+  drawn over it by `CreativeBanner`, in Gloam's violet, lit pink from above (`create_elsewhere.creative_banner.gloam` in
+  `en_us.json`).
 - `tools/placeholder_textures.py` writes the Gloam speck particles (`gloam_bit`), in the Gloam palette.
 
 ## Development
