@@ -36,10 +36,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
-    /** Gloam's violet, lightened: the darks of palettes/gloam.gpl can't be seen as a thin line or a speck. */
+    /** The lightest violet in palettes/gloam.gpl: the darks can't be seen as a thin line or a speck. */
     public static final int GLOAM_VIOLET = 0x6A48C4;
     /** Gloam's violets, dark to light, and two of its streaks: gloam particles pick one of these at random. */
-    public static final int[] GLOAM_PALETTE = {0x2B195B, 0x3D2482, 0x45206E, 0x52309E, GLOAM_VIOLET, 0xF773DB, 0x8BDCF7};
+    public static final int[] GLOAM_PALETTE = {0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, GLOAM_VIOLET, 0xF773DB, 0x8BDCF7};
     public static final float POKE_DAMAGE = 0.5f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
