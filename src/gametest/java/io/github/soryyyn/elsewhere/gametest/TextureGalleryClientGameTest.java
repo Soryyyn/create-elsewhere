@@ -49,8 +49,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 0 " + row + " 16 create_elsewhere:droneport[facing=south]",
                 "setblock 2 " + row + " 16 create_elsewhere:droneport[facing=south]",
                 item(4, row, "gloam_drone"),
-                // the syringes: the fourth row (z 24)
-                item(-4, row, 24, "sampling_syringe")))
+                item(-8, row, 24, "sampling_syringe"), syringe(-6, row, 24, 8), syringe(-4, row, 24, 15),
+                syringe(-2, row, 24, 23), syringe(0, row, 24, 30)))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Gloam bucket"},
@@ -58,7 +58,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {7.5, Y, 8, "Gloam flowing"},
                 {-6, row, 16, "Droneport"}, {-4, row, 16, "1/4 Gloam"}, {-2, row, 16, "1/2 Gloam"},
                 {0, row, 16, "3/4 Gloam"}, {2, row, 16, "Full"}, {4, row, 16, "Gloam Drone"},
-                {-4, row, 24, "Sampling Syringe"}})
+                {-8, row, 24, "Sampling Syringe"}, {-6, row, 24, "8 samples"}, {-4, row, 24, "15 samples"},
+                {-2, row, 24, "23 samples"}, {0, row, 24, "30 samples"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
@@ -110,8 +111,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 19.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_droneport_items");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -4.5, Y + 1.0,
-                27.8, Set.of(), 180, 14, true));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -3.5, Y + 1.0,
+                29.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
             context.runOnClient(mc -> {
@@ -132,6 +133,11 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
         return "summon minecraft:item_display " + (x + 0.5) + " " + (y + 0.5) + " " + (z + 0.5) + " {item:{id:\"create_elsewhere:" + id
             + "\",count:1},billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
             + "translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}";
+    }
+
+    private static String syringe(int x, int y, int z, int samples) {
+        return item(x, y, z, "sampling_syringe").replace("count:1}", "count:1,components:{"
+            + "\"create_elsewhere:clone_samples\":{type:\"minecraft:cow\",count:" + samples + "}}}");
     }
 
     private static void settle(ClientGameTestContext context) {

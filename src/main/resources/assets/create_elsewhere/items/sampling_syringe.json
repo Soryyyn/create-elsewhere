@@ -1,6 +1,40 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "create_elsewhere:item/sampling_syringe"
+    "type": "minecraft:range_dispatch",
+    "property": "create_elsewhere:samples",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "create_elsewhere:item/sampling_syringe_empty"
+    },
+    "entries": [
+      {
+        "threshold": 0.25,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:item/sampling_syringe_25"
+        }
+      },
+      {
+        "threshold": 0.5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:item/sampling_syringe_50"
+        }
+      },
+      {
+        "threshold": 0.75,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:item/sampling_syringe_75"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:item/sampling_syringe"
+        }
+      }
+    ]
   }
 }
