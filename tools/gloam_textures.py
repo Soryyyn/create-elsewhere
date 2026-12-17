@@ -8,8 +8,8 @@
   loop twice, so the specks come up less often.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
-- textures/item/coagulated_gloam.png: a lumpy clot with glowing edges and loose bits around it, put on a 16x16
-  grid from a picture the user generated.
+- textures/item/coagulated_gloam.png: a lumpy clot with one glowing edge and two specks, put on a 16x16 grid
+  from a picture the user generated.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -122,27 +122,27 @@ def bucket(rows):
 
 
 CLUMP = ('........ba......',
-         '.......ajca.d...',
+         '.......agca.....',
          '......affaa.....',
-         '....bdedbaa..bd.',
-         '...djecaaafbaa..',
-         '...gdjfaaebeda..',
-         '...acclgcaaaca..',
-         '.e..abfdicabbbj.',
-         'b..aaabddcaaclja',
-         '..dhebaaaabakkba',
-         '.ahlhcaaegjabca.',
-         '.adaacaeaahdb...',
-         '.aaaaaebaaahi.d.',
-         '..acbaaaaabia...',
-         '...bda.achca....',
-         '.e......bcb.....')
+         '....bdedbaa.....',
+         '...dpecaaafbaa..',
+         '...gdpfaaebeda..',
+         '...accogcaaaca..',
+         '....abfdecabbbg.',
+         '...aaabddcaacnga',
+         '..dfebaaaabaffba',
+         '.afgfcaaeggabca.',
+         '.adaacaeaafdb...',
+         '.aaaaaebaaafe...',
+         '..acbaaaaabta...',
+         '...bda.acfca....',
+         '........bcb.....')
 CLUMP_COLOURS = {'a': RAMP[0], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x45206E, 'e': 0x3D2482, 'f': 0x52309E, 'g': 0x6A48C4,
-                 'h': STREAKS[0], 'i': STREAKS[2], 'j': STREAKS[0], 'k': STREAKS[3], 'l': STREAKS[3]}
+                 'p': STREAKS[0], 'n': STREAKS[1], 't': STREAKS[2], 'o': STREAKS[3]}
 
 
 def coagulated():
-    """A lumpy clot of Gloam with glowing edges and loose bits around it."""
+    """A lumpy clot of Gloam with one glowing edge and two specks."""
     return [[(0, 0, 0, 0) if key == '.' else rgb(CLUMP_COLOURS[key]) + (255,) for key in row]
             for row in CLUMP]
 
