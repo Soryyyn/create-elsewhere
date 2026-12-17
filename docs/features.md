@@ -145,10 +145,10 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   what is below has taken it; if that is gone by then, it falls into the world. With nothing below, packages stay inside. The open pool of a Gullet that sends also takes packages that fall into it, so players can throw them and
   Weighted Ejectors can aim at it: it catches them in the air, up to 7 ticks before they land. Into a full Gullet they
   don't go, they lie on the pool. It sends a package every 2 seconds, first
-  in first out, and two a second while more than one waits. A receiver that isn't loaded is loaded for 5 seconds at a
-  time; a closed or full one is skipped, and when none has room the packages wait in the sender. One that was full when
-  it unloaded is loaded again every 30 seconds to see whether it has room. Numbers: `ElsewhereConfig.GULLET_*`. Goggles
-  show what it does or waits for, and nothing while it is just open.
+  in first out, and two a second while more than one waits. A receiver that is closed, full or not loaded is
+  skipped, and when none is left the packages wait in the sender. A Gullet never loads chunks, that is up to the
+  players: packages only move between Gullets that are both loaded. Numbers: `ElsewhereConfig.GULLET_*`. Goggles show
+  what it does or waits for, also that no receiver is loaded, and nothing while it is just open.
   Whoever holds a Gullet sees a see-through one where it would go (`GulletPreview`). It is red if it doesn't fit, with a box
   round each block that is in the way.
   Its pool is level, 1 px below the rim like an End portal in its frame. Open, the pool turns slowly, and a few specks
