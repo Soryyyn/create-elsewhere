@@ -7,6 +7,7 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.content.fluids.pump.PumpBlock;
@@ -53,6 +54,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -115,6 +117,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             testClipboard(server);
             testSharing(context, server);
             testFilters(context, server);
+            testFilterSlot(context, server);
             testPouring(context, server);
             testPump(context, server);
             testTurningWhilePumped(context, server);
@@ -419,6 +422,58 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
                 siphon(s, pos).tank().clearContent();
             tune(siphon(s, SENDER), GulletDirection.SEND);
             siphon(s, FAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
+        });
+        context.waitTicks(5);
+    }
+
+    /** The filter is on the sides of the funnel's rim too, and a click there sets it as on a Funnel. */
+    private void testFilterSlot(ClientGameTestContext context, TestServerContext server) {
+        BlockPos lying = new BlockPos(-4, Y1 + 1, 0);
+        server.runOnServer(s -> {
+            place(s.overworld(), lying, Direction.WEST);
+            siphon(s, SENDER).setFilter(ItemStack.EMPTY);
+        });
+        context.waitTicks(5);
+        clickSlot(context, server, lying.east(), Direction.UP, Items.LAVA_BUCKET);
+        server.runOnServer(s -> {
+            check(siphon(s, lying).filter().isEmpty(), "before it is opened the slot isn't there");
+            siphon(s, lying).activate();
+            tune(siphon(s, lying), GulletDirection.SEND);
+        });
+        context.waitTicks(10);
+        clickSlot(context, server, lying.east(), Direction.UP, Items.LAVA_BUCKET);
+        clickSlot(context, server, SENDER.above(), Direction.SOUTH, Items.WATER_BUCKET);
+        server.runOnServer(s -> check(siphon(s, lying).filter().is(Items.LAVA_BUCKET)
+            && siphon(s, SENDER).filter().is(Items.WATER_BUCKET), "a click on the rim sets the filter, also lying down"));
+        clickSlot(context, server, SENDER.above(), Direction.EAST, Items.COBBLESTONE);
+        clickSlot(context, server, SENDER.above(), Direction.EAST, AllItems.WRENCH);
+        server.runOnServer(s -> {
+            check(siphon(s, SENDER).filter().is(Items.WATER_BUCKET), "cobblestone and a wrench don't change it");
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            look(player(s), new Vec3(-1.3, Y1 + 1, 3), new Vec3(-1, Y1 + 1.4, 0.5));
+        });
+        context.waitTicks(15);
+        context.takeScreenshot("gloam_siphon_filter");
+        server.runOnServer(s -> look(player(s), new Vec3(1, Y1 + 0.4, 2.2), Vec3.atCenterOf(SENDER.above()).add(0, 0.3, 0.45)));
+        context.waitTicks(15);
+        context.takeScreenshot("gloam_siphon_filter_hovered");
+        server.runOnServer(s -> s.overworld().destroyBlock(lying, false));
+        context.waitTicks(5);
+    }
+
+    /** What a click of the player on the rim of the funnel at {@code entry} does on their side and on the server's. */
+    private static void clickSlot(ClientGameTestContext context, TestServerContext server, BlockPos entry, Direction side,
+        Item held) {
+        server.runOnServer(s -> {
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(held));
+            look(player(s), Vec3.atCenterOf(entry).add(0.5, 1, 2), Vec3.atCenterOf(entry));
+        });
+        context.waitTicks(5);
+        context.runOnClient(mc -> {
+            Direction mouth = mc.level.getBlockState(entry).getValue(SiphonPartBlock.FACING).getOpposite();
+            Vec3 at = Vec3.atCenterOf(entry).add(mouth.getUnitVec3().scale(5 / 16.0)).add(side.getUnitVec3().scale(0.5));
+            ValueSettingsInputHandler.onBlockActivated(mc.level, mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(at, side, entry, false));
         });
         context.waitTicks(5);
     }

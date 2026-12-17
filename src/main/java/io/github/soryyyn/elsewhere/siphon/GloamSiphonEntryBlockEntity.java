@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** Passes pipes and clipboards at a Gloam Siphon's entry on to its {@link GloamSiphonBlockEntity}. */
+/** Passes pipes, clipboards and the filter slot at a Gloam Siphon's entry on to its {@link GloamSiphonBlockEntity}. */
 public class GloamSiphonEntryBlockEntity extends SmartBlockEntity implements ClipboardCloneable {
     public GloamSiphonEntryBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.GLOAM_SIPHON_ENTRY, pos, state);
@@ -21,6 +21,7 @@ public class GloamSiphonEntryBlockEntity extends SmartBlockEntity implements Cli
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+        behaviours.add(new SiphonFilterBehaviour(this));
     }
 
     /** What the entry leads to, or null on the sides without it and while the exit isn't loaded. */
@@ -31,7 +32,7 @@ public class GloamSiphonEntryBlockEntity extends SmartBlockEntity implements Cli
         return siphon == null ? null : siphon.tank();
     }
 
-    private @Nullable GloamSiphonBlockEntity siphon() {
+    @Nullable GloamSiphonBlockEntity siphon() {
         return level == null || !level.isLoaded(SiphonPartBlock.other(worldPosition, getBlockState())) ? null
             : SiphonPartBlock.siphon(level, worldPosition, getBlockState());
     }

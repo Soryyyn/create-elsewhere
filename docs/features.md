@@ -168,7 +168,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     does nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
   - **Filter:** a bucket or anything else that holds a liquid. Each Siphon is for that one liquid: a sender takes in nothing
     else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
-    don't go in. After a change of the filter, what is already in it still comes out.
+    don't go in. It shows on the rim of the funnel as on Create's Funnels, and a click there with the bucket sets it as well
+    as the screen does (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
   - **Placing:** the spout points at the block it is placed against, sneaking turns it round, a wrench swaps the two ends.
     The exit's block keeps everything (`GloamSiphonBlockEntity`), the entry's passes pipes, clicks and goggles on to it.
     Contraptions can't move it.

@@ -363,11 +363,12 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     }
 
     /** Only something that holds a liquid can be the filter, not Create's filter items: a Siphon is for one liquid. */
-    public void setFilter(ItemStack stack) {
+    public boolean setFilter(ItemStack stack) {
         if (!stack.isEmpty() && !GenericItemEmptying.canItemBeEmptied(level, stack))
-            return;
+            return false;
         filter = FilterItemStack.of(stack.copyWithCount(1));
         settingsChanged();
+        return true;
     }
 
     boolean allows(FluidStack liquid) {
@@ -378,6 +379,11 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     public void activate() {
         active = true;
         settingsChanged();
+    }
+
+    /** Whether a bucket of Gloam has opened it, even if redstone closes it now. */
+    public boolean hasGloam() {
+        return active;
     }
 
     public Status status() {
