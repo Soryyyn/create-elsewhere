@@ -8,7 +8,8 @@
   loop twice, so the specks come up less often.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
-- textures/item/coagulated_gloam.png: a sagging, dripping cube in Gloam's ramp and two lighter violets, with specks.
+- textures/item/coagulated_gloam.png: a lumpy clot with glowing edges and loose bits around it, put on a 16x16
+  grid from a picture the user generated.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -120,30 +121,30 @@ def bucket(rows):
              if lava(px) else px for px in row] for row in rows]
 
 
-DRIPPING_CUBE = ('......oooo......',
-                 '....oottttoo....',
-                 '..oottTTttttoo..',
-                 '.ottttpTttTttto.',
-                 '.oettttttttteeo.',
-                 '.olleettttTerro.',
-                 'olllleeeteerrrro',
-                 'olplllleerrrrrro',
-                 '.oplllleerrcrro.',
-                 '.ollcllerrrrrro.',
-                 'olllcllerprrrro.',
-                 'ollolllerrrrrrro',
-                 '.oo.ollerroorrro',
-                 '....ollero..ooo.',
-                 '.....ooo..oo....',
-                 '.........oteo...')
-DRIPPING_CUBE_COLOURS = {'o': RAMP[0], 'r': RAMP[2], 'l': RAMP[3], 't': RAMP[4], 'T': 0x3D2482, 'e': 0x45206E,
-                         'p': STREAKS[0], 'c': STREAKS[2]}
+CLUMP = ('........ba......',
+         '.......ajca.d...',
+         '......affaa.....',
+         '....bdedbaa..bd.',
+         '...djecaaafbaa..',
+         '...gdjfaaebeda..',
+         '...acclgcaaaca..',
+         '.e..abfdicabbbj.',
+         'b..aaabddcaaclja',
+         '..dhebaaaabakkba',
+         '.ahlhcaaegjabca.',
+         '.adaacaeaahdb...',
+         '.aaaaaebaaahi.d.',
+         '..acbaaaaabia...',
+         '...bda.achca....',
+         '.e......bcb.....')
+CLUMP_COLOURS = {'a': 0x110825, 'b': 0x260D4C, 'c': 0x411376, 'd': 0x4E1788, 'e': 0x621BA2, 'f': 0x7B1CB6,
+                 'g': 0xC530ED, 'h': 0xD340F1, 'i': 0x58C7EB, 'j': 0xF77CDE, 'k': 0xF78A90, 'l': 0xFEC4C6}
 
 
 def coagulated():
-    """A cube of Gloam that sags and drips, with a few specks of streak colour."""
-    return [[(0, 0, 0, 0) if key == '.' else rgb(DRIPPING_CUBE_COLOURS[key]) + (255,) for key in row]
-            for row in DRIPPING_CUBE]
+    """A lumpy clot of Gloam with glowing edges and loose bits around it."""
+    return [[(0, 0, 0, 0) if key == '.' else rgb(CLUMP_COLOURS[key]) + (255,) for key in row]
+            for row in CLUMP]
 
 
 def main():
