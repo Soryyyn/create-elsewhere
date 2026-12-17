@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.gloam;
 
 import com.mojang.serialization.Codec;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -26,7 +25,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
@@ -86,9 +84,6 @@ public final class Cloning {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isCopy(entity))
                 splat(entity, 48, SoundEvents.SLIME_DEATH);
-            if (coagulates(entity) && entity.level() instanceof ServerLevel level
-                && level.getGameRules().get(GameRules.MOB_DROPS))
-                entity.spawnAtLocation(level, ElsewhereItems.COAGULATED_GLOAM);
         });
     }
 

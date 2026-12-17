@@ -37,6 +37,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ConversionParams;
@@ -289,6 +290,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 slime.kill(level);
                 Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 zombie.snapTo(9.5, Y1, -2.5, 0, 0);
+                zombie.setNoAi(true);
                 Cloning.markGrown(zombie);
                 level.addFreshEntity(zombie);
                 Mob drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, true),
@@ -422,6 +424,27 @@ public class CloningClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(coagulated(s, real) == 0, "a real cow leaves none");
             check(coagulated(s, ruled) == 0, "without mob drops a copy leaves none");
+
+            ServerLevel level = s.overworld();
+            Difficulty before = level.getDifficulty();
+            s.setDifficulty(Difficulty.HARD, true);
+            Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            zombie.snapTo(real.x, real.y, real.z, 0, 0);
+            zombie.setNoAi(true);
+            level.addFreshEntity(zombie);
+            Mob villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            villager.snapTo(real.x, real.y, real.z, 0, 0);
+            villager.setNoAi(true);
+            Cloning.markGrown(villager);
+            level.addFreshEntity(villager);
+            villager.hurtServer(level, level.damageSources().mobAttack(zombie), 1000);
+            zombie.discard();
+            List<Mob> infected = mobs(s, EntityTypes.ZOMBIE_VILLAGER, new AABB(real, real).inflate(1));
+            check(infected.size() == 1 && Cloning.isCopy(infected.getFirst()) && coagulated(s, real) == 0,
+                "a copied villager a zombie infects leaves none yet");
+            infected.forEach(mob -> mob.kill(level));
+            check(coagulated(s, real) == 1, "it leaves 1 once it dies as a zombie: " + coagulated(s, real));
+            s.setDifficulty(before, true);
         });
 
         for (String command : List.of(setblock(BASIN, "create:basin"), setblock(BASIN.above(2), "create:mechanical_mixer"),

@@ -150,8 +150,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Coagulated Gloam.** A copy a Cloning Chamber grew leaves one when it dies, whatever kills it, unless the game rule
-  for mob drops is off (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
+- **Coagulated Gloam.** A copy a Cloning Chamber grew leaves one with its loot when it dies, unless the game rule for mob drops
+  is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime would give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
   200 mB of Gloam, so a copy of 250 mB gives back 50. Gloam Gullets are crafted with it.
 
@@ -182,7 +182,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool. Coagulated Gloam:
-  `textures/item/coagulated_gloam.png`, a pile of small cubes in the Gloam palette, by the same tool.
+  `textures/item/coagulated_gloam.png`, four uneven cubes in the Gloam palette, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`

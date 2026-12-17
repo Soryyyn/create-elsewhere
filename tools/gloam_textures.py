@@ -8,7 +8,7 @@
   loop twice, so the specks come up less often.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
-- textures/item/coagulated_gloam.png: a pile of small cubes in Gloam's ramp and three lighter violets, with specks.
+- textures/item/coagulated_gloam.png: four uneven cubes in Gloam's ramp and three lighter violets, with specks.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -120,29 +120,45 @@ def bucket(rows):
              if lava(px) else px for px in row] for row in rows]
 
 
-CUBE_FROM_A_CORNER = ('..tt..',
-                      'etttte',
-                      'letter',
-                      'lleerr',
-                      'lllrrr',
-                      '.llrr.')
-LEFT_TOP_LIGHTNESS_BACK_TO_FRONT = ((1, 5, 0), (9, 5, 0), (5, 4, 1), (0, 9, 1), (10, 9, 0),
-                                    (5, 10, 1), (3, 6, 2), (8, 6, 1), (5, 1, 2))
+BIG_CUBE = ('...tt...',
+            '.tttttt.',
+            'etttttte',
+            'leettter',
+            'lllererr',
+            'llllrrrr',
+            'llllrrrr',
+            '.lllrrr.',
+            '...lr...')
+TURNED_CUBE = ('.ttttt',
+               'tttttr',
+               'eeeerr',
+               'llllrr',
+               'llllrr',
+               'llllr.')
+TILTED_CUBE = ('..tt.',
+               'ettte',
+               'lleer',
+               'lllrr',
+               '.lrr.')
+CRUMB = ('.tt.',
+         'ette',
+         'llrr',
+         '.lr.')
+SHAPE_LEFT_TOP_LIGHTNESS = ((BIG_CUBE, 0, 3, 1), (TURNED_CUBE, 9, 8, 0), (TILTED_CUBE, 9, 4, 2), (CRUMB, 5, 11, 2))
 
 
 def coagulated():
-    """A pile of small cubes of Gloam, a few with a pixel of streak colour."""
+    """A few uneven cubes of Gloam, lying about, each with a pixel of streak colour."""
     shades = [RAMP[0], RAMP[2], RAMP[3], RAMP[4], 0x45206E, 0x52309E, 0x6A48C4]
     right, left_side, top_side, edge = 0, 1, 3, 4
     tone = {'r': right, 'l': left_side, 't': top_side, 'e': edge}
     out = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
-    for n, (left, top, light) in enumerate(LEFT_TOP_LIGHTNESS_BACK_TO_FRONT):
-        for y, row in enumerate(CUBE_FROM_A_CORNER):
+    for (shape, left, top, light), streak in zip(SHAPE_LEFT_TOP_LIGHTNESS, STREAKS):
+        for y, row in enumerate(shape):
             for x, kind in enumerate(row):
                 if kind != '.':
                     out[top + y][left + x] = rgb(shades[tone[kind] + light]) + (255,)
-        if n % 3 == 2:
-            out[top + 1][left + 2] = rgb(STREAKS[n // 3]) + (255,)
+        out[top + 1][left + 2] = rgb(streak) + (255,)
     return out
 
 
