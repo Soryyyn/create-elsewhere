@@ -30,7 +30,7 @@ public final class ElsewhereBlocks {
     /** Grows gloam copies of a mob from Gloam, turned by a shaft below. */
     public static final io.github.soryyyn.elsewhere.gloam.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
         io.github.soryyyn.elsewhere.gloam.CloningChamberBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_GREEN)
+            .mapColor(MapColor.COLOR_PURPLE)
             .sound(SoundType.METAL)
             .strength(3.0F)
             .requiresCorrectToolForDrops()

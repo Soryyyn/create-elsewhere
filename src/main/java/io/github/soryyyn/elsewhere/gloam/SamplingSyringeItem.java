@@ -1,9 +1,9 @@
 package io.github.soryyyn.elsewhere.gloam;
 
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * {@link Cloning#SAMPLES}; its bar fills as it goes. A full one goes into a Cloning Chamber, which empties it.
  */
 public class SamplingSyringeItem extends Item {
-    private static final int BAR_COLOR = 0x6A48C4;
+    private static final int BAR_COLOR = Cloning.GLOAM_VIOLET;
 
     public SamplingSyringeItem(Properties properties) {
         super(properties.stacksTo(1));
@@ -105,7 +105,7 @@ public class SamplingSyringeItem extends Item {
             Cloning.SAMPLES));
         server.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SLIME_SQUISH_SMALL,
             SoundSource.PLAYERS, 0.8f, 1.4f);
-        server.sendParticles(ParticleTypes.ITEM_SLIME, mob.getX(), mob.getY(0.5), mob.getZ(), 6, 0.2, 0.3, 0.2, 0.05);
+        server.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, mob.getX(), mob.getY(0.5), mob.getZ(), 12, 0.2, 0.3, 0.2, 0.05);
         mob.hurtServer(server, Cloning.poke(server, player), Cloning.POKE_DAMAGE);
         return InteractionResult.SUCCESS;
     }

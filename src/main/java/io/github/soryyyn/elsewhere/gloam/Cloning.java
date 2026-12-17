@@ -2,13 +2,13 @@ package io.github.soryyyn.elsewhere.gloam;
 
 import com.mojang.serialization.Codec;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
@@ -35,8 +35,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
-    /** The gloam palette (palettes/gloam.gpl), dark to light: gloam particles pick one of these at random. */
-    public static final int[] GLOAM_PALETTE = {0x2B6A4A, 0x438950, 0x5BA755, 0x69B66B, 0x76C481, 0xA7DAB6, 0xC5ECD9};
+    /** Gloam's violet, lightened: the darks of palettes/gloam.gpl can't be seen as a thin line or a speck. */
+    public static final int GLOAM_VIOLET = 0x6A48C4;
+    /** Gloam's violets, dark to light, and two of its streaks: gloam particles pick one of these at random. */
+    public static final int[] GLOAM_PALETTE = {0x2B195B, 0x3D2482, 0x45206E, 0x52309E, GLOAM_VIOLET, 0xF773DB, 0x8BDCF7};
     public static final float POKE_DAMAGE = 0.5f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
@@ -71,11 +73,11 @@ public final class Cloning {
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken > 0 && entity.isAlive() && isCopy(entity))
-                splat(entity, 4, SoundEvents.SLIME_HURT_SMALL);
+                splat(entity, 10, SoundEvents.SLIME_HURT_SMALL);
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isCopy(entity))
-                splat(entity, 24, SoundEvents.SLIME_DEATH);
+                splat(entity, 48, SoundEvents.SLIME_DEATH);
         });
     }
 
@@ -85,7 +87,7 @@ public final class Cloning {
             return;
         float width = entity.getBbWidth();
         float height = entity.getBbHeight();
-        level.sendParticles(ParticleTypes.ITEM_SLIME, entity.getX(), entity.getY(0.5), entity.getZ(), bits,
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, entity.getX(), entity.getY(0.5), entity.getZ(), bits,
             width * 0.35, height * 0.3, width * 0.35, 0.1);
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundSource(), 0.6f,
             1.1f + level.getRandom().nextFloat() * 0.2f);
