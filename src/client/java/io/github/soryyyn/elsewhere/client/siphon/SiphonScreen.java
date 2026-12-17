@@ -20,11 +20,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
-/** A Gloam Siphon's screen: the two items it is linked by, whether it sends or receives, and who gets the liquid. */
+/** A Gloam Siphon's screen: the two items it is linked by, its filter, whether it sends or receives, and who gets the liquid. */
 public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
     private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_siphon.png");
     private static final int WIDTH = 178, HEIGHT = SiphonMenu.INVENTORY_Y + 82;
-    private static final int LABEL_Y = 25, BUTTON_Y = 34, DIRECTION_X = 66, SPLIT_X = 124;
+    private static final int LABEL_Y = 25, BUTTON_Y = 34, DIRECTION_X = 90, SPLIT_X = 131;
     private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
     private static final GulletDirection[] DIRECTIONS = {GulletDirection.SEND, GulletDirection.RECEIVE};
     private static final GulletSplit[] SPLITS = {GulletSplit.ROUND_ROBIN, GulletSplit.NEAREST};
@@ -76,13 +76,14 @@ public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
             Component status = SiphonNames.brief(siphon.status());
             graphics.text(font, status, statusX(status), titleLabelY, 0xFFFFFFFF, false);
         }
-        label(graphics, "link", titleLabelX, LABEL);
-        label(graphics, "mode", DIRECTION_X, LABEL);
-        label(graphics, "split", SPLIT_X, sends() ? LABEL : FAINT);
+        label(graphics, "gullet.link", titleLabelX, LABEL);
+        label(graphics, "siphon.filter", SiphonMenu.FILTER_X - 1, LABEL);
+        label(graphics, "gullet.mode", DIRECTION_X, LABEL);
+        label(graphics, "gullet.split", SPLIT_X, sends() ? LABEL : FAINT);
     }
 
     private void label(GuiGraphicsExtractor graphics, String key, int x, int colour) {
-        graphics.text(font, Component.translatable("create_elsewhere.gullet." + key), x, LABEL_Y, colour, false);
+        graphics.text(font, Component.translatable("create_elsewhere." + key), x, LABEL_Y, colour, false);
     }
 
     private int statusX(Component status) {
@@ -98,7 +99,12 @@ public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
             if (isHovering(x, titleLabelY, WIDTH - 10 - x, 8, mx, my))
                 tooltip(graphics, mx, my, SiphonNames.status(siphon.status()));
         }
-        if (hoveredSlot != null && LinkMenu.isLink(hoveredSlot) && !hoveredSlot.hasItem())
+        if (hoveredSlot == null || !LinkMenu.isLink(hoveredSlot) || hoveredSlot.hasItem())
+            return;
+        if (hoveredSlot.index == SiphonMenu.FILTER)
+            tooltip(graphics, mx, my, Component.translatable("create_elsewhere.siphon.filter"), tip("filter.items"),
+                tip("link.empty"));
+        else
             tooltip(graphics, mx, my, Component.translatable("create_elsewhere.gullet.link"), tip("link.items"),
                 tip("link.empty"));
     }

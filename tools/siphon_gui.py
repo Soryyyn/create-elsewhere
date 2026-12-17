@@ -15,5 +15,6 @@ if __name__ == '__main__':
     gui.panel(178, 150, [8, 25])
     for i in range(2):
         gui.well(10 + 19 * i, 34, gui.BRIGHT)
+    gui.well(55, 34, gui.BRIGHT)
     gui.inventory(67)
     png(os.path.join(gui.TEXTURES, 'gui', 'gloam_siphon.png'), gui.img)

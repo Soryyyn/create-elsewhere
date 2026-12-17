@@ -60,7 +60,7 @@ public class SiphonTank extends FluidTank implements SidedFluidInventory {
 
     @Override
     public boolean canInsert(int slot, FluidStack stack, @Nullable Direction side) {
-        return siphon.sends() && side == siphon.facing().getOpposite();
+        return siphon.sends() && side == siphon.facing().getOpposite() && siphon.allows(stack);
     }
 
     @Override

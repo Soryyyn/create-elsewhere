@@ -3,13 +3,15 @@ package io.github.soryyyn.elsewhere.siphon;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
+import com.zurrtum.create.content.fluids.transfer.GenericItemEmptying;
+import com.zurrtum.create.content.logistics.filter.FilterItemStack;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
-import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.gullet.GulletDirection;
+import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
 import io.github.soryyyn.elsewhere.gullet.GulletFrequencyBehaviour;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
@@ -52,17 +54,18 @@ import org.jspecify.annotations.Nullable;
 public class GloamSiphonBlockEntity extends SmartBlockEntity implements ExtendedMenuProvider<BlockPos>,
     ClipboardCloneable {
     /**
-     * What it is doing, for the goggles. The first two mean it is closed. From {@link #NO_RECEIVER} on liquid waits in it;
+     * What it is doing, for the goggles. The first two mean it is closed. From {@link #NO_RECEIVER} on liquid waits in it:
      * for a sender the last reason that applies to any of its receivers is shown.
      */
     public enum Status {
-        NO_GLOAM, POWERED, UNSET, IDLE, FLOWING, NO_RECEIVER, NOT_LOADED, OTHER_LIQUID, FULL, NO_OUTLET, OUTLET_FULL;
+        NO_GLOAM, POWERED, UNSET, NO_FILTER, IDLE, FLOWING, NO_RECEIVER, NOT_WANTED, NOT_LOADED, OTHER_LIQUID, FULL,
+        NO_OUTLET, OUTLET_FULL;
 
         public boolean isOpen() {
             return ordinal() >= UNSET.ordinal();
         }
 
-        /** Open, and it has the items it is linked by. */
+        /** Open, and it has the items it is linked by and a filter. */
         public boolean works() {
             return ordinal() >= IDLE.ordinal();
         }
@@ -77,6 +80,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     private GulletFrequencyBehaviour frequency;
     private GulletDirection direction = GulletDirection.SEND;
     private GulletSplit split = GulletSplit.ROUND_ROBIN;
+    /** An item with the one liquid that goes in. What is in already comes out, whatever the filter says. */
+    private FilterItemStack filter = FilterItemStack.empty();
     private boolean active;
 
     private Status status = Status.NO_GLOAM;
@@ -87,6 +92,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     private int receivers;
     private @Nullable GlobalPos lastReceiver;
     private boolean powered, syncPending;
+    /** For a receiver: how many senders asked for room in this tick and in the one before, and the room there was. */
+    private int askedTick, askedNow, askedBefore, room;
 
     /** The liquid that went through it last, also while the tank is empty. */
     private FluidStack passing = FluidStack.EMPTY;
@@ -143,7 +150,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
             waits = Status.IDLE;
         else if (--untilTry <= 0) {
             waits = direction.sends() ? send(server) : pour();
-            untilTry = waits == Status.IDLE ? 0 : ElsewhereConfig.SIPHON_RETRY_TICKS;
+            // a full receiver shares its room among those that ask in the same tick
+            untilTry = waits == Status.IDLE || waits == Status.FULL ? 0 : ElsewhereConfig.SIPHON_RETRY_TICKS;
         }
         lastAmount = tank.amount();
         sinceFlow++;
@@ -160,13 +168,17 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         for (GlobalPos pos : split.order(directory.receivers(channel()), here, lastReceiver, new Random())) {
             if (left <= 0)
                 break;
-            if (!isLoaded(server, pos)) {
+            if (!GulletDirectory.isLoaded(server.getServer(), pos)) {
                 why = worse(why, Status.NOT_LOADED);
                 continue;
             }
             if (!(server.getServer().getLevel(pos.dimension()).getBlockEntity(pos.pos())
                 instanceof GloamSiphonBlockEntity receiver)) {
                 directory.remove(pos);
+                continue;
+            }
+            if (!receiver.allows(tank.getFluid())) {
+                why = worse(why, Status.NOT_WANTED);
                 continue;
             }
             int went = receiver.receive(tank.getFluid(), left, channel());
@@ -188,20 +200,35 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return a.compareTo(b) > 0 ? a : b;
     }
 
-    /** Whether the Siphon at {@code pos} runs. Nothing here loads it: keeping it loaded is up to the players. */
-    private static boolean isLoaded(ServerLevel server, GlobalPos pos) {
-        ServerLevel there = server.getServer().getLevel(pos.dimension());
-        return there != null && there.shouldTickBlocksAt(pos.pos()) && GloamGulletBlockEntity.isReady(there, pos);
+    /** Whether the Siphon at {@code pos} could get what this one holds or, while it is empty, the liquid of its filter. */
+    private boolean reaches(ServerLevel server, GlobalPos pos) {
+        if (!GulletDirectory.isLoaded(server.getServer(), pos) || !(server.getServer().getLevel(pos.dimension()).getBlockEntity(pos.pos())
+            instanceof GloamSiphonBlockEntity receiver))
+            return false;
+        return receiver.allows(tank.isEmpty() ? filter.fluid(level) : tank.getFluid());
     }
 
     /** Takes what fits of a liquid sent on {@code channel}; returns how much that was. */
     private int receive(FluidStack liquid, int most, GulletChannel channel) {
-        if (!receives() || !channel.equals(channel()))
+        if (!receives() || !channel.equals(channel()) || tank.holdsOther(liquid))
             return 0;
-        int went = tank.fill(liquid, most);
+        int went = tank.fill(liquid, Math.min(most, share()));
         if (went > 0)
             flows(liquid);
         return went;
+    }
+
+    /** An even part of its room for each sender that asks, so that the first one doesn't take it all every tick. */
+    private int share() {
+        int now = level.getServer().getTickCount();
+        if (now != askedTick) {
+            askedBefore = now == askedTick + 1 ? askedNow : 0;
+            askedNow = 0;
+            askedTick = now;
+            room = tank.getMaxAmountPerStack() - tank.amount();
+        }
+        askedNow++;
+        return Mth.positiveCeilDiv(room, Math.max(askedBefore, askedNow));
     }
 
     /** Pours out of the exit, if something there takes it. */
@@ -235,6 +262,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
             setStatus(Status.POWERED);
         else if (channel().isEmpty())
             setStatus(Status.UNSET);
+        else if (filter.isEmpty())
+            setStatus(Status.NO_FILTER);
         else if (!status.works())
             setStatus(Status.IDLE);
     }
@@ -327,6 +356,22 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         if (split != GulletSplit.RANDOM)
             this.split = split;
         settingsChanged();
+    }
+
+    public ItemStack filter() {
+        return filter.item();
+    }
+
+    /** Only something that holds a liquid can be the filter, not Create's filter items: a Siphon is for one liquid. */
+    public void setFilter(ItemStack stack) {
+        if (!stack.isEmpty() && !GenericItemEmptying.canItemBeEmptied(level, stack))
+            return;
+        filter = FilterItemStack.of(stack.copyWithCount(1));
+        settingsChanged();
+    }
+
+    boolean allows(FluidStack liquid) {
+        return !filter.isEmpty() && filter.test(level, liquid);
     }
 
     /** What a bucket of Gloam does: from now on it opens. */
@@ -428,11 +473,13 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     private void writeSettings(ValueOutput view) {
         view.putBoolean("Receives", direction.receives());
         view.putBoolean("NearestFirst", split == GulletSplit.NEAREST);
+        view.store("Filter", FilterItemStack.CODEC, filter);
     }
 
     private void readSettings(ValueInput view) {
         direction = view.getBooleanOr("Receives", false) ? GulletDirection.RECEIVE : GulletDirection.SEND;
         split = view.getBooleanOr("NearestFirst", false) ? GulletSplit.NEAREST : GulletSplit.ROUND_ROBIN;
+        filter = view.read("Filter", FilterItemStack.CODEC).orElseGet(FilterItemStack::empty);
     }
 
     void contentsChanged() {
@@ -454,7 +501,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
             return;
         SiphonDirectory directory = SiphonDirectory.get(server.getServer());
         directory.update(new SiphonDirectory.Entry(globalPos(), channel(), receives()));
-        int now = sends() ? (int) directory.receivers(channel()).stream().filter(pos -> isLoaded(server, pos)).count() : 0;
+        int now = sends() ? (int) directory.receivers(channel()).stream().filter(pos -> reaches(server, pos)).count() : 0;
         if (now != receivers) {
             receivers = now;
             syncPending = true;

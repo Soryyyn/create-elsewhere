@@ -89,7 +89,7 @@ public class GulletDirectory extends SavedData {
      * Whether the chunk ticks and those next to it are there too: taking a package in looks at the blocks around, and the
      * server would wait for a chunk that is still loading.
      */
-    static boolean isLoaded(MinecraftServer server, GlobalPos pos) {
+    public static boolean isLoaded(MinecraftServer server, GlobalPos pos) {
         ServerLevel level = server.getLevel(pos.dimension());
         return level != null && level.getChunkSource().isPositionTicking(ChunkPos.pack(pos.pos()));
     }

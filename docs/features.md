@@ -164,16 +164,19 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Gloam Siphon.** A Gloam Gullet for liquids, one block wide and two long, in any of the six directions: liquid goes into
   the funnel and comes out of the spout of another one, in any dimension (package `siphon`).
   - **Opening and linking:** a bucket of Gloam opens it for good, a redstone signal at either half closes it. A click opens its
-    screen: the two items, send or receive, and round robin or nearest first. There is no address, so without items it does
-    nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
+    screen: the two items, the filter, send or receive, and round robin or nearest first. Without the items or the filter it
+    does nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
+  - **Filter:** a bucket or anything else that holds a liquid. Each Siphon is for that one liquid: a sender takes in nothing
+    else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
+    don't go in. After a change of the filter, what is already in it still comes out.
   - **Placing:** the spout points at the block it is placed against, sneaking turns it round, a wrench swaps the two ends.
     The exit's block keeps everything (`GloamSiphonBlockEntity`), the entry's passes pipes, clicks and goggles on to it.
     Contraptions can't move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
-    a Mechanical Pump at 256 RPM. A receiver pours out of its spout into the first block within 4 that takes liquids
+    a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out of its spout into the first block within 4 that takes liquids
     (`SiphonOutlet`), or a pump pulls it out. Nothing spills into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
-  - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else
-    or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
+  - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else,
+    don't let it in or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
   - **Look:** open and idle, a few specks of Gloam go in at the funnel and out at the spout. While liquid passes, a column
     of it gets darker towards the Gloam, or clears up coming out, with rings on the Gloam and droplets. All of it is drawn
     in code (`GloamSiphonRenderer`, `SiphonSpecks`): particles can't follow a Siphon that lies down.

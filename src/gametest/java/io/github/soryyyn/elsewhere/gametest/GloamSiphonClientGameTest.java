@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.contraption.BlockMovementChecks;
@@ -23,8 +24,9 @@ import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
-import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
+import io.github.soryyyn.elsewhere.siphon.SiphonMenu;
 import io.github.soryyyn.elsewhere.siphon.SiphonPartBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +55,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -111,9 +114,11 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             testOpening(context, server);
             testClipboard(server);
             testSharing(context, server);
+            testFilters(context, server);
             testPouring(context, server);
             testPump(context, server);
             testTurningWhilePumped(context, server);
+            testManySenders(context, server);
             testOtherDimensions(context, server);
             testScreen(context, server);
         }
@@ -249,12 +254,14 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             GloamSiphonBlockEntity from = siphon(s, SENDER), to = siphon(s, NEAR);
             from.setMode(GulletDirection.SEND, GulletSplit.NEAREST);
             to.frequency().setFrequency(true, new ItemStack(Items.CLOCK));
+            to.setFilter(new ItemStack(Items.LAVA_BUCKET));
             TagValueOutput copied = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, s.registryAccess());
             clipboard(s, SENDER.above()).writeToClipboard(copied, Direction.NORTH);
             clipboard(s, NEAR.above()).readFromClipboard(TagValueInput.create(ProblemReporter.DISCARDING,
                 s.registryAccess(), copied.buildResult()), player(s), Direction.NORTH, false);
             check(to.channel().equals(from.channel()) && to.direction() == GulletDirection.SEND
-                && to.split() == GulletSplit.NEAREST, "a clipboard copies its link and modes: " + to.direction() + ", " + to.split());
+                && to.split() == GulletSplit.NEAREST && to.filter().is(Items.WATER_BUCKET),
+                "a clipboard copies its link, filter and modes: " + to.direction() + ", " + to.split());
             tune(from, GulletDirection.SEND);
             tune(to, GulletDirection.RECEIVE);
         });
@@ -295,6 +302,19 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             check(sender.status() == Status.UNSET && s.overworld().getBlockState(SENDER.above()).getValue(SiphonPartBlock.OPEN),
                 "a bucket of Gloam opens both halves, but it needs items: " + sender.status());
             check(pumpIn(s, 100) == 0, "without items it takes in nothing");
+            tune(sender, GulletDirection.SEND);
+            sender.setFilter(ItemStack.EMPTY);
+        });
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            GloamSiphonBlockEntity sender = siphon(s, SENDER);
+            check(sender.status() == Status.NO_FILTER && pumpIn(s, 100) == 0, "nor without a filter: " + sender.status());
+            ItemStack list = new ItemStack(AllItems.FILTER);
+            list.set(AllDataComponents.FILTER_ITEMS,
+                ItemContainerContents.fromItems(List.of(new ItemStack(Items.WATER_BUCKET))));
+            for (ItemStack stack : List.of(new ItemStack(Items.COBBLESTONE), new ItemStack(Items.BUCKET), list))
+                sender.setFilter(stack);
+            check(sender.filter().isEmpty(), "what holds no liquid can't be one, nor can a List Filter");
             tune(sender, GulletDirection.SEND);
             tune(siphon(s, NEAR), GulletDirection.RECEIVE);
             tune(siphon(s, FAR), GulletDirection.RECEIVE);
@@ -365,6 +385,66 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             for (BlockPos pos : List.of(SENDER, NEAR, FAR))
                 siphon(s, pos).tank().clearContent();
             tune(siphon(s, NEAR), GulletDirection.RECEIVE);
+        });
+        context.waitTicks(5);
+    }
+
+    /** Several liquids on one link: each goes where the filter lets it in. */
+    private void testFilters(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            tune(siphon(s, SENDER), GulletDirection.SEND);
+            tune(siphon(s, FAR), GulletDirection.RECEIVE);
+            siphon(s, FAR).setFilter(new ItemStack(Items.LAVA_BUCKET));
+            check(pumpIn(s, Fluids.LAVA, 500) == 0 && pumpIn(s, 500) == 500, "a sender only takes in what its filter lets in");
+        });
+        context.waitTicks(10);
+        server.runOnServer(s -> {
+            check(held(s, NEAR) == 500 && held(s, FAR) == 0 && siphon(s, SENDER).receivers() == 1,
+                "water goes to the one for water, the only one it reaches: " + siphon(s, SENDER).receivers());
+            siphon(s, SENDER).setFilter(new ItemStack(Items.LAVA_BUCKET));
+            pumpIn(s, Fluids.LAVA, 500);
+        });
+        context.waitTicks(10);
+        server.runOnServer(s -> {
+            check(held(s, FAR) == 500 && held(s, NEAR) == 500 && siphon(s, FAR).tank().getFluid().isOf(Fluids.LAVA),
+                "lava goes to the one for lava on the same link");
+            siphon(s, SENDER).setFilter(new ItemStack(ElsewhereFluids.GLOAM_BUCKET));
+            pumpIn(s, ElsewhereFluids.GLOAM, 500);
+        });
+        context.waitTicks(30);
+        server.runOnServer(s -> {
+            check(held(s, SENDER) == 500 && siphon(s, SENDER).status() == Status.NOT_WANTED
+                && siphon(s, SENDER).receivers() == 0, "Gloam waits, as nobody lets it in: " + siphon(s, SENDER).status());
+            for (BlockPos pos : List.of(SENDER, NEAR, FAR))
+                siphon(s, pos).tank().clearContent();
+            tune(siphon(s, SENDER), GulletDirection.SEND);
+            siphon(s, FAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
+        });
+        context.waitTicks(5);
+    }
+
+    /** Two senders to one full receiver: both get their part of what it can still take. */
+    private void testManySenders(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            tune(siphon(s, FAR), GulletDirection.RECEIVE);
+            tune(siphon(s, LYING), GulletDirection.SEND);
+            for (BlockPos pos : List.of(SENDER, LYING, FAR))
+                siphon(s, pos).tank().setFluid(water(4000));
+            s.overworld().removeBlock(FAR.below(2), false);
+        });
+        context.waitTicks(20);
+        for (int i = 0; i < 40; i++) {
+            server.runOnServer(s -> siphon(s, FAR).tank().setFluid(water(held(s, FAR) - 128)));
+            context.waitTicks(1);
+        }
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            int one = 4000 - held(s, SENDER), other = 4000 - held(s, LYING);
+            check(one + other == 40 * 128 && held(s, FAR) == 4000, "they fill it again: " + (one + other) + " mB");
+            check(Math.abs(one - other) <= 256, "and take turns: " + one + " and " + other);
+            for (BlockPos pos : List.of(SENDER, LYING, FAR))
+                siphon(s, pos).tank().clearContent();
+            siphon(s, FAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
         });
         context.waitTicks(5);
     }
@@ -504,6 +584,8 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 there(s, dimension).activate();
                 tune(there(s, dimension), GulletDirection.RECEIVE);
+                there(s, dimension).setFilter(new ItemStack(fluid.getBucket()));
+                siphon(s, SENDER).setFilter(new ItemStack(fluid.getBucket()));
             });
             context.waitTicks(5);
             server.runCommand(in + "forceload remove all");
@@ -519,7 +601,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 FluidStack there = there(s, dimension).tank().getFluid();
                 check(there.isOf(fluid) && there.getAmount() == 3000 * GloamTank.MB, name + ": all of it: " + there);
-                tune(siphon(s, SENDER), GulletDirection.RECEIVE);
+                siphon(s, SENDER).setMode(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
                 there(s, dimension).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
             });
             waitUntil(context, server, s -> held(s, SENDER) == 3000 && there(s, dimension).tank().isEmpty(), 60,
@@ -539,9 +621,12 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             siphon(s, SENDER).frequency().setFrequency(true, ItemStack.EMPTY);
             siphon(s, SENDER).frequency().setFrequency(false, ItemStack.EMPTY);
+            siphon(s, SENDER).setFilter(ItemStack.EMPTY);
             player(s).getInventory().clearContent();
             player(s).getInventory().setItem(9, new ItemStack(Items.ENDER_PEARL, 16));
             player(s).getInventory().setItem(10, new ItemStack(Items.AMETHYST_SHARD, 16));
+            player(s).getInventory().setItem(11, new ItemStack(Items.COBBLESTONE));
+            player(s).getInventory().setItem(12, new ItemStack(Items.WATER_BUCKET));
             look(player(s), new Vec3(0.5, Y1, 3), Vec3.atCenterOf(SENDER));
         });
         context.waitTicks(5);
@@ -549,9 +634,18 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof SiphonScreen), "a click on its entry opens the screen");
         for (int i = 0; i < 2; i++) {
-            click(context, 2 + i, ContainerInput.PICKUP);
+            click(context, 3 + i, ContainerInput.PICKUP);
             click(context, i, ContainerInput.PICKUP);
-            click(context, 2 + i, ContainerInput.PICKUP);
+            click(context, 3 + i, ContainerInput.PICKUP);
+        }
+        for (int i = 0; i < 2; i++) {
+            click(context, 5 + i, ContainerInput.PICKUP);
+            click(context, SiphonMenu.FILTER, ContainerInput.PICKUP);
+            click(context, 5 + i, ContainerInput.PICKUP);
+            context.waitTicks(5);
+            String shown = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(SiphonMenu.FILTER).getItem()
+                .getItem().toString());
+            check(shown.equals(i == 0 ? "minecraft:air" : "minecraft:water_bucket"), "the filter slot shows " + shown);
         }
         press(context, "Nearest first");
         context.runOnClient(mc -> mc.gui.toastManager().clear());
@@ -562,6 +656,8 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             check(siphon.channel().first().getStack().is(Items.ENDER_PEARL) && siphon.channel().last().getStack()
                 .is(Items.AMETHYST_SHARD) && player(s).getInventory().countItem(Items.ENDER_PEARL) == 16,
                 "two clicks link it, and the player keeps the items");
+            check(siphon.filter().is(Items.WATER_BUCKET) && player(s).getInventory().countItem(Items.WATER_BUCKET) == 1,
+                "another sets its filter, and the player keeps the bucket");
             check(siphon.direction() == GulletDirection.RECEIVE && siphon.split() == GulletSplit.NEAREST,
                 "the buttons set its modes: " + siphon.direction() + ", " + siphon.split());
         });
@@ -608,6 +704,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
     private static void tune(GloamSiphonBlockEntity siphon, GulletDirection direction) {
         siphon.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
         siphon.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
+        siphon.setFilter(new ItemStack(Items.WATER_BUCKET));
         siphon.setMode(direction, GulletSplit.ROUND_ROBIN);
     }
 
