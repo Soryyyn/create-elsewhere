@@ -20,29 +20,29 @@ final class AbyssalPulleyScenes {
     }
 
     /**
-     * abyssal_pulley: the edge of an End island, its top at y 5, with a ledge at (3, 3, 1). Over the edge a Pulley at
-     * (3, 6, 1), its shaft side west, with a cogwheel at (2, 6, 1). On its pipe side a glass pipe at (4, 6, 1), a pump at
-     * (5, 6, 1) and a Fluid Tank from (6, 6, 1) up. One shaft behind them, from (0, 6, 2) to (5, 6, 2), drives both: its
-     * cogwheels are at (2, 6, 2) and (5, 6, 2). As in Create's scenes the power comes out of the ground at the edge: a
-     * large cogwheel sunk in at (0, 5, 3) turns the cogwheel at (0, 6, 2). The block at (3, 0, 1) is never
-     * shown: it ends the hose there, as the bottom of the world does, because how deep Ponder's own world goes depends
-     * on the dimension the player is in.
+     * abyssal_pulley: the edge of an End island, its top at y 25, with a ledge at (3, 23, 1). Over the edge a Pulley at
+     * (3, 26, 1), its shaft side west, with a cogwheel at (2, 26, 1). On its pipe side a glass pipe at (4, 26, 1), a pump
+     * at (5, 26, 1) and a Fluid Tank from (6, 26, 1) up. One shaft behind them, from (0, 26, 2) to (5, 26, 2), drives
+     * both: its cogwheels are at (2, 26, 2) and (5, 26, 2). As in Create's scenes the power comes out of the ground at the
+     * edge: a large cogwheel sunk in at (0, 25, 3) turns the cogwheel at (0, 26, 2). The block at (3, 0, 1) is never shown:
+     * it ends the hose there, as the bottom of the world does, because how deep Ponder's own world goes depends on the
+     * dimension the player is in. That is far enough down for the hose to leave the screen in a big window too.
      */
     static void drawing(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("abyssal_pulley", "Drawing Gloam from the void");
         scene.configureBasePlate(0, 0, 7);
         scene.scaleSceneView(0.62f);
-        scene.setSceneOffsetY(-2.6f);
+        scene.setSceneOffsetY(-22.6f);
         scene.removeShadow();
-        BlockPos pulley = util.grid().at(3, 6, 1), ledge = util.grid().at(3, 3, 1), hose = util.grid().at(3, 2, 1),
-            pump = util.grid().at(5, 6, 1);
-        Selection pulleyAt = util.select().position(pulley), cog = util.select().position(2, 6, 1),
-            drive = util.select().fromTo(0, 6, 2, 2, 6, 2), pumpDrive = util.select().fromTo(3, 6, 2, 5, 6, 2);
+        BlockPos pulley = util.grid().at(3, 26, 1), ledge = util.grid().at(3, 23, 1), hose = util.grid().at(3, 22, 1),
+            pump = util.grid().at(5, 26, 1);
+        Selection pulleyAt = util.select().position(pulley), cog = util.select().position(2, 26, 1),
+            drive = util.select().fromTo(0, 26, 2, 2, 26, 2), pumpDrive = util.select().fromTo(3, 26, 2, 5, 26, 2);
 
-        scene.world().showSection(util.select().fromTo(0, 3, 1, 6, 5, 6), Direction.UP);
+        scene.world().showSection(util.select().fromTo(0, 23, 1, 6, 25, 6), Direction.UP);
         scene.idle(10);
-        scene.world().showSection(util.select().fromTo(0, 6, 5, 6, 8, 6), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(0, 26, 5, 6, 28, 6), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(pulleyAt, Direction.DOWN);
         scene.idle(20);
@@ -67,10 +67,10 @@ final class AbyssalPulleyScenes {
         scene.idle(90);
         scene.world().destroyBlock(ledge);
         scene.idle(15);
-        scene.overlay().showText(80)
+        scene.overlay().showText(110)
             .text("It needs _open air_ all the way down to the _bottom of the world_")
             .pointAt(util.vector().centerOf(hose)).placeNearTarget().attachKeyFrame();
-        scene.idle(90);
+        scene.idle(125);
 
         scene.world().modifyBlockEntityNBT(pulleyAt, AbyssalPulleyBlockEntity.class,
             nbt -> nbt.putInt("Status", Status.DRAWING.ordinal()));
@@ -81,7 +81,7 @@ final class AbyssalPulleyScenes {
             .pointAt(util.vector().centerOf(pulley.below())).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
-        scene.world().showSection(util.select().fromTo(4, 6, 1, 6, 7, 1), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(4, 26, 1, 6, 27, 1), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(pumpDrive, Direction.DOWN);
         scene.idle(15);
@@ -103,9 +103,9 @@ final class AbyssalPulleyScenes {
 
     /** Positive lowers the hose. The shaft behind turns the other way than the Pulley and the pump. */
     private static void turn(CreateSceneBuilder scene, SceneBuildingUtil util, int speed) {
-        scene.world().setKineticSpeed(util.select().fromTo(2, 6, 1, 5, 6, 1), speed);
-        scene.world().setKineticSpeed(util.select().fromTo(0, 6, 2, 5, 6, 2), -speed);
-        scene.world().setKineticSpeed(util.select().position(0, 5, 3), speed / 2f);
+        scene.world().setKineticSpeed(util.select().fromTo(2, 26, 1, 5, 26, 1), speed);
+        scene.world().setKineticSpeed(util.select().fromTo(0, 26, 2, 5, 26, 2), -speed);
+        scene.world().setKineticSpeed(util.select().position(0, 25, 3), speed / 2f);
     }
 
     private static void draw(CreateSceneBuilder scene, BlockPos pulley) {
