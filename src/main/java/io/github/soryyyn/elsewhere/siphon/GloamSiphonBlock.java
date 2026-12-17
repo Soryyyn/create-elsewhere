@@ -17,8 +17,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,12 +30,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Siphon: a Gloam Gullet for liquids, in any of the six directions. It is a sender, with an opening that liquid
- * goes into, or a receiver, with a spout that it comes out of. A wrench makes one the other.
+ * A Gloam Siphon: a Gloam Gullet for liquids. It is a sender, with an opening that liquid goes into, or a receiver, with a
+ * spout that it comes out of. A wrench makes one the other.
  */
 public class GloamSiphonBlock extends Block implements IBE<GloamSiphonBlockEntity>, IWrenchable, SchematicStateFilter {
-    /** Where its mouth is: the opening or the spout. */
-    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+    /** Whether its mouth, the opening or the spout, is up or down. */
+    public static final EnumProperty<Direction> FACING =
+        EnumProperty.create("facing", Direction.class, Direction.UP, Direction.DOWN);
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN, RECEIVES = BooleanProperty.create("receives");
 
     public GloamSiphonBlock(Properties properties) {
@@ -52,16 +51,17 @@ public class GloamSiphonBlock extends Block implements IBE<GloamSiphonBlockEntit
     }
 
     /**
-     * A receiver's spout points at the block it is placed against, a sender's opening away from it; sneaking turns it
-     * round. The item knows which of the two it is if another Siphon was copied to it.
+     * On or under a block, a receiver's spout points at the block and a sender's opening away from it. At the side of one,
+     * the opening is up and the spout down. Sneaking turns it over. The item knows which of the two it is if another
+     * Siphon was copied to it.
      */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         SiphonSettings copied = context.getItemInHand().get(ElsewhereDataComponents.SIPHON_SETTINGS);
         boolean receives = copied != null && copied.receives();
-        Direction face = context.getClickedFace();
+        Direction away = context.getClickedFace().getAxis().isVertical() ? context.getClickedFace() : Direction.UP;
         return defaultBlockState().setValue(RECEIVES, receives)
-            .setValue(FACING, receives == context.isSecondaryUseActive() ? face : face.getOpposite());
+            .setValue(FACING, receives == context.isSecondaryUseActive() ? away : away.getOpposite());
     }
 
     @Override
@@ -76,16 +76,6 @@ public class GloamSiphonBlock extends Block implements IBE<GloamSiphonBlockEntit
     @Override
     public BlockState filterStates(@Nullable BlockEntity be, BlockState state) {
         return state.setValue(OPEN, false);
-    }
-
-    @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-    }
-
-    @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override

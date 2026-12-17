@@ -78,16 +78,16 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Gloam Siphons: placing one in every direction, making a sender a receiver, copying one to another, what opens and closes
+ * Gloam Siphons: placing one at every side of a block, making a sender a receiver, copying one to another, what opens and closes
  * it, who gets the liquid, why it waits, pumps and tanks at its mouth, its screen, and liquid to the Nether, the End and
  * back.
  */
 public class GloamSiphonClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int Y = 200, Y1 = Y + 1;
-    /** The sender's opening is up, the spouts of the next two are down, and one lies on its side. */
+    /** The sender's opening is up, the spouts of the next two are down, and the last one's mouth is up. */
     private static final BlockPos SENDER = new BlockPos(0, Y1, 0), NEAR = new BlockPos(6, Y1 + 3, 0),
-        FAR = new BlockPos(12, Y1 + 3, 0), LYING = new BlockPos(6, Y1, 8), THERE = new BlockPos(1000, 101, 1000);
+        FAR = new BlockPos(12, Y1 + 3, 0), UPWARD = new BlockPos(6, Y1, 8), THERE = new BlockPos(1000, 101, 1000);
     private static final BlockPos TARGET = new BlockPos(0, Y1 + 4, 10);
 
     private final List<String> failures = new ArrayList<>();
@@ -146,12 +146,13 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         for (Direction face : Direction.values())
             for (boolean receives : List.of(false, true))
                 for (boolean sneaking : List.of(false, true)) {
+                    Direction away = face == Direction.DOWN ? Direction.DOWN : Direction.UP;
                     server.runOnServer(s -> clickFace(s, TARGET, face, item(receives), sneaking));
                     context.waitTicks(2);
                     server.runOnServer(s -> {
                         GloamSiphonBlockEntity siphon = siphon(s, TARGET.relative(face));
                         check(siphon != null && siphon.isReceiver() == receives
-                            && siphon.facing() == (receives == sneaking ? face : face.getOpposite()),
+                            && siphon.facing() == (receives == sneaking ? away : away.getOpposite()),
                             "placed on the " + face + " side" + (sneaking ? " sneaking" : "") + ", the mouth of a "
                             + (receives ? "receiver" : "sender") + " points " + (siphon == null ? null : siphon.facing()));
                         s.overworld().destroyBlock(TARGET.relative(face), true, player(s));
@@ -178,7 +179,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         // Arrange
         BlockPos pos = TARGET.above();
         server.runOnServer(s -> {
-            place(s.overworld(), pos, Direction.EAST, false);
+            place(s.overworld(), pos, Direction.DOWN, false);
             siphon(s, pos).activate();
             tune(siphon(s, pos), false);
         });
@@ -192,7 +193,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         // Assert
         server.runOnServer(s -> {
             GloamSiphonBlockEntity turned = siphon(s, pos);
-            check(turned.isReceiver() && turned.facing() == Direction.EAST, "a wrench makes it a receiver, its mouth stays");
+            check(turned.isReceiver() && turned.facing() == Direction.DOWN, "a wrench makes it a receiver, its mouth stays");
             check(turned.tank().millibuckets() == 700 && turned.channel().first().getStack().is(Items.ENDER_PEARL)
                 && turned.filter().is(Items.WATER_BUCKET) && turned.receives(),
                 "it keeps its liquid, its settings and its Gloam");
@@ -217,7 +218,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         BlockPos from = TARGET.above(), cloned = new BlockPos(5, Y1 + 5, 10), turned = new BlockPos(10, Y1 + 5, 10),
             printed = new BlockPos(15, Y1 + 5, 10);
         server.runOnServer(s -> {
-            place(s.overworld(), from, Direction.EAST, true);
+            place(s.overworld(), from, Direction.DOWN, true);
             siphon(s, from).activate();
             tune(siphon(s, from), true);
         });
@@ -235,9 +236,9 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         context.waitTicks(4);
         // Assert
         server.runOnServer(s -> {
-            check(siphon(s, cloned).receives() && siphon(s, cloned).facing() == Direction.EAST, "a cloned Siphon works");
-            check(siphon(s, turned).receives() && siphon(s, turned).facing() == Direction.SOUTH,
-                "a structure turned by 90 degrees turns it too");
+            check(siphon(s, cloned).receives() && siphon(s, cloned).facing() == Direction.DOWN, "a cloned Siphon works");
+            check(siphon(s, turned).receives() && siphon(s, turned).facing() == Direction.DOWN,
+                "it is the same in a structure turned by 90 degrees");
             check(!s.overworld().getBlockState(printed).getValue(GloamSiphonBlock.OPEN) && siphon(s, printed).isReceiver(),
                 "a printed one is closed, and still a receiver");
             check(!BlockMovementChecks.isMovementAllowed(s.overworld().getBlockState(from), s.overworld(), from),
@@ -460,23 +461,23 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
 
     /** The filter is on the plates at its sides too, and a click there sets it as on a Funnel. */
     private void testFilterSlot(ClientGameTestContext context, TestServerContext server) {
-        BlockPos lying = new BlockPos(-3, Y1, 0);
+        BlockPos hanging = new BlockPos(-3, Y1, 0);
         server.runOnServer(s -> {
-            place(s.overworld(), lying, Direction.WEST, false);
+            place(s.overworld(), hanging, Direction.DOWN, false);
             siphon(s, SENDER).setFilter(ItemStack.EMPTY);
         });
         context.waitTicks(5);
-        clickSlot(context, server, lying, Direction.UP, Items.LAVA_BUCKET);
+        clickSlot(context, server, hanging, Direction.SOUTH, Items.LAVA_BUCKET);
         server.runOnServer(s -> {
-            check(siphon(s, lying).filter().isEmpty(), "before it is opened the slot isn't there");
-            siphon(s, lying).activate();
-            tune(siphon(s, lying), false);
+            check(siphon(s, hanging).filter().isEmpty(), "before it is opened the slot isn't there");
+            siphon(s, hanging).activate();
+            tune(siphon(s, hanging), false);
         });
         context.waitTicks(10);
-        clickSlot(context, server, lying, Direction.UP, Items.LAVA_BUCKET);
+        clickSlot(context, server, hanging, Direction.SOUTH, Items.LAVA_BUCKET);
         clickSlot(context, server, SENDER, Direction.SOUTH, Items.WATER_BUCKET);
-        server.runOnServer(s -> check(siphon(s, lying).filter().is(Items.LAVA_BUCKET)
-            && siphon(s, SENDER).filter().is(Items.WATER_BUCKET), "a click on a plate sets the filter, also lying down"));
+        server.runOnServer(s -> check(siphon(s, hanging).filter().is(Items.LAVA_BUCKET)
+            && siphon(s, SENDER).filter().is(Items.WATER_BUCKET), "a click on a plate sets the filter, also upside down"));
         clickSlot(context, server, SENDER, Direction.EAST, Items.COBBLESTONE);
         clickSlot(context, server, SENDER, Direction.EAST, AllItems.WRENCH);
         server.runOnServer(s -> {
@@ -489,7 +490,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> look(player(s), new Vec3(1, Y1, 2.2), Vec3.atCenterOf(SENDER).add(0, -0.3, 0.45)));
         context.waitTicks(15);
         context.takeScreenshot("gloam_siphon_filter_hovered");
-        server.runOnServer(s -> s.overworld().destroyBlock(lying, false));
+        server.runOnServer(s -> s.overworld().destroyBlock(hanging, false));
         context.waitTicks(5);
     }
 
@@ -514,8 +515,8 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
     private void testManySenders(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             tune(siphon(s, FAR), true);
-            tune(siphon(s, LYING), false);
-            for (BlockPos pos : List.of(SENDER, LYING, FAR))
+            tune(siphon(s, UPWARD), false);
+            for (BlockPos pos : List.of(SENDER, UPWARD, FAR))
                 siphon(s, pos).tank().setFluid(water(4000));
             s.overworld().removeBlock(FAR.below(2), false);
         });
@@ -526,10 +527,10 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         }
         context.waitTicks(5);
         server.runOnServer(s -> {
-            int one = 4000 - held(s, SENDER), other = 4000 - held(s, LYING);
+            int one = 4000 - held(s, SENDER), other = 4000 - held(s, UPWARD);
             check(one + other == 40 * 128 && held(s, FAR) == 4000, "they fill it again: " + (one + other) + " mB");
             check(Math.abs(one - other) <= 256, "and take turns: " + one + " and " + other);
-            for (BlockPos pos : List.of(SENDER, LYING, FAR))
+            for (BlockPos pos : List.of(SENDER, UPWARD, FAR))
                 siphon(s, pos).tank().clearContent();
             siphon(s, FAR).setReceiver(false);
         });
@@ -557,19 +558,19 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(held(s, NEAR) == 500 && inTank(s, below) == 1000, "not through a block");
             s.overworld().removeBlock(NEAR.below(), false);
-            place(s.overworld(), LYING, Direction.EAST, false);
-            s.overworld().setBlockAndUpdate(LYING.east(2), AllBlocks.FLUID_TANK.defaultBlockState());
+            place(s.overworld(), UPWARD, Direction.UP, false);
+            s.overworld().setBlockAndUpdate(UPWARD.above(2), AllBlocks.FLUID_TANK.defaultBlockState());
         });
         waitUntil(context, server, s -> inTank(s, below) == 1500, 30, "once it is gone it pours on");
         server.runOnServer(s -> {
-            siphon(s, LYING).activate();
+            siphon(s, UPWARD).activate();
             siphon(s, NEAR).setReceiver(false);
-            tune(siphon(s, LYING), true);
+            tune(siphon(s, UPWARD), true);
             pumpIn(s, 300);
         });
-        waitUntil(context, server, s -> inTank(s, LYING.east(2)) == 300, 40, "one that lies down pours sideways");
+        waitUntil(context, server, s -> inTank(s, UPWARD.above(2)) == 300, 40, "one with its spout up pours up");
         server.runOnServer(s -> {
-            siphon(s, LYING).setReceiver(false);
+            siphon(s, UPWARD).setReceiver(false);
             tune(siphon(s, NEAR), true);
         });
         context.waitTicks(5);

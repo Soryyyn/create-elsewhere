@@ -1,7 +1,7 @@
 """Writes the Gloam Siphon's models, blockstate and placeholder textures. Run: python3 -I tools/siphon_model.py [--force]
 
 Two forms, each with Gloam that glows (open) and dark Gloam (closed), standing with the mouth up; the blockstate turns
-them:
+them over:
 models/block/gloam_siphon/sender_open.json, sender_closed.json      an opening as wide as a pipe's end, flush with the frame
 models/block/gloam_siphon/receiver_open.json, receiver_closed.json  a spout that sticks out of it
 models/block/gloam_siphon/item.json                                 the open sender
@@ -29,8 +29,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(PROJECT, 'src', 'main', 'resources', 'assets', 'create_elsewhere')
 JAR = os.path.expanduser('~/.gradle/caches/fabric-loom/26.3/minecraft-client.jar')
 ID = 'create_elsewhere:block/gloam_siphon'
-TURNS = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180},
-         'west': {'x': 90, 'y': 270}}
+TURNS = {'up': {}, 'down': {'x': 180}}
 # must match GloamSiphonRenderer, which draws the liquid there
 GLOAM_FACE, INSIDE = 7, 5.7
 

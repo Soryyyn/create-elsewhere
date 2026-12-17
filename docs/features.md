@@ -166,8 +166,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   way down, and the Gullet pulls the specks back up.
   The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
-- **Gloam Siphon.** A Gloam Gullet for liquids, one block, facing any of the six directions: liquid goes into the opening
-  of a sender and comes out of the spout of a receiver, in any dimension (package `siphon`).
+- **Gloam Siphon.** A Gloam Gullet for liquids, one block: liquid goes into the opening of a sender and comes out of the
+  spout of a receiver, in any dimension (package `siphon`).
   - **Opening and linking:** a bucket of Gloam opens it for good, a redstone signal closes it. A click opens its screen: the
     two items, the filter, and round robin or nearest first. Without the items or the filter it does nothing. Siphons and
     Gullets with the same items don't connect.
@@ -180,8 +180,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
     don't go in. It shows on the plates at its sides, and a click there with the bucket sets it as well as the screen does
     (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
-  - **Placing:** a receiver's spout points at the block it is placed against, a sender's opening away from it; sneaking turns
-    it round. Contraptions can't move it.
+  - **Placing:** it only stands or hangs, its mouth is up or down. On or under a block, a receiver's spout points at the
+    block and a sender's opening away from it; at the side of one the opening is up and the spout down. Sneaking turns it
+    over. Contraptions can't move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
     a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out
     of its spout into the first block within 4 that takes liquids (`SiphonOutlet`), or a pump pulls it out. Nothing spills

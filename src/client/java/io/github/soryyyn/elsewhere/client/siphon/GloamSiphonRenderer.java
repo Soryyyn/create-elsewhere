@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.client.siphon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.zurrtum.create.client.AllFluidConfigs;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.QuadRenderHelper;
@@ -29,7 +30,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -54,8 +54,7 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
     }
 
     public static class State extends SmartRenderState {
-        Quaternionf turn = new Quaternionf();
-        boolean open, receiver;
+        boolean mouthUp, open, receiver;
         float flow, filled, time;
         int gap;
         long seed;
@@ -79,7 +78,7 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         super.extractRenderState(siphon, state, partialTick, camera, crumbling);
         Level level = siphon.getLevel();
-        state.turn = siphon.facing().getRotation();
+        state.mouthUp = siphon.facing() == Direction.UP;
         state.open = siphon.status().isOpen();
         state.receiver = siphon.isReceiver();
         state.flow = siphon.flow(partialTick);
@@ -117,16 +116,16 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
             return;
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.rotate(state.turn);
+        if (!state.mouthUp)
+            poseStack.rotateDegrees(Axis.XP, 180);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         poseStack.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        Vector3f up = new Quaternionf(state.turn).conjugate().transform(new Vector3f(0, 1, 0));
         if (state.open)
             collector.submitCustomGeometry(poseStack, GloamRenderTypes.PLAIN,
-                (pose, buffer) -> tongues(state, up, pose, buffer));
+                (pose, buffer) -> tongues(state, pose, buffer));
         if (liquid != null)
             collector.submitCustomGeometry(poseStack, liquid.layer(), (pose, buffer) -> {
-                inside(state, liquid, up, pose, buffer);
+                inside(state, liquid, pose, buffer);
                 if (state.receiver && state.gap > 0 && state.flow > 0.02f)
                     pour(state, liquid, pose, buffer);
             });
@@ -134,7 +133,7 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
     }
 
     /** They rise and sink in steps of half a pixel, just behind the glass; without liquid they hardly do. */
-    private static void tongues(State state, Vector3f up, PoseStack.Pose pose, VertexConsumer buffer) {
+    private static void tongues(State state, PoseStack.Pose pose, VertexConsumer buffer) {
         Random random = new Random(state.seed);
         float most = state.filled > 0.05f ? state.receiver ? RECEIVER_GLASS - FACE : SENDER_GLASS - FACE : 0.5f;
         for (Direction side : Direction.Plane.HORIZONTAL)
@@ -147,7 +146,7 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
                     for (Vector3f at : side(side, HALF + 0.02f, i - TONGUES / 2f, i + 1 - TONGUES / 2f, FACE, FACE + high))
                         buffer.addVertex(pose, at.x, at.y, at.z).setColor(TONGUE).setUv(0.5f, 0.5f)
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
-                            .setNormal(pose, up.x, up.y, up.z);
+                            .setNormal(pose, 0, state.mouthUp ? 1 : -1, 0);
             }
     }
 
@@ -161,53 +160,30 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
             new Vector3f(x1, top, z1)};
     }
 
-    /** The liquid between the Gloam and the end of the glass. It lies on whatever is below in the world. */
-    private static void inside(State state, Liquid liquid, Vector3f up, PoseStack.Pose pose, VertexConsumer buffer) {
-        Vector3f min = new Vector3f(8 - HALF, FACE, 8 - HALF);
-        Vector3f max = new Vector3f(8 + HALF, state.receiver ? RECEIVER_GLASS : SENDER_GLASS, 8 + HALF);
-        int axis = up.maxComponent();
-        float high = (max.get(axis) - min.get(axis)) * state.filled;
-        if (up.get(axis) > 0)
-            max.setComponent(axis, min.get(axis) + high);
-        else
-            min.setComponent(axis, max.get(axis) - high);
+    /** The liquid behind the glass: on the Gloam, or on the end of the glass if the mouth is down. */
+    private static void inside(State state, Liquid liquid, PoseStack.Pose pose, VertexConsumer buffer) {
+        float glass = state.receiver ? RECEIVER_GLASS : SENDER_GLASS, high = (glass - FACE) * state.filled;
         if (high < 0.05f)
             return;
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            Direction across = side.getCounterClockWise();
-            float out = reach(side, min, max), left = -reach(across.getOpposite(), min, max), right = reach(across, min, max);
-            for (float y = min.y; y < max.y; y++) {
-                float top = Math.min(y + 1, max.y);
-                Vector3f[] corners = side(side, out, left, right, y, top);
+        float bottom = state.mouthUp ? FACE : glass - high, end = bottom + high;
+        for (Direction side : Direction.Plane.HORIZONTAL)
+            for (float y = bottom; y < end; y++) {
+                float top = Math.min(y + 1, end);
+                Vector3f[] corners = side(side, HALF, -HALF, HALF, y, top);
                 int low = liquid.colour(y - FACE), light = liquid.colour(top - FACE);
-                for (int i = 0; i < corners.length; i++) {
-                    boolean above = i == 0 || i == 3;
-                    corner(buffer, pose, corners[i], above ? light : low, liquid.still.getU((8 + (i < 2 ? left : right)) / 16),
-                        liquid.still.getV(1 - corners[i].y / 16), side, liquid.light);
-                }
+                for (int i = 0; i < corners.length; i++)
+                    corner(buffer, pose, corners[i], i == 0 || i == 3 ? light : low,
+                        liquid.still.getU((8 + (i < 2 ? -HALF : HALF)) / 16), liquid.still.getV(1 - corners[i].y / 16), side,
+                        liquid.light);
             }
-        }
-        cap(liquid, min, max, max.y, true, pose, buffer);
-        cap(liquid, min, max, min.y, false, pose, buffer);
+        cap(liquid, HALF, end, true, pose, buffer);
+        cap(liquid, HALF, bottom, false, pose, buffer);
     }
 
-    /** How far the box goes from the middle to {@code side}. */
-    private static float reach(Direction side, Vector3f min, Vector3f max) {
-        return switch (side) {
-            case EAST -> max.x - 8;
-            case WEST -> 8 - min.x;
-            case SOUTH -> max.z - 8;
-            case NORTH -> 8 - min.z;
-            case UP -> max.y - 8;
-            case DOWN -> 8 - min.y;
-        };
-    }
-
-    private static void cap(Liquid liquid, Vector3f min, Vector3f max, float height, boolean up, PoseStack.Pose pose,
-        VertexConsumer buffer) {
-        float first = up ? min.z : max.z, last = up ? max.z : min.z;
-        for (Vector3f at : new Vector3f[]{new Vector3f(min.x, height, first), new Vector3f(min.x, height, last),
-            new Vector3f(max.x, height, last), new Vector3f(max.x, height, first)})
+    private static void cap(Liquid liquid, float half, float height, boolean up, PoseStack.Pose pose, VertexConsumer buffer) {
+        float left = 8 - half, right = 8 + half, first = up ? left : right, last = up ? right : left;
+        for (Vector3f at : new Vector3f[]{new Vector3f(left, height, first), new Vector3f(left, height, last),
+            new Vector3f(right, height, last), new Vector3f(right, height, first)})
             corner(buffer, pose, at, liquid.colour(height - FACE), liquid.still.getU(at.x / 16), liquid.still.getV(at.z / 16),
                 up ? Direction.UP : Direction.DOWN, liquid.light);
     }
@@ -223,7 +199,7 @@ public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlo
                     corner(buffer, pose, corners[i], liquid.tint, i < 2 ? u0 : u1,
                         liquid.flowing.getV(i == 0 || i == 3 ? 0.5f : 0), side, liquid.light);
             }
-        cap(liquid, new Vector3f(8 - half, 0, 8 - half), new Vector3f(8 + half, 0, 8 + half), end, true, pose, buffer);
+        cap(liquid, half, end, true, pose, buffer);
     }
 
     private static void corner(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, int colour, float u, float v,

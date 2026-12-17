@@ -38,7 +38,7 @@ public final class SiphonFilterSlot extends ValueBoxTransform.Sided {
 
     @Override
     protected boolean isSideActive(BlockState state, Direction side) {
-        return side.getAxis() != state.getValue(GloamSiphonBlock.FACING).getAxis();
+        return side.getAxis().isHorizontal();
     }
 
     @Override
