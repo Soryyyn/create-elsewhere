@@ -18,8 +18,8 @@ GUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'mai
                    'create_elsewhere', 'textures', 'gui')
 W, H, FRAMES = 162, 18, 8
 
-# palettes/gloam.gpl: the dark ramp, dark -> light, then the streaks
-GLOAM = [hexc(0x0F0C18), hexc(0x151026), hexc(0x1B1433), hexc(0x231747), hexc(0x2B195B)]
+# palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks
+GLOAM = [hexc(c) for c in (0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)]
 PINK, MINT, CYAN, PEACH = hexc(0xF773DB), hexc(0x81F7B0), hexc(0x8BDCF7), hexc(0xF3AF7B)
 STREAKS = [PINK, MINT, CYAN, PEACH]
 
@@ -43,7 +43,7 @@ def gloam(x, y):
     """Gloam getting darker downwards, with faint lighter stripes across it."""
     level = 3 if y < 6 else 2 if y < 12 else 1
     if (x + 2 * y) % 13 == 0 and 2 < y < 15:
-        return GLOAM[level + 1]
+        return GLOAM[level + 2]
     return GLOAM[level]
 
 
@@ -63,7 +63,7 @@ def cube(img, x0, y0, size, squash):
             elif edge:
                 img[y][x] = MINT
             else:
-                img[y][x] = GLOAM[3] if core else GLOAM[4]
+                img[y][x] = GLOAM[5] if core else GLOAM[7]
     if 1 <= y0 + 1 < H - 1:
         img[y0 + 1][x0 + 1] = CYAN
 
@@ -79,12 +79,11 @@ def frame(f):
                 img[y][x] = gloam(x, y) if t * 16 > BAYER[y % 4][x % 4] else calm(y)
             else:
                 img[y][x] = gloam(x, y)
-    # a speck of streak colour each, its trail in the lightest dark below it
     for i, (bx, by) in enumerate(BUBBLES):
         y = 2 + (by - 2 - f // 2) % 12
         img[y][bx] = STREAKS[i % len(STREAKS)]
         if y + 1 < H - 2:
-            img[y + 1][bx] = GLOAM[4]
+            img[y + 1][bx] = GLOAM[7]
     for x0, y0, size, phase in CUBES:
         step = (f + phase) % FRAMES
         cube(img, x0, y0 - HOP[step], size, step == 0)

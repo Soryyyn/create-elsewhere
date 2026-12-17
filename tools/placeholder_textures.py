@@ -26,10 +26,10 @@ def hexc(value, alpha=255):
     return ((value >> 16) & 255, (value >> 8) & 255, value & 255, alpha)
 
 
-GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
-STREAK = 0xF773DB
+# palettes/gloam.gpl: two of the lighter violets (the dark ramp can't be seen as a speck) and a streak
+BITS = [0x341E6F, 0x52309E, 0xF773DB]
 
 
 # one flat colour each: the game draws a bit 1/16 of a block across, a single pixel
-for index, colour in enumerate((GLOAM[2], GLOAM[4], STREAK)):
+for index, colour in enumerate(BITS):
     png(os.path.join(ROOT, 'particle', 'gloam_bit_%d.png' % index), [[hexc(colour, 255)] * 4 for _ in range(4)])

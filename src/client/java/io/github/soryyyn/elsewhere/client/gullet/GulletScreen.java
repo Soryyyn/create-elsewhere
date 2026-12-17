@@ -36,7 +36,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
     private static final int WIDTH = 178, HEIGHT = 216;
     private static final int ADDRESS_Y = 21, LABEL_Y = 35, BUTTON_Y = 44, DIRECTION_X = 56, SPLIT_X = 114;
     private static final int SPRITES_X = 180, ICONS_Y = 20;
-    private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
+    private static final int TITLE = 0xFFF773DB, LABEL = 0xFF8BDCF7, FAINT = 0xFF6A48C4;
     /** From the left, not in the order of {@link GulletDirection}. */
     private static final GulletDirection[] DIRECTIONS =
         {GulletDirection.SEND, GulletDirection.RECEIVE, GulletDirection.BOTH};
@@ -222,7 +222,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
             graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), SPRITES_X + 18 * look, 0, 18, 18, 256,
                 256);
             graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + 5, getY() + 5, SPRITES_X + 8 * icon, ICONS_Y, 8,
-                8, 256, 256, look == 2 ? 0xFFFFFFFF : look == 3 ? FAINT : 0xFF9A93A8);
+                8, 256, 256, look == 2 ? 0xFFFFFFFF : look == 3 ? FAINT : LABEL);
         }
 
         @Override

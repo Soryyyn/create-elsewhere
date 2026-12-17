@@ -37,9 +37,9 @@ public final class GloamPassing {
     private static final float WIDE = 10, NARROW = 6.5f;
     /** How far over the middle of a hovering package a ring starts, in pixels. */
     private static final float OVER = 6;
-    private static final int HOOP = 0xFF7A55D4;
+    private static final int HOOP = 0xFF6A48C4;
 
-    private static final int GLOW = 0x6A30F0;
+    private static final int GLOW = 0x6A48C4;
     /** The light over the pool, in layers so that it has no hard edge: how far each is from the middle, in pixels. */
     private static final int[] SHINE = {3, 5, 7, 9, 11, 13};
     private static final float SHINE_HEIGHT = 22, SHINE_STRENGTH = 0.12f;
