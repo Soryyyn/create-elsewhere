@@ -5,9 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity.Status;
+import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
@@ -59,10 +61,28 @@ public class GulletDirectory extends SavedData {
             return GulletDirectory.isLoaded(server, pos);
         }
 
-        /** Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts. */
+        /**
+         * Whether it takes {@code box} from a Gullet on {@code channel}. Without a channel only the address counts.
+         * Packages for players only go over a channel, to one with a player's address: it is their postbox.
+         */
         boolean takes(GulletChannel channel, ItemStack box) {
-            return receives() && this.channel.equals(channel)
-                && (address.isBlank() ? !channel.isEmpty() : PackageItem.matchAddress(box, address));
+            if (!receives() || !this.channel.equals(channel))
+                return false;
+            String player = PlayerAddress.name(PackageItem.getAddress(box));
+            if (player != null)
+                return !channel.isEmpty() && isPostboxFor(player);
+            return address.isBlank() ? !channel.isEmpty() : PackageItem.matchAddress(box, address);
+        }
+
+        private boolean isPostboxFor(String player) {
+            String name = PlayerAddress.name(address);
+            return name != null
+                && PackageItem.matchAddress(player.toLowerCase(Locale.ROOT), name.toLowerCase(Locale.ROOT));
+        }
+
+        /** Whether its address stands for several, as {@code @*} does. */
+        boolean isShared() {
+            return address.contains("*");
         }
     }
 

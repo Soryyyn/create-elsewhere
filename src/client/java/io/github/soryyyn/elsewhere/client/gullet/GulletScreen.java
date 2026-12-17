@@ -180,6 +180,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
         if (address.isVisible() && address.isHovered() && !address.isFocused()) {
             lines.add(Component.translatable("create_elsewhere.gullet.address"));
             lines.add(tip(linked() ? "address.linked" : "address.open"));
+            lines.add(tip("address.postbox"));
         }
         if (hoveredSlot != null && GulletMenu.isLink(hoveredSlot) && !hoveredSlot.hasItem()) {
             lines.add(Component.translatable("create_elsewhere.gullet.link"));

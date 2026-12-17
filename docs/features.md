@@ -136,6 +136,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   send only to each other, all packages, or only those with its address to one that has an address. They are not on the
   redstone network. The front shows the two items. A Gullet with neither can only send. A package nobody takes waits and
   doesn't hold up the others. One addressed to a player goes to them, if they carry a Gloam Tether with the Gullet's link.
+  With a player's address a receiving Gullet is a postbox: `@Name` for one player, `@*` for all. It takes their packages
+  from the other Gullets on its link while they are away: offline, a spectator, without a Tether on that link or with 8
+  packages floating already. Those for a player who is there but has no floor near them only go there once 8 packages
+  wait. They stay there for the player to collect. A player's own postbox comes before a shared one. Gullets without a
+  link, with any other address or with none take no packages for players.
   A clipboard copies all settings.
   Packages go in at the top and the sides and come out at the bottom. Only packages go in, no loose items. Belts,
   funnels, hoppers and chutes feed all nine blocks: 9 slots wait to be sent, 9 hold what arrived. Once the first 9 are
@@ -168,7 +173,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     goggles, a Gullet whose link you carry says "Gloam Tether linked". If it has that link already, all 6 are taken or the
     Gullet has no items, the click opens the Gullet's screen instead.
   - **What comes:** only packages addressed to you. Those for a player who is offline, a spectator or without a Tether on
-    that link wait in the Gullet, and the others go past them; nobody gets a message. A Gullet without items has no link
+    that link go to a postbox on the link (see Gloam Gullet). Without one that is loaded and has room they wait in the Gullet, and the others go past
+    them until 8 wait: then it takes no more for any player. Nobody gets a message. A Gullet without items has no link
     and brings nothing to players. Nothing else on a link ever reaches a player.
   - **How it comes:** a small, square pool opens on the floor in front of you, as the Gloam Gullet's. The
     package rises out of it, dark and with rings round it, and floats over it. Without a floor within two blocks it
@@ -180,7 +186,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   - **Order screen:** use the Tether in the air. It shows the stock of every Create stock network that has a packager with
     a Stock Link next to a Gullet on one of the links, all together, and Send to me orders from it. Use adds to the order,
     Attack takes away. What that packager packs, the Gullet takes by itself; other packagers on the network need a belt to
-    the Gullet. Items no Gullet can bring are greyed out with the reason (it only receives, is not loaded, is closed by redstone or
+    the Gullet. Of several Gullets at one packager the one that reaches the player takes it, else one with a postbox on
+    its link, else any. Items no Gullet can bring are greyed out with the reason (it only receives, is not loaded, is closed by redstone or
     has no Gloam). Networks locked by someone else are left out. The corner says what stops an order and what came of the
     last one.
   - **Loading:** the Tether never loads chunks, that is up to the players. Ordering and delivery work from any distance, but

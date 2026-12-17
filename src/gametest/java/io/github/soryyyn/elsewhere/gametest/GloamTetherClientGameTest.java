@@ -35,6 +35,7 @@ import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.ticker.GulletReach;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -92,6 +93,9 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
     private static final BlockPos BASE = new BlockPos(0, Y1, 0), OTHER = new BlockPos(-6, Y1, 0);
     private static final BlockPos PACKAGER = new BlockPos(2, Y1, -1), CHEST = PACKAGER.east(), LINK = PACKAGER.above(),
         TICKER = new BlockPos(6, Y1, 3);
+    /** Fronts too: a postbox of the player's own, and one that shares the packager with {@link #BASE}. */
+    private static final BlockPos OWN = new BlockPos(-6, Y1, 8), NEAR = new BlockPos(3, Y1, 2);
+    private static final int WAITING_FOR_PLAYERS = GulletInventory.WAITING_SLOTS - 1;
     private static final Vec3 NETHER_SPOT = new Vec3(8.5, 101, 8.5);
 
     private final List<String> failures = new ArrayList<>();
@@ -110,6 +114,8 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             testWaiting(context, server);
             testTaking(context, server);
             testRow(context, server);
+            testPostbox(context, server);
+            testSharedPackager(context, server);
             testTicker(context, server);
             testOrderFromNether(context, server);
             testOutlasting(context, server);
@@ -392,6 +398,169 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         int all = held + 10;
         waitUntil(context, server, s -> count(player(s), Items.COAL) == all && shown(s).isEmpty(),
             ElsewhereConfig.TETHER_WAIT_TICKS + 200, "left alone, all go into the inventory, one after the other");
+    }
+
+    /** Gullets with {@code @*} and the player's name take what can't reach the player, and nothing else. */
+    private void testPostbox(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            place(s, OWN);
+            gullet(s, OWN).frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
+            gullet(s, OWN).setMode(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
+            gullet(s, OWN).setAddress("@Else");
+            gullet(s, OTHER).frequency().setFrequency(false, ItemStack.EMPTY);
+            gullet(s, OTHER).setMode(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
+            gullet(s, OTHER).setAddress("*");
+            for (int i = 0; i < WAITING_FOR_PLAYERS; i++)
+                gullet(s, BASE).inventory.insertExist(box(new ItemStack(Items.COAL), "@Nobody"));
+            packager(s).heldBox = box(new ItemStack(Items.DIAMOND, 7), PlayerAddress.of(name(s)));
+        });
+        context.waitTicks(60);
+        server.runOnServer(s -> check(gullet(s, BASE).inventory.count(true) == WAITING_FOR_PLAYERS
+            && gullet(s, OTHER).inventory.count(false) == 0 && !packager(s).heldBox.isEmpty(),
+            "without a postbox 8 packages wait, and the packager with them: a Gullet with * is none"));
+
+        // Act
+        server.runOnServer(s -> gullet(s, OTHER).setAddress("@*"));
+
+        // Assert
+        waitUntil(context, server, s -> gullet(s, OTHER).inventory.count(false) == WAITING_FOR_PLAYERS, 200,
+            "a Gullet with @* takes them");
+        waitUntil(context, server, s -> packager(s).heldBox.isEmpty() && shown(s).size() == 1
+            && shown(s).getFirst().isPickable(), 200, "and the player gets theirs out of the packager");
+        server.runOnServer(s -> {
+            shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO);
+            check(count(player(s), Items.DIAMOND) >= 7, "directly, not through the postbox");
+            check(gullet(s, OWN).inventory.count(false) == 0, "a postbox for someone else took none");
+        });
+
+        // Act
+        server.runOnServer(s -> {
+            gullet(s, OTHER).inventory.clearContent();
+            gullet(s, OWN).setAddress("@" + name(s).toUpperCase(Locale.ROOT));
+            player(s).getInventory().clearContent();
+            for (int i = 0; i < 3; i++)
+                gullet(s, BASE).inventory.insertExist(box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
+        });
+
+        // Assert
+        waitUntil(context, server, s -> gullet(s, OWN).inventory.count(false) == 3, 200,
+            "without a Tether a player's packages go to the postbox with their name");
+        server.runOnServer(s -> check(gullet(s, OTHER).inventory.count(false) == 0, "and none to the shared one"));
+
+        // Act
+        server.runOnServer(s -> {
+            gullet(s, OWN).inventory.clearContent();
+            ItemStack tether = new ItemStack(ElsewhereItems.GLOAM_TETHER);
+            GloamTetherItem.link(tether, gullet(s, BASE).channel());
+            player(s).getInventory().setItem(20, tether);
+            player(s).setGameMode(GameType.SPECTATOR);
+            gullet(s, BASE).inventory.insertExist(box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
+        });
+
+        // Assert
+        waitUntil(context, server, s -> gullet(s, OWN).inventory.count(false) == 1, 100, "a spectator's goes there too");
+
+        // Act
+        server.runOnServer(s -> {
+            player(s).setGameMode(GameType.CREATIVE);
+            player(s).getAbilities().flying = true;
+            player(s).onUpdateAbilities();
+            look(player(s), new Vec3(0.5, Y1 + 12, 5.5), new Vec3(0.5, Y1, 3));
+            for (int i = 0; i < WAITING_FOR_PLAYERS; i++)
+                gullet(s, BASE).inventory.insertExist(box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
+        });
+
+        // Assert
+        waitUntil(context, server, s -> gullet(s, OWN).inventory.count(false) == 2, 100,
+            "without a floor near the player the one too many goes there");
+        context.waitTicks(60);
+        server.runOnServer(s -> check(gullet(s, OWN).inventory.count(false) == 2
+            && gullet(s, BASE).inventory.count(true) == WAITING_FOR_PLAYERS - 1, "and the others wait for the player"));
+
+        // Act
+        server.runOnServer(s -> {
+            gullet(s, BASE).inventory.clearContent();
+            player(s).getAbilities().flying = false;
+            player(s).onUpdateAbilities();
+            look(player(s), new Vec3(0.5, Y1, 5.5), new Vec3(0.5, Y1 + 0.6, 3));
+            for (int i = 0; i < ElsewhereConfig.TETHER_MAX_PACKAGES; i++)
+                check(TetherDeliveries.deliver(s, name(s), gullet(s, BASE).channel(), box(new ItemStack(Items.COAL),
+                    PlayerAddress.of(name(s)))), "package " + (i + 1) + " comes to the player");
+            gullet(s, BASE).inventory.insertExist(box(new ItemStack(Items.COAL), PlayerAddress.of(name(s))));
+        });
+
+        // Assert
+        waitUntil(context, server, s -> gullet(s, OWN).inventory.count(false) == 3, 100,
+            "with 8 at the player the next goes to the postbox");
+        waitUntil(context, server, s -> {
+            shown(s).stream().filter(TetherDelivery::isPickable)
+                .forEach(pool -> pool.interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO));
+            return TetherDeliveries.get(s).count(player(s)) == 0 && shown(s).isEmpty();
+        }, 1200, "the player takes all 8");
+        server.runOnServer(s -> {
+            gullet(s, OWN).inventory.clearContent();
+            player(s).getInventory().clearContent();
+            s.overworld().destroyBlock(OWN, false);
+        });
+    }
+
+    /** Two Gullets with different links at one packager: the one that can do more with a package takes it. */
+    private void testSharedPackager(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            place(s, NEAR);
+            gullet(s, NEAR).frequency().setFrequency(true, new ItemStack(Items.CLOCK));
+            gullet(s, NEAR).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
+            ItemStack tether = new ItemStack(ElsewhereItems.GLOAM_TETHER);
+            GloamTetherItem.link(tether, gullet(s, NEAR).channel());
+            player(s).getInventory().setItem(20, tether);
+        });
+        context.waitTicks(40);
+
+        // Act & Assert
+        server.runOnServer(s -> {
+            player(s).setGameMode(GameType.SPECTATOR);
+            packager(s).heldBox = box(new ItemStack(Items.COAL), PlayerAddress.of(name(s)));
+        });
+        waitUntil(context, server, s -> gullet(s, OTHER).inventory.count(false) == 1, 100,
+            "a spectator's package goes to the postbox, though the other Gullet is on their link");
+        server.runOnServer(s -> {
+            gullet(s, OTHER).inventory.clearContent();
+            player(s).setGameMode(GameType.CREATIVE);
+        });
+        for (int i = 1; i <= 3; i++) {
+            int packed = i;
+            server.runOnServer(s -> packager(s).heldBox = box(new ItemStack(Items.COAL), "@Nobody"));
+            waitUntil(context, server, s -> gullet(s, OTHER).inventory.count(false) == packed, 100,
+                "the Gullet with a postbox on its link takes number " + i);
+        }
+        server.runOnServer(s -> packager(s).heldBox = box(new ItemStack(Items.DIAMOND, 5), PlayerAddress.of(name(s))));
+        waitUntil(context, server, s -> shown(s).size() == 1 && shown(s).getFirst().isPickable(), 200,
+            "the Gullet on the player's link brings them theirs, past the postbox on the other link");
+        server.runOnServer(s -> {
+            shown(s).getFirst().interact(player(s), InteractionHand.MAIN_HAND, Vec3.ZERO);
+            check(count(player(s), Items.DIAMOND) == 5, "all of it");
+            gullet(s, OTHER).setAddress("");
+            s.overworld().destroyBlock(NEAR, false);
+            packager(s).heldBox = box(new ItemStack(Items.COAL), PlayerAddress.of(name(s)));
+        });
+        waitUntil(context, server, s -> packager(s).heldBox.isEmpty() && gullet(s, BASE).inventory.count(true) == 1, 100,
+            "when none can bring it, one still takes it out of the packager");
+        server.runOnServer(s -> {
+            for (BlockPos pos : List.of(BASE, OTHER))
+                gullet(s, pos).inventory.clearContent();
+            ItemStack tether = new ItemStack(ElsewhereItems.GLOAM_TETHER);
+            GloamTetherItem.link(tether, gullet(s, BASE).channel());
+            player(s).getInventory().setItem(20, tether);
+        });
+        waitUntil(context, server, s -> shown(s).isEmpty(), 100, "the pool closes");
+    }
+
+    private static void place(MinecraftServer s, BlockPos front) {
+        s.overworld().setBlockAndUpdate(front, ElsewhereBlocks.GLOAM_GULLET.defaultBlockState()
+            .setValue(GloamGulletBlock.FACING, Direction.SOUTH));
+        gullet(s, front).activate();
     }
 
     private void testTicker(ClientGameTestContext context, TestServerContext server) {

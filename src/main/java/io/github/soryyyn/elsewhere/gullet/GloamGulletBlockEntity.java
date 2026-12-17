@@ -19,6 +19,7 @@ import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
@@ -28,6 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -58,7 +60,8 @@ import org.jspecify.annotations.Nullable;
  * A Gloam Gullet, kept by the front block of its nine. A bucket of Gloam opens it for good; a redstone signal closes it.
  * If it sends, it passes one waiting package every 2 seconds on to another Gullet that takes it, in any dimension
  * ({@link GulletDirectory}): one with the same two items, or, without items, one with the package's address. A package
- * addressed to a player goes to them instead ({@link TetherDeliveries}).
+ * addressed to a player goes to them instead ({@link TetherDeliveries}), or while they are away to a Gullet with their
+ * address, their postbox.
  *
  * <p>It never loads chunks: packages only move while both Gullets are loaded, and wait in the sender otherwise. The
  * receiver takes the stack in the moment it leaves, all on the server thread, so nothing is ever between two Gullets.
@@ -182,7 +185,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     private void takeForPlayers(ServerLevel server) {
         if (!status.isOpen() || !direction.sends() || !inventory.hasRoomForPlayers())
             return;
-        ItemStack box = packagers.takeForPlayer(server.getServer(), channel());
+        ItemStack box = packagers.takeForPlayer(server, this);
         if (!box.isEmpty())
             inventory.insertExist(box);
     }
@@ -292,16 +295,27 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
     }
 
     /**
-     * Sends a waiting stack to the first loaded Gullet, in the order of the split, that takes any of it.
+     * Sends a waiting stack to its player, or to their postbox while they are away. Any other goes to a Gullet. One for
+     * a player who is there but has no floor near them waits for that, until such packages would hold up the others.
      */
     private Status send(ServerLevel server, int slot, ItemStack stack) {
         String player = PlayerAddress.name(PackageItem.getAddress(stack));
-        if (player != null) {
-            if (!TetherDeliveries.deliver(server.getServer(), player, channel(), stack))
-                return Status.NO_PLAYER;
+        if (player == null)
+            return sendToGullet(server, slot, stack);
+        if (TetherDeliveries.deliver(server.getServer(), player, channel(), stack)) {
             inventory.gone(slot, ItemStack.EMPTY);
             return sentOn();
         }
+        Status postbox = TetherDeliveries.isAway(server.getServer(), player, channel()) || !inventory.hasRoomForPlayers()
+            ? sendToGullet(server, slot, stack) : Status.NO_RECEIVER;
+        return postbox == Status.NO_RECEIVER ? Status.NO_PLAYER : postbox;
+    }
+
+    /**
+     * Sends a waiting stack to the first loaded Gullet, in the order of the split, that takes any of it. A player's own
+     * postbox comes before a shared one.
+     */
+    private Status sendToGullet(ServerLevel server, int slot, ItemStack stack) {
         GlobalPos here = globalPos();
         GulletDirectory directory = GulletDirectory.get(server.getServer());
         List<GulletDirectory.Entry> entries = directory.receivers(channel(), stack, here);
@@ -309,6 +323,8 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             return Status.NO_RECEIVER;
         List<GlobalPos> order = split.order(entries.stream().map(GulletDirectory.Entry::pos).toList(), here,
             lastReceiver, new Random(server.getRandom().nextLong()));
+        if (PlayerAddress.name(PackageItem.getAddress(stack)) != null)
+            order.sort(Comparator.comparing(pos -> directory.get(pos).isShared()));
         boolean anyLoaded = false;
         for (GlobalPos pos : order) {
             if (!GulletDirectory.isLoaded(server.getServer(), pos))
@@ -327,6 +343,23 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             return sentOn();
         }
         return anyLoaded ? Status.FULL : Status.NOT_LOADED;
+    }
+
+    /** What it can do with a package for a player, from worst to best. */
+    enum Reach {
+        NONE, PLAYER_LATER, POSTBOX, PLAYER
+    }
+
+    /** What it can do with {@code box}, which is for {@code player}. */
+    Reach reach(MinecraftServer server, ItemStack box, String player) {
+        if (!status.isOpen() || !direction.sends() || channel().isEmpty())
+            return Reach.NONE;
+        if (!TetherDeliveries.isAway(server, player, channel()))
+            return Reach.PLAYER;
+        if (!GulletDirectory.get(server).receivers(channel(), box, globalPos()).isEmpty())
+            return Reach.POSTBOX;
+        ServerPlayer there = server.getPlayerList().getPlayerByName(player);
+        return there != null && GloamTetherItem.carries(there, channel()) ? Reach.PLAYER_LATER : Reach.NONE;
     }
 
     private Status sentOn() {

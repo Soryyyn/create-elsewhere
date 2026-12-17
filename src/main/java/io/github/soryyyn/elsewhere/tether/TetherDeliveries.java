@@ -138,6 +138,16 @@ public class TetherDeliveries extends SavedData {
         return true;
     }
 
+    /**
+     * Whether packages for the player called {@code name} go to their postbox for now. Not while they only have no floor
+     * near them: that mostly passes soon.
+     */
+    public static boolean isAway(MinecraftServer server, String name, GulletChannel channel) {
+        ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+        return player == null || player.isSpectator() || !GloamTetherItem.carries(player, channel)
+            || get(server).count(player) >= ElsewhereConfig.TETHER_MAX_PACKAGES;
+    }
+
     public int count(ServerPlayer player) {
         return (int) deliveries.stream().filter(delivery -> delivery.player.equals(player.getUUID())).count();
     }
