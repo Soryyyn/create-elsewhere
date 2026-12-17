@@ -137,8 +137,8 @@ CLUMP = ('........ba......',
          '..acbaaaaabia...',
          '...bda.achca....',
          '.e......bcb.....')
-CLUMP_COLOURS = {'a': 0x110825, 'b': 0x260D4C, 'c': 0x411376, 'd': 0x4E1788, 'e': 0x621BA2, 'f': 0x7B1CB6,
-                 'g': 0xC530ED, 'h': 0xD340F1, 'i': 0x58C7EB, 'j': 0xF77CDE, 'k': 0xF78A90, 'l': 0xFEC4C6}
+CLUMP_COLOURS = {'a': RAMP[0], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x45206E, 'e': 0x3D2482, 'f': 0x52309E, 'g': 0x6A48C4,
+                 'h': STREAKS[0], 'i': STREAKS[2], 'j': STREAKS[0], 'k': STREAKS[3], 'l': STREAKS[3]}
 
 
 def coagulated():
