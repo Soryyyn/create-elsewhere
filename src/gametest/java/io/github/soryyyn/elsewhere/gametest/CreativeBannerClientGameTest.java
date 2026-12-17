@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
-import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -18,9 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 /**
- * The banners over the mod's creative tab, one per section: the first row is left empty for the drones banner and the
- * drone items start on the second; the drones section's last row is filled up and a row left empty for the Gloam banner
- * before the Gloam items. Other tabs are left as they are. Screenshot: creative_banner.
+ * The banner over the mod's creative tab: the first row is left empty for it and the items start on the second, with no
+ * gap between them. Other tabs are left as they are. Screenshot: creative_banner.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -35,18 +33,17 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
-            checkBannerRow(failures, items, 0, ElsewhereItems.DRONEPORT, "drones");
-            int gloam = indexOf(items, ElsewhereCreativeTab.GLOAM.getFirst().asItem());
-            check(failures, gloam % 9 == 0, "the Gloam items start a row: index " + gloam);
-            checkBannerRow(failures, items, gloam / 9 - 1, ElsewhereCreativeTab.GLOAM.getFirst().asItem(), "gloam");
-            int lastDrones = indexOf(items, io.github.soryyyn.elsewhere.fluid.ElsewhereFluids.GLOAM_BUCKET.asItem());
-            check(failures, lastDrones >= 0 && lastDrones < gloam - 9
-                    && items.subList(lastDrones + 1, gloam).stream().allMatch(ItemStack::isEmpty),
-                "only empty slots between the drone and the Gloam items: " + lastDrones + " to " + gloam);
+            Item first = ElsewhereCreativeTab.GLOAM.getFirst().asItem();
+            check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
+                "the first row is empty for the banner");
+            check(failures, items.size() > 9 && items.get(9).is(first), "the items start on the row after it");
+            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size()
+                    && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
+                "all items are there, with no gap: " + items);
             context.takeScreenshot("creative_banner");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);
-            check(failures, again.size() == items.size() && indexOf(again, ElsewhereCreativeTab.GLOAM.getFirst().asItem()) == gloam,
+            check(failures, again.size() == items.size() && again.get(9).is(first),
                 "the same rows after reopening: " + again.size() + " slots, was " + items.size());
             List<ItemStack> other = open(context, CreativeModeTabs.getDefaultTab());
             check(failures, !other.isEmpty() && !other.getFirst().isEmpty(), "other tabs keep their first row");
@@ -55,23 +52,6 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Creative banner test failed: " + failures);
         LOGGER.info("Creative banner test passed");
-    }
-
-    /** Checks {@code row} is empty, for a banner, and {@code first} starts the row after it. */
-    private static void checkBannerRow(List<String> failures, List<ItemStack> items, int row, Item first, String name) {
-        int start = row * 9;
-        boolean fits = row >= 0 && items.size() > start + 9;
-        check(failures, fits && items.subList(start, start + 9).stream().allMatch(ItemStack::isEmpty),
-            name + ": row " + row + " is empty for the banner");
-        check(failures, fits && items.get(start + 9).is(first),
-            name + ": the items start on the row after it: " + (fits ? items.get(start + 9) : "none"));
-    }
-
-    private static int indexOf(List<ItemStack> items, Item item) {
-        for (int i = 0; i < items.size(); i++)
-            if (items.get(i).is(item))
-                return i;
-        return -1;
     }
 
     /** Opens the creative screen on {@code tab} and returns its item list as the screen fills its slots from. */

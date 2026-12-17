@@ -7,16 +7,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class ElsewhereParticleTypes {
-    /** A blob of Gloam a Gloam Drone throws about as it melts through a block. */
-    public static final SimpleParticleType GLOAM_SPLAT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("gloam_splat"), FabricParticleTypes.simple(false));
-    /** A stain of Gloam flat on a block's face, where a Gloam Drone melted through it. */
-    public static final SimpleParticleType GLOAM_STAIN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("gloam_stain"), FabricParticleTypes.simple(true));
-    /** A speck of Gloam, a single pixel big, round a Gloam Drone that has melted. */
+    /** A speck of Gloam, a single pixel big, off a sampled mob, a Gloam copy or a bursting Cloning Chamber. */
     public static final SimpleParticleType GLOAM_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_bit"), FabricParticleTypes.simple(false));
-
     /** A speck of Gloam rising slowly: round an Abyssal Pulley's hose, into a pool, where a block of Gloam vanishes. */
     public static final SimpleParticleType GLOAM_RISE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_rise"), FabricParticleTypes.simple(false));

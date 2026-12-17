@@ -3,7 +3,7 @@
   "id": "create_elsewhere",
   "version": "${version}",
   "name": "Create: Elsewhere",
-  "description": "Drones that fly your Create packages: a Droneport fed with Gloam sends them to other ports and to players, even into the Nether and the End.",
+  "description": "Endgame Create machines around Gloam, a dark matter from the void under the End: send packages to any dimension and to players, and grow copies of mobs.",
   "authors": [
     "Soryyyn"
   ],

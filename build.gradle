@@ -29,7 +29,7 @@ loom {
     }
 }
 
-// Client game tests (src/gametest): scripted scenes that check the drones and save screenshots.
+// Client game tests (src/gametest): scripted scenes that check the features and save screenshots.
 // Run with: bash gradlew runClientGameTest   (screenshots land in build/run/clientGameTest/screenshots)
 fabricApi {
     configureTests {
@@ -60,12 +60,8 @@ tasks.named("deleteGameTestRunDir", Delete) {
 }
 
 // The tests run in a visible window. -PhiddenTests hides it (HiddenWindowMixin, NoSwapMixin) and keeps the app out of
-// the Dock and from taking focus. -PonlyTest=<class> runs one test class. Drones rest and cross dimensions fast in the
-// tests (ElsewhereConfig.FAST_CLOCK); -PrealClock runs them at real speed.
+// the Dock and from taking focus. -PonlyTest=<class> runs one test class.
 tasks.named("runClientGameTest") {
-    if (!project.hasProperty("realClock")) {
-        jvmArgs "-Dcreate_elsewhere.fastClock=true"
-    }
     if (project.hasProperty("onlyTest")) {
         jvmArgs "-Dcreate_elsewhere.onlyTest=${project.onlyTest}"
     }
