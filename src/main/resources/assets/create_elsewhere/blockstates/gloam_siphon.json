@@ -1,55 +1,107 @@
 {
   "variants": {
-    "facing=down,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open"
+    "facing=up,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open"
     },
-    "facing=down,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed"
+    "facing=up,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed"
     },
-    "facing=up,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open",
+    "facing=up,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open"
+    },
+    "facing=up,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed"
+    },
+    "facing=down,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open",
       "x": 180
     },
-    "facing=up,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed",
+    "facing=down,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed",
       "x": 180
     },
-    "facing=north,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open",
-      "x": 270
+    "facing=down,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open",
+      "x": 180
     },
-    "facing=north,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed",
-      "x": 270
+    "facing=down,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed",
+      "x": 180
     },
-    "facing=east,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open",
-      "x": 270,
+    "facing=north,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open",
+      "x": 90
+    },
+    "facing=north,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed",
+      "x": 90
+    },
+    "facing=north,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open",
+      "x": 90
+    },
+    "facing=north,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed",
+      "x": 90
+    },
+    "facing=east,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open",
+      "x": 90,
       "y": 90
     },
-    "facing=east,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed",
-      "x": 270,
+    "facing=east,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed",
+      "x": 90,
       "y": 90
     },
-    "facing=south,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open",
-      "x": 270,
+    "facing=east,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open",
+      "x": 90,
       "y": 180
     },
-    "facing=south,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed",
-      "x": 270,
+    "facing=south,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed",
+      "x": 90,
       "y": 180
     },
-    "facing=west,open=true": {
-      "model": "create_elsewhere:block/gloam_siphon/open",
-      "x": 270,
+    "facing=south,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,open=true,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_open",
+      "x": 90,
       "y": 270
     },
-    "facing=west,open=false": {
-      "model": "create_elsewhere:block/gloam_siphon/closed",
-      "x": 270,
+    "facing=west,open=false,receives=false": {
+      "model": "create_elsewhere:block/gloam_siphon/sender_closed",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_open",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,receives=true": {
+      "model": "create_elsewhere:block/gloam_siphon/receiver_closed",
+      "x": 90,
       "y": 270
     }
   }

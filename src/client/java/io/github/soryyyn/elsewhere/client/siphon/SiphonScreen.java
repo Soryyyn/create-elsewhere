@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.client.siphon;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.gullet.GulletNames;
 import io.github.soryyyn.elsewhere.client.gullet.ModeButton;
-import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.gullet.LinkMenu;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
@@ -20,13 +19,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
-/** A Gloam Siphon's screen: the two items it is linked by, its filter, whether it sends or receives, and who gets the liquid. */
+/** A Gloam Siphon's screen: the two items it is linked by, its filter, and who gets the liquid. */
 public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
     private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_siphon.png");
     private static final int WIDTH = 178, HEIGHT = SiphonMenu.INVENTORY_Y + 82;
-    private static final int LABEL_Y = 25, BUTTON_Y = 34, DIRECTION_X = 90, SPLIT_X = 131;
+    private static final int LABEL_Y = 25, BUTTON_Y = 34, FORM_X = 86, SPLIT_X = 131;
     private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
-    private static final GulletDirection[] DIRECTIONS = {GulletDirection.SEND, GulletDirection.RECEIVE};
     private static final GulletSplit[] SPLITS = {GulletSplit.ROUND_ROBIN, GulletSplit.NEAREST};
 
     public SiphonScreen(SiphonMenu menu, Inventory inventory, Component title) {
@@ -42,22 +40,16 @@ public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
 
     private boolean sends() {
         GloamSiphonBlockEntity siphon = siphon();
-        return siphon == null || siphon.direction().sends();
+        return siphon == null || !siphon.isReceiver();
     }
 
     @Override
     protected void init() {
         super.init();
-        for (int i = 0; i < DIRECTIONS.length; i++) {
-            GulletDirection direction = DIRECTIONS[i];
-            addRenderableWidget(new ModeButton(menu, leftPos + DIRECTION_X + 18 * i, topPos + BUTTON_Y,
-                ModeButton.icon(direction), SiphonMenu.DIRECTION_BUTTONS + direction.ordinal(), SiphonNames.of(direction),
-                () -> siphon() != null && siphon().direction() == direction, () -> true));
-        }
         for (int i = 0; i < SPLITS.length; i++) {
             GulletSplit split = SPLITS[i];
             addRenderableWidget(new ModeButton(menu, leftPos + SPLIT_X + 18 * i, topPos + BUTTON_Y, ModeButton.icon(split),
-                SiphonMenu.SPLIT_BUTTONS + split.ordinal(), GulletNames.of(split),
+                split.ordinal(), GulletNames.of(split),
                 () -> siphon() != null && siphon().split() == split, this::sends));
         }
     }
@@ -78,7 +70,9 @@ public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
         }
         label(graphics, "gullet.link", titleLabelX, LABEL);
         label(graphics, "siphon.filter", SiphonMenu.FILTER_X - 1, LABEL);
-        label(graphics, "gullet.mode", DIRECTION_X, LABEL);
+        label(graphics, "gullet.mode", FORM_X, LABEL);
+        if (siphon != null)
+            graphics.text(font, SiphonNames.form(siphon), FORM_X, BUTTON_Y + 5, TITLE, false);
         label(graphics, "gullet.split", SPLIT_X, sends() ? LABEL : FAINT);
     }
 

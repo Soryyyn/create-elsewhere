@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import com.zurrtum.create.infrastructure.transfer.FluidInventoryStorage;
 import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.SiphonTank;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -44,18 +45,16 @@ public final class ElsewhereTransfers {
         ItemStorage.SIDED.registerForBlockEntity((edge, side) ->
             ContainerStorage.of(edge.inventory(side), side == null ? Direction.UP : side),
             ElsewhereBlockEntityTypes.GLOAM_GULLET_EDGE);
-        FluidStorage.SIDED.registerForBlockEntity((siphon, side) -> end(siphon.tank(side), side, false, siphon.receives()),
-            ElsewhereBlockEntityTypes.GLOAM_SIPHON);
-        FluidStorage.SIDED.registerForBlockEntity((entry, side) -> end(entry.tank(side), side, true, false),
-            ElsewhereBlockEntityTypes.GLOAM_SIPHON_ENTRY);
+        FluidStorage.SIDED.registerForBlockEntity(ElsewhereTransfers::mouth, ElsewhereBlockEntityTypes.GLOAM_SIPHON);
     }
 
     /**
-     * An end of a Gloam Siphon. Create's pipes let the liquid of any storage that supports extraction flow, without asking
-     * whether it comes out.
+     * The mouth of a Gloam Siphon. Create's pipes let the liquid of any storage that supports extraction flow, without
+     * asking whether it comes out.
      */
-    private static @Nullable Storage<FluidVariant> end(@Nullable SiphonTank tank, @Nullable Direction side, boolean in,
-        boolean out) {
-        return tank == null ? null : FilteringStorage.of(FluidInventoryStorage.of(tank, side), in, out);
+    private static @Nullable Storage<FluidVariant> mouth(GloamSiphonBlockEntity siphon, @Nullable Direction side) {
+        SiphonTank tank = siphon.tank(side);
+        return tank == null ? null
+            : FilteringStorage.of(FluidInventoryStorage.of(tank, side), !siphon.isReceiver(), siphon.receives());
     }
 }

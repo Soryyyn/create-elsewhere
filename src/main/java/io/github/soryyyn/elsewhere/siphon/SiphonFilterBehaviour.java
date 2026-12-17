@@ -8,35 +8,32 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * Create's filter slot on the rim of a Gloam Siphon's funnel, as on a Funnel. The filter itself is kept by the
- * {@link GloamSiphonBlockEntity}, which also saves, syncs and copies it.
+ * Create's filter slot on the sides of a Gloam Siphon. The filter itself is kept by the {@link GloamSiphonBlockEntity},
+ * which also saves, syncs and copies it.
  */
 public class SiphonFilterBehaviour extends ServerFilteringBehaviour {
-    private final GloamSiphonEntryBlockEntity entry;
+    private final GloamSiphonBlockEntity siphon;
 
-    SiphonFilterBehaviour(GloamSiphonEntryBlockEntity entry) {
-        super(entry);
-        this.entry = entry;
+    SiphonFilterBehaviour(GloamSiphonBlockEntity siphon) {
+        super(siphon);
+        this.siphon = siphon;
         forFluids();
     }
 
     @Override
     public ItemStack getFilter() {
-        GloamSiphonBlockEntity siphon = entry.siphon();
-        return siphon == null ? ItemStack.EMPTY : siphon.filter();
+        return siphon.filter();
     }
 
     @Override
     public boolean setFilter(ItemStack stack) {
-        GloamSiphonBlockEntity siphon = entry.siphon();
-        return siphon != null && siphon.setFilter(stack);
+        return siphon.setFilter(stack);
     }
 
     /** Without Gloam a click with a bucket is meant to open the Siphon. */
     @Override
     public boolean isActive() {
-        GloamSiphonBlockEntity siphon = entry.siphon();
-        return siphon != null && siphon.hasGloam();
+        return siphon.hasGloam();
     }
 
     @Override

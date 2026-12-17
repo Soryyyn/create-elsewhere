@@ -10,14 +10,14 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What takes the liquid a Gloam Siphon pours out: the first block its exit points at, if that takes liquids.
+ * What takes the liquid a Gloam Siphon pours out: the first block its spout points at, if that takes liquids.
  *
  * @param gap how many blocks of air are in between
  */
 record SiphonOutlet(FluidInventory tank, Direction side, int gap) {
-    static @Nullable SiphonOutlet of(Level level, BlockPos exit, Direction facing) {
+    static @Nullable SiphonOutlet of(Level level, BlockPos siphon, Direction facing) {
         for (int gap = 0; gap < ElsewhereConfig.SIPHON_POUR_BLOCKS; gap++) {
-            BlockPos pos = exit.relative(facing, gap + 1);
+            BlockPos pos = siphon.relative(facing, gap + 1);
             if (!level.isLoaded(pos))
                 return null;
             FluidInventory tank = FluidHelper.getFluidInventory(level, pos, facing.getOpposite());

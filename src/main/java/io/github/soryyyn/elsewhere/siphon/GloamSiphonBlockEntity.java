@@ -10,43 +10,43 @@ import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
-import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
 import io.github.soryyyn.elsewhere.gullet.GulletFrequencyBehaviour;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Gloam Siphon, kept by the block with its exit. A bucket of Gloam opens it for good; a redstone signal closes it. A
- * sender passes the liquid pumped into its entry on to the receivers with the same two items, in any dimension
- * ({@link SiphonDirectory}). A receiver pours what arrives out of its exit, or a pump pulls it out.
+ * A Gloam Siphon. A bucket of Gloam opens it for good; a redstone signal closes it. A sender passes the liquid pumped
+ * into its opening on to the receivers with the same two items, in any dimension ({@link SiphonDirectory}). A receiver
+ * pours what arrives out of its spout, or a pump pulls it out.
  *
  * <p>It never loads chunks: the liquid waits in the sender until a receiver is loaded. It goes from tank to tank in one
  * step on the server thread, so nothing is ever between two Siphons.
@@ -71,14 +71,15 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         }
     }
 
-    static final String CLIPBOARD_KEY = "GloamSiphon";
+    private static final String CLIPBOARD_KEY = "GloamSiphon";
     private static final int SYNC_TICKS = 5;
     /** How long it still counts as flowing after liquid moved: a slow pump moves some only now and then. */
     private static final int FLOWING_TICKS = 10;
+    /** How full it looks at least while liquid flows through it, which seldom leaves any in it. */
+    private static final float FLOWING_LEVEL = 0.6f;
 
     private final SiphonTank tank = new SiphonTank(this);
     private GulletFrequencyBehaviour frequency;
-    private GulletDirection direction = GulletDirection.SEND;
     private GulletSplit split = GulletSplit.ROUND_ROBIN;
     /** An item with the one liquid that goes in. What is in already comes out, whatever the filter says. */
     private FilterItemStack filter = FilterItemStack.empty();
@@ -99,8 +100,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     private FluidStack passing = FluidStack.EMPTY;
     /** How many blocks of air it pours through. */
     private int gap;
-    /** On the client: how much of the flow is shown, from 0 to 1. */
-    private float flow, flowBefore;
+    /** On the client: how much of the flow is shown and how full it looks, from 0 to 1. */
+    private float flow, flowBefore, filled, filledBefore;
 
     public GloamSiphonBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.GLOAM_SIPHON, pos, state);
@@ -110,6 +111,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(frequency = new GulletFrequencyBehaviour(this, this::settingsChanged));
+        behaviours.add(new SiphonFilterBehaviour(this));
     }
 
     @Override
@@ -130,7 +132,11 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         super.tick();
         if (!(level instanceof ServerLevel server)) {
             flowBefore = flow;
-            flow += ((status == Status.FLOWING ? 1 : 0) - flow) * 0.25f;
+            filledBefore = filled;
+            boolean flows = status == Status.FLOWING;
+            flow += ((flows ? 1 : 0) - flow) * 0.25f;
+            float full = tank.amount() / (float) tank.getMaxAmountPerStack();
+            filled += (Math.max(full, flows ? FLOWING_LEVEL : 0) - filled) * 0.2f;
             return;
         }
         updateOpen();
@@ -149,7 +155,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         if (tank.isEmpty())
             waits = Status.IDLE;
         else if (--untilTry <= 0) {
-            waits = direction.sends() ? send(server) : pour();
+            waits = isReceiver() ? pour() : send(server);
             // a full receiver shares its room among those that ask in the same tick
             untilTry = waits == Status.IDLE || waits == Status.FULL ? 0 : ElsewhereConfig.SIPHON_RETRY_TICKS;
         }
@@ -231,7 +237,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return Mth.positiveCeilDiv(room, Math.max(askedBefore, askedNow));
     }
 
-    /** Pours out of the exit, if something there takes it. */
+    /** Pours out of the spout, if something there takes it. */
     private Status pour() {
         SiphonOutlet outlet = SiphonOutlet.of(level, worldPosition, facing());
         int now = outlet == null ? 0 : outlet.gap();
@@ -281,54 +287,42 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
             updateDirectory();
     }
 
-    /** Opens or closes both blocks. */
     private void showOpen(boolean open) {
-        BlockPos entry = SiphonPartBlock.other(worldPosition, getBlockState());
-        if (SiphonPartBlock.hasOther(level, worldPosition, getBlockState()))
-            level.setBlock(entry, level.getBlockState(entry).setValue(SiphonPartBlock.OPEN, open), Block.UPDATE_CLIENTS);
-        level.setBlock(worldPosition, getBlockState().setValue(SiphonPartBlock.OPEN, open), Block.UPDATE_CLIENTS);
+        level.setBlock(worldPosition, getBlockState().setValue(GloamSiphonBlock.OPEN, open), Block.UPDATE_CLIENTS);
         level.playSound(null, worldPosition,
             open ? SoundEvents.RESPAWN_ANCHOR_CHARGE : SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS,
             0.7f, 0.8f);
     }
 
     private boolean hasSignal() {
-        return level.hasNeighborSignal(worldPosition)
-            || level.hasNeighborSignal(SiphonPartBlock.other(worldPosition, getBlockState()));
-    }
-
-    /** Swaps the two blocks, so that what was the entry is the exit. Settings and liquid stay. */
-    void turnRound(ServerLevel server) {
-        Direction facing = facing().getOpposite();
-        BlockPos exit = SiphonPartBlock.other(worldPosition, getBlockState());
-        boolean open = getBlockState().getValue(SiphonPartBlock.OPEN);
-        CompoundTag saved = saveCustomOnly(server.registryAccess());
-        // neighbours are told once both are there: each alone would break the other
-        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;
-        server.setBlock(worldPosition, SiphonPartBlock.entry(facing).setValue(SiphonPartBlock.OPEN, open), flags);
-        server.setBlock(exit, SiphonPartBlock.exit(facing).setValue(SiphonPartBlock.OPEN, open), flags);
-        if (server.getBlockEntity(exit) instanceof GloamSiphonBlockEntity turned) {
-            turned.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), saved));
-            turned.powered = powered;
-            turned.settingsChanged();
-        }
-        for (BlockPos pos : List.of(worldPosition, exit))
-            server.updateNeighborsAt(pos, server.getBlockState(pos).getBlock());
+        return level.hasNeighborSignal(worldPosition);
     }
 
     public GlobalPos globalPos() {
         return GlobalPos.of(level.dimension(), worldPosition);
     }
 
+    /** Where its mouth is. */
     public Direction facing() {
-        return getBlockState().getValue(SiphonPartBlock.FACING);
+        return getBlockState().getValue(GloamSiphonBlock.FACING);
+    }
+
+    /** Whether it has a spout, also while it doesn't work. Otherwise it is a sender. */
+    public boolean isReceiver() {
+        return getBlockState().getValue(GloamSiphonBlock.RECEIVES);
+    }
+
+    /** Makes it a receiver or a sender. Settings and liquid stay. */
+    public void setReceiver(boolean receiver) {
+        level.setBlockAndUpdate(worldPosition, getBlockState().setValue(GloamSiphonBlock.RECEIVES, receiver));
+        settingsChanged();
     }
 
     public SiphonTank tank() {
         return tank;
     }
 
-    /** The tank as pipes find it: only where the exit is. */
+    /** The tank as pipes find it: only where its mouth is. */
     public @Nullable SiphonTank tank(@Nullable Direction side) {
         return side == facing() ? tank : null;
     }
@@ -341,18 +335,12 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return frequency;
     }
 
-    public GulletDirection direction() {
-        return direction;
-    }
-
     public GulletSplit split() {
         return split;
     }
 
-    /** It sends or receives, never both, and nothing about it is random: other modes leave it as it is. */
-    public void setMode(GulletDirection direction, GulletSplit split) {
-        if (direction != GulletDirection.BOTH)
-            this.direction = direction;
+    /** Nothing about it is random: that leaves it as it is. */
+    public void setSplit(GulletSplit split) {
         if (split != GulletSplit.RANDOM)
             this.split = split;
         settingsChanged();
@@ -390,12 +378,12 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return status;
     }
 
-    boolean sends() {
-        return !isRemoved() && status.works() && direction.sends();
+    public boolean sends() {
+        return !isRemoved() && status.works() && !isReceiver();
     }
 
     public boolean receives() {
-        return !isRemoved() && status.works() && direction.receives();
+        return !isRemoved() && status.works() && isReceiver();
     }
 
     public int receivers() {
@@ -416,10 +404,23 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return Mth.lerp(partialTick, flowBefore, flow);
     }
 
-    /** A click with something in hand: Gloam opens a closed Siphon, anything else its screen. */
+    /** How full it looks, from 0 to 1. */
+    public float filled(float partialTick) {
+        return Mth.lerp(partialTick, filledBefore, filled);
+    }
+
+    /**
+     * A click with something in hand: another Siphon gets its settings, to be its other end. Gloam opens a closed Siphon,
+     * anything else its screen.
+     */
     InteractionResult useItem(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
+        if (held.is(ElsewhereItems.GLOAM_SIPHON) && !(channel().isEmpty() && filter.isEmpty())) {
+            held.set(ElsewhereDataComponents.SIPHON_SETTINGS, settings(!isReceiver()));
+            level.playSound(player, worldPosition, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.8f, 0.8f);
+            return InteractionResult.SUCCESS;
+        }
         if (active || !GloamTank.holdsBucket(held))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
@@ -455,37 +456,32 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         return CLIPBOARD_KEY;
     }
 
-    /** With the link: a clipboard used on the entry gets it only from here. */
+    private SiphonSettings settings(boolean forReceiver) {
+        Optional<ItemStackTemplate> liquid = filter.isEmpty() ? Optional.empty()
+            : Optional.of(ItemStackTemplate.fromNonEmptyStack(filter.item()));
+        return new SiphonSettings(channel(), liquid, split == GulletSplit.NEAREST, forReceiver);
+    }
+
+    /** Takes over everything but whether it receives. */
+    void apply(SiphonSettings settings) {
+        frequency.setFrequency(true, settings.link().first().getStack());
+        frequency.setFrequency(false, settings.link().last().getStack());
+        split = settings.split();
+        setFilter(settings.filterItem());
+    }
+
     @Override
     public boolean writeToClipboard(ValueOutput view, Direction side) {
-        writeSettings(view);
-        view.store("Link", GulletChannel.CODEC, channel());
+        view.store("Settings", SiphonSettings.CODEC, settings(isReceiver()));
         return true;
     }
 
     @Override
     public boolean readFromClipboard(ValueInput view, Player player, Direction side, boolean simulate) {
-        if (simulate)
-            return true;
-        readSettings(view);
-        view.read("Link", GulletChannel.CODEC).ifPresent(link -> {
-            frequency.setFrequency(true, link.first().getStack());
-            frequency.setFrequency(false, link.last().getStack());
-        });
-        settingsChanged();
-        return true;
-    }
-
-    private void writeSettings(ValueOutput view) {
-        view.putBoolean("Receives", direction.receives());
-        view.putBoolean("NearestFirst", split == GulletSplit.NEAREST);
-        view.store("Filter", FilterItemStack.CODEC, filter);
-    }
-
-    private void readSettings(ValueInput view) {
-        direction = view.getBooleanOr("Receives", false) ? GulletDirection.RECEIVE : GulletDirection.SEND;
-        split = view.getBooleanOr("NearestFirst", false) ? GulletSplit.NEAREST : GulletSplit.ROUND_ROBIN;
-        filter = view.read("Filter", FilterItemStack.CODEC).orElseGet(FilterItemStack::empty);
+        Optional<SiphonSettings> copied = view.read("Settings", SiphonSettings.CODEC);
+        if (!simulate)
+            copied.ifPresent(this::apply);
+        return copied.isPresent();
     }
 
     void contentsChanged() {
@@ -523,15 +519,15 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
 
     @Override
     protected AABB createRenderBoundingBox() {
-        Direction facing = facing();
-        return new AABB(worldPosition).minmax(new AABB(worldPosition.relative(facing.getOpposite())))
-            .minmax(new AABB(worldPosition.relative(facing, ElsewhereConfig.SIPHON_POUR_BLOCKS)));
+        return new AABB(worldPosition).minmax(
+            new AABB(worldPosition.relative(facing(), ElsewhereConfig.SIPHON_POUR_BLOCKS)));
     }
 
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        writeSettings(view);
+        view.putBoolean("NearestFirst", split == GulletSplit.NEAREST);
+        view.store("Filter", FilterItemStack.CODEC, filter);
         view.putBoolean("Active", active);
         tank.write(view.child("Tank"));
         view.putInt("Status", status.ordinal());
@@ -547,7 +543,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
-        readSettings(view);
+        split = view.getBooleanOr("NearestFirst", false) ? GulletSplit.NEAREST : GulletSplit.ROUND_ROBIN;
+        filter = view.read("Filter", FilterItemStack.CODEC).orElseGet(FilterItemStack::empty);
         active = view.getBooleanOr("Active", false);
         tank.read(view.childOrEmpty("Tank"));
         lastAmount = tank.amount();

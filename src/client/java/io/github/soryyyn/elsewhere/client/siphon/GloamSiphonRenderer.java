@@ -8,16 +8,13 @@ import com.zurrtum.create.client.catnip.render.QuadRenderHelper;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.client.gullet.GloamRenderTypes;
-import io.github.soryyyn.elsewhere.client.siphon.SiphonSpecks.Speck;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
-import java.util.List;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -37,37 +34,38 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What moves in a Gloam Siphon. On a sender the liquid runs through the funnel in a straight column, gets darker and is
- * gone when it touches the Gloam; on a receiver it comes out of the Gloam and leaves through the spout. Rings run over
- * the Gloam meanwhile. The frame and the Gloam are block models.
+ * What moves in a Gloam Siphon, besides its filter: the liquid behind the glass, as high as it stands in it and darker
+ * near the Gloam, the tongues of Gloam that reach into it, and what pours out of a receiver's spout through air. The rest
+ * is the block model ({@code tools/siphon_model.py}).
  *
- * <p>All heights are in pixels on a Siphon that stands with its exit down, 0 being its exit and 32 its entry: it is
- * drawn like that and turned.
+ * <p>Positions are in pixels on a Siphon whose mouth is up: it is drawn like that and turned.
  */
-public class GloamSiphonRenderer implements BlockEntityRenderer<GloamSiphonBlockEntity, GloamSiphonRenderer.State> {
-    private static final float FUNNEL_HALF = 3.5f, SPOUT_HALF = 2.5f, FUNNEL_TOP = 31, SPOUT_END = 1;
-    /** Where on its way to the Gloam the liquid starts to get darker. */
-    private static final float DARKENS_FROM = 0.45f;
-    private static final int GLOAM = 0xFF1B1433;
-    private static final int RINGS = 2, RING_TICKS = 40;
-    private static final int[] RING_COLOURS = {0xFF8BDCF7, 0xFFF773DB};
-    private static final int RING_MIDDLE = 0xFF52309E, RING_END = 0xFF2B195B;
+public class GloamSiphonRenderer extends SmartBlockEntityRenderer<GloamSiphonBlockEntity, GloamSiphonRenderer.State> {
+    /** The face of the Gloam, the end of the glass, the mouth, and half as wide as what is behind the glass. */
+    private static final float FACE = 7, SENDER_GLASS = 12.95f, RECEIVER_GLASS = 10.95f, MOUTH = 16, HALF = 5.7f;
+    private static final float POUR_HALF = 1.5f;
+    /** How much the liquid is darkened where it touches the Gloam, and how far from it. */
+    private static final float DARKENED = 0.55f, DARKENS_WITHIN = 3;
+    private static final int GLOAM = 0xFF1B1433, TONGUE = 0xFF231747;
+    private static final int TONGUES = 10, TONGUE_TICKS = 80;
 
     public GloamSiphonRenderer(BlockEntityRendererProvider.Context context) {
+        super(context);
     }
 
-    public static class State extends BlockEntityRenderState {
+    public static class State extends SmartRenderState {
         Quaternionf turn = new Quaternionf();
-        boolean sends;
-        float flow, time, end;
-        List<Speck> specks = List.of();
+        boolean open, receiver;
+        float flow, filled, time;
+        int gap;
+        long seed;
         @Nullable Liquid liquid;
     }
 
     record Liquid(RenderType layer, TextureAtlasSprite still, TextureAtlasSprite flowing, int tint, int light) {
-        /** Its colour, {@code dark} of the way to Gloam. */
-        int colour(float dark) {
-            return ARGB.opaque(ARGB.srgbLerp(Mth.clamp(dark, 0, 1), tint, GLOAM));
+        /** Its colour at a height over the Gloam. */
+        int colour(float over) {
+            return ARGB.opaque(ARGB.srgbLerp(DARKENED * (1 - Mth.clamp(over / DARKENS_WITHIN, 0, 1)), tint, GLOAM));
         }
     }
 
@@ -79,16 +77,18 @@ public class GloamSiphonRenderer implements BlockEntityRenderer<GloamSiphonBlock
     @Override
     public void extractRenderState(GloamSiphonBlockEntity siphon, State state, float partialTick, Vec3 camera,
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
-        Level level = SmartBlockEntityRenderer.extractBase(siphon, state, crumbling);
-        state.turn = siphon.facing().getOpposite().getRotation();
-        state.sends = siphon.direction().sends();
+        super.extractRenderState(siphon, state, partialTick, camera, crumbling);
+        Level level = siphon.getLevel();
+        state.turn = siphon.facing().getRotation();
+        state.open = siphon.status().isOpen();
+        state.receiver = siphon.isReceiver();
         state.flow = siphon.flow(partialTick);
+        state.filled = siphon.filled(partialTick);
+        state.gap = siphon.gap();
         state.time = AnimationTickHolder.getRenderTime(level);
-        state.end = siphon.gap() == 0 ? SPOUT_END : -16 * siphon.gap();
-        boolean flows = state.flow > 0.02f && !siphon.passing().isEmpty();
-        state.liquid = flows ? liquid(siphon.passing(), level, state) : null;
-        state.specks = flows ? SiphonSpecks.flowing(siphon, state.sends, state.time, state.flow)
-            : siphon.status().isOpen() ? SiphonSpecks.idle(siphon, state.time) : List.of();
+        state.seed = siphon.getBlockPos().asLong();
+        FluidStack inside = siphon.tank().isEmpty() ? siphon.passing() : siphon.tank().getFluid();
+        state.liquid = inside.isEmpty() || state.filled < 0.01f && state.flow < 0.02f ? null : liquid(inside, level, state);
     }
 
     private static Liquid liquid(FluidStack stack, @Nullable Level level, State state) {
@@ -111,140 +111,124 @@ public class GloamSiphonRenderer implements BlockEntityRenderer<GloamSiphonBlock
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state.specks.isEmpty())
+        super.submit(state, poseStack, collector, camera);
+        Liquid liquid = state.liquid;
+        if (!state.open && liquid == null)
             return;
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
         poseStack.rotate(state.turn);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         poseStack.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        Quaternionf back = new Quaternionf(state.turn).conjugate();
-        Vector3f up = back.transform(new Vector3f(0, 1, 0));
-        Quaternionf facing = new Quaternionf(back).mul(camera.orientation);
-        Vector3f across = facing.transform(new Vector3f(1, 0, 0)), upward = facing.transform(new Vector3f(0, 1, 0));
-        Liquid liquid = state.liquid;
-        collector.submitCustomGeometry(poseStack, GloamRenderTypes.PLAIN, (pose, buffer) -> {
-            Plain plain = new Plain(pose, buffer, up);
-            for (Speck speck : state.specks)
-                if (!speck.liquid())
-                    plain.speck(speck, across, upward);
-            if (liquid != null)
-                rings(state, plain);
-        });
+        Vector3f up = new Quaternionf(state.turn).conjugate().transform(new Vector3f(0, 1, 0));
+        if (state.open)
+            collector.submitCustomGeometry(poseStack, GloamRenderTypes.PLAIN,
+                (pose, buffer) -> tongues(state, up, pose, buffer));
         if (liquid != null)
             collector.submitCustomGeometry(poseStack, liquid.layer(), (pose, buffer) -> {
-                column(state, liquid, pose, buffer);
-                for (Speck speck : state.specks)
-                    if (speck.liquid())
-                        droplet(liquid, speck, across, upward, pose, buffer);
+                inside(state, liquid, up, pose, buffer);
+                if (state.receiver && state.gap > 0 && state.flow > 0.02f)
+                    pour(state, liquid, pose, buffer);
             });
         poseStack.popPose();
     }
 
-    /** Flat colours at full brightness, lit as if they all faced up. */
-    private record Plain(PoseStack.Pose pose, VertexConsumer buffer, Vector3f up) {
-        void corner(float x, float y, float z, int colour) {
-            buffer.addVertex(pose, x, y, z).setColor(colour).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, up.x, up.y, up.z);
+    /** They rise and sink in steps of half a pixel, just behind the glass; without liquid they hardly do. */
+    private static void tongues(State state, Vector3f up, PoseStack.Pose pose, VertexConsumer buffer) {
+        Random random = new Random(state.seed);
+        float most = state.filled > 0.05f ? state.receiver ? RECEIVER_GLASS - FACE : SENDER_GLASS - FACE : 0.5f;
+        for (Direction side : Direction.Plane.HORIZONTAL)
+            for (int i = 0; i < TONGUES; i++) {
+                float phase = random.nextFloat(), big = 0.3f + 1.1f * random.nextFloat();
+                int turns = 1 + random.nextInt(2);
+                float wave = 1 + Mth.sin(Mth.TWO_PI * (turns * state.time / TONGUE_TICKS + phase));
+                float high = Math.min(most, Math.round(2 * big * wave) / 2f);
+                if (high > 0)
+                    for (Vector3f at : side(side, HALF + 0.02f, i - TONGUES / 2f, i + 1 - TONGUES / 2f, FACE, FACE + high))
+                        buffer.addVertex(pose, at.x, at.y, at.z).setColor(TONGUE).setUv(0.5f, 0.5f)
+                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
+                            .setNormal(pose, up.x, up.y, up.z);
+            }
+    }
+
+    /** The corners of a rectangle that faces {@code side}, {@code left} and {@code right} counted from its middle. */
+    private static Vector3f[] side(Direction side, float out, float left, float right, float bottom, float top) {
+        Direction across = side.getCounterClockWise();
+        float x = 8 + side.getStepX() * out, z = 8 + side.getStepZ() * out;
+        float x0 = x + across.getStepX() * left, z0 = z + across.getStepZ() * left;
+        float x1 = x + across.getStepX() * right, z1 = z + across.getStepZ() * right;
+        return new Vector3f[]{new Vector3f(x0, top, z0), new Vector3f(x0, bottom, z0), new Vector3f(x1, bottom, z1),
+            new Vector3f(x1, top, z1)};
+    }
+
+    /** The liquid between the Gloam and the end of the glass. It lies on whatever is below in the world. */
+    private static void inside(State state, Liquid liquid, Vector3f up, PoseStack.Pose pose, VertexConsumer buffer) {
+        Vector3f min = new Vector3f(8 - HALF, FACE, 8 - HALF);
+        Vector3f max = new Vector3f(8 + HALF, state.receiver ? RECEIVER_GLASS : SENDER_GLASS, 8 + HALF);
+        int axis = up.maxComponent();
+        float high = (max.get(axis) - min.get(axis)) * state.filled;
+        if (up.get(axis) > 0)
+            max.setComponent(axis, min.get(axis) + high);
+        else
+            min.setComponent(axis, max.get(axis) - high);
+        if (high < 0.05f)
+            return;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Direction across = side.getCounterClockWise();
+            float out = reach(side, min, max), left = -reach(across.getOpposite(), min, max), right = reach(across, min, max);
+            for (float y = min.y; y < max.y; y++) {
+                float top = Math.min(y + 1, max.y);
+                Vector3f[] corners = side(side, out, left, right, y, top);
+                int low = liquid.colour(y - FACE), light = liquid.colour(top - FACE);
+                for (int i = 0; i < corners.length; i++) {
+                    boolean above = i == 0 || i == 3;
+                    corner(buffer, pose, corners[i], above ? light : low, liquid.still.getU((8 + (i < 2 ? left : right)) / 16),
+                        liquid.still.getV(1 - corners[i].y / 16), side, liquid.light);
+                }
+            }
         }
-
-        void speck(Speck speck, Vector3f across, Vector3f upward) {
-            for (Vector3f at : corners(speck, across, upward))
-                corner(at.x, at.y, at.z, speck.colour());
-        }
-
-        /** @param faces 1 to be seen from the entry's side, -1 from the exit's */
-        void bar(float x0, float z0, float x1, float z1, float height, int faces, int colour) {
-            corner(x0, height, faces > 0 ? z0 : z1, colour);
-            corner(x0, height, faces > 0 ? z1 : z0, colour);
-            corner(x1, height, faces > 0 ? z1 : z0, colour);
-            corner(x1, height, faces > 0 ? z0 : z1, colour);
-        }
+        cap(liquid, min, max, max.y, true, pose, buffer);
+        cap(liquid, min, max, min.y, false, pose, buffer);
     }
 
-    /** The corners of a square that faces the camera, against the clock from its lower left. */
-    private static Vector3f[] corners(Speck speck, Vector3f across, Vector3f upward) {
-        Vector3f right = new Vector3f(across).mul(speck.half()), top = new Vector3f(upward).mul(speck.half());
-        return new Vector3f[]{new Vector3f(speck.at()).sub(right).sub(top), new Vector3f(speck.at()).add(right).sub(top),
-            new Vector3f(speck.at()).add(right).add(top), new Vector3f(speck.at()).sub(right).add(top)};
+    /** How far the box goes from the middle to {@code side}. */
+    private static float reach(Direction side, Vector3f min, Vector3f max) {
+        return switch (side) {
+            case EAST -> max.x - 8;
+            case WEST -> 8 - min.x;
+            case SOUTH -> max.z - 8;
+            case NORTH -> 8 - min.z;
+            case UP -> max.y - 8;
+            case DOWN -> 8 - min.y;
+        };
     }
 
-    /** Flat square rings running out over the face of the Gloam that the liquid goes through. */
-    private static void rings(State state, Plain plain) {
-        float height = state.sends ? SiphonSpecks.GLOAM_HIGH + 0.05f : SiphonSpecks.GLOAM_LOW - 0.05f;
-        int faces = state.sends ? 1 : -1;
-        for (int i = 0; i < RINGS; i++) {
-            float t = Mth.positiveModulo(state.time + i * RING_TICKS / (float) RINGS, RING_TICKS) / RING_TICKS;
-            float out = Mth.lerp(t, 2.6f, SiphonSpecks.GLOAM_HALF), line = (0.55f * (1 - t) + 0.1f) * state.flow;
-            int colour = t < 0.25f ? RING_COLOURS[i] : t < 0.7f ? RING_MIDDLE : RING_END;
-            float near = 8 - out, far = 8 + out, lift = height + faces * 0.02f * i;
-            plain.bar(near, near, far, near + line, lift, faces, colour);
-            plain.bar(near, far - line, far, far, lift, faces, colour);
-            plain.bar(near, near + line, near + line, far - line, lift, faces, colour);
-            plain.bar(far - line, near + line, far, far - line, lift, faces, colour);
-        }
+    private static void cap(Liquid liquid, Vector3f min, Vector3f max, float height, boolean up, PoseStack.Pose pose,
+        VertexConsumer buffer) {
+        float first = up ? min.z : max.z, last = up ? max.z : min.z;
+        for (Vector3f at : new Vector3f[]{new Vector3f(min.x, height, first), new Vector3f(min.x, height, last),
+            new Vector3f(max.x, height, last), new Vector3f(max.x, height, first)})
+            corner(buffer, pose, at, liquid.colour(height - FACE), liquid.still.getU(at.x / 16), liquid.still.getV(at.z / 16),
+                up ? Direction.UP : Direction.DOWN, liquid.light);
     }
 
-    /** The liquid between the end of the Siphon and the Gloam, a slice a pixel so that it can get darker. */
-    private static void column(State state, Liquid liquid, PoseStack.Pose pose, VertexConsumer buffer) {
-        float gloam = state.sends ? SiphonSpecks.GLOAM_HIGH : SiphonSpecks.GLOAM_LOW;
-        float end = state.sends ? FUNNEL_TOP : state.end;
-        float inside = state.sends ? FUNNEL_TOP : SPOUT_END;
-        float half = (state.sends ? FUNNEL_HALF : SPOUT_HALF) * state.flow;
-        float bottom = Math.min(gloam, end), top = Math.max(gloam, end);
-        for (float y = bottom; y < top; y++)
-            for (Direction side : Direction.Plane.HORIZONTAL)
-                slice(liquid, side, half, y, Math.min(y + 1, top), top, darkness(y, gloam, inside),
-                    darkness(Math.min(y + 1, top), gloam, inside), pose, buffer);
-        cap(liquid, half, end, state.sends, pose, buffer);
-    }
-
-    private static float darkness(float height, float gloam, float end) {
-        float near = 1 - Math.min(1, Math.abs(height - gloam) / Math.abs(end - gloam));
-        return (near - DARKENS_FROM) / (1 - DARKENS_FROM);
-    }
-
-    /** One pixel of one side. The flowing texture has two blocks to a side. */
-    private static void slice(Liquid liquid, Direction side, float half, float y0, float y1, float top, float dark0,
-        float dark1, PoseStack.Pose pose, VertexConsumer buffer) {
-        Direction right = side.getCounterClockWise();
-        float x = 8 + side.getStepX() * half, z = 8 + side.getStepZ() * half;
-        float rx = right.getStepX() * half, rz = right.getStepZ() * half;
+    /** From the spout through the air to what takes it. The flowing texture has two blocks to a side. */
+    private static void pour(State state, Liquid liquid, PoseStack.Pose pose, VertexConsumer buffer) {
+        float half = POUR_HALF * state.flow, end = MOUTH + 16 * state.gap;
         float u0 = liquid.flowing.getU((8 - half) / 32), u1 = liquid.flowing.getU((8 + half) / 32);
-        float from = (top - y1) % 16;
-        float v1 = liquid.flowing.getV(from / 32), v0 = liquid.flowing.getV((from + y1 - y0) / 32);
-        int low = liquid.colour(dark0), high = liquid.colour(dark1);
-        corner(buffer, pose, x - rx, y1, z - rz, high, u0, v1, side, liquid.light);
-        corner(buffer, pose, x - rx, y0, z - rz, low, u0, v0, side, liquid.light);
-        corner(buffer, pose, x + rx, y0, z + rz, low, u1, v0, side, liquid.light);
-        corner(buffer, pose, x + rx, y1, z + rz, high, u1, v1, side, liquid.light);
+        for (Direction side : Direction.Plane.HORIZONTAL)
+            for (float from = MOUTH; from < end; from += 16) {
+                Vector3f[] corners = side(side, half, -half, half, from, from + 16);
+                for (int i = 0; i < corners.length; i++)
+                    corner(buffer, pose, corners[i], liquid.tint, i < 2 ? u0 : u1,
+                        liquid.flowing.getV(i == 0 || i == 3 ? 0.5f : 0), side, liquid.light);
+            }
+        cap(liquid, new Vector3f(8 - half, 0, 8 - half), new Vector3f(8 + half, 0, 8 + half), end, true, pose, buffer);
     }
 
-    private static void cap(Liquid liquid, float half, float height, boolean up, PoseStack.Pose pose,
-        VertexConsumer buffer) {
-        float u0 = liquid.still.getU((8 - half) / 16), u1 = liquid.still.getU((8 + half) / 16);
-        float v0 = liquid.still.getV((8 - half) / 16), v1 = liquid.still.getV((8 + half) / 16);
-        float near = 8 - half, far = 8 + half, first = up ? near : far, last = up ? far : near;
-        Direction side = up ? Direction.UP : Direction.DOWN;
-        corner(buffer, pose, near, height, first, liquid.colour(0), u0, v0, side, liquid.light);
-        corner(buffer, pose, near, height, last, liquid.colour(0), u0, v1, side, liquid.light);
-        corner(buffer, pose, far, height, last, liquid.colour(0), u1, v1, side, liquid.light);
-        corner(buffer, pose, far, height, first, liquid.colour(0), u1, v0, side, liquid.light);
-    }
-
-    private static void droplet(Liquid liquid, Speck speck, Vector3f across, Vector3f upward, PoseStack.Pose pose,
-        VertexConsumer buffer) {
-        Vector3f[] corners = corners(speck, across, upward);
-        float u0 = liquid.still.getU(0.25f), u1 = liquid.still.getU(0.3125f);
-        float v0 = liquid.still.getV(0.25f), v1 = liquid.still.getV(0.3125f);
-        for (int i = 0; i < corners.length; i++)
-            corner(buffer, pose, corners[i].x, corners[i].y, corners[i].z, liquid.colour(speck.dark()),
-                i == 0 || i == 3 ? u0 : u1, i < 2 ? v1 : v0, Direction.UP, liquid.light);
-    }
-
-    private static void corner(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, int colour, float u,
-        float v, Direction side, int light) {
-        buffer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setLight(light)
+    private static void corner(VertexConsumer buffer, PoseStack.Pose pose, Vector3f at, int colour, float u, float v,
+        Direction side, int light) {
+        buffer.addVertex(pose, at.x, at.y, at.z).setColor(colour).setUv(u, v).setLight(light)
             .setNormal(pose, side.getStepX(), side.getStepY(), side.getStepZ());
     }
 }

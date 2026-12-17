@@ -7,8 +7,9 @@ import com.zurrtum.create.client.catnip.ghostblock.GhostBlocks;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
-import io.github.soryyyn.elsewhere.siphon.SiphonPartBlock;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -61,10 +62,15 @@ public final class GulletPreview {
                 return;
             }
             if (stack.is(ElsewhereItems.GLOAM_SIPHON)) {
-                show(new BlockPlaceContext(player, hand, stack, hit), SiphonPartBlock::blocks, SiphonPartBlock::blocked);
+                show(new BlockPlaceContext(player, hand, stack, hit), GulletPreview::siphon, placing -> List.of());
                 return;
             }
         }
+    }
+
+    private static Map<BlockPos, BlockState> siphon(BlockPlaceContext context) {
+        return Map.of(context.getClickedPos(),
+            ElsewhereBlocks.GLOAM_SIPHON.getStateForPlacement(context).setValue(GloamSiphonBlock.OPEN, true));
     }
 
     private static void show(BlockPlaceContext context, Function<BlockPlaceContext, Map<BlockPos, BlockState>> wouldBe,

@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Gloam Siphon: the liquid in it, how many others it reaches, and why it waits. */
+/** Goggles on a Gloam Siphon: whether it sends or receives, how many others it reaches, the liquid in it, and why it waits. */
 public class GloamSiphonTooltipBehaviour extends TooltipBehaviour<GloamSiphonBlockEntity>
     implements IHaveGoggleInformation {
     public GloamSiphonTooltipBehaviour(GloamSiphonBlockEntity siphon) {
@@ -27,19 +27,18 @@ public class GloamSiphonTooltipBehaviour extends TooltipBehaviour<GloamSiphonBlo
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         GloamSiphonBlockEntity siphon = blockEntity;
         List<Component> lines = new ArrayList<>();
+        if (!siphon.sends())
+            lang().add(SiphonNames.form(siphon)).forGoggles(lines, 1);
+        else if (siphon.receivers() == 1)
+            lang().translate("goggles.siphon.sends.one").forGoggles(lines, 1);
+        else
+            lang().translate("goggles.siphon.sends", siphon.receivers()).forGoggles(lines, 1);
         FluidStack liquid = siphon.tank().getFluid();
         if (!liquid.isEmpty())
             CreateLang.fluidName(liquid).space().add(CreateLang.number(siphon.tank().millibuckets()))
                 .add(CreateLang.translate("generic.unit.millibuckets")).forGoggles(lines, 1);
-        if (siphon.status().works() && siphon.direction().sends())
-            if (siphon.receivers() == 1)
-                lang().translate("goggles.siphon.reaches.one").forGoggles(lines, 1);
-            else
-                lang().translate("goggles.siphon.reaches", siphon.receivers()).forGoggles(lines, 1);
         if (siphon.status() != Status.IDLE && siphon.status() != Status.FLOWING)
             lang().add(SiphonNames.status(siphon.status())).forGoggles(lines, 1);
-        if (lines.isEmpty())
-            return false;
         lang().translate("goggles.siphon").forGoggles(tooltip);
         tooltip.addAll(lines);
         return true;

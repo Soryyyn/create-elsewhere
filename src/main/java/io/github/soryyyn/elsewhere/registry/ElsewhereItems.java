@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonItem;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -52,8 +53,9 @@ public final class ElsewhereItems {
     /** Puts down all nine blocks of a Gloam Gullet. */
     public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
 
-    /** Puts down both blocks of a Gloam Siphon. */
-    public static final BlockItem GLOAM_SIPHON = registerBlock("gloam_siphon", ElsewhereBlocks.GLOAM_SIPHON);
+    /** A Gloam Siphon, which can copy the settings of another. */
+    public static final GloamSiphonItem GLOAM_SIPHON = register("gloam_siphon",
+        properties -> new GloamSiphonItem(ElsewhereBlocks.GLOAM_SIPHON, properties.useBlockDescriptionPrefix()));
 
     /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);

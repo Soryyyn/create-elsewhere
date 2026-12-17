@@ -100,7 +100,7 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
     }
 
     /** What the game checks only for the clicked block. */
-    public static boolean hasRoom(BlockPlaceContext context, BlockPos pos, BlockState edge) {
+    private static boolean hasRoom(BlockPlaceContext context, BlockPos pos, BlockState edge) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         return (pos.equals(context.getClickedPos()) || level.getBlockState(pos).canBeReplaced())

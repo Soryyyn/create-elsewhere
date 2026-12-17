@@ -9,8 +9,8 @@ import net.minecraft.core.Direction;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a Gloam Siphon holds: one liquid of any kind. Pipes fill it through the entry while it sends and empty it through
- * the exit while it receives. Amounts are in droplets ({@link GloamTank#MB} to a millibucket).
+ * What a Gloam Siphon holds: one liquid of any kind. Pipes fill it while it sends and empty it while it
+ * receives, only at its mouth. Amounts are in droplets ({@link GloamTank#MB} to a millibucket).
  */
 public class SiphonTank extends FluidTank implements SidedFluidInventory {
     private static final int[] SLOTS = {0};
@@ -60,7 +60,7 @@ public class SiphonTank extends FluidTank implements SidedFluidInventory {
 
     @Override
     public boolean canInsert(int slot, FluidStack stack, @Nullable Direction side) {
-        return siphon.sends() && side == siphon.facing().getOpposite() && siphon.allows(stack);
+        return siphon.sends() && side == siphon.facing() && siphon.allows(stack);
     }
 
     @Override

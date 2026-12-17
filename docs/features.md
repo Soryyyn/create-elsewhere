@@ -166,26 +166,30 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   way down, and the Gullet pulls the specks back up.
   The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
   Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
-- **Gloam Siphon.** A Gloam Gullet for liquids, one block wide and two long, in any of the six directions: liquid goes into
-  the funnel and comes out of the spout of another one, in any dimension (package `siphon`).
-  - **Opening and linking:** a bucket of Gloam opens it for good, a redstone signal at either half closes it. A click opens its
-    screen: the two items, the filter, send or receive, and round robin or nearest first. Without the items or the filter it
-    does nothing. Siphons and Gullets with the same items don't connect. Clipboards copy all of it.
+- **Gloam Siphon.** A Gloam Gullet for liquids, one block, facing any of the six directions: liquid goes into the opening
+  of a sender and comes out of the spout of a receiver, in any dimension (package `siphon`).
+  - **Opening and linking:** a bucket of Gloam opens it for good, a redstone signal closes it. A click opens its screen: the
+    two items, the filter, and round robin or nearest first. Without the items or the filter it does nothing. Siphons and
+    Gullets with the same items don't connect.
+  - **Sender or receiver:** a new one is a sender. A wrench makes it a receiver and back, its mouth stays where it is.
+    A sender's opening is flush with its frame, a receiver's spout sticks out; goggles and the screen say it too.
+  - **Copying:** a click on a Siphon with another in hand copies its link, filter and order to that one, which glints and is
+    placed as the other end (`SiphonSettings`, `GloamSiphonItem`). It is only for the next one placed; a sneaking click in
+    the air clears it. Clipboards copy the same but leave a sender a sender.
   - **Filter:** a bucket or anything else that holds a liquid. Each Siphon is for that one liquid: a sender takes in nothing
     else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
-    don't go in. It shows on the rim of the funnel as on Create's Funnels, and a click there with the bucket sets it as well
-    as the screen does (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
-  - **Placing:** the spout points at the block it is placed against, sneaking turns it round, a wrench swaps the two ends.
-    The exit's block keeps everything (`GloamSiphonBlockEntity`), the entry's passes pipes, clicks and goggles on to it.
-    Contraptions can't move it.
+    don't go in. It shows on the plates at its sides, and a click there with the bucket sets it as well as the screen does
+    (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
+  - **Placing:** a receiver's spout points at the block it is placed against, a sender's opening away from it; sneaking turns
+    it round. Contraptions can't move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
-    a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out of its spout into the first block within 4 that takes liquids
-    (`SiphonOutlet`), or a pump pulls it out. Nothing spills into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
+    a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out
+    of its spout into the first block within 4 that takes liquids (`SiphonOutlet`), or a pump pulls it out. Nothing spills
+    into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
   - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else,
     don't let it in or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
-  - **Look:** open and idle, a few specks of Gloam go in at the funnel and out at the spout. While liquid passes, a column
-    of it gets darker towards the Gloam, or clears up coming out, with rings on the Gloam and droplets. All of it is drawn
-    in code (`GloamSiphonRenderer`, `SiphonSpecks`): particles can't follow a Siphon that lies down.
+  - **Look:** the liquid stands behind the glass as high as the Siphon is full, at least a bit over half while some flows
+    through, and is darker at the Gloam, whose tongues reach into it (`GloamSiphonRenderer`). No particles.
 - **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
   that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
   in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
@@ -327,10 +331,10 @@ The numbers are in `ElsewhereConfig`.
   `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
   `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
   placeholder from `tools/gullet_gui.py`, which writes over it.
-- Gloam Siphon: models, blockstates and `textures/block/gloam_siphon.png` (a copy of vanilla's netherite block) from
-  `tools/siphon_model.py`, in `models/block/gloam_siphon/`. The Gloam in it shows `gloam_still.png` and the Gullet's pool. To
-  model and paint it: `models/blocks/gloam_siphon/gloam_siphon.bbmodel`. The liquid needs a funnel 12 px wide inside, the
-  Gloam from 12 to 20 px high and 12 wide, and a spout 7 px wide inside. Its screen: `textures/gui/gloam_siphon.png`, from
+- Gloam Siphon: models in `models/block/gloam_siphon/`, the blockstate and the textures `textures/block/gloam_siphon*.png`
+  (frame, glass, Gloam, end of the spout) from `tools/siphon_model.py`. The sender's opening is Create's pipe texture. What
+  is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
+  Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam

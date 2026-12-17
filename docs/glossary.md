@@ -15,7 +15,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gloam copy      | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                     |
 | Gloam Drone     | A drone (the vanilla bee's shape in brass and andesite) that flies one stack between ports and to players.                                        |
 | Gloam Gullet    | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                        |
-| Gloam Siphon    | A Gullet for liquids, two blocks long: liquid goes in at the funnel of one and comes out of another's spout, in any dimension.                    |
+| Gloam Siphon    | A Gullet for liquids: they go into the opening of a sender and come out of a receiver's spout, in any dimension.                                  |
 | Gloam Syringe   | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                          |
 | Gloam Tether    | An item with up to 6 links: the Gloam Gullets on them bring its carrier packages, and it orders from the stock behind them.                       |
 | Slime Sheet     | A slimeball pressed flat. Part of the Empty Gel Cube.                                                                                             |

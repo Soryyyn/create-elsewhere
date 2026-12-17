@@ -1,6 +1,5 @@
 package io.github.soryyyn.elsewhere.siphon;
 
-import io.github.soryyyn.elsewhere.gullet.GulletDirection;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.gullet.LinkMenu;
 import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
@@ -17,8 +16,6 @@ public class SiphonMenu extends LinkMenu {
     private static final int LINKS = 2;
     /** The slot of the filter, which is only shown like those of the link. */
     public static final int FILTER = LINKS;
-    /** {@link #clickMenuButton} ids: a {@link GulletDirection}, then a {@link GulletSplit}. */
-    public static final int DIRECTION_BUTTONS = 0, SPLIT_BUTTONS = GulletDirection.values().length;
 
     public final BlockPos pos;
     private final @Nullable GloamSiphonBlockEntity siphon;
@@ -68,14 +65,12 @@ public class SiphonMenu extends LinkMenu {
             siphon.frequency().setFrequency(index == 0, item);
     }
 
+    /** @param button which {@link GulletSplit} */
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (siphon == null || button < 0 || button >= SPLIT_BUTTONS + GulletSplit.values().length)
+        if (siphon == null || button < 0 || button >= GulletSplit.values().length)
             return false;
-        if (button < SPLIT_BUTTONS)
-            siphon.setMode(GulletDirection.values()[button], siphon.split());
-        else
-            siphon.setMode(siphon.direction(), GulletSplit.values()[button - SPLIT_BUTTONS]);
+        siphon.setSplit(GulletSplit.values()[button]);
         return true;
     }
 

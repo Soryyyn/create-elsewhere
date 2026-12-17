@@ -53,7 +53,7 @@ public final class ElsewhereConfig {
 
     /** How much liquid a Gloam Siphon holds, and how much of it a sender passes on each tick. */
     public static final int SIPHON_MB = 4000, SIPHON_MB_PER_TICK = 256;
-    /** How far from a Gloam Siphon's exit something can take the liquid it pours out, in blocks. */
+    /** How far from a Gloam Siphon's spout something can take the liquid it pours out, in blocks. */
     public static final int SIPHON_POUR_BLOCKS = 4;
     /** Time between two tries of a Gloam Siphon whose liquid has to wait. */
     public static final int SIPHON_RETRY_TICKS = 10;

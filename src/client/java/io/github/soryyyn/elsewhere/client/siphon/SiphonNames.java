@@ -1,13 +1,13 @@
 package io.github.soryyyn.elsewhere.client.siphon;
 
-import io.github.soryyyn.elsewhere.gullet.GulletDirection;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** What a Gloam Siphon's screen and goggles call its modes and what it is doing. */
+/** What a Gloam Siphon's screen and goggles call it and what it is doing. */
 final class SiphonNames {
     private SiphonNames() {
     }
@@ -16,8 +16,9 @@ final class SiphonNames {
         return value.name().toLowerCase(Locale.ROOT);
     }
 
-    static MutableComponent of(GulletDirection direction) {
-        return Component.translatable("create_elsewhere.siphon.direction." + key(direction));
+    /** Whether it sends or receives. */
+    static MutableComponent form(GloamSiphonBlockEntity siphon) {
+        return Component.translatable("create_elsewhere.siphon." + (siphon.isReceiver() ? "receives" : "sends"));
     }
 
     static MutableComponent brief(Status status) {
