@@ -182,7 +182,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool. Coagulated Gloam:
-  `textures/item/coagulated_gloam.png`, four uneven cubes in the Gloam palette, by the same tool.
+  `textures/item/coagulated_gloam.png`, a dripping cube in the Gloam palette, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`
