@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.client.foundation.utility.ServerSpeedProvider;
 import com.zurrtum.create.client.ponder.api.registration.SceneRegistryAccess;
 import com.zurrtum.create.client.ponder.api.registration.StoryBoardEntry;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
@@ -53,6 +54,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
 
     static {
         SCREENS.put(ElsewhereItems.GLOAM_GULLET, 6);
+        SCREENS.put(ElsewhereItems.ABYSSAL_PULLEY, 1);
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -62,6 +64,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         if (TestFilter.skip(getClass()))
             return;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            // Create moves things on the client by the server's speed, which it knows only after a while
+            context.waitFor(mc -> ServerSpeedProvider.get() > 0.9f);
             context.runOnClient(mc -> playAll());
             paletteWords();
             context.runOnClient(mc -> {

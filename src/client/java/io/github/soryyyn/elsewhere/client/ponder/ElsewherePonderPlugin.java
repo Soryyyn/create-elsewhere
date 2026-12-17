@@ -31,6 +31,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("gloam_gullet_dimensions", GloamGulletScenes::dimensions)
             .addStoryBoard("gloam_gullet_many", GloamGulletScenes::sharing)
             .addStoryBoard("gloam_gullet_many", GloamGulletScenes::linking);
+        items.forComponents(ElsewhereItems.ABYSSAL_PULLEY)
+            .addStoryBoard("abyssal_pulley", AbyssalPulleyScenes::drawing);
     }
 
     @Override
@@ -38,6 +40,7 @@ public class ElsewherePonderPlugin implements PonderPlugin {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.GLOAM_TETHER)
             .add(ElsewhereItems.GLOAM_GULLET);
+        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY);
     }
 
     private static Identifier id(ItemLike item) {
