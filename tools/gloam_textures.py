@@ -8,6 +8,8 @@
   loop twice, so the specks come up less often.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
+- textures/item/coagulated_gloam.png: vanilla's slimeball in Gloam's ramp and two lighter violets, its brightest pixels
+  a pink speck.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -119,6 +121,15 @@ def bucket(rows):
              if lava(px) else px for px in row] for row in rows]
 
 
+def coagulated(rows):
+    """The slimeball, each of its shades on Gloam's ramp, darkest on darkest, the brightest a streak colour."""
+    ramp = RAMP[1:] + [0x45206E, 0x52309E]
+    shades = sorted({luma(px) for row in rows for px in row if px[3]})
+    colours = {shade: ramp[i * len(ramp) // len(shades)] for i, shade in enumerate(shades)}
+    colours[shades[-1]] = STREAKS[0]
+    return [[rgb(colours[luma(px)]) + (px[3],) if px[3] else px for px in row] for row in rows]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--force', action='store_true')
@@ -143,11 +154,13 @@ def main():
                 json.dump({'animation': {'frametime': TICKS_PER_FRAME, 'interpolate': True}}, f, indent=2)
                 f.write('\n')
             print('wrote', out)
-        out = os.path.join(ROOT, '..', 'item', 'bucket_of_gloam.png')
-        if os.path.exists(out) and not args.force:
-            print('kept', out)
-        else:
-            png(out, bucket(decode(jar.read('assets/minecraft/textures/item/lava_bucket.png'))[2]))
+        for name, source, make in (('bucket_of_gloam', 'lava_bucket', bucket),
+                                   ('coagulated_gloam', 'slime_ball', coagulated)):
+            out = os.path.join(ROOT, '..', 'item', name + '.png')
+            if os.path.exists(out) and not args.force:
+                print('kept', out)
+                continue
+            png(out, make(decode(jar.read(f'assets/minecraft/textures/item/{source}.png'))[2]))
             print('wrote', out)
 
 

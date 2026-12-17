@@ -1,11 +1,16 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.CloneSamples;
 import io.github.soryyyn.elsewhere.gloam.Cloning;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
@@ -49,6 +54,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -60,7 +66,8 @@ import org.slf4j.Logger;
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
  * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
  * batch comes out, waits when crowded, out of gloam or still; copies do not breed or trade, give a quarter of the
- * experience and half the drops. The recipes: a mechanical crafter makes the chamber, the gloam is mixed, sticky
+ * experience, half the drops and 1 Coagulated Gloam, however often they split. The recipes: a mechanical crafter makes
+ * the chamber, a mixer makes Gloam of Coagulated Gloam, sticky
  * things take slimeballs again.
  * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
  * video), cloning_copies (gloam copies next to a real cow, and a pool of Gloam).
@@ -73,6 +80,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
     private static final int PEN_Z = -12;
     private static final BlockPos MOTOR = new BlockPos(0, Y1, 6);
     private static final BlockPos CHAMBER = MOTOR.above();
+    private static final BlockPos BASIN = new BlockPos(-11, Y1, 8);
     private static final String FARMER =
         "{NoAI:1b,VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"}}";
 
@@ -183,7 +191,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(use(s, CHAMBER, full).consumesAction() && chamber(s).mob() == EntityTypes.COW
                     && SamplingSyringeItem.samples(player.getMainHandItem()) == null,
                     "a full syringe sets it to cows and is emptied");
-                check(!recipe(s, "create_elsewhere:mixing/gloam"), "nothing mixes into Gloam: it comes from the End");
                 check(recipe(s, "create_elsewhere:mechanical_crafting/cloning_chamber")
                     && !recipe(s, "create_elsewhere:cloning_chamber"), "only a mechanical crafter makes the chamber");
                 check(takesSlime(s, "minecraft:sticky_piston") && takesSlime(s, "create:crafting/kinetics/super_glue")
@@ -239,6 +246,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(out.size() == batch, "the whole batch came out at once: " + out.size() + " of " + batch);
                 check(chamber(s).tank().millibuckets() == 1500 - 250 * out.size(),
                     "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
+                check(out.stream().allMatch(Cloning::coagulates), "what the chamber grew leaves Coagulated Gloam");
                 Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
                 hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
@@ -276,12 +284,12 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 Slime slime = EntityTypes.SLIME.create(level, EntitySpawnReason.COMMAND);
                 slime.setSize(2, true);
                 slime.snapTo(9.5, Y1, 2.5, 0, 0);
-                Cloning.markCopy(slime);
+                Cloning.markGrown(slime);
                 level.addFreshEntity(slime);
                 slime.kill(level);
                 Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 zombie.snapTo(9.5, Y1, -2.5, 0, 0);
-                Cloning.markCopy(zombie);
+                Cloning.markGrown(zombie);
                 level.addFreshEntity(zombie);
                 Mob drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, true),
                     d -> { });
@@ -301,7 +309,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 return small.size() >= 2 && small.stream().allMatch(Cloning::isCopy);
             }), "a copied slime splits into copies");
             server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class,
-                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(Entity::discard));
+                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(mob -> mob.kill(s.overworld())));
+            context.waitTicks(30);
+            check(server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, 2.5))) == 1,
+                "a slime and all it splits into leave 1 Coagulated Gloam: "
+                    + server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, 2.5))));
+            check(server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, -2.5))) == 1,
+                "a copy that turned into another mob leaves 1: "
+                    + server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, -2.5))));
+            testCoagulating(context, server);
 
             // it waits while six copies are around, and when it stands still
             server.runOnServer(s -> {
@@ -388,6 +404,64 @@ public class CloningClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Cloning test failed: " + failures);
         LOGGER.info("Cloning test passed");
+    }
+
+    /** Only copies leave Coagulated Gloam, and only while mobs drop loot; a mixer makes Gloam of it. */
+    private void testCoagulating(ClientGameTestContext context, TestServerContext server) {
+        Vec3 real = new Vec3(-11.5, Y1, -2.5);
+        Vec3 ruled = new Vec3(-11.5, Y1, 2.5);
+        server.runOnServer(s -> {
+            spawnCow(s, real).kill(s.overworld());
+            Mob copy = spawnCow(s, ruled);
+            Cloning.markGrown(copy);
+            s.overworld().getGameRules().set(GameRules.MOB_DROPS, false, s);
+            copy.kill(s.overworld());
+            s.overworld().getGameRules().set(GameRules.MOB_DROPS, true, s);
+        });
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            check(coagulated(s, real) == 0, "a real cow leaves none");
+            check(coagulated(s, ruled) == 0, "without mob drops a copy leaves none");
+        });
+
+        for (String command : List.of(setblock(BASIN, "create:basin"), setblock(BASIN.above(2), "create:mechanical_mixer"),
+            setblock(BASIN.south().above(2), "create:cogwheel[axis=y]"),
+            setblock(BASIN.south().above(), "create:creative_motor[facing=up]")))
+            server.runCommand(command);
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            if (s.overworld().getBlockEntity(BASIN.south().above()) instanceof CreativeMotorBlockEntity motor)
+                motor.generatedSpeed.setValue(128);
+            BasinBlockEntity basin = basin(s);
+            basin.itemCapability.setItem(0, new ItemStack(ElsewhereItems.COAGULATED_GLOAM, 4));
+            basin.itemCapability.setItem(1, new ItemStack(AllItems.EXP_NUGGET));
+            basin.itemCapability.setChanged();
+            basin.fluidCapability.setStack(2, new FluidStack(Fluids.WATER, 250 * GloamTank.MB));
+            basin.fluidCapability.markDirty();
+        });
+        waitUntil(context, server, s -> {
+            FluidStack out = basin(s).fluidCapability.getStack(0);
+            return out.getFluid() == ElsewhereFluids.GLOAM && out.getAmount() == 200 * GloamTank.MB;
+        }, 400, "4 Coagulated Gloam, a Nugget of Experience and 250 mB of water mix into 200 mB of Gloam");
+        check(server.computeOnServer(s -> basin(s).itemCapability.isEmpty()
+            && basin(s).fluidCapability.getStack(2).isEmpty()), "nothing else is left in the basin");
+    }
+
+    private static Mob spawnCow(MinecraftServer s, Vec3 at) {
+        Mob cow = EntityTypes.COW.create(s.overworld(), EntitySpawnReason.COMMAND);
+        cow.snapTo(at.x, at.y, at.z, 0, 0);
+        s.overworld().addFreshEntity(cow);
+        return cow;
+    }
+
+    private static int coagulated(MinecraftServer s, Vec3 at) {
+        return s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(2.4)).stream()
+            .map(ItemEntity::getItem).filter(stack -> stack.is(ElsewhereItems.COAGULATED_GLOAM))
+            .mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static BasinBlockEntity basin(MinecraftServer s) {
+        return (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
     }
 
     private static List<String> scene() {

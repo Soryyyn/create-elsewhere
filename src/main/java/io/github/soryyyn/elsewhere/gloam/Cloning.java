@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gloam;
 
 import com.mojang.serialization.Codec;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -19,11 +20,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.ConversionType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
@@ -31,7 +34,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * per mob, with a {@link #POKE_DAMAGE} poke), and {@link #SAMPLES} of one kind grow gloam copies of it in a Cloning
  * Chamber fed with Gloam. The copies are the mob in gloam: its AI, half its drops, a quarter of its
  * experience, no breeding or trading; they stay copies when they split or turn into another mob, and splat when they
- * die.
+ * die, leaving Coagulated Gloam.
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
@@ -54,6 +57,9 @@ public final class Cloning {
     public static final AttachmentType<Boolean> GLOAM_COPY = AttachmentRegistry.create(
         CreateElsewhere.asResource("gloam_copy"),
         builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+    /** Set on a copy that leaves Coagulated Gloam: the one a chamber grew, not the pieces it splits into. */
+    public static final AttachmentType<Boolean> COAGULATES = AttachmentRegistry.createPersistent(
+        CreateElsewhere.asResource("coagulates"), Codec.BOOL);
 
     private Cloning() {
     }
@@ -70,6 +76,8 @@ public final class Cloning {
         ServerLivingEntityEvents.MOB_CONVERSION.register((from, to, params) -> {
             if (isCopy(from))
                 markCopy(to);
+            if (coagulates(from) && params.type() != ConversionType.SPLIT_ON_DEATH)
+                to.setAttached(COAGULATES, true);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken > 0 && entity.isAlive() && isCopy(entity))
@@ -78,6 +86,9 @@ public final class Cloning {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isCopy(entity))
                 splat(entity, 48, SoundEvents.SLIME_DEATH);
+            if (coagulates(entity) && entity.level() instanceof ServerLevel level
+                && level.getGameRules().get(GameRules.MOB_DROPS))
+                entity.spawnAtLocation(level, ElsewhereItems.COAGULATED_GLOAM);
         });
     }
 
@@ -112,6 +123,16 @@ public final class Cloning {
 
     public static void markCopy(Entity entity) {
         entity.setAttached(GLOAM_COPY, true);
+    }
+
+    /** A copy fresh out of a Cloning Chamber. */
+    public static void markGrown(Entity entity) {
+        markCopy(entity);
+        entity.setAttached(COAGULATES, true);
+    }
+
+    public static boolean coagulates(Entity entity) {
+        return Boolean.TRUE.equals(entity.getAttached(COAGULATES));
     }
 
     public static boolean unclonable(EntityType<?> type) {

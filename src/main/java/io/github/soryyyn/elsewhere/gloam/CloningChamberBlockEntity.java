@@ -364,7 +364,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.SPAWNER, null);
         copy.setBaby(false);
         copy.setPersistenceRequired();
-        Cloning.markCopy(copy);
+        Cloning.markGrown(copy);
         copy.getIndirectPassengers().forEach(Cloning::markCopy);
         level.addFreshEntityWithPassengers(copy);
         // the copy dripping gloam as it climbs out

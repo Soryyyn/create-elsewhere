@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -66,6 +67,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -184,7 +186,10 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
     private void testPlacing(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                Identifier.parse("create_elsewhere:mechanical_crafting/gloam_gullet"))).isPresent(), "the recipe loads");
+                Identifier.parse("create_elsewhere:mechanical_crafting/gloam_gullet")))
+                .map(recipe -> ((MechanicalCraftingRecipe) recipe.value()).raw().ingredients().stream()
+                    .filter(slot -> Ingredient.testOptionalIngredient(slot, new ItemStack(ElsewhereItems.COAGULATED_GLOAM)))
+                    .count()).orElse(0L) == 4, "the recipe takes 4 Coagulated Gloam");
             place(s.overworld(), SPARE);
         });
         context.waitTicks(4);
