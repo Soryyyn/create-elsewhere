@@ -182,7 +182,9 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             for (int x = 5 - y; x <= y + 1; x++)
                 for (int z = 2; z <= y + 1; z++)
                     level.setBlock(origin.offset(x, y, z), stone, Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(3, 3, 1), stone, Block.UPDATE_CLIENTS);
+        for (BlockPos pos : List.of(origin.offset(5, 5, 1), origin.offset(6, 5, 1), origin.offset(5, 4, 1),
+            origin.offset(3, 3, 1)))
+            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
         level.setBlock(origin.offset(3, 0, 1), stone, Block.UPDATE_CLIENTS);
         for (int y = 6; y <= 7; y++)
             level.setBlock(origin.offset(1, y, 5), Blocks.CHORUS_PLANT.defaultBlockState()
@@ -191,21 +193,20 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
         level.setBlockAndUpdate(origin.offset(3, 6, 1), ElsewhereBlocks.ABYSSAL_PULLEY.defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        for (int z = 1; z <= 2; z++)
-            level.setBlockAndUpdate(origin.offset(2, 6, z), AllBlocks.COGWHEEL.defaultBlockState()
-                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        motor(level, origin.offset(1, 6, 2), Direction.EAST, 0);
+        level.setBlockAndUpdate(origin.offset(2, 6, 1), alongX(AllBlocks.COGWHEEL));
+        for (int x = 0; x <= 5; x++)
+            level.setBlockAndUpdate(origin.offset(x, 6, 2), alongX(x == 1 || x == 3 || x == 4 ? AllBlocks.SHAFT : AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(0, 5, 3), alongX(AllBlocks.LARGE_COGWHEEL));
 
-        for (int y = 6; y <= 8; y++)
-            level.setBlockAndUpdate(origin.offset(4, y, 3), AllBlocks.FLUID_TANK.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(4, 6, 2), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
-            .setValue(BlockStateProperties.FACING, Direction.SOUTH));
-        BlockPos pipe = origin.offset(4, 6, 1);
-        level.setBlockAndUpdate(pipe, AllBlocks.FLUID_PIPE.updateBlockState(AllBlocks.FLUID_PIPE.defaultBlockState(),
-            Direction.WEST, null, level, pipe));
-        level.setBlockAndUpdate(origin.offset(5, 6, 2), AllBlocks.COGWHEEL.defaultBlockState()
-            .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        motor(level, origin.offset(5, 6, 3), Direction.NORTH, 0);
+        for (int y = 6; y <= 7; y++)
+            level.setBlockAndUpdate(origin.offset(6, y, 1), AllBlocks.FLUID_TANK.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(5, 6, 1), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.EAST));
+        level.setBlockAndUpdate(origin.offset(4, 6, 1), alongX(AllBlocks.GLASS_FLUID_PIPE));
+    }
+
+    private static BlockState alongX(Block block) {
+        return block.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
     }
 
     /** A Gullet facing north with its middle there. */
