@@ -48,13 +48,8 @@ public final class ElsewhereConfig {
     public static final int GULLET_DROP_BLOCKS = 4;
     /** How long before a falling package hits the pool a Gloam Gullet takes it. */
     public static final int GULLET_CATCH_TICKS = 7;
-    /** How long a Gloam Gullet waits for a receiver's chunk to load, and how long that chunk stays loaded. */
-    public static final int GULLET_WAKE_TICKS = 100;
-
     /** Time between two tries of a Gloam Gullet that can't send. */
     public static final int GULLET_RETRY_TICKS = 10;
-    /** How often a Gloam Gullet wakes a receiver that was full when it unloaded, to see whether it has room now. */
-    public static final int GULLET_RETRY_FULL_TICKS = 600;
 
     /** How much liquid a Gloam Siphon holds, and how much of it a sender passes on each tick. */
     public static final int SIPHON_MB = 4000, SIPHON_MB_PER_TICK = 256;

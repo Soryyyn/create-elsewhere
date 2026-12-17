@@ -270,7 +270,7 @@ final class GloamGulletScenes {
             .pointAt(util.vector().blockSurface(there.west(), Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(90)
-            .text("_Nobody has to be there_. The package wakes up the other side")
+            .text("_Both ends_ must be _loaded_. Until then, packages !wait inside!")
             .pointAt(util.vector().blockSurface(there.west(), Direction.WEST)).placeNearTarget();
         scene.idle(20);
         fallOut(scene, there, belt, box(1));

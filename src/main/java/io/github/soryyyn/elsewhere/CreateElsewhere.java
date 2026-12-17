@@ -4,7 +4,6 @@ import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.flight.DroneFlights;
 import io.github.soryyyn.elsewhere.flight.FlightPath;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
@@ -53,7 +52,6 @@ public class CreateElsewhere implements ModInitializer {
         io.github.soryyyn.elsewhere.gel.GelCubes.register();
         DroneFlights.register();
         ElsewherePackets.register();
-        GloamGulletBlockEntity.register();
         TetherDeliveries.register();
         TetherNetwork.register();
     }

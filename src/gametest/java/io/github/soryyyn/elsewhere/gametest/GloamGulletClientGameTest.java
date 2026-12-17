@@ -16,6 +16,7 @@ import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
@@ -38,10 +39,12 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -82,7 +85,7 @@ import org.slf4j.Logger;
 
 /**
  * Gloam Gullets: placing and breaking the 3x3, what opens and closes one, how it shares out, sending by address, its
- * screen, and packages to the Nether and back with nobody there.
+ * screen, and packages between dimensions, which wait while the other end isn't loaded, also over a restart.
  */
 public class GloamGulletClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -100,7 +103,9 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         if (TestFilter.skip(getClass()))
             return;
+        TestWorldSave save;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            save = singleplayer.getWorldSave();
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of(
                 "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 6000",
@@ -144,6 +149,9 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(75);
             context.takeScreenshot("gloam_gullet");
+        }
+        try (TestSingleplayerContext singleplayer = save.open()) {
+            testRestarted(context, singleplayer.getServer());
         }
         if (!failures.isEmpty())
             throw new AssertionError("Gloam Gullet test failed: " + failures);
@@ -638,12 +646,10 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         return in(s, BARREL).size() + in(s, CHUTE.below()).size();
     }
 
-    /** Overworld to the End and the Nether in turn, both unloaded. */
+    /** One sender for the End and the Nether: it skips the one that isn't loaded, and waits while neither is. */
     private void testEnd(ClientGameTestContext context, TestServerContext server) {
-        server.runCommand("execute in minecraft:the_end run forceload add 996 996 1004 1004");
-        server.runCommand("execute in minecraft:the_nether run forceload add 996 996 1004 1004");
-        waitUntil(context, server, s -> s.getLevel(Level.END).isLoaded(NETHER)
-            && s.getLevel(Level.NETHER).isLoaded(NETHER), 200, "the End and Nether spots load");
+        load(context, server, Level.END);
+        load(context, server, Level.NETHER);
         server.runOnServer(s -> {
             place(s.getLevel(Level.END), NETHER);
             gullet(s, SENDER).setMode(GulletDirection.SEND, GulletSplit.ROUND_ROBIN);
@@ -657,15 +663,64 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             }
         });
         context.waitTicks(10);
-        server.runCommand("execute in minecraft:the_end run forceload remove all");
-        server.runCommand("execute in minecraft:the_nether run forceload remove all");
-        waitUntil(context, server, s -> !s.getLevel(Level.END).isLoaded(NETHER)
-            && !s.getLevel(Level.NETHER).isLoaded(NETHER), 600, "both unload");
         server.runOnServer(s -> wait(gullet(s, SENDER), 0, 2));
-        waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 300, "two packages leave");
-        waitUntil(context, server, s -> s.getLevel(Level.END).isLoaded(NETHER) && s.getLevel(Level.NETHER).isLoaded(NETHER)
-            && gullet(s, Level.END, NETHER).inventory.count(false) == 1
-            && gullet(s, Level.NETHER, NETHER).inventory.count(false) == 1, 40, "one arrives in the End, one in the Nether");
+        waitUntil(context, server, s -> gullet(s, Level.END, NETHER).inventory.count(false) == 1
+            && gullet(s, Level.NETHER, NETHER).inventory.count(false) == 1, 120,
+            "both loaded, one package arrives in the End, one in the Nether");
+
+        unload(context, server, Level.END);
+        server.runOnServer(s -> wait(gullet(s, SENDER), 0, 2));
+        waitUntil(context, server, s -> gullet(s, Level.NETHER, NETHER).inventory.count(false) == 3, 120,
+            "with the End unloaded, both go to the Nether");
+        server.runOnServer(s -> {
+            check(gullet(s, SENDER).inventory.count(true) == 0, "and none stays behind");
+            check(!s.getLevel(Level.END).isLoaded(NETHER), "the End stays unloaded");
+        });
+
+        unload(context, server, Level.NETHER);
+        server.runOnServer(s -> wait(gullet(s, SENDER), 0, 1));
+        staysUnloaded(context, server, 1, Level.END, Level.NETHER);
+        load(context, server, Level.END);
+        waitUntil(context, server, s -> gullet(s, Level.END, NETHER).inventory.count(false) == 2, 120,
+            "once the End is loaded, the package goes there, next to the one that was in it");
+        server.runOnServer(s -> {
+            check(gullet(s, SENDER).inventory.count(true) == 0, "and is gone from the sender");
+            check(!s.getLevel(Level.NETHER).isLoaded(NETHER), "the Nether stays unloaded");
+            gullet(s, Level.END, NETHER).inventory.clearContent();
+        });
+        unload(context, server, Level.END);
+    }
+
+    /** Waits while packages can't go anywhere: nothing may load the far ends, not even for a moment. */
+    @SafeVarargs
+    private void staysUnloaded(ClientGameTestContext context, TestServerContext server, int packages,
+        ResourceKey<Level>... dimensions) {
+        boolean loaded = false;
+        for (int waited = 0; waited < 200; waited += 2) {
+            context.waitTicks(2);
+            loaded |= server.computeOnServer(s -> Stream.of(dimensions).anyMatch(d -> s.getLevel(d).isLoaded(NETHER)));
+        }
+        check(!loaded, "a waiting package doesn't load the far end");
+        server.runOnServer(s -> check(gullet(s, SENDER).inventory.count(true) == packages
+            && gullet(s, SENDER).status() == Status.NOT_LOADED, "it stays in the sender: "
+            + gullet(s, SENDER).inventory.count(true) + " " + gullet(s, SENDER).status()));
+        List<String> goggles = context.computeOnClient(mc -> {
+            List<Component> lines = new ArrayList<>();
+            new GloamGulletTooltipBehaviour((GloamGulletBlockEntity) mc.level.getBlockEntity(SENDER))
+                .addToGoggleTooltip(lines, false);
+            return lines.stream().map(line -> line.getString().trim()).toList();
+        });
+        check(goggles.contains("Waits: no receiving Gullet is loaded"), "goggles say why: " + goggles);
+    }
+
+    private void load(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension) {
+        server.runCommand("execute in " + dimension.identifier() + " run forceload add 996 996 1004 1004");
+        waitUntil(context, server, s -> s.getLevel(dimension).isLoaded(NETHER), 200, dimension.identifier() + " loads");
+    }
+
+    private void unload(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension) {
+        server.runCommand("execute in " + dimension.identifier() + " run forceload remove all");
+        waitUntil(context, server, s -> !s.getLevel(dimension).isLoaded(NETHER), 600, dimension.identifier() + " unloads");
     }
 
     private void testOtherDimension(ClientGameTestContext context, TestServerContext server) {
@@ -678,12 +733,12 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             tune(there, GulletDirection.BOTH);
         });
         context.waitTicks(10);
-        server.runCommand("execute in minecraft:the_nether run forceload remove all");
-        waitUntil(context, server, s -> !s.getLevel(Level.NETHER).isLoaded(NETHER), 600, "the Nether Gullet unloads");
-        context.waitTicks(200);
-        server.runOnServer(s -> check(!s.getLevel(Level.NETHER).isLoaded(NETHER), "and stays unloaded"));
+        unload(context, server, Level.NETHER);
         server.runOnServer(s -> gullet(s, SENDER).inventory.setItem(0, cube.copy()));
-        waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 200, "a package with a Gel Cube leaves for it");
+        staysUnloaded(context, server, 1, Level.NETHER);
+        load(context, server, Level.NETHER);
+        waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 120,
+            "once it is loaded, the package with a Gel Cube leaves for it");
         server.runOnServer(s -> {
             GloamGulletBlockEntity there = gullet(s, Level.NETHER, NETHER);
             ItemStack got = there.inventory.getItem(GulletInventory.ARRIVED);
@@ -698,13 +753,18 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             gullet(s, SENDER).inventory.clearContent();
             fill(gullet(s, Level.NETHER, NETHER));
-            wait(gullet(s, SENDER), 0, 1);
         });
-        waitUntil(context, server, s -> !s.getLevel(Level.NETHER).isLoaded(NETHER), 300, "a full receiver unloads");
-        waitUntil(context, server, s -> s.getLevel(Level.NETHER).isLoaded(NETHER),
-            ElsewhereConfig.GULLET_RETRY_FULL_TICKS + 40, "and is woken again later, to get rid of what it holds");
-        context.waitTicks(10);
-        server.runOnServer(s -> gullet(s, Level.NETHER, NETHER).inventory.clearContent());
+        unload(context, server, Level.NETHER);
+        server.runOnServer(s -> wait(gullet(s, SENDER), 0, 1));
+        staysUnloaded(context, server, 1, Level.NETHER);
+        load(context, server, Level.NETHER);
+        waitUntil(context, server, s -> gullet(s, SENDER).status() == Status.FULL, 60, "loaded again, it is still full");
+        server.runOnServer(s -> {
+            GulletInventory there = gullet(s, Level.NETHER, NETHER).inventory;
+            check(there.count(false) == GulletInventory.SIZE - GulletInventory.ARRIVED,
+                "with all it held when it unloaded: " + there.count(false));
+            there.clearContent();
+        });
         waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 120, "then the package goes through");
         server.runOnServer(s -> {
             gullet(s, Level.NETHER, NETHER).inventory.clearContent();
@@ -721,6 +781,16 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             gullet(s, SENDER).inventory.clearContent();
             s.getLevel(Level.NETHER).setBlockAndUpdate(NETHER.south(), Blocks.AIR.defaultBlockState());
         });
+    }
+
+    /** The world was closed with a full sender and nothing loaded to send to. */
+    private void testRestarted(ClientGameTestContext context, TestServerContext server) {
+        waitUntil(context, server, s -> gullet(s, SENDER) != null, 200, "the sender is there after a restart");
+        staysUnloaded(context, server, GulletInventory.WAITING_SLOTS, Level.END, Level.NETHER);
+        load(context, server, Level.END);
+        waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 300, "its packages leave for the End");
+        server.runOnServer(s -> check(gullet(s, Level.END, NETHER).inventory.count(false) == GulletInventory.WAITING_SLOTS,
+            "and each arrives once: " + gullet(s, Level.END, NETHER).inventory.count(false)));
     }
 
     /** Without items a package goes to the Gullet with its address; with items only among those that have the same. */

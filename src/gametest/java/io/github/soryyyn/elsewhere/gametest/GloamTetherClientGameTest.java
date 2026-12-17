@@ -301,7 +301,7 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             gullet.inventory.clearContent();
             GulletDirectory directory = GulletDirectory.get(s);
             GlobalPos gone = GlobalPos.of(Level.OVERWORLD, BASE.above(3));
-            directory.update(new GulletDirectory.Entry(gone, gullet.channel(), "", Status.IDLE, GulletDirection.SEND, false,
+            directory.update(new GulletDirectory.Entry(gone, gullet.channel(), "", Status.IDLE, GulletDirection.SEND,
                 List.of(), List.of(name(s))));
             directory.dropMissing(s);
             check(directory.get(gone) == null && directory.get(gullet.globalPos()) != null,
