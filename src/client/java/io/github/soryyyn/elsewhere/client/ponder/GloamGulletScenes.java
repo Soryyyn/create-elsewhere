@@ -57,7 +57,7 @@ final class GloamGulletScenes {
         scene.idle(100);
 
         scene.overlay().showControls(util.vector().topOf(here), Pointing.DOWN, 50).rightClick()
-            .withItem(new ItemStack(ElsewhereFluids.GLOAM_BUCKET));
+            .withItem(new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM));
         scene.idle(7);
         scene.overlay().showText(90)
             .text("Pour in _one bucket_ of Gloam. The pool begins to turn, and it stays open _for good_")

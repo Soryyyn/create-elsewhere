@@ -36,7 +36,7 @@ public class ElsewherePonderPlugin implements PonderPlugin {
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.DRONEPORT).add(ElsewhereItems.GLOAM_TETHER)
+        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.GLOAM_TETHER)
             .add(ElsewhereItems.GLOAM_GULLET);
     }
 

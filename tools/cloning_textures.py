@@ -13,7 +13,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
-from drone_textures import BRASS, hexc, png  # noqa: E402
+from png_write import hexc, png  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_elsewhere', 'textures')
@@ -21,6 +21,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ma
 GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 CLEAR = (0, 0, 0, 0)
+BRASS = [hexc(0x6A3A16), hexc(0x9A6A1E), hexc(0xE0B24A), hexc(0xF8DC86)]
 BAR = [hexc(0x2C2F3A), hexc(0x4F5563), hexc(0x7D8490)]
 
 

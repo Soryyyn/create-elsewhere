@@ -13,23 +13,15 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-/** The mod's creative tab, in two sections, each under a banner of its own (CreativeBanner): drones, then Gloam. */
+/** The mod's creative tab, its items under a banner (CreativeBanner). */
 public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
 
-    /** The drones, in the order you use them. */
-    public static final List<ItemLike> DRONES = List.of(
-        // the Droneport and what goes in it
-        ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE,
-        // the Gloam the drones burn
-        ElsewhereFluids.GLOAM_BUCKET);
-
-    /** Gloam and slime: cloning, then Gel Cubes. */
     public static final List<ItemLike> GLOAM = List.of(
         // where Gloam comes from, then what uses it
-        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_TETHER,
-        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
+        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereFluids.BUCKET_OF_GLOAM, ElsewhereItems.GLOAM_GULLET,
+        ElsewhereItems.GLOAM_TETHER, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SAMPLING_SYRINGE);
 
     private ElsewhereCreativeTab() {
     }
@@ -37,19 +29,8 @@ public final class ElsewhereCreativeTab {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_elsewhere"))
-            .icon(() -> new ItemStack(ElsewhereItems.DRONEPORT))
-            .displayItems((parameters, output) -> {
-                DRONES.forEach(output::accept);
-                GLOAM.forEach(output::accept);
-                // full cubes of a few fluids, for creative players
-                for (net.minecraft.world.level.material.Fluid fluid : List.of(
-                    net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.LAVA,
-                    ElsewhereFluids.GLOAM))
-                    output.accept(io.github.soryyyn.elsewhere.gel.GelCubes.filled(
-                        io.github.soryyyn.elsewhere.gel.GelContents.of(new com.zurrtum.create.infrastructure.fluids.FluidStack(
-                            fluid, io.github.soryyyn.elsewhere.gel.GelContents.BUCKET),
-                            io.github.soryyyn.elsewhere.gel.GelContents.MAX_BUCKETS)));
-            })
+            .icon(() -> new ItemStack(ElsewhereItems.GLOAM_GULLET))
+            .displayItems((parameters, output) -> GLOAM.forEach(output::accept))
             .build());
     }
 }

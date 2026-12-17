@@ -11,7 +11,7 @@ import zlib
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drone_textures import hexc, png  # noqa: E402
+from png_write import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 FULL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
