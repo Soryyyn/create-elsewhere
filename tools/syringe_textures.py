@@ -16,8 +16,9 @@ from png_read import decode  # noqa: E402
 
 FULL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_elsewhere', 'textures', 'item', 'sampling_syringe')
-GLASS_BEHIND_LIQUID = {0x69B66B: 0x767E9C, 0x76C481: 0x5D6485, 0x5BA755: 0x4C5272, 0x438950: 0x3D4160}
-SURFACE = 0xA5E3A4
+GLASS_BEHIND_LIQUID = {0x2B195B: 0x9AA2BF, 0x231747: 0x848CAB, 0x1B1433: 0x737B9B, 0x151026: 0x626A8A,
+                       0x52309E: 0x848CAB, 0xF773DB: 0x848CAB, 0x81F7B0: 0x737B9B, 0x8BDCF7: 0x626A8A}
+SURFACE = 0x52309E
 # x + 15 - y counts up from the needle; cut here, 25%, 53% and 76% of the liquid's pixels stay
 LEVELS = {'empty': 0, '25': 10, '50': 14, '75': 17}
 
@@ -26,12 +27,12 @@ def drained(rows, level):
     out = [list(row) for row in rows]
     for y, row in enumerate(rows):
         for x, pixel in enumerate(row):
-            green = pixel[0] << 16 | pixel[1] << 8 | pixel[2]
-            if green not in GLASS_BEHIND_LIQUID:
+            colour = pixel[0] << 16 | pixel[1] << 8 | pixel[2]
+            if colour not in GLASS_BEHIND_LIQUID:
                 continue
             step = x + 15 - y
             if step > level:
-                out[y][x] = hexc(GLASS_BEHIND_LIQUID[green])
+                out[y][x] = hexc(GLASS_BEHIND_LIQUID[colour])
             elif step == level:
                 out[y][x] = hexc(SURFACE)
     return out

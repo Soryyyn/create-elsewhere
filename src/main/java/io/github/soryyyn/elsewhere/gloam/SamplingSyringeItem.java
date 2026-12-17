@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * {@link Cloning#SAMPLES}; its bar fills as it goes. A full one goes into a Cloning Chamber, which empties it.
  */
 public class SamplingSyringeItem extends Item {
-    private static final int BAR_COLOR = 0x76C481;
+    private static final int BAR_COLOR = 0x6A48C4;
 
     public SamplingSyringeItem(Properties properties) {
         super(properties.stacksTo(1));
