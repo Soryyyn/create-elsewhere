@@ -6,6 +6,7 @@
     "HiddenWindowMixin",
     "NoSwapMixin",
     "QuietOptionsMixin",
+    "QuitAfterTestsMixin",
     "SilentSoundMixin"
   ],
   "injectors": {
