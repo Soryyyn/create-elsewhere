@@ -9,6 +9,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Abyssal Pulley   | A pulley that lowers a hose into the void of the End and draws Gloam up into its tank, with rotation.                                                                |
 | Bucket of Gloam  | A bucket full of Gloam. Opens a Gloam Gullet, or is poured out.                                                                                                      |
 | Cloning Chamber  | A block that grows Gloam copies of one mob, from a full Sampling Syringe, Gloam and rotation.                                                                        |
+| Coagulated Gloam | What half the Gloam copies leave when they die. A mixer turns it back into Gloam, and Gloam Gullets are crafted with it.                                                      |
 | Gloam            | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. The Cloning Chamber grows copies from it, a bucket of it opens a Gloam Gullet. |
 | Gloam copy       | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                                        |
 | Gloam Gullet     | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                                           |

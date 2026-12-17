@@ -3,16 +3,17 @@
   "accept_mirrored": true,
   "key": {
     "O": "minecraft:obsidian",
+    "C": "create_elsewhere:coagulated_gloam",
     "I": "minecraft:netherite_ingot",
     "E": "minecraft:ender_eye",
     "N": "minecraft:nether_star"
   },
   "pattern": [
-    " OOO ",
+    " OCO ",
     "OIEIO",
-    "OENEO",
+    "CENEC",
     "OIEIO",
-    " OOO "
+    " OCO "
   ],
   "result": {
     "count": 2,

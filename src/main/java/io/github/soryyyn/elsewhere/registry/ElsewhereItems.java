@@ -31,6 +31,9 @@ public final class ElsewhereItems {
             }
         });
 
+    /** Left by a dead Gloam copy; mixes back into Gloam. */
+    public static final Item COAGULATED_GLOAM = register("coagulated_gloam", Item::new);
+
     private ElsewhereItems() {
     }
 

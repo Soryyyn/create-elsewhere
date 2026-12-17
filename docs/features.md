@@ -11,8 +11,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The
   other blocks have none for now: their mechanics still change. The Gloam Gullet and Gloam Tether are in Create's
-  High Logistics tag, the Abyssal Pulley in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in a lighter shade
-  of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
+  High Logistics tag, the Abyssal Pulley in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
+  lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
@@ -37,7 +37,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  Nothing mixes into it: it comes from the void under the End, through an Abyssal Pulley. It falls upward, in every
+  It comes from the void under the End, through an Abyssal Pulley; a mixer only gives part of it back (see Coagulated
+  Gloam). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -100,7 +101,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   takes it, else on both pools. It falls out dark, in a burst of specks (`gloam_shed`). The Gloam drains from it on the
   way down, and the Gullet pulls the specks back up.
   The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
-  Crafted in mechanical crafters, two at a time: 12 obsidian, 4 netherite ingots, 4 Eyes of Ender and a nether star.
+  Crafted in mechanical crafters, two at a time: 8 obsidian, 4 Coagulated Gloam, 4 netherite ingots, 4 Eyes of Ender and
+  a nether star (` OCO  / OIEIO / CENEC / OIEIO /  OCO `).
 - **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
   that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
   in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
@@ -148,6 +150,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
+- **Coagulated Gloam.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
+  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless the game rule for mob drops
+  is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
+  into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
+  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets are crafted with it.
 
 ## Replacing the placeholder art
 
@@ -175,7 +182,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
   (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
-  `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool.
+  `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool. Coagulated Gloam:
+  `textures/item/coagulated_gloam.png`, a lumpy clot with one glowing edge in the Gloam palette, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`
