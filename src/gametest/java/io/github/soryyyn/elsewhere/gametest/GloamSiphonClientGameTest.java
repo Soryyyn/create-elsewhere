@@ -28,6 +28,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
+import io.github.soryyyn.elsewhere.siphon.SiphonDirectory;
 import io.github.soryyyn.elsewhere.siphon.SiphonMenu;
 import io.github.soryyyn.elsewhere.siphon.SiphonSettings;
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -221,6 +223,8 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             place(s.overworld(), from, Direction.DOWN, true);
             siphon(s, from).activate();
             tune(siphon(s, from), true);
+            siphon(s, from).setSplit(GulletSplit.NEAREST);
+            siphon(s, from).tank().setFluid(water(500));
         });
         context.waitTicks(3);
         // Act
@@ -231,9 +235,11 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             template.placeInWorld(s.overworld(), turned, turned,
                 new StructurePlaceSettings().setRotation(Rotation.CLOCKWISE_90), s.overworld().getRandom(),
                 Block.UPDATE_CLIENTS);
-            BlockHelper.placeSchematicBlock(s.overworld(), s.overworld().getBlockState(from), printed, null, null);
+            BlockState state = s.overworld().getBlockState(from);
+            BlockHelper.placeSchematicBlock(s.overworld(), state, printed, null,
+                BlockHelper.prepareBlockEntityData(s.overworld(), state, siphon(s, from)));
         });
-        context.waitTicks(4);
+        context.waitTicks(10);
         // Assert
         server.runOnServer(s -> {
             check(siphon(s, cloned).receives() && siphon(s, cloned).facing() == Direction.DOWN, "a cloned Siphon works");
@@ -241,12 +247,28 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
                 "it is the same in a structure turned by 90 degrees");
             check(!s.overworld().getBlockState(printed).getValue(GloamSiphonBlock.OPEN) && siphon(s, printed).isReceiver(),
                 "a printed one is closed, and still a receiver");
+            check(siphon(s, printed).channel().equals(siphon(s, from).channel())
+                && siphon(s, printed).filter().is(Items.WATER_BUCKET) && siphon(s, printed).split() == GulletSplit.NEAREST,
+                "it has the same link, filter and split: " + siphon(s, printed).filter());
+            check(!siphon(s, printed).hasGloam() && held(s, printed) == 0, "but neither Gloam nor liquid");
             check(!BlockMovementChecks.isMovementAllowed(s.overworld().getBlockState(from), s.overworld(), from),
                 "contraptions don't take it");
-            for (BlockPos pos : List.of(from, cloned, turned, printed))
+            check(receivers(s, from).contains(cloned), "the list of Siphons has the cloned one");
+        });
+        server.runCommand("setblock " + at(cloned) + " minecraft:air");
+        server.runOnServer(s -> {
+            SiphonDirectory.get(s).dropMissing(s);
+            check(!receivers(s, from).contains(cloned) && receivers(s, from).contains(turned),
+                "and forgets it after a command removed it");
+            for (BlockPos pos : List.of(from, turned, printed))
                 s.overworld().destroyBlock(pos, false);
         });
         context.waitTicks(3);
+    }
+
+    /** The receivers with the link of the one at {@code pos}, as the list of all Siphons has them. */
+    private static List<BlockPos> receivers(MinecraftServer s, BlockPos pos) {
+        return SiphonDirectory.get(s).receivers(siphon(s, pos).channel()).stream().map(GlobalPos::pos).toList();
     }
 
     /** A click with a Siphon copies the one that is clicked; the next one placed is its other end. */
@@ -276,6 +298,8 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
                 && placed.channel().equals(siphon(s, from).channel()) && placed.filter().is(Items.WATER_BUCKET)
                 && placed.split() == GulletSplit.NEAREST, "a copy of a sender is a receiver with its link and filter");
             check(placed != null && !placed.hasGloam(), "but without Gloam");
+            check(placed != null && !placed.collectComponents().has(ElsewhereDataComponents.SIPHON_SETTINGS),
+                "the block doesn't store what the item had");
             for (BlockPos pos : List.of(from, to, to.below()))
                 s.overworld().removeBlock(pos, false);
         });

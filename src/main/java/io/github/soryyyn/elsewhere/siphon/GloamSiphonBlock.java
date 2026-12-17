@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -62,14 +61,6 @@ public class GloamSiphonBlock extends Block implements IBE<GloamSiphonBlockEntit
         Direction away = context.getClickedFace().getAxis().isVertical() ? context.getClickedFace() : Direction.UP;
         return defaultBlockState().setValue(RECEIVES, receives)
             .setValue(FACING, receives == context.isSecondaryUseActive() ? away : away.getOpposite());
-    }
-
-    @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        super.setPlacedBy(level, pos, state, placer, stack);
-        SiphonSettings copied = stack.get(ElsewhereDataComponents.SIPHON_SETTINGS);
-        if (copied != null && !level.isClientSide())
-            withBlockEntityDo(level, pos, siphon -> siphon.apply(copied));
     }
 
     /** A printed Siphon has no Gloam yet. */

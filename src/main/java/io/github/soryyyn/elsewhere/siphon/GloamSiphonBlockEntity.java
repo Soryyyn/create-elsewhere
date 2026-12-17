@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -470,6 +471,15 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         setFilter(settings.filterItem());
     }
 
+    /** Reading the settings here also keeps the block from storing the item's: a copy of it would get them back. */
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        SiphonSettings copied = components.get(ElsewhereDataComponents.SIPHON_SETTINGS);
+        if (copied != null && level != null && !level.isClientSide())
+            apply(copied);
+    }
+
     @Override
     public boolean writeToClipboard(ValueOutput view, Direction side) {
         view.store("Settings", SiphonSettings.CODEC, settings(isReceiver()));
@@ -523,11 +533,22 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
             new AABB(worldPosition.relative(facing(), ElsewhereConfig.SIPHON_POUR_BLOCKS)));
     }
 
+    /** For schematics: the settings, without the Gloam and the liquid. */
+    @Override
+    public void writeSafe(ValueOutput view) {
+        super.writeSafe(view);
+        writeSettings(view);
+    }
+
+    private void writeSettings(ValueOutput view) {
+        view.putBoolean("NearestFirst", split == GulletSplit.NEAREST);
+        view.store("Filter", FilterItemStack.CODEC, filter);
+    }
+
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        view.putBoolean("NearestFirst", split == GulletSplit.NEAREST);
-        view.store("Filter", FilterItemStack.CODEC, filter);
+        writeSettings(view);
         view.putBoolean("Active", active);
         tank.write(view.child("Tank"));
         view.putInt("Status", status.ordinal());

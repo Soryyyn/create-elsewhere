@@ -4,11 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
+import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -53,6 +55,16 @@ public class SiphonDirectory extends SavedData {
     void remove(GlobalPos pos) {
         if (entries.remove(pos) != null)
             setDirty();
+    }
+
+    /** Takes out Siphons that went without being broken, say by a command. */
+    public void dropMissing(MinecraftServer server) {
+        for (GlobalPos pos : List.copyOf(entries.keySet())) {
+            ServerLevel level = server.getLevel(pos.dimension());
+            if (level == null || GulletDirectory.isLoaded(server, pos)
+                && !(level.getBlockEntity(pos.pos()) instanceof GloamSiphonBlockEntity))
+                remove(pos);
+        }
     }
 
     /** The Siphons that receive on {@code channel}. An empty channel connects nothing. */

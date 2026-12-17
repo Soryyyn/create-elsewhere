@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
+import io.github.soryyyn.elsewhere.siphon.SiphonDirectory;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -96,8 +97,10 @@ public class TetherDeliveries extends SavedData {
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             get(server).tick(server);
-            if (server.getTickCount() % DROP_MISSING_EVERY == 0)
+            if (server.getTickCount() % DROP_MISSING_EVERY == 0) {
                 GulletDirectory.get(server).dropMissing(server);
+                SiphonDirectory.get(server).dropMissing(server);
+            }
         });
         // a player is saved when they leave: without this, a package they took comes back after a crash.
         // Fabric calls this on the network thread when the connection drops
