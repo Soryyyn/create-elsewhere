@@ -18,7 +18,7 @@ description: Launch the game (Gradle runClient, with JEI, saved textures hot-rel
 
    ```bash
    cd "$(git rev-parse --show-toplevel)" \
-     && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
+     && export JAVA_HOME="$(command ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
      && bash gradlew runClient > "${CLAUDE_JOB_DIR:-$TMPDIR}/tmp/client.log" 2>&1
    ```
 
