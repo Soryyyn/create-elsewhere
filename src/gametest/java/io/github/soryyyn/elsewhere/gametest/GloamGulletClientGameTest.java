@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -9,6 +8,7 @@ import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
+import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;

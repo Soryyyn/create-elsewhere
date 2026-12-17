@@ -8,8 +8,7 @@
   loop twice, so the specks come up less often.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
-- textures/item/coagulated_gloam.png: vanilla's slimeball in Gloam's ramp and two lighter violets, its brightest pixels
-  a pink speck.
+- textures/item/coagulated_gloam.png: a pile of small cubes in Gloam's ramp and three lighter violets, with specks.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -121,13 +120,30 @@ def bucket(rows):
              if lava(px) else px for px in row] for row in rows]
 
 
-def coagulated(rows):
-    """The slimeball, each of its shades on Gloam's ramp, darkest on darkest, the brightest a streak colour."""
-    ramp = RAMP[1:] + [0x45206E, 0x52309E]
-    shades = sorted({luma(px) for row in rows for px in row if px[3]})
-    colours = {shade: ramp[i * len(ramp) // len(shades)] for i, shade in enumerate(shades)}
-    colours[shades[-1]] = STREAKS[0]
-    return [[rgb(colours[luma(px)]) + (px[3],) if px[3] else px for px in row] for row in rows]
+CUBE_FROM_A_CORNER = ('..tt..',
+                      'etttte',
+                      'letter',
+                      'lleerr',
+                      'lllrrr',
+                      '.llrr.')
+LEFT_TOP_LIGHTNESS_BACK_TO_FRONT = ((1, 5, 0), (9, 5, 0), (5, 4, 1), (0, 9, 1), (10, 9, 0),
+                                    (5, 10, 1), (3, 6, 2), (8, 6, 1), (5, 1, 2))
+
+
+def coagulated():
+    """A pile of small cubes of Gloam, a few with a pixel of streak colour."""
+    shades = [RAMP[0], RAMP[2], RAMP[3], RAMP[4], 0x45206E, 0x52309E, 0x6A48C4]
+    right, left_side, top_side, edge = 0, 1, 3, 4
+    tone = {'r': right, 'l': left_side, 't': top_side, 'e': edge}
+    out = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    for n, (left, top, light) in enumerate(LEFT_TOP_LIGHTNESS_BACK_TO_FRONT):
+        for y, row in enumerate(CUBE_FROM_A_CORNER):
+            for x, kind in enumerate(row):
+                if kind != '.':
+                    out[top + y][left + x] = rgb(shades[tone[kind] + light]) + (255,)
+        if n % 3 == 2:
+            out[top + 1][left + 2] = rgb(STREAKS[n // 3]) + (255,)
+    return out
 
 
 def main():
@@ -154,13 +170,13 @@ def main():
                 json.dump({'animation': {'frametime': TICKS_PER_FRAME, 'interpolate': True}}, f, indent=2)
                 f.write('\n')
             print('wrote', out)
-        for name, source, make in (('bucket_of_gloam', 'lava_bucket', bucket),
-                                   ('coagulated_gloam', 'slime_ball', coagulated)):
+        bucket_rows = bucket(decode(jar.read('assets/minecraft/textures/item/lava_bucket.png'))[2])
+        for name, rows in (('bucket_of_gloam', bucket_rows), ('coagulated_gloam', coagulated())):
             out = os.path.join(ROOT, '..', 'item', name + '.png')
             if os.path.exists(out) and not args.force:
                 print('kept', out)
                 continue
-            png(out, make(decode(jar.read(f'assets/minecraft/textures/item/{source}.png'))[2]))
+            png(out, rows)
             print('wrote', out)
 
 
