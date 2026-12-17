@@ -23,6 +23,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | coat            | How a drone looks in a dimension: brass in the Overworld, red-hot brass in the Nether, purpur in the End. It changes coat going through a portal. |
 | link            | Two items that link Gullets: those with the same two send only to each other. A Gloam Tether holds up to 6. `GulletChannel` in the code.          |
 | network         | The Stock Link network of the packager next to a Droneport.                                                                                       |
+| postbox         | A receiving Gloam Gullet with the address `@Name` or `@*`: it takes packages for players who are away.                                            |
 | sample          | One poke of a mob with the Gloam Syringe. Each mob gives one.                                                                                     |
 | section         | A group of features around one theme, with its own creative tab banner: Droneworks, Elsewhere.                                                    |
 

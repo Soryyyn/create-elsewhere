@@ -84,12 +84,6 @@ public class GloamTetherItem extends Item {
         return carried(player).contains(channel);
     }
 
-    /** Whether {@code player} has linked Tethers, but none to {@code channel}. */
-    public static boolean carriesOnlyOthers(Player player, GulletChannel channel) {
-        List<GulletChannel> links = carried(player);
-        return !links.isEmpty() && !links.contains(channel);
-    }
-
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer server)

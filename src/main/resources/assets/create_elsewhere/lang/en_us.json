@@ -109,6 +109,7 @@
   "create_elsewhere.gullet.address_unused": "No address: only sends",
   "create_elsewhere.gullet.tip.address.open": "Packages with this address come here. * stands for anything",
   "create_elsewhere.gullet.tip.address.linked": "Only takes packages with this address. Empty takes all",
+  "create_elsewhere.gullet.tip.address.postbox": "@Name or @* makes it a postbox for players who are away",
   "create_elsewhere.gullet.tip.link.items": "Two items: a private link with Gullets that have the same two",
   "create_elsewhere.gullet.tip.link.empty": "Empty: packages go by address",
   "create_elsewhere.gullet.status.no_gloam": "Needs Gloam",
