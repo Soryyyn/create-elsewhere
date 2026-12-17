@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -297,7 +298,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
                 z + 0.2 + random.nextDouble() * 0.6, 0, -0.03, 0);
         if (random.nextInt(3) == 0)
-            level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
+            level.addParticle(ElsewhereParticleTypes.GLOAM_BIT, x + 0.3 + random.nextDouble() * 0.4, surface,
                 z + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
         if (random.nextInt(4) == 0)
             level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.6f,
@@ -355,7 +356,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         double z = worldPosition.getZ() + 0.5;
         puff(level, x, y + 1, z, 24, 0.3, 0.2);
         puff(level, x, y + 0.6, z, 40, 1.4, 0.4);
-        level.sendParticles(ParticleTypes.ITEM_SLIME, x, y + 0.8, z, 48, 1.2, 0.4, 1.2, 0.15);
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, x, y + 0.8, z, 80, 1.2, 0.4, 1.2, 0.15);
         for (int i = 0; i < 36; i++) {
             double angle = i * Math.PI * 2 / 36 + random.nextDouble() * 0.15;
             double radius = 1.6 + random.nextDouble() * 1.2;
@@ -380,7 +381,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         // the copy dripping gloam as it climbs out
         float width = copy.getBbWidth();
         float height = copy.getBbHeight();
-        level.sendParticles(ParticleTypes.ITEM_SLIME, copy.getX(), copy.getY(0.5), copy.getZ(), 24, width * 0.4,
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, copy.getX(), copy.getY(0.5), copy.getZ(), 40, width * 0.4,
             height * 0.4, width * 0.4, 0.1);
         puff(level, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4);
         return true;

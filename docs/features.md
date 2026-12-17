@@ -94,9 +94,10 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 - **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
-  by"), so neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
-  sampled, a copy, another kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
-  lot more and the ones in sight get a quiet Gloam-green outline (a synced data attachment, `create_elsewhere:sampled`; a
+  by"), so neutral mobs take offence. The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
+  samples), its bar too, a full one glints, and it says why it refuses (already sampled, a copy, another kind, full).
+  Sampled mobs now and then drip a violet speck above their heads; while you hold a syringe they drip a
+  lot more and the ones in sight get a quiet violet outline (a synced data attachment, `create_elsewhere:sampled`; a
   mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
@@ -202,7 +203,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
   batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its Gloam (750 to 1500 mB) in the tank
   first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
-  is grown the Gloam bubbles for 2 seconds, puffing green out of the top, then it bursts: Gloam puffs and splashes out
+  is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts: Gloam puffs and splashes out
   all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.
@@ -288,7 +289,8 @@ The numbers are in `ElsewhereConfig`.
   coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
   `nether/`, `end/` and `gloam/` folders for the other coats.
 
-- Sampling Syringe: `textures/item/sampling_syringe.png`.
+- Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders
+  drained from it by `tools/syringe_textures.py`, which keeps repainted ones. `SyringeFill` picks one by its samples.
 - Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
   (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
   `textures/block/gel_cube_skin.png` (the vanilla slime's face in the Gloam palette, see-through), the 12 bars on its

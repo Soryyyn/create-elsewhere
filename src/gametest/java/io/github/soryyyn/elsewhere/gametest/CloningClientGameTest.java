@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.world.InteractionHand;
@@ -43,6 +45,7 @@ import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -158,6 +161,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 .get(Cloning.POKE).isPresent()) && context.computeOnClient(mc ->
                 net.minecraft.locale.Language.getInstance().has("death.attack.create_elsewhere.sampling_syringe")),
                 "the poke has its own damage and death message");
+
+            List<Integer> changes = context.computeOnClient(mc -> {
+                List<Integer> counts = new ArrayList<>();
+                for (int count = 1; count <= Cloning.SAMPLES; count++)
+                    if (!syringeModel(mc, count).equals(syringeModel(mc, count - 1)))
+                        counts.add(count);
+                return counts;
+            });
+            check(changes.equals(List.of(8, 15, 23, 30)), "the syringe's texture changes as it fills: " + changes);
 
             // the chamber: a syringe that is not full does nothing, a full one sets the mob and is emptied
             server.runOnServer(s -> {
@@ -419,6 +431,17 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
     private static CloneSamples samples(ServerPlayer player) {
         return SamplingSyringeItem.samples(player.getMainHandItem());
+    }
+
+    /** What the syringe is drawn with when it holds so many samples (the glint left out). */
+    private static Object syringeModel(net.minecraft.client.Minecraft mc, int samples) {
+        ItemStack syringe = new ItemStack(ElsewhereItems.SAMPLING_SYRINGE);
+        if (samples > 0)
+            syringe.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.COW, samples));
+        syringe.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+        TrackingItemStackRenderState state = new TrackingItemStackRenderState();
+        mc.getItemModelResolver().updateForTopItem(state, syringe, ItemDisplayContext.GUI, mc.level, null, 0);
+        return state.getModelIdentity();
     }
 
     private static Mob villagerAt(MinecraftServer s, int x) {
