@@ -29,7 +29,7 @@ public final class ElsewhereCreativeTab {
     public static final List<ItemLike> GLOAM = List.of(
         // where Gloam comes from, then what uses it
         ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_TETHER,
-        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE, ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
+        ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.SLIME_SHEET, ElsewhereItems.EMPTY_GEL_CUBE);
 
     private ElsewhereCreativeTab() {
     }

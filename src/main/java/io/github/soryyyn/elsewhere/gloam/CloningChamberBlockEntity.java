@@ -148,9 +148,9 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return pouring > 0;
     }
 
-    /** A full Gloam Syringe sets the mob and is emptied. */
+    /** A full Sampling Syringe sets the mob and is emptied. */
     public InteractionResult inject(Player player, ItemStack syringe) {
-        CloneSamples samples = GloamSyringeItem.samples(syringe);
+        CloneSamples samples = SamplingSyringeItem.samples(syringe);
         if (samples == null || !samples.full()) {
             if (level != null && !level.isClientSide())
                 player.sendOverlayMessage(Component.translatable("create_elsewhere.cloning.not_enough",

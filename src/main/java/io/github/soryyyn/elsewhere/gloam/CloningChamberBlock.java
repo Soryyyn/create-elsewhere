@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Grows gloam copies of a mob, like a spawner (see {@link CloningChamberBlockEntity}): a full Gloam Syringe sets the mob,
+ * Grows gloam copies of a mob, like a spawner (see {@link CloningChamberBlockEntity}): a full Sampling Syringe sets the mob,
  * Gloam is piped in from the top, and a shaft below turns it.
  */
 public class CloningChamberBlock extends KineticBlock implements IBE<CloningChamberBlockEntity>,
@@ -42,7 +42,7 @@ public class CloningChamberBlock extends KineticBlock implements IBE<CloningCham
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
         InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof GloamSyringeItem))
+        if (!(stack.getItem() instanceof SamplingSyringeItem))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         return onBlockEntityUseItemOn(level, pos, chamber -> chamber.inject(player, stack));
     }
