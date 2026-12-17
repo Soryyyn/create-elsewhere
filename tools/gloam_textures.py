@@ -137,7 +137,7 @@ CLUMP = ('........ba......',
          '..acbaaaaabta...',
          '...bda.acfca....',
          '........bcb.....')
-CLUMP_COLOURS = {'a': RAMP[0], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x45206E, 'e': 0x3D2482, 'f': 0x52309E, 'g': 0x6A48C4,
+CLUMP_COLOURS = {'a': RAMP[0], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x341E6F, 'e': 0x3D2482, 'f': 0x52309E, 'g': 0x6A48C4,
                  'p': STREAKS[0], 'n': STREAKS[1], 't': STREAKS[2], 'o': STREAKS[3]}
 
 
