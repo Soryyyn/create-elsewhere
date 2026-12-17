@@ -8,9 +8,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Ends the process as soon as the client game tests have passed. Closing the game normally once froze on GitHub
- * Actions until the job's 60 minutes were up. A failed test or a crash never gets here: {@code Minecraft.run} throws
- * or exits with an error first, so those runs still fail.
+ * Ends the process as soon as the client game tests have passed, before Create Fly stops Flywheel's worker threads.
+ * That can wait forever (a worker that goes to sleep just after {@code ParallelTaskExecutor.stopWorkers} notifies it
+ * is never woken) and held GitHub Actions until the job's 60 minutes were up. A failed test or a crash never gets
+ * here: {@code Minecraft.run} throws or exits with an error first, so those runs still fail.
  */
 @Mixin(Minecraft.class)
 public class QuitAfterTestsMixin {
