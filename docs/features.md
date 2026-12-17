@@ -92,9 +92,9 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 Create has no way to make spawners; this grows mobs the way a lab clones them, from samples.
 
-- **Gloam Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
-  poke deals 0.5 damage (its own damage type, `create_elsewhere:syringe`, no knockback: "was poked to death by"), so
-  neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
+- **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
+  poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
+  by"), so neutral mobs take offence. Its bar fills as it goes, a full one glints, and it says why it refuses (already
   sampled, a copy, another kind, full). Sampled mobs now and then drip a green speck above their heads; while you hold a syringe they drip a
   lot more and the ones in sight get a quiet Gloam-green outline (a synced data attachment, `create_elsewhere:sampled`; a
   mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
@@ -288,7 +288,7 @@ The numbers are in `ElsewhereConfig`.
   coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
   `nether/`, `end/` and `gloam/` folders for the other coats.
 
-- Gloam Syringe: `textures/item/gloam_syringe.png`.
+- Sampling Syringe: `textures/item/sampling_syringe.png`.
 - Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
   (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
   `textures/block/gel_cube_skin.png` (the vanilla slime's face in the Gloam palette, see-through), the 12 bars on its

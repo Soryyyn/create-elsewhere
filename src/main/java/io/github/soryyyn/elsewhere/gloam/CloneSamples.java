@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.EntityType;
 
-/** The samples in a Gloam Syringe: one kind of mob, {@code count} of them (each from a different mob). */
+/** The samples in a Sampling Syringe: one kind of mob, {@code count} of them (each from a different mob). */
 public record CloneSamples(EntityType<?> type, int count) {
     public static final Codec<CloneSamples> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         EntityType.CODEC.fieldOf("type").forGetter(CloneSamples::type),

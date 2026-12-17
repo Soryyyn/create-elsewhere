@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.gloam;
 
 import io.github.soryyyn.elsewhere.gloam.Cloning;
-import io.github.soryyyn.elsewhere.gloam.GloamSyringeItem;
+import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Shows which mobs the Gloam Syringe already took a sample from: now and then a gloam-green speck drips above one, and
+ * Shows which mobs the Sampling Syringe already took a sample from: now and then a gloam-green speck drips above one, and
  * while the player holds a syringe they drip a lot more and the ones in sight get a quiet green outline, so a herd
  * shows which ones are done.
  */
@@ -48,8 +48,8 @@ public final class SampledMarks {
         }
         if (minecraft.isPaused())
             return;
-        boolean holding = player.getMainHandItem().getItem() instanceof GloamSyringeItem
-            || player.getOffhandItem().getItem() instanceof GloamSyringeItem;
+        boolean holding = player.getMainHandItem().getItem() instanceof SamplingSyringeItem
+            || player.getOffhandItem().getItem() instanceof SamplingSyringeItem;
         if (!holding)
             OUTLINED.clear();
         if (player.tickCount % (holding ? 2 : 10) != 0)

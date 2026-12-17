@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A quiet gloam-green outline on sampled mobs while the player holds a Gloam Syringe (see {@link SampledMarks}). */
+/** A quiet gloam-green outline on sampled mobs while the player holds a Sampling Syringe (see {@link SampledMarks}). */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererSampledMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))

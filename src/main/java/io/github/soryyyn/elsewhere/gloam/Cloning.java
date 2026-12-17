@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
- * Cloning mobs, like a lab does from tissue samples: the Gloam Syringe takes a sample from each mob it is used on (once
+ * Cloning mobs, like a lab does from tissue samples: the Sampling Syringe takes a sample from each mob it is used on (once
  * per mob, with a {@link #POKE_DAMAGE} poke), and {@link #SAMPLES} of one kind grow gloam copies of it in a Cloning
  * Chamber fed with Gloam. The copies are the mob in gloam: its AI, half its drops, a quarter of its
  * experience, no breeding or trading; they stay copies when they split or turn into another mob, and splat when they
@@ -40,7 +40,7 @@ public final class Cloning {
     public static final float POKE_DAMAGE = 0.5f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
-        CreateElsewhere.asResource("syringe"));
+        CreateElsewhere.asResource("sampling_syringe"));
     /** Set on a sampled mob, so it gives no second sample; sent to clients, which mark it for syringe holders. */
     public static final AttachmentType<Boolean> SAMPLED = AttachmentRegistry.create(
         CreateElsewhere.asResource("sampled"),
@@ -57,7 +57,7 @@ public final class Cloning {
     }
 
     public static void register() {
-        UseEntityCallback.EVENT.register(GloamSyringeItem::sample);
+        UseEntityCallback.EVENT.register(SamplingSyringeItem::sample);
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
             if (entity != null && isCopy(entity))

@@ -50,7 +50,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "setblock 2 " + row + " 16 create_elsewhere:droneport[facing=south]",
                 item(4, row, "gloam_drone"),
                 // the syringes: the fourth row (z 24)
-                item(-4, row, 24, "gloam_syringe")))
+                item(-4, row, 24, "sampling_syringe")))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Gloam bucket"},
@@ -58,7 +58,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 {7.5, Y, 8, "Gloam flowing"},
                 {-6, row, 16, "Droneport"}, {-4, row, 16, "1/4 Gloam"}, {-2, row, 16, "1/2 Gloam"},
                 {0, row, 16, "3/4 Gloam"}, {2, row, 16, "Full"}, {4, row, 16, "Gloam Drone"},
-                {-4, row, 24, "Gloam Syringe"}})
+                {-4, row, 24, "Sampling Syringe"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"

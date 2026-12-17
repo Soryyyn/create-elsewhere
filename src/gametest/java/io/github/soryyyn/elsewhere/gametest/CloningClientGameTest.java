@@ -6,7 +6,7 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.CloneSamples;
 import io.github.soryyyn.elsewhere.gloam.Cloning;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
-import io.github.soryyyn.elsewhere.gloam.GloamSyringeItem;
+import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Cloning: the Gloam Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
+ * Cloning: the Sampling Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
  * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
  * batch comes out, waits when crowded, out of gloam or still; copies do not breed or trade, give a quarter of the
@@ -100,7 +100,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 player.setGameMode(GameType.SURVIVAL);
                 List<Mob> cows = mobs(s, EntityTypes.COW, new AABB(-8, Y, PEN_Z - 1, 8, Y + 3, PEN_Z + 6));
                 check(cows.size() == Cloning.SAMPLES + 1, "a cow more than it takes in the pen: " + cows.size());
-                hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
+                hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                 interact(player, cows.get(0));
                 Mob first = cows.get(0);
                 check(samples(player) != null && samples(player).count() == 1 && Cloning.isSampled(first)
@@ -123,7 +123,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     && !Cloning.isSampled(cows.get(Cloning.SAMPLES)), "a full one takes no more");
 
                 // a villager gives a sample instead of opening its trades
-                hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
+                hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                 Mob villager = villagerAt(s, -3);
                 interact(player, villager);
                 check(samples(player) != null && samples(player).type() == EntityTypes.VILLAGER
@@ -131,7 +131,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
                 // bosses give none
                 for (EntityType<?> boss : List.of(EntityTypes.WITHER, EntityTypes.WARDEN, EntityTypes.ENDER_DRAGON)) {
-                    hold(player, new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
+                    hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                     Mob mob = mobs(s, boss, new AABB(-40, Y, -40, 40, Y + 12, 40)).getFirst();
                     interact(player, mob);
                     check(samples(player) == null && !Cloning.isSampled(mob),
@@ -149,27 +149,27 @@ public class CloningClientGameTest implements FabricClientGameTest {
             // held, a syringe shows which of the herd are done (outlined, dripping): all but the last cow
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.CREATIVE);
-                hold(player(s), new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
+                hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                 look(player(s), new Vec3(0.5, Y1 + 0.5, PEN_Z + 8.5), new Vec3(0.5, Y1 + 0.8, PEN_Z + 1.5));
             });
             context.waitTicks(40);
             context.takeScreenshot("cloning_sampled");
             check(server.computeOnServer(s -> s.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                 .get(Cloning.POKE).isPresent()) && context.computeOnClient(mc ->
-                net.minecraft.locale.Language.getInstance().has("death.attack.create_elsewhere.syringe")),
+                net.minecraft.locale.Language.getInstance().has("death.attack.create_elsewhere.sampling_syringe")),
                 "the poke has its own damage and death message");
 
             // the chamber: a syringe that is not full does nothing, a full one sets the mob and is emptied
             server.runOnServer(s -> {
                 ServerPlayer player = player(s);
-                ItemStack partial = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
+                ItemStack partial = new ItemStack(ElsewhereItems.SAMPLING_SYRINGE);
                 partial.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.PIG, 12));
                 check(!use(s, CHAMBER, partial).consumesAction() && chamber(s).mob() == null,
                     "12 samples do not set it");
-                ItemStack full = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
+                ItemStack full = new ItemStack(ElsewhereItems.SAMPLING_SYRINGE);
                 full.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(EntityTypes.COW, Cloning.SAMPLES));
                 check(use(s, CHAMBER, full).consumesAction() && chamber(s).mob() == EntityTypes.COW
-                    && GloamSyringeItem.samples(player.getMainHandItem()) == null,
+                    && SamplingSyringeItem.samples(player.getMainHandItem()) == null,
                     "a full syringe sets it to cows and is emptied");
                 check(!recipe(s, "create_elsewhere:mixing/gloam"), "nothing mixes into Gloam: it comes from the End");
                 check(recipe(s, "create_elsewhere:mechanical_crafting/cloning_chamber")
@@ -229,7 +229,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
                 Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
-                hold(player(s), new ItemStack(ElsewhereItems.GLOAM_SYRINGE));
+                hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                 interact(player(s), copy);
                 check(samples(player(s)) == null && copy.getHealth() == copy.getMaxHealth(), "a copy gives no sample");
                 check(copy.getExperienceReward(s.overworld(), player(s)) == 0, "a copied cow gives no experience");
@@ -418,7 +418,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
     }
 
     private static CloneSamples samples(ServerPlayer player) {
-        return GloamSyringeItem.samples(player.getMainHandItem());
+        return SamplingSyringeItem.samples(player.getMainHandItem());
     }
 
     private static Mob villagerAt(MinecraftServer s, int x) {

@@ -25,10 +25,10 @@ import org.jspecify.annotations.Nullable;
  * Takes samples from mobs for cloning (see {@link Cloning}): one per mob, of one kind of mob per syringe, up to
  * {@link Cloning#SAMPLES}; its bar fills as it goes. A full one goes into a Cloning Chamber, which empties it.
  */
-public class GloamSyringeItem extends Item {
+public class SamplingSyringeItem extends Item {
     private static final int BAR_COLOR = 0x76C481;
 
-    public GloamSyringeItem(Properties properties) {
+    public SamplingSyringeItem(Properties properties) {
         super(properties.stacksTo(1));
     }
 
@@ -76,7 +76,7 @@ public class GloamSyringeItem extends Item {
     public static InteractionResult sample(Player player, Level level, InteractionHand hand, Entity entity,
         @Nullable EntityHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!(stack.getItem() instanceof GloamSyringeItem) || player.isSpectator() || !(entity instanceof Mob mob))
+        if (!(stack.getItem() instanceof SamplingSyringeItem) || player.isSpectator() || !(entity instanceof Mob mob))
             return InteractionResult.PASS;
         CloneSamples held = samples(stack);
         Component name = mob.getType().getDescription();
