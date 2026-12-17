@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Gloam: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. Gloam Drones burn it and a
- * Cloning Chamber grows its copies from it. It falls upward (GloamFluid).
+ * Gloam: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. A bucket of it opens a
+ * Gloam Gullet and a Cloning Chamber grows its copies from it. It falls upward (GloamFluid).
  */
 public final class ElsewhereFluids {
     private static final GloamFluid[] GLOAM_PAIR = GloamFluid.pair();
@@ -25,12 +25,12 @@ public final class ElsewhereFluids {
     public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_PAIR[0]);
     public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_PAIR[1]);
     public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_BLACK);
-    public static final BucketItem GLOAM_BUCKET = bucket("gloam_bucket", GLOAM);
+    public static final BucketItem BUCKET_OF_GLOAM = bucket("bucket_of_gloam", GLOAM);
 
     static {
         for (GloamFluid fluid : GLOAM_PAIR) {
             fluid.block = GLOAM_BLOCK;
-            fluid.bucket = GLOAM_BUCKET;
+            fluid.bucket = BUCKET_OF_GLOAM;
         }
     }
 

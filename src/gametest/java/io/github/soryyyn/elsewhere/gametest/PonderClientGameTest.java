@@ -47,7 +47,7 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_SCENE_TICKS = 6000;
     private static final int SHOT_EVERY = 100;
-    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a drone in flight. */
+    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a package falling in. */
     private static final Map<String, List<Integer>> EXTRA_SHOTS = Map.of();
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();

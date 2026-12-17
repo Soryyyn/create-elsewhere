@@ -17,7 +17,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 JAR = os.path.expanduser('~/.gradle/caches/fabric-loom/26.3/minecraft-client.jar')

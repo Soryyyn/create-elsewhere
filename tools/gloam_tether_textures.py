@@ -17,7 +17,7 @@ import zipfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gullet_gui as gui  # noqa: E402
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 from gullet_model import BLACK, BRIGHT, JAR, STREAKS, VIOLET, rgb  # noqa: E402
 

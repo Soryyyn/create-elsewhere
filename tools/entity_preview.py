@@ -11,8 +11,8 @@ round the entity's feet; turns go about the entity's middle unless @pivot says o
   minecraft:bee@sway:z:20             an entity rocking side to side
   item:minecraft:wheat[:ground]       an item as the game shows it there (ground, gui, fixed, head, ...)
   block:minecraft:stone, model:ns:block/x    a block or a model, standing on the feet's spot
-  fx:create_elsewhere:gloam_bit:rate=1.5:at=0,5,0    particles (see below)
-  A>B as a texture blends A into B and back through the clip (e.g. brass>gloam); @keys:blend:0=0,0.5=1 times it
+  fx:create_elsewhere:gloam_rise:rate=1.5:at=0,5,0    particles (see below)
+  A>B as a texture blends A into B and back through the clip (e.g. bee>bee_angry); @keys:blend:0=0,0.5=1 times it
 Particles (fx): the sprites are the particle's own (particles/NAME.json), the motion is the game's (gravity, friction)
 with these settings, in the units the particle's Java code uses: rate (a tick), at and spread (pixels), speed and
 up (blocks a tick), gravity, friction, life (ticks, 8-18), size (half size in blocks, 0.028-0.04), shrink (last ticks

@@ -1,93 +1,26 @@
 # Create: Elsewhere
 
-A Create addon for Fabric 26.3 (Create Fly): drones fly your packages. A **Droneport** next to a packager sends
-packages to other ports and to players, even into the Nether and the End.
+A Create addon for Fabric 26.3 (Create Fly) around **Gloam**, a dark matter from the void under the End. **Gloam Gullets**
+send packages to any dimension and to players, and **Cloning Chambers** grow copies of mobs.
 
 All Rights Reserved. The models and textures in here are placeholders.
 
 ## How it works
 
-- **Droneport.** One block of brass casing (its front faces you when placed), with a slim window in each side: you
-  see the Gloam filling up from the top down (it falls upward; gliding, like in Create's tanks) and one drone docked on a sprung pad in it. On top is the
-  hatch, two brass flaps, in a rim. It houses up to 4 Gloam Drones and holds
-  4000 mB of Gloam; more throughput means more Droneports.
-  Use it with an empty hand to open its screen: the address on top, the drone slots (empty ones show
-  faintly what goes there), the Gloam, 9 slots of packages waiting for a drone and 9 slots of what drones brought in.
-  Type the port's address there, or name it with a name tag (or place a port item renamed in an anvil). Its network
-  is the one of the Stock Link on the packager next to it. Goggles show the address, network, drones home and out,
-  and Gloam. Breaking it drops everything in it.
-- **Launch and landing.** To send a drone the hatch opens, the pad lifts it out of the Gloam, dripping, and a spring pops
-  it up into the air; the hatch shuts behind it and the next drone rises onto the pad. At another port the drone hovers
-  over it, the hatch opens and the drone drops the package in. Coming home it drops in onto the pad, which sinks back
-  into the Gloam.
-- **Blocked hatch.** A block on the hatch closes the port: it sends nothing and takes nothing in (goggles and its
-  screen say why). Other ports treat it as closed, and a drone on its way there brings the stack back. Its own
-  drones still come home, seeping through as Gloam.
-- **Gloam Drones.** Crafted from 2 brass sheets, a cogwheel, andesite alloy and a honeycomb. Use one on the
-  Droneport (or put it in a drone slot) to move it in. A drone looks like the vanilla bee in brass and andesite, and
-  you see the stack it carries hanging below it. It ticks as it buzzes, and Gloam drips off it. Docked in its port, it
-  sits on the pad with its wings folded. Back from a trip, a drone rests 10 s before it flies again.
-- **Anywhere.** Every Droneport flies into, out of and within the Nether, the End and other dimensions, and delivers
-  to players (`@PlayerName`), with nothing more than drones and Gloam.
-- **Gloam.** Gloam Drones burn Gloam: pipe it in, or empty a Gloam bucket on the port (no other fluid goes in).
-  Every flight costs Gloam.
-- **Recipe.** 2 brass sheets, a precision mechanism, 2 framed glass, a fluid tank and a brass casing: drones that
-  fly anywhere are a brass-age machine.
-- **Sending.** A drone carries one stack. The port takes packages from packagers next to it (only ones its drones can
-  take where they are addressed), from funnels and hoppers, or put in its screen, and sends a drone with each stack:
-  a package of 5 stacks takes 5 drones, one leaving every half second, and what's left waits until drones are back. Create packs an order at every
-  packager that holds part of it: for a package waiting at a packager on the port's network that no port is next
-  to, the port sends a drone there for each stack, and it flies on from there.
-  - Address a package to another port's address (`*` wildcards work as in Create). If several ports match, it
-    goes to the nearest in the same dimension, then to one in another dimension.
-  - Address it to `@PlayerName` to send it to a player, in any dimension. Ports only send to players, never take from
-    them. A player who goes offline or turns spectator before the drone arrives gets nothing: the drone takes it back.
-- **Flight.** A drone grows out of the port as Gloam and sets into brass, loops once around it while climbing and flies
-  off at a steady pace (about 5.6 blocks a second) on a round arc, leaning into curves, the stack swinging below it and
-  Gloam dripping, buzzing (softly while it hovers). Every drone flies its own shape, up to 15% higher or lower and wider
-  or narrower than the next, so drones sent together don't fly one line. It comes in on a curve and slows down: on top of the target port it drops the stack off and turns
-  back. At a player it hovers in front of them, turned to them, and waits ("Your order arrived" shows for a moment):
-  right click it with an empty hand to take the stack (sneaking, from every drone waiting for you). Drones for the same
-  player each fly to their own place in front of them and hover side by side. A drone heads for where the player looks, but turns after them slowly,
-  so a glance round as it comes in doesn't swing its way in. Once there it holds still while they look around, so it
-  is easy to click; it follows only once they walk off, trailing well behind. After 20 seconds the drone puts the stack in the player's inventory itself (at their feet if it is full).
-  Only its own port takes a drone in: it melts and shrinks into it. Within about 28 blocks it is seen all the way;
-  further away it goes out of sight in the sky in between. Drones flying to or from the Nether leave a trail of small
-  flames, to or from the End purple sparkles, and a portal swirl opens where a drone leaves for or comes from another
-  dimension (to or from the Nether mostly flames). Growing and
-  shrinking (out of its port, into it, into the sky or a portal) eases in and out hard.
-  - **Coats.** In the Nether a drone's brass glows red hot, in the End it is purpur. Going through a portal it changes
-    coat, half before it shrinks into the swirl and the rest as it comes out on the other side.
-  - **Around what is built.** If a block is in the way, the drone tries a higher arc, curving the other way, and
-    without the loop or the swoop. A port (or packager) with its top covered lets drones out and in at an open side.
-  - **Through it, as Gloam.** Gloam Drones run on Gloam: where nothing gets the drone clear (a port under a roof, a
-    player in a shut room, something built in its way since it set off) it turns to Gloam just before, seeps through
-    the block and stays Gloam a moment on the other side before it sets back into brass. While it is Gloam, specks of
-    it a pixel big come off it, mostly near-black with now and then a fleck of streak colour. It leaves a Gloam stain
-    sprayed on the block's face where it went in and where it
-    came out (it fades after about 10 s), and a few drops. It sounds like it too: a deep wet squelch going in, a
-    slow gurgle while it seeps through, a higher one and a drip coming out. Drones always get there.
-- **Flight board.** A Display Link on a Droneport has the source Drone Flights: its drones out, soonest landing first, like
-  Create's train departure boards. On a Display Board each drone is a row: when it lands, where it flies (a port's
-  address, `@player`, Home or Pickup) and what it carries. On a sign or lectern it is a line per drone.
-- **Receiving.** What drones bring goes into the port's arrived slots; funnels, hoppers and chutes take it out from
-  there. A port with no room left sends the drone home with the stack, and the sending port tries again later.
-  Redstone power closes a port: it takes nothing while powered.
 - **Ponder.** The Gloam Gullet has six scenes: opening one and sending by address, feeding one, packages
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The
-  other blocks have none for now: their mechanics still change. The Gloam Gullet, Gloam Tether and Droneport are in Create's
+  other blocks have none for now: their mechanics still change. The Gloam Gullet and Gloam Tether are in Create's
   High Logistics tag, the Abyssal Pulley in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in a lighter shade
   of its violet (6A48C4; the palette's own is too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Two sections, each under a banner of its own: Droneworks (the Droneport, the Gloam Drone
-  and a Gloam bucket), then Elsewhere (cloning, Gel Cubes, and full cubes of water, lava and Gloam). The rows under the banners are left empty; each section
-  starts on the row after its banner. Only the mod's own items, in the order you use them.
+- **Creative tab.** Only the mod's own items, in the order you use them, under the Elsewhere banner. The row under the
+  banner is left empty, and the items start on the row after it. The tab's icon is the Gloam Gullet.
 - **On a schedule.** Create's Redstone Requester sends a fixed order to an address on each redstone pulse. Address
-  it to a port (or `@PlayerName`) and put a Pulse Timer in front of it: worker drones on a schedule, no extra block.
+  it to a Gloam Gullet (or `@PlayerName`) and put a Pulse Timer in front of it: deliveries on a schedule, no extra block.
 
 ## Cloning
 
@@ -114,8 +47,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   nearby, like a solar flare. Both with a quiet sound; bigger pools do it more often. Under water it can't rise and is gone after the 4 seconds.
   Entities go through it as through air: no swimming, drowning or drifting, it doesn't put out fire, and you see
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
-  lid and grows down (multi-block tanks too), a Spout shows it at the top, and so do the Droneport and the Cloning
-  Chamber. In pipes and Gel Cubes nothing changes.
+  lid and grows down (multi-block tanks too), a Spout shows it at the top, and so does the Cloning
+  Chamber. In pipes nothing changes.
 - **Abyssal Pulley.** A strengthened Hose Pulley that draws Gloam out of the void under the End. At the edge of an End
   island, turned like a Hose Pulley, it lowers an armoured hose down to the bottom of the world. Once the hose is there
   through open air, it fills its own 1000 mB tank with Gloam, 5 mB a second at 256 RPM and less in proportion when
@@ -128,7 +61,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   bottom.
 - **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
   nine blocks down; its front faces you. Breaking any block breaks them all.
-  A Gloam Bucket or a Gel Cube of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
+  A Bucket of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
   A redstone signal closes it while it lasts. Broken, the Gloam is lost.
   A click opens its screen, as with a Frogport: the address, the two items it is linked by, the mode (send, receive or
   both), who gets the packages (round robin, random or nearest first, its own dimension first), what waits and what
@@ -216,87 +149,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 
-## Gel Cubes
-
-- **Slime Sheet.** A mechanical press presses a slimeball (any in `#c:slime_balls`) into one.
-- **Empty Gel Cube.** A slime skin in a copper frame: copper sheets in a plus, Slime Sheets in the corners, the
-  middle empty. Does not stack: a depot under a spout grows only the item it holds, so a stack of empty cubes would
-  come out as small ones.
-- **Filling.** A spout fills it on a depot or belt with any fluid, a bucket at a time, up to 8 buckets of one fluid
-  (another fluid does not go in). On a depot the spout keeps pouring until the cube is full; on a belt it pours once
-  as the cube goes by. The filled cube is named after its fluid ("Lava Gel Cube") and shows its size and amount in
-  the tooltip (small at 1 bucket, medium up to 4, large up to 8).
-- **Emptying.** An item drain takes a bucket each pass. Taking the last bucket pops the skin: the 4 copper sheets
-  come back, the Slime Sheets are gone.
-- **By hand.** A basin clicked with an Empty Gel Cube fills it with a bucket; clicked with a filled one, it takes a
-  bucket. (Create's fluid tanks take clicks in creative only.)
-- **Look.** The fluid, in its own texture and colour, inside a see-through slime skin with copper bars on its edges,
-  filled as high as the cube is full for its size. It is as big as its size (an empty one is small) and wobbles
-  outside the inventory: on a belt, a depot, the ground, in the hand. Create stands it upright on belts and depots,
-  as it does buckets.
-- **Droneport.** Gloam cubes in its arrived slots (a drone brought them) go into its tank, a bucket every half
-  second while it has room; the copper sheets stay in the slot for funnels. So a port far away refuels by drone. Used
-  on the port by hand, a cube gives it a bucket, like a Gloam bucket.
-- **Cloning Chamber.** A funnel on top puts a Gloam cube in (one at a time; other cubes stay out). The
-  chamber fills its tank from it a bucket every half second while there is room. The copper sheets of emptied cubes
-  wait inside until a funnel or hopper on a side takes them; while 64 wait, the last bucket of the next cube does
-  too. Breaking the chamber drops both.
-- How Create sees it: `GelCubeFluidInventory`, put in Create's own list of fluid items (`AllFluidItemInventory`), as
-  a bucket is. The fluid is in the `create_elsewhere:gel_contents` component: the fluid, its components (a potion's
-  effect) and the buckets.
-
-## Flight times
-
-A flight is a visible takeoff, a timer, and a visible landing, flown at the drone's own pace: a trip is never shorter
-than the drone takes to be seen taking off and landing (about 7 s to 9 s). A drone arriving at a port nobody is near still
-delivers: the port's chunk is loaded for a moment.
-
-| Trip | Time | Gloam |
-|---|---|---|
-| Within the Overworld | 2 s + 1 s per 16 blocks, at least the seen takeoff and landing | 25 mB per started 200 blocks |
-| Into, out of or within the Nether | 30 s | 500 mB |
-| Into, out of or within the End | 40 s | 500 mB |
-| Between two other dimensions (mods) | 30 s | 500 mB |
-| To a player | as above | as above |
-
-On top of the trip, the stack the drone carries costs 25 mB. Over long distances drones are slower than a train (about
-16 blocks a second against a train's 28) but need no track: trains win long hauls, drones win short trips and orders
-to yourself.
-
-After delivering, the drone flies home the same way. If it can't deliver, because the player went offline or turned spectator,
-or the port is full, closed or gone, it brings the stack back (and tells the player): it waits in
-the port again, addressed as before, and the port waits 10 s before sending again. A pickup at another packager costs the Gloam of both legs. Back home, a drone
-rests 10 s before it flies again.
-
-The numbers are in `ElsewhereConfig`.
-
 ## Replacing the placeholder art
 
-- Blockbench projects of the blocks and the Gloam Drone, with their textures, are in `models/` (see its README).
-- Droneport: `models/block/droneport.json` (the casing: floor, four walls with a window each and the rim round the
-  open hatch) and `droneport_item.json` (the same, hatch shut), with Create's brass casing and
-  `textures/block/droneport_{side,top}.png`; the parts `DroneportRenderer` moves are in `models/block/droneport/`:
-  `hatch_left`, `hatch_right` (`droneport_hatch.png`), `pad` (`droneport_pad.png`) and `spring`
-  (`droneport_spring.png`). The models and `blockstates/droneport.json` come from `tools/droneport_model.py` (edit it,
-  not them), the textures from `tools/droneport_textures.py` (which keeps a repainted one unless `--force`). The
-  models face north; the blockstate turns them. The renderer draws the Gloam inside the walls, from the floor (y 2) up to
-  the rim (y 14), and the docked drone on the pad.
-- Gloam Drone: `textures/item/gloam_drone.png`; the Droneport screen: `textures/gui/droneport.png` (176x214 of a 256x256
-  sheet; the slots sit where `DroneportMenu` puts them). Both written by `tools/drone_textures.py`.
-- The flying Gloam Drone is the vanilla bee recoloured as the game loads (`GloamDroneTextures`): every vanilla
-  bee colour (`textures/palettes/drone_key.png`) becomes the one in `textures/palettes/drone_brass.png`, both from
-  `tools/drone_palette.py` (one hue-shifted ramp per part: brass fur, andesite stripes, glass wings), and in
-  `drone_gloam.png` (the drone as Gloam, in the Gloam palette), `drone_nether.png` and `drone_end.png` for its other
-  coats. Own textures win: `textures/entity/gloam_drone/<vanilla name>.png` (for example `bee_angry.png`), with
-  `nether/`, `end/` and `gloam/` folders for the other coats.
-
+- Blockbench projects of the blocks, with their textures, are in `models/` (see its README).
 - Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders
   drained from it by `tools/syringe_textures.py`, which keeps repainted ones. `SyringeFill` picks one by its samples.
-- Slime Sheet: `textures/item/slime_sheet.png` (Create's copper sheet in the Gloam palette). Gel Cube: drawn in code
-  (`GelCubeRenderer`, a special item model in `items/gel_cube.json` and `empty_gel_cube.json`): the skin is
-  `textures/block/gel_cube_skin.png` (the vanilla slime's face in the Gloam palette, see-through), the 12 bars on its
-  edges use the top row of Create's copper casing, the fluid its own still texture. `models/item/gel_cube.json` only
-  sets its size on depots, belts and the ground. `tools/gel_textures.py` writes the skin and the Slime Sheet.
 - Abyssal Pulley: Create's Hose Pulley models with its textures swapped, in `models/block/abyssal_pulley/` (`block`,
   `item`, and the moving `coil`, `hose`, `hose_half`, `nozzle`, `nozzle_half` that `AbyssalPulleyRenderer` and
   `AbyssalPulleyVisual` draw). Textures: `textures/block/abyssal_pulley.png` (the casing, its copper turned to
@@ -318,21 +175,18 @@ The numbers are in `ElsewhereConfig`.
   `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
   (`GloamFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
-  `textures/item/gloam_bucket.png`, vanilla's lava bucket with Gloam in it, by the same tool.
+  `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`
   (vanilla's recovery compass in the Gloam palette), the order screen, `textures/gui/gloam_tether.png`, and the links page,
   `gloam_tether_links.png`, both drawn like the Gloam Gullet's screen. The sprites are listed at the top of the tool.
   The player's pool shows the middle of the Gloam Gullet's pool, `textures/block/gloam_gullet_pool.png`.
-- Creative tab banners: `textures/gui/creative_banner_drones.png` and `creative_banner_gloam.png`, both in the Gloam
-  palette, 162x18 (the width
-  of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a slot-like bevel
-  as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps a repainted
-  one). The titles are drawn over them by `CreativeBanner`, "Droneworks" in brass and "Elsewhere" in Gloam's violet
-  (`create_elsewhere.creative_banner.*` in `en_us.json`).
-- `tools/placeholder_textures.py` writes the current placeholder textures (the Gloam splat, stain and speck particles,
-  in the Gloam palette, among them).
+- Creative tab banner: `textures/gui/creative_banner_gloam.png`, in the Gloam palette, 162x18 (the width of the 9 item
+  slots, a row high). Keep the left third calm, the title goes there. Its border, a slot-like bevel as Aeronautics'
+  banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
+  drawn over it by `CreativeBanner`, in Gloam's violet (`create_elsewhere.creative_banner.gloam` in `en_us.json`).
+- `tools/placeholder_textures.py` writes the Gloam speck particles (`gloam_bit`), in the Gloam palette.
 
 ## Development
 
@@ -340,18 +194,16 @@ The numbers are in `ElsewhereConfig`.
 bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamGullet,GelCube   # only the tests whose names contain these
-bash gradlew runClientGameTest -PhiddenTests -PrealClock   # drones rest and cross dimensions at real speed (fast by default)
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamGullet,Cloning   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
-python3 -I tools/block_preview.py out.png create_elsewhere:droneport create:mechanical_press   # draw blocks, no game
+python3 -I tools/block_preview.py out.png create_elsewhere:cloning_chamber create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
 python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
 python3 -I tools/entity_preview.py out.mp4 minecraft:zombie --walk 0.8               # walking
-python3 -I tools/block_preview.py out.png create_elsewhere:droneport --views all            # every side, top and bottom
+python3 -I tools/block_preview.py out.png create_elsewhere:cloning_chamber --views all            # every side, top and bottom
 python3 -I tools/entity_preview.py out.mp4 minecraft:bee --turntable                  # the camera goes round it
-python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_elsewhere:gloam_bit'
+python3 -I tools/entity_preview.py out.mp4 'minecraft:bee@sway:z:14+item:create:cardboard_package_12x12@move:0,-5,0+fx:create_elsewhere:gloam_rise'
                                                                     # a scene: entity, item and particles
-python3 -I tools/drone_palette.py --preview out.png      # the vanilla bee, and the Gloam Drone in each coat
 ```
 
 `tools/block_preview.py` draws block models as the game does (blockstates, parents, rotations, UVs, side shading,

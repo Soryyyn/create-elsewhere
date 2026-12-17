@@ -6,7 +6,7 @@
   their specks: blocks next to each other show different ones (GloamFluidRenderHandler), and the specks start spread
   evenly over the loop. Lava's there-and-back frame order is baked into the still frames, and the flowing ones hold its
   loop twice, so the specks come up less often.
-- textures/item/gloam_bucket.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
+- textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
   brightest pixel a pink speck.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
@@ -21,7 +21,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
@@ -143,7 +143,7 @@ def main():
                 json.dump({'animation': {'frametime': TICKS_PER_FRAME, 'interpolate': True}}, f, indent=2)
                 f.write('\n')
             print('wrote', out)
-        out = os.path.join(ROOT, '..', 'item', 'gloam_bucket.png')
+        out = os.path.join(ROOT, '..', 'item', 'bucket_of_gloam.png')
         if os.path.exists(out) and not args.force:
             print('kept', out)
         else:

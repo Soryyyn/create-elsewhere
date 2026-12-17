@@ -1,7 +1,7 @@
 # Models to edit
 
-Blockbench projects of the mod's blocks and entities, with their textures, made by `tools/blockbench_files.py`.
-Running it again only adds what is missing: it never writes over a file here.
+Blockbench projects of the mod's blocks and entities, with their textures. `tools/blockbench_files.py` makes those of the
+blocks. Running it again only adds what is missing: it never writes over a file here.
 
 ```bash
 python3 -I tools/blockbench_files.py
