@@ -70,6 +70,12 @@ public class GloamFunnelBlockEntity extends FunnelBlockEntity {
                 filter.onlyActiveWhen(() -> !receives);
     }
 
+    /** None to draw, there is Gloam in its place. On the server Create also asks this before it plays the sound. */
+    @Override
+    public boolean hasFlap() {
+        return !level.isClientSide() && super.hasFlap();
+    }
+
     /** Links two that have no partner. The second one does the opposite of the first. */
     public static void link(GloamFunnelBlockEntity first, GloamFunnelBlockEntity second) {
         first.partner = second.worldPosition;

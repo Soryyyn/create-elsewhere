@@ -161,6 +161,8 @@ public class GloamFunnelClientGameTest implements FabricClientGameTest {
         });
         check(context.computeOnClient(mc -> mc.level.getBlockEntity(SPITS) instanceof GloamFunnelBlockEntity funnel
             && funnel.receives() && SWALLOWS.equals(funnel.partnerPos())), "the client sees it too");
+        check(context.computeOnClient(mc -> !((GloamFunnelBlockEntity) mc.level.getBlockEntity(SPITS)).hasFlap()),
+            "no flaps are drawn in front of the Gloam");
     }
 
     private void testBelts(ClientGameTestContext context, TestServerContext server) {

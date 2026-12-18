@@ -1,10 +1,6 @@
 {
-  "parent": "create:block/belt_funnel/block_retracted",
+  "parent": "create_elsewhere:block/gloam_funnel/retracted",
   "textures": {
-    "base": "create_elsewhere:block/gloam_funnel",
-    "block": "minecraft:block/netherite_block",
-    "particle": "minecraft:block/netherite_block",
-    "direction": "create_elsewhere:block/gloam_funnel_neutral",
-    "redstone": "create:block/funnel/brass_funnel_powered"
+    "redstone": "create_elsewhere:block/gloam_funnel_lamp_powered"
   }
 }

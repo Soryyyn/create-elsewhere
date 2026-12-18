@@ -256,9 +256,10 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
   Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
-- Gloam Funnel: Create's belt funnel models with our textures, `textures/block/gloam_funnel.png` and `_neutral`, `_pull` and
-  `_push` (the sides, blue for in and orange for out), from `tools/funnel_textures.py`, which keeps repainted ones. The frame is
-  vanilla's netherite block. The flap and the redstone lamps are Create's.
+- Gloam Funnel: Create's belt funnel models in grey metal, with a flat sheet of Gloam in the opening where the flaps would
+  hang. Placeholders from `tools/funnel_textures.py`, which keeps repainted ones. `textures/block/`: `gloam_funnel.png`
+  and `gloam_funnel_plate.png` (the body), `_neutral`, `_pull` and `_push` (the sides, a blue arrow for in and an orange one
+  for out), `_lamp` and `_lamp_powered` (the redstone lamps) and `_gloam` (the sheet).
 - Cloning Chamber: `models/block/cloning_chamber.json` and its one texture, `textures/block/cloning_chamber.png`
   (64x64), from `models/blocks/cloning_chamber/`. A dark frame with glass on the sides and underneath, and the opening of
   a pipe on top. The game draws the Gloam in it, 12 px wide, from y 15 down to 1. Gloam
