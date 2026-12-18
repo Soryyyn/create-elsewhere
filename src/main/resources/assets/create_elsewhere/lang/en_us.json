@@ -53,7 +53,7 @@
   "create_elsewhere.tether.order_hint": "Right click: +1, Left click: -1, Shift: all, Scroll: +/-",
   "item.create_elsewhere.sampling_syringe": "Sampling Syringe",
   "item.create_elsewhere.sampling_syringe.empty": "No samples yet",
-  "item.create_elsewhere.sampling_syringe.samples": "%s: %s / %s samples",
+  "item.create_elsewhere.sampling_syringe.samples": "%2$s/%3$s Samples collected (%1$s)",
   "item.create_elsewhere.sampling_syringe.tooltip.summary": "Takes _samples_ from mobs for a _Cloning Chamber_.",
   "item.create_elsewhere.sampling_syringe.tooltip.condition1": "Used on a mob",
   "item.create_elsewhere.sampling_syringe.tooltip.behaviour1": "Takes a sample: _once per mob_, one kind of mob per syringe. _Bosses_ can't be sampled.",
