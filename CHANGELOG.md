@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.19.0 - 2026-12-18
+
+**The Gloam Siphon, the Block of Gloam, and no more drones**
+
+- New **Gloam Siphon**, a Gloam Gullet for liquids. What you pump into one comes out of another with the same two items, in any dimension.
+  - A Bucket of Gloam opens it, a redstone signal closes it, and a wrench switches it between sender and receiver.
+  - Each Siphon is for one liquid, set with a bucket of it. It holds 4000 mB, and a pair keeps up with a Mechanical Pump at 256 RPM.
+  - Two are crafted in mechanical crafters from 8 obsidian, 4 Coagulated Gloam, 4 netherite ingots, 2 Fluid Tanks, a Mechanical Pump, a Fluid Pipe and a nether star.
+- New **Block of Gloam**. It looks solid, but players, mobs, items and projectiles fly through it and keep their speed, with no gravity or drag. They bounce off solid blocks inside it, and no fall through it hurts. Players inside can reach out of it. 4 Coagulated Gloam and a magma cream in a basin under a press give 4.
+- New **Coagulated Gloam**. Gloam copies, sampled mobs included, leave one half of the time when they die, always with Looting III. Babies never do. A mixer turns 4 of them, a Nugget of Experience and 250 mB of water into 200 mB of Gloam.
+- The Cloning Chamber needs no rotation any more, only Gloam. A batch takes 10 seconds.
+- The Gloam Syringe is now the **Sampling Syringe**. Its liquid rises as it fills, and a mob you take a sample from turns into a Gloam copy.
+- Gloam Gullet:
+  - It no longer loads chunks. Packages only move between Gullets that are both loaded, and wait otherwise.
+  - A receiving Gullet with the address `@Name`, or `@*` for everyone, is a postbox. It takes packages for players who are offline or have no Gloam Tether on its link.
+  - The block you aim at is now its middle, not its front.
+  - Printed from a schematic it is closed and has to be opened with Gloam.
+  - The recipe now has 8 obsidian and 4 Coagulated Gloam instead of 12 obsidian.
+- The Gloam Bucket is now the **Bucket of Gloam**.
+- Removed: the Droneport, Gloam Drones, the Gel Cubes and Slime Sheets. Worlds from 0.18 lose those, and any Gloam Syringes and Gloam Buckets.
+- The Cloning Chamber, Gloam Gullet, Gloam Tether and Sampling Syringe have their own sounds. The Gloam Siphon opens and closes with the Gullet's.
+- The Abyssal Pulley has a Ponder scene and the Cloning Chamber has three.
+- The Cloning Chamber has a new model. The Sampling Syringe, the Bucket of Gloam and the Gloam copies have new textures. Most other art is still placeholder.
+
 ## 0.18.0 - 2026-12-16
 
 **Gloam, the Gloam Gullet and the Gloam Tether**
