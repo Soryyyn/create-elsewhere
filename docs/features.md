@@ -12,7 +12,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
   Gloam Tether and the Gloam Siphon have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
-  Pulley in its Fluids tag, the Cloning Chamber in Kinetic Appliances. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
+  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -30,10 +30,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
-  samples), its bar too, a full one glints, and it says why it refuses (already sampled, a copy, another kind, full).
-  Sampled mobs now and then drip a violet speck above their heads; while you hold a syringe they drip a
-  lot more and the ones in sight get a quiet violet outline (a synced data attachment, `create_elsewhere:sampled`; a
-  mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
+  samples), its bar too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
+  A sampled mob turns into a Gloam copy on the spot, the same as a grown one (see Gloam copies), Coagulated Gloam
+  included.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
@@ -163,26 +162,51 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   package filter) and it suggests the players who are online, you first. Tab or a click takes one. In the stock ticker
   the field also says why, when no Gloam Gullet can bring you the order; point at it for a sentence.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
-  the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
-  it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
-  batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its Gloam (750 to 1500 mB) in the tank
-  first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
+  the syringe). Pipe Gloam in from the top (only the top takes it, and shows the opening of a pipe; 2000 mB tank, 250 mB a copy); it
+  needs no rotation. Like a spawner it lets copies out in batches, 3 to 6 at random: a batch takes 10 seconds
+  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Gloam (750 to 1500 mB) in the tank first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
   is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts: Gloam puffs and splashes out
   all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.
   Goggles show its mob, its Gloam, the seconds until the next wave, or what it waits for; a comparator reads its Gloam like a tank's. Broken, it keeps its mob (the Gloam is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
-- **Gloam copies.** The mob in Gloam: drawn with its own shape in a dark Gloam texture with specks of colour, without its layers
-  (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
+- **Gloam copies.** What a Cloning Chamber grows, and what a sampled mob turns into. The mob in Gloam: drawn with its own shape in a dark Gloam texture with specks of colour, without its layers
+  (armour, held items, wool). Same AI; a Chamber never grows babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Coagulated Gloam.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
-  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless the game rule for mob drops
+- **Coagulated Gloam.** A copy a Cloning Chamber grew, or a sampled mob, has a 50% chance to leave one with its loot when it dies: 70%,
+  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets are crafted with it.
+  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets and Blocks of
+  Gloam are crafted with it.
+
+## Block of Gloam
+
+A block that looks solid, and everything flies through it and keeps its speed: for lanes, launch columns and trampolines.
+
+- **Inside.** No gravity, no drag, no steering: what enters keeps its speed and direction until it is out again, and
+  what is slower than a walk (0.2 blocks a tick, `ElsewhereConfig.GLOAM_BLOCK_MIN_SPEED`) is brought up to that. What
+  stands still, like a player the block is placed on, is pushed out the shortest way that nothing solid is in. Off a
+  solid block it bounces and loses no speed, so between two walls it goes to and fro for good. A sneaking player is
+  pushed out the shortest way, or holds still when walled in, to mine their way out.
+- **Reach.** Whoever's eyes are inside looks and reaches through all Gloam: they break, use and hit what is behind it,
+  but can't break Gloam itself. They place blocks where there is room; Gloam isn't replaced. From outside it breaks as
+  any block.
+- **What changes the speed.** Whatever acts from outside, for good: fans, hits, explosions.
+- **Falls** start anew: through any Gloam no fall hurts, and a pit of it on the ground throws you back up.
+- **Who.** Players, mobs, items, packages, projectiles, TNT, falling blocks, boats, and minecarts off their rails. What a
+  Weighted Ejector throws is let go of its arc there. Not contraptions, minecarts on rails, fishing hooks, players who
+  fly in creative, spectators, or riders: they go with what they ride.
+- **Looks.** Opaque, but light goes through and it darkens no corners; touching blocks have no faces between them. From
+  inside one sees out, in the dark, up to 48 blocks far and no sky (`GloamView`), and specks hang still (`gloam_mote`).
+- **Handling.** Breaks fast with anything. Mobs walk neither through nor over it, liquids don't flow into it, nothing
+  can be attached to it, pistons and contraptions move it. On a moving contraption it does nothing.
+- **How.** `GloamDrift` wraps the tick of every entity where it is simulated, for players on their own client. Their
+  moves are replaced by the speed they hold, and what changes it between two ticks counts.
+- Pressed in a basin, without heat: 4 Coagulated Gloam and a magma cream give 4.
 
 ## Replacing the placeholder art
 
@@ -207,7 +231,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
   Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
-- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
+- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now) and
+  `cloning_chamber_top.png` (the same cage round the open end of a fluid pipe, from Create's `pipes.png`). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
@@ -217,6 +242,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool. Coagulated Gloam:
   `textures/item/coagulated_gloam.png`, a lumpy clot with one glowing edge in the Gloam palette, by the same tool.
+- Block of Gloam: `textures/block/gloam_block.png`, 40 frames of 16x16, 6 ticks a frame and interpolated. A placeholder
+  from `tools/gloam_textures.py` (keeps a repainted one): a still frame of the fluid, darker, with specks that come and go
+  like stars. The blockstate turns it 8 ways at random. The specks inside use the Gullet's `gloam_pull` sprites.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`

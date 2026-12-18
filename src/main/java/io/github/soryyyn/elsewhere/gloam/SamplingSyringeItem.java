@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Takes samples from mobs for cloning (see {@link Cloning}): one per mob, of one kind of mob per syringe, up to
- * {@link Cloning#SAMPLES}; its bar fills as it goes. A full one goes into a Cloning Chamber, which empties it.
+ * {@link Cloning#SAMPLES}; its bar fills as it goes. The mob turns into a gloam copy. A full one
+ * goes into a Cloning Chamber, which empties it.
  */
 public class SamplingSyringeItem extends Item {
     private static final int BAR_COLOR = Cloning.GLOAM_VIOLET;
@@ -71,7 +72,7 @@ public class SamplingSyringeItem extends Item {
 
     /**
      * Fabric's use-entity event, ahead of the mob's own interaction (a villager would open its trades). The client
-     * refuses what it can tell; only the server knows which mobs were sampled already.
+     * refuses on its own what it can tell.
      */
     public static InteractionResult sample(Player player, Level level, InteractionHand hand, Entity entity,
         @Nullable EntityHitResult hit) {
@@ -85,8 +86,6 @@ public class SamplingSyringeItem extends Item {
             refusal = Component.translatable("create_elsewhere.sampling.unclonable", name);
         else if (Cloning.isCopy(mob))
             refusal = Component.translatable("create_elsewhere.sampling.copy", name);
-        else if (Cloning.isSampled(mob))
-            refusal = Component.translatable("create_elsewhere.sampling.already", name);
         else if (held != null && held.type() != mob.getType())
             refusal = Component.translatable("create_elsewhere.sampling.other", held.type().getDescription());
         else if (held != null && held.full())
@@ -98,7 +97,7 @@ public class SamplingSyringeItem extends Item {
         }
         if (!(level instanceof ServerLevel server))
             return InteractionResult.SUCCESS;
-        Cloning.markSampled(mob);
+        Cloning.markGrown(mob);
         int count = held == null ? 1 : held.count() + 1;
         stack.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(mob.getType(), count));
         player.sendOverlayMessage(Component.translatable("create_elsewhere.sampling.sampled", name, count,

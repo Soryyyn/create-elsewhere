@@ -35,6 +35,9 @@ public final class ElsewhereItems {
     /** Left by a dead Gloam copy; mixes back into Gloam. */
     public static final Item COAGULATED_GLOAM = register("coagulated_gloam", Item::new);
 
+    /** Everything flies through it and keeps its speed. */
+    public static final BlockItem BLOCK_OF_GLOAM = registerBlock("gloam_block", ElsewhereBlocks.BLOCK_OF_GLOAM);
+
     private ElsewhereItems() {
     }
 

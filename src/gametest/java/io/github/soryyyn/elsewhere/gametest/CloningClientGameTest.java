@@ -2,16 +2,20 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.CloneSamples;
 import io.github.soryyyn.elsewhere.gloam.Cloning;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
+import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
@@ -58,6 +62,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -69,12 +74,13 @@ import org.slf4j.Logger;
  * Cloning: the Sampling Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
  * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
- * batch comes out, waits when crowded, out of gloam or still; copies do not breed or trade, give a quarter of the
+ * batch comes out, with nothing turning it, waits when crowded or out of gloam; copies do not breed or trade, give a quarter of the
  * experience, half the drops and at most 1 Coagulated Gloam, however often they split (half leave one, all do with the Looting III
  * the tests kill with). The recipes: a mechanical crafter makes
  * the chamber, a mixer makes Gloam of Coagulated Gloam, sticky
  * things take slimeballs again.
- * Screenshots: cloning_sampled (specks over the sampled cows), cloning_pour_n and cloning_bubble_n (one a tick, for a
+ * Sampled mobs turn into such copies.
+ * Screenshots: cloning_sampled (the sampled cows in gloam, beside the one that is not), cloning_pour_n and cloning_bubble_n (one a tick, for a
  * video), cloning_copies (gloam copies next to a real cow, and a pool of Gloam).
  */
 public class CloningClientGameTest implements FabricClientGameTest {
@@ -83,8 +89,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
     private static final int Y1 = Y + 1;
     /** the cow pen: one cow more than a syringe takes, in rows along x, z -12..-8 */
     private static final int PEN_Z = -12;
-    private static final BlockPos MOTOR = new BlockPos(0, Y1, 6);
-    private static final BlockPos CHAMBER = MOTOR.above();
+    private static final BlockPos CHAMBER = new BlockPos(0, Y1 + 1, 6);
     private static final BlockPos BASIN = new BlockPos(-11, Y1, 8);
     private static final String FARMER =
         "{NoAI:1b,VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"}}";
@@ -104,11 +109,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
             for (String command : scene())
                 server.runCommand(command);
             context.waitTicks(5);
-            server.runOnServer(s -> {
-                if (s.overworld().getBlockEntity(MOTOR) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(256);
-            });
-            context.waitTicks(5);
 
             // sampling, through the interact packet a client sends
             server.runOnServer(s -> {
@@ -119,24 +119,27 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                 interact(player, cows.get(0));
                 Mob first = cows.get(0);
-                check(samples(player) != null && samples(player).count() == 1 && Cloning.isSampled(first)
+                check(samples(player) != null && samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
                     "a cow gives a sample and takes a " + Cloning.POKE_DAMAGE + " poke: " + first.getHealth());
+                check(Cloning.isCopy(first) && Cloning.coagulates(first), "it turns into a whole Gloam copy");
                 interact(player, first);
                 check(samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
                     "the same cow gives no second one and is not poked again");
                 Mob pig = mobs(s, EntityTypes.PIG, new AABB(-12, Y, -4, 12, Y + 4, 4)).getFirst();
                 interact(player, pig);
-                check(samples(player).count() == 1 && !Cloning.isSampled(pig) && pig.getHealth() == pig.getMaxHealth(),
-                    "a pig does not go into a cow syringe and is not poked");
+                check(samples(player).count() == 1 && !Cloning.isCopy(pig)
+                    && pig.getHealth() == pig.getMaxHealth(),
+                    "a pig does not go into a cow syringe, is not poked and stays a pig");
                 for (int i = 1; i < Cloning.SAMPLES; i++)
                     interact(player, cows.get(i));
                 check(samples(player).count() == Cloning.SAMPLES && samples(player).full(),
                     Cloning.SAMPLES + " cows fill it");
                 interact(player, cows.get(Cloning.SAMPLES));
                 check(samples(player).count() == Cloning.SAMPLES
-                    && !Cloning.isSampled(cows.get(Cloning.SAMPLES)), "a full one takes no more");
+                    && !Cloning.isCopy(cows.get(Cloning.SAMPLES)),
+                    "a full one takes no more");
 
                 // a villager gives a sample instead of opening its trades
                 hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
@@ -144,13 +147,16 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 interact(player, villager);
                 check(samples(player) != null && samples(player).type() == EntityTypes.VILLAGER
                     && player.containerMenu == player.inventoryMenu, "a villager gives a sample and does not trade");
+                hold(player, ItemStack.EMPTY);
+                interact(player, villager);
+                check(player.containerMenu == player.inventoryMenu, "sampled, it no longer trades");
 
                 // bosses give none
                 for (EntityType<?> boss : List.of(EntityTypes.WITHER, EntityTypes.WARDEN, EntityTypes.ENDER_DRAGON)) {
                     hold(player, new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
                     Mob mob = mobs(s, boss, new AABB(-40, Y, -40, 40, Y + 12, 40)).getFirst();
                     interact(player, mob);
-                    check(samples(player) == null && !Cloning.isSampled(mob),
+                    check(samples(player) == null && !Cloning.isCopy(mob),
                         "no sample from the " + BuiltInRegistries.ENTITY_TYPE.getKey(boss).getPath());
                     mob.discard();
                 }
@@ -158,11 +164,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
 
             int sampledId = server.computeOnServer(s ->
                 mobs(s, EntityTypes.COW, new AABB(-8, Y, PEN_Z - 1, 8, Y + 3, PEN_Z + 6)).stream()
-                    .filter(Cloning::isSampled).findFirst().orElseThrow().getId());
+                    .filter(Cloning::isCopy).findFirst().orElseThrow().getId());
             context.waitTicks(3);
-            check(context.computeOnClient(mc -> Cloning.isSampled(mc.level.getEntity(sampledId))),
-                "the client knows which mobs are sampled");
-            // held, a syringe shows which of the herd are done (outlined, dripping): all but the last cow
+            check(context.computeOnClient(mc -> Cloning.isCopy(mc.level.getEntity(sampledId))),
+                "the client knows a sampled mob is a copy");
             server.runOnServer(s -> {
                 player(s).setGameMode(GameType.CREATIVE);
                 hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
@@ -283,7 +288,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     && count(drops, Items.FEATHER) <= 1, "drops are halved: " + drops);
             });
 
-            // copies stay copies when they split or turn into another mob; a sampled mob stays sampled
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 Slime slime = EntityTypes.SLIME.create(level, EntitySpawnReason.COMMAND);
@@ -303,8 +307,8 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 Mob villager = villagerAt(s, -3);
                 Mob witch = villager.convertTo(EntityTypes.WITCH, ConversionParams.single(villager, false, false),
                     w -> { });
-                check(witch != null && !Cloning.isSampled(witch) && !Cloning.isCopy(witch),
-                    "a sampled villager struck into a witch starts afresh");
+                check(witch != null && Cloning.isCopy(witch) && Cloning.coagulates(witch),
+                    "a sampled villager struck into a witch is a copied witch");
                 if (witch != null)
                     witch.discard();
             });
@@ -325,7 +329,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     + server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, -2.5))));
             testCoagulating(context, server);
 
-            // it waits while six copies are around, and when it stands still
             server.runOnServer(s -> {
                 chamber(s).tank().fill(CloningChamberBlockEntity.CAPACITY_MB);
                 for (int i = 0; i < CloningChamberBlockEntity.MAX_NEARBY; i++) {
@@ -345,12 +348,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
             server.runCommand(setblock(CHAMBER.west(), "minecraft:air"));
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.CROWDED, 60,
                 "the signal gone: it carries on");
-            server.runOnServer(s -> {
-                if (s.overworld().getBlockEntity(MOTOR) instanceof CreativeMotorBlockEntity motor)
-                    motor.generatedSpeed.setValue(0);
-            });
-            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_SPEED, 60,
-                "standing still: it waits");
+            server.runOnServer(this::testBatchTime);
 
             // broken, it keeps its mob
             server.runOnServer(s -> {
@@ -416,7 +414,17 @@ public class CloningClientGameTest implements FabricClientGameTest {
     private void testCoagulating(ClientGameTestContext context, TestServerContext server) {
         Vec3 real = new Vec3(-11.5, Y1, -2.5);
         Vec3 ruled = new Vec3(-11.5, Y1, 2.5);
+        Vec3 sampled = new Vec3(-5.5, Y1, 2.5);
+        Vec3 young = new Vec3(5.5, Y1, -2.5);
         server.runOnServer(s -> {
+            Mob cow = spawnCow(s, sampled);
+            hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
+            interact(player(s), cow);
+            killWithLooting(cow);
+            Mob calf = spawnCow(s, young);
+            calf.setBaby(true);
+            Cloning.markGrown(calf);
+            killWithLooting(calf);
             killWithLooting(spawnCow(s, real));
             Mob copy = spawnCow(s, ruled);
             Cloning.markGrown(copy);
@@ -426,6 +434,8 @@ public class CloningClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         server.runOnServer(s -> {
+            check(coagulated(s, sampled) + carried(player(s)) == 1, "a sampled cow leaves 1");
+            check(coagulated(s, young) == 0, "a calf leaves none");
             check(coagulated(s, real) == 0, "a real cow leaves none");
             check(coagulated(s, ruled) == 0, "without mob drops a copy leaves none");
 
@@ -519,8 +529,47 @@ public class CloningClientGameTest implements FabricClientGameTest {
             .mapToInt(ItemStack::getCount).sum();
     }
 
+    /** The player stands next to a mob it samples, close enough to pick up its loot. */
+    private static int carried(ServerPlayer player) {
+        return player.getInventory().countItem(ElsewhereItems.COAGULATED_GLOAM);
+    }
+
     private static BasinBlockEntity basin(MinecraftServer s) {
         return (BasinBlockEntity) s.overworld().getBlockEntity(BASIN);
+    }
+
+    /** A batch that follows another takes the batch time too, and no shaft or stress is involved. */
+    private void testBatchTime(MinecraftServer s) {
+        // Arrange
+        clearCopiesAndFill(s);
+        ticksUntil(s, CloningChamberBlockEntity.Status.BUBBLING);
+        ticksUntil(s, CloningChamberBlockEntity.Status.GROWING);
+        clearCopiesAndFill(s);
+
+        // Act
+        int ticks = ticksUntil(s, CloningChamberBlockEntity.Status.BUBBLING);
+
+        // Assert
+        check(Math.abs(ticks - ElsewhereConfig.CHAMBER_BATCH_TICKS) <= 2, "the next batch grows in "
+            + ElsewhereConfig.CHAMBER_BATCH_TICKS + " ticks: " + ticks);
+        Block chamber = ElsewhereBlocks.CLONING_CHAMBER;
+        check(!(chamber instanceof IRotate), "no shaft connects to the chamber");
+        check(BlockStressValues.getImpact(chamber) == 0, "the chamber uses no stress");
+    }
+
+    private static void clearCopiesAndFill(MinecraftServer s) {
+        s.overworld().getEntitiesOfClass(Mob.class, new AABB(CHAMBER).inflate(8), Cloning::isCopy)
+            .forEach(Entity::discard);
+        chamber(s).tank().fill(CloningChamberBlockEntity.CAPACITY_MB);
+    }
+
+    private static int ticksUntil(MinecraftServer s, CloningChamberBlockEntity.Status status) {
+        int ticks = 0;
+        while (chamber(s).status() != status && ticks < 400) {
+            chamber(s).tick();
+            ticks++;
+        }
+        return ticks;
     }
 
     private static List<String> scene() {
@@ -529,7 +578,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
             "gamemode creative @a",
             "fill -14 " + Y + " -16 14 " + Y + " 16 minecraft:smooth_stone",
             "fill -14 " + Y1 + " -16 14 " + (Y + 12) + " 16 minecraft:air",
-            setblock(MOTOR, "create:creative_motor[facing=up]"),
             setblock(CHAMBER, "create_elsewhere:cloning_chamber"),
             // the pipe the gloam comes down
             setblock(CHAMBER.above(), "create:fluid_pipe[up=true,down=true]"),

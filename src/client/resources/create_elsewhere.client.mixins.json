@@ -7,7 +7,6 @@
     "AddressEditBoxHelperMixin",
     "GoggleOverlayPaletteWordsMixin",
     "PonderTextPaletteWordsMixin",
-    "EntityRendererSampledMixin",
     "LivingEntityRendererGloamMixin",
     "LivingEntityRenderStateGloamMixin",
     "CreativeModeInventoryScreenAccessor",
@@ -15,7 +14,11 @@
     "CreativeBannerScreenMixin",
     "CreativeBannerPickerMixin",
     "FluidTankRendererGloamMixin",
-    "SpoutRendererGloamMixin"
+    "SpoutRendererGloamMixin",
+    "ClientLevelDriftMixin",
+    "FogRendererDriftMixin",
+    "GameRendererDriftMixin",
+    "ScreenEffectRendererDriftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

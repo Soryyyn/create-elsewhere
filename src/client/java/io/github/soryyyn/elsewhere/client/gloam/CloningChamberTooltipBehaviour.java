@@ -1,7 +1,8 @@
 package io.github.soryyyn.elsewhere.client.gloam;
 
+import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import java.util.List;
@@ -9,7 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /** Goggles on a Cloning Chamber: its mob, its gloam, and how the copy is coming along (or what it waits for). */
-public class CloningChamberTooltipBehaviour extends KineticTooltipBehaviour<CloningChamberBlockEntity> {
+public class CloningChamberTooltipBehaviour extends TooltipBehaviour<CloningChamberBlockEntity>
+    implements IHaveGoggleInformation {
     public CloningChamberTooltipBehaviour(CloningChamberBlockEntity chamber) {
         super(chamber);
     }
@@ -30,7 +32,7 @@ public class CloningChamberTooltipBehaviour extends KineticTooltipBehaviour<Clon
                 CloningChamberBlockEntity.CAPACITY_MB).forGoggles(tooltip, 1);
             CloningChamberBlockEntity.Status status = chamber.status();
             if (status == CloningChamberBlockEntity.Status.GROWING)
-                lang().translate("goggles.cloning_chamber.growing", Math.max(0, chamber.secondsLeft())).forGoggles(tooltip, 1);
+                lang().translate("goggles.cloning_chamber.growing", chamber.secondsLeft()).forGoggles(tooltip, 1);
             else if (status == CloningChamberBlockEntity.Status.BUBBLING)
                 lang().translate("goggles.cloning_chamber.bubbling").forGoggles(tooltip, 1);
             else if (status == CloningChamberBlockEntity.Status.NO_GLOAM)
@@ -40,7 +42,6 @@ public class CloningChamberTooltipBehaviour extends KineticTooltipBehaviour<Clon
                 lang().translate("goggles.cloning_chamber." + status.name().toLowerCase(java.util.Locale.ROOT),
                     CloningChamberBlockEntity.MAX_NEARBY).style(ChatFormatting.RED).forGoggles(tooltip, 1);
         }
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         return true;
     }
 }

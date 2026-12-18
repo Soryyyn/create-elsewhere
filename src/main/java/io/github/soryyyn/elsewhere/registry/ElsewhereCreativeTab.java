@@ -22,7 +22,7 @@ public final class ElsewhereCreativeTab {
         // where Gloam comes from, then what uses it
         ElsewhereItems.ABYSSAL_PULLEY, ElsewhereFluids.BUCKET_OF_GLOAM, ElsewhereItems.GLOAM_GULLET,
         ElsewhereItems.GLOAM_TETHER, ElsewhereItems.GLOAM_SIPHON, ElsewhereItems.CLONING_CHAMBER,
-        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.COAGULATED_GLOAM);
+        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.COAGULATED_GLOAM, ElsewhereItems.BLOCK_OF_GLOAM);
 
     private ElsewhereCreativeTab() {
     }

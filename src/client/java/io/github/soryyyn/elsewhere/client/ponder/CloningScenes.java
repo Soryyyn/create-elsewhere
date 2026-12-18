@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -34,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Ponder scenes of the Cloning Chamber and the Sampling Syringe. Mobs stand still in Ponder: they have no AI there. */
 final class CloningScenes {
-    private static final int SPEED = 64;
+    private static final int PUMP_SPEED = 64;
     /** A cow facing the camera. */
     private static final float TO_CAMERA = 135;
     private static final double COW_HEIGHT = 1.4;
@@ -65,13 +64,13 @@ final class CloningScenes {
             .text("Every copy begins with samples. _Right-click_ a mob with a *Sampling Syringe* to take one")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(15);
-        poke(scene, firstCow, first, 537);
+        poke(scene, firstCow, first);
         scene.idle(85);
 
         scene.overlay().showControls(above(first), Pointing.DOWN, 60).showing(AllIcons.I_MTD_CLOSE).withItem(syringe(1));
         scene.idle(7);
         scene.overlay().showText(90)
-            .text("Each mob gives !only one!. Those you are done with _drip violet_")
+            .text("Each mob gives !only one!, and _turns into Gloam_")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -81,11 +80,11 @@ final class CloningScenes {
         scene.idle(15);
         scene.overlay().showControls(above(second), Pointing.DOWN, 35).rightClick().withItem(syringe(15));
         scene.idle(10);
-        poke(scene, secondCow, second, 322);
+        poke(scene, secondCow, second);
         scene.idle(35);
         scene.overlay().showControls(above(third), Pointing.DOWN, 35).rightClick().withItem(syringe(Cloning.SAMPLES));
         scene.idle(10);
-        poke(scene, thirdCow, third, 277);
+        poke(scene, thirdCow, third);
         scene.idle(50);
 
         scene.world().showSection(util.select().position(chamber), Direction.DOWN);
@@ -124,19 +123,12 @@ final class CloningScenes {
             .pointAt(side).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
-        scene.world().showSection(machine.drive, Direction.DOWN);
-        scene.idle(15);
-        turn(scene, util, SPEED);
-        scene.overlay().showText(80)
-            .text("Turn it _from below_. The _faster_ it turns, the sooner they are grown")
-            .pointAt(util.vector().blockSurface(chamber.below(), Direction.WEST)).placeNearTarget().attachKeyFrame();
-        scene.idle(90);
-
         scene.world().showSection(machine.supply, Direction.DOWN);
         scene.idle(15);
+        turnPump(scene, util);
         scene.world().propagatePipeChange(machine.pump);
         scene.overlay().showText(90)
-            .text("Gloam goes in _from the top_. Every copy takes _250 mB_")
+            .text("All it needs is Gloam, pumped in _from the top_. Every copy takes _250 mB_")
             .pointAt(util.vector().topOf(chamber)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
@@ -155,17 +147,17 @@ final class CloningScenes {
         scene.markAsFinished();
     }
 
-    /** The machine of {@link #machine}, running, with a lever on the Chamber's front at (3, 2, 4). */
+    /** The machine of {@link #machine}, running, with a lever on the Chamber's front at (3, 1, 4). */
     static void running(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("cloning_chamber_running", "Keeping it running");
         Machine machine = machine(scene, util);
-        BlockPos chamber = machine.chamber, lever = util.grid().at(3, 2, 4);
+        BlockPos chamber = machine.chamber, lever = util.grid().at(3, 1, 4);
         Vec3 side = util.vector().blockSurface(chamber, Direction.WEST);
         scene.world().modifyBlockEntity(chamber, CloningChamberBlockEntity.class,
             be -> be.tank().fill(CloningChamberBlockEntity.CAPACITY_MB));
-        turn(scene, util, SPEED);
-        scene.world().showSection(machine.chamberAt.copy().add(machine.drive), Direction.DOWN);
+        turnPump(scene, util);
+        scene.world().showSection(machine.chamberAt, Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(machine.supply, Direction.DOWN);
         scene.world().propagatePipeChange(machine.pump);
@@ -220,36 +212,31 @@ final class CloningScenes {
         scene.markAsFinished();
     }
 
-    private record Machine(BlockPos chamber, BlockPos pump, Selection chamberAt, Selection drive, Selection supply) {
+    private record Machine(BlockPos chamber, BlockPos pump, Selection chamberAt, Selection supply) {
     }
 
     /**
-     * cloning_chamber_growing: at the back of the plate a Cloning Chamber at (3, 2, 5) on a gearbox, whose shaft goes east
-     * to a cogwheel at (5, 1, 5). As in Create's scenes the power comes out of the ground behind the plate: a large
-     * cogwheel sunk in at (5, 0, 7) turns the cogwheel at (5, 1, 6), that one the shaft's. A cogwheel at (5, 2, 5) takes it
-     * up to a pump at (5, 3, 5), which moves Gloam from the tank at (6, 1, 5) over the pipes at y 3 into the Chamber's top.
+     * cloning_chamber_growing: at the back of the plate a Cloning Chamber at (3, 1, 5). A pump at (5, 2, 5) moves Gloam
+     * from the tank at (6, 1, 5) over the pipes at y 2 into its top. As in Create's scenes the pump's power comes out of the
+     * ground behind the plate: a large cogwheel sunk in at (5, 0, 7) turns the cogwheels at (5, 1, 6) and (5, 1, 5).
      */
     private static Machine machine(CreateSceneBuilder scene, SceneBuildingUtil util) {
         scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.78f);
-        scene.setSceneOffsetY(-1.2f);
+        scene.scaleSceneView(0.85f);
+        scene.setSceneOffsetY(-0.8f);
         scene.showBasePlate();
         scene.idle(10);
-        Selection drive = util.select().fromTo(4, 1, 5, 5, 1, 5).add(util.select().position(5, 1, 6))
-            .add(util.select().position(5, 0, 7));
-        Selection supply = util.select().fromTo(3, 3, 5, 6, 3, 5).add(util.select().position(5, 2, 5))
-            .add(util.select().fromTo(6, 1, 5, 6, 2, 5));
-        return new Machine(util.grid().at(3, 2, 5), util.grid().at(5, 3, 5), util.select().fromTo(3, 1, 5, 3, 2, 5), drive,
-            supply);
+        BlockPos chamber = util.grid().at(3, 1, 5);
+        return new Machine(chamber, util.grid().at(5, 2, 5), util.select().position(chamber),
+            util.select().fromTo(3, 2, 5, 6, 2, 5).add(util.select().fromTo(5, 1, 5, 6, 1, 5))
+                .add(util.select().position(5, 1, 6)).add(util.select().position(5, 0, 7)));
     }
 
-    private static void turn(CreateSceneBuilder scene, SceneBuildingUtil util, int speed) {
-        scene.world().setKineticSpeed(util.select().fromTo(3, 1, 5, 5, 1, 5), speed);
-        scene.world().setKineticSpeed(util.select().position(3, 2, 5), speed);
-        scene.world().setKineticSpeed(util.select().position(5, 2, 5), -speed);
-        scene.world().setKineticSpeed(util.select().position(5, 3, 5), speed);
-        scene.world().setKineticSpeed(util.select().position(5, 1, 6), -speed);
-        scene.world().setKineticSpeed(util.select().position(5, 0, 7), speed / 2f);
+    private static void turnPump(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        scene.world().setKineticSpeed(util.select().position(5, 2, 5), -PUMP_SPEED);
+        scene.world().setKineticSpeed(util.select().position(5, 1, 5), PUMP_SPEED);
+        scene.world().setKineticSpeed(util.select().position(5, 1, 6), -PUMP_SPEED);
+        scene.world().setKineticSpeed(util.select().position(5, 0, 7), PUMP_SPEED / 2f);
     }
 
     /** Only a server works out what the Chamber does. */
@@ -292,14 +279,13 @@ final class CloningScenes {
         });
     }
 
-    /** Takes a sample: the cow flinches, and drips violet for {@code ticks} from then on. */
-    private static void poke(CreateSceneBuilder scene, ElementLink<EntityElement> cow, Vec3 at, int ticks) {
+    /** Takes a sample: the cow flinches and turns into Gloam. */
+    private static void poke(CreateSceneBuilder scene, ElementLink<EntityElement> cow, Vec3 at) {
         scene.world().modifyEntity(cow, entity -> {
+            Cloning.markCopy(entity);
             ((LivingEntity) entity).hurtTime = ((LivingEntity) entity).hurtDuration = 10;
             splash(entity.level(), at.add(0, COW_HEIGHT / 2, 0), 12, 0.25);
         });
-        scene.effects().emitParticles(at.add(0, COW_HEIGHT + 0.3, 0), scene.effects().simpleParticleEmitter(
-            new DustParticleOptions(Cloning.GLOAM_VIOLET, 1.4f), new Vec3(0, -0.02, 0)), 0.12f, ticks);
     }
 
     /** Takes 18 ticks: the copy falls over, splats and leaves its loot. One that is really dead Ponder removes at once. */
