@@ -6,6 +6,8 @@
   their specks: blocks next to each other show different ones (GloamFluidRenderHandler), and the specks start spread
   evenly over the loop. Lava's there-and-back frame order is baked into the still frames, and the flowing ones hold its
   loop twice, so the specks come up less often.
+- textures/block/gloam_block.png (+ .mcmeta): the Block of Gloam, one frame of the still fluid in its darkest shades that
+  doesn't move, with specks of streak colour that fade in and out like stars.
 - textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava and its glow on the iron in Gloam's violets, with two
   specks.
 - textures/item/coagulated_gloam.png: a lumpy clot with one glowing edge and two specks, put on a 16x16 grid
@@ -37,6 +39,7 @@ STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 VARIANTS = 8
 TILES = ((0, 0), (16, 16), (16, 0), (0, 16))
 TICKS_PER_FRAME = 6
+STAR_FRAMES, STARS = 40, 9
 # the lava's brightness is smeared sideways over this many pixels (wrapping round the frame), so its round blobs
 # become wide stripes
 SMEAR = 7
@@ -147,6 +150,14 @@ def coagulated():
             for row in CLUMP]
 
 
+def starfield(still):
+    """The Block of Gloam: Gloam that stands still, darker than the fluid, with stars that come and go."""
+    darker = {rgb(shade): rgb(RAMP[max(0, i - 1)]) for i, shade in enumerate(RAMP)}
+    frames = [[[darker[px[:3]] + (255,) for px in row] for row in still[0]] for _ in range(STAR_FRAMES)]
+    specks([(frames, 0, 0)] * STARS, 7, (16, 30), 0)
+    return frames
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--force', action='store_true')
@@ -161,7 +172,8 @@ def main():
         flows = variants(lava_body(jar, 'lava_flow') * 2)
         specks([(frames, *tile) for tile in TILES * 2 for frames in flows], 1, (8, 14), 1)
         names = [name + (f'_{n}' if n else '') for name in ('gloam_still', 'gloam_flow') for n in range(VARIANTS)]
-        for name, frames in zip(names, stills + flows):
+        names.append('gloam_block')
+        for name, frames in zip(names, stills + flows + [starfield(still)]):
             out = os.path.join(ROOT, name + '.png')
             if os.path.exists(out) and not args.force:
                 print('kept', out)

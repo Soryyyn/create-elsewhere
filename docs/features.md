@@ -154,7 +154,33 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets are crafted with it.
+  200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets and Blocks of
+  Gloam are crafted with it.
+
+## Block of Gloam
+
+A block that looks solid, and everything flies through it and keeps its speed: for lanes, launch columns and trampolines.
+
+- **Inside.** No gravity, no drag, no steering: what enters keeps its speed and direction until it is out again, and
+  what is slower than a walk (0.2 blocks a tick, `ElsewhereConfig.GLOAM_BLOCK_MIN_SPEED`) is brought up to that. What
+  stands still, like a player the block is placed on, is pushed out the shortest way that nothing solid is in. Off a
+  solid block it bounces and loses no speed, so between two walls it goes to and fro for good. A sneaking player is
+  pushed out the shortest way, or holds still when walled in, to mine their way out.
+- **Reach.** Whoever's eyes are inside looks and reaches through all Gloam: they break, use and hit what is behind it,
+  but can't break Gloam itself. They place blocks where there is room; Gloam isn't replaced. From outside it breaks as
+  any block.
+- **What changes the speed.** Whatever acts from outside, for good: fans, hits, explosions.
+- **Falls** start anew: through any Gloam no fall hurts, and a pit of it on the ground throws you back up.
+- **Who.** Players, mobs, items, packages, projectiles, TNT, falling blocks, boats, and minecarts off their rails. What a
+  Weighted Ejector throws is let go of its arc there. Not contraptions, minecarts on rails, fishing hooks, players who
+  fly in creative, spectators, or riders: they go with what they ride.
+- **Looks.** Opaque, but light goes through and it darkens no corners; touching blocks have no faces between them. From
+  inside one sees out, in the dark, up to 48 blocks far and no sky (`GloamView`), and specks hang still (`gloam_mote`).
+- **Handling.** Breaks fast with anything. Mobs walk neither through nor over it, liquids don't flow into it, nothing
+  can be attached to it, pistons and contraptions move it. On a moving contraption it does nothing.
+- **How.** `GloamDrift` wraps the tick of every entity where it is simulated, for players on their own client. Their
+  moves are replaced by the speed they hold, and what changes it between two ticks counts.
+- Pressed in a basin, without heat: 4 Coagulated Gloam and a magma cream give 4.
 
 ## Replacing the placeholder art
 
@@ -185,6 +211,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   placeholders from vanilla's lava in `palettes/gloam.gpl`, written by `tools/gloam_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_gloam.png`, vanilla's lava bucket with Gloam in it, by the same tool. Coagulated Gloam:
   `textures/item/coagulated_gloam.png`, a lumpy clot with one glowing edge in the Gloam palette, by the same tool.
+- Block of Gloam: `textures/block/gloam_block.png`, 40 frames of 16x16, 6 ticks a frame and interpolated. A placeholder
+  from `tools/gloam_textures.py` (keeps a repainted one): a still frame of the fluid, darker, with specks that come and go
+  like stars. The blockstate turns it 8 ways at random. The specks inside use the Gullet's `gloam_pull` sprites.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/gloam.gpl` for Gloam (vanilla slimes keep their
   colours).
 - Gloam Tether, written by `tools/gloam_tether_textures.py` (keeps repainted ones): `textures/item/gloam_tether.png`

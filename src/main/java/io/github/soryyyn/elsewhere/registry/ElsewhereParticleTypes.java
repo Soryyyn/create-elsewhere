@@ -30,6 +30,10 @@ public final class ElsewhereParticleTypes {
     public static final SimpleParticleType GLOAM_SHED = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_shed"), FabricParticleTypes.simple(false));
 
+    /** A speck that hangs still inside a Block of Gloam. */
+    public static final SimpleParticleType GLOAM_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_mote"), FabricParticleTypes.simple(false));
+
     private ElsewhereParticleTypes() {
     }
 
