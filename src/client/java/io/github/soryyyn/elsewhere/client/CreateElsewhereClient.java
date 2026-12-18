@@ -50,7 +50,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(
             io.github.soryyyn.elsewhere.client.gloam.SyringeFill.ID,
             io.github.soryyyn.elsewhere.client.gloam.SyringeFill.MAP_CODEC);
-        io.github.soryyyn.elsewhere.client.gloam.SampledMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,

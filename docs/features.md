@@ -30,10 +30,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
-  samples), its bar too, a full one glints, and it says why it refuses (already sampled, a copy, another kind, full).
-  Sampled mobs now and then drip a violet speck above their heads; while you hold a syringe they drip a
-  lot more and the ones in sight get a quiet violet outline (a synced data attachment, `create_elsewhere:sampled`; a
-  mob that turns into another, like a villager into a witch, starts afresh and can be sampled again).
+  samples), its bar too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
+  A sampled mob turns into a Gloam copy on the spot, the same as a grown one (see Gloam copies), Coagulated Gloam
+  included.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
@@ -145,13 +144,13 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   redstone signal pauses it: nothing grows or comes out until the signal goes.
   Goggles show its mob, its Gloam, the seconds until the next wave, or what it waits for; a comparator reads its Gloam like a tank's. Broken, it keeps its mob (the Gloam is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
-- **Gloam copies.** The mob in Gloam: drawn with its own shape in a dark Gloam texture with specks of colour, without its layers
-  (armour, held items, wool). Same AI; never babies; they do not breed or trade. Half the drops (from any of their
+- **Gloam copies.** What a Cloning Chamber grows, and what a sampled mob turns into. The mob in Gloam: drawn with its own shape in a dark Gloam texture with specks of colour, without its layers
+  (armour, held items, wool). Same AI; a Chamber never grows babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Gloam. They are marked with a
   synced data attachment (`create_elsewhere:gloam_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Coagulated Gloam.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
-  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless the game rule for mob drops
+- **Coagulated Gloam.** A copy a Cloning Chamber grew, or a sampled mob, has a 50% chance to leave one with its loot when it dies: 70%,
+  85% and 100% with Looting I, II and III (loot table `entities/coagulated_gloam`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
   200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets and Blocks of

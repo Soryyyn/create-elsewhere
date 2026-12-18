@@ -30,10 +30,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Cloning mobs, like a lab does from tissue samples: the Sampling Syringe takes a sample from each mob it is used on (once
- * per mob, with a {@link #POKE_DAMAGE} poke), and {@link #SAMPLES} of one kind grow gloam copies of it in a Cloning
- * Chamber fed with Gloam. The copies are the mob in gloam: its AI, half its drops, a quarter of its
- * experience, no breeding or trading; they stay copies when they split or turn into another mob, and splat when they
- * die, some leaving Coagulated Gloam.
+ * per mob, with a {@link #POKE_DAMAGE} poke, which turns that mob into a gloam copy itself), and {@link #SAMPLES} of one
+ * kind grow gloam copies of it in a Cloning Chamber fed with Gloam. The copies are the mob in gloam: its AI, half its
+ * drops, a quarter of its experience, no breeding or trading; they stay copies when they split or turn into another mob,
+ * and splat when they die, some leaving Coagulated Gloam.
  */
 public final class Cloning {
     public static final int SAMPLES = 30;
@@ -45,10 +45,6 @@ public final class Cloning {
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
         CreateElsewhere.asResource("sampling_syringe"));
-    /** Set on a sampled mob, so it gives no second sample; sent to clients, which mark it for syringe holders. */
-    public static final AttachmentType<Boolean> SAMPLED = AttachmentRegistry.create(
-        CreateElsewhere.asResource("sampled"),
-        builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
     /** Mobs the syringe takes no samples from: the bosses. */
     public static final TagKey<EntityType<?>> UNCLONABLE = TagKey.create(Registries.ENTITY_TYPE,
         CreateElsewhere.asResource("unclonable"));
@@ -56,7 +52,7 @@ public final class Cloning {
     public static final AttachmentType<Boolean> GLOAM_COPY = AttachmentRegistry.create(
         CreateElsewhere.asResource("gloam_copy"),
         builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    /** Set on a copy that can leave Coagulated Gloam: the one a chamber grew, not the pieces it splits into. */
+    /** Set on a copy that can leave Coagulated Gloam: one a chamber grew or a sampled mob, not the pieces it splits into. */
     public static final AttachmentType<Boolean> COAGULATES = AttachmentRegistry.createPersistent(
         CreateElsewhere.asResource("coagulates"), Codec.BOOL);
     /** The chance of Coagulated Gloam from a copy that {@link #COAGULATES}. */
@@ -73,8 +69,7 @@ public final class Cloning {
             if (entity != null && isCopy(entity) && !table.is(COAGULATED_LOOT))
                 halve(drops, context.getRandom());
         });
-        // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy; a
-        // sampled mob that turns into another (villager to witch) starts afresh and can be sampled as that one
+        // a copy that splits (slimes) or turns into another mob (zombie to drowned, tadpole to frog) stays a copy
         ServerLivingEntityEvents.MOB_CONVERSION.register((from, to, params) -> {
             if (isCopy(from))
                 markCopy(to);
@@ -108,14 +103,6 @@ public final class Cloning {
         return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(POKE), player);
     }
 
-    public static boolean isSampled(Entity entity) {
-        return Boolean.TRUE.equals(entity.getAttached(SAMPLED));
-    }
-
-    public static void markSampled(Entity entity) {
-        entity.setAttached(SAMPLED, true);
-    }
-
     public static boolean isCopy(Entity entity) {
         return Boolean.TRUE.equals(entity.getAttached(GLOAM_COPY));
     }
@@ -124,7 +111,7 @@ public final class Cloning {
         entity.setAttached(GLOAM_COPY, true);
     }
 
-    /** A copy fresh out of a Cloning Chamber. */
+    /** A copy grown by a Cloning Chamber, or a mob that gave its sample: it can leave Coagulated Gloam. */
     public static void markGrown(Entity entity) {
         markCopy(entity);
         entity.setAttached(COAGULATES, true);

@@ -12,14 +12,14 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Cloning Chamber  | A block that grows Gloam copies of one mob, from a full Sampling Syringe and Gloam.                                                                                  |
 | Coagulated Gloam | What half the Gloam copies leave when they die. A mixer turns it back into Gloam, and Gloam Gullets are crafted with it.                                                      |
 | Gloam            | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. The Cloning Chamber grows copies from it, a bucket of it opens a Gloam Gullet. |
-| Gloam copy       | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                                        |
+| Gloam copy       | A mob grown by the Cloning Chamber, or one that gave a sample, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                             |
 | Gloam Gullet     | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                                           |
 | Gloam Tether     | An item with up to 6 links: the Gloam Gullets on them bring its carrier packages, and it orders from the stock behind them.                                          |
 | Sampling Syringe | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                                             |
 | address          | A Gloam Gullet's name; packages addressed to it go there. `@PlayerName` sends to a player.                                                                           |
 | link             | Two items that link Gullets: those with the same two send only to each other. A Gloam Tether holds up to 6. `GulletChannel` in the code.                             |
 | postbox          | A receiving Gloam Gullet with the address `@Name` or `@*`: it takes packages for players who are away.                                                               |
-| sample           | One poke of a mob with the Sampling Syringe. Each mob gives one.                                                                                                     |
+| sample           | One poke of a mob with the Sampling Syringe. Each mob gives one, and turns into a Gloam copy.                                                                        |
 | section          | A group of features around one theme, with its own creative tab banner. One for now: Elsewhere.                                                                      |
 
 ## Working on it

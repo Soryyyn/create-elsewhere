@@ -7,7 +7,6 @@
     "AddressEditBoxHelperMixin",
     "GoggleOverlayPaletteWordsMixin",
     "PonderTextPaletteWordsMixin",
-    "EntityRendererSampledMixin",
     "LivingEntityRendererGloamMixin",
     "LivingEntityRenderStateGloamMixin",
     "CreativeModeInventoryScreenAccessor",
