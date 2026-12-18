@@ -82,5 +82,19 @@
         "pitch": 1.02
       }
     ]
+  },
+  "block.gloam_gullet.land": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.land",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/land",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/land",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/land",
+        "pitch": 1.02
+      }
+    ]
   }
 }

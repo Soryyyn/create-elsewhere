@@ -269,6 +269,7 @@
   "create_elsewhere.subtitles.block.gloam_gullet.open": "Gloam Gullet opens",
   "create_elsewhere.subtitles.block.gloam_siphon.open": "Gloam Siphon opens",
   "create_elsewhere.subtitles.block.gloam_gullet.close": "Gloam Gullet closes",
+  "create_elsewhere.subtitles.block.gloam_gullet.land": "Package lands in Gloam Gullet",
   "create_elsewhere.subtitles.block.gloam_gullet.send": "Gloam Gullet sends a package",
   "create_elsewhere.subtitles.block.gloam_gullet.receive": "Gloam Gullet receives a package",
   "create_elsewhere.subtitles.block.gloam_siphon.close": "Gloam Siphon closes"

@@ -203,7 +203,6 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         fallingTicks = 0;
         addTo(lastDrops, falling);
         drops++;
-        level.playSound(null, center().below(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, 0.9f);
         syncNow();
     }
 
@@ -515,7 +514,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             return;
         if (canSend())
             send(server);
-        level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
+        level.playSound(null, center(), ElsewhereSounds.GLOAM_GULLET_LAND, SoundSource.BLOCKS, 0.4f, 1);
         syncNow();
     }
 
