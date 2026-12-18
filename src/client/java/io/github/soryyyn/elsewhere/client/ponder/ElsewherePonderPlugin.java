@@ -33,6 +33,12 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("gloam_gullet_many", GloamGulletScenes::linking);
         items.forComponents(ElsewhereItems.ABYSSAL_PULLEY)
             .addStoryBoard("abyssal_pulley", AbyssalPulleyScenes::drawing);
+        items.forComponents(ElsewhereItems.CLONING_CHAMBER)
+            .addStoryBoard("cloning_chamber_sampling", CloningScenes::sampling)
+            .addStoryBoard("cloning_chamber_growing", CloningScenes::growing)
+            .addStoryBoard("cloning_chamber_growing", CloningScenes::running);
+        items.forComponents(ElsewhereItems.SAMPLING_SYRINGE)
+            .addStoryBoard("cloning_chamber_sampling", CloningScenes::sampling);
     }
 
     @Override
@@ -40,7 +46,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.GLOAM_TETHER)
             .add(ElsewhereItems.GLOAM_GULLET);
-        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY);
+        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY)
+            .add(ElsewhereItems.CLONING_CHAMBER);
     }
 
     private static Identifier id(ItemLike item) {

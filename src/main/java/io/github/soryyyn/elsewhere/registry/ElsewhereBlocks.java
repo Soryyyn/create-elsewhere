@@ -21,7 +21,7 @@ public final class ElsewhereBlocks {
     private ElsewhereBlocks() {
     }
 
-    /** Grows gloam copies of a mob from Gloam, turned by a shaft below. */
+    /** Grows gloam copies of a mob from Gloam. */
     public static final io.github.soryyyn.elsewhere.gloam.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
         io.github.soryyyn.elsewhere.gloam.CloningChamberBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)

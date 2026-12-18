@@ -1,14 +1,9 @@
 package io.github.soryyyn.elsewhere.client.gloam;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
-import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.FluidRenderHelper;
 import com.zurrtum.create.client.catnip.render.FluidRenderHelper.FluidRenderState;
-import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityVisual;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
@@ -21,18 +16,15 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The Cloning Chamber's Gloam, which falls upward: it hangs from the top and grows down to its level, with a stream
- * rising from the floor while it is piped in and a heaving surface while a copy comes out; and the half shaft coming up
- * from below.
+ * rising from the floor while it is piped in and a heaving surface while a copy comes out.
  */
 public class CloningChamberRenderer implements BlockEntityRenderer<CloningChamberBlockEntity, CloningChamberRenderer.State> {
     private static final float INSET = 2 / 16f;
@@ -43,8 +35,6 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
     }
 
     public static class State extends BlockEntityRenderState {
-        SuperByteBufferRenderState shaftHalf;
-        float shaftAngle;
         public @Nullable FluidRenderState gloam;
         @Nullable FluidRenderState stream;
     }
@@ -58,12 +48,7 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
     public void extractRenderState(CloningChamberBlockEntity chamber, State state, float partialTick, Vec3 camera,
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         Level level = SmartBlockEntityRenderer.extractBase(chamber, state, crumbling);
-        BlockState blockState = chamber.getBlockState();
-        state.shaftHalf = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, blockState, Direction.DOWN)
-            .light(state.lightCoords).color(KineticBlockEntityRenderer.getTintColor(chamber)).extractRenderState();
         float time = AnimationTickHolder.getRenderTime(level);
-        float offset = KineticBlockEntityVisual.rotationOffset(blockState, Direction.Axis.Y, chamber.getBlockPos());
-        state.shaftAngle = (KineticBlockEntityRenderer.getProgress(time, chamber.getSpeed()) + offset) % 360;
 
         state.gloam = null;
         state.stream = null;
@@ -95,10 +80,6 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        poseStack.pushPose();
-        poseStack.rotateCentered(Direction.Axis.Y, Mth.DEG_TO_RAD * state.shaftAngle);
-        state.shaftHalf.submit(poseStack, collector);
-        poseStack.popPose();
         if (state.gloam != null)
             state.gloam.submit(poseStack, collector);
         if (state.stream != null)

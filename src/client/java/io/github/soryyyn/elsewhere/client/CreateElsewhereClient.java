@@ -50,12 +50,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(
             io.github.soryyyn.elsewhere.client.gloam.SyringeFill.ID,
             io.github.soryyyn.elsewhere.client.gloam.SyringeFill.MAP_CODEC);
-        // Cloning: sampled mobs marked for syringe holders; the Cloning Chamber's Gloam, its shaft, its goggles
         io.github.soryyyn.elsewhere.client.gloam.SampledMarks.register();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
-            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
             io.github.soryyyn.elsewhere.client.gloam.CloningChamberTooltipBehaviour::new);
         // the Abyssal Pulley: its coil and hose, its goggles, the Gloam rising from its hose

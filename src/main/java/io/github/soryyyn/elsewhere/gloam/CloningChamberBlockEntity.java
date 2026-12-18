@@ -1,10 +1,13 @@
 package io.github.soryyyn.elsewhere.gloam;
 
-import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -32,12 +35,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Grows gloam copies of one mob from Gloam ({@link #COST_MB} each, piped in from the top), like a spawner
- * that needs no darkness: a batch of {@link #MIN_BATCH} to {@link #MAX_BATCH} copies takes {@link #FAST_TICKS} ticks
- * at {@link #FAST_RPM} RPM and longer the slower it turns, then the gloam bubbles for {@link #BUBBLE_TICKS} ticks and
- * the copies climb out within {@link #RANGE} blocks. As a spawner, it waits while {@link #MAX_NEARBY} copies of its
+ * that needs no darkness: a batch of {@link #MIN_BATCH} to {@link #MAX_BATCH} copies takes
+ * {@link ElsewhereConfig#CHAMBER_BATCH_TICKS} ticks, then the gloam bubbles for {@link #BUBBLE_TICKS} ticks and the copies
+ * climb out within {@link #RANGE} blocks. As a spawner, it waits while {@link #MAX_NEARBY} copies of its
  * mob are around, and stops letting a batch out once there are that many. A redstone signal pauses it.
  */
-public class CloningChamberBlockEntity extends KineticBlockEntity {
+public class CloningChamberBlockEntity extends SmartBlockEntity {
     public static final int CAPACITY_MB = 2000;
     public static final int COST_MB = 250;
     /** How many copies a batch grows, picked at random for each. */
@@ -51,8 +54,6 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
      */
     public static final float GLOAM_TOP = 15 / 16f;
     public static final float GLOAM_DEPTH = 14 / 16f;
-    public static final float FAST_RPM = 256;
-    public static final float FAST_TICKS = 200;
     public static final int BUBBLE_TICKS = 40;
     /** Puffs rising out of the gloam and blobs of it, one of each for every colour of the gloam palette. */
     private static final ColorParticleOption[] PUFFS = Arrays.stream(Cloning.GLOAM_PALETTE)
@@ -67,7 +68,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     /** What it is doing, for the goggles and the client's bubbling gloam. */
     public enum Status {
-        NO_MOB, NO_SPEED, NO_GLOAM, GROWING, CROWDED, NO_ROOM, BUBBLING, POWERED
+        NO_MOB, NO_GLOAM, GROWING, CROWDED, NO_ROOM, BUBBLING, POWERED
     }
 
     private final GloamTank tank = new GloamTank(CAPACITY_MB * GloamTank.MB, this::tankChanged);
@@ -90,6 +91,10 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.CLONING_CHAMBER, pos, state);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
     }
 
     public GloamTank tank() {
@@ -123,10 +128,9 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return shownBefore + (shown - shownBefore) * partialTick;
     }
 
-    /** Seconds until the growing copy is grown at the current speed, or -1 when it does not grow. */
+    /** Seconds until the growing batch is grown. */
     public int secondsLeft() {
-        float step = step(getSpeed());
-        return step <= 0 ? -1 : (int) Math.ceil((1 - progress) / step / 20);
+        return (int) Math.ceil((1 - progress) * ElsewhereConfig.CHAMBER_BATCH_TICKS / 20);
     }
 
     /** Comparator output: how full of gloam it is, like a tank. */
@@ -168,8 +172,8 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
     }
 
-    private static float step(float speed) {
-        return Math.abs(speed) / FAST_RPM / FAST_TICKS;
+    private void grow() {
+        progress = Math.min(1, progress + 1f / ElsewhereConfig.CHAMBER_BATCH_TICKS);
     }
 
     @Override
@@ -199,17 +203,13 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             setChanged();
             sendData();
         }
-        if (getSpeed() == 0) {
-            setStatus(Status.NO_SPEED);
-            return;
-        }
         if (tank.millibuckets() < gloamNeeded()) {
             setStatus(Status.NO_GLOAM);
             return;
         }
         if (progress < 1) {
             setStatus(Status.GROWING);
-            progress = Math.min(1, progress + step(getSpeed()));
+            grow();
             return;
         }
         if (bubbling > 0) {
@@ -226,6 +226,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             }
             progress = 0;
             batch = 0;
+            nextTry = 0;
             setStatus(Status.GROWING);
             sendData();
             return;
@@ -264,7 +265,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         if (mob == null)
             return;
         if (status == Status.GROWING)
-            progress = Math.min(1, progress + step(getSpeed()));
+            grow();
         if (status == Status.BUBBLING)
             bubble();
     }

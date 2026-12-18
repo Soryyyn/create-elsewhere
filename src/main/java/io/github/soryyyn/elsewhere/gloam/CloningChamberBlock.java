@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.gloam;
 
-import com.zurrtum.create.content.kinetics.base.KineticBlock;
+import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.foundation.block.IBE;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -10,28 +10,18 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Grows gloam copies of a mob, like a spawner (see {@link CloningChamberBlockEntity}): a full Sampling Syringe sets the mob,
- * Gloam is piped in from the top, and a shaft below turns it.
+ * and Gloam is piped in from the top.
  */
-public class CloningChamberBlock extends KineticBlock implements IBE<CloningChamberBlockEntity> {
+public class CloningChamberBlock extends Block implements IBE<CloningChamberBlockEntity>, IWrenchable {
     public CloningChamberBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public Direction.Axis getRotationAxis(BlockState state) {
-        return Direction.Axis.Y;
-    }
-
-    @Override
-    public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-        return face == Direction.DOWN;
     }
 
     @Override

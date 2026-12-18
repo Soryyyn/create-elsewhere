@@ -9,7 +9,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Abyssal Pulley   | A pulley that lowers a hose into the void of the End and draws Gloam up into its tank, with rotation.                                                                |
 | Block of Gloam   | A solid-looking block that everything flies through and keeps its speed in. `gloam_block` in the code.                                                               |
 | Bucket of Gloam  | A bucket full of Gloam. Opens a Gloam Gullet, or is poured out.                                                                                                      |
-| Cloning Chamber  | A block that grows Gloam copies of one mob, from a full Sampling Syringe, Gloam and rotation.                                                                        |
+| Cloning Chamber  | A block that grows Gloam copies of one mob, from a full Sampling Syringe and Gloam.                                                                                  |
 | Coagulated Gloam | What half the Gloam copies leave when they die. A mixer turns it back into Gloam, and Gloam Gullets are crafted with it.                                                      |
 | Gloam            | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. The Cloning Chamber grows copies from it, a bucket of it opens a Gloam Gullet. |
 | Gloam copy       | A mob grown by the Cloning Chamber, drawn in Gloam. Half the drops, no breeding or trading, gives no samples.                                                        |
@@ -29,5 +29,5 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Create Fly  | The Create build for Minecraft 26.3 on Fabric this mod depends on.                                                    |
 | game test   | A scripted client run of the game that checks a feature and takes screenshots (`runClientGameTest`).                  |
 | placeholder | Prototype art from a tool or a recolour, until the user repaints it in Aseprite.                                      |
-| Ponder      | Create's in-game animated tutorials. None for now: the mechanics still change.                                        |
+| Ponder      | Create's in-game animated tutorials, for the Gloam Gullet, Abyssal Pulley, Cloning Chamber and Sampling Syringe.      |
 | preview     | An offline render of a block, item, entity or particle, without starting the game (`minecraft-block-entity-preview`). |
