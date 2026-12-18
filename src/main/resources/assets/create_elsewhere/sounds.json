@@ -138,5 +138,33 @@
         "pitch": 1.02
       }
     ]
+  },
+  "entity.tether_delivery.take": {
+    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.take",
+    "sounds": [
+      "create_elsewhere:entity/tether_delivery/close",
+      {
+        "name": "create_elsewhere:entity/tether_delivery/close",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:entity/tether_delivery/close",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "item.gloam_tether.link": {
+    "subtitle": "create_elsewhere.subtitles.item.gloam_tether.link",
+    "sounds": [
+      "create_elsewhere:entity/tether_delivery/open",
+      {
+        "name": "create_elsewhere:entity/tether_delivery/open",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:entity/tether_delivery/open",
+        "pitch": 1.02
+      }
+    ]
   }
 }

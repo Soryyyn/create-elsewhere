@@ -23,7 +23,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -243,7 +242,8 @@ public class TetherDeliveries extends SavedData {
         TetherDelivery pool = pools.get(player.getUUID());
         if (pool != null)
             pool.take();
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
+        player.level().playSound(null, player.blockPosition(), ElsewhereSounds.TETHER_DELIVERY_TAKE, SoundSource.PLAYERS,
+            0.4f, 1.2f);
         return true;
     }
 

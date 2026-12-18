@@ -28,6 +28,10 @@ public final class ElsewhereSounds {
     public static final SoundEvent TETHER_DELIVERY_CLOSE = register("entity.tether_delivery.close");
     /** A package rising out of it: the Gullet's receiving sound with a subtitle of its own. */
     public static final SoundEvent TETHER_DELIVERY_RECEIVE = register("entity.tether_delivery.receive");
+    /** A player taking the package: the closing sound, played higher. */
+    public static final SoundEvent TETHER_DELIVERY_TAKE = register("entity.tether_delivery.take");
+    /** A Gloam Tether taking over the link of a Gullet: the sound of its pool opening. */
+    public static final SoundEvent GLOAM_TETHER_LINK = register("item.gloam_tether.link");
 
     private ElsewhereSounds() {
     }

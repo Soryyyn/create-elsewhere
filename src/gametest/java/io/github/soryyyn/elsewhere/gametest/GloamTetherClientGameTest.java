@@ -369,10 +369,11 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
         });
         waitUntil(context, server, s -> shown(s).isEmpty(), 100, "then the pool closes");
         check(context.computeOnClient(mc -> Stream.of(ElsewhereSounds.TETHER_DELIVERY_OPEN,
-                ElsewhereSounds.TETHER_DELIVERY_CLOSE, ElsewhereSounds.TETHER_DELIVERY_RECEIVE)
+                ElsewhereSounds.TETHER_DELIVERY_CLOSE, ElsewhereSounds.TETHER_DELIVERY_RECEIVE,
+                ElsewhereSounds.TETHER_DELIVERY_TAKE, ElsewhereSounds.GLOAM_TETHER_LINK)
             .map(event -> mc.getSoundManager().getSoundEvent(event.location()))
             .allMatch(sound -> sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null)),
-            "the pool opening, closing and bringing a package each have a sound at three pitches, with a subtitle");
+            "the pool opening, closing and bringing a package, taking it and linking each have a sound at three pitches, with a subtitle");
     }
 
     /** Three packages in a row: they come out of one pool, each once the one before is taken. */
