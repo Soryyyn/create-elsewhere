@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 
 public final class ElsewhereItems {
@@ -34,7 +35,8 @@ public final class ElsewhereItems {
         });
 
     /** Left by a dead Gloam copy; mixes back into Gloam. */
-    public static final Item COAGULATED_GLOAM = register("coagulated_gloam", Item::new);
+    public static final Item COAGULATED_GLOAM = register("coagulated_gloam",
+        properties -> new Item(properties.rarity(Rarity.UNCOMMON)));
 
     /** Everything flies through it and keeps its speed. */
     public static final BlockItem BLOCK_OF_GLOAM = registerBlock("gloam_block", ElsewhereBlocks.BLOCK_OF_GLOAM);

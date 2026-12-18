@@ -187,7 +187,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Gloam than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
   200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets and Blocks of
-  Gloam are crafted with it.
+  Gloam are crafted with it. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
 
 ## Block of Gloam
 
