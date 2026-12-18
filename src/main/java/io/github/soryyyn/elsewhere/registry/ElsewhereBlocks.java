@@ -51,8 +51,7 @@ public final class ElsewhereBlocks {
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .sound(SoundType.WOOL)
-            // who flies inside mines at a fifth of the speed
-            .strength(0.1F)
+            .strength(0.3F)
             .noCollision()
             // without a collision shape rain would fall through it
             .forceSolidOn()

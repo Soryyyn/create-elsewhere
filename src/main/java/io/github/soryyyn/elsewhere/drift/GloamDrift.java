@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.drift;
 
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
+import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.mixin.AbstractArrowAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -20,10 +21,14 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -151,8 +156,14 @@ public final class GloamDrift {
         return false;
     }
 
-    public static boolean isIn(Level level, Vec3 point) {
+    public static boolean isIn(BlockGetter level, Vec3 point) {
         return level.getBlockState(BlockPos.containing(point)).is(ElsewhereBlocks.BLOCK_OF_GLOAM);
+    }
+
+    /** Whether a look from {@code eyes} goes through {@code state}. A Deployer's starts in the block that it works on. */
+    public static boolean reachesThrough(BlockState state, BlockGetter level, Vec3 eyes, CollisionContext looking) {
+        return state.is(ElsewhereBlocks.BLOCK_OF_GLOAM) && looking instanceof EntityCollisionContext context
+            && context.getEntity() != null && !(context.getEntity() instanceof DeployerPlayer) && isIn(level, eyes);
     }
 
     /** The speed and direction an entity inside Gloam moves with next. */

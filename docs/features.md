@@ -166,6 +166,9 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   stands still, like a player the block is placed on, is pushed out the shortest way that nothing solid is in. Off a
   solid block it bounces and loses no speed, so between two walls it goes to and fro for good. A sneaking player is
   pushed out the shortest way, or holds still when walled in, to mine their way out.
+- **Reach.** Whoever's eyes are inside looks and reaches through all Gloam: they break, use and hit what is behind it,
+  but can't break Gloam itself. They place blocks where there is room; Gloam isn't replaced. From outside it breaks as
+  any block.
 - **What changes the speed.** Whatever acts from outside, for good: fans, hits, explosions.
 - **Falls** start anew: through any Gloam no fall hurts, and a pit of it on the ground throws you back up.
 - **Who.** Players, mobs, items, packages, projectiles, TNT, falling blocks, boats, and minecarts off their rails. What a

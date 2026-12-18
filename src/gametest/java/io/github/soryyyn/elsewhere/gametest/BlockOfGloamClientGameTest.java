@@ -238,20 +238,45 @@ public class BlockOfGloamClientGameTest implements FabricClientGameTest {
                 + server.computeOnServer(s -> player(s).getHealth()));
 
         // Arrange
-        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY));
+        server.runCommand(fill(6, 101, 32, 17, 101, 32, "minecraft:stone"));
+        server.runOnServer(s -> {
+            player(s).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            player(s).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_PICKAXE));
+        });
         context.getInput().holdKey(options -> options.keyShift);
         Vec3 before = follow(context, 5).getLast().at;
 
         // Act
         Vec3 after = follow(context, 10).getLast().at;
         context.getInput().holdKeyFor(options -> options.keyAttack, 40);
+        server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.COBBLESTONE)));
+        context.waitTicks(5);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(5);
         context.getInput().releaseKey(options -> options.keyShift);
 
         // Assert
         check(before.equals(after), "sneaking walled in, a player holds still: " + before + ", " + after);
         int left = server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(6, 100, 29, 17, 101, 29)
             .filter(pos -> s.overworld().getBlockState(pos).is(ElsewhereBlocks.BLOCK_OF_GLOAM)).count());
-        check(left < 24, "and mines their way out: " + left + " of 24 left");
+        check(left == 24, "they can't break the Gloam they are in: " + left + " of 24 left");
+        BlockPos wall = BlockPos.containing(after.x, 101, 30);
+        server.runOnServer(s -> {
+            check(s.overworld().getBlockState(wall).isAir(), "but the wall behind it: " + s.overworld().getBlockState(wall));
+            check(s.overworld().getBlockState(wall.south()).is(Blocks.COBBLESTONE), "and place a block out there: "
+                + s.overworld().getBlockState(wall.south()));
+            player(s).setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        });
+
+        // Arrange
+        put(context, server, new Vec3(1.5, Y, 21.5));
+
+        // Act
+        context.getInput().holdKeyFor(options -> options.keyAttack, 15);
+
+        // Assert
+        server.runOnServer(s -> check(s.overworld().getBlockState(new BlockPos(1, 101, 24)).isAir(),
+            "from outside it breaks: " + s.overworld().getBlockState(new BlockPos(1, 101, 24))));
     }
 
     private void fan(ClientGameTestContext context, TestServerContext server) {

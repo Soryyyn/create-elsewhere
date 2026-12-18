@@ -3,10 +3,8 @@ package io.github.soryyyn.elsewhere.client.drift;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.drift.GloamDrift;
-import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.fog.FogData;
@@ -43,9 +41,6 @@ public final class GloamView {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(GloamView::tick);
-        // the outline of the block the camera is in would stand around it as thick lines
-        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> !hidesSky()
-            || !Minecraft.getInstance().level.getBlockState(outline.pos()).is(ElsewhereBlocks.BLOCK_OF_GLOAM));
     }
 
     /** Whether the fog hides everything far away, the sky too. */
