@@ -10,6 +10,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
@@ -39,6 +40,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereCreativeTab.register();
         ElsewhereTransfers.register();
         ElsewhereParticleTypes.register();
+        ElsewhereSounds.register();
         BlockStressValues.IMPACTS.register(ElsewhereBlocks.ABYSSAL_PULLEY, () -> 16.0);
         io.github.soryyyn.elsewhere.gloam.Cloning.register();
         ElsewherePackets.register();
