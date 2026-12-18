@@ -12,7 +12,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
   Gloam Tether has none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
-  Pulley in its Fluids tag, the Cloning Chamber in Kinetic Appliances. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
+  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -136,10 +136,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   package filter) and it suggests the players who are online, you first. Tab or a click takes one. In the stock ticker
   the field also says why, when no Gloam Gullet can bring you the order; point at it for a sentence.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
-  the syringe). Pipe Gloam in from the top (only the top takes it; 2000 mB tank, 250 mB a copy) and turn
-  it with a shaft from below (2 SU per RPM). Like a spawner it lets copies out in batches, 3 to 6 at random: a
-  batch takes 10 seconds at 256 RPM, longer the slower it turns, and needs its Gloam (750 to 1500 mB) in the tank
-  first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
+  the syringe). Pipe Gloam in from the top (only the top takes it, and shows the opening of a pipe; 2000 mB tank, 250 mB a copy); it
+  needs no rotation. Like a spawner it lets copies out in batches, 3 to 6 at random: a batch takes 10 seconds
+  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Gloam (750 to 1500 mB) in the tank first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
   is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts: Gloam puffs and splashes out
   all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
@@ -175,7 +174,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
   `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
   placeholder from `tools/gullet_gui.py`, which writes over it.
-- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now). Gloam
+- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now) and
+  `cloning_chamber_top.png` (the same cage round the open end of a fluid pipe, from Create's `pipes.png`). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
   pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
   `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`

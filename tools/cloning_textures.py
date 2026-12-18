@@ -2,19 +2,25 @@
 
 - textures/block/cloning_chamber.png: a spawner-like cage (cut out between the bars, so the growing copy shows) in
   a brass frame.
+- textures/block/cloning_chamber_top.png: the same cage with the open end of Create's fluid pipe in its middle (read
+  from Create Fly in the Gradle cache), where Gloam goes in.
 - textures/entity/gloam_copy.png: the dark Gloam a Gloam copy is drawn in, nearly opaque, with specks of colour, a 6x6 tile the game repeats over
   any mob's model.
 
 It skips a texture that is already there (it may have been repainted) unless --force.
 Run: python3 -I tools/cloning_textures.py [--force]"""
+import glob
 import os
 import random
 import sys
+import zipfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
+from png_read import decode  # noqa: E402
 from png_write import hexc, png  # noqa: E402
 
+CREATE = os.path.expanduser('~/.gradle/caches/modules-2/files-2.1/maven.modrinth/create-fly/*/*/create-fly-*.jar')
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_elsewhere', 'textures')
 # palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks (pink, mint, sky, peach)
@@ -41,6 +47,16 @@ def chamber():
     return img
 
 
+def chamber_top():
+    img = chamber()
+    pipes = decode(zipfile.ZipFile(sorted(glob.glob(CREATE))[-1]).read('assets/create/textures/block/pipes.png'))
+    pipes = pipes if isinstance(pipes, list) else pipes[-1]
+    for y in range(10):
+        for x in range(10):
+            img[3 + y][3 + x] = tuple(pipes[22 + y][22 + x][:3]) + (255,)
+    return img
+
+
 def gloam_copy():
     """A 6x6 tile; the game repeats it over a texture the size of each mob's own (GloamCopyTextures)."""
     # dark Gloam, nearly opaque, mostly its darkest shades, with two specks of streak colour (s = sky, p = pink) like
@@ -60,6 +76,7 @@ def gloam_copy():
 def main():
     force = '--force' in sys.argv
     for path, make in ((os.path.join(ROOT, 'block', 'cloning_chamber.png'), chamber),
+                       (os.path.join(ROOT, 'block', 'cloning_chamber_top.png'), chamber_top),
                        (os.path.join(ROOT, 'entity', 'gloam_copy.png'), gloam_copy)):
         if os.path.exists(path) and not force:
             print('kept', path)
