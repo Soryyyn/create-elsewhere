@@ -149,35 +149,31 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             s.overworld().setBlockAndUpdate(TARGET, Blocks.STONE.defaultBlockState());
         });
         // Act & Assert
-        for (Direction face : Direction.values())
+        for (Direction face : List.of(Direction.UP, Direction.DOWN, Direction.NORTH))
             for (boolean receives : List.of(false, true))
-                for (boolean sneaking : List.of(false, true)) {
-                    Direction away = face == Direction.DOWN ? Direction.DOWN : Direction.UP;
-                    server.runOnServer(s -> clickFace(s, TARGET, face, item(receives), sneaking));
-                    context.waitTicks(2);
-                    server.runOnServer(s -> {
-                        GloamSiphonBlockEntity siphon = siphon(s, TARGET.relative(face));
-                        check(siphon != null && siphon.isReceiver() == receives
-                            && siphon.facing() == (receives == sneaking ? away : away.getOpposite()),
-                            "placed on the " + face + " side" + (sneaking ? " sneaking" : "") + ", the mouth of a "
-                            + (receives ? "receiver" : "sender") + " points " + (siphon == null ? null : siphon.facing()));
-                        s.overworld().destroyBlock(TARGET.relative(face), true, player(s));
-                    });
-                    context.waitTicks(2);
-                    server.runOnServer(s -> {
-                        check(dropped(s) == 1, "broken, it drops one: " + dropped(s));
-                        s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(20)).forEach(Entity::discard);
-                    });
-                }
-        for (boolean receives : List.of(false, true)) {
-            server.runOnServer(s -> {
-                player(s).setItemInHand(InteractionHand.MAIN_HAND, item(receives));
-                look(player(s), Vec3.atBottomCenterOf(TARGET).add(3, 0, 3), Vec3.atCenterOf(TARGET));
-            });
-            context.waitTicks(15);
-            context.takeScreenshot("gloam_siphon_preview_" + (receives ? "receiver" : "sender"));
-        }
-        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+                for (boolean lookingUp : List.of(false, true))
+                    for (boolean sneaking : List.of(false, true)) {
+                        Direction mouth = lookingUp == sneaking ? Direction.UP : Direction.DOWN;
+                        server.runOnServer(s -> {
+                            player(s).setXRot(lookingUp ? -60 : 60);
+                            clickFace(s, TARGET, face, item(receives), sneaking);
+                        });
+                        context.waitTicks(2);
+                        server.runOnServer(s -> {
+                            GloamSiphonBlockEntity siphon = siphon(s, TARGET.relative(face));
+                            check(siphon != null && siphon.isReceiver() == receives && siphon.facing() == mouth,
+                                "placed on the " + face + " side looking " + (lookingUp ? "up" : "down")
+                                    + (sneaking ? " and sneaking" : "") + ", the mouth of a "
+                                    + (receives ? "receiver" : "sender") + " points " + (siphon == null ? null : siphon.facing()));
+                            s.overworld().destroyBlock(TARGET.relative(face), true, player(s));
+                        });
+                        context.waitTicks(2);
+                        server.runOnServer(s -> {
+                            check(dropped(s) == 1, "broken, it drops one: " + dropped(s));
+                            s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(TARGET).inflate(20))
+                                .forEach(Entity::discard);
+                        });
+                    }
     }
 
     /** A wrench makes a sender a receiver and back, and everything else stays. */
@@ -291,6 +287,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             // Act
             clickFace(s, from, Direction.NORTH, stack, false);
             check(stack.has(ElsewhereDataComponents.SIPHON_SETTINGS) && stack.hasFoil(), "a click copies it to the item");
+            player(s).setXRot(-60);
             clickFace(s, to.below(), Direction.UP, stack, false);
             check(!stack.has(ElsewhereDataComponents.SIPHON_SETTINGS), "only for the next one");
         });

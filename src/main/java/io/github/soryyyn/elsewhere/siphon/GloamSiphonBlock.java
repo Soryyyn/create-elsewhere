@@ -50,17 +50,15 @@ public class GloamSiphonBlock extends Block implements IBE<GloamSiphonBlockEntit
     }
 
     /**
-     * On or under a block, a receiver's spout points at the block and a sender's opening away from it. At the side of one,
-     * the opening is up and the spout down. Sneaking turns it over. The item knows which of the two it is if another
-     * Siphon was copied to it.
+     * Its mouth points at the player: up for one who looks down, down for one who looks up. Sneaking turns it over. The
+     * item knows whether it is a receiver if another Siphon was copied to it.
      */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         SiphonSettings copied = context.getItemInHand().get(ElsewhereDataComponents.SIPHON_SETTINGS);
-        boolean receives = copied != null && copied.receives();
-        Direction away = context.getClickedFace().getAxis().isVertical() ? context.getClickedFace() : Direction.UP;
-        return defaultBlockState().setValue(RECEIVES, receives)
-            .setValue(FACING, receives == context.isSecondaryUseActive() ? away : away.getOpposite());
+        Direction look = context.getNearestLookingVerticalDirection();
+        return defaultBlockState().setValue(RECEIVES, copied != null && copied.receives())
+            .setValue(FACING, context.isSecondaryUseActive() ? look : look.getOpposite());
     }
 
     /** A printed Siphon has no Gloam yet. */

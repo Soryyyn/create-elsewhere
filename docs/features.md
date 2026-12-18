@@ -117,9 +117,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
     don't go in. It shows on the plates at its sides, and a click there with the bucket sets it as well as the screen does
     (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
-  - **Placing:** it only stands or hangs, its mouth is up or down. On or under a block, a receiver's spout points at the
-    block and a sender's opening away from it; at the side of one the opening is up and the spout down. Sneaking turns it
-    over. Contraptions can't move it.
+  - **Placing:** it only stands or hangs, its mouth is up or down. It points at the player, as with other
+    directional blocks: up for one who looks down, down for one who looks up. Sneaking turns it over. Contraptions can't
+    move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
     a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out
     of its spout into the first block within 4 that takes liquids (`SiphonOutlet`), or a pump pulls it out. Nothing spills
