@@ -15,6 +15,9 @@ public final class ElsewhereSounds {
     public static final SoundEvent GLOAM_GULLET_OPEN = register("block.gloam_gullet.open");
     /** A Gloam Gullet closing: one sound at one of three pitches. */
     public static final SoundEvent GLOAM_GULLET_CLOSE = register("block.gloam_gullet.close");
+    /** A package leaving a Gloam Gullet, and one arriving. */
+    public static final SoundEvent GLOAM_GULLET_SEND = register("block.gloam_gullet.send");
+    public static final SoundEvent GLOAM_GULLET_RECEIVE = register("block.gloam_gullet.receive");
     /** A Gloam Siphon opening and closing: the Gullet's sounds with subtitles of their own, played higher. */
     public static final SoundEvent GLOAM_SIPHON_OPEN = register("block.gloam_siphon.open");
     public static final SoundEvent GLOAM_SIPHON_CLOSE = register("block.gloam_siphon.close");

@@ -543,7 +543,8 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             received++;
         syncPending = true;
         if (level != null)
-            level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
+            level.playSound(null, center(), in ? ElsewhereSounds.GLOAM_GULLET_SEND : ElsewhereSounds.GLOAM_GULLET_RECEIVE,
+                SoundSource.BLOCKS, 0.4f, 1);
     }
 
     /** It sends faster while packages pile up. */

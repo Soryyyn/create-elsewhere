@@ -54,5 +54,33 @@
         "pitch": 1.12
       }
     ]
+  },
+  "block.gloam_gullet.send": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.send",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/send",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/send",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/send",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "block.gloam_gullet.receive": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.receive",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/receive",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 1.02
+      }
+    ]
   }
 }
