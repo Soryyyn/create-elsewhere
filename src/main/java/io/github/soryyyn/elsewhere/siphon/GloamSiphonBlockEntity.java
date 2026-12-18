@@ -16,6 +16,7 @@ import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -292,8 +293,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     private void showOpen(boolean open) {
         level.setBlock(worldPosition, getBlockState().setValue(GloamSiphonBlock.OPEN, open), Block.UPDATE_CLIENTS);
         level.playSound(null, worldPosition,
-            open ? SoundEvents.RESPAWN_ANCHOR_CHARGE : SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS,
-            0.7f, 0.8f);
+            open ? ElsewhereSounds.GLOAM_SIPHON_OPEN : ElsewhereSounds.GLOAM_SIPHON_CLOSE, SoundSource.BLOCKS, 1, 1.3f);
     }
 
     private boolean hasSignal() {

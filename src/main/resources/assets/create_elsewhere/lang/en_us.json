@@ -265,5 +265,12 @@
   "create_elsewhere.ponder.gloam_gullet_sharing.text_4": "_Random_: any of them can be next",
   "create_elsewhere.ponder.gloam_gullet_sharing.text_5": "_Nearest first_: the closest one gets them all. Only when it is !full! the next one does",
   "create_elsewhere.subtitles.block.cloning_chamber.bubble": "Cloning Chamber bubbles",
-  "create_elsewhere.subtitles.block.cloning_chamber.burst": "Cloning Chamber bursts"
+  "create_elsewhere.subtitles.block.cloning_chamber.burst": "Cloning Chamber bursts",
+  "create_elsewhere.subtitles.block.gloam_gullet.open": "Gloam Gullet opens",
+  "create_elsewhere.subtitles.block.gloam_siphon.open": "Gloam Siphon opens",
+  "create_elsewhere.subtitles.block.gloam_gullet.close": "Gloam Gullet closes",
+  "create_elsewhere.subtitles.block.gloam_gullet.land": "Package lands in Gloam Gullet",
+  "create_elsewhere.subtitles.block.gloam_gullet.send": "Gloam Gullet sends a package",
+  "create_elsewhere.subtitles.block.gloam_gullet.receive": "Gloam Gullet receives a package",
+  "create_elsewhere.subtitles.block.gloam_siphon.close": "Gloam Siphon closes"
 }

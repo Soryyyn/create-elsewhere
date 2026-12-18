@@ -10,5 +10,91 @@
     "sounds": [
       "create_elsewhere:block/cloning_chamber/burst"
     ]
+  },
+  "block.gloam_gullet.open": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.open",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/open_1",
+      "create_elsewhere:block/gloam_gullet/open_2",
+      "create_elsewhere:block/gloam_gullet/open_3"
+    ]
+  },
+  "block.gloam_siphon.open": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.open",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/open_1",
+      "create_elsewhere:block/gloam_gullet/open_2",
+      "create_elsewhere:block/gloam_gullet/open_3"
+    ]
+  },
+  "block.gloam_gullet.close": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.close",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/close",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 0.88
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "block.gloam_siphon.close": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.close",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/close",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 0.88
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "block.gloam_gullet.send": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.send",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/send",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/send",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/send",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "block.gloam_gullet.receive": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.receive",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/receive",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "block.gloam_gullet.land": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.land",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/land",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/land",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/land",
+        "pitch": 1.02
+      }
+    ]
   }
 }

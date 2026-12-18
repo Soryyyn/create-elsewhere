@@ -14,6 +14,7 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
@@ -202,7 +203,6 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         fallingTicks = 0;
         addTo(lastDrops, falling);
         drops++;
-        level.playSound(null, center().below(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, 0.9f);
         syncNow();
     }
 
@@ -255,8 +255,8 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             if (state.is(ElsewhereBlocks.GLOAM_GULLET_EDGE) || part.from(center).equals(worldPosition))
                 level.setBlock(part.from(center), state.setValue(GloamGulletBlock.OPEN, open), Block.UPDATE_CLIENTS);
         }
-        level.playSound(null, center, open ? SoundEvents.RESPAWN_ANCHOR_CHARGE : SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
-            SoundSource.BLOCKS, 0.7f, 0.6f);
+        level.playSound(null, center, open ? ElsewhereSounds.GLOAM_GULLET_OPEN : ElsewhereSounds.GLOAM_GULLET_CLOSE,
+            SoundSource.BLOCKS, 1, 1);
     }
 
     private boolean hasSignal() {
@@ -514,7 +514,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             return;
         if (canSend())
             send(server);
-        level.playSound(null, center(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, 0.5f, 0.5f);
+        level.playSound(null, center(), ElsewhereSounds.GLOAM_GULLET_LAND, SoundSource.BLOCKS, 0.4f, 1);
         syncNow();
     }
 
@@ -541,8 +541,9 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         else
             received++;
         syncPending = true;
-        if (level != null)
-            level.playSound(null, center(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.15f, in ? 0.5f : 0.7f);
+        // the client plays the one of sending, when it shows the package sinking in
+        if (!in && level != null)
+            level.playSound(null, center(), ElsewhereSounds.GLOAM_GULLET_RECEIVE, SoundSource.BLOCKS, 0.4f, 1);
     }
 
     /** It sends faster while packages pile up. */

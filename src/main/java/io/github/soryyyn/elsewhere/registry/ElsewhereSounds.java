@@ -11,6 +11,18 @@ public final class ElsewhereSounds {
     public static final SoundEvent CLONING_CHAMBER_BUBBLE = register("block.cloning_chamber.bubble");
     /** Copies bursting out of a Cloning Chamber. Ringing swells first: the hit comes half a second in. */
     public static final SoundEvent CLONING_CHAMBER_BURST = register("block.cloning_chamber.burst");
+    /** A Gloam Gullet opening: one of three at random. */
+    public static final SoundEvent GLOAM_GULLET_OPEN = register("block.gloam_gullet.open");
+    /** A Gloam Gullet closing: one sound at one of three pitches. */
+    public static final SoundEvent GLOAM_GULLET_CLOSE = register("block.gloam_gullet.close");
+    /** A package landing in the pool of a Gloam Gullet. */
+    public static final SoundEvent GLOAM_GULLET_LAND = register("block.gloam_gullet.land");
+    /** A package leaving a Gloam Gullet, and one arriving. */
+    public static final SoundEvent GLOAM_GULLET_SEND = register("block.gloam_gullet.send");
+    public static final SoundEvent GLOAM_GULLET_RECEIVE = register("block.gloam_gullet.receive");
+    /** A Gloam Siphon opening and closing: the Gullet's sounds with subtitles of their own, played higher. */
+    public static final SoundEvent GLOAM_SIPHON_OPEN = register("block.gloam_siphon.open");
+    public static final SoundEvent GLOAM_SIPHON_CLOSE = register("block.gloam_siphon.close");
 
     private ElsewhereSounds() {
     }

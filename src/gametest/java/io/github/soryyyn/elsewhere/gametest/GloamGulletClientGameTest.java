@@ -32,6 +32,7 @@ import io.github.soryyyn.elsewhere.gullet.GulletPart;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -409,6 +410,19 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         server.runOnServer(s -> check(gullet(s, SENDER).status() == Status.IDLE, "it opens again without the signal"));
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_GULLET_OPEN.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Gullet opens with one of three sounds, with a subtitle");
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_GULLET_CLOSE.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Gullet closes at one of three pitches, with a subtitle");
+        check(context.computeOnClient(mc -> Stream.of(ElsewhereSounds.GLOAM_GULLET_LAND,
+                ElsewhereSounds.GLOAM_GULLET_SEND, ElsewhereSounds.GLOAM_GULLET_RECEIVE)
+            .map(event -> mc.getSoundManager().getSoundEvent(event.location()))
+            .allMatch(sound -> sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null)),
+            "landing, sending and receiving a package each have a sound at three pitches, with a subtitle");
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {
