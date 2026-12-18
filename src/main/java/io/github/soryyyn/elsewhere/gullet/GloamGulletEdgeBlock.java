@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.gullet;
 
 import com.zurrtum.create.api.equipment.goggles.IProxyHoveringInformation;
+import com.zurrtum.create.api.schematic.state.SchematicStateFilter;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.block.IBE;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -43,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * items, clicks and goggles go through to the front's block entity.
  */
 public class GloamGulletEdgeBlock extends Block implements IBE<GloamGulletEdgeBlockEntity>, IWrenchable,
-    IProxyHoveringInformation, ItemInventoryProvider<GloamGulletEdgeBlockEntity> {
+    IProxyHoveringInformation, ItemInventoryProvider<GloamGulletEdgeBlockEntity>, SchematicStateFilter {
     public static final EnumProperty<GulletPart> PART = EnumProperty.create("part", GulletPart.class);
     public static final BooleanProperty OPEN = GloamGulletBlock.OPEN;
 
@@ -55,6 +57,12 @@ public class GloamGulletEdgeBlock extends Block implements IBE<GloamGulletEdgeBl
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PART, OPEN);
+    }
+
+    /** A printed Gullet has no Gloam yet. */
+    @Override
+    public BlockState filterStates(@Nullable BlockEntity be, BlockState state) {
+        return state.setValue(OPEN, false);
     }
 
     /** Where the Gullet's front is, or null when it is gone. */

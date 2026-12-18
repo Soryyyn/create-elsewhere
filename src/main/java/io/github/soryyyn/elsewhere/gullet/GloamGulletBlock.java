@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gullet;
 
+import com.zurrtum.create.api.schematic.state.SchematicStateFilter;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.block.IBE;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -48,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * Breaking any of them breaks them all.
  */
 public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntity>, IWrenchable,
-    ItemInventoryProvider<GloamGulletBlockEntity> {
+    ItemInventoryProvider<GloamGulletBlockEntity>, SchematicStateFilter {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
@@ -135,6 +137,12 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
                 edge(part).setValue(OPEN, state.getValue(OPEN))));
         else
             level.destroyBlock(pos, true);
+    }
+
+    /** A printed Gullet has no Gloam yet. */
+    @Override
+    public BlockState filterStates(@Nullable BlockEntity be, BlockState state) {
+        return state.setValue(OPEN, false);
     }
 
     private static boolean isEdge(BlockState state, GulletPart part) {
