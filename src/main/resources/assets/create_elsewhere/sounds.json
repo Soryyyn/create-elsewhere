@@ -26,5 +26,33 @@
       "create_elsewhere:block/gloam_gullet/open_2",
       "create_elsewhere:block/gloam_gullet/open_3"
     ]
+  },
+  "block.gloam_gullet.close": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.close",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/close",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 0.88
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "block.gloam_siphon.close": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.close",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/close",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 0.88
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/close",
+        "pitch": 1.12
+      }
+    ]
   }
 }

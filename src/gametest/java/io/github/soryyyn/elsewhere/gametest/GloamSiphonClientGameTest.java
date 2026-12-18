@@ -400,6 +400,10 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_SIPHON_OPEN.location());
             return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
         }), "a Gloam Siphon opens with one of three sounds, with a subtitle");
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_SIPHON_CLOSE.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Siphon closes at one of three pitches, with a subtitle");
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {

@@ -256,10 +256,8 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             if (state.is(ElsewhereBlocks.GLOAM_GULLET_EDGE) || part.from(center).equals(worldPosition))
                 level.setBlock(part.from(center), state.setValue(GloamGulletBlock.OPEN, open), Block.UPDATE_CLIENTS);
         }
-        if (open)
-            level.playSound(null, center, ElsewhereSounds.GLOAM_GULLET_OPEN, SoundSource.BLOCKS, 1, 1);
-        else
-            level.playSound(null, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 0.7f, 0.6f);
+        level.playSound(null, center, open ? ElsewhereSounds.GLOAM_GULLET_OPEN : ElsewhereSounds.GLOAM_GULLET_CLOSE,
+            SoundSource.BLOCKS, 1, 1);
     }
 
     private boolean hasSignal() {

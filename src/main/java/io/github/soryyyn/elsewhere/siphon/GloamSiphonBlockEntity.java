@@ -292,11 +292,8 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
 
     private void showOpen(boolean open) {
         level.setBlock(worldPosition, getBlockState().setValue(GloamSiphonBlock.OPEN, open), Block.UPDATE_CLIENTS);
-        if (open)
-            level.playSound(null, worldPosition, ElsewhereSounds.GLOAM_SIPHON_OPEN, SoundSource.BLOCKS, 1, 1.3f);
-        else
-            level.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 0.7f,
-                0.8f);
+        level.playSound(null, worldPosition,
+            open ? ElsewhereSounds.GLOAM_SIPHON_OPEN : ElsewhereSounds.GLOAM_SIPHON_CLOSE, SoundSource.BLOCKS, 1, 1.3f);
     }
 
     private boolean hasSignal() {

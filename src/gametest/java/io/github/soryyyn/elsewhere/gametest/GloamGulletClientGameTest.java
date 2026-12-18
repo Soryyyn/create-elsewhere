@@ -414,6 +414,10 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_GULLET_OPEN.location());
             return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
         }), "a Gloam Gullet opens with one of three sounds, with a subtitle");
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_GULLET_CLOSE.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Gullet closes at one of three pitches, with a subtitle");
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {

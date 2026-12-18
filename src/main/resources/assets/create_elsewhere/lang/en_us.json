@@ -267,5 +267,7 @@
   "create_elsewhere.subtitles.block.cloning_chamber.bubble": "Cloning Chamber bubbles",
   "create_elsewhere.subtitles.block.cloning_chamber.burst": "Cloning Chamber bursts",
   "create_elsewhere.subtitles.block.gloam_gullet.open": "Gloam Gullet opens",
-  "create_elsewhere.subtitles.block.gloam_siphon.open": "Gloam Siphon opens"
+  "create_elsewhere.subtitles.block.gloam_siphon.open": "Gloam Siphon opens",
+  "create_elsewhere.subtitles.block.gloam_gullet.close": "Gloam Gullet closes",
+  "create_elsewhere.subtitles.block.gloam_siphon.close": "Gloam Siphon closes"
 }

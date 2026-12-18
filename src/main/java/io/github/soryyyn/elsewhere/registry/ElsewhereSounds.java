@@ -13,8 +13,11 @@ public final class ElsewhereSounds {
     public static final SoundEvent CLONING_CHAMBER_BURST = register("block.cloning_chamber.burst");
     /** A Gloam Gullet opening: one of three at random. */
     public static final SoundEvent GLOAM_GULLET_OPEN = register("block.gloam_gullet.open");
-    /** A Gloam Siphon opening: the Gullet's sounds with a subtitle of its own, played higher. */
+    /** A Gloam Gullet closing: one sound at one of three pitches. */
+    public static final SoundEvent GLOAM_GULLET_CLOSE = register("block.gloam_gullet.close");
+    /** A Gloam Siphon opening and closing: the Gullet's sounds with subtitles of their own, played higher. */
     public static final SoundEvent GLOAM_SIPHON_OPEN = register("block.gloam_siphon.open");
+    public static final SoundEvent GLOAM_SIPHON_CLOSE = register("block.gloam_siphon.close");
 
     private ElsewhereSounds() {
     }
