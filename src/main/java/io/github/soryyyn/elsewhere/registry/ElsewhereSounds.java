@@ -23,6 +23,11 @@ public final class ElsewhereSounds {
     /** A Gloam Siphon opening and closing: the Gullet's sounds with subtitles of their own, played higher. */
     public static final SoundEvent GLOAM_SIPHON_OPEN = register("block.gloam_siphon.open");
     public static final SoundEvent GLOAM_SIPHON_CLOSE = register("block.gloam_siphon.close");
+    /** The pool of a Gloam Tether opening and closing. */
+    public static final SoundEvent TETHER_DELIVERY_OPEN = register("entity.tether_delivery.open");
+    public static final SoundEvent TETHER_DELIVERY_CLOSE = register("entity.tether_delivery.close");
+    /** A package rising out of it: the Gullet's receiving sound with a subtitle of its own. */
+    public static final SoundEvent TETHER_DELIVERY_RECEIVE = register("entity.tether_delivery.receive");
 
     private ElsewhereSounds() {
     }

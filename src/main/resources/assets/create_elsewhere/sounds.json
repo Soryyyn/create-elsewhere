@@ -96,5 +96,47 @@
         "pitch": 1.02
       }
     ]
+  },
+  "entity.tether_delivery.open": {
+    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.open",
+    "sounds": [
+      "create_elsewhere:entity/tether_delivery/open",
+      {
+        "name": "create_elsewhere:entity/tether_delivery/open",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:entity/tether_delivery/open",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "entity.tether_delivery.close": {
+    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.close",
+    "sounds": [
+      "create_elsewhere:entity/tether_delivery/close",
+      {
+        "name": "create_elsewhere:entity/tether_delivery/close",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:entity/tether_delivery/close",
+        "pitch": 1.02
+      }
+    ]
+  },
+  "entity.tether_delivery.receive": {
+    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.receive",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/receive",
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 0.98
+      },
+      {
+        "name": "create_elsewhere:block/gloam_gullet/receive",
+        "pitch": 1.02
+      }
+    ]
   }
 }

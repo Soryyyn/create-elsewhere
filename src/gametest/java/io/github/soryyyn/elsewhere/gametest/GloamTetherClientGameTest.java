@@ -24,6 +24,7 @@ import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity.Status;
@@ -40,6 +41,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -366,6 +368,11 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             gullet(s, BASE).inventory.clearContent();
         });
         waitUntil(context, server, s -> shown(s).isEmpty(), 100, "then the pool closes");
+        check(context.computeOnClient(mc -> Stream.of(ElsewhereSounds.TETHER_DELIVERY_OPEN,
+                ElsewhereSounds.TETHER_DELIVERY_CLOSE, ElsewhereSounds.TETHER_DELIVERY_RECEIVE)
+            .map(event -> mc.getSoundManager().getSoundEvent(event.location()))
+            .allMatch(sound -> sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null)),
+            "the pool opening, closing and bringing a package each have a sound at three pitches, with a subtitle");
     }
 
     /** Three packages in a row: they come out of one pool, each once the one before is taken. */
