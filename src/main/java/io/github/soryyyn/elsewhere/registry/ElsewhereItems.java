@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.gullet.GloamGulletItem;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonItem;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import java.util.function.Function;
@@ -45,7 +46,8 @@ public final class ElsewhereItems {
     public static final BlockItem ABYSSAL_PULLEY = registerBlock("abyssal_pulley", ElsewhereBlocks.ABYSSAL_PULLEY);
 
     /** Puts down all nine blocks of a Gloam Gullet. */
-    public static final BlockItem GLOAM_GULLET = registerBlock("gloam_gullet", ElsewhereBlocks.GLOAM_GULLET);
+    public static final GloamGulletItem GLOAM_GULLET = register("gloam_gullet",
+        properties -> new GloamGulletItem(ElsewhereBlocks.GLOAM_GULLET, properties.useBlockDescriptionPrefix()));
 
     /** A Gloam Siphon, which can copy the settings of another. */
     public static final GloamSiphonItem GLOAM_SIPHON = register("gloam_siphon",

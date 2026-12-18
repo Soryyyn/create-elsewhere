@@ -61,7 +61,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   Crafted in a mechanical crafter: a Shulker Shell, a Hose Pulley, a Shulker Shell and a Netherite Ingot, top to
   bottom.
 - **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
-  nine blocks down; its front faces you. Breaking any block breaks them all.
+  nine blocks down, the targeted one in the middle; its front faces you. Breaking any block breaks them all.
   A Bucket of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
   A redstone signal closes it while it lasts. Broken, the Gloam is lost. Printed from a schematic, it is closed and has none.
   A click opens its screen, as with a Frogport: the address, the two items it is linked by, the mode (send, receive or

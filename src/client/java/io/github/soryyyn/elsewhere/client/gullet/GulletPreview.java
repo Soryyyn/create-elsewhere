@@ -7,6 +7,7 @@ import com.zurrtum.create.client.catnip.ghostblock.GhostBlocks;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
+import io.github.soryyyn.elsewhere.gullet.GulletPlaceContext;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.List;
 import java.util.Map;
@@ -61,9 +62,10 @@ public final class GulletPreview {
         }
     }
 
-    private static void show(BlockPlaceContext context) {
-        if (!context.canPlace())
+    private static void show(BlockPlaceContext targeted) {
+        if (!targeted.canPlace())
             return;
+        GulletPlaceContext context = new GulletPlaceContext(targeted);
         List<BlockPos> blocked = GloamGulletBlock.blocked(context);
         Map<BlockPos, BlockState> blocks = GloamGulletBlock.blocks(context);
         GhostBlocks.getInstance().showGhost(SLOT, new Ghost(blocks, blocked.isEmpty() ? FITS : DOES_NOT_FIT),

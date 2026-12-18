@@ -164,7 +164,7 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         BlockPos inTheWay = SPARE.north(2).east();
         server.runOnServer(s -> {
             player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ElsewhereItems.GLOAM_GULLET));
-            look(player(s), Vec3.atBottomCenterOf(SPARE).add(0, 0, 2.5), Vec3.atBottomCenterOf(SPARE));
+            lookAtSpare(s);
         });
         context.waitTicks(15);
         check(outlines(context).isEmpty(), "nothing is in the way of a Gullet: " + outlines(context));
@@ -182,6 +182,11 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         check(outlines(context).isEmpty(), "an empty hand shows nothing: " + outlines(context));
     }
 
+    /** From the front of a Gullet at {@link #SPARE} to the floor under its middle. */
+    private static void lookAtSpare(MinecraftServer s) {
+        look(player(s), Vec3.atBottomCenterOf(SPARE).add(0, 0, 2.5), Vec3.atBottomCenterOf(SPARE.north()));
+    }
+
     private static Set<Object> outlines(ClientGameTestContext context) {
         return context.computeOnClient(client -> Set.copyOf(Outliner.getInstance().getOutlines().keySet()));
     }
@@ -193,11 +198,14 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
                 .map(recipe -> ((MechanicalCraftingRecipe) recipe.value()).raw().ingredients().stream()
                     .filter(slot -> Ingredient.testOptionalIngredient(slot, new ItemStack(ElsewhereItems.COAGULATED_GLOAM)))
                     .count()).orElse(0L) == 4, "the recipe takes 4 Coagulated Gloam");
-            place(s.overworld(), SPARE);
+            lookAtSpare(s);
+            click(s, SPARE.north().below(), new ItemStack(ElsewhereItems.GLOAM_GULLET));
         });
         context.waitTicks(4);
         server.runOnServer(s -> {
-            check(blocks(s) == 9, "one block places all nine: " + blocks(s));
+            check(blocks(s) == 9, "one item places all nine: " + blocks(s));
+            check(isWhole(s, SPARE.north()) && gullet(s, SPARE) != null,
+                "round the targeted block, with the front towards the player");
             s.overworld().destroyBlock(SPARE.north(2).east(), true, player(s));
         });
         context.waitTicks(3);
