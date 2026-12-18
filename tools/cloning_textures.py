@@ -13,14 +13,15 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
-from drone_textures import BRASS, hexc, png  # noqa: E402
+from png_write import hexc, png  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                     'create_elsewhere', 'textures')
-# palettes/gloam.gpl: the dark ramp, dark -> light, then the streaks (pink, mint, sky, peach)
-GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B]
+# palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks (pink, mint, sky, peach)
+GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 CLEAR = (0, 0, 0, 0)
+BRASS = [hexc(0x6A3A16), hexc(0x9A6A1E), hexc(0xE0B24A), hexc(0xF8DC86)]
 BAR = [hexc(0x2C2F3A), hexc(0x4F5563), hexc(0x7D8490)]
 
 
@@ -43,16 +44,16 @@ def chamber():
 def gloam_copy():
     """A 6x6 tile; the game repeats it over a texture the size of each mob's own (GloamCopyTextures)."""
     # dark Gloam, nearly opaque, mostly its darkest shades, with two specks of streak colour (s = sky, p = pink) like
-    # the stars in it: 0-4 are the shades of the ramp
+    # the stars in it: the digits are the shades in GLOAM
     tile = ['101210',
-            '01s301',
+            '01s501',
             '120102',
-            '031010',
+            '061010',
             '10120p',
-            '201031']
-    colour = {c: GLOAM[int(c)] for c in '01234'}
+            '201051']
+    colour = {c: GLOAM[int(c)] for c in '01256'}
     colour.update(s=STREAKS[2], p=STREAKS[0])
-    alpha = {'0': 235, '1': 230, '2': 225, '3': 220, '4': 220, 's': 255, 'p': 255}
+    alpha = {'0': 235, '1': 230, '2': 225, '5': 220, '6': 220, 's': 255, 'p': 255}
     return [[hexc(colour[c], alpha[c]) for c in row] for row in tile]
 
 

@@ -350,9 +350,9 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             check(pumpIn(s, 100) == 0, "and takes in nothing");
             siphon(s, SENDER).frequency().setFrequency(true, ItemStack.EMPTY);
             siphon(s, SENDER).frequency().setFrequency(false, ItemStack.EMPTY);
-            clickFace(s, SENDER, Direction.NORTH, new ItemStack(ElsewhereFluids.GLOAM_BUCKET), false);
-            clickFace(s, NEAR, Direction.NORTH, new ItemStack(ElsewhereFluids.GLOAM_BUCKET), false);
-            clickFace(s, FAR, Direction.NORTH, new ItemStack(ElsewhereFluids.GLOAM_BUCKET), false);
+            clickFace(s, SENDER, Direction.NORTH, new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM), false);
+            clickFace(s, NEAR, Direction.NORTH, new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM), false);
+            clickFace(s, FAR, Direction.NORTH, new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM), false);
         });
         context.waitTicks(5);
         server.runOnServer(s -> {
@@ -468,7 +468,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(held(s, FAR) == 500 && held(s, NEAR) == 500 && siphon(s, FAR).tank().getFluid().isOf(Fluids.LAVA),
                 "lava goes to the one for lava on the same link");
-            siphon(s, SENDER).setFilter(new ItemStack(ElsewhereFluids.GLOAM_BUCKET));
+            siphon(s, SENDER).setFilter(new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM));
             pumpIn(s, ElsewhereFluids.GLOAM, 500);
         });
         context.waitTicks(30);

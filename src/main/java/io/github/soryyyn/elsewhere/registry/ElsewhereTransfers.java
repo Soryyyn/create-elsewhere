@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import com.zurrtum.create.infrastructure.transfer.FluidInventoryStorage;
-import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.SiphonTank;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -15,9 +14,8 @@ import net.minecraft.core.Direction;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Exposes the Droneport's slots (packages in, arrived items out) and Gloam, the Cloning Chamber's Gloam and Gel Cube
- * slots, the Abyssal Pulley's Gloam, a Gloam Gullet's slots and a Gloam Siphon's liquid to Fabric Transfer users (Create
- * Fly itself finds the slots through the blocks' inventory providers).
+ * Exposes the Cloning Chamber's and the Abyssal Pulley's Gloam, a Gloam Gullet's slots and a Gloam Siphon's liquid to
+ * Fabric Transfer users (Create Fly itself finds the slots through the blocks' inventory providers).
  */
 public final class ElsewhereTransfers {
     private ElsewhereTransfers() {
@@ -26,13 +24,6 @@ public final class ElsewhereTransfers {
     public static void register() {
         if (!FabricLoader.getInstance().isModLoaded("fabric-transfer-api-v1"))
             return;
-        ItemStorage.SIDED.registerForBlockEntity((port, side) ->
-            ContainerStorage.of(port.inventory, side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.DRONEPORT);
-        FluidStorage.SIDED.registerForBlockEntity((port, side) -> FluidInventoryStorage.of(port.gloam(), side),
-            ElsewhereBlockEntityTypes.DRONEPORT);
-        // a Gloam Gel Cube goes in from the top, the copper sheets of emptied ones come out of any side
-        ItemStorage.SIDED.registerForBlockEntity((chamber, side) ->
-            ContainerStorage.of(chamber.cubes(), side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.CLONING_CHAMBER);
         // Gloam goes in from the top only, so a pipe pours it in (and pipes join it only there)
         FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> side == null || side == Direction.UP
             ? FluidInventoryStorage.of(chamber.tank(), side) : null, ElsewhereBlockEntityTypes.CLONING_CHAMBER);

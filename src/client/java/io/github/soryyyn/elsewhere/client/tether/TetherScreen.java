@@ -38,12 +38,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class TetherScreen extends Screen {
     static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_tether.png");
-    static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, TURN_X = 152, TURN_Y = 16;
+    static final int TITLE = 0xFFF773DB, LABEL = 0xFF8BDCF7, TURN_X = 152, TURN_Y = 16;
     private static final int WIDTH = 178, HEIGHT = 191;
     private static final int COLS = 9, ROWS = 5, ORDER_SLOTS = 9, SLOT = 18;
     private static final int GRID_X = 9, GRID_Y = 39, LABEL_Y = 131, ORDER_Y = 141;
     private static final int SEND_X = 8, SEND_Y = 163, SEND_W = 162, SEND_V = 194;
-    private static final int FAINT = 0xFF55505F, WHITE = 0xFFFFFFFF;
+    private static final int FAINT = 0xFF6A48C4, WHITE = 0xFFFFFFFF;
     private static final int REFRESH_EVERY = 40, RESULT_TICKS = 80;
 
     private TetherNetwork.State state;
@@ -368,7 +368,7 @@ public class TetherScreen extends Screen {
         if (rows > ROWS) {
             int track = SLOT * ROWS, bar = Math.max(8, track * ROWS / rows), y = top + GRID_Y - 1
                 + (track - bar) * Math.min(scroll, rows - ROWS) / (rows - ROWS);
-            graphics.fill(left + WIDTH - 7, y, left + WIDTH - 6, y + bar, TITLE);
+            graphics.fill(left + WIDTH - 7, y, left + WIDTH - 6, y + bar, FAINT);
         }
     }
 

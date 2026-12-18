@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gullet_gui as gui  # noqa: E402
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 
 if __name__ == '__main__':
     gui.panel(178, 150, [8, 25])

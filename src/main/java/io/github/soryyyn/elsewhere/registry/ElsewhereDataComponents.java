@@ -16,7 +16,7 @@ public final class ElsewhereDataComponents {
         DataComponentType.<List<GulletChannel>>builder().persistent(GulletChannel.CODEC.listOf())
             .networkSynchronized(GulletChannel.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
-    /** The mob samples in a Gloam Syringe. */
+    /** The mob samples in a Sampling Syringe. */
     public static final DataComponentType<io.github.soryyyn.elsewhere.gloam.CloneSamples> CLONE_SAMPLES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("clone_samples"),
         DataComponentType.<io.github.soryyyn.elsewhere.gloam.CloneSamples>builder()
@@ -29,13 +29,6 @@ public final class ElsewhereDataComponents {
         DataComponentType.<net.minecraft.world.entity.EntityType<?>>builder()
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
-
-    /** The fluid in a Gel Cube. */
-    public static final DataComponentType<io.github.soryyyn.elsewhere.gel.GelContents> GEL_CONTENTS = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("gel_contents"),
-        DataComponentType.<io.github.soryyyn.elsewhere.gel.GelContents>builder()
-            .persistent(io.github.soryyyn.elsewhere.gel.GelContents.CODEC)
-            .networkSynchronized(io.github.soryyyn.elsewhere.gel.GelContents.STREAM_CODEC).build());
 
     /** What another Gloam Siphon is set to, for the next one that is placed. */
     public static final DataComponentType<SiphonSettings> SIPHON_SETTINGS = Registry.register(

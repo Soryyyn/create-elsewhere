@@ -37,7 +37,7 @@ import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Cloning Chamber, one page a mob: a Gloam Syringe full of its samples and Gloam go in, and its gloam
+ * The Cloning Chamber, one page a mob: a Sampling Syringe full of its samples and Gloam go in, and its gloam
  * copy comes out (drawn, turning after the mouse). Looking up a spawn egg's recipes finds its page.
  */
 public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
@@ -77,7 +77,7 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
 
     @Override
     public IDrawable getIcon() {
-        return new TwoIconRenderer(ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.GLOAM_SYRINGE);
+        return new TwoIconRenderer(ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SAMPLING_SYRINGE);
     }
 
     @Override
@@ -87,7 +87,7 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Clone clone, IFocusGroup focuses) {
-        ItemStack syringe = new ItemStack(ElsewhereItems.GLOAM_SYRINGE);
+        ItemStack syringe = new ItemStack(ElsewhereItems.SAMPLING_SYRINGE);
         syringe.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(clone.type(), Cloning.SAMPLES));
         builder.addInputSlot(9, 9).setBackground(SLOT, -1, -1).add(syringe);
         builder.addInputSlot(9, 31).setBackground(SLOT, -1, -1).setFluidRenderer(COST, false, 16, 16)

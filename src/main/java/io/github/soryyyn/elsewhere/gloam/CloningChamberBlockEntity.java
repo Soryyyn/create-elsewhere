@@ -1,11 +1,9 @@
 package io.github.soryyyn.elsewhere.gloam;
 
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
-import io.github.soryyyn.elsewhere.gel.GelCubes;
-import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -73,8 +71,6 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
     }
 
     private final GloamTank tank = new GloamTank(CAPACITY_MB * GloamTank.MB, this::tankChanged);
-    /** A Gloam Gel Cube put in from the top, and the copper sheets of the ones it emptied. */
-    private final ChamberCubes cubes = new ChamberCubes(this::setChanged);
     private @Nullable EntityType<?> mob;
     private float progress;
     /** Copies in the batch growing now (0: not picked yet). */
@@ -94,10 +90,6 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.CLONING_CHAMBER, pos, state);
-    }
-
-    public ChamberCubes cubes() {
-        return cubes;
     }
 
     public GloamTank tank() {
@@ -148,9 +140,9 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return pouring > 0;
     }
 
-    /** A full Gloam Syringe sets the mob and is emptied. */
+    /** A full Sampling Syringe sets the mob and is emptied. */
     public InteractionResult inject(Player player, ItemStack syringe) {
-        CloneSamples samples = GloamSyringeItem.samples(syringe);
+        CloneSamples samples = SamplingSyringeItem.samples(syringe);
         if (samples == null || !samples.full()) {
             if (level != null && !level.isClientSide())
                 player.sendOverlayMessage(Component.translatable("create_elsewhere.cloning.not_enough",
@@ -196,8 +188,6 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             syncCooldown = SYNC_TICKS;
             sendData();
         }
-        if (level.getGameTime() % 10 == 0)
-            drainCube();
         if (mob == null)
             return;
         if (level.hasNeighborSignal(worldPosition)) {
@@ -297,7 +287,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
             level.addParticle(ParticleTypes.BUBBLE_POP, x + 0.2 + random.nextDouble() * 0.6, surface,
                 z + 0.2 + random.nextDouble() * 0.6, 0, -0.03, 0);
         if (random.nextInt(3) == 0)
-            level.addParticle(ParticleTypes.ITEM_SLIME, x + 0.3 + random.nextDouble() * 0.4, surface,
+            level.addParticle(ElsewhereParticleTypes.GLOAM_BIT, x + 0.3 + random.nextDouble() * 0.4, surface,
                 z + 0.3 + random.nextDouble() * 0.4, 0, 0, 0);
         if (random.nextInt(4) == 0)
             level.playLocalSound(worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.6f,
@@ -355,7 +345,7 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         double z = worldPosition.getZ() + 0.5;
         puff(level, x, y + 1, z, 24, 0.3, 0.2);
         puff(level, x, y + 0.6, z, 40, 1.4, 0.4);
-        level.sendParticles(ParticleTypes.ITEM_SLIME, x, y + 0.8, z, 48, 1.2, 0.4, 1.2, 0.15);
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, x, y + 0.8, z, 80, 1.2, 0.4, 1.2, 0.15);
         for (int i = 0; i < 36; i++) {
             double angle = i * Math.PI * 2 / 36 + random.nextDouble() * 0.15;
             double radius = 1.6 + random.nextDouble() * 1.2;
@@ -374,13 +364,13 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.SPAWNER, null);
         copy.setBaby(false);
         copy.setPersistenceRequired();
-        Cloning.markCopy(copy);
+        Cloning.markGrown(copy);
         copy.getIndirectPassengers().forEach(Cloning::markCopy);
         level.addFreshEntityWithPassengers(copy);
         // the copy dripping gloam as it climbs out
         float width = copy.getBbWidth();
         float height = copy.getBbHeight();
-        level.sendParticles(ParticleTypes.ITEM_SLIME, copy.getX(), copy.getY(0.5), copy.getZ(), 24, width * 0.4,
+        level.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, copy.getX(), copy.getY(0.5), copy.getZ(), 40, width * 0.4,
             height * 0.4, width * 0.4, 0.1);
         puff(level, copy.getX(), copy.getY(0.5), copy.getZ(), 16, width * 0.4, height * 0.4);
         return true;
@@ -397,48 +387,12 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         return options[random.nextInt(options.length)];
     }
 
-    /**
-     * A bucket from its Gel Cube into the tank each half second while the tank has room. An emptied cube's copper
-     * sheets go to their slot; while that slot is full, the last bucket waits.
-     */
-    private void drainCube() {
-        ItemStack cube = cubes.getItem(ChamberCubes.CUBE);
-        if (!GelCubes.holds(cube, ElsewhereFluids.GLOAM) || tank.capacityMillibuckets() - tank.millibuckets() < 1000)
-            return;
-        ItemStack rest = GelCubes.takeBucket(cube);
-        if (rest.is(ElsewhereItems.GEL_CUBE)) {
-            tank.fill(1000);
-            cubes.setItem(ChamberCubes.CUBE, rest);
-            return;
-        }
-        ItemStack sheets = cubes.getItem(ChamberCubes.SHEETS);
-        if (!sheets.isEmpty() && (!ItemStack.isSameItemSameComponents(sheets, rest)
-            || sheets.getCount() + rest.getCount() > sheets.getMaxStackSize()))
-            return;
-        tank.fill(1000);
-        cubes.setItem(ChamberCubes.CUBE, ItemStack.EMPTY);
-        cubes.setItem(ChamberCubes.SHEETS, rest.copyWithCount(sheets.getCount() + rest.getCount()));
-    }
-
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (level != null)
-            net.minecraft.world.Containers.dropContents(level, pos, cubes);
-        super.preRemoveSideEffects(pos, state);
-    }
-
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         if (mob != null)
             view.store("Mob", EntityType.CODEC, mob);
         tank.write(view.child("Gloam"));
-        if (!clientPacket) {
-            if (!cubes.getItem(ChamberCubes.CUBE).isEmpty())
-                view.store("Cube", ItemStack.CODEC, cubes.getItem(ChamberCubes.CUBE));
-            if (!cubes.getItem(ChamberCubes.SHEETS).isEmpty())
-                view.store("Sheets", ItemStack.CODEC, cubes.getItem(ChamberCubes.SHEETS));
-        }
         view.putFloat("Progress", progress);
         view.putInt("Batch", batch);
         view.putInt("Status", status.ordinal());
@@ -450,10 +404,6 @@ public class CloningChamberBlockEntity extends KineticBlockEntity {
         super.read(view, clientPacket);
         mob = view.read("Mob", EntityType.CODEC).orElse(null);
         view.child("Gloam").ifPresent(tank::read);
-        if (!clientPacket) {
-            cubes.setItem(ChamberCubes.CUBE, view.read("Cube", ItemStack.CODEC).orElse(ItemStack.EMPTY));
-            cubes.setItem(ChamberCubes.SHEETS, view.read("Sheets", ItemStack.CODEC).orElse(ItemStack.EMPTY));
-        }
         progress = view.getFloatOr("Progress", 0);
         batch = Math.clamp(view.getIntOr("Batch", 0), 0, MAX_BATCH);
         status = Status.values()[Math.clamp(view.getIntOr("Status", 0), 0, Status.values().length - 1)];

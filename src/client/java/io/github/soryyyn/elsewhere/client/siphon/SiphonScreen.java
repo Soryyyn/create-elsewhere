@@ -24,7 +24,7 @@ public class SiphonScreen extends AbstractContainerScreen<SiphonMenu> {
     private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_siphon.png");
     private static final int WIDTH = 178, HEIGHT = SiphonMenu.INVENTORY_Y + 82;
     private static final int LABEL_Y = 25, BUTTON_Y = 34, FORM_X = 86, SPLIT_X = 131;
-    private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
+    private static final int TITLE = 0xFFF773DB, LABEL = 0xFF8BDCF7, FAINT = 0xFF6A48C4;
     private static final GulletSplit[] SPLITS = {GulletSplit.ROUND_ROBIN, GulletSplit.NEAREST};
 
     public SiphonScreen(SiphonMenu menu, Inventory inventory, Component title) {

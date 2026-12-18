@@ -30,7 +30,7 @@ public class GulletScreen extends AbstractContainerScreen<GulletMenu> {
     private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/gloam_gullet.png");
     private static final int WIDTH = 178, HEIGHT = 216;
     private static final int ADDRESS_Y = 21, LABEL_Y = 35, BUTTON_Y = 44, DIRECTION_X = 56, SPLIT_X = 114;
-    private static final int TITLE = 0xFF9B7BEF, LABEL = 0xFF8A82A0, FAINT = 0xFF55505F;
+    private static final int TITLE = 0xFFF773DB, LABEL = 0xFF8BDCF7, FAINT = 0xFF6A48C4;
     /** From the left, not in the order of {@link GulletDirection}. */
     private static final GulletDirection[] DIRECTIONS =
         {GulletDirection.SEND, GulletDirection.RECEIVE, GulletDirection.BOTH};

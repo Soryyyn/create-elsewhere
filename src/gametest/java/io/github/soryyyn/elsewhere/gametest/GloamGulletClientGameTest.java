@@ -8,20 +8,18 @@ import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
+import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
-import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.gel.GelContents;
-import io.github.soryyyn.elsewhere.gel.GelCubes;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity.Status;
@@ -69,6 +67,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -77,7 +76,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -188,7 +186,10 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
     private void testPlacing(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(s -> {
             check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                Identifier.parse("create_elsewhere:mechanical_crafting/gloam_gullet"))).isPresent(), "the recipe loads");
+                Identifier.parse("create_elsewhere:mechanical_crafting/gloam_gullet")))
+                .map(recipe -> ((MechanicalCraftingRecipe) recipe.value()).raw().ingredients().stream()
+                    .filter(slot -> Ingredient.testOptionalIngredient(slot, new ItemStack(ElsewhereItems.COAGULATED_GLOAM)))
+                    .count()).orElse(0L) == 4, "the recipe takes 4 Coagulated Gloam");
             place(s.overworld(), SPARE);
         });
         context.waitTicks(4);
@@ -304,13 +305,13 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             check(gullet(s, SENDER).status() == Status.NO_GLOAM, "closed without Gloam: " + gullet(s, SENDER).status());
             for (BlockPos pos : List.of(SENDER, NEAR.north(2), FAR.north().east()))
-                click(s, pos, new ItemStack(ElsewhereFluids.GLOAM_BUCKET));
+                click(s, pos, new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM));
         });
         context.waitTicks(10);
         server.runOnServer(s -> {
             for (BlockPos pos : List.of(SENDER, NEAR, FAR))
                 check(gullet(s, pos).status() == Status.IDLE && !gullet(s, pos).receives(),
-                    "a bucket of Gloam opens it, on any of its blocks, but nobody can find it: " + gullet(s, pos).status());
+                    "a Bucket of Gloam opens it, on any of its blocks, but nobody can find it: " + gullet(s, pos).status());
             gullet(s, NEAR).setMode(GulletDirection.RECEIVE, GulletSplit.ROUND_ROBIN);
         });
         context.waitTicks(5);
@@ -724,8 +725,7 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
     }
 
     private void testOtherDimension(ClientGameTestContext context, TestServerContext server) {
-        ItemStack cube = box(GelCubes.filled(GelContents.of(new FluidStack(Fluids.LAVA, GelContents.BUCKET),
-            GelContents.MAX_BUCKETS)));
+        ItemStack diamonds = box(new ItemStack(Items.DIAMOND, 3));
         server.runOnServer(s -> {
             gullet(s, SENDER).inventory.clearContent();
             GloamGulletBlockEntity there = gullet(s, Level.NETHER, NETHER);
@@ -734,21 +734,21 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         unload(context, server, Level.NETHER);
-        server.runOnServer(s -> gullet(s, SENDER).inventory.setItem(0, cube.copy()));
+        server.runOnServer(s -> gullet(s, SENDER).inventory.setItem(0, diamonds.copy()));
         staysUnloaded(context, server, 1, Level.NETHER);
         load(context, server, Level.NETHER);
         waitUntil(context, server, s -> gullet(s, SENDER).inventory.count(true) == 0, 120,
-            "once it is loaded, the package with a Gel Cube leaves for it");
+            "once it is loaded, the package leaves for it");
         server.runOnServer(s -> {
             GloamGulletBlockEntity there = gullet(s, Level.NETHER, NETHER);
             ItemStack got = there.inventory.getItem(GulletInventory.ARRIVED);
-            check(ItemStack.matches(got, cube), "it arrives with its lava: " + got);
+            check(ItemStack.matches(got, diamonds), "it arrives with its diamonds: " + got);
             check(there.inventory.count(false) == 1 && there.inventory.count(true) == 0, "once, and isn't sent back");
             there.inventory.setItem(GulletInventory.ARRIVED, ItemStack.EMPTY);
             gullet(s, SENDER).setMode(GulletDirection.BOTH, GulletSplit.ROUND_ROBIN);
-            there.inventory.setItem(0, cube.copy());
+            there.inventory.setItem(0, diamonds.copy());
         });
-        waitUntil(context, server, s -> ItemStack.matches(gullet(s, SENDER).inventory.getItem(GulletInventory.ARRIVED), cube),
+        waitUntil(context, server, s -> ItemStack.matches(gullet(s, SENDER).inventory.getItem(GulletInventory.ARRIVED), diamonds),
             100, "and it comes back from the Nether");
         server.runOnServer(s -> {
             gullet(s, SENDER).inventory.clearContent();

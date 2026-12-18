@@ -6,8 +6,10 @@
   their specks: blocks next to each other show different ones (GloamFluidRenderHandler), and the specks start spread
   evenly over the loop. Lava's there-and-back frame order is baked into the still frames, and the flowing ones hold its
   loop twice, so the specks come up less often.
-- textures/item/gloam_bucket.png: vanilla's lava bucket, the lava in it in Gloam's dark ramp by brightness, its
-  brightest pixel a pink speck.
+- textures/item/bucket_of_gloam.png: vanilla's lava bucket, the lava and its glow on the iron in Gloam's violets, with two
+  specks.
+- textures/item/coagulated_gloam.png: a lumpy clot with one glowing edge and two specks, put on a 16x16 grid
+  from a picture the user generated.
 
 Reads the lava from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it
 may have been repainted) unless --force. Run: python3 -I tools/gloam_textures.py [--force] [--jar client.jar]"""
@@ -21,7 +23,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
@@ -106,17 +108,43 @@ def lava_body(jar, name):
     return body(ping_pong(frames_of(decode(jar.read(texture))[2]), jar.read(texture + '.mcmeta')))
 
 
+LAVA_TO_GLOAM = {0x7F3E2C: RAMP[0], 0xCC4628: RAMP[2], 0xE38C3F: RAMP[4], 0xE4D25C: 0x3D2482, 0x9F7F78: 0x52309E,
+                 0xB68C7B: 0x6A48C4}
+BUCKET_SPECKS = {(9, 3): STREAKS[0], (5, 4): STREAKS[2]}
+
+
 def bucket(rows):
-    """The lava bucket with Gloam in it: its lava (the saturated pixels; the iron is grey) in the ramp by
-    brightness, the brightest a streak colour."""
-    def lava(px):
-        r, g, b, a = px
-        return a > 0 and max(r, g, b) - min(r, g, b) > 60
-    shades = sorted(luma(px) for row in rows for px in row if lava(px))
-    cuts = [shades[int(len(shades) * sum(SHARES[:i + 1])) - 1] for i in range(len(RAMP) - 1)]
-    top = shades[-1]
-    return [[(rgb(STREAKS[0]) if luma(px) >= top else rgb(RAMP[sum(1 for cut in cuts if luma(px) > cut)])) + (px[3],)
-             if lava(px) else px for px in row] for row in rows]
+    """The lava bucket with Gloam in it: its lava in Gloam's violets, two pixels of it specks of streak colour."""
+    def colour(x, y, px):
+        new = BUCKET_SPECKS.get((x, y), LAVA_TO_GLOAM.get(px[0] << 16 | px[1] << 8 | px[2]))
+        return px if new is None else rgb(new) + (px[3],)
+    return [[colour(x, y, px) for x, px in enumerate(row)] for y, row in enumerate(rows)]
+
+
+CLUMP = ('........ra......',
+         '.......agca.....',
+         '......affaa.....',
+         '....rredbaa.....',
+         '...rpecaaafraa..',
+         '...rdpfaaebeda..',
+         '...accogcaaaca..',
+         '....abfdecabbbr.',
+         '...aaabddcaacnga',
+         '..rfebaaaabaffba',
+         '.afgfcaaeggabra.',
+         '.adaacaeaafdr...',
+         '.aaaaaebaaafr...',
+         '..acbaaaaabta...',
+         '...rra.acfca....',
+         '........rrr.....')
+CLUMP_COLOURS = {'a': RAMP[0], 'r': RAMP[2], 'b': RAMP[3], 'c': RAMP[4], 'd': 0x341E6F, 'e': 0x3D2482, 'f': 0x52309E,
+                 'g': 0x6A48C4, 'p': STREAKS[0], 'n': STREAKS[1], 't': STREAKS[2], 'o': STREAKS[3]}
+
+
+def coagulated():
+    """A lumpy clot of Gloam with one glowing edge and two specks."""
+    return [[(0, 0, 0, 0) if key == '.' else rgb(CLUMP_COLOURS[key]) + (255,) for key in row]
+            for row in CLUMP]
 
 
 def main():
@@ -143,11 +171,13 @@ def main():
                 json.dump({'animation': {'frametime': TICKS_PER_FRAME, 'interpolate': True}}, f, indent=2)
                 f.write('\n')
             print('wrote', out)
-        out = os.path.join(ROOT, '..', 'item', 'gloam_bucket.png')
-        if os.path.exists(out) and not args.force:
-            print('kept', out)
-        else:
-            png(out, bucket(decode(jar.read('assets/minecraft/textures/item/lava_bucket.png'))[2]))
+        bucket_rows = bucket(decode(jar.read('assets/minecraft/textures/item/lava_bucket.png'))[2])
+        for name, rows in (('bucket_of_gloam', bucket_rows), ('coagulated_gloam', coagulated())):
+            out = os.path.join(ROOT, '..', 'item', name + '.png')
+            if os.path.exists(out) and not args.force:
+                print('kept', out)
+                continue
+            png(out, rows)
             print('wrote', out)
 
 

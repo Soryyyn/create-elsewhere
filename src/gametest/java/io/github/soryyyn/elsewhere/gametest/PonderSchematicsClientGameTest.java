@@ -2,9 +2,13 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GulletDirection;
@@ -63,7 +67,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("gloam_gullet_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletFeeding),
             new Schematic("gloam_gullet_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::gulletFalling),
             new Schematic("gloam_gullet_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::gulletDimensions),
-            new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany));
+            new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany),
+            new Schematic("abyssal_pulley", new Vec3i(7, 29, 7), PonderSchematicsClientGameTest::abyssalPulley),
+            new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
+            new Schematic("cloning_chamber_growing", new Vec3i(7, 4, 8), PonderSchematicsClientGameTest::cloningGrowing));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -172,6 +179,73 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             open(gullet(level, middle), GulletDirection.RECEIVE);
         level.setBlockAndUpdate(origin.offset(1, 1, 5), Blocks.LEVER.defaultBlockState()
             .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+    }
+
+    /** The north edge of an End island, with nothing under it but the block that ends the hose. */
+    private static void abyssalPulley(ServerLevel level, BlockPos origin) {
+        BlockState stone = Blocks.END_STONE.defaultBlockState();
+        level.setBlock(origin.offset(3, 0, 1), stone, Block.UPDATE_CLIENTS);
+        BlockPos edge = origin.above(20);
+        for (int y = 3; y <= 5; y++)
+            for (int x = 5 - y; x <= y + 1; x++)
+                for (int z = 2; z <= y + 1; z++)
+                    level.setBlock(edge.offset(x, y, z), stone, Block.UPDATE_CLIENTS);
+        for (BlockPos pos : List.of(edge.offset(5, 5, 1), edge.offset(6, 5, 1), edge.offset(5, 4, 1),
+            edge.offset(3, 3, 1)))
+            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
+        for (int y = 6; y <= 7; y++)
+            level.setBlock(edge.offset(1, y, 5), Blocks.CHORUS_PLANT.defaultBlockState()
+                .setValue(BlockStateProperties.UP, true).setValue(BlockStateProperties.DOWN, true), Block.UPDATE_CLIENTS);
+        level.setBlock(edge.offset(1, 8, 5), Blocks.CHORUS_FLOWER.defaultBlockState(), Block.UPDATE_CLIENTS);
+
+        level.setBlockAndUpdate(edge.offset(3, 6, 1), ElsewhereBlocks.ABYSSAL_PULLEY.defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(edge.offset(2, 6, 1), alongX(AllBlocks.COGWHEEL));
+        for (int x = 0; x <= 5; x++)
+            level.setBlockAndUpdate(edge.offset(x, 6, 2), alongX(x == 1 || x == 3 || x == 4 ? AllBlocks.SHAFT : AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(edge.offset(0, 5, 3), alongX(AllBlocks.LARGE_COGWHEEL));
+
+        for (int y = 6; y <= 7; y++)
+            level.setBlockAndUpdate(edge.offset(6, y, 1), AllBlocks.FLUID_TANK.defaultBlockState());
+        level.setBlockAndUpdate(edge.offset(5, 6, 1), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.EAST));
+        level.setBlockAndUpdate(edge.offset(4, 6, 1), alongX(AllBlocks.GLASS_FLUID_PIPE));
+    }
+
+    private static void cloningSampling(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        level.setBlockAndUpdate(origin.offset(3, 1, 5), ElsewhereBlocks.CLONING_CHAMBER.defaultBlockState());
+    }
+
+    private static void cloningGrowing(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        BlockPos gearbox = origin.offset(3, 1, 5);
+        level.setBlockAndUpdate(gearbox, AllBlocks.GEARBOX.defaultBlockState()
+            .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        level.setBlockAndUpdate(gearbox.above(), ElsewhereBlocks.CLONING_CHAMBER.defaultBlockState());
+        level.setBlockAndUpdate(gearbox.above().north(), Blocks.LEVER.defaultBlockState()
+            .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL)
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        level.setBlockAndUpdate(gearbox.east(), alongX(AllBlocks.SHAFT));
+        for (BlockPos cog : List.of(origin.offset(5, 1, 5), origin.offset(5, 2, 5), origin.offset(5, 1, 6)))
+            level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(5, 0, 7), alongX(AllBlocks.LARGE_COGWHEEL));
+
+        BlockPos tank = origin.offset(6, 1, 5);
+        for (int y = 0; y <= 1; y++)
+            level.setBlockAndUpdate(tank.above(y), AllBlocks.FLUID_TANK.defaultBlockState());
+        ((FluidTankBlockEntity) level.getBlockEntity(tank)).getTankInventory()
+            .insert(new FluidStack(ElsewhereFluids.GLOAM, 8000 * GloamTank.MB));
+        level.setBlockAndUpdate(origin.offset(5, 3, 5), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        level.setBlockAndUpdate(origin.offset(4, 3, 5), alongX(AllBlocks.GLASS_FLUID_PIPE));
+        for (BlockPos corner : List.of(origin.offset(3, 3, 5), origin.offset(6, 3, 5)))
+            level.setBlockAndUpdate(corner, AllBlocks.FLUID_PIPE.updateBlockState(AllBlocks.FLUID_PIPE.defaultBlockState(),
+                Direction.DOWN, null, level, corner));
+    }
+
+    private static BlockState alongX(Block block) {
+        return block.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
     }
 
     /** A Gullet facing north with its middle there. */

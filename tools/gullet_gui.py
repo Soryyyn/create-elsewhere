@@ -13,16 +13,18 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drone_textures import hexc, png  # noqa: E402
+from png_write import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                         'create_elsewhere', 'textures')
 RIM = 5
-BLACK, DARK, VIOLET, BRIGHT, MINT, PINK = 0x0F0C18, 0x1B1433, 0x2B195B, 0x6A48C4, 0x81F7B0, 0xF773DB
-WELL = 0x08060F
-BUTTONS = [(0x2A2733, 0x3B3746, 0x1D1B24, WELL), (0x3A3350, 0x554A78, 0x262138, BRIGHT),
-           (VIOLET, BRIGHT, DARK, 0x8C69E0), (0x17141F, 0x1D1926, 0x121018, WELL)]
+# palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then two of the streaks
+GLOAM = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
+MINT, PINK = 0x81F7B0, 0xF773DB
+WELL, POOL, VIOLET, BRIGHT = GLOAM[0], GLOAM[1], GLOAM[4], GLOAM[8]
+BUTTONS = [(GLOAM[3], GLOAM[5], GLOAM[2], WELL), (GLOAM[5], GLOAM[7], GLOAM[3], BRIGHT),
+           (GLOAM[6], GLOAM[7], GLOAM[4], BRIGHT), (GLOAM[2], GLOAM[3], GLOAM[1], WELL)]
 ICONS = [
     '..#..... .###.... #####.#. ..#...#. ..#...#. ..#.##### ....###. .....#..',
     '...##... ..####.. .######. ...##... ...##... ...##... ........ ########',
@@ -64,9 +66,9 @@ def panel(width, height, labels):
     for y in range(height):
         for x in range(width):
             img[y][x] = tuple(rim[y % 16][x % 16])
-    frame(0, 0, width, height, 0x17141C)
+    frame(0, 0, width, height, WELL)
     rect(RIM, RIM, width - 2 * RIM, height - 2 * RIM, WELL)
-    rect(RIM + 1, RIM + 1, width - 2 * RIM - 2, height - 2 * RIM - 2, BLACK)
+    rect(RIM + 1, RIM + 1, width - 2 * RIM - 2, height - 2 * RIM - 2, POOL)
     rnd = random.Random(8)
     for _ in range(60):
         x, y = rnd.randrange(8, width - 8), rnd.randrange(8, height - 8)

@@ -1,21 +1,18 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
-import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Gloam bucket), Gloam still and flowing, the drones (step 3: five Droneports filling with Gloam from left to right,
- * and the Gloam Drone) and the syringes. Screenshots: everything, each row up close, the full and the
- * half-full Droneport close. Each build step adds its blocks here.
+ * and the Bucket of Gloam), Gloam still and flowing, and the syringes. Screenshots: everything, each row up close. Each
+ * build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -36,39 +33,25 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 // cloning: the back row (z 0)
                 "setblock -8 " + row + " 0 create_elsewhere:abyssal_pulley[facing=south]",
                 "setblock -6 " + row + " 0 create_elsewhere:cloning_chamber",
-                item(-4, row, 0, "gloam_bucket"),
+                item(-4, row, 0, "bucket_of_gloam"),
                 // Gloam: the front row (z 8)
                 "fill 4 " + Y + " 8 5 " + Y + " 9 create_elsewhere:gloam",
                 // a trench for the flowing Gloam
                 "fill 7 " + Y + " 8 9 " + Y + " 8 minecraft:air",
                 "setblock 7 " + Y + " 8 create_elsewhere:gloam",
-                // step 3, drones: the third row (z 16)
-                "setblock -6 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                "setblock -4 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                "setblock -2 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                "setblock 0 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                "setblock 2 " + row + " 16 create_elsewhere:droneport[facing=south]",
-                item(4, row, "gloam_drone"),
-                // the syringes: the fourth row (z 24)
-                item(-4, row, 24, "gloam_syringe")))
+                item(-8, row, 24, "sampling_syringe"), syringe(-6, row, 24, 8), syringe(-4, row, 24, 15),
+                syringe(-2, row, 24, 23), syringe(0, row, 24, 30)))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
-                {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Gloam bucket"},
+                {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Bucket of Gloam"},
                 {4.5, Y, 8.5, "Gloam"},
                 {7.5, Y, 8, "Gloam flowing"},
-                {-6, row, 16, "Droneport"}, {-4, row, 16, "1/4 Gloam"}, {-2, row, 16, "1/2 Gloam"},
-                {0, row, 16, "3/4 Gloam"}, {2, row, 16, "Full"}, {4, row, 16, "Gloam Drone"},
-                {-4, row, 24, "Gloam Syringe"}})
+                {-8, row, 24, "Sampling Syringe"}, {-6, row, 24, "8 samples"}, {-4, row, 24, "15 samples"},
+                {-2, row, 24, "23 samples"}, {0, row, 24, "30 samples"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
                     + (((Number) label[1]).intValue() + 1.25) + " " + (((Number) label[2]).doubleValue() + 0.5)
                     + " {text:\"" + label[3] + "\",billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],"
                     + "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}");
-            // the ports fill up from left to right: empty, a quarter, half, three quarters, full
-            server.runOnServer(s -> {
-                for (int i = 0; i < 5; i++)
-                    if (s.overworld().getBlockEntity(new BlockPos(-6 + 2 * i, Y + 1, 16)) instanceof DroneportBlockEntity port)
-                        port.gloam().fill(port.gloam().capacityMillibuckets() * i / 4);
-            });
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 player.getInventory().clearContent();
@@ -92,26 +75,8 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 14.6, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_gloam_row");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 2.0,
-                21.4, Set.of(), 180, 24, true));
-            settle(context);
-            context.takeScreenshot("gallery_droneport_row");
-            // the full port, close, from its front left and from above
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 4.3, Y + 1.4,
-                18.6, Set.of(), 140, 22, true));
-            settle(context);
-            context.takeScreenshot("gallery_droneport_close");
-            // the half-full port, close
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -1.5, Y + 1.6,
-                19.2, Set.of(), 180, 30, true));
-            settle(context);
-            context.takeScreenshot("gallery_droneport_half");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 7.5, Y + 1.0,
-                19.8, Set.of(), 180, 14, true));
-            settle(context);
-            context.takeScreenshot("gallery_droneport_items");
-            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -4.5, Y + 1.0,
-                27.8, Set.of(), 180, 14, true));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -3.5, Y + 1.0,
+                29.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
             context.runOnClient(mc -> {
@@ -122,16 +87,16 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
         LOGGER.info("Texture gallery done");
     }
 
-    /** An item shown floating over the floor at x, z 16, turned to the camera. */
-    private static String item(int x, int y, String id) {
-        return item(x, y, 16, id);
-    }
-
     /** An item shown floating over the floor at x, z, turned to the camera. */
     private static String item(int x, int y, int z, String id) {
         return "summon minecraft:item_display " + (x + 0.5) + " " + (y + 0.5) + " " + (z + 0.5) + " {item:{id:\"create_elsewhere:" + id
             + "\",count:1},billboard:\"center\",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
             + "translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}";
+    }
+
+    private static String syringe(int x, int y, int z, int samples) {
+        return item(x, y, z, "sampling_syringe").replace("count:1}", "count:1,components:{"
+            + "\"create_elsewhere:clone_samples\":{type:\"minecraft:cow\",count:" + samples + "}}}");
     }
 
     private static void settle(ClientGameTestContext context) {

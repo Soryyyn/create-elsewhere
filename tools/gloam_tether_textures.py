@@ -17,9 +17,9 @@ import zipfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gullet_gui as gui  # noqa: E402
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
-from gullet_model import BLACK, BRIGHT, JAR, STREAKS, VIOLET, rgb  # noqa: E402
+from gullet_model import BLACK, BRIGHT, JAR, LIGHTER_VIOLETS, STREAKS, rgb  # noqa: E402
 
 CLEAR = (0, 0, 0, 0)
 LINKS = '.##..... #..#.... #..##... .##..#.. ..#..##. ...##..# ....#..# .....##.'
@@ -55,9 +55,9 @@ def links():
 
 
 def item():
-    """Greys become violet, teals the streaks."""
-    violets = [(20, BLACK), (40, VIOLET), (80, 0x40307A), (110, 0x5D4AA0), (140, 0x8672C8), (200, 0xB5A6E8), (256, 0xF1ECFF)]
-    teals = [(70, BRIGHT), (120, 0x9C4A9A), (160, STREAKS[0]), (256, 0xFFC4F2)]
+    """Greys become violet with a sky glint, teals the pink streak."""
+    violets = [(20, BLACK), (40, BRIGHT), *zip((80, 110, 140, 200), LIGHTER_VIOLETS), (256, STREAKS[2])]
+    teals = [(70, BRIGHT), (120, LIGHTER_VIOLETS[2]), (256, STREAKS[0])]
 
     def colour(p):
         r, g, b, a = p

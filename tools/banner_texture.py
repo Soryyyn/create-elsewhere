@@ -1,45 +1,37 @@
-"""Placeholder art for the two banners over the mod's creative tab, one per section, in the manner of Create
-Aeronautics' banners: a calm left side for the title, the scene on the right, both in the Gloam palette
-(palettes/gloam.gpl). Drones: Gloam with specks of streak colour rising and drips running down from the top edge (the
-drones grow out of it). Gloam: Gloam with specks rising and slime cubes bouncing, squashing as they land.
-CreativeBanner draws the titles over the left side, so the art has no text.
+"""Placeholder art for the banner over the mod's creative tab, in the manner of Create Aeronautics' banners: a calm
+left side for the title, the scene on the right, in the Gloam palette (palettes/gloam.gpl): Gloam with specks rising and
+slime cubes bouncing, squashing as they land. CreativeBanner draws the title over the left side, so the art has no text.
 
-Writes textures/gui/creative_banner_drones.png and creative_banner_gloam.png, 162x18 (the width of the 9 item slots, a
-row high): each scene's first frame. The banners don't move for now; frame(kind, f) still draws the others (drips
-falling, cubes bouncing) for when they do. Round each a pixel wide bevel sunk in like a slot's (dark grey top and left,
-white bottom and right), as Aeronautics' banners have. It skips a banner that is already there (it may have been
-repainted); --force writes it anyway.
+Writes textures/gui/creative_banner_gloam.png, 162x18 (the width of the 9 item slots, a row high): the scene's first
+frame. The banner doesn't move for now; frame(f) still draws the others (cubes bouncing) for when it does. Round it a
+pixel wide bevel sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have.
+It skips a banner that is already there (it may have been repainted); --force writes it anyway.
 Run: python3 -I tools/banner_texture.py [--force]"""
 import os
 import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
-from drone_textures import hexc, png  # noqa: E402
+from png_write import hexc, png  # noqa: E402
 
 GUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                    'create_elsewhere', 'textures', 'gui')
 W, H, FRAMES = 162, 18, 8
 
-# palettes/gloam.gpl: the dark ramp, dark -> light, then the streaks
-GLOAM = [hexc(0x0F0C18), hexc(0x151026), hexc(0x1B1433), hexc(0x231747), hexc(0x2B195B)]
+# palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks
+GLOAM = [hexc(c) for c in (0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)]
 PINK, MINT, CYAN, PEACH = hexc(0xF773DB), hexc(0x81F7B0), hexc(0x8BDCF7), hexc(0xF3AF7B)
 STREAKS = [PINK, MINT, CYAN, PEACH]
 
 # the calm part under the title, and the dithered fade from it into the scene
 CALM_END, FADE_END = 46, 86
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-# Gloam running down from the top: (x, width, longest, phase)
-DRIPS = [(112, 3, 9, 0), (128, 2, 6, 3), (141, 2, 7, 5), (154, 2, 4, 2)]
 # slime cubes: (x, y of the top when resting, size, phase)
 CUBES = [(98, 9, 7, 0), (116, 8, 6, 3), (134, 8, 6, 6), (147, 3, 5, 5), (155, 10, 5, 1)]
 # how high a cube is off its rest, frame by frame; it squashes on landing (frame 0)
 HOP = [0, 2, 4, 5, 5, 4, 2, 0]
 # specks of streak colour: (x, y at frame 0); they rise a pixel every other frame
-BUBBLES = {
-    'drones': [(68, 13), (80, 9), (91, 14), (99, 6), (74, 4), (120, 11), (135, 5), (148, 13)],
-    'gloam': [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)],
-}
+BUBBLES = [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)]
 
 
 def calm(y):
@@ -51,7 +43,7 @@ def gloam(x, y):
     """Gloam getting darker downwards, with faint lighter stripes across it."""
     level = 3 if y < 6 else 2 if y < 12 else 1
     if (x + 2 * y) % 13 == 0 and 2 < y < 15:
-        return GLOAM[level + 1]
+        return GLOAM[level + 2]
     return GLOAM[level]
 
 
@@ -71,35 +63,12 @@ def cube(img, x0, y0, size, squash):
             elif edge:
                 img[y][x] = MINT
             else:
-                img[y][x] = GLOAM[3] if core else GLOAM[4]
+                img[y][x] = GLOAM[5] if core else GLOAM[7]
     if 1 <= y0 + 1 < H - 1:
         img[y0 + 1][x0 + 1] = CYAN
 
 
-def drips(img, f):
-    for x0, width, longest, phase in DRIPS:
-        step = (f + phase) % FRAMES
-        # it runs longer for five frames, then lets go of a drop that falls
-        length = max(1, round(longest * min(step, 5) / 5))
-        for y in range(1, 1 + length):
-            for x in range(x0, x0 + width):
-                img[y][x] = GLOAM[4] if x == x0 else GLOAM[3]
-        if step < 5:
-            for x in range(x0 - 1, x0 + width + 1):
-                img[1 + length][x] = GLOAM[4]
-            for x in range(x0, x0 + width):
-                img[2 + length][x] = GLOAM[3]
-            img[1 + length][x0] = PINK
-        else:
-            drop = 1 + longest + 3 * (step - 4)
-            for x in range(x0, x0 + width):
-                if drop < H - 2:
-                    img[drop][x] = PINK if x == x0 else GLOAM[4]
-                if drop + 1 < H - 2:
-                    img[drop + 1][x] = GLOAM[3]
-
-
-def frame(kind, f):
+def frame(f):
     img = [[None] * W for _ in range(H)]
     for y in range(H):
         for x in range(W):
@@ -110,18 +79,14 @@ def frame(kind, f):
                 img[y][x] = gloam(x, y) if t * 16 > BAYER[y % 4][x % 4] else calm(y)
             else:
                 img[y][x] = gloam(x, y)
-    # a speck of streak colour each, its trail in the lightest dark below it
-    for i, (bx, by) in enumerate(BUBBLES[kind]):
+    for i, (bx, by) in enumerate(BUBBLES):
         y = 2 + (by - 2 - f // 2) % 12
         img[y][bx] = STREAKS[i % len(STREAKS)]
         if y + 1 < H - 2:
-            img[y + 1][bx] = GLOAM[4]
-    if kind == 'drones':
-        drips(img, f)
-    else:
-        for x0, y0, size, phase in CUBES:
-            step = (f + phase) % FRAMES
-            cube(img, x0, y0 - HOP[step], size, step == 0)
+            img[y + 1][bx] = GLOAM[7]
+    for x0, y0, size, phase in CUBES:
+        step = (f + phase) % FRAMES
+        cube(img, x0, y0 - HOP[step], size, step == 0)
     return img
 
 
@@ -148,8 +113,7 @@ def write(path, rows):
 
 
 def main():
-    for kind in ('drones', 'gloam'):
-        write(os.path.join(GUI, 'creative_banner_' + kind + '.png'), border(frame(kind, 0)))
+    write(os.path.join(GUI, 'creative_banner_gloam.png'), border(frame(0)))
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.client.foundation.utility.ServerSpeedProvider;
 import com.zurrtum.create.client.ponder.api.registration.SceneRegistryAccess;
 import com.zurrtum.create.client.ponder.api.registration.StoryBoardEntry;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
@@ -46,13 +47,16 @@ public class PonderClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_SCENE_TICKS = 6000;
     private static final int SHOT_EVERY = 100;
-    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a drone in flight. */
+    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a package falling in. */
     private static final Map<String, List<Integer>> EXTRA_SHOTS = Map.of();
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
         SCREENS.put(ElsewhereItems.GLOAM_GULLET, 6);
+        SCREENS.put(ElsewhereItems.ABYSSAL_PULLEY, 1);
+        SCREENS.put(ElsewhereItems.CLONING_CHAMBER, 3);
+        SCREENS.put(ElsewhereItems.SAMPLING_SYRINGE, 1);
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -62,6 +66,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         if (TestFilter.skip(getClass()))
             return;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            // Create moves things on the client by the server's speed, which it knows only after a while
+            context.waitFor(mc -> ServerSpeedProvider.get() > 0.9f);
             context.runOnClient(mc -> playAll());
             paletteWords();
             context.runOnClient(mc -> {

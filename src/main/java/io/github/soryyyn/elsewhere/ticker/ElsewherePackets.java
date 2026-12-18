@@ -1,8 +1,6 @@
 package io.github.soryyyn.elsewhere.ticker;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.droneport.DroneportBlockEntity;
-import io.github.soryyyn.elsewhere.droneport.DroneportMenu;
 import io.github.soryyyn.elsewhere.gullet.GulletMenu;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -14,7 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * The stock ticker screen asking whether a Gloam Gullet can bring an order to the player, and the answer; and the
- * Droneport's and the Gloam Gullet's screen setting their address.
+ * Gloam Gullet's screen setting its address.
  */
 public final class ElsewherePackets {
     private ElsewherePackets() {
@@ -43,7 +41,7 @@ public final class ElsewherePackets {
         }
     }
 
-    /** The address field of the Droneport's or a Gloam Gullet's screen, sent when it changes. */
+    /** The address field of a Gloam Gullet's screen, sent when it changes. */
     public record SetAddress(BlockPos block, String address) implements CustomPacketPayload {
         public static final Type<SetAddress> TYPE = new Type<>(CreateElsewhere.asResource("set_address"));
         public static final StreamCodec<ByteBuf, SetAddress> CODEC = StreamCodec.composite(
@@ -63,10 +61,6 @@ public final class ElsewherePackets {
             if (context.player().containerMenu instanceof GulletMenu menu && menu.pos.equals(request.block())
                 && menu.stillValid(context.player()))
                 menu.setAddress(request.address());
-            if (context.player().containerMenu instanceof DroneportMenu menu && menu.pos.equals(request.block())
-                && menu.stillValid(context.player())
-                && context.player().level().getBlockEntity(request.block()) instanceof DroneportBlockEntity port)
-                port.setAddress(request.address());
         });
         PayloadTypeRegistry.serverboundPlay().register(ReachRequest.TYPE, CODEC(ReachRequest.CODEC));
         PayloadTypeRegistry.clientboundPlay().register(ReachReply.TYPE, CODEC(ReachReply.CODEC));

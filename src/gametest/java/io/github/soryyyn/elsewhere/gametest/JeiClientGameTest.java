@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.compat.jei.ElsewhereJeiPlugin;
+import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -43,6 +44,10 @@ public class JeiClientGameTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 context.takeScreenshot("jei_" + category);
             }
+            long mixing = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMixing(ElsewhereItems.COAGULATED_GLOAM));
+            check(failures, mixing == 1, "one mixing recipe takes Coagulated Gloam: " + mixing);
+            context.waitTicks(20);
+            context.takeScreenshot("jei_coagulated_gloam");
         }
         if (!failures.isEmpty())
             throw new AssertionError("JEI test failed: " + failures);

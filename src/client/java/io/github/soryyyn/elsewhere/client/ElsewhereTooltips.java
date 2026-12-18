@@ -18,10 +18,9 @@ public final class ElsewhereTooltips {
     }
 
     public static void register() {
-        for (Item item : List.of(ElsewhereItems.DRONEPORT, ElsewhereItems.GLOAM_DRONE, ElsewhereItems.GLOAM_TETHER,
-            ElsewhereItems.GLOAM_SYRINGE, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.SLIME_SHEET,
-            ElsewhereItems.EMPTY_GEL_CUBE, ElsewhereItems.GEL_CUBE, ElsewhereItems.ABYSSAL_PULLEY,
-            ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_SIPHON))
+        for (Item item : List.of(ElsewhereItems.GLOAM_TETHER, ElsewhereItems.SAMPLING_SYRINGE,
+            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.COAGULATED_GLOAM,
+            ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_SIPHON))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }

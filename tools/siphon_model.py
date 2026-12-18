@@ -22,7 +22,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import block_preview as bp  # noqa: E402
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -133,7 +133,7 @@ def pane():
 
 def deep():
     """From the Gloam's face down, dithered between the shades of palettes/gloam.gpl."""
-    ramp = [(0x2B, 0x19, 0x5B), (0x23, 0x17, 0x47), (0x1B, 0x14, 0x33), (0x15, 0x10, 0x26), (0x0E, 0x0B, 0x18)]
+    ramp = [(0x2B, 0x19, 0x5B), (0x23, 0x17, 0x47), (0x1B, 0x14, 0x33), (0x15, 0x10, 0x26), (0x0F, 0x0C, 0x18)]
     rnd = random.Random(3)
     return [[ramp[max(0, min(4, int(y / 2.4 + rnd.uniform(-.45, .55))))] + (255,) for _ in range(16)] for y in range(16)]
 

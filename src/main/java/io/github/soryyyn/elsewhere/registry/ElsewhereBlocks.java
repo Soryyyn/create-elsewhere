@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.droneport.DroneportBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
@@ -17,21 +16,13 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class ElsewhereBlocks {
-    public static final DroneportBlock DRONEPORT = register("droneport", DroneportBlock::new,
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_YELLOW)
-            .sound(SoundType.METAL)
-            .strength(2.0F)
-            .noOcclusion()
-            .isSuffocating((state, level, pos) -> false));
-
     private ElsewhereBlocks() {
     }
 
     /** Grows gloam copies of a mob from Gloam, turned by a shaft below. */
     public static final io.github.soryyyn.elsewhere.gloam.CloningChamberBlock CLONING_CHAMBER = register("cloning_chamber",
         io.github.soryyyn.elsewhere.gloam.CloningChamberBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_GREEN)
+            .mapColor(MapColor.COLOR_PURPLE)
             .sound(SoundType.METAL)
             .strength(3.0F)
             .requiresCorrectToolForDrops()

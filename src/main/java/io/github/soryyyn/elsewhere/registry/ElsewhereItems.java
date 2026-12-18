@@ -13,12 +13,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public final class ElsewhereItems {
-    public static final BlockItem DRONEPORT = registerBlock("droneport", ElsewhereBlocks.DRONEPORT);
-    /** Lives in a Droneport (4 at most) and flies one stack at a time. */
-    public static final Item GLOAM_DRONE = register("gloam_drone", properties -> new Item(properties.stacksTo(16)));
-    /** Takes a sample from each mob it is used on, 50 of one kind for a Cloning Chamber. */
-    public static final io.github.soryyyn.elsewhere.gloam.GloamSyringeItem GLOAM_SYRINGE = register("gloam_syringe",
-        io.github.soryyyn.elsewhere.gloam.GloamSyringeItem::new);
+    /** Takes a sample from each mob it is used on, 30 of one kind for a Cloning Chamber. */
+    public static final io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem SAMPLING_SYRINGE = register("sampling_syringe",
+        io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem::new);
     /** Keeps the mob it grows when broken (shown in its tooltip). */
     public static final BlockItem CLONING_CHAMBER = register("cloning_chamber",
         properties -> new BlockItem(ElsewhereBlocks.CLONING_CHAMBER, properties.useBlockDescriptionPrefix()) {
@@ -35,14 +32,8 @@ public final class ElsewhereItems {
             }
         });
 
-    /** Pressed from a slimeball; the skin of a Gel Cube. */
-    public static final Item SLIME_SHEET = register("slime_sheet", Item::new);
-    /** A slime skin in a copper frame: a spout fills it with any fluid, a bucket at a time. */
-    // one a stack: a depot under a spout grows only the item it holds, so a stack would come out as small cubes
-    public static final Item EMPTY_GEL_CUBE = register("empty_gel_cube", properties -> new Item(properties.stacksTo(1)));
-    /** Holds 1 to 8 buckets of one fluid ({@link ElsewhereDataComponents#GEL_CONTENTS}). */
-    public static final io.github.soryyyn.elsewhere.gel.GelCubeItem GEL_CUBE = register("gel_cube",
-        io.github.soryyyn.elsewhere.gel.GelCubeItem::new);
+    /** Left by a dead Gloam copy; mixes back into Gloam. */
+    public static final Item COAGULATED_GLOAM = register("coagulated_gloam", Item::new);
 
     private ElsewhereItems() {
     }

@@ -93,7 +93,7 @@ cd "$(git rev-parse --show-toplevel)" \
   && wt="$TMPDIR/elsewhere-release" && v=0.17.0 && tag="v0.17.0+26.3" \
   && { git worktree remove --force "$wt" 2>/dev/null; true; } \
   && git worktree add --detach "$wt" HEAD \
-  && export JAVA_HOME="$(ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
+  && export JAVA_HOME="$(command ls -d ~/.gradle/jdks/eclipse_adoptium-25-*/jdk-25*/Contents/Home | tail -1)" \
   && (cd "$wt" && bash gradlew build -q) \
   && git tag "$tag" \
   && git push origin main "$tag" \

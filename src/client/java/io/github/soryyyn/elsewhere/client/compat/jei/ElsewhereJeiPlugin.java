@@ -1,16 +1,22 @@
 package io.github.soryyyn.elsewhere.client.compat.jei;
 
+import com.zurrtum.create.client.compat.jei.JeiClientPlugin;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.recipe.IFocus;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,6 +68,17 @@ public class ElsewhereJeiPlugin implements IModPlugin {
             return false;
         runtime.getGuiRuntime().getRecipesGui().showTypes(List.of(type(category)));
         return true;
+    }
+
+    /** For the game tests: opens the recipes {@code item} goes into. How many of them are mixed, -1 before JEI is ready. */
+    public static long showMixing(Item item) {
+        if (runtime == null)
+            return -1;
+        IFocus<ItemStack> focus = runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.INPUT,
+            VanillaTypes.ITEM_STACK, new ItemStack(item));
+        runtime.getGuiRuntime().getRecipesGui().show(focus);
+        return runtime.getRecipeManager().createRecipeLookup(JeiClientPlugin.MIXING).limitFocus(List.of(focus)).get()
+            .count();
     }
 
     private static IRecipeType<?> type(String category) {

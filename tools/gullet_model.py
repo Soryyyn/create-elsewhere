@@ -21,7 +21,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drone_textures import png  # noqa: E402
+from png_write import png  # noqa: E402
 from png_read import decode  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
@@ -37,10 +37,11 @@ NAMES = dict(nw='north_west', n='north', ne='north_east', w='west', c='center', 
 HALF_POOL, CELL_PIXELS = 18, 2
 RIM_TOP, POOL_TOP, POOL_BOTTOM = 13, 12, 1
 FRAMES, FRAME_TICKS = 32, 10
-BLACK, DARK, DEEP, VIOLET, BRIGHT = 0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B
+BLACK, DARK, DEEP, BRIGHT = 0x0F0C18, 0x151026, 0x1B1433, 0x2B195B
 STREAKS = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
-# round the palette's violets, so the specks and streaks aren't all one shade
-SPECK_VIOLETS = [VIOLET, 0x3D2482, 0x52309E, 0x45206E]
+LIGHTER_VIOLETS = [0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
+# several, so the specks and streaks aren't all one shade
+SPECK_VIOLETS = [BRIGHT, LIGHTER_VIOLETS[1], LIGHTER_VIOLETS[2], LIGHTER_VIOLETS[0]]
 
 
 def from_middle(i, k):
@@ -210,7 +211,7 @@ def pool(phase):
             colour = DEEP if arm < .18 else DARK if arm < .42 or arm > .94 else BLACK
             if (x, z) in specks:
                 age = (specks[x, z][0] + phase) % 1
-                colour = specks[x, z][1] if .1 < age < .3 else VIOLET if age < .4 else colour
+                colour = specks[x, z][1] if .1 < age < .3 else LIGHTER_VIOLETS[1] if age < .4 else colour
             row.append(rgb(colour))
         rows.append(row)
     return rows
@@ -222,7 +223,7 @@ def closed():
 
 
 def slot():
-    return [[rgb(BRIGHT if min(x, y, 15 - x, 15 - y) < 2 else BLACK) for x in range(16)] for y in range(16)]
+    return [[rgb(LIGHTER_VIOLETS[2] if min(x, y, 15 - x, 15 - y) < 2 else BLACK) for x in range(16)] for y in range(16)]
 
 
 def main():
@@ -233,7 +234,7 @@ def main():
         'gloam_gullet_pool_closed': closed,
         'gloam_gullet_ripple': lambda: [[rgb(0xFFFFFF)] * 16] * 16,
         **{f'../particle/gloam_pull_{n}': lambda c=c: [[rgb(c)] * 4] * 4
-           for n, c in enumerate([BRIGHT] + STREAKS + SPECK_VIOLETS)},
+           for n, c in enumerate([LIGHTER_VIOLETS[3]] + STREAKS + SPECK_VIOLETS)},
         'gloam_gullet_pool': lambda: [row for n in range(FRAMES) for row in pool(n / FRAMES)]}
     for name, make in made.items():
         out = os.path.join(TEXTURES, name + '.png')

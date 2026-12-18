@@ -3,6 +3,7 @@
   "accept_mirrored": true,
   "key": {
     "O": "minecraft:obsidian",
+    "C": "create_elsewhere:coagulated_gloam",
     "I": "minecraft:netherite_ingot",
     "P": "create:mechanical_pump",
     "T": "create:fluid_tank",
@@ -10,11 +11,11 @@
     "N": "minecraft:nether_star"
   },
   "pattern": [
-    " OOO ",
+    " OCO ",
     "OIPIO",
-    "OTNTO",
+    "CTNTC",
     "OIFIO",
-    " OOO "
+    " OCO "
   ],
   "result": {
     "count": 2,

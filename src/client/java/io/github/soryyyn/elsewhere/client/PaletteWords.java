@@ -16,7 +16,7 @@ import net.minecraft.network.chat.TextColor;
  */
 public final class PaletteWords {
     private static final Pattern WORDS = Pattern.compile("(?i)\\bgloam( gullets?| tethers?| siphons?)?\\b");
-    /** The hue of 2B195B, the lightest violet in palettes/gloam.gpl. */
+    /** The lightest violet in palettes/gloam.gpl. */
     public static final int GLOAM = 0x6A48C4;
     private static final TextColor GLOAM_COLOR = TextColor.fromRgb(GLOAM);
 
