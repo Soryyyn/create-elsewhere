@@ -13,6 +13,12 @@
       }
     ]
   },
+  "item.sampling_syringe.empty": {
+    "subtitle": "create_elsewhere.subtitles.item.sampling_syringe.empty",
+    "sounds": [
+      "create_elsewhere:item/sampling_syringe/empty"
+    ]
+  },
   "block.cloning_chamber.bubble": {
     "subtitle": "create_elsewhere.subtitles.block.cloning_chamber.bubble",
     "sounds": [

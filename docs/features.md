@@ -29,7 +29,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 - **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
-  by"), so neutral mobs take offence. It has a sound of its own, at three pitches (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
+  by"), so neutral mobs take offence. It has a sound of its own, at three pitches, and so has emptying the syringe (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
   samples), its bar too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
   A sampled mob turns into a Gloam copy on the spot, the same as a grown one (see Gloam copies), Coagulated Gloam
   included.

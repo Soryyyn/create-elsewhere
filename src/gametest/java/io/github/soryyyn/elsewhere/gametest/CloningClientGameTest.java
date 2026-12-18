@@ -185,6 +185,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.SAMPLING_SYRINGE_SAMPLE.location());
                 return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
             }), "the poke has a sound at three pitches, with a subtitle");
+            check(context.computeOnClient(mc -> {
+                var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.SAMPLING_SYRINGE_EMPTY.location());
+                return sound != null && sound.getWeight() == 1 && sound.getSubtitle() != null;
+            }), "emptying the syringe has a sound, with a subtitle");
 
             List<Integer> changes = context.computeOnClient(mc -> {
                 List<Integer> counts = new ArrayList<>();
