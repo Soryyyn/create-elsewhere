@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -65,13 +64,13 @@ final class CloningScenes {
             .text("Every copy begins with samples. _Right-click_ a mob with a *Sampling Syringe* to take one")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(15);
-        poke(scene, firstCow, first, 537);
+        poke(scene, firstCow, first);
         scene.idle(85);
 
         scene.overlay().showControls(above(first), Pointing.DOWN, 60).showing(AllIcons.I_MTD_CLOSE).withItem(syringe(1));
         scene.idle(7);
         scene.overlay().showText(90)
-            .text("Each mob gives !only one!. Those you are done with _drip violet_")
+            .text("Each mob gives !only one!, and _turns into Gloam_")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -81,11 +80,11 @@ final class CloningScenes {
         scene.idle(15);
         scene.overlay().showControls(above(second), Pointing.DOWN, 35).rightClick().withItem(syringe(15));
         scene.idle(10);
-        poke(scene, secondCow, second, 322);
+        poke(scene, secondCow, second);
         scene.idle(35);
         scene.overlay().showControls(above(third), Pointing.DOWN, 35).rightClick().withItem(syringe(Cloning.SAMPLES));
         scene.idle(10);
-        poke(scene, thirdCow, third, 277);
+        poke(scene, thirdCow, third);
         scene.idle(50);
 
         scene.world().showSection(util.select().position(chamber), Direction.DOWN);
@@ -292,14 +291,13 @@ final class CloningScenes {
         });
     }
 
-    /** Takes a sample: the cow flinches, and drips violet for {@code ticks} from then on. */
-    private static void poke(CreateSceneBuilder scene, ElementLink<EntityElement> cow, Vec3 at, int ticks) {
+    /** Takes a sample: the cow flinches and turns into Gloam. */
+    private static void poke(CreateSceneBuilder scene, ElementLink<EntityElement> cow, Vec3 at) {
         scene.world().modifyEntity(cow, entity -> {
+            Cloning.markCopy(entity);
             ((LivingEntity) entity).hurtTime = ((LivingEntity) entity).hurtDuration = 10;
             splash(entity.level(), at.add(0, COW_HEIGHT / 2, 0), 12, 0.25);
         });
-        scene.effects().emitParticles(at.add(0, COW_HEIGHT + 0.3, 0), scene.effects().simpleParticleEmitter(
-            new DustParticleOptions(Cloning.GLOAM_VIOLET, 1.4f), new Vec3(0, -0.02, 0)), 0.12f, ticks);
     }
 
     /** Takes 18 ticks: the copy falls over, splats and leaves its loot. One that is really dead Ponder removes at once. */
