@@ -13,6 +13,7 @@ import com.zurrtum.create.content.fluids.pump.PumpBlock;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.foundation.fluid.FluidHelper;
+import com.zurrtum.create.foundation.fluid.FluidTank;
 import com.zurrtum.create.foundation.utility.BlockHelper;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
@@ -128,6 +129,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             testFilterSlot(context, server);
             testPouring(context, server);
             testPumpWithoutReceiver(context, server);
+            testTrickle(context, server);
             testPump(context, server);
             testTurningWhilePumped(context, server);
             testManySenders(context, server);
@@ -642,6 +644,54 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             tune(siphon(s, NEAR), true);
         });
         context.waitTicks(5);
+    }
+
+    /** As little as an Abyssal Pulley gives, a quarter of a millibucket a tick, pumped in and out: all of it arrives. */
+    private void testTrickle(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos source = SENDER.above(2), pulled = FAR.below(2);
+        int before = 1000 * GloamTank.MB, each = 20, times = 60;
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            siphon(s, NEAR).setReceiver(false);
+            for (BlockPos pos : List.of(SENDER, FAR)) {
+                tune(siphon(s, pos), pos == FAR);
+                siphon(s, pos).setFilter(new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM));
+            }
+            for (BlockPos pos : List.of(source, pulled))
+                level.setBlockAndUpdate(pos, AllBlocks.FLUID_TANK.defaultBlockState());
+            droplets(s, pulled).setFluid(new FluidStack(ElsewhereFluids.GLOAM, before));
+            pump(level, SENDER.above(), Direction.DOWN, 256);
+            pump(level, FAR.below(), Direction.DOWN, 256);
+        });
+        context.waitTicks(20);
+
+        // Act
+        for (int i = 0; i < times; i++) {
+            server.runOnServer(s -> droplets(s, source).insert(new FluidStack(ElsewhereFluids.GLOAM, each)));
+            context.waitTicks(1);
+        }
+        context.waitTicks(40);
+
+        // Assert
+        server.runOnServer(s -> {
+            int came = droplets(s, pulled).getFluid().getAmount() - before;
+            check(came == each * times, "every droplet of a trickle arrives: " + came + " of " + each * times + ", left: "
+                + droplets(s, source).getFluid().getAmount() + " before, " + siphon(s, SENDER).tank().getFluid().getAmount()
+                + " and " + siphon(s, FAR).tank().getFluid().getAmount() + " in the Siphons");
+            for (BlockPos pos : List.of(SENDER.above(), source, FAR.below(), pulled))
+                s.overworld().removeBlock(pos, false);
+            siphon(s, FAR).setReceiver(false);
+            for (BlockPos pos : List.of(SENDER, FAR))
+                siphon(s, pos).tank().clearContent();
+            tune(siphon(s, SENDER), false);
+            tune(siphon(s, NEAR), true);
+        });
+        context.waitTicks(5);
+    }
+
+    private static FluidTank droplets(MinecraftServer s, BlockPos pos) {
+        return ((FluidTankBlockEntity) s.overworld().getBlockEntity(pos)).getTankInventory();
     }
 
     /** One pair keeps up with a Mechanical Pump at 256 RPM, and another pump can empty the receiver. */
