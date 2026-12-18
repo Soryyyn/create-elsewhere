@@ -3,12 +3,15 @@ package io.github.soryyyn.elsewhere.tether;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -143,6 +146,11 @@ public class TetherDelivery extends Entity {
 
     void close() {
         entityData.set(CLOSING, true);
+        play(ElsewhereSounds.TETHER_DELIVERY_CLOSE, 0.6f);
+    }
+
+    void play(SoundEvent sound, float volume) {
+        level().playSound(null, getX(), getY(), getZ(), sound, SoundSource.PLAYERS, volume, 1);
     }
 
     boolean isTaken() {
@@ -183,9 +191,13 @@ public class TetherDelivery extends Entity {
             takenAt = tickCount;
         if (isClosing() && closesAt < 0)
             closesAt = tickCount;
-        if (level().isClientSide())
+        if (level().isClientSide()) {
             addSpecks();
-        else if (closesAt >= 0 && tickCount - closesAt > CLOSE_TICKS)
+            return;
+        }
+        if (tickCount == risesAt)
+            play(ElsewhereSounds.TETHER_DELIVERY_RECEIVE, 0.4f);
+        if (closesAt >= 0 && tickCount - closesAt > CLOSE_TICKS)
             discard();
     }
 

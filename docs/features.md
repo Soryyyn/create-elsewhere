@@ -146,7 +146,10 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     package rises out of it, dark and with rings round it, and floats over it. Without a floor within two blocks it
     waits. Right click takes it; after 20 seconds it goes into your inventory by itself, or keeps floating while that
     is full. More packages come out of the same pool, each once the one before is taken. It closes after the last one,
-    and waits up to 3 seconds for those still in a Gloam Gullet. It holds 8 packages at most. A package
+    and waits up to 3 seconds for those still in a Gloam Gullet. Opening and closing each have a sound of their own, and
+    a package rising out plays the Gullet's receiving sound (`ElsewhereSounds`). Taking one plays the closing sound,
+    higher, and adding a Gullet's link the opening one. While a package waits to be taken the pool hums, a quiet
+    loop (`TetherPoolSound`). It holds 8 packages at most. A package
     stays yours over a logout, a death, a change of dimension and a restart of the server. Numbers:
     `ElsewhereConfig.TETHER_*`.
   - **Order screen:** use the Tether in the air. It shows the stock of every Create stock network that has a packager with

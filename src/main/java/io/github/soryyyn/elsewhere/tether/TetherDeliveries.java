@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.siphon.SiphonDirectory;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,7 +23,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -189,11 +189,8 @@ public class TetherDeliveries extends SavedData {
             if (pool.distanceToSqr(player) > TOO_FAR_FOR_NEXT * TOO_FAR_FOR_NEXT
                 || first == null && (pool.emptyFor() > MORE_TICKS || !isMoreComing(server, player)))
                 pool.close();
-            else if (first != null) {
+            else if (first != null)
                 pool.bring(first.box);
-                player.level().playSound(null, pool.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS,
-                    0.15f, 0.7f);
-            }
         }
         if (first != null && first.age >= ElsewhereConfig.TETHER_WAIT_TICKS && first.age % RETRY_TICKS == 0
             && (pool == null || !pool.isTaken() && pool.floatingFor() >= SEEN_TICKS))
@@ -221,8 +218,7 @@ public class TetherDeliveries extends SavedData {
         TetherDelivery pool = new TetherDelivery(player, place, box);
         pools.put(player.getUUID(), pool);
         player.level().addFreshEntity(pool);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS,
-            0.6f, 0.6f);
+        pool.play(ElsewhereSounds.TETHER_DELIVERY_OPEN, 0.6f);
         return pool;
     }
 
@@ -246,7 +242,8 @@ public class TetherDeliveries extends SavedData {
         TetherDelivery pool = pools.get(player.getUUID());
         if (pool != null)
             pool.take();
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
+        player.level().playSound(null, player.blockPosition(), ElsewhereSounds.TETHER_DELIVERY_TAKE, SoundSource.PLAYERS,
+            0.4f, 1.2f);
         return true;
     }
 

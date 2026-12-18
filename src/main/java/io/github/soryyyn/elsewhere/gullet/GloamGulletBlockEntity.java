@@ -33,7 +33,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -672,7 +671,7 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
         if (held.is(AllItems.WRENCH))
             return InteractionResult.PASS;
         if (GloamTetherItem.link(held, channel())) {
-            level.playSound(player, center(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.8f, 0.8f);
+            level.playSound(player, center(), ElsewhereSounds.GLOAM_TETHER_LINK, SoundSource.PLAYERS, 0.8f, 1);
             return InteractionResult.SUCCESS;
         }
         if (active || !GloamTank.holdsBucket(held))

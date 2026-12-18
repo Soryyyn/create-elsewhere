@@ -272,5 +272,11 @@
   "create_elsewhere.subtitles.block.gloam_gullet.land": "Package lands in Gloam Gullet",
   "create_elsewhere.subtitles.block.gloam_gullet.send": "Gloam Gullet sends a package",
   "create_elsewhere.subtitles.block.gloam_gullet.receive": "Gloam Gullet receives a package",
-  "create_elsewhere.subtitles.block.gloam_siphon.close": "Gloam Siphon closes"
+  "create_elsewhere.subtitles.block.gloam_siphon.close": "Gloam Siphon closes",
+  "create_elsewhere.subtitles.entity.tether_delivery.open": "Gloam Tether opens a pool",
+  "create_elsewhere.subtitles.entity.tether_delivery.close": "Gloam Tether's pool closes",
+  "create_elsewhere.subtitles.entity.tether_delivery.receive": "Gloam Tether brings a package",
+  "create_elsewhere.subtitles.entity.tether_delivery.take": "Package taken",
+  "create_elsewhere.subtitles.entity.tether_delivery.wait": "Gloam Tether's pool hums",
+  "create_elsewhere.subtitles.item.gloam_tether.link": "Gloam Tether linked"
 }
