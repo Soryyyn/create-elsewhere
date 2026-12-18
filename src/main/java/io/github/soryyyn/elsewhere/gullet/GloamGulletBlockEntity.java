@@ -14,6 +14,7 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
 import io.github.soryyyn.elsewhere.tether.PlayerAddress;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
@@ -255,8 +256,10 @@ public class GloamGulletBlockEntity extends SmartBlockEntity implements Extended
             if (state.is(ElsewhereBlocks.GLOAM_GULLET_EDGE) || part.from(center).equals(worldPosition))
                 level.setBlock(part.from(center), state.setValue(GloamGulletBlock.OPEN, open), Block.UPDATE_CLIENTS);
         }
-        level.playSound(null, center, open ? SoundEvents.RESPAWN_ANCHOR_CHARGE : SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
-            SoundSource.BLOCKS, 0.7f, 0.6f);
+        if (open)
+            level.playSound(null, center, ElsewhereSounds.GLOAM_GULLET_OPEN, SoundSource.BLOCKS, 1, 1);
+        else
+            level.playSound(null, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 0.7f, 0.6f);
     }
 
     private boolean hasSignal() {

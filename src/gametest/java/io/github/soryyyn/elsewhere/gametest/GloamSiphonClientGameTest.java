@@ -26,6 +26,7 @@ import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity.Status;
@@ -395,6 +396,10 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         server.runOnServer(s -> check(siphon(s, SENDER).status() == Status.IDLE, "and it opens again after it"));
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_SIPHON_OPEN.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Siphon opens with one of three sounds, with a subtitle");
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {

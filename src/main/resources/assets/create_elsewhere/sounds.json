@@ -10,5 +10,21 @@
     "sounds": [
       "create_elsewhere:block/cloning_chamber/burst"
     ]
+  },
+  "block.gloam_gullet.open": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.open",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/open_1",
+      "create_elsewhere:block/gloam_gullet/open_2",
+      "create_elsewhere:block/gloam_gullet/open_3"
+    ]
+  },
+  "block.gloam_siphon.open": {
+    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.open",
+    "sounds": [
+      "create_elsewhere:block/gloam_gullet/open_1",
+      "create_elsewhere:block/gloam_gullet/open_2",
+      "create_elsewhere:block/gloam_gullet/open_3"
+    ]
   }
 }

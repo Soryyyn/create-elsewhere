@@ -32,6 +32,7 @@ import io.github.soryyyn.elsewhere.gullet.GulletPart;
 import io.github.soryyyn.elsewhere.gullet.GulletSplit;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -409,6 +410,10 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         server.runOnServer(s -> check(gullet(s, SENDER).status() == Status.IDLE, "it opens again without the signal"));
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.GLOAM_GULLET_OPEN.location());
+            return sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null;
+        }), "a Gloam Gullet opens with one of three sounds, with a subtitle");
     }
 
     private void testSharing(ClientGameTestContext context, TestServerContext server) {
