@@ -94,6 +94,25 @@ loom {
     }
 }
 
+// run/ is not in git, so a new worktree has no settings or worlds. Its first runClient copies them from the main
+// checkout. A worktree that has worlds keeps its own: delete its run/saves to copy again.
+def gitFile = file(".git")
+if (gitFile.isFile()) { // a folder in the main checkout
+    // "gitdir: <main checkout>/.git/worktrees/<name>"
+    def mainCheckout = file(gitFile.text.trim() - "gitdir: ").parentFile.parentFile.parentFile
+    def copyPlayData = tasks.register("copyPlayData", Copy) {
+        from(new File(mainCheckout, "run")) {
+            include "options.txt", "config/**", "saves/**"
+            exclude "**/session.lock"
+        }
+        into "run"
+        def saves = file("run/saves")
+        onlyIf("the worktree has no worlds yet") { !saves.exists() }
+        doNotTrackState("the game changes these files")
+    }
+    tasks.named("runClient") { dependsOn copyPlayData }
+}
+
 // Entity models as the game builds and poses them, for tools/entity_preview.py: runs Minecraft's model code (layer
 // definitions, setupAnim) without starting the game. bash gradlew -q exportEntityModel --args="--list"
 tasks.register("exportEntityModel", JavaExec) {
