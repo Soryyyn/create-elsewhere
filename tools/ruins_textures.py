@@ -3,7 +3,7 @@
 - Fallstone: vanilla textures with their brightness mapped onto the Ruins' greys. Plain stone from tuff, bricks from End
   stone bricks (also with cracks drawn in), tiles from deepslate tiles, the pillar from the quartz pillar. The chiseled one
   has a cogwheel cut into it.
-- glyphs.png: 16 square glyphs, drawn over Glyph Fallstone (GlyphFallstoneRenderer).
+- glyphs.png: 16 square glyphs, drawn over Glyph Fallstone (GlyphRenderer).
 - Voidglass from far away: black with stars. Near, the game draws it (VoidglassRenderer). As an item its edges are split
   into cyan and red.
 - Flickerturf, Flickergrass and Risevine: vanilla's grass and twisting vines in greys with some rows shifted sideways,

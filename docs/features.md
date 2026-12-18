@@ -1,7 +1,8 @@
 # Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly) around **Gloam**, a dark matter from the void under the End. **Gloam Gullets**
-send packages to any dimension and to players, and **Cloning Chambers** grow copies of mobs.
+send packages to any dimension and to players, **Cloning Chambers** grow copies of mobs, and **the Ruins** are a biome of
+the End.
 
 All Rights Reserved. The models and textures in here are placeholders.
 
@@ -214,7 +215,52 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   moves are replaced by the speed they hold, and what changes it between two ticks counts.
 - Pressed in a basin, without heat: 4 Coagulated Gloam and a magma cream give 4.
 
+## The Ruins
+
+A biome of the End's outer islands: a city that fell up into the sky, and still does.
+
+- **Where.** On about a fifth of the outer islands, from their middle to their edge, never on the main island
+  (`TheRuins`). `/locate biome create_elsewhere:the_ruins` finds it. No chorus plants or End cities generate in it, and
+  only endermen spawn.
+- **Ground.** Flickerturf on Fallstone, with bare Fallstone in patches and End stone further down. Meadows of
+  Flickergrass and patches of Risevine grow on it. Their colour depends on the place: indigo, teal and green, with thin
+  lines of lime (`FlickerColours`). Islets with their own turf hang in the sky.
+- **Sky.** Stars, nebulas and constellations of cogwheels. It fades in over the End's sky at the biome's border.
+- **Small ruins.** Pillars, walls, arches, stones with glyphs, cogwheels, floors and stairs, up to one in a chunk.
+- **Big ruins.** One in 7x7 chunks at most, and only where all of it fits in the biome. Each is drawn whole, then its top
+  is broken into pieces that hang higher the further up they were (`Blueprint`). `/locate structure` finds them:
+  - `create_elsewhere:fallen_well`: a round tower with an Upwell at its bottom. The current goes up to a floating island
+    with a chest.
+  - `create_elsewhere:star_gate`: a stepped temple with a window of Voidglass and a chest in a chamber underneath.
+  - `create_elsewhere:hanging_aqueduct`: a row of arches with Gloam in its channel, which a bucket or a pump can take.
+  - `create_elsewhere:giant_cog`: a cogwheel of Fallstone, half sunk into the ground.
+- **Loot.** A chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
+  Mechanism, and blocks of the Ruins.
+
+Its blocks:
+
+- **Fallstone.** A dark grey stone. Bricks, Cracked Bricks, Tiles, Pillar, Chiseled and Glyph Fallstone are made from it
+  by hand or in a stonecutter, Cracked Bricks in a furnace, Glyph Fallstone only in a stonecutter. Plain Fallstone and its
+  bricks have stairs, slabs and walls, the tiles stairs and slabs.
+- **Glyph Fallstone.** One of 16 glyphs on each side. They are dim from 13 blocks away and bright within 3.
+- **Fraying Fallstone Bricks.** Their upper half comes apart into cubes, and crumbs rise off them.
+- **Drifting Rubble.** Pieces of brick that hang in the air, turning. The biggest can be stood on. 7 Fallstone around a
+  Coagulated Gloam give 8.
+- **Voidglass.** A window to stars that aren't there. Blocks next to each other are one window, with a cyan and red edge
+  round all of it. Like glass, it only drops with Silk Touch.
+- **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
+  players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. There is
+  no recipe: it is only found in fallen wells, and can be taken with a pickaxe.
+- **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone, and Fallstone Bricks into Fraying Fallstone
+  Bricks. 25 mB turn glass into Voidglass, and Fallstone into Flickerturf.
+
 ## Replacing the placeholder art
+
+- The Ruins: the textures in `textures/block/` and `textures/particle/` come from `tools/ruins_textures.py`, which lists
+  them at its top and keeps repainted ones. The grass, vines and turf are grey, and the game colours them. Block models,
+  blockstates, recipes and loot tables come from `tools/ruins_data.py`, which writes over them. The sky, the stars in
+  Voidglass and the Upwell's current are shaders in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
+  `palettes/ruins.gpl`.
 
 - Blockbench projects of the blocks, with their textures, are in `models/` (see its README).
 - Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders
