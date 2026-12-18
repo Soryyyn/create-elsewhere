@@ -39,7 +39,6 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereCreativeTab.register();
         ElsewhereTransfers.register();
         ElsewhereParticleTypes.register();
-        BlockStressValues.IMPACTS.register(ElsewhereBlocks.CLONING_CHAMBER, () -> 2.0);
         BlockStressValues.IMPACTS.register(ElsewhereBlocks.ABYSSAL_PULLEY, () -> 16.0);
         io.github.soryyyn.elsewhere.gloam.Cloning.register();
         ElsewherePackets.register();

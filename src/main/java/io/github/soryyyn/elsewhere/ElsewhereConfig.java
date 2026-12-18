@@ -1,7 +1,10 @@
 package io.github.soryyyn.elsewhere;
 
-/** Numbers of the Abyssal Pulley, Gloam Gullets and the Gloam Tether. Fixed for now; meant to become a server config. */
+/** Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets and the Gloam Tether. Fixed for now; meant to become a server config. */
 public final class ElsewhereConfig {
+    /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
+    public static final int CHAMBER_BATCH_TICKS = 200;
+
     /** Gloam an Abyssal Pulley draws from the void each second, turning at {@link #ABYSSAL_PULLEY_FULL_RPM}... */
     public static final int ABYSSAL_PULLEY_MB_PER_SECOND = 5;
     /** ...and less in proportion when slower. */

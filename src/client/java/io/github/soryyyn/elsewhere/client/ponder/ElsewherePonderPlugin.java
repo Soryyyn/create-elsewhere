@@ -46,8 +46,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.GLOAM_TETHER)
             .add(ElsewhereItems.GLOAM_GULLET);
-        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY);
-        items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(ElsewhereItems.CLONING_CHAMBER);
+        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY)
+            .add(ElsewhereItems.CLONING_CHAMBER);
     }
 
     private static Identifier id(ItemLike item) {
