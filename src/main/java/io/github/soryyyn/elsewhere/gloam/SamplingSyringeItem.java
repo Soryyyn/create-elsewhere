@@ -2,11 +2,11 @@ package io.github.soryyyn.elsewhere.gloam;
 
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -102,8 +102,8 @@ public class SamplingSyringeItem extends Item {
         stack.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(mob.getType(), count));
         player.sendOverlayMessage(Component.translatable("create_elsewhere.sampling.sampled", name, count,
             Cloning.SAMPLES));
-        server.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SLIME_SQUISH_SMALL,
-            SoundSource.PLAYERS, 0.8f, 1.4f);
+        server.playSound(null, mob.getX(), mob.getY(), mob.getZ(), ElsewhereSounds.SAMPLING_SYRINGE_SAMPLE,
+            SoundSource.PLAYERS, 0.8f, 1);
         server.sendParticles(ElsewhereParticleTypes.GLOAM_BIT, mob.getX(), mob.getY(0.5), mob.getZ(), 12, 0.2, 0.3, 0.2, 0.05);
         mob.hurtServer(server, Cloning.poke(server, player), Cloning.POKE_DAMAGE);
         return InteractionResult.SUCCESS;

@@ -154,7 +154,7 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
         progress = 0;
         batch = 0;
         syringe.remove(ElsewhereDataComponents.CLONE_SAMPLES);
-        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 1, 0.8f);
+        level.playSound(null, worldPosition, ElsewhereSounds.SAMPLING_SYRINGE_EMPTY, SoundSource.BLOCKS, 1, 1);
         setChanged();
         sendData();
         return InteractionResult.SUCCESS;
