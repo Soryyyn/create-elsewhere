@@ -51,10 +51,10 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     public static final int RANGE = 4;
     /**
      * Where the gloam inside sits, in blocks: it falls upward, so it hangs from its top ({@code GLOAM_TOP}) and its
-     * surface goes down to {@code GLOAM_TOP - GLOAM_DEPTH} when full.
+     * surface goes down to {@code GLOAM_TOP - GLOAM_DEPTH} when full, just above the glass floor at 1/16.
      */
     public static final float GLOAM_TOP = 15 / 16f;
-    public static final float GLOAM_DEPTH = 14 / 16f;
+    public static final float GLOAM_DEPTH = 13.9f / 16f;
     public static final int BUBBLE_TICKS = 40;
     /** The burst sound starts this long before the copies come out, so that its hit lands with them. */
     private static final int BURST_SOUND_LEAD = 10;
@@ -66,8 +66,6 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
         .mapToObj(color -> new DustParticleOptions(color, 1.6f)).toArray(DustParticleOptions[]::new);
     /** Sends the gloam level at most this often while it is piped in. */
     private static final int SYNC_TICKS = 8;
-    /** How long the client keeps the pouring stream after the gloam last rose. */
-    private static final int POUR_TICKS = SYNC_TICKS + 4;
 
     /** What it is doing, for the goggles and the client's bubbling gloam. */
     public enum Status {
@@ -88,9 +86,8 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     /** Client: the gloam level drawn (0..1), last tick's and this tick's, easing after the synced amount. */
     private float shownBefore;
     private float shown;
-    private int pouring;
-    /** Client: the gloam last tick, to see it rise (-1: not seen yet). */
-    private int lastMillibuckets = -1;
+    /** Client: whether the level was drawn before: the first time it is there at once. */
+    private boolean levelSeen;
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.CLONING_CHAMBER, pos, state);
@@ -140,11 +137,6 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     public int comparatorOutput() {
         int mb = tank.millibuckets();
         return mb <= 0 ? 0 : 1 + mb * 14 / CAPACITY_MB;
-    }
-
-    /** Client: whether gloam is rising in from below right now. */
-    public boolean pouring() {
-        return pouring > 0;
     }
 
     /** A full Sampling Syringe sets the mob and is emptied. */
@@ -250,15 +242,10 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     }
 
     private void clientTick() {
-        int mb = tank.millibuckets();
-        float target = (float) mb / CAPACITY_MB;
-        if (lastMillibuckets < 0)
+        float target = (float) tank.millibuckets() / CAPACITY_MB;
+        if (!levelSeen)
             shown = target;
-        else if (mb > lastMillibuckets)
-            pouring = POUR_TICKS;
-        else if (pouring > 0)
-            pouring--;
-        lastMillibuckets = mb;
+        levelSeen = true;
         shownBefore = shown;
         shown += (target - shown) * 0.25f;
         if (Math.abs(target - shown) < 0.001f)

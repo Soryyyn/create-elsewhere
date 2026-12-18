@@ -164,7 +164,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
   the syringe). Pipe Gloam in from the top (only the top takes it, and shows the opening of a pipe; 2000 mB tank, 250 mB a copy); it
   needs no rotation. Like a spawner it lets copies out in batches, 3 to 6 at random: a batch takes 10 seconds
-  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Gloam (750 to 1500 mB) in the tank first. The Gloam shows inside at its level, with a stream pouring in from the top while it is piped in. When a batch
+  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Gloam (750 to 1500 mB) in the tank first. The Gloam shows inside
+  at its level, hanging from the top, and grows down as it is piped in. When a batch
   is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts, each with a sound of its own (`ElsewhereSounds`): Gloam puffs and splashes out
   all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
@@ -231,11 +232,12 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
   Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
-- Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now) and
-  `cloning_chamber_top.png` (the same cage round the open end of a fluid pipe, from Create's `pipes.png`). Gloam
+- Cloning Chamber: `models/block/cloning_chamber.json` and its one texture, `textures/block/cloning_chamber.png`
+  (64x64), from `models/blocks/cloning_chamber/`. A dark frame with glass on the sides and underneath, and the opening of
+  a pipe on top. The game draws the Gloam in it, 12 px wide, from y 15 down to 1. Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam
-  pixel is a pixel of the mob (dark, nearly opaque). Placeholders from
-  `tools/cloning_textures.py`, which keeps repainted ones. Gloam: `textures/block/gloam_still.png`
+  pixel is a pixel of the mob (dark, nearly opaque). A placeholder from
+  `tools/cloning_textures.py`, which keeps a repainted one. Gloam: `textures/block/gloam_still.png`
   (38 frames of 16x16) and `gloam_flow.png` (32 frames of 32x32), 6 ticks a frame and interpolated, each with variants
   `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
   (`GloamFluidRenderHandler`), tanks and machines only the first. They are
