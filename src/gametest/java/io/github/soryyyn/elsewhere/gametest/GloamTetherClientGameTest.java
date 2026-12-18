@@ -374,6 +374,10 @@ public class GloamTetherClientGameTest implements FabricClientGameTest {
             .map(event -> mc.getSoundManager().getSoundEvent(event.location()))
             .allMatch(sound -> sound != null && sound.getWeight() == 3 && sound.getSubtitle() != null)),
             "the pool opening, closing and bringing a package, taking it and linking each have a sound at three pitches, with a subtitle");
+        check(context.computeOnClient(mc -> {
+            var sound = mc.getSoundManager().getSoundEvent(ElsewhereSounds.TETHER_DELIVERY_WAIT.location());
+            return sound != null && sound.getWeight() == 1 && sound.getSubtitle() != null;
+        }), "the pool hums while a package waits, with a subtitle");
     }
 
     /** Three packages in a row: they come out of one pool, each once the one before is taken. */

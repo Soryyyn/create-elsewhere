@@ -166,5 +166,11 @@
         "pitch": 1.02
       }
     ]
+  },
+  "entity.tether_delivery.wait": {
+    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.wait",
+    "sounds": [
+      "create_elsewhere:entity/tether_delivery/wait"
+    ]
   }
 }

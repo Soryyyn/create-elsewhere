@@ -277,5 +277,6 @@
   "create_elsewhere.subtitles.entity.tether_delivery.close": "Gloam Tether's pool closes",
   "create_elsewhere.subtitles.entity.tether_delivery.receive": "Gloam Tether brings a package",
   "create_elsewhere.subtitles.entity.tether_delivery.take": "Package taken",
+  "create_elsewhere.subtitles.entity.tether_delivery.wait": "Gloam Tether's pool hums",
   "create_elsewhere.subtitles.item.gloam_tether.link": "Gloam Tether linked"
 }

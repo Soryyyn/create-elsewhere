@@ -13,6 +13,7 @@ import io.github.soryyyn.elsewhere.client.siphon.SiphonFilterSlot;
 import io.github.soryyyn.elsewhere.client.siphon.SiphonScreen;
 import io.github.soryyyn.elsewhere.client.tether.TetherDeliveryRenderer;
 import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
+import io.github.soryyyn.elsewhere.client.tether.TetherPoolSound;
 import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
@@ -108,5 +109,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.client.particle.GloamMoteParticle.Provider::new);
         io.github.soryyyn.elsewhere.client.drift.GloamView.register();
         EntityRenderers.register(ElsewhereEntityTypes.TETHER_DELIVERY, TetherDeliveryRenderer::new);
+        TetherPoolSound.register();
     }
 }

@@ -30,6 +30,8 @@ public final class ElsewhereSounds {
     public static final SoundEvent TETHER_DELIVERY_RECEIVE = register("entity.tether_delivery.receive");
     /** A player taking the package: the closing sound, played higher. */
     public static final SoundEvent TETHER_DELIVERY_TAKE = register("entity.tether_delivery.take");
+    /** The pool while a package waits to be taken: a loop of 6 seconds that swells every 3. */
+    public static final SoundEvent TETHER_DELIVERY_WAIT = register("entity.tether_delivery.wait");
     /** A Gloam Tether taking over the link of a Gullet: the sound of its pool opening. */
     public static final SoundEvent GLOAM_TETHER_LINK = register("item.gloam_tether.link");
 
