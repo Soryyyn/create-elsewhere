@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere;
 
-/** Numbers of the Abyssal Pulley, Gloam Gullets and the Gloam Tether. Fixed for now; meant to become a server config. */
+/** Numbers of the Abyssal Pulley, Gloam Gullets, the Gloam Tether and the Block of Gloam. Fixed for now; meant to become a server config. */
 public final class ElsewhereConfig {
     /** Gloam an Abyssal Pulley draws from the void each second, turning at {@link #ABYSSAL_PULLEY_FULL_RPM}... */
     public static final int ABYSSAL_PULLEY_MB_PER_SECOND = 5;
@@ -24,6 +24,9 @@ public final class ElsewhereConfig {
     public static final int TETHER_WAIT_TICKS = 400;
     /** How many packages a player's pool holds at most, the floating one too; more wait in their Gloam Gullets. */
     public static final int TETHER_MAX_PACKAGES = 8;
+
+    /** What is slower moves this fast through a Block of Gloam, in blocks a tick: about a walk. */
+    public static final double GLOAM_BLOCK_MIN_SPEED = 0.2;
 
     private ElsewhereConfig() {
     }

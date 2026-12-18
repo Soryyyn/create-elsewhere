@@ -14,6 +14,7 @@
       "io.github.soryyyn.elsewhere.gametest.GloamGulletClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamTetherClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamFallsUpClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.BlockOfGloamClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.JeiClientGameTest"

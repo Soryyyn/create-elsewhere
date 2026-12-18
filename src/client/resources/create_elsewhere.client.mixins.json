@@ -15,7 +15,11 @@
     "CreativeBannerScreenMixin",
     "CreativeBannerPickerMixin",
     "FluidTankRendererGloamMixin",
-    "SpoutRendererGloamMixin"
+    "SpoutRendererGloamMixin",
+    "ClientLevelDriftMixin",
+    "FogRendererDriftMixin",
+    "GameRendererDriftMixin",
+    "ScreenEffectRendererDriftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,16 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    "create_elsewhere:coagulated_gloam",
+    "create_elsewhere:coagulated_gloam",
+    "create_elsewhere:coagulated_gloam",
+    "create_elsewhere:coagulated_gloam",
+    "minecraft:magma_cream"
+  ],
+  "results": [
+    {
+      "count": 4,
+      "id": "create_elsewhere:gloam_block"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.drift.BlockOfGloam;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import java.util.function.Function;
+import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
 
 public final class ElsewhereBlocks {
     private ElsewhereBlocks() {
@@ -43,6 +46,21 @@ public final class ElsewhereBlocks {
     public static final GloamGulletEdgeBlock GLOAM_GULLET_EDGE = register("gloam_gullet_edge", GloamGulletEdgeBlock::new,
         gullet().noLootTable());
 
+    /** Everything flies through it and keeps its speed. */
+    public static final BlockOfGloam BLOCK_OF_GLOAM = register("gloam_block", BlockOfGloam::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.WOOL)
+            // who flies inside mines at a fifth of the speed
+            .strength(0.1F)
+            .noCollision()
+            // without a collision shape rain would fall through it
+            .forceSolidOn()
+            .isValidSpawn((state, level, pos, type) -> false)
+            .isRedstoneConductor((state, level, pos) -> false)
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos, box) -> false));
+
     private static BlockBehaviour.Properties gullet() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
@@ -56,6 +74,8 @@ public final class ElsewhereBlocks {
     }
 
     public static void register() {
+        // not POWDER_SNOW: mobs still walk over that, and would drop in
+        LandPathTypeRegistry.register(BLOCK_OF_GLOAM, PathType.DAMAGING, null);
     }
 
     private static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,
