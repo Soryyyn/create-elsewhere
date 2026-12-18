@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
+import io.github.soryyyn.elsewhere.siphon.SiphonSettings;
 import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -28,6 +29,12 @@ public final class ElsewhereDataComponents {
         DataComponentType.<net.minecraft.world.entity.EntityType<?>>builder()
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
+
+    /** What another Gloam Siphon is set to, for the next one that is placed. */
+    public static final DataComponentType<SiphonSettings> SIPHON_SETTINGS = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("siphon_settings"),
+        DataComponentType.<SiphonSettings>builder().persistent(SiphonSettings.CODEC)
+            .networkSynchronized(SiphonSettings.STREAM_CODEC).build());
 
     private ElsewhereDataComponents() {
     }

@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 /** What a gullet draws with: its own shaders are in {@code shaders/core}. */
-final class GloamRenderTypes {
+public final class GloamRenderTypes {
     private static final Identifier PACKAGE_SHADER = CreateElsewhere.asResource("core/gloam_package");
     private static final Identifier GLOW_SHADER = CreateElsewhere.asResource("core/gloam_glow");
 
@@ -54,7 +54,7 @@ final class GloamRenderTypes {
     static final RenderType LIGHT = RenderType.create("create_elsewhere_gloam_glow",
         RenderSetup.builder(GLOW).setOitPipelines(OIT_GLOW).sortOnUpload().createRenderSetup());
     /** White, for colours of its own. */
-    static final RenderType PLAIN =
+    public static final RenderType PLAIN =
         RenderTypes.entityCutout(CreateElsewhere.asResource("textures/block/gloam_gullet_ripple.png"));
 
     private GloamRenderTypes() {

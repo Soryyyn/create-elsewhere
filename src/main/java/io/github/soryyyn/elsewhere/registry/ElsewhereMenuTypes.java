@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GulletMenu;
+import io.github.soryyyn.elsewhere.siphon.SiphonMenu;
 import io.github.soryyyn.elsewhere.tether.TetherLinksMenu;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,10 @@ public final class ElsewhereMenuTypes {
     /** A Gloam Gullet's screen; the client gets its front's position with it. */
     public static final ExtendedMenuType<GulletMenu, BlockPos> GLOAM_GULLET = Registry.register(BuiltInRegistries.MENU,
         CreateElsewhere.asResource("gloam_gullet"), new ExtendedMenuType<>(GulletMenu::new, BlockPos.STREAM_CODEC));
+
+    /** A Gloam Siphon's screen; the client gets its position with it. */
+    public static final ExtendedMenuType<SiphonMenu, BlockPos> GLOAM_SIPHON = Registry.register(BuiltInRegistries.MENU,
+        CreateElsewhere.asResource("gloam_siphon"), new ExtendedMenuType<>(SiphonMenu::new, BlockPos.STREAM_CODEC));
 
     /** A Gloam Tether's links page. */
     public static final MenuType<TetherLinksMenu> TETHER_LINKS = Registry.register(BuiltInRegistries.MENU,
