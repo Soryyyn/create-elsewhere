@@ -219,16 +219,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 look(player(s), new Vec3(CHAMBER.getX() + 1.4, CHAMBER.getY() - 0.75, CHAMBER.getZ() + 1.7),
                     Vec3.atCenterOf(CHAMBER).add(0, -0.1, 0));
             });
-            // filmed: 1000 mB poured in from the top, 100 mB every 4 ticks
-            boolean pouringSeen = false;
+            float growing = 0;
             for (int i = 0; i < 48; i++) {
                 if (i % 4 == 0 && i < 40)
                     server.runOnServer(s -> chamber(s).tank().fill(100));
                 if (i == 21)
-                    pouringSeen = context.computeOnClient(mc -> clientChamber(mc).pouring());
-                context.takeScreenshot(String.format("cloning_pour_%03d", i));
+                    growing = context.computeOnClient(mc -> clientChamber(mc).gloamLevel(1));
+                context.takeScreenshot(String.format("cloning_fill_%03d", i));
             }
-            check(pouringSeen, "gloam pours in from the top while it is piped in");
+            check(growing > 0.05f && growing < 0.45f, "the gloam grows while it is piped in: " + growing);
             check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
             check(server.computeOnServer(s -> s.overworld().getBlockState(CHAMBER).getAnalogOutputSignal(s.overworld(),
                 CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
@@ -241,8 +240,8 @@ public class CloningClientGameTest implements FabricClientGameTest {
             check(server.computeOnServer(s -> chamber(s).secondsLeft() > 0 && chamber(s).secondsLeft() <= 10),
                 "goggles can tell the seconds left");
             context.waitTicks(30);
-            check(context.computeOnClient(mc -> !clientChamber(mc).pouring()
-                && Math.abs(clientChamber(mc).gloamLevel(1) - 0.75f) < 0.01f), "the gloam shows three quarters, still");
+            check(context.computeOnClient(mc -> Math.abs(clientChamber(mc).gloamLevel(1) - 0.75f) < 0.01f),
+                "the gloam shows three quarters");
             int batch = server.computeOnServer(s -> chamber(s).batch());
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
                 "a grown batch bubbles first");
