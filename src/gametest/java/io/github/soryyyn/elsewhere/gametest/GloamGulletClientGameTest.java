@@ -15,6 +15,7 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
+import com.zurrtum.create.foundation.utility.BlockHelper;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
@@ -73,6 +74,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -123,6 +125,7 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
 
             testPreview(context, server);
             testPlacing(context, server);
+            testPrinting(context, server);
 
             server.runOnServer(s -> {
                 for (BlockPos pos : List.of(SENDER, NEAR, FAR))
@@ -258,6 +261,56 @@ public class GloamGulletClientGameTest implements FabricClientGameTest {
             BlockPos center = turnedCenter(rotation);
             server.runCommand("fill " + at(center.offset(-1, 0, -1)) + " " + at(center.offset(1, 0, 1)) + " minecraft:air");
         }
+    }
+
+    /** A Gullet printed from a schematic of an open one has no Gloam, and looks like it. */
+    private void testPrinting(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos center = SPARE.north(), whole = turnedCenter(Rotation.NONE), front = turnedCenter(Rotation.CLOCKWISE_180);
+        server.runOnServer(s -> place(s.overworld(), SPARE));
+        context.waitTicks(4);
+        server.runOnServer(s -> gullet(s, SPARE).activate());
+        context.waitTicks(4);
+        server.runOnServer(s -> check(open(s, center) == 9, "the Gullet to print is open: " + open(s, center) + " of 9"));
+        // Act
+        server.runOnServer(s -> {
+            for (GulletPart part : GulletPart.values())
+                print(s.overworld(), part.from(center), part.from(whole));
+            // a Schematicannon skips the edges, as they have no item
+            print(s.overworld(), SPARE, front.south());
+        });
+        context.waitTicks(10);
+        // Assert
+        server.runOnServer(s -> {
+            for (BlockPos printed : List.of(whole, front)) {
+                String how = printed.equals(whole) ? "printed whole" : "printed by its front";
+                check(isWhole(s, printed), "a Gullet " + how + " is whole");
+                check(open(s, printed) == 0, "and looks closed: " + open(s, printed) + " of 9 open");
+                check(!gullet(s, printed.south()).isActive(), "and has no Gloam");
+                gullet(s, printed.south()).activate();
+            }
+        });
+        context.waitTicks(4);
+        server.runOnServer(s -> {
+            for (BlockPos printed : List.of(whole, front)) {
+                check(open(s, printed) == 9, "Gloam opens it: " + open(s, printed) + " of 9");
+                s.overworld().destroyBlock(printed.south(), false);
+            }
+            s.overworld().destroyBlock(SPARE, false);
+        });
+        context.waitTicks(3);
+    }
+
+    private static void print(ServerLevel level, BlockPos from, BlockPos to) {
+        BlockState state = level.getBlockState(from);
+        BlockHelper.placeSchematicBlock(level, state, to, null,
+            BlockHelper.prepareBlockEntityData(level, state, level.getBlockEntity(from)));
+    }
+
+    /** How many of the nine blocks round {@code center} look open. */
+    private static long open(MinecraftServer s, BlockPos center) {
+        return Stream.of(GulletPart.values()).map(part -> s.overworld().getBlockState(part.from(center)))
+            .filter(state -> state.getValueOrElse(GloamGulletBlock.OPEN, false)).count();
     }
 
     private static BlockPos turnedCenter(Rotation rotation) {

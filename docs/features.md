@@ -63,7 +63,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Gloam Gullet.** A square pool over 3x3 blocks that sends packages to other Gullets, in any dimension. One item puts all
   nine blocks down; its front faces you. Breaking any block breaks them all.
   A Bucket of Gloam on any of its blocks opens it, for good: it needs no more Gloam and no rotation.
-  A redstone signal closes it while it lasts. Broken, the Gloam is lost.
+  A redstone signal closes it while it lasts. Broken, the Gloam is lost. Printed from a schematic, it is closed and has none.
   A click opens its screen, as with a Frogport: the address, the two items it is linked by, the mode (send, receive or
   both), who gets the packages (round robin, random or nearest first, its own dimension first), what waits and what
   arrived. Packages can be taken out of there, and put in to be sent.
