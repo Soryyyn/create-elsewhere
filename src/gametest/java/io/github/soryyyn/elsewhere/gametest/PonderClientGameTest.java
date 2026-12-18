@@ -55,6 +55,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
     static {
         SCREENS.put(ElsewhereItems.GLOAM_GULLET, 6);
         SCREENS.put(ElsewhereItems.ABYSSAL_PULLEY, 1);
+        SCREENS.put(ElsewhereItems.CLONING_CHAMBER, 3);
+        SCREENS.put(ElsewhereItems.SAMPLING_SYRINGE, 1);
     }
 
     private final List<String> failures = new ArrayList<>();
