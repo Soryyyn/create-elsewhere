@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -50,11 +51,13 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     public static final int RANGE = 4;
     /**
      * Where the gloam inside sits, in blocks: it falls upward, so it hangs from its top ({@code GLOAM_TOP}) and its
-     * surface goes down to {@code GLOAM_TOP - GLOAM_DEPTH} when full.
+     * surface goes down to {@code GLOAM_TOP - GLOAM_DEPTH} when full, just above the glass floor at 1/16.
      */
     public static final float GLOAM_TOP = 15 / 16f;
-    public static final float GLOAM_DEPTH = 14 / 16f;
+    public static final float GLOAM_DEPTH = 13.9f / 16f;
     public static final int BUBBLE_TICKS = 40;
+    /** The burst sound starts this long before the copies come out, so that its hit lands with them. */
+    private static final int BURST_SOUND_LEAD = 10;
     /** Puffs rising out of the gloam and blobs of it, one of each for every colour of the gloam palette. */
     private static final ColorParticleOption[] PUFFS = Arrays.stream(Cloning.GLOAM_PALETTE)
         .mapToObj(color -> ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | color))
@@ -63,8 +66,6 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
         .mapToObj(color -> new DustParticleOptions(color, 1.6f)).toArray(DustParticleOptions[]::new);
     /** Sends the gloam level at most this often while it is piped in. */
     private static final int SYNC_TICKS = 8;
-    /** How long the client keeps the pouring stream after the gloam last rose. */
-    private static final int POUR_TICKS = SYNC_TICKS + 4;
 
     /** What it is doing, for the goggles and the client's bubbling gloam. */
     public enum Status {
@@ -85,9 +86,8 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     /** Client: the gloam level drawn (0..1), last tick's and this tick's, easing after the synced amount. */
     private float shownBefore;
     private float shown;
-    private int pouring;
-    /** Client: the gloam last tick, to see it rise (-1: not seen yet). */
-    private int lastMillibuckets = -1;
+    /** Client: whether the level was drawn before: the first time it is there at once. */
+    private boolean levelSeen;
 
     public CloningChamberBlockEntity(BlockPos pos, BlockState state) {
         super(ElsewhereBlockEntityTypes.CLONING_CHAMBER, pos, state);
@@ -137,11 +137,6 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     public int comparatorOutput() {
         int mb = tank.millibuckets();
         return mb <= 0 ? 0 : 1 + mb * 14 / CAPACITY_MB;
-    }
-
-    /** Client: whether gloam is rising in from below right now. */
-    public boolean pouring() {
-        return pouring > 0;
     }
 
     /** A full Sampling Syringe sets the mob and is emptied. */
@@ -214,9 +209,8 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
         }
         if (bubbling > 0) {
             setStatus(Status.BUBBLING);
-            if (bubbling == BUBBLE_TICKS / 2)
-                level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS,
-                    1f, 0.9f);
+            if (bubbling == BURST_SOUND_LEAD)
+                level.playSound(null, worldPosition, ElsewhereSounds.CLONING_CHAMBER_BURST, SoundSource.BLOCKS, 1, 1);
             if (--bubbling > 0)
                 return;
             if (letOut((ServerLevel) level) == 0) {
@@ -244,20 +238,14 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
         }
         bubbling = BUBBLE_TICKS;
         setStatus(Status.BUBBLING);
-        level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.8f,
-            0.7f);
+        level.playSound(null, worldPosition, ElsewhereSounds.CLONING_CHAMBER_BUBBLE, SoundSource.BLOCKS, 1, 1);
     }
 
     private void clientTick() {
-        int mb = tank.millibuckets();
-        float target = (float) mb / CAPACITY_MB;
-        if (lastMillibuckets < 0)
+        float target = (float) tank.millibuckets() / CAPACITY_MB;
+        if (!levelSeen)
             shown = target;
-        else if (mb > lastMillibuckets)
-            pouring = POUR_TICKS;
-        else if (pouring > 0)
-            pouring--;
-        lastMillibuckets = mb;
+        levelSeen = true;
         shownBefore = shown;
         shown += (target - shown) * 0.25f;
         if (Math.abs(target - shown) < 0.001f)
@@ -353,7 +341,6 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
             level.sendParticles(any(BLOBS, random), x + Math.cos(angle) * radius, y + 0.15,
                 z + Math.sin(angle) * radius, 1, 0.05, 0.05, 0.05, 0);
         }
-        level.playSound(null, worldPosition, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.BLOCKS, 1, 0.7f);
     }
 
     /** Lets one copy out somewhere free around it. */

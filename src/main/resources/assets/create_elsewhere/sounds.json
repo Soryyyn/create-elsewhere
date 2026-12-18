@@ -1,0 +1,14 @@
+{
+  "block.cloning_chamber.bubble": {
+    "subtitle": "create_elsewhere.subtitles.block.cloning_chamber.bubble",
+    "sounds": [
+      "create_elsewhere:block/cloning_chamber/bubble"
+    ]
+  },
+  "block.cloning_chamber.burst": {
+    "subtitle": "create_elsewhere.subtitles.block.cloning_chamber.burst",
+    "sounds": [
+      "create_elsewhere:block/cloning_chamber/burst"
+    ]
+  }
+}
