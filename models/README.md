@@ -28,6 +28,9 @@ To put a block back in the game: export it as a Java Block model to
   `src/main/resources/assets/create_elsewhere/models/block/gloam_siphon/`. The game draws the liquid between the Gloam's
   face (y 7) and the end of the glass (y 13 on the sender, 11 on the receiver), 11.4 wide, and the filter's item on the
   plates: keep those where they are or tell me where they move.
+- `cloning_chamber/`: `cloning_chamber.bbmodel`. The game draws the Gloam between x and z 2 and 14, from y 15 down to y 1:
+  keep that clear, or tell me where it moves. The locked `gloam` cube only shows where it goes: hide or delete it before
+  you export. It exports to `src/main/resources/assets/create_elsewhere/models/block/cloning_chamber.json`.
 - `magma_burner/`: `magma_burner_cage.bbmodel` is the cage, shared by both burners; `magma_burner_item.bbmodel` is
   the burner's item, the cage with a cube in it. In the world the game draws vanilla's magma cube in the cage, its
   feet on the floor (y 3), 0.7 to 1.2 times a small magma cube: keep the inside (x and z 3..13, y 3..12) clear.
