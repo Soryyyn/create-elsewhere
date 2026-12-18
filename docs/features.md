@@ -11,8 +11,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
-  Gloam Tether has none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
-  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
+  Gloam Tether and the Gloam Siphon have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
+  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -103,6 +103,33 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   The dark on the package and the light of the pool are shaders (`shaders/core/gloam_package`, `gloam_glow`).
   Crafted in mechanical crafters, two at a time: 8 obsidian, 4 Coagulated Gloam, 4 netherite ingots, 4 Eyes of Ender and
   a nether star (` OCO  / OIEIO / CENEC / OIEIO /  OCO `).
+- **Gloam Siphon.** A Gloam Gullet for liquids, one block: liquid goes into the opening of a sender and comes out of the
+  spout of a receiver, in any dimension (package `siphon`).
+  - **Opening and linking:** a Bucket of Gloam opens it for good, a redstone signal closes it. A click opens its screen: the
+    two items, the filter, and round robin or nearest first. Without the items or the filter it does nothing. Siphons and
+    Gullets with the same items don't connect.
+  - **Sender or receiver:** a new one is a sender. A wrench makes it a receiver and back, its mouth stays where it is.
+    A sender's opening is flush with its frame, a receiver's spout sticks out; goggles and the screen say it too.
+  - **Copying:** a click on a Siphon with another in hand copies its link, filter and order to that one, which glints and is
+    placed as the other end (`SiphonSettings`, `GloamSiphonItem`). It is only for the next one placed; a sneaking click in
+    the air clears it. Clipboards copy the same but leave a sender a sender.
+  - **Filter:** a bucket or anything else that holds a liquid. Each Siphon is for that one liquid: a sender takes in nothing
+    else, and a receiver gets nothing else. One link can still carry several, with Siphons for each. Create's List Filters
+    don't go in. It shows on the plates at its sides, and a click there with the bucket sets it as well as the screen does
+    (`SiphonFilterSlot`). After a change of the filter, what is already in it still comes out.
+  - **Placing:** it only stands or hangs, its mouth is up or down. It points at the player, as with other
+    directional blocks: up for one who looks down, down for one who looks up. Sneaking turns it over. Contraptions can't
+    move it.
+  - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
+    a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out
+    of its spout into the first block within 4 that takes liquids (`SiphonOutlet`), or a pump pulls it out. Nothing spills
+    into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
+  - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else,
+    don't let it in or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
+  - **Look:** the liquid stands behind the glass as high as the Siphon is full, at least a bit over half while some flows
+    through, and is darker at the Gloam, whose tongues reach into it (`GloamSiphonRenderer`). No particles.
+  - **Recipe:** in mechanical crafters, two at a time: the Gullet's, with a Mechanical Pump, 2 Fluid Tanks and a Fluid Pipe
+    in place of the Eyes of Ender (` OCO  / OIPIO / CTNTC / OIFIO /  OCO `).
 - **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
   that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
   in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
@@ -199,6 +226,11 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   `gloam_gullet_pool_closed.png` and `gloam_gullet_ripple.png`; the specks and streaks are
   `textures/particle/gloam_pull_*.png`. The tool keeps repainted ones. Its screen: `textures/gui/gloam_gullet.png`, a
   placeholder from `tools/gullet_gui.py`, which writes over it.
+- Gloam Siphon: models in `models/block/gloam_siphon/`, the blockstate and the textures `textures/block/gloam_siphon*.png`
+  (frame, glass, Gloam, end of the spout) from `tools/siphon_model.py`. The sender's opening is Create's pipe texture. What
+  is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
+  Its screen: `textures/gui/gloam_siphon.png`, from
+  `tools/siphon_gui.py`, with the buttons of the Gullet's.
 - Cloning Chamber: `textures/block/cloning_chamber.png` (a cut-out cage; the model is a plain cube for now) and
   `cloning_chamber_top.png` (the same cage round the open end of a fluid pipe, from Create's `pipes.png`). Gloam
   copies: `textures/entity/gloam_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so a Gloam

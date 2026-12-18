@@ -7,6 +7,10 @@ import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
+import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonRenderer;
+import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonTooltipBehaviour;
+import io.github.soryyyn.elsewhere.client.siphon.SiphonFilterSlot;
+import io.github.soryyyn.elsewhere.client.siphon.SiphonScreen;
 import io.github.soryyyn.elsewhere.client.tether.TetherDeliveryRenderer;
 import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
 import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
@@ -80,6 +84,12 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.GLOAM_GULLET, GulletScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GloamGulletTooltipBehaviour::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_GULLET, GulletEffects::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(ElsewhereBlockEntityTypes.GLOAM_SIPHON,
+            GloamSiphonRenderer::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.GLOAM_SIPHON, SiphonScreen::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_SIPHON, GloamSiphonTooltipBehaviour::new);
+        SiphonFilterSlot.register();
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_PULL,
             io.github.soryyyn.elsewhere.client.particle.GloamPullParticle.Provider::new);

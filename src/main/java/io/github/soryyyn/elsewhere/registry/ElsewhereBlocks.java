@@ -4,6 +4,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.drift.BlockOfGloam;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
+import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.Registry;
@@ -40,11 +41,14 @@ public final class ElsewhereBlocks {
             .noOcclusion());
 
     /** Sends packages to other Gloam Gullets, in any dimension. The front of nine blocks. */
-    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, gullet());
+    public static final GloamGulletBlock GLOAM_GULLET = register("gloam_gullet", GloamGulletBlock::new, opened());
 
     /** The other eight blocks of a Gloam Gullet. It has no item. */
     public static final GloamGulletEdgeBlock GLOAM_GULLET_EDGE = register("gloam_gullet_edge", GloamGulletEdgeBlock::new,
-        gullet().noLootTable());
+        opened().noLootTable());
+
+    /** Passes liquids on to other Gloam Siphons, in any dimension. */
+    public static final GloamSiphonBlock GLOAM_SIPHON = register("gloam_siphon", GloamSiphonBlock::new, opened());
 
     /** Everything flies through it and keeps its speed. */
     public static final BlockOfGloam BLOCK_OF_GLOAM = register("gloam_block", BlockOfGloam::new,
@@ -60,7 +64,8 @@ public final class ElsewhereBlocks {
             .isSuffocating((state, level, pos) -> false)
             .isViewBlocking((state, level, pos, box) -> false));
 
-    private static BlockBehaviour.Properties gullet() {
+    /** What a bucket of Gloam opens: it lights up then. */
+    private static BlockBehaviour.Properties opened() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .sound(SoundType.NETHERITE_BLOCK)
