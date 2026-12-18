@@ -53,8 +53,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
             ElsewhereBlockEntityTypes.CLONING_CHAMBER, io.github.soryyyn.elsewhere.client.gloam.CloningChamberRenderer::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
-            com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour::new);
-        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.CLONING_CHAMBER,
             io.github.soryyyn.elsewhere.client.gloam.CloningChamberTooltipBehaviour::new);
         // the Abyssal Pulley: its coil and hose, its goggles, the Gloam rising from its hose
         io.github.soryyyn.elsewhere.client.abyssal.AbyssalPulleyModels.init();

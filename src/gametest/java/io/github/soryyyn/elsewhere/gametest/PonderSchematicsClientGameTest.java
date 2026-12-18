@@ -70,7 +70,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany),
             new Schematic("abyssal_pulley", new Vec3i(7, 29, 7), PonderSchematicsClientGameTest::abyssalPulley),
             new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
-            new Schematic("cloning_chamber_growing", new Vec3i(7, 4, 8), PonderSchematicsClientGameTest::cloningGrowing));
+            new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -219,27 +219,23 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static void cloningGrowing(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        BlockPos gearbox = origin.offset(3, 1, 5);
-        level.setBlockAndUpdate(gearbox, AllBlocks.GEARBOX.defaultBlockState()
-            .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        level.setBlockAndUpdate(gearbox.above(), ElsewhereBlocks.CLONING_CHAMBER.defaultBlockState());
-        level.setBlockAndUpdate(gearbox.above().north(), Blocks.LEVER.defaultBlockState()
+        BlockPos chamber = origin.offset(3, 1, 5);
+        level.setBlockAndUpdate(chamber, ElsewhereBlocks.CLONING_CHAMBER.defaultBlockState());
+        level.setBlockAndUpdate(chamber.north(), Blocks.LEVER.defaultBlockState()
             .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL)
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        level.setBlockAndUpdate(gearbox.east(), alongX(AllBlocks.SHAFT));
-        for (BlockPos cog : List.of(origin.offset(5, 1, 5), origin.offset(5, 2, 5), origin.offset(5, 1, 6)))
+        for (BlockPos cog : List.of(origin.offset(5, 1, 5), origin.offset(5, 1, 6)))
             level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(5, 0, 7), alongX(AllBlocks.LARGE_COGWHEEL));
 
         BlockPos tank = origin.offset(6, 1, 5);
-        for (int y = 0; y <= 1; y++)
-            level.setBlockAndUpdate(tank.above(y), AllBlocks.FLUID_TANK.defaultBlockState());
+        level.setBlockAndUpdate(tank, AllBlocks.FLUID_TANK.defaultBlockState());
         ((FluidTankBlockEntity) level.getBlockEntity(tank)).getTankInventory()
             .insert(new FluidStack(ElsewhereFluids.GLOAM, 8000 * GloamTank.MB));
-        level.setBlockAndUpdate(origin.offset(5, 3, 5), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
+        level.setBlockAndUpdate(origin.offset(5, 2, 5), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.WEST));
-        level.setBlockAndUpdate(origin.offset(4, 3, 5), alongX(AllBlocks.GLASS_FLUID_PIPE));
-        for (BlockPos corner : List.of(origin.offset(3, 3, 5), origin.offset(6, 3, 5)))
+        level.setBlockAndUpdate(origin.offset(4, 2, 5), alongX(AllBlocks.GLASS_FLUID_PIPE));
+        for (BlockPos corner : List.of(origin.offset(3, 2, 5), origin.offset(6, 2, 5)))
             level.setBlockAndUpdate(corner, AllBlocks.FLUID_PIPE.updateBlockState(AllBlocks.FLUID_PIPE.defaultBlockState(),
                 Direction.DOWN, null, level, corner));
     }
