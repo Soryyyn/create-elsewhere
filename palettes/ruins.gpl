@@ -1,0 +1,25 @@
+GIMP Palette
+Name: Ruins
+Columns: 8
+# The Ruins, the End biome that fell up: the greys of Fallstone (dark ones lean red, light ones blue), the growth that
+# glows on it from indigo to lime with its pink and violet tips, and the split colours at the edges of Voidglass.
+ 23  19  26	17131A
+ 35  30  40	231E28
+ 49  44  56	312C38
+ 65  64  76	41404C
+ 83  86  97	535661
+104 112 122	68707A
+129 140 148	818C94
+156 170 176	9CAAB0
+ 59  47 176	3B2FB0
+ 36  86 201	2456C9
+ 23 135 168	1787A8
+ 31 165 124	1FA57C
+ 53 196 107	35C46B
+155 224  74	9BE04A
+221 242  90	DDF25A
+224  72 158	E0489E
+140  77 240	8C4DF0
+ 70 226 245	46E2F5
+255  74 106	FF4A6A
+255 216  94	FFD85E

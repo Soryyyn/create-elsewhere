@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "create_elsewhere:block/fallstone_tiles",
+    "top": "create_elsewhere:block/fallstone_tiles",
+    "side": "create_elsewhere:block/fallstone_tiles"
+  }
+}

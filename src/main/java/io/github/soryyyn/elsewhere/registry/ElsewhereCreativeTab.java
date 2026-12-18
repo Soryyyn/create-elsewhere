@@ -31,7 +31,10 @@ public final class ElsewhereCreativeTab {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_elsewhere"))
             .icon(() -> new ItemStack(ElsewhereItems.GLOAM_GULLET))
-            .displayItems((parameters, output) -> GLOAM.forEach(output::accept))
+            .displayItems((parameters, output) -> {
+                GLOAM.forEach(output::accept);
+                RuinsBlocks.ITEMS.forEach(output::accept);
+            })
             .build());
     }
 }

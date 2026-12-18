@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
+import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -37,7 +38,7 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
                 "the first row is empty for the banner");
             check(failures, items.size() > 9 && items.get(9).is(first), "the items start on the row after it");
-            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size()
+            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size() + RuinsBlocks.ITEMS.size()
                     && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
                 "all items are there, with no gap: " + items);
             context.takeScreenshot("creative_banner");

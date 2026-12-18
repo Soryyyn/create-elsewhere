@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_0"
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_0",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_1"
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_1",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_2"
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_2",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_3"
+      },
+      {
+        "model": "create_elsewhere:block/fraying_fallstone_bricks_3",
+        "y": 180
+      }
+    ]
+  }
+}

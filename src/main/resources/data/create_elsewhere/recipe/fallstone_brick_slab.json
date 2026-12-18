@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "create_elsewhere:fallstone_bricks"
+  },
+  "result": {
+    "id": "create_elsewhere:fallstone_brick_slab",
+    "count": 6
+  }
+}

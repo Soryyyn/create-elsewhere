@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "create_elsewhere:block/fallstone_bricks",
+    "top": "create_elsewhere:block/fallstone_bricks",
+    "side": "create_elsewhere:block/fallstone_bricks"
+  }
+}

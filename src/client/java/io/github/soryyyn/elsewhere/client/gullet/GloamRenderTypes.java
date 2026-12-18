@@ -51,7 +51,7 @@ public final class GloamRenderTypes {
         "create_elsewhere_gloam_package",
         RenderSetup.builder(PACKAGE).withTexture("Sampler0", atlas).useLightmap().createRenderSetup()));
     /** Light that fades out from the middle, where u and v are 0, to where they are 1 apart from it. */
-    static final RenderType LIGHT = RenderType.create("create_elsewhere_gloam_glow",
+    public static final RenderType LIGHT = RenderType.create("create_elsewhere_gloam_glow",
         RenderSetup.builder(GLOW).setOitPipelines(OIT_GLOW).sortOnUpload().createRenderSetup());
     /** White, for colours of its own. */
     public static final RenderType PLAIN =

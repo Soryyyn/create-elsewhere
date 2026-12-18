@@ -4,6 +4,25 @@
     "create_elsewhere:abyssal_pulley",
     "create_elsewhere:gloam_gullet",
     "create_elsewhere:gloam_gullet_edge",
-    "create_elsewhere:gloam_siphon"
+    "create_elsewhere:gloam_siphon",
+    "create_elsewhere:fallstone",
+    "create_elsewhere:fallstone_bricks",
+    "create_elsewhere:cracked_fallstone_bricks",
+    "create_elsewhere:fallstone_tiles",
+    "create_elsewhere:fallstone_pillar",
+    "create_elsewhere:chiseled_fallstone",
+    "create_elsewhere:glyph_fallstone",
+    "create_elsewhere:fraying_fallstone_bricks",
+    "create_elsewhere:voidglass",
+    "create_elsewhere:upwell",
+    "create_elsewhere:drifting_rubble",
+    "create_elsewhere:fallstone_stairs",
+    "create_elsewhere:fallstone_brick_stairs",
+    "create_elsewhere:fallstone_tile_stairs",
+    "create_elsewhere:fallstone_slab",
+    "create_elsewhere:fallstone_brick_slab",
+    "create_elsewhere:fallstone_tile_slab",
+    "create_elsewhere:fallstone_wall",
+    "create_elsewhere:fallstone_brick_wall"
   ]
 }

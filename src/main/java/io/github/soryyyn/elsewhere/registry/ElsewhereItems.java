@@ -61,12 +61,12 @@ public final class ElsewhereItems {
     public static void register() {
     }
 
-    private static <T extends Item> T register(String name, Function<Item.Properties, T> factory) {
+    static <T extends Item> T register(String name, Function<Item.Properties, T> factory) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, CreateElsewhere.asResource(name));
         return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key)));
     }
 
-    private static BlockItem registerBlock(String name, Block block) {
+    static BlockItem registerBlock(String name, Block block) {
         return register(name, properties -> new BlockItem(block, properties.useBlockDescriptionPrefix()));
     }
 }

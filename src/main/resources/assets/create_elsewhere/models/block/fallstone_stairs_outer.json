@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "create_elsewhere:block/fallstone",
+    "top": "create_elsewhere:block/fallstone",
+    "side": "create_elsewhere:block/fallstone"
+  }
+}

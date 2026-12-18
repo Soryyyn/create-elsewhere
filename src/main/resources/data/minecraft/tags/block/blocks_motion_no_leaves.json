@@ -1,0 +1,15 @@
+{
+  "values": [
+    "create_elsewhere:fallstone",
+    "create_elsewhere:fallstone_bricks",
+    "create_elsewhere:cracked_fallstone_bricks",
+    "create_elsewhere:fallstone_tiles",
+    "create_elsewhere:fallstone_pillar",
+    "create_elsewhere:chiseled_fallstone",
+    "create_elsewhere:glyph_fallstone",
+    "create_elsewhere:fraying_fallstone_bricks",
+    "create_elsewhere:voidglass",
+    "create_elsewhere:upwell",
+    "create_elsewhere:flickerturf"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "create_elsewhere:block/flickerturf"
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf",
+        "y": 270
+      }
+    ]
+  }
+}

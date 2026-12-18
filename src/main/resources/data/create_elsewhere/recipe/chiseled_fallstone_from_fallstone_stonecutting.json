@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:fallstone",
+  "result": {
+    "id": "create_elsewhere:chiseled_fallstone",
+    "count": 1
+  }
+}

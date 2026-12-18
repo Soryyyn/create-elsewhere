@@ -1,0 +1,12 @@
+{
+  "type": "create:filling",
+  "ingredient": "create_elsewhere:fallstone",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "amount": 2025,
+    "fluid": "create_elsewhere:gloam"
+  },
+  "result": {
+    "id": "create_elsewhere:flickerturf"
+  }
+}

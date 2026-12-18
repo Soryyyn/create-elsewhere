@@ -39,6 +39,12 @@ public final class ElsewhereSounds {
     /** A Gloam Tether taking over the link of a Gullet: the sound of its pool opening. */
     public static final SoundEvent GLOAM_TETHER_LINK = register("item.gloam_tether.link");
 
+    /** The Ruins: the loop of a Gloam Tether's pool, far slower, and now and then a ringing from nowhere. */
+    public static final SoundEvent THE_RUINS_LOOP = register("ambient.the_ruins.loop");
+    public static final SoundEvent THE_RUINS_ADDITIONS = register("ambient.the_ruins.additions");
+    /** The current on an Upwell: the same loop, slower too. */
+    public static final SoundEvent UPWELL_AMBIENT = register("block.upwell.ambient");
+
     private ElsewhereSounds() {
     }
 

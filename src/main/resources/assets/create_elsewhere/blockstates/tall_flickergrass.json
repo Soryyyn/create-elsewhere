@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "create_elsewhere:block/tall_flickergrass_bottom"
+    },
+    "half=upper": {
+      "model": "create_elsewhere:block/tall_flickergrass_top"
+    }
+  }
+}

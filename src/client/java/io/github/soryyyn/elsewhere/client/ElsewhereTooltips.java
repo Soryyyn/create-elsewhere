@@ -5,6 +5,7 @@ import com.zurrtum.create.client.foundation.item.ItemDescription;
 import com.zurrtum.create.client.foundation.item.KineticStats;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
 import java.util.List;
 import net.minecraft.world.item.Item;
 
@@ -21,7 +22,7 @@ public final class ElsewhereTooltips {
         for (Item item : List.of(ElsewhereItems.GLOAM_TETHER, ElsewhereItems.SAMPLING_SYRINGE,
             ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.COAGULATED_GLOAM,
             ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_SIPHON,
-            ElsewhereItems.BLOCK_OF_GLOAM))
+            ElsewhereItems.BLOCK_OF_GLOAM, RuinsBlocks.UPWELL.asItem()))
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }

@@ -1,8 +1,8 @@
 package io.github.soryyyn.elsewhere;
 
 /**
- * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, the Gloam Tether and the Block of
- * Gloam. Fixed for now; meant to become a server config.
+ * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, the Gloam Tether, the Block of
+ * Gloam and the Upwell. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
@@ -40,6 +40,12 @@ public final class ElsewhereConfig {
 
     /** What is slower moves this fast through a Block of Gloam, in blocks a tick: about a walk. */
     public static final double GLOAM_BLOCK_MIN_SPEED = 0.2;
+
+    /** How far an Upwell carries up, and how wide its current is from the middle, in blocks. */
+    public static final int UPWELL_BLOCKS = 48;
+    public static final double UPWELL_RADIUS = 1.25;
+    /** How fast an Upwell carries up, and how fast who sneaks in it sinks, in blocks a tick. */
+    public static final double UPWELL_SPEED = 0.6, UPWELL_SINK_SPEED = 0.35;
 
     private ElsewhereConfig() {
     }

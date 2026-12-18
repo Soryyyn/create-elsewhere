@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "create_elsewhere:item/flickergrass",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14703236
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -2078562
+      }
+    ]
+  }
+}

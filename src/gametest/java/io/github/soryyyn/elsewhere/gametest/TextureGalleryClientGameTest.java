@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Bucket of Gloam), Gloam still and flowing, and the syringes. Screenshots: everything, each row up close. Each
+ * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on two shelves. Screenshots: everything, each row up close. Each
  * build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
@@ -42,6 +42,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(-8, row, 24, "sampling_syringe"), syringe(-6, row, 24, 8), syringe(-4, row, 24, 15),
                 syringe(-2, row, 24, 23), syringe(0, row, 24, 30)))
                 server.runCommand(command);
+            ruins(server, row);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Bucket of Gloam"},
                 {4.5, Y, 8.5, "Gloam"},
@@ -79,12 +80,32 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 29.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 1.0, Y + 1.0,
+                24.5, Set.of(), 180, 0, true));
+            settle(context);
+            context.takeScreenshot("gallery_ruins_row");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
         }
         LOGGER.info("Texture gallery done");
+    }
+
+    /** The plants on turf; the Upwell's current ends at the shelf above it. */
+    private static void ruins(TestServerContext server, int row) {
+        List<String> low = List.of("flickerturf", "flickergrass", "tall_flickergrass[half=lower]", "risevine",
+            "glyph_fallstone", "fraying_fallstone_bricks", "drifting_rubble", "voidglass", "upwell");
+        List<String> high = List.of("fallstone", "fallstone_bricks", "cracked_fallstone_bricks", "fallstone_tiles",
+            "chiseled_fallstone", "fallstone_pillar", "fallstone_brick_stairs", "fallstone_brick_slab", "fallstone_brick_wall");
+        server.runCommand("fill -5 " + Y + " 16 1 " + Y + " 16 create_elsewhere:flickerturf");
+        for (int i = 0; i < low.size(); i++) {
+            server.runCommand("setblock " + (i * 2 - 7) + " " + row + " 16 create_elsewhere:" + low.get(i));
+            server.runCommand("setblock " + (i * 2 - 7) + " " + (row + 3) + " 16 create_elsewhere:" + high.get(i));
+        }
+        server.runCommand("setblock -3 " + (row + 1) + " 16 create_elsewhere:tall_flickergrass[half=upper]");
+        server.runCommand("setblock 8 " + row + " 16 create_elsewhere:voidglass");
+        server.runCommand("setblock 7 " + (row + 1) + " 16 create_elsewhere:voidglass");
     }
 
     /** An item shown floating over the floor at x, z, turned to the camera. */

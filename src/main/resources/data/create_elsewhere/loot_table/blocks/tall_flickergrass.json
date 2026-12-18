@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "create_elsewhere:tall_flickergrass",
+        "state": {
+          "half": "lower"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": "minecraft:tool/can_shear",
+          "name": "create_elsewhere:tall_flickergrass"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_elsewhere:blocks/tall_flickergrass"
+}

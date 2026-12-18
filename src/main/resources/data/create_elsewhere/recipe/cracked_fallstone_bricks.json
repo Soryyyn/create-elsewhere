@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "create_elsewhere:fallstone_bricks",
+  "result": {
+    "id": "create_elsewhere:cracked_fallstone_bricks"
+  }
+}

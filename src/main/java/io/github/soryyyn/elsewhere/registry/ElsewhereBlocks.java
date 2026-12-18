@@ -82,7 +82,7 @@ public final class ElsewhereBlocks {
         LandPathTypeRegistry.register(BLOCK_OF_GLOAM, PathType.DAMAGING, null);
     }
 
-    private static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,
+    static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,
         BlockBehaviour.Properties properties) {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, CreateElsewhere.asResource(name));
         return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));

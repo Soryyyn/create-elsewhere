@@ -7,6 +7,7 @@ import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
+import io.github.soryyyn.elsewhere.client.ruins.RuinsClient;
 import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonRenderer;
 import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.siphon.SiphonFilterSlot;
@@ -110,5 +111,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         io.github.soryyyn.elsewhere.client.drift.GloamView.register();
         EntityRenderers.register(ElsewhereEntityTypes.TETHER_DELIVERY, TetherDeliveryRenderer::new);
         TetherPoolSound.register();
+        RuinsClient.register();
     }
 }

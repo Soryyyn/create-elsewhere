@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "create_elsewhere:block/fallstone_pillar"
+    },
+    "axis=x": {
+      "model": "create_elsewhere:block/fallstone_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "create_elsewhere:block/fallstone_pillar_horizontal",
+      "x": 90
+    }
+  }
+}
