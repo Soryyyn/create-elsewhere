@@ -81,7 +81,7 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
             .setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
-    /** The nine blocks a Gullet would be there, open. */
+    /** The nine blocks a Gullet would be there, open. {@code context} is a {@link GulletPlaceContext}. */
     public static Map<BlockPos, BlockState> blocks(BlockPlaceContext context) {
         BlockState front = placed(context).setValue(OPEN, true);
         BlockPos center = center(context.getClickedPos(), front);
@@ -99,11 +99,11 @@ public class GloamGulletBlock extends Block implements IBE<GloamGulletBlockEntit
             .map(part -> part.from(center)).toList();
     }
 
-    /** What the game checks only for the clicked block. */
+    /** What the game checks only for the targeted block. */
     private static boolean hasRoom(BlockPlaceContext context, BlockPos pos, BlockState edge) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
-        return (pos.equals(context.getClickedPos()) || level.getBlockState(pos).canBeReplaced())
+        return level.getBlockState(pos).canBeReplaced()
             && level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
             && (player == null || level.mayInteract(player, pos))
             && level.isUnobstructed(edge, pos, CollisionContext.placementContext(player));
