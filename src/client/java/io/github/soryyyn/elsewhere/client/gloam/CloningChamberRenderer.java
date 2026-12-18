@@ -10,7 +10,6 @@ import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -23,20 +22,18 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Cloning Chamber's Gloam, which falls upward: it hangs from the top and grows down to its level, with a stream
- * rising from the floor while it is piped in and a heaving surface while a copy comes out.
+ * The Cloning Chamber's Gloam, which falls upward: it hangs from the top and grows down to its level, with a heaving
+ * surface while a copy comes out.
  */
 public class CloningChamberRenderer implements BlockEntityRenderer<CloningChamberBlockEntity, CloningChamberRenderer.State> {
     private static final float INSET = 2 / 16f;
-    private static final float STREAM = 1 / 16f;
-    private static final float FLOOR = 1 / 16f;
+    private static final float FULL = CloningChamberBlockEntity.GLOAM_TOP - CloningChamberBlockEntity.GLOAM_DEPTH;
 
     public CloningChamberRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public static class State extends BlockEntityRenderState {
         public @Nullable FluidRenderState gloam;
-        @Nullable FluidRenderState stream;
     }
 
     @Override
@@ -51,7 +48,6 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
         float time = AnimationTickHolder.getRenderTime(level);
 
         state.gloam = null;
-        state.stream = null;
         float fill = chamber.gloamLevel(partialTick);
         BlockAndTintGetter tint = level instanceof BlockAndTintGetter getter ? getter : null;
         float top = CloningChamberBlockEntity.GLOAM_TOP;
@@ -59,30 +55,16 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
         if (fill > 0.002f) {
             if (chamber.status() == CloningChamberBlockEntity.Status.BUBBLING)
                 surface += (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 18f;
-            surface = Math.max(surface, INSET / 2);
-            state.gloam = gloam(tint, state, INSET, surface, INSET, 1 - INSET, top, 1 - INSET, true);
+            surface = Math.max(surface, FULL);
+            state.gloam = FluidRenderHelper.extractFluidRenderState(tint, state.blockPos,
+                Minecraft.getInstance().getModelManager().getFluidStateModelSet(), ElsewhereFluids.GLOAM,
+                DataComponentPatch.EMPTY, INSET, surface, INSET, 1 - INSET, top, 1 - INSET, state.lightCoords, true, false);
         }
-        if (chamber.pouring()) {
-            float sway = Mth.sin(time * 0.9f) / 128f;
-            float min = 0.5f - STREAM + sway;
-            float max = 0.5f + STREAM + sway;
-            state.stream = gloam(tint, state, min, FLOOR, min, max, Math.min(top, surface + 0.02f), max, false);
-        }
-    }
-
-    private FluidRenderState gloam(@Nullable BlockAndTintGetter level, State state, float xMin, float yMin, float zMin,
-        float xMax, float yMax, float zMax, boolean bottom) {
-        FluidStateModelSet models = Minecraft.getInstance().getModelManager().getFluidStateModelSet();
-        return FluidRenderHelper.extractFluidRenderState(level, state.blockPos, models,
-            ElsewhereFluids.GLOAM, DataComponentPatch.EMPTY, xMin, yMin, zMin, xMax, yMax, zMax,
-            state.lightCoords, bottom, false);
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (state.gloam != null)
             state.gloam.submit(poseStack, collector);
-        if (state.stream != null)
-            state.stream.submit(poseStack, collector);
     }
 }
