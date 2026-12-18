@@ -65,6 +65,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -126,6 +127,7 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
             testFilters(context, server);
             testFilterSlot(context, server);
             testPouring(context, server);
+            testPumpWithoutReceiver(context, server);
             testPump(context, server);
             testTurningWhilePumped(context, server);
             testManySenders(context, server);
@@ -595,6 +597,48 @@ public class GloamSiphonClientGameTest implements FabricClientGameTest {
         waitUntil(context, server, s -> inTank(s, UPWARD.above(2)) == 300, 40, "one with its spout up pours up");
         server.runOnServer(s -> {
             siphon(s, UPWARD).setReceiver(false);
+            tune(siphon(s, NEAR), true);
+        });
+        context.waitTicks(5);
+    }
+
+    /**
+     * A pump is the first to ask a sender what its filter lets in: after it is set, and after the chunk has loaded. With
+     * Gloam, as Create reads a Bucket of Gloam in a transaction of its own, unlike a Water Bucket.
+     */
+    private void testPumpWithoutReceiver(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            siphon(s, NEAR).setReceiver(false);
+            siphon(s, SENDER).setFilter(ItemStack.EMPTY);
+            level.setBlockAndUpdate(SENDER.above(2), AllBlocks.CREATIVE_FLUID_TANK.defaultBlockState());
+            ((FluidTankBlockEntity) level.getBlockEntity(SENDER.above(2))).getTankInventory().setFluid(liquid(ElsewhereFluids.GLOAM, 8000));
+            pump(level, SENDER.above(), Direction.DOWN, 64);
+        });
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> siphon(s, SENDER).setFilter(new ItemStack(ElsewhereFluids.BUCKET_OF_GLOAM)));
+
+        // Assert
+        waitUntil(context, server, s -> held(s, SENDER) > 0, 100, "a pump fills a sender that has no receiver");
+
+        // Act
+        server.runOnServer(s -> {
+            GloamSiphonBlockEntity sender = siphon(s, SENDER);
+            sender.tank().clearContent();
+            s.overworld().setBlockEntity(BlockEntity.loadStatic(SENDER, sender.getBlockState(),
+                sender.saveWithFullMetadata(s.registryAccess()), s.registryAccess()));
+        });
+
+        // Assert
+        waitUntil(context, server, s -> held(s, SENDER) > 0, 100, "and one that was just loaded");
+        server.runOnServer(s -> {
+            s.overworld().removeBlock(SENDER.above(), false);
+            s.overworld().removeBlock(SENDER.above(2), false);
+            siphon(s, SENDER).tank().clearContent();
+            tune(siphon(s, SENDER), false);
             tune(siphon(s, NEAR), true);
         });
         context.waitTicks(5);

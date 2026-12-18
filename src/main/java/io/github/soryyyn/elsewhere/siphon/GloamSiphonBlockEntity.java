@@ -37,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -356,8 +357,24 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
         if (!stack.isEmpty() && !GenericItemEmptying.canItemBeEmptied(level, stack))
             return false;
         filter = FilterItemStack.of(stack.copyWithCount(1));
+        resolveFilter();
         settingsChanged();
         return true;
+    }
+
+    /**
+     * Has the filter look up its liquid now. It does that once, when first asked, in a transaction of its own for some
+     * items: if a pump asks first, which is in one already, the game crashes.
+     */
+    private void resolveFilter() {
+        if (level instanceof ServerLevel)
+            filter.fluid(level);
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        resolveFilter();
     }
 
     boolean allows(FluidStack liquid) {
@@ -566,6 +583,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
     protected void read(ValueInput view, boolean clientPacket) {
         split = view.getBooleanOr("NearestFirst", false) ? GulletSplit.NEAREST : GulletSplit.ROUND_ROBIN;
         filter = view.read("Filter", FilterItemStack.CODEC).orElseGet(FilterItemStack::empty);
+        resolveFilter();
         active = view.getBooleanOr("Active", false);
         tank.read(view.childOrEmpty("Tank"));
         lastAmount = tank.amount();
