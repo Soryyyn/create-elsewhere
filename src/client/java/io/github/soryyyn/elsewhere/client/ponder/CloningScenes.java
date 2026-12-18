@@ -51,10 +51,12 @@ final class CloningScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos chamber = util.grid().at(3, 1, 5);
-        Vec3 first = new Vec3(4.6, 1, 1.6), second = new Vec3(1.8, 1, 2.2), third = new Vec3(5.6, 1, 4.4);
+        Vec3 first = new Vec3(4.6, 1, 1.6), second = new Vec3(1.8, 1, 2.2), third = new Vec3(5.6, 1, 4.4),
+            pig = new Vec3(1.3, 1, 4.4);
         ElementLink<EntityElement> firstCow = cow(scene, first, TO_CAMERA, false);
         ElementLink<EntityElement> secondCow = cow(scene, second, TO_CAMERA + 50, false);
         ElementLink<EntityElement> thirdCow = cow(scene, third, TO_CAMERA - 40, false);
+        mob(scene, EntityTypes.PIG, pig, TO_CAMERA, false);
         scene.idle(20);
 
         scene.overlay().showControls(above(first), Pointing.DOWN, 50).rightClick().withItem(syringe(0));
@@ -63,7 +65,7 @@ final class CloningScenes {
             .text("Every copy begins with samples. _Right-click_ a mob with a *Sampling Syringe* to take one")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(15);
-        poke(scene, firstCow, first, 520);
+        poke(scene, firstCow, first, 537);
         scene.idle(85);
 
         scene.overlay().showControls(above(first), Pointing.DOWN, 60).showing(AllIcons.I_MTD_CLOSE).withItem(syringe(1));
@@ -79,11 +81,11 @@ final class CloningScenes {
         scene.idle(15);
         scene.overlay().showControls(above(second), Pointing.DOWN, 35).rightClick().withItem(syringe(15));
         scene.idle(10);
-        poke(scene, secondCow, second, 305);
+        poke(scene, secondCow, second, 322);
         scene.idle(35);
         scene.overlay().showControls(above(third), Pointing.DOWN, 35).rightClick().withItem(syringe(Cloning.SAMPLES));
         scene.idle(10);
-        poke(scene, thirdCow, third, 260);
+        poke(scene, thirdCow, third, 277);
         scene.idle(50);
 
         scene.world().showSection(util.select().position(chamber), Direction.DOWN);
@@ -98,11 +100,12 @@ final class CloningScenes {
         scene.idle(15);
         scene.effects().indicateSuccess(chamber);
         scene.idle(85);
-        scene.overlay().showControls(util.vector().topOf(chamber), Pointing.DOWN, 60).withItem(syringe(0));
-        scene.overlay().showText(70)
-            .text("The syringe is _empty again_, ready for the next kind")
-            .pointAt(front).placeNearTarget();
-        scene.idle(80);
+        scene.overlay().showControls(pig.add(0, 1, 0), Pointing.DOWN, 60).rightClick().withItem(syringe(0));
+        scene.idle(7);
+        scene.overlay().showText(80)
+            .text("The syringe is _empty again_, ready for _another kind_ of mob")
+            .pointAt(pig.add(-0.3, 0.5, 0)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
         scene.markAsFinished();
     }
 
@@ -274,13 +277,18 @@ final class CloningScenes {
     }
 
     private static ElementLink<EntityElement> cow(CreateSceneBuilder scene, Vec3 at, float yaw, boolean copy) {
+        return mob(scene, EntityTypes.COW, at, yaw, copy);
+    }
+
+    private static ElementLink<EntityElement> mob(CreateSceneBuilder scene, EntityType<? extends LivingEntity> type,
+        Vec3 at, float yaw, boolean copy) {
         return scene.world().createEntity(level -> {
-            LivingEntity cow = EntityTypes.COW.create(level, EntitySpawnReason.LOAD);
-            cow.snapTo(at.x, at.y, at.z, yaw, 0);
-            cow.yBodyRot = cow.yBodyRotO = cow.yHeadRot = cow.yHeadRotO = yaw;
+            LivingEntity mob = type.create(level, EntitySpawnReason.LOAD);
+            mob.snapTo(at.x, at.y, at.z, yaw, 0);
+            mob.yBodyRot = mob.yBodyRotO = mob.yHeadRot = mob.yHeadRotO = yaw;
             if (copy)
-                Cloning.markCopy(cow);
-            return cow;
+                Cloning.markCopy(mob);
+            return mob;
         });
     }
 
