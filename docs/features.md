@@ -166,7 +166,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   needs no rotation. Like a spawner it lets copies out in batches, 3 to 6 at random: a batch takes 10 seconds
   (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Gloam (750 to 1500 mB) in the tank first. The Gloam shows inside
   at its level, hanging from the top, and grows down as it is piped in. When a batch
-  is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts: Gloam puffs and splashes out
+  is grown the Gloam bubbles for 2 seconds, puffing violet out of the top, then it bursts, each with a sound of its own (`ElsewhereSounds`): Gloam puffs and splashes out
   all round it, a ring of Gloam lands on the ground, and the copies climb out dripping Gloam, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.

@@ -18,9 +18,11 @@ import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -242,6 +244,9 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             check(context.computeOnClient(mc -> Math.abs(clientChamber(mc).gloamLevel(1) - 0.75f) < 0.01f),
                 "the gloam shows three quarters");
+            check(context.computeOnClient(mc -> Stream.of(ElsewhereSounds.CLONING_CHAMBER_BUBBLE, ElsewhereSounds.CLONING_CHAMBER_BURST)
+                .map(sound -> mc.getSoundManager().getSoundEvent(sound.location()))
+                .allMatch(sound -> sound != null && sound.getWeight() > 0)), "the bubbling and the burst have sounds of their own");
             int batch = server.computeOnServer(s -> chamber(s).batch());
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
                 "a grown batch bubbles first");
