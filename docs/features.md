@@ -9,9 +9,10 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 - **Ponder.** The Gloam Gullet has six scenes: opening one and sending by address, feeding one, packages
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
-  hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The
-  other blocks have none for now: their mechanics still change. The Gloam Gullet and Gloam Tether are in Create's
-  High Logistics tag, the Abyssal Pulley in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
+  hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
+  Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
+  Gloam Tether has none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
+  Pulley in its Fluids tag, the Cloning Chamber in Kinetic Appliances. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet" and "Gloam Tether" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
