@@ -10,10 +10,14 @@ import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GulletDrop;
 import io.github.soryyyn.elsewhere.gullet.GulletLanding;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -115,6 +119,12 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
             return Math.max(-moving.motion.y, MIN_FALL);
         }
 
+        /** When it starts to sink. */
+        float sinks() {
+            return quick ? falling() + (float) GloamPassing.SINK_TICK * QUICK_TICKS / GloamPassing.IN_TICKS
+                : GloamPassing.SINK_TICK;
+        }
+
         int ticks() {
             return quick ? QUICK_TICKS + Mth.ceil(falling()) : GloamPassing.IN_TICKS;
         }
@@ -148,9 +158,22 @@ public class GulletEffects extends BlockEntityBehaviour<GloamGulletBlockEntity> 
         super.read(view, clientPacket);
         if (!clientPacket || !(getLevel() instanceof ClientLevel))
             return;
+        boolean hasSent = seenLandings >= 0 && blockEntity.sent() != seenSent;
         startRings();
         startLandings();
         startDrops();
+        if (hasSent)
+            soundSent();
+    }
+
+    /** The server sends a package as it lands. It is heard when the last one that landed sinks in, if one still has to. */
+    private void soundSent() {
+        int delay = 0;
+        if (!sinking.isEmpty())
+            delay = Math.max(0, Math.round(sinking.getLast().sinks()) - (ticks - sinking.getLast().moving.since));
+        Vec3 middle = Vec3.atCenterOf(blockEntity.center());
+        Minecraft.getInstance().getSoundManager().playDelayed(new SimpleSoundInstance(ElsewhereSounds.GLOAM_GULLET_SEND,
+            SoundSource.BLOCKS, 0.4f, 1, RandomSource.create(), middle.x, middle.y, middle.z), delay);
     }
 
     List<Ring> rings(float partialTick) {

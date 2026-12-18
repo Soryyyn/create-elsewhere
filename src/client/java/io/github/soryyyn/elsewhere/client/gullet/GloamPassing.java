@@ -22,6 +22,8 @@ import org.joml.Vector3f;
  */
 public final class GloamPassing {
     public static final int IN_TICKS = ElsewhereConfig.GULLET_IN_TICKS, OUT_TICKS = ElsewhereConfig.GULLET_OUT_TICKS;
+    /** The tick of the way in that the package starts to sink. */
+    static final int SINK_TICK = 13;
     /** The tick of the way in that the package is gone. */
     static final int GONE_TICK = 27;
     /** How far under the surface a package is out of sight, in pixels. */
@@ -66,7 +68,7 @@ public final class GloamPassing {
      * @param middle where the pose is measured from, in blocks
      */
     public GloamPassing(ItemStack stack, boolean in, float now, Pose pose, Pool pool, Vec3 middle, int light) {
-        float sunk = in ? square(part(now, 13, GONE_TICK - 1)) : square(1 - part(now, 4, 17));
+        float sunk = in ? square(part(now, SINK_TICK, GONE_TICK - 1)) : square(1 - part(now, 4, 17));
         float soaked = in ? part(now, 1, 9) : 1 - part(now, 17, 29);
         float small = Mth.lerp(sunk, 1, SMALL);
         Vec3 pos = new Vec3(pose.pos().x, Mth.lerp(sunk, pose.pos().y, pool.height - UNDER), pose.pos().z);
