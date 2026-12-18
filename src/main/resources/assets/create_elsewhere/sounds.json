@@ -1,4 +1,18 @@
 {
+  "item.sampling_syringe.sample": {
+    "subtitle": "create_elsewhere.subtitles.item.sampling_syringe.sample",
+    "sounds": [
+      "create_elsewhere:item/sampling_syringe/sample",
+      {
+        "name": "create_elsewhere:item/sampling_syringe/sample",
+        "pitch": 0.94
+      },
+      {
+        "name": "create_elsewhere:item/sampling_syringe/sample",
+        "pitch": 1.06
+      }
+    ]
+  },
   "block.cloning_chamber.bubble": {
     "subtitle": "create_elsewhere.subtitles.block.cloning_chamber.bubble",
     "sounds": [
