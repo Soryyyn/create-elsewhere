@@ -1,7 +1,8 @@
 # Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly) around **Gloam**, a dark matter from the void under the End. **Gloam Gullets**
-send packages to any dimension and to players, and **Cloning Chambers** grow copies of mobs.
+send packages to any dimension and to players, **Gloam Funnels** pass loose items from belt to belt, and **Cloning
+Chambers** grow copies of mobs.
 
 All Rights Reserved. The models and textures in here are placeholders.
 
@@ -11,8 +12,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
-  Gloam Tether and the Gloam Siphon have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
-  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
+  Gloam Tether, the Gloam Siphon and the Gloam Funnel have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
+  Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether", "Gloam Siphon" and "Gloam Funnel" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
@@ -132,6 +133,24 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     through, and is darker at the Gloam, whose tongues reach into it (`GloamSiphonRenderer`). No particles.
   - **Recipe:** in mechanical crafters, two at a time: the Gullet's, with a Mechanical Pump, 2 Fluid Tanks and a Fluid Pipe
     in place of the Eyes of Ender (` OCO  / OIPIO / CTNTC / OIFIO /  OCO `).
+- **Gloam Funnel.** A funnel on a belt or depot that swallows loose items, and a second one that spits them out, up to 32
+  blocks away in the same dimension (package `funnel`). The short, cheap way next to the Gloam Gullet.
+  - **Linking:** a click on one with another in hand remembers it (`funnel_link`, the item glints), and the next one placed
+    is the other end. A click on a second one that stands alone links them too. Each has one partner, and there is no
+    screen. A line shows from the first to where the next goes, violet, or red if it is too far (`FunnelLinkLine`); with
+    goggles on, from the one looked at to its partner. A sneaking click in the air forgets it.
+  - **Direction:** the first one swallows, the second one spits out. A wrench on either swaps them, the filter goes along,
+    and what is still in one comes out of it again. Placed across a belt they turn with it: against it and with it.
+  - **As a Brass Funnel:** to Create it is a belt funnel (`GloamFunnelBlock` extends it), with the same filter slot, amounts
+    and List and Attribute Filters, on the one that swallows. At the side of a belt, what it doesn't take rides past;
+    across it, that waits. At the side of a belt this also goes for another item while it is still full of the last one.
+    Mechanical Arms can fill it. Packages don't go in.
+  - **Speed:** it gathers up to a stack of one item and sends it once a second, slower than a Brass Funnel. An exact amount is
+    sent as it is, not gathered. With no room at the other end it fills up and stops. Numbers: `ElsewhereConfig.FUNNEL_*`.
+  - **What stops it:** a redstone signal at either end, or the other end not being loaded; it never loads chunks. Goggles say
+    which. Without its belt or depot it breaks and drops what is in it. Its partner keeps what it holds and can be linked
+    again. Copies and printed ones have no partner, and contraptions can't move it.
+  - **Recipe:** 2 Coagulated Gloam, an Eye of Ender and 2 Brass Funnels make two (`CEC / F F`). No Bucket of Gloam.
 - **Gloam Tether.** Carry it and Gloam Gullets bring you packages, in any dimension. It holds up to 6 links, the two items
   that also link Gullets: the Gullets with one of them bring you what is addressed to `@YourName`. It works from anywhere
   in the inventory, also several. Crafted from a Netherite Scrap, an Eye of Ender and a Stock Link, top to bottom.
@@ -237,6 +256,9 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
   Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
+- Gloam Funnel: Create's belt funnel models with our textures, `textures/block/gloam_funnel.png` and `_neutral`, `_pull` and
+  `_push` (the sides, blue for in and orange for out), from `tools/funnel_textures.py`, which keeps repainted ones. The frame is
+  vanilla's netherite block. The flap and the redstone lamps are Create's.
 - Cloning Chamber: `models/block/cloning_chamber.json` and its one texture, `textures/block/cloning_chamber.png`
   (64x64), from `models/blocks/cloning_chamber/`. A dark frame with glass on the sides and underneath, and the opening of
   a pipe on top. The game draws the Gloam in it, 12 px wide, from y 15 down to 1. Gloam

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "create_elsewhere:coagulated_gloam",
+    "E": "minecraft:ender_eye",
+    "F": "create:brass_funnel"
+  },
+  "pattern": [
+    "CEC",
+    "F F"
+  ],
+  "result": {
+    "count": 2,
+    "id": "create_elsewhere:gloam_funnel"
+  }
+}

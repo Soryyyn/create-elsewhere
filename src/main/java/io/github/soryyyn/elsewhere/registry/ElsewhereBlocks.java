@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.drift.BlockOfGloam;
+import io.github.soryyyn.elsewhere.funnel.GloamFunnelBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
@@ -49,6 +50,16 @@ public final class ElsewhereBlocks {
 
     /** Passes liquids on to other Gloam Siphons, in any dimension. */
     public static final GloamSiphonBlock GLOAM_SIPHON = register("gloam_siphon", GloamSiphonBlock::new, opened());
+
+    /** Swallows items off a belt, and the one it is linked to spits them out. */
+    public static final GloamFunnelBlock GLOAM_FUNNEL = register("gloam_funnel", GloamFunnelBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .strength(3.0F)
+            .requiresCorrectToolForDrops()
+            .pushReaction(PushReaction.IMMOVEABLE)
+            .noOcclusion());
 
     /** Everything flies through it and keeps its speed. */
     public static final BlockOfGloam BLOCK_OF_GLOAM = register("gloam_block", BlockOfGloam::new,

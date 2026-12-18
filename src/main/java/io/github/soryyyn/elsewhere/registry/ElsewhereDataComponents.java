@@ -4,6 +4,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.siphon.SiphonSettings;
 import java.util.List;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +36,12 @@ public final class ElsewhereDataComponents {
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("siphon_settings"),
         DataComponentType.<SiphonSettings>builder().persistent(SiphonSettings.CODEC)
             .networkSynchronized(SiphonSettings.STREAM_CODEC).build());
+
+    /** The Gloam Funnel that the next one placed is linked to. */
+    public static final DataComponentType<GlobalPos> FUNNEL_LINK = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("funnel_link"),
+        DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC)
+            .networkSynchronized(GlobalPos.STREAM_CODEC).build());
 
     private ElsewhereDataComponents() {
     }

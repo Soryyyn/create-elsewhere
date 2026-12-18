@@ -1,8 +1,8 @@
 package io.github.soryyyn.elsewhere;
 
 /**
- * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, the Gloam Tether and the Block of
- * Gloam. Fixed for now; meant to become a server config.
+ * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, Gloam Funnels, the Gloam Tether
+ * and the Block of Gloam. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
@@ -32,6 +32,11 @@ public final class ElsewhereConfig {
     public static final int SIPHON_POUR_BLOCKS = 4;
     /** Time between two tries of a Gloam Siphon whose liquid has to wait. */
     public static final int SIPHON_RETRY_TICKS = 10;
+
+    /** How far apart two linked Gloam Funnels can be, in blocks. */
+    public static final int FUNNEL_REACH = 32;
+    /** Time between two stacks a Gloam Funnel sends. */
+    public static final int FUNNEL_SEND_TICKS = 20;
 
     /** How long a package a Gloam Gullet brought to a player floats before it goes into their inventory. */
     public static final int TETHER_WAIT_TICKS = 400;

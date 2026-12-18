@@ -2,6 +2,9 @@ package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
+import io.github.soryyyn.elsewhere.client.funnel.FunnelFilterSlot;
+import io.github.soryyyn.elsewhere.client.funnel.FunnelLinkLine;
+import io.github.soryyyn.elsewhere.client.funnel.GloamFunnelTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
@@ -91,6 +94,12 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.GLOAM_SIPHON, SiphonScreen::new);
         BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_SIPHON, GloamSiphonTooltipBehaviour::new);
         SiphonFilterSlot.register();
+        com.zurrtum.create.client.AllBlockEntityRenders.normal(ElsewhereBlockEntityTypes.GLOAM_FUNNEL,
+            com.zurrtum.create.client.content.logistics.funnel.FunnelRenderer::new,
+            com.zurrtum.create.client.content.logistics.funnel.FunnelVisual::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.GLOAM_FUNNEL, GloamFunnelTooltipBehaviour::new);
+        FunnelFilterSlot.register();
+        FunnelLinkLine.register();
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_PULL,
             io.github.soryyyn.elsewhere.client.particle.GloamPullParticle.Provider::new);

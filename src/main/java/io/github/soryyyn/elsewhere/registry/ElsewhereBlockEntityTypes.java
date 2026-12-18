@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.funnel.GloamFunnelBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlockEntity;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlockEntity;
@@ -31,6 +32,10 @@ public final class ElsewhereBlockEntityTypes {
     public static final BlockEntityType<GloamSiphonBlockEntity> GLOAM_SIPHON = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_siphon"),
         FabricBlockEntityTypeBuilder.create(GloamSiphonBlockEntity::new, ElsewhereBlocks.GLOAM_SIPHON).build());
+
+    public static final BlockEntityType<GloamFunnelBlockEntity> GLOAM_FUNNEL = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("gloam_funnel"),
+        FabricBlockEntityTypeBuilder.create(GloamFunnelBlockEntity::new, ElsewhereBlocks.GLOAM_FUNNEL).build());
 
     private ElsewhereBlockEntityTypes() {
     }

@@ -13,6 +13,7 @@
       "io.github.soryyyn.elsewhere.gametest.AbyssalPulleyClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamGulletClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamSiphonClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.GloamFunnelClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamTetherClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamFallsUpClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.BlockOfGloamClientGameTest",

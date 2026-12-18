@@ -10,12 +10,12 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
 /**
- * Gloam, the Gloam Gullet, Tether and Siphon named in Ponder text and goggle tooltips are coloured like the fluid: in
- * its violet, made lighter (the fluid's own is too dark to read). Our Ponder texts also mark what matters:
+ * Gloam, the Gloam Gullet, Tether, Siphon and Funnel named in Ponder text and goggle tooltips are coloured like the
+ * fluid: in its violet, made lighter (the fluid's own is too dark to read). Our Ponder texts also mark what matters:
  * {@code _what to do or know_}, {@code *a block or item to use*} and {@code !what stops it!}.
  */
 public final class PaletteWords {
-    private static final Pattern WORDS = Pattern.compile("(?i)\\bgloam( gullets?| tethers?| siphons?)?\\b");
+    private static final Pattern WORDS = Pattern.compile("(?i)\\bgloam( gullets?| tethers?| siphons?| funnels?)?\\b");
     /** The lightest violet in palettes/gloam.gpl. */
     public static final int GLOAM = 0x6A48C4;
     private static final TextColor GLOAM_COLOR = TextColor.fromRgb(GLOAM);

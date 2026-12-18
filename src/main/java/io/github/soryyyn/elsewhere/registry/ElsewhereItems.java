@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.funnel.GloamFunnelItem;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletItem;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonItem;
 import io.github.soryyyn.elsewhere.tether.GloamTetherItem;
@@ -52,6 +53,10 @@ public final class ElsewhereItems {
     /** A Gloam Siphon, which can copy the settings of another. */
     public static final GloamSiphonItem GLOAM_SIPHON = register("gloam_siphon",
         properties -> new GloamSiphonItem(ElsewhereBlocks.GLOAM_SIPHON, properties.useBlockDescriptionPrefix()));
+
+    /** A Gloam Funnel, which remembers the one it will be linked to. */
+    public static final GloamFunnelItem GLOAM_FUNNEL = register("gloam_funnel",
+        properties -> new GloamFunnelItem(ElsewhereBlocks.GLOAM_FUNNEL, properties.useBlockDescriptionPrefix()));
 
     /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
