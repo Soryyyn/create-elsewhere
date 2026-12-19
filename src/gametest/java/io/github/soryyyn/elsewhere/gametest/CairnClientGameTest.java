@@ -8,8 +8,11 @@ import io.github.soryyyn.elsewhere.gloam.Cloning;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -186,18 +189,19 @@ public class CairnClientGameTest implements FabricClientGameTest {
         // Act
         server.runCommand("gamerule spawn_mobs true");
         AABB round = new AABB(steps).inflate(128);
+        Map<UUID, Boolean> cameInTheSteps = new HashMap<>();
         int waited = 0;
-        while (waited < 600 && server.computeOnServer(s -> cairns(s.getLevel(Level.END), round).size()) < 6) {
-            context.waitTicks(20);
-            waited += 20;
+        while (waited < 600 && cameInTheSteps.size() < 6) {
+            context.waitTicks(2);
+            waited += 2;
+            server.runOnServer(s -> cairns(s.getLevel(Level.END), round).forEach(cairn -> cameInTheSteps.computeIfAbsent(
+                cairn.getUUID(), id -> s.getLevel(Level.END).getBiome(cairn.blockPosition()).is(EndLand.STEPS.biome))));
         }
 
         // Assert
         List<Vec3> found = server.computeOnServer(s -> cairns(s.getLevel(Level.END), round).stream().map(Entity::position).toList());
         check(found.size() >= 6, found.size() + " Cairns came to the Steps within " + waited / 20 + " seconds");
-        check(server.computeOnServer(s -> cairns(s.getLevel(Level.END), round).stream().allMatch(cairn ->
-            s.getLevel(Level.END).getBiome(cairn.blockPosition()).is(EndLand.STEPS.biome)
-                || cairn.tickCount > 100)), "all of them in it");
+        check(!cameInTheSteps.containsValue(false), "all of them in it: " + cameInTheSteps.values());
         if (found.isEmpty())
             return;
         server.runCommand("gamemode spectator @a");
