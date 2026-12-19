@@ -344,5 +344,14 @@
   "block.create_elsewhere.gloamthorn.tooltip.summary": "Sweats _Gloam_, drop by drop. Works only in the End.",
   "block.create_elsewhere.gloamthorn.tooltip.condition1": "Below something that takes liquids",
   "block.create_elsewhere.gloamthorn.tooltip.behaviour1": "Its drops _rise_ into it, up to _8 blocks_: a _Fluid Tank_, a _Basin_ or a _Gloam Siphon_. Each is _10 mB_, and one comes about _every minute_.",
-  "create_elsewhere.subtitles.block.gloamthorn.drip": "Gloam drips up"
+  "create_elsewhere.subtitles.block.gloamthorn.drip": "Gloam drips up",
+  "entity.create_elsewhere.cairn": "Cairn",
+  "item.create_elsewhere.cairn_spawn_egg": "Cairn Spawn Egg",
+  "item.create_elsewhere.cairnlight": "Cairnlight",
+  "item.create_elsewhere.cairnlight.tooltip.summary": "The light that held up the stones of a _Cairn_.",
+  "create_elsewhere.subtitles.entity.cairn.ambient": "Cairn chimes",
+  "create_elsewhere.subtitles.entity.cairn.hurt": "Cairn cracks",
+  "create_elsewhere.subtitles.entity.cairn.death": "Cairn falls apart",
+  "create_elsewhere.subtitles.entity.cairn.settle": "Cairn settles",
+  "create_elsewhere.subtitles.entity.cairn.rise": "Cairn rises"
 }

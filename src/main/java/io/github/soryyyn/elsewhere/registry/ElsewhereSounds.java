@@ -45,6 +45,14 @@ public final class ElsewhereSounds {
     /** A drop off a Gloamthorn going into a tank: vanilla's of a drop in a cauldron, lower. */
     public static final SoundEvent GLOAMTHORN_DRIP = register("block.gloamthorn.drip");
 
+    /** A Cairn: vanilla's basalt and amethyst, at other pitches. */
+    public static final SoundEvent CAIRN_AMBIENT = register("entity.cairn.ambient");
+    public static final SoundEvent CAIRN_HURT = register("entity.cairn.hurt");
+    public static final SoundEvent CAIRN_DEATH = register("entity.cairn.death");
+    /** Its stones landing on each other, and lifting off again. */
+    public static final SoundEvent CAIRN_SETTLE = register("entity.cairn.settle");
+    public static final SoundEvent CAIRN_RISE = register("entity.cairn.rise");
+
     private ElsewhereSounds() {
     }
 

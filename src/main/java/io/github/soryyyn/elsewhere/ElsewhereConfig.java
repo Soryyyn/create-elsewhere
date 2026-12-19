@@ -2,7 +2,8 @@ package io.github.soryyyn.elsewhere;
 
 /**
  * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, the Gloam Tether, the Block of
- * Gloam, the Upwell and the Gloamthorn. Fixed for now; meant to become a server config.
+ * Gloam, the Upwell, the Gloamthorn and the
+ * Cairn. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
@@ -49,6 +50,11 @@ public final class ElsewhereConfig {
 
     /** How much Gloam a drop off a Gloamthorn is, and how many blocks up it goes. One falls about every 68 seconds. */
     public static final int GLOAMTHORN_MB = 10, GLOAMTHORN_BLOCKS = 8;
+
+    /** A Cairn settles while a player closer than this many blocks looks at it, at most so many degrees past it... */
+    public static final int CAIRN_LOOK_BLOCKS = 32, CAIRN_LOOK_DEGREES = 16;
+    /** ...and stays so for this long after. */
+    public static final int CAIRN_WARY_TICKS = 30;
 
     private ElsewhereConfig() {
     }

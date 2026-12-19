@@ -8,6 +8,7 @@ has no stairs, slabs or walls of:
 Vanilla's textures get their brightness mapped onto a ramp. Bricks also come with cracks drawn in, and the chiseled stones
 have a cogwheel, a rising drop and a hexagon cut into them. The grass is vanilla's with tips in a colour of its own. The
 Upwell is Fallstone with glowing cracks; its top is a spiral. The Gloamthorn is pointed dripstone.
+The Cairn is made of Stepstone with moss on it and a coral light.
 
 Reads vanilla's textures from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already
 there (it may have been repainted) unless --force. Run: python3 -I tools/end_textures.py [--force] [--jar client.jar]"""
@@ -176,6 +177,62 @@ def gloamthorn():
     return rows
 
 
+# has to match the boxes in CairnModel: texture offset, then width, height and depth
+CAIRN_STONES = ((0, 0, 12, 5, 11), (0, 16, 9, 4, 9), (0, 29, 7, 4, 6), (26, 29, 5, 3, 4), (46, 0, 2, 2, 2))
+
+
+def cairn(glow=False):
+    rows = [[CLEAR] * 64 for _ in range(64)]
+    light = [(x, y) for y in range(16, 22) for x in range(36, 48)]
+    for x, y in light:
+        rows[y][x] = CORAL[4 if (x + y) % 3 else 3]
+    if glow:
+        return rows
+    stone = mapped(vanilla('smooth_basalt'), PISTACHIO, 1, 6)
+    rng = random.Random(6)
+    for left, up, w, h, d in CAIRN_STONES:
+        for y in range(d + h):
+            for x in range(2 * (w + d)):
+                side = y >= d
+                if not side and not d <= x < d + 2 * w:
+                    continue
+                px = stone[(y * 3 + up) % 16][(x + left) % 16]
+                shade = PISTACHIO.index(px)
+                if side:
+                    shade += 1 if y == d else -2 if y == d + h - 1 else 0
+                    corners = (0, d - 1, d, d + w - 1, d + w, 2 * d + w - 1, 2 * d + w, 2 * (d + w) - 1)
+                    shade -= x in corners and rng.random() < 0.6
+                elif x >= d + w:
+                    shade -= 2
+                rows[up + y][left + x] = PISTACHIO[max(0, min(7, shade))]
+                top = not side and x < d + w
+                if w > 5 and (top and rng.random() < 0.45 or side and y == d and rng.random() < 0.4):
+                    rows[up + y][left + x] = FOREST[rng.choice((1, 2, 2, 3))]
+    return rows
+
+
+def cairnlight():
+    """A bead of light with chips of Stepstone floating round it."""
+    rows = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            far = math.hypot(x - 7.5, y - 7.5)
+            if far < 4.3:
+                rows[y][x] = CORAL[0 if far > 3.6 else 1 if far > 3 and x + y > 14 else 2 if far > 2.6 else 3 if x + y > 13 else 4]
+    for x, y, w, h in ((1, 4, 3, 2), (12, 2, 2, 2), (13, 8, 2, 3), (2, 11, 2, 2), (9, 13, 3, 2), (6, 1, 2, 1)):
+        for dy in range(h):
+            for dx in range(w):
+                rows[y + dy][x + dx] = PISTACHIO[5 - dy * 2 - (dx == w - 1)]
+    return rows
+
+
+def cairn_egg():
+    egg = mapped(vanilla('silverfish_spawn_egg', 'item'), PISTACHIO, 0, 7)
+    for x, y in ((6, 7), (9, 7), (7, 8), (8, 8), (7, 7), (8, 7)):
+        egg[y][x] = CORAL[4 if y == 7 and x in (7, 8) else 3]
+    return egg
+
+
 def flower(rows, blossom, green):
     """What is green in it in one ramp, all else in another."""
     is_green = lambda px: px[3] and px[1] > px[0] and px[1] > px[2]
@@ -257,6 +314,10 @@ def main():
     save('block/upwell', upwell(False))
     save('block/upwell_top', upwell(True))
     save('block/gloamthorn', gloamthorn())
+    save('entity/cairn', cairn())
+    save('entity/cairn_glow', cairn(glow=True))
+    save('item/cairnlight', cairnlight())
+    save('item/cairn_spawn_egg', cairn_egg())
 
 
 main()

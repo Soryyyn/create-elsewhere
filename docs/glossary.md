@@ -9,6 +9,8 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Abyssal Pulley   | A pulley that lowers a hose into the void of the End and draws Gloam up into its tank, with rotation.                                                                                  |
 | Block of Gloam   | A solid-looking block that everything flies through and keeps its speed in. `gloam_block` in the code.                                                                                 |
 | Bucket of Gloam  | A bucket full of Gloam. Opens a Gloam Gullet or a Gloam Siphon, or is poured out.                                                                                                      |
+| Cairn            | A creature of the Steps: a pile of stones that walks while nobody looks and settles into a heap when looked at.                                                                       |
+| Cairnlight       | The light that held up the stones of a Cairn, what it leaves.                                                                                                                         |
 | Cloning Chamber  | A block that grows Gloam copies of one mob, from a full Sampling Syringe and Gloam.                                                                                                    |
 | Coagulated Gloam | What half the Gloam copies leave when they die. A mixer turns it back into Gloam, and Gloam Gullets and Gloam Siphons are crafted with it.                                             |
 | Deepbell         | The coral flower of the Steps. It glows.                                                                                                                                               |

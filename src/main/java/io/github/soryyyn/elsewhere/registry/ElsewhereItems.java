@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 
 public final class ElsewhereItems {
@@ -57,6 +58,11 @@ public final class ElsewhereItems {
 
     /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
+
+    /** What held up the stones of a Cairn. */
+    public static final Item CAIRNLIGHT = register("cairnlight", properties -> new Item(properties.rarity(Rarity.UNCOMMON)));
+    public static final SpawnEggItem CAIRN_SPAWN_EGG = register("cairn_spawn_egg",
+        properties -> new SpawnEggItem(properties.spawnEgg(ElsewhereEntityTypes.CAIRN)));
 
     public static void register() {
     }

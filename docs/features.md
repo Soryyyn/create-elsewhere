@@ -241,6 +241,12 @@ colours that vanilla has no stairs, slabs or walls of, and two brighter colours 
   of the crown comes apart and rises, in the Spires it ends in a point, in the Steps it is flat, with a smaller one on a
   branch.
 - **Motes.** Specks of light rise off blossoms and bells.
+- **Cairn.** A creature of the Steps: four stones on top of each other, the upper ones afloat over a light (`Cairn`,
+  `CairnModel`). Looked at straight, up to 32 blocks away, it settles into a heap and keeps still for as long and 1.5
+  seconds more (`ElsewhereConfig.CAIRN_*`). Else it wanders. Hit, it runs for 5 seconds, looked at or not. It attacks
+  nobody and a fall does it no harm. They come and go like bats do in caves, and count as ambient mobs.
+- **Cairnlight.** 0 to 2 from a Cairn, more with Looting, and up to 2 Stepstone. The Sampling Syringe and the Cloning
+  Chamber work on Cairns like on any mob, so a copy leaves half.
 - **Small ruins.** In the Ruins, a broken wall or a row of broken pillars, in one of 4 chunks.
 - **Fallen well.** In the Ruins, a round tower with an Upwell at its bottom, one in 8x8 chunks at most, and only where all
   of it fits in the biome. The current goes up to a floating island with a chest.
@@ -271,10 +277,11 @@ Their blocks:
 
 ## Replacing the placeholder art
 
-- The End biomes: the textures in `textures/block/` come from `tools/end_textures.py`, which lists them at its top and keeps
+- The End biomes: the textures in `textures/block/`, the Cairn's (`textures/entity/cairn.png`, 64x64, and `cairn_glow.png`,
+  the part that glows), the Cairnlight's and the spawn egg's come from `tools/end_textures.py`, which lists them at its top and keeps
   repainted ones. Models, blockstates, recipes and loot tables come from `tools/end_data.py`, which writes over them.
   The Upwell's current is a shader in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
-  `palettes/end.gpl`.
+  `palettes/end.gpl`. The Cairn's sounds are vanilla's basalt and amethyst at other pitches (`sounds.json`).
 
 - Blockbench projects of the blocks, with their textures, are in `models/` (see its README).
 - Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders

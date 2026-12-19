@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
+import io.github.soryyyn.elsewhere.client.end.CairnModel;
+import io.github.soryyyn.elsewhere.client.end.CairnRenderer;
 import io.github.soryyyn.elsewhere.client.end.UpwellRenderTypes;
 import io.github.soryyyn.elsewhere.client.end.UpwellRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
@@ -25,6 +27,7 @@ import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public class CreateElsewhereClient implements ClientModInitializer {
@@ -119,6 +122,8 @@ public class CreateElsewhereClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.BLOOM_MOTE,
             io.github.soryyyn.elsewhere.client.particle.BloomMoteParticle.Provider::new);
+        ModelLayerRegistry.registerModelLayer(CairnModel.LAYER, CairnModel::create);
+        EntityRenderers.register(ElsewhereEntityTypes.CAIRN, CairnRenderer::new);
         UpwellRenderTypes.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(EndBlocks.UPWELL_ENTITY,
             UpwellRenderer::new);

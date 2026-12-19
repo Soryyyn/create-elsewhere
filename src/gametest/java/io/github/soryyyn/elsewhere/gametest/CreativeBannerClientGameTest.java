@@ -38,7 +38,7 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
                 "the first row is empty for the banner");
             check(failures, items.size() > 9 && items.get(9).is(first), "the items start on the row after it");
-            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size() + EndBlocks.ITEMS.size()
+            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size() + EndBlocks.ITEMS.size() + ElsewhereCreativeTab.CAIRN.size()
                     && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
                 "all items are there, with no gap: " + items);
             context.takeScreenshot("creative_banner");

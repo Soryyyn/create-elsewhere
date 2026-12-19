@@ -19,6 +19,7 @@
       "io.github.soryyyn.elsewhere.gametest.BlockOfGloamClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndBiomesClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndBlocksClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.CairnClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.JeiClientGameTest"

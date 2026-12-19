@@ -212,5 +212,55 @@
         "pitch": 0.8
       }
     ]
+  },
+  "entity.cairn.ambient": {
+    "subtitle": "create_elsewhere.subtitles.entity.cairn.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.cairn.hurt": {
+    "subtitle": "create_elsewhere.subtitles.entity.cairn.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.basalt.hit",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.cairn.death": {
+    "subtitle": "create_elsewhere.subtitles.entity.cairn.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.basalt.break",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.cairn.settle": {
+    "subtitle": "create_elsewhere.subtitles.entity.cairn.settle",
+    "sounds": [
+      {
+        "name": "minecraft:block.basalt.place",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "entity.cairn.rise": {
+    "subtitle": "create_elsewhere.subtitles.entity.cairn.rise",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
   }
 }
