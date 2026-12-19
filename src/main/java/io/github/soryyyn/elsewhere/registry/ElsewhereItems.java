@@ -59,6 +59,8 @@ public final class ElsewhereItems {
     /** Lets the Gloam Gullets on its links bring packages to its player. */
     public static final GloamTetherItem GLOAM_TETHER = register("gloam_tether", GloamTetherItem::new);
 
+    public static final BlockItem UNMAKER = registerBlock("unmaker", ElsewhereBlocks.UNMAKER);
+
     /** What held up the stones of a Cairn. */
     public static final Item CAIRNLIGHT = register("cairnlight", properties -> new Item(properties.rarity(Rarity.UNCOMMON)));
     public static final SpawnEggItem CAIRN_SPAWN_EGG = register("cairn_spawn_egg",

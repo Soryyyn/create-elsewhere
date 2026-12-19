@@ -45,7 +45,8 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | The Ruins        | A biome of the End's outer islands, with ruins that fall up. `the_ruins` in the code.                                                                                                  |
 | The Spires       | A biome of the End's outer islands, with leaning spikes of stone that drips up. `the_spires` in the code.                                                                              |
 | The Steps        | A biome of the End's outer islands, with hills of stone columns. `the_steps` in the code.                                                                                              |
-| Upwell           | A block with a current on it that carries players, mobs and items up. Found in fallen wells.                                                                                           |
+| Unmaker          | A machine that takes items apart into what they were crafted from, with rotation and Gloam.                                                                                            |
+| Upwell           | A block with a current on it that carries players, mobs and items up. The first one is found in a fallen well.                                                                         |
 | address          | A Gloam Gullet's name; packages addressed to it go there. `@PlayerName` sends to a player.                                                                                             |
 | blossom          | A tree of the End biomes, with a trunk of stone and a crown of leaves with lights in it.                                                                                               |
 | link             | Two items that link Gullets or Siphons: those with the same two send only to each other. A Gloam Tether holds up to 6. Code: `GulletChannel`.                                          |

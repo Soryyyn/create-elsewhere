@@ -1,12 +1,9 @@
 package io.github.soryyyn.elsewhere.gullet;
 
-import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
-import com.zurrtum.create.foundation.item.ItemHelper;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.item.ItemOutlet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -16,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * What takes the packages that fall out of a Gloam Gullet: the first block below its middle, if that can take items from
  * above, like a chute does it.
  */
-record GulletOutlet(Level level, BlockPos pos, @Nullable DirectBeltInputBehaviour belt, @Nullable Container slots) {
+record GulletOutlet(Level level, BlockPos pos, ItemOutlet outlet) {
     /** How deep a package goes into a block that swallows it, in blocks. */
     private static final float INSIDE = 0.7f;
 
@@ -25,12 +22,9 @@ record GulletOutlet(Level level, BlockPos pos, @Nullable DirectBeltInputBehaviou
             BlockPos pos = center.below(i);
             if (!level.isLoaded(pos))
                 return null;
-            DirectBeltInputBehaviour belt = BlockEntityBehaviour.get(level, pos, DirectBeltInputBehaviour.TYPE);
-            if (belt != null)
-                return belt.canInsertFromSide(Direction.UP) ? new GulletOutlet(level, pos, belt, null) : null;
-            Container slots = ItemHelper.getInventory(level, pos, Direction.UP);
-            if (slots != null)
-                return new GulletOutlet(level, pos, null, slots);
+            ItemOutlet outlet = ItemOutlet.at(level, pos, Direction.UP);
+            if (outlet != null)
+                return new GulletOutlet(level, pos, outlet);
             if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty())
                 return null;
         }
@@ -38,17 +32,15 @@ record GulletOutlet(Level level, BlockPos pos, @Nullable DirectBeltInputBehaviou
     }
 
     boolean hasRoom(ItemStack box) {
-        return belt != null ? belt.handleInsertion(box.copy(), Direction.UP, true).isEmpty()
-            : slots.countSpace(box, 1, Direction.UP) > 0;
+        return outlet.hasRoom(box);
     }
 
     boolean take(ItemStack box) {
-        return belt != null ? belt.handleInsertion(box.copy(), Direction.UP, false).isEmpty()
-            : slots.insertExist(box.copy(), Direction.UP) > 0;
+        return outlet.insert(box).isEmpty();
     }
 
     boolean liesOn() {
-        return belt != null;
+        return outlet.belt() != null;
     }
 
     /** How far below the Gullet a package's underside ends up, in blocks. */

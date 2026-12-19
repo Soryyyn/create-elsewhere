@@ -320,4 +320,5 @@ def main():
     save('item/cairn_spawn_egg', cairn_egg())
 
 
-main()
+if __name__ == '__main__':
+    main()

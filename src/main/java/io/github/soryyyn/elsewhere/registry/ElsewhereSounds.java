@@ -53,6 +53,9 @@ public final class ElsewhereSounds {
     public static final SoundEvent CAIRN_SETTLE = register("entity.cairn.settle");
     public static final SoundEvent CAIRN_RISE = register("entity.cairn.rise");
 
+    /** An item coming apart in an Unmaker: vanilla's vault, at another pitch. */
+    public static final SoundEvent UNMAKER_UNMAKE = register("block.unmaker.unmake");
+
     private ElsewhereSounds() {
     }
 

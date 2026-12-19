@@ -36,7 +36,7 @@ import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
 /**
- * The blocks of the End biomes: a Spout makes their stones and turfs with Gloam, all have a recipe but the Upwell, the
+ * The blocks of the End biomes: a Spout makes their stones and turfs with Gloam, all have a recipe but the
  * Gloamthorn and the plants, and each drops something. An Upwell carries a player, a mob and an item up and floats them at its top, also one who
  * rides or falls into it, lets a sneaking player sink, and stops below a block in its way. Floating in it kicks nobody.
  */
@@ -90,7 +90,7 @@ public class EndBlocksClientGameTest implements FabricClientGameTest {
 
     private void recipes(MinecraftServer server) {
         // Arrange
-        Set<ItemLike> found = Stream.concat(Stream.of(EndBlocks.UPWELL, EndBlocks.GLOAMTHORN), Stream.of(EndLand.values())
+        Set<ItemLike> found = Stream.concat(Stream.of(EndBlocks.GLOAMTHORN), Stream.of(EndLand.values())
             .flatMap(land -> Stream.of(land.blocks.grass(), land.blocks.bell(), land.blocks.petals(), land.blocks.leaves())))
             .map(ItemLike::asItem).collect(Collectors.toSet());
 

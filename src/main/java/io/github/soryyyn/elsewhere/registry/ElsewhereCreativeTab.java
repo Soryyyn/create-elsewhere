@@ -22,7 +22,7 @@ public final class ElsewhereCreativeTab {
         // where Gloam comes from, then what uses it
         ElsewhereItems.ABYSSAL_PULLEY, ElsewhereFluids.BUCKET_OF_GLOAM, ElsewhereItems.GLOAM_GULLET,
         ElsewhereItems.GLOAM_TETHER, ElsewhereItems.GLOAM_SIPHON, ElsewhereItems.CLONING_CHAMBER,
-        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.COAGULATED_GLOAM, ElsewhereItems.BLOCK_OF_GLOAM);
+        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.UNMAKER, ElsewhereItems.COAGULATED_GLOAM, ElsewhereItems.BLOCK_OF_GLOAM);
 
     /** After the blocks of the End biomes. */
     public static final List<ItemLike> CAIRN = List.of(ElsewhereItems.CAIRNLIGHT, ElsewhereItems.CAIRN_SPAWN_EGG);

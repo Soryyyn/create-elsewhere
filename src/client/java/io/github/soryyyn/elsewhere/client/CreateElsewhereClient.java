@@ -1,7 +1,10 @@
 package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.AllFluidConfigs;
+import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour;
 import io.github.soryyyn.elsewhere.client.end.CairnModel;
 import io.github.soryyyn.elsewhere.client.end.CairnRenderer;
 import io.github.soryyyn.elsewhere.client.end.UpwellRenderTypes;
@@ -20,6 +23,8 @@ import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
 import io.github.soryyyn.elsewhere.client.tether.TetherPoolSound;
 import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
+import io.github.soryyyn.elsewhere.client.unmaker.UnmakerRenderer;
+import io.github.soryyyn.elsewhere.client.unmaker.UnmakerTooltipBehaviour;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -124,6 +129,11 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.client.particle.BloomMoteParticle.Provider::new);
         ModelLayerRegistry.registerModelLayer(CairnModel.LAYER, CairnModel::create);
         EntityRenderers.register(ElsewhereEntityTypes.CAIRN, CairnRenderer::new);
+        UnmakerRenderer.init();
+        AllBlockEntityRenders.normal(ElsewhereBlockEntityTypes.UNMAKER, UnmakerRenderer::new,
+            SingleAxisRotatingVisual.of(UnmakerRenderer.CLAWS));
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.UNMAKER, KineticAudioBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.UNMAKER, UnmakerTooltipBehaviour::new);
         UpwellRenderTypes.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(EndBlocks.UPWELL_ENTITY,
             UpwellRenderer::new);

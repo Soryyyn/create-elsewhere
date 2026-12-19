@@ -276,7 +276,7 @@ def main():
         write('data/minecraft/tags/block/supports_chorus_%s.json' % part, ids(turfs))
     write('data/%s/tags/block/end_grass_grows_on.json' % ID, {'values': ['minecraft:end_stone'] + ids(full + turfs)['values']})
     write('data/minecraft/tags/block/mineable/pickaxe.json', ids(
-        ['cloning_chamber', 'abyssal_pulley', 'gloam_gullet', 'gloam_gullet_edge', 'gloam_siphon']
+        ['cloning_chamber', 'abyssal_pulley', 'unmaker', 'gloam_gullet', 'gloam_gullet_edge', 'gloam_siphon']
         + full + ['upwell', 'gloamthorn'] + sum(shapes.values(), [])))
     write('data/minecraft/tags/block/mineable/shovel.json', ids(turfs))
 

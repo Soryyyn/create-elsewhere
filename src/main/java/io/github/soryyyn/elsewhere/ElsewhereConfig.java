@@ -2,8 +2,8 @@ package io.github.soryyyn.elsewhere;
 
 /**
  * Numbers of the Cloning Chamber, the Abyssal Pulley, Gloam Gullets, Gloam Siphons, the Gloam Tether, the Block of
- * Gloam, the Upwell, the Gloamthorn and the
- * Cairn. Fixed for now; meant to become a server config.
+ * Gloam, the Upwell, the Gloamthorn, the
+ * Cairn and the Unmaker. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
@@ -55,6 +55,13 @@ public final class ElsewhereConfig {
     public static final int CAIRN_LOOK_BLOCKS = 32, CAIRN_LOOK_DEGREES = 16;
     /** ...and stays so for this long after. */
     public static final int CAIRN_WARY_TICKS = 30;
+
+    /** How long an Unmaker takes for an item, turning at {@link #UNMAKER_FULL_RPM}, and longer in proportion when slower. */
+    public static final int UNMAKER_TICKS = 20, UNMAKER_FULL_RPM = 256;
+    /** How much Gloam an Unmaker takes for an item, and how much it holds. */
+    public static final int UNMAKER_MB = 50, UNMAKER_TANK_MB = 2000;
+    /** Time between two tries of an Unmaker whose parts have nowhere to go. */
+    public static final int UNMAKER_RETRY_TICKS = 10;
 
     private ElsewhereConfig() {
     }

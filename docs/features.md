@@ -1,8 +1,8 @@
 # Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly) around **Gloam**, a dark matter from the void under the End. **Gloam Gullets**
-send packages to any dimension and to players, **Cloning Chambers** grow copies of mobs, and the End
-has three more biomes: **the Ruins**, **the Spires** and **the Steps**.
+send packages to any dimension and to players, **Cloning Chambers** grow copies of mobs, **Unmakers** take
+items apart, and the End has three more biomes: **the Ruins**, **the Spires** and **the Steps**.
 
 All Rights Reserved. The models and textures in here are placeholders.
 
@@ -12,11 +12,12 @@ All Rights Reserved. The models and textures in here are placeholders.
   falling out, into another dimension, who gets the next package, and a private link. The Abyssal Pulley has one: its
   hose goes down past a block in the way, then it draws Gloam and a pump pulls it out. The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The
-  Gloam Tether and the Gloam Siphon have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
+  Gloam Tether, the Gloam Siphon and the Unmaker have none for now. The Gloam Gullet and Gloam Tether are in Create's High Logistics tag, the Abyssal
   Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
-- **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
+- **JEI.** With JEI installed, two pages of our own. Unmaking: one for each item an Unmaker takes apart, with its parts.
+  Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items, in the order you use them, under the Elsewhere banner. The row under the
@@ -196,6 +197,29 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   200 mB of Gloam, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Gloam Gullets and Blocks of
   Gloam are crafted with it. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
 
+## The Unmaker
+
+A machine with an Upwell in it that takes items apart into what they were crafted from (`UnmakerBlockEntity`,
+`ElsewhereConfig.UNMAKER_*`).
+
+- **In.** It pulls what it can take apart off a belt or a depot under it; the rest passes by. Belts, funnels, hoppers,
+  chutes and Upwells feed it from any side but the top, and so does a click with the item. A click with an empty hand
+  takes out what waits. It holds one stack.
+- **Runs on** rotation, through two of its sides (8x RPM stress), and 50 mB of Gloam an item, piped into the other two or
+  poured in with a bucket. It holds 2000 mB. An item takes 1 second at 256 RPM, 4 at 64 RPM.
+- **Out.** The item floats in the machine, comes apart, and its parts circle it and rise through the opening on top: into
+  the block above if that takes items from below, else up into the world. If the block above has no room or doesn't take
+  them, the machine waits, and nothing gets lost.
+- **What it takes apart** (`Unmaking`). Items that exactly one recipe of any kind makes, one at a time, by crafting by hand
+  or in Mechanical Crafters. So nothing can be made out of nothing, and ingots, planks or sticks stay whole. Of what an
+  ingredient allows it gives the first, Oak Planks for any planks. What crafting gives back, like the buckets of a cake,
+  is not part of it.
+- **Damage.** Each part is gone with the chance of the damage: a sword with a quarter of its durability left gives a
+  quarter of its parts on average. Enchantments and names are lost. An item with anything else on it, like a Shulker Box
+  with something in it, stays whole.
+- **Goggles** show its Gloam and what stops it. Its recipe: an Upwell, 4 Cairnlights, 2 Shafts, a Fluid Tank and a Chiseled
+  Fallstone.
+
 ## Block of Gloam
 
 A block that looks solid, and everything flies through it and keeps its speed: for lanes, launch columns and trampolines.
@@ -269,8 +293,10 @@ Their blocks:
   grown tree don't decay.
 - **Blooms.** Flickerbloom, Duskbloom and Deepbloom are the lights in the blossoms, a full block. 4 bells make one.
 - **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
-  players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. There is
-  no recipe: it is only found in fallen wells, and can be taken with a pickaxe.
+  players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. Items that
+  reach the top go into the block there, if it takes items from below, like a chest or an Unmaker (`ItemOutlet`). The first
+  one has to be found in a fallen well and can be taken with a pickaxe. With 4 Cairnlights and 4 Chiseled Fallstone, one
+  Upwell makes two.
 - **Gloamthorn.** Stands on the spires, 1 to a few on each (`SpireFeature`). See Cloning for what it does.
 - **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone, a Dripstone Block into Spirestone and Basalt into
   Stepstone. 25 mB turn each stone into its turf.
@@ -304,6 +330,9 @@ Their blocks:
   is behind the glass is 11.4 px wide, the face of the Gloam 7 px high: the liquid is drawn from there up to the frame.
   Its screen: `textures/gui/gloam_siphon.png`, from
   `tools/siphon_gui.py`, with the buttons of the Gullet's.
+- Unmaker: models in `models/block/unmaker/`, the blockstate and the textures `textures/block/unmaker*.png` (frame, claws,
+  the light round the opening) from `tools/unmaker_model.py`, which keeps repainted textures. `UnmakerRenderer` draws the
+  Gloam in its base and the item.
 - Cloning Chamber: `models/block/cloning_chamber.json` and its one texture, `textures/block/cloning_chamber.png`
   (64x64), from `models/blocks/cloning_chamber/`. A dark frame with glass on the sides and underneath, and the opening of
   a pipe on top. The game draws the Gloam in it, 12 px wide, from y 15 down to 1. Gloam

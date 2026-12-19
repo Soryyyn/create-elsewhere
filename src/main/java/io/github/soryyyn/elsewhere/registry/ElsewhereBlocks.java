@@ -5,6 +5,7 @@ import io.github.soryyyn.elsewhere.drift.BlockOfGloam;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
 import io.github.soryyyn.elsewhere.gullet.GloamGulletEdgeBlock;
 import io.github.soryyyn.elsewhere.siphon.GloamSiphonBlock;
+import io.github.soryyyn.elsewhere.unmaker.UnmakerBlock;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.Registry;
@@ -49,6 +50,14 @@ public final class ElsewhereBlocks {
 
     /** Passes liquids on to other Gloam Siphons, in any dimension. */
     public static final GloamSiphonBlock GLOAM_SIPHON = register("gloam_siphon", GloamSiphonBlock::new, opened());
+
+    /** Takes items apart into what they were crafted from. */
+    public static final UnmakerBlock UNMAKER = register("unmaker", UnmakerBlock::new, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_BLUE)
+        .sound(SoundType.NETHERITE_BLOCK)
+        .strength(3.5F, 1200F)
+        .requiresCorrectToolForDrops()
+        .noOcclusion());
 
     /** Everything flies through it and keeps its speed. */
     public static final BlockOfGloam BLOCK_OF_GLOAM = register("gloam_block", BlockOfGloam::new,

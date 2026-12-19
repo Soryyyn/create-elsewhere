@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "create_elsewhere:block/unmaker/block"
+    },
+    "axis=x": {
+      "model": "create_elsewhere:block/unmaker/block",
+      "y": 90
+    }
+  }
+}

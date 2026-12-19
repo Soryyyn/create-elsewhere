@@ -1,9 +1,12 @@
 package io.github.soryyyn.elsewhere.end;
 
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.item.ItemOutlet;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -11,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The current on an Upwell. It carries players, mobs and items up to its top, where they float, and lets who sneaks sink.
- * It ends below the first block in its way.
+ * It ends below the first block in its way. If that takes items, it gets those that reach it.
  */
 public class UpwellBlockEntity extends BlockEntity {
     /** How long between two looks for a block in the way. */
@@ -48,8 +52,24 @@ public class UpwellBlockEntity extends BlockEntity {
             .setMinY(floor).setMaxY(top);
         for (Entity entity : level.getEntities((Entity) null, current, UpwellBlockEntity::isCarried))
             carry(entity, top);
+        if (!level.isClientSide() && height < ElsewhereConfig.UPWELL_BLOCKS)
+            handOn(current.setMinY(top - 1));
         if (level.isClientSide() && (level.getGameTime() + worldPosition.hashCode()) % HUM_TICKS == 0)
             level.playLocalSound(worldPosition, ElsewhereSounds.UPWELL_AMBIENT, SoundSource.BLOCKS, 0.5F, 1, false);
+    }
+
+    private void handOn(AABB end) {
+        List<ItemEntity> arrived = level.getEntitiesOfClass(ItemEntity.class, end, UpwellBlockEntity::isCarried);
+        ItemOutlet outlet = arrived.isEmpty() ? null : ItemOutlet.at(level, worldPosition.above(height + 1), Direction.DOWN);
+        if (outlet == null)
+            return;
+        for (ItemEntity item : arrived) {
+            ItemStack rest = outlet.insert(item.getItem());
+            if (rest.isEmpty())
+                item.discard();
+            else if (rest.getCount() < item.getItem().getCount())
+                item.setItem(rest);
+        }
     }
 
     private static int freeBlocks(Level level, BlockPos from) {

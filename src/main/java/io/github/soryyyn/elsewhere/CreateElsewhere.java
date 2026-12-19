@@ -16,6 +16,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
+import io.github.soryyyn.elsewhere.unmaker.Unmaking;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -45,6 +46,8 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereParticleTypes.register();
         ElsewhereSounds.register();
         BlockStressValues.IMPACTS.register(ElsewhereBlocks.ABYSSAL_PULLEY, () -> 16.0);
+        BlockStressValues.IMPACTS.register(ElsewhereBlocks.UNMAKER, () -> 8.0);
+        Unmaking.register();
         io.github.soryyyn.elsewhere.gloam.Cloning.register();
         ElsewherePackets.register();
         TetherDeliveries.register();

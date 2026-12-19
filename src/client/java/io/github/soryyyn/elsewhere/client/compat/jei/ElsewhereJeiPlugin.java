@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * JEI pages for what Create's own don't cover: cloning. JEI finds this through the {@code jei_mod_plugin}
+ * JEI pages for what Create's own don't cover: cloning and unmaking. JEI finds this through the {@code jei_mod_plugin}
  * entrypoint, so nothing here loads without JEI.
  */
 @JeiPlugin
@@ -34,17 +34,19 @@ public class ElsewhereJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new CloningCategory());
+        registration.addRecipeCategories(new CloningCategory(), new UnmakingCategory());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CloningCategory.TYPE, CloningCategory.recipes());
+        registration.addRecipes(UnmakingCategory.TYPE, UnmakingCategory.recipes());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(CloningCategory.TYPE, ElsewhereItems.CLONING_CHAMBER);
+        registration.addCraftingStation(UnmakingCategory.TYPE, ElsewhereItems.UNMAKER);
     }
 
     @Override
@@ -82,6 +84,6 @@ public class ElsewhereJeiPlugin implements IModPlugin {
     }
 
     private static IRecipeType<?> type(String category) {
-        return CloningCategory.TYPE;
+        return category.equals("unmaking") ? UnmakingCategory.TYPE : CloningCategory.TYPE;
     }
 }

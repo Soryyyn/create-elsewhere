@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.compat.jei.ElsewhereJeiPlugin;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.unmaker.Unmaking;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -38,7 +39,10 @@ public class JeiClientGameTest implements FabricClientGameTest {
                     return problem == null ? null : clone.type().toShortString() + ": " + problem;
                 }).filter(java.util.Objects::nonNull).toList().toString());
             check(failures, undrawn.equals("[]"), "every mob's copy can be drawn: " + undrawn);
-            for (String category : List.of("cloning")) {
+            long unmaking = context.computeOnClient(mc -> ElsewhereJeiPlugin.pages("unmaking"));
+            int unmade = singleplayer.getServer().computeOnServer(s -> Unmaking.onServer().all().size());
+            check(failures, unmaking == unmade, "an unmaking page for each of the " + unmade + " items that come apart: " + unmaking);
+            for (String category : List.of("cloning", "unmaking")) {
                 boolean shown = context.computeOnClient(mc -> ElsewhereJeiPlugin.show(category));
                 check(failures, shown, "JEI opens " + category);
                 context.waitTicks(20);

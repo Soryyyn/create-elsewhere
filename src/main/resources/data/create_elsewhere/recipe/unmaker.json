@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "create_elsewhere:cairnlight",
+    "F": "create_elsewhere:chiseled_fallstone",
+    "S": "create:shaft",
+    "U": "create_elsewhere:upwell",
+    "T": "create:fluid_tank"
+  },
+  "pattern": [
+    "LFL",
+    "SUS",
+    "LTL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_elsewhere:unmaker"
+  }
+}

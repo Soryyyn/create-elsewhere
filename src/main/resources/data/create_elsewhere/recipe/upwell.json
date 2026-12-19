@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "create_elsewhere:cairnlight",
+    "F": "create_elsewhere:chiseled_fallstone",
+    "U": "create_elsewhere:upwell"
+  },
+  "pattern": [
+    "LFL",
+    "FUF",
+    "LFL"
+  ],
+  "result": {
+    "count": 2,
+    "id": "create_elsewhere:upwell"
+  }
+}

@@ -262,5 +262,15 @@
         "pitch": 0.7
       }
     ]
+  },
+  "block.unmaker.unmake": {
+    "subtitle": "create_elsewhere.subtitles.block.unmaker.unmake",
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.eject_item",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
   }
 }
