@@ -22,13 +22,13 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /** The big ruins of the Ruins, each drawn whole and then broken ({@link Blueprint}). */
 public enum BigRuin implements StringRepresentable {
     /** A well whose current goes up into a hole in the sky, past a floating ring. */
-    WELL("well", BigRuin::well, 9, 22),
+    WELL("well", BigRuin::well, 9),
     /** A stepped temple with a window to the stars in a huge frame. */
-    STAR_GATE("star_gate", BigRuin::starGate, 8, 24),
+    STAR_GATE("star_gate", BigRuin::starGate, 8),
     /** An aqueduct for Gloam: its channel is upside down. */
-    AQUEDUCT("aqueduct", BigRuin::aqueduct, 12, 32),
+    AQUEDUCT("aqueduct", BigRuin::aqueduct, 12),
     /** A cogwheel, half buried. */
-    COG("cog", BigRuin::cog, 8, 22);
+    COG("cog", BigRuin::cog, 8);
 
     public static final Codec<BigRuin> CODEC = StringRepresentable.fromEnum(BigRuin::values);
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -37,14 +37,11 @@ public enum BigRuin implements StringRepresentable {
     private final Function<RandomSource, Blueprint> plan;
     /** How far from its middle there has to be ground, in blocks. */
     final int footing;
-    /** How far it goes from its middle. */
-    final int reach;
 
-    BigRuin(String name, Function<RandomSource, Blueprint> plan, int footing, int reach) {
+    BigRuin(String name, Function<RandomSource, Blueprint> plan, int footing) {
         this.name = name;
         this.plan = plan;
         this.footing = footing;
-        this.reach = reach;
     }
 
     @Override

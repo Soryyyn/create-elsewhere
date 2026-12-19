@@ -3,8 +3,8 @@ package io.github.soryyyn.elsewhere.ruins.world;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import io.github.soryyyn.elsewhere.ruins.RuinsGround;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
@@ -14,6 +14,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -27,8 +28,8 @@ public class RuinStructure extends Structure {
         .apply(instance, RuinStructure::new));
     public static final StructureType<RuinStructure> TYPE = () -> CODEC;
 
-    /** How uneven the ground may be, in blocks. Where there is none, its height is below that of any island. */
-    private static final int UNEVEN = 9, NO_GROUND = 20;
+    /** How uneven the ground may be, in blocks. */
+    private static final int UNEVEN = 9;
 
     private final BigRuin ruin;
 
@@ -47,32 +48,45 @@ public class RuinStructure extends Structure {
                 least = Math.min(least, at);
                 most = Math.max(most, at);
             }
-        if (least < NO_GROUND || most - least > UNEVEN || !isInBiome(context, x, middle, z))
+        if (least < RuinsGround.NONE_BELOW || most - least > UNEVEN)
             return Optional.empty();
         BlockPos origin = new BlockPos(x, (middle + most) / 2, z);
-        return Optional.of(new GenerationStub(origin,
-            builder -> builder.addPiece(new RuinPiece(ruin, context.random().nextLong(), origin))));
+        RuinPiece piece = new RuinPiece(ruin, context.random().nextLong(), origin);
+        if (!isInBiome(context, piece.getBoundingBox(), middle))
+            return Optional.empty();
+        return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(piece)));
     }
 
-    /** Or past the edge of the island. */
-    private boolean isInBiome(GenerationContext context, int x, int y, int z) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            Holder<Biome> biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x + side.getStepX() * ruin.reach),
-                QuartPos.fromBlock(y), QuartPos.fromBlock(z + side.getStepZ() * ruin.reach));
-            if (!context.validBiome().test(biome) && !biome.is(Biomes.SMALL_END_ISLANDS))
-                return false;
-        }
+    /** The middles and corners of its sides, where they aren't past the edge of the island. */
+    private static boolean isInBiome(GenerationContext context, BoundingBox box, int y) {
+        for (int x : new int[]{box.minX(), box.getCenter().getX(), box.maxX()})
+            for (int z : new int[]{box.minZ(), box.getCenter().getZ(), box.maxZ()}) {
+                Holder<Biome> biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
+                    QuartPos.fromBlock(z));
+                if (!context.validBiome().test(biome) && !biome.is(Biomes.SMALL_END_ISLANDS))
+                    return false;
+            }
         return true;
     }
 
-    /** Whether a big ruin stands within some blocks of a place. */
+    /** Whether a big ruin stands within some blocks of a place, 16 at most. */
     static boolean isNear(WorldGenLevel level, BlockPos pos, int within) {
         StructureManager structures = level.getLevel().structureManager();
         if (level instanceof WorldGenRegion region)
             structures = structures.forWorldGenRegion(region);
-        return structures.startsForStructure(SectionPos.blockToSectionCoord(pos.getX()),
-                SectionPos.blockToSectionCoord(pos.getZ()), structure -> structure instanceof RuinStructure).stream()
-            .anyMatch(start -> start.getBoundingBox().inflatedBy(within).isInside(pos.atY(start.getBoundingBox().minY())));
+        // a chunk only knows the structures that reach into it
+        for (int x : new int[]{pos.getX() - within, pos.getX() + within})
+            for (int z : new int[]{pos.getZ() - within, pos.getZ() + within})
+                if (structures.startsForStructure(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z),
+                        structure -> structure instanceof RuinStructure).stream()
+                    .anyMatch(start -> isWithin(start.getBoundingBox(), pos, within)))
+                    return true;
+        return false;
+    }
+
+    private static boolean isWithin(BoundingBox box, BlockPos pos, int within) {
+        return pos.getX() >= box.minX() - within && pos.getX() <= box.maxX() + within && pos.getZ() >= box.minZ() - within
+            && pos.getZ() <= box.maxZ() + within;
     }
 
     private static int height(GenerationContext context, int x, int z) {

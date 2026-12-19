@@ -34,12 +34,15 @@ public class DriftingRubbleRenderer implements BlockEntityRenderer<BlockEntity, 
     /** How far the colours stick out, and how far behind the piece they are. */
     private static final float SPLIT = 0.022f, BEHIND = 0.06f;
     private static final int VIEW_DISTANCE = 112;
+    /** Further away only the biggest piece is drawn, without its colours. */
+    private static final int WHOLE_WITHIN = 40;
 
     public DriftingRubbleRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public static class State extends BlockEntityRenderState {
         float time;
+        boolean whole;
     }
 
     @Override
@@ -57,6 +60,7 @@ public class DriftingRubbleRenderer implements BlockEntityRenderer<BlockEntity, 
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(rubble, state, partialTick, camera, crumbling);
         state.time = rubble.getLevel() == null ? 0 : rubble.getLevel().getGameTime() % 1_000_000 + partialTick;
+        state.whole = Vec3.atCenterOf(rubble.getBlockPos()).closerThan(camera, WHOLE_WITHIN);
     }
 
     @Override
@@ -65,7 +69,7 @@ public class DriftingRubbleRenderer implements BlockEntityRenderer<BlockEntity, 
         Vec3 away = Vec3.atCenterOf(state.blockPos).subtract(camera.pos).normalize();
         Vector3f aside = camera.orientation.transform(new Vector3f(SPLIT, 0, 0));
         int pieces = 4 + random.nextInt(4);
-        for (int i = 0; i < pieces; i++) {
+        for (int i = 0; i < (state.whole ? pieces : 1); i++) {
             boolean main = i == 0;
             float size = main ? 0.5f : 0.1f + random.nextFloat() * 0.2f;
             float out = main ? 0 : 0.35f + random.nextFloat() * 0.3f, round = random.nextFloat() * Mth.TWO_PI;
@@ -79,7 +83,7 @@ public class DriftingRubbleRenderer implements BlockEntityRenderer<BlockEntity, 
 
             poseStack.pushPose();
             poseStack.translate(x, y + bob, z);
-            for (int side = -1; side <= 1; side += 2) {
+            for (int side = -1; state.whole && side <= 1; side += 2) {
                 int colour = side < 0 ? CYAN : RED;
                 poseStack.pushPose();
                 poseStack.translate(side * aside.x + away.x * BEHIND, side * aside.y + away.y * BEHIND,

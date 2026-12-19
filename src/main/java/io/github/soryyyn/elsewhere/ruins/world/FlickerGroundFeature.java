@@ -40,8 +40,9 @@ public class FlickerGroundFeature implements Feature {
                 int below = DEEP + 1;
                 for (int y = top; y > level.getMinY(); y--) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
-                    if (!state.is(Blocks.END_STONE) && !state.is(RuinsBlocks.FALLSTONE)) {
-                        below = 0;
+                    // a ruin of the chunk next door can already stand here
+                    if (!state.is(Blocks.END_STONE)) {
+                        below = state.isSolidRender() ? below + 1 : 0;
                         continue;
                     }
                     if (below == 0 && !bare)

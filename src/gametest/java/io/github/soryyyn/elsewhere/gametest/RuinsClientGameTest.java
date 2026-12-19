@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
+import io.github.soryyyn.elsewhere.ruins.RuinsGround;
 import io.github.soryyyn.elsewhere.ruins.TheRuins;
 import io.github.soryyyn.elsewhere.ruins.UpwellBlockEntity;
 import io.github.soryyyn.elsewhere.ruins.world.RuinPiece;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -47,20 +49,21 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The Ruins generate in the End: the biome, its ground and growth, and each of the big ruins where {@code /locate} says.
+ * The Ruins generate in the End: the biome, its ground, growth, sky, islets and small ruins, and each of the big ruins
+ * where {@code /locate} says. A gateway into them leads to the ground.
  */
 public class RuinsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** How far round a place the test counts blocks. */
     private static final int ROUND = 32;
 
-    private record Ruin(String name, Block sign, int signs, double far, double high) {
+    private record Ruin(String name, Block sign, int signs, int chests, double far, double high) {
     }
 
-    private static final List<Ruin> BIG = List.of(new Ruin("fallen_well", RuinsBlocks.UPWELL, 1, 34, 14),
-        new Ruin("star_gate", RuinsBlocks.VOIDGLASS, 60, 34, 12),
-        new Ruin("hanging_aqueduct", ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock().getBlock(), 30, 30, 11),
-        new Ruin("giant_cog", RuinsBlocks.FALLSTONE_TILES, 20, 32, 8));
+    private static final List<Ruin> BIG = List.of(new Ruin("fallen_well", RuinsBlocks.UPWELL, 1, 1, 34, 14),
+        new Ruin("star_gate", RuinsBlocks.VOIDGLASS, 60, 1, 34, 12),
+        new Ruin("hanging_aqueduct", ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock().getBlock(), 30, 0, 30, 11),
+        new Ruin("giant_cog", RuinsBlocks.FALLSTONE_TILES, 20, 0, 32, 8));
 
     private final List<String> failures = new ArrayList<>();
 
@@ -83,6 +86,9 @@ public class RuinsClientGameTest implements FabricClientGameTest {
             if (found != null)
                 for (Ruin ruin : BIG)
                     bigRuin(context, server, found, ruin);
+            if (found != null)
+                gateway(server, found);
+            mainIsland(context, server);
         } finally {
             context.runOnClient(mc -> {
                 mc.options.renderDistance().set(distance);
@@ -124,6 +130,12 @@ public class RuinsClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("ruins_biome_back");
         look(context, server, middle.atY(90), 45, -50);
         context.takeScreenshot("ruins_sky");
+        float sky = skyStrength(context);
+        check(sky > 0.95, "the Ruins have their own sky: " + sky);
+        int[] others = server.computeOnServer(s -> new int[]{isletColumns(s.getLevel(Level.END), middle),
+            count(s.getLevel(Level.END), middle, RuinsBlocks.FALLSTONE_PILLAR) + count(s.getLevel(Level.END), middle, RuinsBlocks.FALLSTONE_BRICKS)});
+        check(others[0] > 0, "islets hang over the ground: " + others[0] + " columns of them");
+        check(others[1] > 10, "small ruins stand on it: " + others[1] + " bricks and pillars");
         BlockPos ground = server.computeOnServer(s -> s.getLevel(Level.END).getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, middle));
         look(context, server, ground.above(), 30, 0);
         context.takeScreenshot("ruins_ground");
@@ -163,7 +175,9 @@ public class RuinsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("ruins_" + ruin.name + "_" + side);
         }
         server.runOnServer(s -> saved(s, middle, ruin));
-        for (BlockPos chest : server.computeOnServer(s -> find(s.getLevel(Level.END), middle, Blocks.CHEST)))
+        List<BlockPos> chests = server.computeOnServer(s -> find(s.getLevel(Level.END), middle, Blocks.CHEST));
+        check(chests.size() == ruin.chests, "a " + ruin.name + " has " + ruin.chests + " chests: " + chests);
+        for (BlockPos chest : chests)
             chest(context, server, chest, ruin);
         for (BlockPos upwell : server.computeOnServer(s -> find(s.getLevel(Level.END), middle, RuinsBlocks.UPWELL))) {
             int high = server.computeOnServer(s -> s.getLevel(Level.END).getBlockEntity(upwell) instanceof UpwellBlockEntity
@@ -191,6 +205,57 @@ public class RuinsClientGameTest implements FabricClientGameTest {
         Direction front = Direction.values()[loot[1]];
         look(context, server, chest.relative(front, 5), front.getOpposite().toYRot(), 5);
         context.takeScreenshot("ruins_" + ruin.name + "_chest");
+    }
+
+    /** The first gateway that leads into the Ruins, of some in their direction. */
+    private void gateway(TestServerContext server, BlockPos found) {
+        String exit = server.computeOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            double towards = Math.atan2(found.getZ(), found.getX());
+            for (double aside = 0; aside < 0.5; aside = aside > 0 ? -aside : 0.06 - aside) {
+                // Arrange
+                BlockPos from = BlockPos.containing(Math.cos(towards + aside) * 96, 75, Math.sin(towards + aside) * 96);
+                end.setBlockAndUpdate(from, Blocks.END_GATEWAY.defaultBlockState());
+
+                // Act
+                Vec3 to = ((TheEndGatewayBlockEntity) end.getBlockEntity(from)).getPortalPosition(end, from);
+
+                // Assert
+                BlockPos at = BlockPos.containing(to);
+                if (!end.getBiome(at).is(TheRuins.BIOME))
+                    continue;
+                int over = at.getY() - 1 - RuinsGround.height(end, at.getX(), at.getZ());
+                return (Math.abs(over) <= 2 && end.getBlockState(at.below()).isSolidRender() ? "ok " : "")
+                    + over + " blocks over the ground at " + at;
+            }
+            return "none found";
+        });
+        check(exit.startsWith("ok"), "a gateway into the Ruins leads to the ground: " + exit);
+    }
+
+    private void mainIsland(ClientGameTestContext context, TestServerContext server) {
+        // Act
+        look(context, server, new BlockPos(0, 90, 0), 0, 0);
+
+        // Assert
+        float sky = skyStrength(context);
+        check(sky == 0, "the main island keeps the End's sky: " + sky);
+    }
+
+    private static float skyStrength(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> mc.gameRenderer.mainCamera().attributeProbe().getValue(TheRuins.SKY, 1F));
+    }
+
+    /** Of every third column, those with turf high over the ground. */
+    private static int isletColumns(ServerLevel level, BlockPos middle) {
+        int columns = 0;
+        for (int x = middle.getX() - 96; x <= middle.getX() + 96; x += 3)
+            for (int z = middle.getZ() - 96; z <= middle.getZ() + 96; z += 3) {
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z)).below();
+                if (level.getBlockState(top).is(RuinsBlocks.FLICKERTURF) && top.getY() > RuinsGround.height(level, x, z) + 8)
+                    columns++;
+            }
+        return columns;
     }
 
     /** A ruin on a chunk that was saved half made is the same when it loads. */

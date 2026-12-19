@@ -275,10 +275,13 @@ def main():
     state('tall_flickergrass', {'variants': {'half=lower': {'model': BLOCK + 'tall_flickergrass_bottom'},
                                              'half=upper': {'model': BLOCK + 'tall_flickergrass_top'}}})
     flat('tall_flickergrass', 'tall_flickergrass_top', tints)
+    half = lambda name: {'blocks': ID + ':tall_flickergrass', 'state': {'half': name}}
     write('data/%s/loot_table/blocks/tall_flickergrass.json' % ID, {
-        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'condition': {
-            'type': 'minecraft:match_block', 'blocks': ID + ':tall_flickergrass', 'state': {'half': 'lower'}},
-            'entries': [{**sheared, 'name': ID + ':tall_flickergrass'}]}],
+        'type': 'minecraft:block', 'pools': [{'rolls': 1, 'condition': {'type': 'minecraft:all_of', 'terms': [
+            {'type': 'minecraft:match_block', **half(this)},
+            {'type': 'minecraft:location_check', 'offsetY': offset, 'predicate': {'block': half(other)}}]},
+            'entries': [{**sheared, 'name': ID + ':tall_flickergrass'}]}
+            for this, other, offset in (('lower', 'upper', 1), ('upper', 'lower', -1))],
         'random_sequence': ID + ':blocks/tall_flickergrass'})
     plant('risevine', 15)
     plant('risevine_plant', 9)

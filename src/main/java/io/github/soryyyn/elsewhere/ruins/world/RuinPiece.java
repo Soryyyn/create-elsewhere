@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** The whole of a {@link BigRuin}. It is drawn anew from its seed for every chunk it is loaded for. */
+/** The whole of a {@link BigRuin}. Only its seed is saved: it is drawn from it again when it is loaded. */
 public class RuinPiece extends StructurePiece {
     public static final StructurePieceType TYPE = (StructurePieceType.ContextlessType) RuinPiece::new;
     public static final ResourceKey<LootTable> LOOT =

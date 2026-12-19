@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -30,17 +31,21 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
 /**
  * The blocks of the Ruins: a Spout makes four of them with Gloam, all have a recipe but the Upwell and what grows, and
- * each drops something. An Upwell carries a player, a mob and an item up and floats them at its top, lets a sneaking
- * player sink, and stops below a block in its way.
+ * each drops something. An Upwell carries a player, a mob and an item up and floats them at its top, also one who
+ * rides or falls into it, lets a sneaking player sink, and stops below a block in its way. Floating in it kicks nobody.
  */
 public class RuinsBlocksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** See StrictFlightMixin. */
+    public static volatile boolean kicksFloating;
 
     private final List<String> failures = new ArrayList<>();
 
@@ -53,8 +58,13 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
                 spout(s);
                 recipes(s);
                 drops(s);
+                shearedHalves(s);
             });
+            kicksFloating = true;
             carries(context, singleplayer.getServer());
+            mounted(context, singleplayer.getServer());
+        } finally {
+            kicksFloating = false;
         }
         if (!failures.isEmpty())
             throw new AssertionError("Ruins blocks test failed: " + failures);
@@ -110,7 +120,24 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
                 null, null, tool).isEmpty());
 
             // Assert
-            check(drops != state.is(RuinsBlocks.VOIDGLASS), state.getBlock() + " drops: " + drops);
+            boolean whole = state.is(RuinsBlocks.VOIDGLASS) || state.is(RuinsBlocks.TALL_FLICKERGRASS);
+            check(drops != whole, state.getBlock() + " drops" + (whole ? " nothing like this" : "") + ": " + drops);
+        }
+    }
+
+    private void shearedHalves(MinecraftServer server) {
+        // Arrange
+        ServerLevel level = server.overworld();
+        BlockPos lower = new BlockPos(3, 200, 3);
+        DoublePlantBlock.placeAt(level, RuinsBlocks.TALL_FLICKERGRASS.defaultBlockState(), lower, Block.UPDATE_KNOWN_SHAPE);
+
+        for (BlockPos half : List.of(lower, lower.above())) {
+            // Act
+            List<ItemStack> drops = Block.getDrops(level.getBlockState(half), level, half, null, null, new ItemStack(Items.SHEARS));
+
+            // Assert
+            check(drops.size() == 1 && drops.getFirst().getCount() == 1,
+                "shears get one Tall Flickergrass from its half at " + half.getY() + ": " + drops);
         }
     }
 
@@ -120,7 +147,8 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
         int floor = 150, top = floor + 1 + ElsewhereConfig.UPWELL_BLOCKS;
         for (String command : List.of("forceload add -8 -8 30 8", "fill -8 149 -8 30 149 8 minecraft:stone", "fill 18 160 -2 22 160 2 minecraft:stone",
             "setblock 0 150 0 create_elsewhere:upwell",
-            "setblock 20 150 0 create_elsewhere:upwell",
+            "setblock 20 150 0 create_elsewhere:upwell", "setblock 10 150 0 create_elsewhere:upwell",
+            "summon minecraft:horse 10.5 151 0.5 {Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}}}",
             "summon minecraft:pig 0.5 151 0.5", "summon minecraft:pig 20.5 151 0.5",
             "summon minecraft:item 20.5 151 0.5 {Item:{id:\"minecraft:stick\",count:1}}", "gamemode survival @a"))
             server.runCommand(command);
@@ -150,6 +178,29 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(sunk < high - 8 && sunk > high - 16, "a sneaking player sinks slowly: from " + high + " to " + sunk);
+
+        // Act
+        server.runOnServer(s -> player(s).teleportTo(s.overworld(), 0.5, top + 45, 0.5, Set.of(), 0, 0, true));
+        context.waitTicks(70);
+
+        // Assert
+        double caught = server.computeOnServer(s -> player(s).getY());
+        check(caught > floor + 5 && caught < top + 1 && server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth()),
+            "a fall of 45 blocks into the current does no harm: " + caught);
+    }
+
+    /** Longer than a server lets a vehicle float. */
+    private void mounted(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runCommand("tp @e[type=minecraft:horse] 10.5 151 0.5");
+
+        // Act
+        server.runCommand("ride @p mount @e[type=minecraft:horse,limit=1]");
+        context.waitTicks(130);
+
+        // Assert
+        check(server.computeOnServer(s -> !s.getPlayerList().getPlayers().isEmpty()
+            && player(s).getControlledVehicle() != null && player(s).getY() > 190), "the current carries a horse and its rider up");
     }
 
     private static double highest(TestServerContext server, int x, EntityType<?> type) {

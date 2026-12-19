@@ -232,7 +232,8 @@ A biome of the End's outer islands: a city that fell up into the sky, and still 
   - `create_elsewhere:fallen_well`: a round tower with an Upwell at its bottom. The current goes up to a floating island
     with a chest.
   - `create_elsewhere:star_gate`: a stepped temple with a window of Voidglass and a chest in a chamber underneath.
-  - `create_elsewhere:hanging_aqueduct`: a row of arches with Gloam in its channel, which a bucket or a pump can take.
+  - `create_elsewhere:hanging_aqueduct`: a row of arches with a channel on top. Gloam hangs under the channel's
+    ceiling, as it falls upward. A bucket can take it.
   - `create_elsewhere:giant_cog`: a cogwheel of Fallstone, half sunk into the ground.
 - **Loot.** A chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
   Mechanism, and blocks of the Ruins.
@@ -244,7 +245,7 @@ Its blocks:
   bricks have stairs, slabs and walls, the tiles stairs and slabs.
 - **Glyph Fallstone.** One of 16 glyphs on each side. They are dim from 13 blocks away and bright within 3.
 - **Fraying Fallstone Bricks.** Their upper half comes apart into cubes, and crumbs rise off them.
-- **Drifting Rubble.** Pieces of brick that hang in the air, turning. The biggest can be stood on. 7 Fallstone around a
+- **Drifting Rubble.** Pieces of brick that hang in the air, turning. The biggest can be stood on. 4 Fallstone around a
   Coagulated Gloam give 8.
 - **Voidglass.** A window to stars that aren't there. Blocks next to each other are one window, with a cyan and red edge
   round all of it. Like glass, it only drops with Silk Touch.

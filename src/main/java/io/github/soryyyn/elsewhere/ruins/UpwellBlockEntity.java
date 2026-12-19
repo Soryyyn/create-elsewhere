@@ -75,9 +75,11 @@ public class UpwellBlockEntity extends BlockEntity {
 
     private void carry(Entity entity, double top) {
         entity.resetFallDistance();
-        // a player floats here without flying
+        // a player floats here without flying, also on a mount
         if (entity instanceof ServerPlayer player)
             player.connection.resetFlyingTicks();
+        else if (entity.getControllingPassenger() instanceof ServerPlayer rider)
+            rider.connection.resetFlyingTicks();
         if (!entity.isLocalInstanceAuthoritative())
             return;
         double speed = entity.isShiftKeyDown() ? -ElsewhereConfig.UPWELL_SINK_SPEED
