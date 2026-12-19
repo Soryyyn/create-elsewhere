@@ -42,6 +42,9 @@ public final class ElsewhereSounds {
     /** The current on an Upwell: the loop of a Gloam Tether's pool, slower. */
     public static final SoundEvent UPWELL_AMBIENT = register("block.upwell.ambient");
 
+    /** A drop off a Gloamthorn going into a tank: vanilla's of a drop in a cauldron, lower. */
+    public static final SoundEvent GLOAMTHORN_DRIP = register("block.gloamthorn.drip");
+
     private ElsewhereSounds() {
     }
 

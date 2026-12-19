@@ -8,6 +8,7 @@ import com.zurrtum.create.content.logistics.filter.FilterItemStack;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.fluid.LiquidOutlet;
 import io.github.soryyyn.elsewhere.gloam.GloamTank;
 import io.github.soryyyn.elsewhere.gullet.GulletChannel;
 import io.github.soryyyn.elsewhere.gullet.GulletDirectory;
@@ -242,7 +243,7 @@ public class GloamSiphonBlockEntity extends SmartBlockEntity implements Extended
 
     /** Pours out of the spout, if something there takes it. */
     private Status pour() {
-        SiphonOutlet outlet = SiphonOutlet.of(level, worldPosition, facing());
+        LiquidOutlet outlet = LiquidOutlet.of(level, worldPosition, facing(), ElsewhereConfig.SIPHON_POUR_BLOCKS);
         int now = outlet == null ? 0 : outlet.gap();
         syncPending |= now != gap;
         gap = now;

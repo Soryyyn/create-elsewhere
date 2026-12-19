@@ -7,7 +7,7 @@ has no stairs, slabs or walls of:
 
 Vanilla's textures get their brightness mapped onto a ramp. Bricks also come with cracks drawn in, and the chiseled stones
 have a cogwheel, a rising drop and a hexagon cut into them. The grass is vanilla's with tips in a colour of its own. The
-Upwell is Fallstone with glowing cracks; its top is a spiral.
+Upwell is Fallstone with glowing cracks; its top is a spiral. The Gloamthorn is pointed dripstone.
 
 Reads vanilla's textures from the 26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already
 there (it may have been repainted) unless --force. Run: python3 -I tools/end_textures.py [--force] [--jar client.jar]"""
@@ -30,6 +30,7 @@ INK = [hexc(c) for c in (0x141B33, 0x1B2744, 0x233556, 0x2D4468, 0x3A567B, 0x4C6
 PLUM = [hexc(c) for c in (0x2A1233, 0x391A45, 0x4B2458, 0x5E306A, 0x733E7C, 0x8A508E, 0xA368A1, 0xBC86B5)]
 PISTACHIO = [hexc(c) for c in (0x346841, 0x417D4A, 0x519154, 0x66A560, 0x7EB96F, 0x98CC83, 0xB4DE9B, 0xCFF0B6)]
 VOID = [hexc(c) for c in (0x0F0C18, 0x151026, 0x1B1433, 0x231747)]
+GLOAM = [hexc(c) for c in (0x2B195B, 0x3D2482, 0x52309E, 0x6A48C4)]
 TEAL = [hexc(c) for c in (0x1B3F73, 0x1A638F, 0x1787A8, 0x1FA5A0, 0x4CCBB0)]
 PERIWINKLE = [hexc(c) for c in (0x5A58A8, 0x7272C4, 0x8C90DC, 0xA5AEEC, 0xC2CDF7)]
 FOREST = [hexc(c) for c in (0x0B2819, 0x133922, 0x1F4C2B, 0x326236, 0x518046)]
@@ -160,6 +161,21 @@ def upwell(top):
     return rows
 
 
+def gloamthorn():
+    """Pointed dripstone in plum at its foot and Gloam's violets at its tip, with a few streaks running up it."""
+    tip = vanilla('pointed_dripstone_up_tip')
+    plum, gloam = mapped(tip, PLUM, 1, 5), mapped(tip, VOID + GLOAM, 2, 7)
+    rng = random.Random(4)
+    first = next(y for y in range(16) if any(px[3] for px in tip[y]))
+    rows = []
+    for y in range(16):
+        share = 1 - (y - first) / 10
+        rows.append([CLEAR if not tip[y][x][3] else gloam[y][x] if rng.random() < share else plum[y][x] for x in range(16)])
+    for y in (first, first + 1):
+        rows[y] = [STREAKS[0 if y == first else 2] if px[3] else CLEAR for px in rows[y]]
+    return rows
+
+
 def flower(rows, blossom, green):
     """What is green in it in one ramp, all else in another."""
     is_green = lambda px: px[3] and px[1] > px[0] and px[1] > px[2]
@@ -240,6 +256,7 @@ def main():
     save('particle/bloom_mote', [[(255, 255, 255, 255)] * 2] * 2)
     save('block/upwell', upwell(False))
     save('block/upwell_top', upwell(True))
+    save('block/gloamthorn', gloamthorn())
 
 
 main()

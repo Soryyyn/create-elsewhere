@@ -202,5 +202,15 @@
         "attenuation_distance": 28
       }
     ]
+  },
+  "block.gloamthorn.drip": {
+    "subtitle": "create_elsewhere.subtitles.block.gloamthorn.drip",
+    "sounds": [
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_lava_into_cauldron",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
   }
 }

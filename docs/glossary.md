@@ -36,6 +36,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gloam Gullet     | A pool over 3x3 blocks that sends packages to other Gullets, in any dimension: by address, or over a link.                                                                             |
 | Gloam Siphon     | A Gullet for liquids: they go into the opening of a sender and come out of a receiver's spout, in any dimension.                                                                       |
 | Gloam Tether     | An item with up to 6 links: the Gloam Gullets on them bring its carrier packages, and it orders from the stock behind them.                                                            |
+| Gloamthorn       | A pointed stone on the spires of the Spires that sweats Gloam, whose drops rise.                                                                                                       |
 | Sampling Syringe | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                                                               |
 | Spirestone       | The plum stone of the Spires.                                                                                                                                                          |
 | Stepstone        | The pistachio stone of the Steps.                                                                                                                                                      |

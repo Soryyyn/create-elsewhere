@@ -18,6 +18,9 @@ public final class ElsewhereParticleTypes {
     /** A drop of Gloam that comes out of a pool and floats back up into it. */
     public static final SimpleParticleType GLOAM_DRIP = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_drip"), FabricParticleTypes.simple(false));
+    /** A drop that swells on a Gloamthorn and rises. Its speed is the way to where it ends. */
+    public static final SimpleParticleType GLOAM_DROP = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("gloam_drop"), FabricParticleTypes.simple(false));
     /** A strand of Gloam from one spot of a pool to another, through the air below. */
     public static final SimpleParticleType GLOAM_ARC = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_arc"), FabricParticleTypes.simple(false));

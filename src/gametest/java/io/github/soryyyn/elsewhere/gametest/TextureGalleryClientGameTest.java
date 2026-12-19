@@ -121,6 +121,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 y += 4;
             }
             s.overworld().setBlockAndUpdate(new BlockPos(10, row + 2, 16), EndBlocks.UPWELL.defaultBlockState());
+            s.overworld().setBlockAndUpdate(new BlockPos(12, row, 16), EndBlocks.GLOAMTHORN.defaultBlockState());
         });
     }
 

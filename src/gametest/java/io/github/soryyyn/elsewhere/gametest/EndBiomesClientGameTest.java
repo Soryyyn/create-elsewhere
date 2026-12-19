@@ -159,6 +159,8 @@ public class EndBiomesClientGameTest implements FabricClientGameTest {
         check(grass > under / 5 && grass < under, "grass grows on it: " + grass + " on " + under + " blocks of turf");
         for (Block block : List.of(land.blocks.bell(), land.blocks.petals(), land.blocks.leaves(), land.blocks.bloom()))
             check(blocks.getOrDefault(block, 0) > 50, block + " grows there: " + blocks.get(block));
+        int thorns = blocks.getOrDefault(EndBlocks.GLOAMTHORN, 0);
+        check(land == EndLand.SPIRES ? thorns > 10 : thorns == 0, thorns + " Gloamthorns stand there");
         Map<BlockPos, Integer> standing = server.computeOnServer(s -> standing(s.getLevel(Level.END), middle, land));
         int built = standing.values().stream().mapToInt(Integer::intValue).sum();
         check(built > 200, "its ruins, spires or steps stand on it: " + built + " blocks over the ground");

@@ -339,5 +339,10 @@
   "block.create_elsewhere.upwell.tooltip.summary": "A current stands on it. It carries _players_, _mobs_ and _items_ up, and breaks their fall.",
   "block.create_elsewhere.upwell.tooltip.condition1": "When Sneaking",
   "block.create_elsewhere.upwell.tooltip.behaviour1": "You _sink_ in the current instead.",
-  "create_elsewhere.subtitles.block.upwell.ambient": "Upwell hums"
+  "create_elsewhere.subtitles.block.upwell.ambient": "Upwell hums",
+  "block.create_elsewhere.gloamthorn": "Gloamthorn",
+  "block.create_elsewhere.gloamthorn.tooltip.summary": "Sweats _Gloam_, drop by drop. Works only in the End.",
+  "block.create_elsewhere.gloamthorn.tooltip.condition1": "Below something that takes liquids",
+  "block.create_elsewhere.gloamthorn.tooltip.behaviour1": "Its drops _rise_ into it, up to _8 blocks_: a _Fluid Tank_, a _Basin_ or a _Gloam Siphon_. Each is _10 mB_, and one comes about _every minute_.",
+  "create_elsewhere.subtitles.block.gloamthorn.drip": "Gloam drips up"
 }

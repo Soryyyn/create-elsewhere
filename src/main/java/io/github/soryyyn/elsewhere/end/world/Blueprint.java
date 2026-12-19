@@ -1,8 +1,10 @@
 package io.github.soryyyn.elsewhere.end.world;
 
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -61,6 +63,16 @@ public final class Blueprint {
                     if (state != null)
                         set(x, y, z, state);
                 }
+    }
+
+    /** Where {@code block} is over the ground with nothing right on top of it. */
+    List<BlockPos> tops(Block block) {
+        List<BlockPos> tops = new ArrayList<>();
+        blocks.forEach((pos, state) -> {
+            if (pos.getY() > 0 && state.is(block) && !blocks.containsKey(pos.above()))
+                tops.add(pos);
+        });
+        return tops;
     }
 
     /** Takes away the ground that stands higher than the ruin's. */

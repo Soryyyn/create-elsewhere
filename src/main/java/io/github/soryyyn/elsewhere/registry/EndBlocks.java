@@ -5,6 +5,7 @@ import io.github.soryyyn.elsewhere.end.EndBellBlock;
 import io.github.soryyyn.elsewhere.end.EndBloomBlock;
 import io.github.soryyyn.elsewhere.end.EndGrassBlock;
 import io.github.soryyyn.elsewhere.end.EndPetalsBlock;
+import io.github.soryyyn.elsewhere.end.GloamthornBlock;
 import io.github.soryyyn.elsewhere.end.UpwellBlock;
 import io.github.soryyyn.elsewhere.end.UpwellBlockEntity;
 import java.util.ArrayList;
@@ -65,6 +66,12 @@ public final class EndBlocks {
     public static final BlockEntityType<UpwellBlockEntity> UPWELL_ENTITY = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, CreateElsewhere.asResource("upwell"),
         FabricBlockEntityTypeBuilder.create(UpwellBlockEntity::new, UPWELL).build());
+
+    /** Sweats Gloam in the End. Only found on the spires. */
+    public static final GloamthornBlock GLOAMTHORN = item("gloamthorn", GloamthornBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.POINTED_DRIPSTONE).strength(1.5F, 3)
+            .requiresCorrectToolForDrops().randomTicks().noOcclusion().lightLevel(state -> 3).pushReaction(PushReaction.POPPED)
+            .isRedstoneConductor((state, level, pos) -> false));
 
     private EndBlocks() {
     }

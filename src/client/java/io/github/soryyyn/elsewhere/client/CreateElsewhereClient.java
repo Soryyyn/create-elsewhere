@@ -78,6 +78,9 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_DRIP,
             io.github.soryyyn.elsewhere.client.particle.GloamDripParticle.Provider::new);
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_DROP,
+            io.github.soryyyn.elsewhere.client.particle.GloamDropParticle.Provider::new);
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
             io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.GLOAM_ARC,
             io.github.soryyyn.elsewhere.client.particle.GloamArcParticle.Provider::new);
         GloamGulletRenderer.init();

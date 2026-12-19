@@ -254,6 +254,10 @@ def main():
     topped('upwell', 'fallstone')
     state('upwell', {'variants': {'': {'model': BLOCK + 'upwell'}}})
     drops('upwell')
+    model('gloamthorn', {'parent': 'minecraft:block/pointed_dripstone', 'textures': {'cross': BLOCK + 'gloamthorn'}})
+    state('gloamthorn', {'variants': {'': {'model': BLOCK + 'gloamthorn'}}})
+    flat_item('gloamthorn', BLOCK + 'gloamthorn')
+    drops('gloamthorn')
 
     stones = [names[0] for names in LANDS]
     turfs, bells, blooms = ([names[1] + kind for names in LANDS] for kind in ('turf', 'bell', 'bloom'))
@@ -273,7 +277,7 @@ def main():
     write('data/%s/tags/block/end_grass_grows_on.json' % ID, {'values': ['minecraft:end_stone'] + ids(full + turfs)['values']})
     write('data/minecraft/tags/block/mineable/pickaxe.json', ids(
         ['cloning_chamber', 'abyssal_pulley', 'gloam_gullet', 'gloam_gullet_edge', 'gloam_siphon']
-        + full + ['upwell'] + sum(shapes.values(), [])))
+        + full + ['upwell', 'gloamthorn'] + sum(shapes.values(), [])))
     write('data/minecraft/tags/block/mineable/shovel.json', ids(turfs))
 
 

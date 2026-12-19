@@ -2,12 +2,16 @@ package io.github.soryyyn.elsewhere.end.world;
 
 import com.mojang.serialization.MapCodec;
 import io.github.soryyyn.elsewhere.end.EndLand;
+import io.github.soryyyn.elsewhere.registry.EndBlocks;
+import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** A spike of stone that leans and ends in a point, with smaller ones round its foot. Glowing drops rise off its tip. */
+/** A spike of stone that leans and ends in a point, with smaller ones round its foot. Glowing drops rise off its tip,
+ * and Gloamthorns stand on it. */
 public class SpireFeature extends DrawnFeature {
     public static final MapCodec<SpireFeature> CODEC = MapCodec.unit(SpireFeature::new);
 
@@ -28,6 +32,11 @@ public class SpireFeature extends DrawnFeature {
         for (int small = random.nextInt(4); small > 0; small--) {
             double turn = random.nextDouble() * Mth.TWO_PI, far = 2.5 + high / 8.0 + random.nextDouble() * 2;
             spike(plan, (int) Math.round(Math.cos(turn) * far), (int) Math.round(Math.sin(turn) * far), 3 + random.nextInt(5), 0.1);
+        }
+        List<BlockPos> ledges = plan.tops(plan.set.stone());
+        for (int thorns = 1 + random.nextInt(2 + high / 10); thorns > 0 && !ledges.isEmpty(); thorns--) {
+            BlockPos ledge = ledges.remove(random.nextInt(ledges.size()));
+            plan.set(ledge.getX(), ledge.getY() + 1, ledge.getZ(), EndBlocks.GLOAMTHORN);
         }
     }
 

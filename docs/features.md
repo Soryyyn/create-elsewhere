@@ -38,8 +38,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Gloam.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  It comes from the void under the End, through an Abyssal Pulley; a mixer only gives part of it back (see Coagulated
-  Gloam). It falls upward, in every
+  It comes from the void under the End, drop by drop off Gloamthorns or through an Abyssal Pulley; a mixer only gives part
+  of it back (see Coagulated Gloam). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -51,6 +51,12 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   clearly inside it. Water and lava next to it still fall. Contained it floats too: a Fluid Tank's Gloam hangs from the
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so does the Cloning
   Chamber. In pipes nothing changes.
+- **Gloamthorn.** A pointed stone that only grows on the spires of the Spires: no recipe, it breaks with a pickaxe and
+  stands on any solid block. In the End it sweats Gloam: about every 68 seconds a drop of 10 mB swells on its tip, lets
+  go and rises into the first block within 8 above that takes liquids, like a Fluid Tank, a Basin or the opening of a
+  Gloam Siphon (`GloamthornBlock`, `LiquidOutlet`, `ElsewhereConfig.GLOAMTHORN_*`). A block in the way stops the drop.
+  With nothing above, it is lost. Some 35 of them give as much as an Abyssal Pulley at 256 RPM. Falling onto one hurts as
+  on pointed dripstone.
 - **Abyssal Pulley.** A strengthened Hose Pulley that draws Gloam out of the void under the End. At the edge of an End
   island, turned like a Hose Pulley, it lowers an armoured hose down to the bottom of the world. Once the hose is there
   through open air, it fills its own 1000 mB tank with Gloam, 5 mB a second at 256 RPM and less in proportion when
@@ -125,7 +131,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
     move it.
   - **What goes through:** it holds 4000 mB of one liquid. A sender passes up to 256 mB a tick on, so one pair keeps up with
     a Mechanical Pump at 256 RPM. Several senders to one full receiver get an even share of its room. A receiver pours out
-    of its spout into the first block within 4 that takes liquids (`SiphonOutlet`), or a pump pulls it out. Nothing spills
+    of its spout into the first block within 4 that takes liquids (`LiquidOutlet`), or a pump pulls it out. Nothing spills
     into the world. Numbers: `ElsewhereConfig.SIPHON_*`.
   - **Chunks:** it never loads any. The liquid waits in the sender while the receivers are full, closed, hold something else,
     don't let it in or aren't loaded (`SiphonDirectory` knows of those); goggles say which.
@@ -223,7 +229,7 @@ colours that vanilla has no stairs, slabs or walls of, and two brighter colours 
 | | Stone | Turf | Glows | Petals | Landmark |
 |---|---|---|---|---|---|
 | The Ruins | Fallstone, ink blue | Flickerturf, teal | pink | apricot | ruins that fall up |
-| The Spires | Spirestone, plum | Duskturf, periwinkle | amber | rose | leaning spikes, with glowing drops over their tips |
+| The Spires | Spirestone, plum | Duskturf, periwinkle | amber | rose | leaning spikes with Gloamthorns on them, and glowing drops over their tips |
 | The Steps | Stepstone, pistachio | Deepturf, forest green | coral | lilac | hills of stone columns, some afloat over a light |
 
 - **Where.** Each has about a seventh of the outer islands, from their middle to their edge, never the main island. Within
@@ -259,6 +265,7 @@ Their blocks:
 - **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
   players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. There is
   no recipe: it is only found in fallen wells, and can be taken with a pickaxe.
+- **Gloamthorn.** Stands on the spires, 1 to a few on each (`SpireFeature`). See Cloning for what it does.
 - **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone, a Dripstone Block into Spirestone and Basalt into
   Stepstone. 25 mB turn each stone into its turf.
 
