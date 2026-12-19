@@ -202,16 +202,18 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 A machine with an Upwell in it that takes items apart into what they were crafted from (`UnmakerBlockEntity`,
 `ElsewhereConfig.UNMAKER_*`).
 
-- **In.** It pulls what it can take apart off a belt or a depot under it; the rest passes by. Belts, funnels, hoppers,
-  chutes and Upwells feed it from any side but the top, and so does a click with the item. A click with an empty hand
-  takes out what waits. It holds one stack.
+- **In.** It pulls what it can take apart off a belt or a depot under it. What has no room yet waits on the belt, the rest
+  passes by. Belts, funnels, hoppers, chutes and Upwells feed it from any side but the top, and so does a click with the
+  item. A click with an empty hand takes out what waits. It holds one stack. Clients know what comes apart
+  (`Unmaking.Known`), so that a click does the same on both sides.
 - **Runs on** rotation, through two of its sides (8x RPM stress), and 50 mB of Gloam an item, piped into the other two or
   poured in with a bucket. It holds 2000 mB. An item takes 1 second at 256 RPM, 4 at 64 RPM.
 - **Out.** The item floats in the machine, comes apart, and its parts circle it and rise through the opening on top: into
   the block above if that takes items from below, else up into the world. If the block above has no room or doesn't take
-  them, the machine waits, and nothing gets lost.
+  them, the machine waits, and nothing gets lost. A chute with a fan or a funnel on top pulls them out (`UnmakerParts`).
 - **What it takes apart** (`Unmaking`). Items that exactly one recipe of any kind makes, one at a time, by crafting by hand
-  or in Mechanical Crafters. So nothing can be made out of nothing, and ingots, planks or sticks stay whole. Of what an
+  or in Mechanical Crafters. So crafting can't make anything out of nothing, and ingots, planks or sticks stay whole. What
+  was bought or found comes apart too: diamond gear from villagers and End cities gives diamonds. Of what an
   ingredient allows it gives the first, Oak Planks for any planks. What crafting gives back, like the buckets of a cake,
   is not part of it.
 - **Damage.** Each part is gone with the chance of the damage: a sword with a quarter of its durability left gives a
@@ -294,7 +296,8 @@ Their blocks:
 - **Blooms.** Flickerbloom, Duskbloom and Deepbloom are the lights in the blossoms, a full block. 4 bells make one.
 - **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
   players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. Items that
-  reach the top go into the block there, if it takes items from below, like a chest or an Unmaker (`ItemOutlet`). The first
+  reach the top, packages too, go into the block there, if it takes items from below, like a chest, a Gloam Gullet or an
+  Unmaker (`ItemOutlet`). The first
   one has to be found in a fallen well and can be taken with a pickaxe. With 4 Cairnlights and 4 Chiseled Fallstone, one
   Upwell makes two.
 - **Gloamthorn.** Stands on the spires, 1 to a few on each (`SpireFeature`). See Cloning for what it does.

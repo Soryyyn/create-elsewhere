@@ -35,7 +35,8 @@ public final class ElsewhereTransfers {
         FluidStorage.SIDED.registerForBlockEntity((unmaker, side) -> side == null
                 || UnmakerBlock.hasPipeTowards(unmaker.getBlockState(), side)
             ? FluidInventoryStorage.of(unmaker.tank(), side) : null, ElsewhereBlockEntityTypes.UNMAKER);
-        ItemStorage.SIDED.registerForBlockEntity((unmaker, side) -> side == Direction.UP ? null
+        ItemStorage.SIDED.registerForBlockEntity((unmaker, side) -> side == Direction.UP
+            ? ContainerStorage.of(unmaker.leaving(), side)
             : ContainerStorage.of(unmaker.input(), side == null ? Direction.DOWN : side), ElsewhereBlockEntityTypes.UNMAKER);
         ItemStorage.SIDED.registerForBlockEntity((gullet, side) ->
             ContainerStorage.of(gullet.inventory(side), side == null ? Direction.UP : side), ElsewhereBlockEntityTypes.GLOAM_GULLET);

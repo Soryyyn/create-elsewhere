@@ -48,9 +48,8 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
     private static final int MOST_PIECES = 9;
 
     private final GloamTank tank = new GloamTank(ElsewhereConfig.UNMAKER_TANK_MB * GloamTank.MB, this::changed);
-    private final UnmakerInput input = new UnmakerInput(this::changed);
-    /** Parts on their way out. */
-    private List<ItemStack> leaving = new ArrayList<>();
+    private final UnmakerInput input = new UnmakerInput(stack -> Unmaking.in(level).canUnmake(stack), this::changed);
+    private final UnmakerParts leaving = new UnmakerParts(this::setChanged);
     /** Client: the parts of what is in it, one by one. */
     private List<ItemStack> pieces = List.of();
     private Status status = Status.EMPTY;
@@ -65,7 +64,7 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
     @Override
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
-        behaviours.add(new DirectBeltInputBehaviour(this).onlyInsertWhen(side -> side != Direction.UP).allowingBeltFunnels());
+        behaviours.add(new DirectBeltInputBehaviour(this).onlyInsertWhen(side -> side != Direction.UP));
     }
 
     public GloamTank tank() {
@@ -74,6 +73,10 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
 
     public UnmakerInput input() {
         return input;
+    }
+
+    public UnmakerParts leaving() {
+        return leaving;
     }
 
     public Status status() {
@@ -109,13 +112,11 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         return InteractionResult.SUCCESS;
     }
 
-    InteractionResult putIn(Player player, InteractionHand hand, ItemStack held) {
-        if (level.isClientSide())
-            return InteractionResult.SUCCESS;
-        int in = input.insertExist(held.copy(), Direction.DOWN);
-        if (in == 0)
+    InteractionResult putIn(Player player, ItemStack held) {
+        if (!Unmaking.in(level).canUnmake(held))
             return InteractionResult.PASS;
-        held.consume(in, player);
+        if (!level.isClientSide())
+            held.consume(input.insertExist(held.copy(), Direction.DOWN), player);
         return InteractionResult.SUCCESS;
     }
 
@@ -134,12 +135,12 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
     public void tick() {
         super.tick();
         progressBefore = progress;
+        takeFromBelow();
         if (level.isClientSide()) {
             if (status == Status.WORKING)
                 progress = Math.min(1, progress + rateAt(getSpeed()));
             return;
         }
-        takeFromBelow();
         work((ServerLevel) level);
         if (--syncCooldown <= 0 && changed) {
             changed = false;
@@ -149,6 +150,7 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
     }
 
     private void work(ServerLevel server) {
+        leaving.forgetTaken();
         if (!leaving.isEmpty()) {
             if (--nextTry <= 0)
                 letOut();
@@ -179,7 +181,7 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         input.setItem(0, stack.copyWithCount(stack.getCount() - 1));
         // the recipes can have changed since it went in
         Unmaking unmaking = Unmaking.onServer();
-        leaving.addAll(unmaking.canUnmake(one) ? unmaking.unmake(one, server.getRandom()) : List.of(one));
+        leaving.stacks().addAll(unmaking.canUnmake(one) ? unmaking.unmake(one, server.getRandom()) : List.of(one));
         server.playSound(null, worldPosition, ElsewhereSounds.UNMAKER_UNMAKE, SoundSource.BLOCKS, 0.4F,
             0.9F + server.getRandom().nextFloat() * 0.2F);
         server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(one)),
@@ -194,12 +196,12 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         BlockPos above = worldPosition.above();
         ItemOutlet outlet = ItemOutlet.at(level, above, Direction.DOWN);
         if (outlet != null)
-            leaving.replaceAll(outlet::insert);
+            leaving.stacks().replaceAll(outlet::insert);
         else if (level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
-            leaving.forEach(this::throwUp);
-            leaving.clear();
+            leaving.stacks().forEach(this::throwUp);
+            leaving.stacks().clear();
         }
-        leaving.removeIf(ItemStack::isEmpty);
+        leaving.forgetTaken();
         setChanged();
     }
 
@@ -211,18 +213,23 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         level.addFreshEntity(item);
     }
 
-    /** Takes what it can take apart off a belt or a depot under it. */
+    /** Takes what it can take apart off a belt or a depot under it. What has no room yet waits there. */
     private void takeFromBelow() {
-        if (!input.stack().isEmpty() && input.stack().getCount() >= input.stack().getMaxStackSize())
-            return;
         TransportedItemStackHandlerBehaviour below = BlockEntityBehaviour.get(level, worldPosition.below(),
             TransportedItemStackHandlerBehaviour.TYPE);
         if (below == null)
             return;
         below.handleCenteredProcessingOnAllItems(0.5f, passing -> {
-            if (input.countSpace(passing.stack, passing.stack.getCount(), Direction.DOWN) < passing.stack.getCount())
+            if (!input.canPlaceItem(0, passing.stack))
+                return TransportedResult.doNothing();
+            if (input.countSpace(passing.stack, passing.stack.getCount(), Direction.DOWN) < passing.stack.getCount()) {
+                passing.lockedExternally = true;
+                return TransportedResult.doNothing();
+            }
+            if (level.isClientSide())
                 return TransportedResult.doNothing();
             input.insertExist(passing.stack.copy(), Direction.DOWN);
+            syncCooldown = 0;
             return TransportedResult.removeItem();
         });
     }
@@ -239,8 +246,7 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
     public void destroy() {
         super.destroy();
         Containers.dropContents(level, worldPosition, input);
-        for (ItemStack part : leaving)
-            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), part);
+        Containers.dropContents(level, worldPosition, leaving);
     }
 
     @Override
@@ -249,12 +255,12 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         input.write(view);
         view.putFloat("Progress", progress);
         view.putInt("Status", status.ordinal());
-        write(view.list(clientPacket ? "Pieces" : "Leaving", ItemStack.CODEC), clientPacket ? piecesOf(input.stack()) : leaving);
+        write(view.list(clientPacket ? "Pieces" : "Leaving", ItemStack.CODEC), clientPacket ? piecesOf(input.stack()) : leaving.stacks());
         super.write(view, clientPacket);
     }
 
     private static void write(ValueOutput.TypedOutputList<ItemStack> list, List<ItemStack> stacks) {
-        stacks.forEach(list::add);
+        stacks.stream().filter(stack -> !stack.isEmpty()).forEach(list::add);
     }
 
     private static List<ItemStack> piecesOf(ItemStack whole) {
@@ -273,10 +279,11 @@ public class UnmakerBlockEntity extends KineticBlockEntity {
         Status[] all = Status.values();
         status = all[Math.clamp(view.getIntOr("Status", 0), 0, all.length - 1)];
         List<ItemStack> stacks = new ArrayList<>(view.listOrEmpty(clientPacket ? "Pieces" : "Leaving", ItemStack.CODEC).stream().toList());
+        leaving.stacks().clear();
         if (clientPacket)
             pieces = stacks;
         else
-            leaving = stacks;
+            leaving.stacks().addAll(stacks);
         super.read(view, clientPacket);
     }
 }

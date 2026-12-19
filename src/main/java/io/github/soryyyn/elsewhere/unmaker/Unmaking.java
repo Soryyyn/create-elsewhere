@@ -2,8 +2,10 @@ package io.github.soryyyn.elsewhere.unmaker;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
+import io.github.soryyyn.elsewhere.CreateElsewhere;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -12,15 +14,26 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +44,8 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
+import org.slf4j.Logger;
 
 /**
  * What items come apart into: what their recipe takes. Only an item that a single recipe of any kind makes, one at a time
@@ -41,7 +56,13 @@ public final class Unmaking {
     private static final Set<DataComponentType<?>> LOST = Set.of(DataComponents.DAMAGE, DataComponents.REPAIR_COST,
         DataComponents.CUSTOM_NAME, DataComponents.ENCHANTMENTS);
 
+    /** Where the kinds of recipes have what they make. */
+    private static final List<String> MAKES = List.of("result", "results", "junks", "output", "outputs");
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static volatile Unmaking current = new Unmaking(Map.of());
+    /** Knows which items come apart, not into what. */
+    private static volatile Unmaking onClient = new Unmaking(Map.of());
 
     private final Map<Item, List<ItemStack>> parts;
 
@@ -50,17 +71,46 @@ public final class Unmaking {
     }
 
     public static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(Known.TYPE, Known.CODEC);
+        ServerPlayConnectionEvents.JOIN.register((connection, sender, server) -> sender.sendPacket(current.known()));
         ServerLifecycleEvents.SERVER_STARTED.register(Unmaking::load);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> load(server));
     }
 
     private static void load(MinecraftServer server) {
         current = of(server.getRecipeManager().getRecipes(), server.registryAccess());
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+            ServerPlayNetworking.send(player, current.known());
     }
 
-    /** With the recipes of the server. A client doesn't know it. */
+    /** With the recipes of the server. */
     public static Unmaking onServer() {
         return current;
+    }
+
+    /** A client only knows {@link #canUnmake}. */
+    public static Unmaking in(Level level) {
+        return level.isClientSide() ? onClient : current;
+    }
+
+    /** Tells clients what comes apart, so that a click does the same on both sides. */
+    public record Known(List<Item> items) implements CustomPacketPayload {
+        public static final Type<Known> TYPE = new Type<>(CreateElsewhere.asResource("unmaking"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Known> CODEC = ByteBufCodecs.registry(Registries.ITEM)
+            .apply(ByteBufCodecs.list()).map(Known::new, Known::items);
+
+        @Override
+        public Type<Known> type() {
+            return TYPE;
+        }
+
+        public void learn() {
+            onClient = new Unmaking(items.stream().collect(Collectors.toMap(Function.identity(), item -> List.of())));
+        }
+    }
+
+    private Known known() {
+        return new Known(List.copyOf(parts.keySet()));
     }
 
     public static Unmaking of(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries) {
@@ -68,7 +118,7 @@ public final class Unmaking {
         Map<Item, Integer> recipesFor = new HashMap<>();
         Map<Item, List<ItemStack>> parts = new HashMap<>();
         for (RecipeHolder<?> holder : recipes) {
-            List<Result> results = results(holder.value(), ops);
+            List<Result> results = results(holder, ops);
             results.forEach(result -> recipesFor.merge(result.item(), 1, Integer::sum));
             List<ItemStack> takes = takes(holder.value());
             if (results.size() == 1 && results.getFirst().isOnePlain() && !takes.isEmpty())
@@ -84,7 +134,8 @@ public final class Unmaking {
         }
     }
 
-    private static List<Result> results(Recipe<?> recipe, RegistryOps<JsonElement> ops) {
+    private static List<Result> results(RecipeHolder<?> holder, RegistryOps<JsonElement> ops) {
+        Recipe<?> recipe = holder.value();
         // a client gets shaped recipes without their pattern and can't write them out
         if (recipe.getSerializer() == ShapedRecipe.SERIALIZER)
             return List.of(Result.of(((ShapedRecipe) recipe).assemble(CraftingInput.EMPTY)));
@@ -93,8 +144,10 @@ public final class Unmaking {
         // written out, the results of every kind of recipe look alike, also those of other mods
         List<Result> results = new ArrayList<>();
         if (Recipe.DIRECT_CODEC.encodeStart(ops, recipe).result().orElse(null) instanceof JsonObject written)
-            for (String field : List.of("result", "results"))
+            for (String field : MAKES)
                 collect(written.get(field), results);
+        else
+            LOGGER.warn("Can't tell what this recipe makes, so an Unmaker may take that apart: {}", holder.id().identifier());
         return results;
     }
 
