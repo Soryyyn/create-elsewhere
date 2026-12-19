@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:sampling_syringe",
+  "criteria": {
+    "cloning_chamber": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:cloning_chamber"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:cloning_chamber"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.cloning_chamber.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.cloning_chamber.description"
+    }
+  },
+  "requirements": [
+    [
+      "cloning_chamber"
+    ]
+  ]
+}

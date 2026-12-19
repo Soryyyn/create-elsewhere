@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "root": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_end"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:flickerbell"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.root.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.root.description"
+    },
+    "background": "create_elsewhere:block/fallstone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "root"
+    ]
+  ]
+}

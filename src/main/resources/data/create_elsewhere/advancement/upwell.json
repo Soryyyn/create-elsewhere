@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:fallen_well",
+  "criteria": {
+    "upwell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:upwell"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:upwell"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.upwell.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.upwell.description"
+    }
+  },
+  "requirements": [
+    [
+      "upwell"
+    ]
+  ]
+}

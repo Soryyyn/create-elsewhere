@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:the_steps",
+  "criteria": {
+    "cairnlight": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:cairnlight"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:cairnlight"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.cairnlight.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.cairnlight.description"
+    }
+  },
+  "requirements": [
+    [
+      "cairnlight"
+    ]
+  ]
+}

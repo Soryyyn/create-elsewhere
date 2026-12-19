@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:cairnlight",
+  "criteria": {
+    "unmaker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:unmaker"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:unmaker"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.unmaker.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.unmaker.description"
+    }
+  },
+  "requirements": [
+    [
+      "unmaker"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:gloam",
+  "criteria": {
+    "abyssal_pulley": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:abyssal_pulley"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:abyssal_pulley"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.abyssal_pulley.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.abyssal_pulley.description"
+    }
+  },
+  "requirements": [
+    [
+      "abyssal_pulley"
+    ]
+  ]
+}

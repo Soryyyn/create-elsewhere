@@ -1,0 +1,35 @@
+{
+  "parent": "create_elsewhere:root",
+  "criteria": {
+    "the_steps": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "create_elsewhere:the_steps"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:stepstone_bricks"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.the_steps.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.the_steps.description"
+    }
+  },
+  "requirements": [
+    [
+      "the_steps"
+    ]
+  ]
+}

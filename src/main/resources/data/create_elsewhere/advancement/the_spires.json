@@ -1,0 +1,35 @@
+{
+  "parent": "create_elsewhere:root",
+  "criteria": {
+    "the_spires": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "create_elsewhere:the_spires"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:spirestone_bricks"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.the_spires.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.the_spires.description"
+    }
+  },
+  "requirements": [
+    [
+      "the_spires"
+    ]
+  ]
+}

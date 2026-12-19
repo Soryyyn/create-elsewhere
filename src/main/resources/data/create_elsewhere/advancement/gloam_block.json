@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:coagulated_gloam",
+  "criteria": {
+    "gloam_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:gloam_block"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:gloam_block"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.gloam_block.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.gloam_block.description"
+    }
+  },
+  "requirements": [
+    [
+      "gloam_block"
+    ]
+  ]
+}

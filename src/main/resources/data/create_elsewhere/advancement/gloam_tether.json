@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:gloam_gullet",
+  "criteria": {
+    "gloam_tether": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:gloam_tether"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:gloam_tether"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.gloam_tether.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.gloam_tether.description"
+    }
+  },
+  "requirements": [
+    [
+      "gloam_tether"
+    ]
+  ]
+}

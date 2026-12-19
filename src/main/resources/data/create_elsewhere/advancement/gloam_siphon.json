@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:gloam_gullet",
+  "criteria": {
+    "gloam_siphon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:gloam_siphon"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:gloam_siphon"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.gloam_siphon.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.gloam_siphon.description"
+    }
+  },
+  "requirements": [
+    [
+      "gloam_siphon"
+    ]
+  ]
+}

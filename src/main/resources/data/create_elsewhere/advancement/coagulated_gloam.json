@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:cloning_chamber",
+  "criteria": {
+    "coagulated_gloam": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:coagulated_gloam"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:coagulated_gloam"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.coagulated_gloam.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.coagulated_gloam.description"
+    }
+  },
+  "requirements": [
+    [
+      "coagulated_gloam"
+    ]
+  ]
+}

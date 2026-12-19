@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:gloamthorn",
+  "criteria": {
+    "gloam": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:bucket_of_gloam"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:bucket_of_gloam"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.gloam.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.gloam.description"
+    }
+  },
+  "requirements": [
+    [
+      "gloam"
+    ]
+  ]
+}

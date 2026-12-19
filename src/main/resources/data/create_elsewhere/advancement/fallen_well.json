@@ -1,0 +1,35 @@
+{
+  "parent": "create_elsewhere:the_ruins",
+  "criteria": {
+    "fallen_well": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "create_elsewhere:fallen_well"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:chiseled_fallstone"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.fallen_well.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.fallen_well.description"
+    }
+  },
+  "requirements": [
+    [
+      "fallen_well"
+    ]
+  ]
+}

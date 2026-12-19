@@ -16,6 +16,10 @@ All Rights Reserved. The models and textures in here are placeholders.
   Pulley and the Cloning Chamber in its Fluids tag. Ponder text and goggle tooltips colour "Gloam", "Gloam Gullet", "Gloam Tether" and "Gloam Siphon" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
+- **Advancements.** A tab of our own (`data/create_elsewhere/advancement`) that comes with entering the End and leads from
+  the three biomes to the machines: Ruins, fallen well, Upwell; Spires, Gloamthorn, Gloam, and from there the Abyssal Pulley,
+  cloning, Coagulated Gloam and what is made of it; Steps, Cairnlight, Unmaker. A biome's comes with being there, the others
+  with having the item. Each text says in a sentence what to do.
 - **JEI.** With JEI installed, two pages of our own. Unmaking: one for each item an Unmaker takes apart, with its parts.
   Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Gloam a copy, the chamber, and the mob drawn in Gloam; a spawn egg's recipes lead to its page. The JEI
