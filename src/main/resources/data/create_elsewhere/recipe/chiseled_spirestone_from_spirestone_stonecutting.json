@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:spirestone",
+  "result": {
+    "id": "create_elsewhere:chiseled_spirestone",
+    "count": 1
+  }
+}

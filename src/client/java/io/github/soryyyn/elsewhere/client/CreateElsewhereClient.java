@@ -2,12 +2,13 @@ package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.AllFluidConfigs;
+import io.github.soryyyn.elsewhere.client.end.UpwellRenderTypes;
+import io.github.soryyyn.elsewhere.client.end.UpwellRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletRenderer;
 import io.github.soryyyn.elsewhere.client.gullet.GloamGulletTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.gullet.GulletEffects;
 import io.github.soryyyn.elsewhere.client.gullet.GulletPreview;
 import io.github.soryyyn.elsewhere.client.gullet.GulletScreen;
-import io.github.soryyyn.elsewhere.client.ruins.RuinsClient;
 import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonRenderer;
 import io.github.soryyyn.elsewhere.client.siphon.GloamSiphonTooltipBehaviour;
 import io.github.soryyyn.elsewhere.client.siphon.SiphonFilterSlot;
@@ -20,6 +21,7 @@ import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
+import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -111,6 +113,11 @@ public class CreateElsewhereClient implements ClientModInitializer {
         io.github.soryyyn.elsewhere.client.drift.GloamView.register();
         EntityRenderers.register(ElsewhereEntityTypes.TETHER_DELIVERY, TetherDeliveryRenderer::new);
         TetherPoolSound.register();
-        RuinsClient.register();
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.BLOOM_MOTE,
+            io.github.soryyyn.elsewhere.client.particle.BloomMoteParticle.Provider::new);
+        UpwellRenderTypes.init();
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(EndBlocks.UPWELL_ENTITY,
+            UpwellRenderer::new);
     }
 }

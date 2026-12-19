@@ -22,7 +22,9 @@
     "water_color": "#3f76e4"
   },
   "features": [
-    [],
+    [
+      "create_elsewhere:turf"
+    ],
     [],
     [],
     [],
@@ -31,13 +33,13 @@
       "create_elsewhere:small_ruin"
     ],
     [],
-    [
-      "create_elsewhere:fallstone_patch"
-    ],
+    [],
     [],
     [],
     [
-      "minecraft:chorus_plant"
+      "create_elsewhere:blossom",
+      "minecraft:chorus_plant",
+      "create_elsewhere:grass"
     ]
   ],
   "has_precipitation": false,

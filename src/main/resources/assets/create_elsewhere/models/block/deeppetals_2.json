@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/flowerbed_2",
+  "textures": {
+    "flowerbed": "create_elsewhere:block/deeppetals",
+    "stem": "create_elsewhere:block/deeppetals_stem"
+  }
+}

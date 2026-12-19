@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
+import io.github.soryyyn.elsewhere.end.EndBiomes;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -12,8 +13,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
-import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
-import io.github.soryyyn.elsewhere.ruins.TheRuins;
+import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
 import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
@@ -37,7 +37,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereBlocks.register();
         ElsewhereBlockEntityTypes.register();
         ElsewhereItems.register();
-        RuinsBlocks.register();
+        EndBlocks.register();
         ElsewhereMenuTypes.register();
         ElsewhereEntityTypes.register();
         ElsewhereCreativeTab.register();
@@ -49,6 +49,6 @@ public class CreateElsewhere implements ModInitializer {
         ElsewherePackets.register();
         TetherDeliveries.register();
         TetherNetwork.register();
-        TheRuins.register();
+        EndBiomes.register();
     }
 }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:spirestone_bricks",
+  "result": {
+    "id": "create_elsewhere:spirestone_brick_wall",
+    "count": 1
+  }
+}

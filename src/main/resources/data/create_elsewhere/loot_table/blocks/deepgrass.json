@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": "minecraft:tool/can_shear",
+          "name": "create_elsewhere:deepgrass"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_elsewhere:blocks/deepgrass"
+}

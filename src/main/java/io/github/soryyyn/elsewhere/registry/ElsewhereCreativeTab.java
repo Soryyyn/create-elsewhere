@@ -33,7 +33,7 @@ public final class ElsewhereCreativeTab {
             .icon(() -> new ItemStack(ElsewhereItems.GLOAM_GULLET))
             .displayItems((parameters, output) -> {
                 GLOAM.forEach(output::accept);
-                RuinsBlocks.ITEMS.forEach(output::accept);
+                EndBlocks.ITEMS.forEach(output::accept);
             })
             .build());
     }

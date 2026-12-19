@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "create_elsewhere:block/stepstone",
+    "top": "create_elsewhere:block/stepstone",
+    "side": "create_elsewhere:block/stepstone"
+  }
+}

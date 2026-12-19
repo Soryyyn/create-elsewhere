@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:stepstone_bricks",
+  "result": {
+    "id": "create_elsewhere:stepstone_brick_slab",
+    "count": 2
+  }
+}

@@ -3,6 +3,8 @@ package io.github.soryyyn.elsewhere.registry;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -33,6 +35,10 @@ public final class ElsewhereParticleTypes {
     /** A speck that hangs still inside a Block of Gloam. */
     public static final SimpleParticleType GLOAM_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_mote"), FabricParticleTypes.simple(false));
+
+    /** A mote of light in a colour of its own, rising off the blossoms of the End biomes. */
+    public static final ParticleType<ColorParticleOption> BLOOM_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("bloom_mote"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 
     private ElsewhereParticleTypes() {
     }

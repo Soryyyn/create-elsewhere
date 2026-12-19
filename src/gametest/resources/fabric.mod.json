@@ -16,8 +16,8 @@
       "io.github.soryyyn.elsewhere.gametest.GloamTetherClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GloamFallsUpClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.BlockOfGloamClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.RuinsClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.RuinsBlocksClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.EndBiomesClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.EndBlocksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.JeiClientGameTest"

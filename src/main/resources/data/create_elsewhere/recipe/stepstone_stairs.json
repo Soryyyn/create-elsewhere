@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "create_elsewhere:stepstone"
+  },
+  "result": {
+    "id": "create_elsewhere:stepstone_stairs",
+    "count": 4
+  }
+}

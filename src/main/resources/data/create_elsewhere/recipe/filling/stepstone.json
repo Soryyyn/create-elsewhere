@@ -1,0 +1,12 @@
+{
+  "type": "create:filling",
+  "ingredient": "minecraft:basalt",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "amount": 810,
+    "fluid": "create_elsewhere:gloam"
+  },
+  "result": {
+    "id": "create_elsewhere:stepstone"
+  }
+}

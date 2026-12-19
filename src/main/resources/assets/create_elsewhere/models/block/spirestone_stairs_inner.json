@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "create_elsewhere:block/spirestone",
+    "top": "create_elsewhere:block/spirestone",
+    "side": "create_elsewhere:block/spirestone"
+  }
+}

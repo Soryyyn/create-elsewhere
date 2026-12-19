@@ -1,6 +1,10 @@
 {
   "values": [
     "create_elsewhere:fallstone_wall",
-    "create_elsewhere:fallstone_brick_wall"
+    "create_elsewhere:fallstone_brick_wall",
+    "create_elsewhere:spirestone_wall",
+    "create_elsewhere:spirestone_brick_wall",
+    "create_elsewhere:stepstone_wall",
+    "create_elsewhere:stepstone_brick_wall"
   ]
 }

@@ -5,7 +5,22 @@
     "create_elsewhere:cracked_fallstone_bricks",
     "create_elsewhere:fallstone_pillar",
     "create_elsewhere:chiseled_fallstone",
-    "create_elsewhere:upwell",
-    "create_elsewhere:flickerturf"
+    "create_elsewhere:spirestone",
+    "create_elsewhere:spirestone_bricks",
+    "create_elsewhere:cracked_spirestone_bricks",
+    "create_elsewhere:spirestone_pillar",
+    "create_elsewhere:chiseled_spirestone",
+    "create_elsewhere:stepstone",
+    "create_elsewhere:stepstone_bricks",
+    "create_elsewhere:cracked_stepstone_bricks",
+    "create_elsewhere:stepstone_pillar",
+    "create_elsewhere:chiseled_stepstone",
+    "create_elsewhere:flickerturf",
+    "create_elsewhere:duskturf",
+    "create_elsewhere:deepturf",
+    "create_elsewhere:flickerbloom",
+    "create_elsewhere:duskbloom",
+    "create_elsewhere:deepbloom",
+    "create_elsewhere:upwell"
   ]
 }

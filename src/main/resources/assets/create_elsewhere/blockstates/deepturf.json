@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "create_elsewhere:block/deepturf"
+      },
+      {
+        "model": "create_elsewhere:block/deepturf",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/deepturf",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/deepturf",
+        "y": 270
+      }
+    ]
+  }
+}

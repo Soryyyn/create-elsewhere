@@ -6,14 +6,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import io.github.soryyyn.elsewhere.gametest.RuinsBlocksClientGameTest;
+import io.github.soryyyn.elsewhere.gametest.EndBlocksClientGameTest;
 
 /** Lets a test have the singleplayer server kick players who float, as a dedicated one does. */
 @Mixin(MinecraftServer.class)
 public class StrictFlightMixin {
 	@Inject(method = "allowFlight", at = @At("HEAD"), cancellable = true)
 	private void asDedicated(CallbackInfoReturnable<Boolean> cir) {
-		if (RuinsBlocksClientGameTest.kicksFloating)
+		if (EndBlocksClientGameTest.kicksFloating)
 			cir.setReturnValue(false);
 	}
 }
