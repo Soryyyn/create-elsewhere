@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.item;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.logistics.chute.ChuteBlockEntity;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +15,9 @@ import org.jspecify.annotations.Nullable;
 public record ItemOutlet(@Nullable DirectBeltInputBehaviour belt, @Nullable Container slots, Direction side) {
     public static @Nullable ItemOutlet at(Level level, BlockPos pos, Direction side) {
         if (!level.isLoaded(pos))
+            return null;
+        // a chute without a fan takes it from below too, and drops it right back
+        if (side == Direction.DOWN && level.getBlockEntity(pos) instanceof ChuteBlockEntity chute && chute.getItemMotion() <= 0)
             return null;
         DirectBeltInputBehaviour belt = BlockEntityBehaviour.get(level, pos, DirectBeltInputBehaviour.TYPE);
         if (belt != null)

@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.unmaker;
 
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.base.HorizontalAxisKineticBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
@@ -42,7 +43,9 @@ public class UnmakerBlock extends HorizontalAxisKineticBlock implements IBE<Unma
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (GloamTank.holdsBucket(held))
             return onBlockEntityUseItemOn(level, pos, unmaker -> unmaker.pourIn(player, hand, held));
-        return onBlockEntityUseItemOn(level, pos, unmaker -> unmaker.putIn(player, hand, held));
+        if (held.is(AllItems.WRENCH) || hit.getDirection() == Direction.UP)
+            return InteractionResult.PASS;
+        return onBlockEntityUseItemOn(level, pos, unmaker -> unmaker.putIn(player, held));
     }
 
     @Override
@@ -59,7 +62,7 @@ public class UnmakerBlock extends HorizontalAxisKineticBlock implements IBE<Unma
     @Override
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state, UnmakerBlockEntity unmaker,
         @Nullable Direction side) {
-        return side == Direction.UP ? null : unmaker.input();
+        return side == Direction.UP ? unmaker.leaving() : unmaker.input();
     }
 
     @Override

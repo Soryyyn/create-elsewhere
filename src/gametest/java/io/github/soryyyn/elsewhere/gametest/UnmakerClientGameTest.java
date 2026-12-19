@@ -1,18 +1,23 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
+import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.content.logistics.chute.ChuteBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
+import io.github.soryyyn.elsewhere.unmaker.UnmakerBlock;
 import io.github.soryyyn.elsewhere.unmaker.UnmakerBlockEntity;
 import io.github.soryyyn.elsewhere.unmaker.UnmakerBlockEntity.Status;
 import io.github.soryyyn.elsewhere.unmaker.Unmaking;
@@ -25,15 +30,20 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -41,8 +51,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
@@ -78,8 +92,11 @@ public class UnmakerClientGameTest implements FabricClientGameTest {
             takesApart(context, server);
             blocks(context, server);
             rises(context, server);
+            chute(context, server);
+            clicks(context, server);
             belt(context, server);
             upwell(context, server);
+            packages(context, server);
             context.runOnClient(mc -> mc.gui.hud.toggle());
         }
         if (!failures.isEmpty())
@@ -241,9 +258,149 @@ public class UnmakerClientGameTest implements FabricClientGameTest {
         // Assert
         check(server.computeOnServer(s -> s.overworld().getBlockEntity(over) instanceof UnmakerBlockEntity unmaker
             && unmaker.input().stack().is(Items.GOLDEN_SWORD)), "off a belt it takes the golden sword");
+
+        // Act
+        check(server.computeOnServer(s -> BlockEntityBehaviour.get(s.overworld(), start, DirectBeltInputBehaviour.TYPE)
+            .handleInsertion(new ItemStack(Items.GOLDEN_AXE), Direction.UP, false).isEmpty()), "a golden axe is on the belt");
+        context.waitTicks(200);
+        boolean waits = server.computeOnServer(s -> onBelt(s, from).equals(Map.of(Items.GOLDEN_AXE, 1)));
+        server.runOnServer(s -> ((UnmakerBlockEntity) s.overworld().getBlockEntity(over)).input().setItem(0, ItemStack.EMPTY));
+        context.waitTicks(5);
+
+        // Assert
+        check(waits, "while the sword is in the Unmaker, the axe waits on the belt");
+        check(server.computeOnServer(s -> onBelt(s, from).isEmpty() && s.overworld().getBlockEntity(over) instanceof UnmakerBlockEntity unmaker
+            && unmaker.input().stack().is(Items.GOLDEN_AXE)), "and goes in when there is room");
         check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, new AABB(from).inflate(8),
             item -> item.getItem().is(Items.STICK)).size() == 1), "and lets the sticks pass");
         server.runCommand("kill @e[type=item]");
+    }
+
+    private static Map<Item, Integer> onBelt(MinecraftServer server, BlockPos segment) {
+        return counts(((BeltBlockEntity) server.overworld().getBlockEntity(segment)).getControllerBE().getInventory()
+            .getTransportedItems().stream().map(item -> item.stack).toList());
+    }
+
+    /** Under a chute the parts wait for a fan to pull them up. Whatever happens to the Unmaker meanwhile, none gets lost. */
+    private void chute(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        Map<Item, Integer> sword = Map.of(Items.GOLD_INGOT, 2, Items.STICK, 1);
+        server.runCommand("setblock 0 152 0 create:chute");
+        turn(server, 256);
+        server.runOnServer(s -> unmaker(s).input().insertExist(new ItemStack(Items.GOLDEN_SWORD)));
+
+        // Act
+        context.waitTicks(ElsewhereConfig.UNMAKER_TICKS + 15);
+
+        // Assert
+        expect(server, Status.BLOCKED);
+        server.runOnServer(s -> {
+            check(counts(contents(unmaker(s).leaving())).equals(sword), "under a chute without a fan the parts wait: "
+                + contents(unmaker(s).leaving()));
+            check(counts(contents(ItemHelper.getInventory(s.overworld(), UNMAKER, Direction.UP))).equals(sword),
+                "what stands on the Unmaker can see them");
+            var fromAbove = ItemStorage.SIDED.find(s.overworld(), UNMAKER, Direction.UP);
+            try (Transaction transaction = Transaction.openOuter()) {
+                check(fromAbove.insert(ItemVariant.of(Items.GOLDEN_SWORD), 1, transaction) == 0
+                    && fromAbove.extract(ItemVariant.of(Items.GOLD_INGOT), 9, transaction) == 2, "and take them, but put nothing in");
+            }
+            CompoundTag saved = unmaker(s).saveWithFullMetadata(s.registryAccess());
+            check(BlockEntity.loadStatic(UNMAKER, unmaker(s).getBlockState(), saved, s.registryAccess()) instanceof UnmakerBlockEntity loaded
+                && counts(contents(loaded.leaving())).equals(sword), "they are saved");
+        });
+
+        // Act
+        server.runCommand("setblock 0 153 0 create:encased_fan[facing=down]");
+        server.runCommand("setblock 0 154 0 create:creative_motor[facing=down]");
+        server.runOnServer(s -> ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(UNMAKER.above(3))).generatedSpeed.setValue(128));
+        context.waitTicks(10);
+        if (server.computeOnServer(s -> chuteAbove(s).getItemMotion() <= 0))
+            server.runOnServer(s -> ((CreativeMotorBlockEntity) s.overworld().getBlockEntity(UNMAKER.above(3))).generatedSpeed.setValue(-128));
+        context.waitTicks(40);
+
+        // Assert
+        check(server.computeOnServer(s -> chuteAbove(s).getItemMotion() > 0 && !chuteAbove(s).getItem().isEmpty()),
+            "with a fan the chute pulls them up");
+
+        // Act
+        server.runOnServer(s -> {
+            unmaker(s).input().insertExist(new ItemStack(Items.GOLDEN_AXE));
+            s.overworld().destroyBlock(UNMAKER, true);
+            s.overworld().destroyBlock(UNMAKER.above(), true);
+        });
+        context.waitTicks(2);
+
+        // Assert
+        Map<Item, Integer> dropped = server.computeOnServer(s -> counts(s.overworld().getEntities(EntityTypes.ITEM,
+            new AABB(UNMAKER).inflate(6), Entity::isAlive).stream().map(ItemEntity::getItem).toList()));
+        check(dropped.entrySet().containsAll(sword.entrySet()) && dropped.getOrDefault(Items.GOLDEN_AXE, 0) == 1
+            && dropped.getOrDefault(ElsewhereItems.UNMAKER, 0) == 1, "broken, it drops what was in it and its parts: " + dropped);
+        server.runCommand("kill @e[type=item]");
+        server.runCommand("fill 0 152 0 0 154 0 minecraft:air");
+        server.runCommand("setblock 0 151 0 create_elsewhere:unmaker[axis=x]");
+        turn(server, 0);
+        context.waitTicks(5);
+    }
+
+    private static ChuteBlockEntity chuteAbove(MinecraftServer server) {
+        return (ChuteBlockEntity) server.overworld().getBlockEntity(UNMAKER.above());
+    }
+
+    /** The client has to expect of a click what the server does. */
+    private void clicks(ClientGameTestContext context, TestServerContext server) {
+        // Act & Assert
+        check(click(context, server, AllItems.WRENCH, Direction.UP) && input(server).isEmpty() && server.computeOnServer(s ->
+            unmaker(s).getBlockState().getValue(UnmakerBlock.HORIZONTAL_AXIS)) == Direction.Axis.Z, "a Wrench turns it and doesn't go in");
+        server.runCommand("setblock 0 151 0 create_elsewhere:unmaker[axis=x]");
+        click(context, server, AllItems.WRENCH, Direction.SOUTH);
+        check(input(server).isEmpty(), "not at its side either");
+        server.runCommand("setblock 0 151 0 create_elsewhere:unmaker[axis=x]");
+        check(!click(context, server, Items.STICK, Direction.SOUTH) && input(server).isEmpty(), "nor does a stick");
+        check(click(context, server, Items.GOLDEN_SWORD, Direction.SOUTH) && input(server).is(Items.GOLDEN_SWORD),
+            "a golden sword goes in with a click");
+        check(click(context, server, Items.GOLDEN_AXE, Direction.SOUTH) && input(server).is(Items.GOLDEN_SWORD),
+            "an axe after it has no room");
+        check(click(context, server, Items.AIR, Direction.SOUTH) && input(server).isEmpty()
+            && server.computeOnServer(s -> player(s).getInventory().countItem(Items.GOLDEN_SWORD)) == 1, "an empty hand takes it out");
+        check(click(context, server, Items.CHEST, Direction.UP) && input(server).isEmpty()
+            && server.computeOnServer(s -> s.overworld().getBlockState(CHEST).is(Blocks.CHEST)), "a chest is placed on top");
+        server.runOnServer(s -> player(s).getInventory().clearContent());
+    }
+
+    /** Whether the client thinks the click did something. */
+    private static boolean click(ClientGameTestContext context, TestServerContext server, Item held, Direction side) {
+        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(held)));
+        context.waitTicks(3);
+        boolean did = context.computeOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(UNMAKER).relative(side, 0.5), side, UNMAKER, false)).consumesAction());
+        context.waitTicks(3);
+        return did;
+    }
+
+    private static ItemStack input(TestServerContext server) {
+        return server.computeOnServer(s -> unmaker(s).input().stack().copy());
+    }
+
+    /** Packages are entities of their own, and Upwells hand them on like items. */
+    private void packages(ClientGameTestContext context, TestServerContext server) {
+        for (Block above : List.of(Blocks.CHEST, ElsewhereBlocks.GLOAM_GULLET)) {
+            // Arrange
+            server.runCommand("setblock %d %d %d minecraft:air".formatted(UPWELL.getX(), UPWELL.getY() + 6, UPWELL.getZ()));
+            server.runCommand("kill @e[type=!player]");
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(UPWELL.above(6), above.defaultBlockState()));
+            context.waitTicks(12);
+
+            // Act
+            server.runOnServer(s -> s.overworld().addFreshEntity(PackageEntity.fromItemStack(s.overworld(),
+                Vec3.atBottomCenterOf(UPWELL.above()).add(0, 0.2, 0), PackageItem.containing(List.of(new ItemStack(Items.DIAMOND, 3))))));
+            context.waitTicks(80);
+
+            // Assert
+            check(server.computeOnServer(s -> contents(ItemHelper.getInventory(s.overworld(), UPWELL.above(6), null)).stream()
+                .filter(PackageItem::isPackage).count()) == 1, "an Upwell hands a package on to " + above);
+            check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(PackageEntity.class, new AABB(UPWELL).inflate(8)).isEmpty()),
+                "and it is gone from the world");
+        }
     }
 
     private void upwell(ClientGameTestContext context, TestServerContext server) {
@@ -257,14 +414,15 @@ public class UnmakerClientGameTest implements FabricClientGameTest {
         // Act
         server.runOnServer(s -> {
             for (int i = 0; i < 3; i++)
-                s.overworld().addFreshEntity(new ItemEntity(s.overworld(), UPWELL.getX() + i * 0.5, UPWELL.getY() + 1.2, UPWELL.getZ() + 0.5,
-                    new ItemStack(i == 2 ? Items.STICK : Items.GOLDEN_SWORD)));
+                s.overworld().addFreshEntity(new ItemEntity(s.overworld(), UPWELL.getX() + 0.2 + i * 0.3, UPWELL.getY() + 1.2,
+                    UPWELL.getZ() + 0.5, new ItemStack(i == 2 ? Items.STICK : Items.GOLDEN_SWORD), 0, 0, 0));
         });
         context.waitTicks(60);
 
         // Assert
-        check(server.computeOnServer(s -> counts(contents(ItemHelper.getInventory(s.overworld(), UPWELL.above(6), null)))
-            .equals(Map.of(Items.GOLDEN_SWORD, 2, Items.STICK, 1))), "an Upwell puts what it carries up into the chest at its top");
+        Map<Item, Integer> up = server.computeOnServer(s -> counts(contents(ItemHelper.getInventory(s.overworld(), UPWELL.above(6), null))));
+        check(up.equals(Map.of(Items.GOLDEN_SWORD, 2, Items.STICK, 1)), "an Upwell puts what it carries up into the chest at its top: " + up
+            + server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, new AABB(UPWELL).inflate(8), Entity::isAlive).toString()));
         server.runOnServer(s -> player(s).teleportTo(s.overworld(), 11, 152, 5, Set.of(), 152, 0, true));
 
         // Act

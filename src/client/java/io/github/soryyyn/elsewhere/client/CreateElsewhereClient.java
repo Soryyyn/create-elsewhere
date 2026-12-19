@@ -30,6 +30,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
+import io.github.soryyyn.elsewhere.unmaker.Unmaking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -48,6 +49,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
             new io.github.soryyyn.elsewhere.client.ponder.ElsewherePonderPlugin());
         ClientPlayNetworking.registerGlobalReceiver(TetherNetwork.State.TYPE,
             (state, context) -> TetherScreen.receive(state));
+        ClientPlayNetworking.registerGlobalReceiver(Unmaking.Known.TYPE, (known, context) -> known.learn());
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.TETHER_LINKS,
             TetherLinksScreen::new);
         // Gloam: its own textures (textures/block/gloam_still and _flow)

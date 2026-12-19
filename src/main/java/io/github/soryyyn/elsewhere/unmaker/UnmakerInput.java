@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.unmaker;
 
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import com.zurrtum.create.infrastructure.items.SidedItemInventory;
+import java.util.function.Predicate;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -9,9 +10,11 @@ import org.jspecify.annotations.Nullable;
 /** What waits in an Unmaker, one stack: only what it can take apart. Nothing pulls it out again. */
 public class UnmakerInput extends ItemStackHandler implements SidedItemInventory {
     private static final int[] SLOTS = {0};
+    private final Predicate<ItemStack> takes;
     private final Runnable changed;
 
-    UnmakerInput(Runnable changed) {
+    UnmakerInput(Predicate<ItemStack> takes, Runnable changed) {
+        this.takes = takes;
         this.changed = changed;
     }
 
@@ -21,7 +24,7 @@ public class UnmakerInput extends ItemStackHandler implements SidedItemInventory
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return Unmaking.onServer().canUnmake(stack);
+        return takes.test(stack);
     }
 
     @Override
