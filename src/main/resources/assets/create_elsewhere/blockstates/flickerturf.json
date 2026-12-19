@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "line=none": [
       {
         "model": "create_elsewhere:block/flickerturf"
       },
@@ -14,6 +14,74 @@
       },
       {
         "model": "create_elsewhere:block/flickerturf",
+        "y": 270
+      }
+    ],
+    "line=cyan": [
+      {
+        "model": "create_elsewhere:block/flickerturf_line"
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 270
+      }
+    ],
+    "line=red": [
+      {
+        "model": "create_elsewhere:block/flickerturf_line"
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 270
+      }
+    ],
+    "line=violet": [
+      {
+        "model": "create_elsewhere:block/flickerturf_line"
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 270
+      }
+    ],
+    "line=lime": [
+      {
+        "model": "create_elsewhere:block/flickerturf_line"
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/flickerturf_line",
         "y": 270
       }
     ]

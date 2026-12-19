@@ -6,10 +6,23 @@ Run: python3 -I tools/ruins_data.py (writes over what it wrote before)"""
 import json
 import os
 import random
+import re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
 ID = 'create_elsewhere'
 BLOCK = ID + ':block/'
+ACCENT_JAVA = os.path.join(ROOT, '..', 'java', 'io', 'github', 'soryyyn', 'elsewhere', 'ruins', 'Accent.java')
+DYES = {'violet': 'purple'}
+
+
+def accents():
+    """Name, colour and dye of each Accent."""
+    with open(ACCENT_JAVA) as f:
+        found = re.findall(r'\("(\w+)", 0x(\w{6})\)', f.read())
+    return {name: (int(rgb, 16), DYES.get(name, name)) for name, rgb in found}
+
+
+ACCENTS = accents()
 
 
 def write(path, data):
@@ -222,6 +235,28 @@ def main():
     item('fallstone_pillar', BLOCK + 'fallstone_pillar')
     drops('fallstone_pillar')
 
+    ends = ('down', 'up')
+    for horizontal in (False, True):
+        model('seamlit_fallstone' + '_horizontal' * horizontal, {'parent': 'minecraft:block/block', 'textures': {
+            'particle': BLOCK + 'seamlit_fallstone', 'side': BLOCK + 'seamlit_fallstone',
+            'end': BLOCK + 'seamlit_fallstone_top', 'seam': BLOCK + 'seam', 'seam_end': BLOCK + 'seam_end'}, 'elements': [
+            {'from': [0, 0, 0], 'to': [16, 16, 16], **light, 'faces': {
+                side: {'uv': [0, 0, 16, 16], 'texture': ('#%s_end' if light else '#%send') % ('seam' if light else '')
+                       if side in ends else '#seam' if light else '#side', 'cullface': side, **tint}
+                for side in ('down', 'up', 'north', 'south', 'west', 'east')}}
+            for light, tint in (({}, {}), ({'light_emission': 15}, {'tintindex': 0}))]})
+    for accent, (rgb, dye) in ACCENTS.items():
+        name = accent + '_seamlit_fallstone'
+        state(name, {'variants': {
+            'axis=y': {'model': BLOCK + 'seamlit_fallstone'},
+            'axis=x': {'model': BLOCK + 'seamlit_fallstone_horizontal', 'x': 90, 'y': 90},
+            'axis=z': {'model': BLOCK + 'seamlit_fallstone_horizontal', 'x': 90}}})
+        item(name, BLOCK + 'seamlit_fallstone', [colour(rgb)])
+        drops(name)
+        recipe(name, {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['###', '#D#', '###'],
+                      'key': {'#': ID + ':fallstone_bricks', 'D': 'minecraft:%s_dye' % dye},
+                      'result': {'id': ID + ':' + name, 'count': 8}})
+
     bricks = {'all': BLOCK + 'fallstone_bricks', 'particle': BLOCK + 'fallstone_bricks'}
     models = []
     for i in range(4):
@@ -251,14 +286,16 @@ def main():
                for side in ('north', 'south', 'west', 'east')}
     sides = {side: {'uv': [0, 0, 16, 16], 'texture': '#side', 'cullface': side}
              for side in ('down', 'north', 'south', 'west', 'east')}
-    model('flickerturf', {'parent': 'minecraft:block/block', 'textures': {
+    for name, glow in (('flickerturf', 6), ('flickerturf_line', 15)):
+        model(name, {'parent': 'minecraft:block/block', 'textures': {
         'particle': BLOCK + 'fallstone', 'side': BLOCK + 'fallstone', 'top': BLOCK + 'flickerturf_top',
         'overlay': BLOCK + 'flickerturf_side'}, 'elements': [
         {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': sides},
-        {'from': [0, 0, 0], 'to': [16, 16, 16], 'light_emission': 6, 'faces': {
+        {'from': [0, 0, 0], 'to': [16, 16, 16], 'light_emission': glow, 'faces': {
             'up': {'uv': [0, 0, 16, 16], 'texture': '#top', 'tintindex': 0, 'cullface': 'up'}, **overlay}}]})
-    state('flickerturf', {'variants': {'': [{'model': BLOCK + 'flickerturf'}] + [
-        {'model': BLOCK + 'flickerturf', 'y': y} for y in (90, 180, 270)]}})
+    state('flickerturf', {'variants': {'line=' + line: [{'model': BLOCK + turf}] + [
+        {'model': BLOCK + turf, 'y': y} for y in (90, 180, 270)] for line, turf in
+        [('none', 'flickerturf')] + [(accent, 'flickerturf_line') for accent in ACCENTS]}})
     item('flickerturf', BLOCK + 'flickerturf', [colour(0x1787A8)])
     drops('flickerturf', {'type': 'minecraft:alternatives', 'children': [
         {'type': 'minecraft:item', 'condition': 'minecraft:tool/can_silk_touch', 'name': ID + ':flickerturf'},
@@ -309,7 +346,7 @@ def main():
     filled('flickerturf', ID + ':fallstone', 25)
 
     solid = ['fallstone', 'fallstone_bricks', 'cracked_fallstone_bricks', 'fallstone_tiles', 'fallstone_pillar',
-             'chiseled_fallstone', 'glyph_fallstone', 'fraying_fallstone_bricks', 'voidglass', 'upwell', 'flickerturf']
+             'chiseled_fallstone', *(accent + '_seamlit_fallstone' for accent in ACCENTS), 'glyph_fallstone', 'fraying_fallstone_bricks', 'voidglass', 'upwell', 'flickerturf']
     shapes = {'stairs': ['fallstone_stairs', 'fallstone_brick_stairs', 'fallstone_tile_stairs'],
               'slabs': ['fallstone_slab', 'fallstone_brick_slab', 'fallstone_tile_slab'],
               'walls': ['fallstone_wall', 'fallstone_brick_wall']}

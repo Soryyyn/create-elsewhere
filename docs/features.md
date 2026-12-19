@@ -223,18 +223,22 @@ A biome of the End's outer islands: a city that fell up into the sky, and still 
   (`TheRuins`). `/locate biome create_elsewhere:the_ruins` finds it. No chorus plants or End cities generate in it, and
   only endermen spawn.
 - **Ground.** Flickerturf on Fallstone, with bare Fallstone in patches and End stone further down. Meadows of
-  Flickergrass and patches of Risevine grow on it. Their colour depends on the place: indigo, teal and green, with thin
-  lines of lime (`FlickerColours`). Islets with their own turf hang in the sky.
-- **Sky.** Stars, nebulas and constellations of cogwheels. It fades in over the End's sky at the biome's border.
+  Flickergrass and patches of Risevine grow on it. Their colour depends on the place: indigo, teal and green
+  (`FlickerColours`). Islets with their own turf hang in the sky, the big ones with an arch or stones on them.
+- **Lines.** Five lines in the turf wind out from each big ruin, up to 88 blocks, in that ruin's colour (`RuinLines`).
+  Nothing grows on them.
+- **Sky.** Stars, nebulas and constellations of cogwheels, and low over the horizon a glow behind a far skyline.
+  It fades in over the End's sky at the biome's border.
 - **Small ruins.** Pillars, walls, arches, stones with glyphs, cogwheels, floors and stairs, up to one in a chunk.
 - **Big ruins.** One in 7x7 chunks at most, and only where all of it fits in the biome. Each is drawn whole, then its top
-  is broken into pieces that hang higher the further up they were (`Blueprint`). `/locate structure` finds them:
+  is broken into a few big pieces that hang higher the further up they were (`Blueprint`). `/locate structure` finds them:
   - `create_elsewhere:fallen_well`: a round tower with an Upwell at its bottom. The current goes up to a floating island
-    with a chest.
+    with a chest. Its light is cyan.
   - `create_elsewhere:star_gate`: a stepped temple with a window of Voidglass and a chest in a chamber underneath.
+    Its light is red.
   - `create_elsewhere:hanging_aqueduct`: a row of arches with a channel on top. Gloam hangs under the channel's
-    ceiling, as it falls upward. A bucket can take it.
-  - `create_elsewhere:giant_cog`: a cogwheel of Fallstone, half sunk into the ground.
+    ceiling, as it falls upward. A bucket can take it. Its light is violet.
+  - `create_elsewhere:giant_cog`: a cogwheel of Fallstone, half sunk into the ground. Its light is lime.
 - **Loot.** A chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
   Mechanism, and blocks of the Ruins.
 
@@ -243,6 +247,8 @@ Its blocks:
 - **Fallstone.** A dark grey stone. Bricks, Cracked Bricks, Tiles, Pillar, Chiseled and Glyph Fallstone are made from it
   by hand or in a stonecutter, Cracked Bricks in a furnace, Glyph Fallstone only in a stonecutter. Plain Fallstone and its
   bricks have stairs, slabs and walls, the tiles stairs and slabs.
+- **Seamlit Fallstone.** A pillar with a line of light down its sides, in cyan, red, violet or lime (`Accent`). It gives
+  light of level 9. 8 Fallstone Bricks around a dye give 8 (purple for violet).
 - **Glyph Fallstone.** One of 16 glyphs on each side. They are dim from 13 blocks away and bright within 3.
 - **Fraying Fallstone Bricks.** Their upper half comes apart into cubes, and crumbs rise off them.
 - **Drifting Rubble.** Pieces of brick that hang in the air, turning. The biggest can be stood on. 4 Fallstone around a
@@ -258,7 +264,7 @@ Its blocks:
 ## Replacing the placeholder art
 
 - The Ruins: the textures in `textures/block/` and `textures/particle/` come from `tools/ruins_textures.py`, which lists
-  them at its top and keeps repainted ones. The grass, vines and turf are grey, and the game colours them. Block models,
+  them at its top and keeps repainted ones. The grass, vines, turf and the light in Seamlit Fallstone are grey, and the game colours them. Block models,
   blockstates, recipes and loot tables come from `tools/ruins_data.py`, which writes over them. The sky, the stars in
   Voidglass and the Upwell's current are shaders in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
   `palettes/ruins.gpl`.

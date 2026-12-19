@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.ruins.world;
 import com.mojang.serialization.Codec;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
+import io.github.soryyyn.elsewhere.ruins.Accent;
 import io.github.soryyyn.elsewhere.ruins.RuinsNoise;
 import java.util.function.Function;
 import net.minecraft.core.Direction;
@@ -22,26 +23,30 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /** The big ruins of the Ruins, each drawn whole and then broken ({@link Blueprint}). */
 public enum BigRuin implements StringRepresentable {
     /** A well whose current goes up into a hole in the sky, past a floating ring. */
-    WELL("well", BigRuin::well, 9),
+    WELL("well", BigRuin::well, 9, Accent.CYAN),
     /** A stepped temple with a window to the stars in a huge frame. */
-    STAR_GATE("star_gate", BigRuin::starGate, 8),
+    STAR_GATE("star_gate", BigRuin::starGate, 8, Accent.RED),
     /** An aqueduct for Gloam: its channel is upside down. */
-    AQUEDUCT("aqueduct", BigRuin::aqueduct, 12),
+    AQUEDUCT("aqueduct", BigRuin::aqueduct, 12, Accent.VIOLET),
     /** A cogwheel, half buried. */
-    COG("cog", BigRuin::cog, 8);
+    COG("cog", BigRuin::cog, 8, Accent.LIME);
 
     public static final Codec<BigRuin> CODEC = StringRepresentable.fromEnum(BigRuin::values);
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    /** About how wide the pieces are that break off. */
+    private static final int SHARD = 7;
 
     private final String name;
     private final Function<RandomSource, Blueprint> plan;
     /** How far from its middle there has to be ground, in blocks. */
     final int footing;
+    final Accent accent;
 
-    BigRuin(String name, Function<RandomSource, Blueprint> plan, int footing) {
+    BigRuin(String name, Function<RandomSource, Blueprint> plan, int footing, Accent accent) {
         this.name = name;
         this.plan = plan;
         this.footing = footing;
+        this.accent = accent;
     }
 
     @Override
@@ -53,6 +58,11 @@ public enum BigRuin implements StringRepresentable {
     Blueprint draw(long seed) {
         RandomSource random = RandomSource.create(seed);
         return plan.apply(random).turned(Rotation.getRandom(random));
+    }
+
+    /** Stone with a line of light along an axis. */
+    private static BlockState seam(Accent accent, Direction.Axis axis) {
+        return RuinsBlocks.SEAMLIT_FALLSTONE.get(accent).defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 
     private static Blueprint well(RandomSource random) {
@@ -80,17 +90,19 @@ public enum BigRuin implements StringRepresentable {
             double eighth = Mth.atan2(z, x) / Mth.TWO_PI * 8, aside = (eighth - Math.round(eighth)) * Mth.TWO_PI / 8 * 13;
             boolean windowed = Math.floorMod(Math.round(eighth), 2) == 0;
             if (Math.abs(Math.abs(aside) - 4.6) < 0.9 && far >= 12.9)
-                return RuinsBlocks.FALLSTONE_PILLAR.defaultBlockState();
+                return Math.abs(Math.abs(aside) - 4.6) < 0.5 ? seam(Accent.CYAN, Direction.Axis.Y)
+                    : RuinsBlocks.FALLSTONE_PILLAR.defaultBlockState();
             if (far >= 13.4)
                 return y == 1 || y == 8 || y == 16 ? plan.bricks() : null;
             if (Math.abs(aside) < 2.4 && y < 6.6 - aside * aside * 0.45)
                 return null;
             if (windowed && Math.hypot(aside, y - 12) < 2.6)
                 return RuinsBlocks.VOIDGLASS.defaultBlockState();
-            return y == 8 || y == 16 ? RuinsBlocks.CHISELED_FALLSTONE.defaultBlockState() : plan.bricks();
+            return y == 16 ? seam(Accent.CYAN, Math.abs(x) > Math.abs(z) ? Direction.Axis.Z : Direction.Axis.X)
+                : y == 8 ? RuinsBlocks.CHISELED_FALLSTONE.defaultBlockState() : plan.bricks();
         });
-        plan.fallUp((x, z) -> 2.5 + 12 * RuinsNoise.smooth(Math.floorMod((int) (Mth.atan2(z, x) * 100), 628) / 85.0, 0, seed),
-            0.65);
+        plan.fallUp((x, z) -> 6 + 12 * RuinsNoise.smooth(Math.floorMod((int) (Mth.atan2(z, x) * 100), 628) / 85.0, 0, seed),
+            0.35, SHARD);
         // the shaft, with bands of stars, and its rim
         plan.paint(-5, -11, -5, 5, 4, 5, (x, y, z) -> {
             double far = Math.hypot(x, z);
@@ -146,7 +158,7 @@ public enum BigRuin implements StringRepresentable {
                 plan.set(x, floor + y, z, y == 2 ? RuinsBlocks.GLYPH_FALLSTONE : RuinsBlocks.FALLSTONE_PILLAR);
             plan.rubble(x, floor + high + 2, z);
         }
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 6; i++) {
             double turn = random.nextDouble() * Mth.TWO_PI, far = 7 + random.nextDouble() * 6;
             plan.rubble((int) (Math.cos(turn) * far), floor + random.nextInt(14) - 8, (int) (Math.sin(turn) * far));
         }
@@ -175,7 +187,7 @@ public enum BigRuin implements StringRepresentable {
         frame(plan, 17, 3, 0, 15, 4, 3, 1);
         int lean = random.nextBoolean() ? 1 : -1;
         plan.fallUp((x, z) -> Math.abs(x) > 12 ? 7 + 5 * RuinsNoise.smooth(x / 3.0, z / 3.0, seed)
-            : 17 + lean * x * 0.75 + 5 * RuinsNoise.smooth(x / 3.0, 7, seed), 0.3);
+            : 17 + lean * x * 0.75 + 5 * RuinsNoise.smooth(x / 3.0, 7, seed), 0.25, SHARD);
         chamber(plan);
         return plan;
     }
@@ -192,7 +204,9 @@ public enum BigRuin implements StringRepresentable {
                 return RuinsBlocks.FALLSTONE_PILLAR.defaultBlockState();
             if (out == thick && across < halfWide - 1)
                 return null;
-            if (across <= half + 1.5)
+            if (across <= half + 1)
+                return seam(Accent.RED, Math.abs(y - middle) < tall - window / 1.5 ? Direction.Axis.Y : Direction.Axis.X);
+            if (across <= half + 2.5)
                 return (Math.floorMod(x + y, 3) == 0 ? RuinsBlocks.GLYPH_FALLSTONE : RuinsBlocks.FALLSTONE).defaultBlockState();
             return plan.bricks();
         });
@@ -249,9 +263,9 @@ public enum BigRuin implements StringRepresentable {
                 return null;
             if (pier)
                 return side == 3 && y > 1 && y < ceiling - 1 && from == 0
-                    ? RuinsBlocks.FALLSTONE_PILLAR.defaultBlockState() : plan.bricks();
+                    ? seam(Accent.VIOLET, Direction.Axis.Y) : plan.bricks();
             if (y == ceiling - 1 && side == 3)
-                return RuinsBlocks.CHISELED_FALLSTONE.defaultBlockState();
+                return seam(Accent.VIOLET, Direction.Axis.X);
             return y >= ceiling - 2 - middle * middle * 5.5 ? plan.bricks() : null;
         });
         for (int x = -length; x <= length; x += span)
@@ -262,7 +276,7 @@ public enum BigRuin implements StringRepresentable {
         plan.fallUp((x, z) -> {
             int at = Mth.clamp(Math.floorDiv(x + length, span), 0, spans - 1);
             return stands[at] ? 99 : 4 + 9 * RuinsNoise.smooth(x / 4.0, 3, seed);
-        }, 0.2);
+        }, 0.2, SHARD);
         // Gloam hangs under the ceiling where that still holds, between a wall at each end
         for (int i = 0; i < spans; i++) {
             if (!stands[i])
@@ -288,10 +302,10 @@ public enum BigRuin implements StringRepresentable {
         for (int x = -10; x <= 10; x++)
             plan.rootColumn(x, 0, 14);
         // most of it still stands, one side of it has come apart
-        plan.fallUp((x, z) -> 25 - Math.max(0, x + 2) * 1.5 + 4 * RuinsNoise.smooth(x / 4.0 + 50, z / 4.0, seed), 0.3);
+        plan.fallUp((x, z) -> 25 - Math.max(0, x + 2) * 1.5 + 4 * RuinsNoise.smooth(x / 4.0 + 50, z / 4.0, seed), 0.25, SHARD);
         Blueprint small = new Blueprint(random);
         wheel(small, 8, 1, 1, 1.25 + random.nextDouble() * 0.2);
-        small.fallUp((x, z) -> x > 1 ? 1 : 20, 0.5);
+        small.fallUp((x, z) -> x > 1 ? 1 : 20, 0.4, SHARD - 2);
         plan.add(small, random.nextBoolean() ? 17 : -17, 0, 6);
         return plan;
     }
@@ -311,6 +325,8 @@ public enum BigRuin implements StringRepresentable {
             if (Math.abs(across) > halfThick + 0.5)
                 return null;
             boolean tooth = Math.cos(turn * teeth) > -0.1;
+            if (radius > 12 && Math.abs(far - radius * 0.76) < 0.6)
+                return seam(Accent.LIME, Math.abs(x) > Math.abs(up) ? Direction.Axis.Y : Direction.Axis.X);
             if (far < radius * 0.28 || far > radius * 0.68 && far <= radius - deep + 1)
                 return far < radius * 0.28 && Math.abs(across) > halfThick - 0.5
                     ? RuinsBlocks.CHISELED_FALLSTONE.defaultBlockState() : plan.bricks();

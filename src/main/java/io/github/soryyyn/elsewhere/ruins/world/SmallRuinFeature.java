@@ -26,6 +26,8 @@ public class SmallRuinFeature implements Feature {
     /** A feature may reach this far from the chunk it is placed in. */
     private static final int REACH = 15;
     private static final int UNEVEN = 4;
+    /** About how wide the pieces are that break off. */
+    private static final int SHARD = 4;
 
     @Override
     public MapCodec<? extends Feature> codec() {
@@ -44,10 +46,24 @@ public class SmallRuinFeature implements Feature {
         }
         Blueprint plan = new Blueprint(random);
         KINDS.get(random.nextInt(KINDS.size())).accept(plan);
+        put(level, random, ground, plan);
+        return true;
+    }
+
+    /** An arch or a circle of stones, which have room on it. */
+    static void onIslet(WorldGenLevel level, RandomSource random, BlockPos top) {
+        Blueprint plan = new Blueprint(random);
+        if (random.nextBoolean())
+            arch(plan);
+        else
+            glyphStones(plan);
+        put(level, random, top, plan);
+    }
+
+    private static void put(WorldGenLevel level, RandomSource random, BlockPos ground, Blueprint plan) {
         plan.turned(Rotation.getRandom(random)).build(level, ground,
             new BoundingBox(ground).inflatedBy(REACH, 64, REACH), (pos, state) -> {
             });
-        return true;
     }
 
     /** Two to five in a row: each broken somewhere, its drums rising off it. */
@@ -86,7 +102,7 @@ public class SmallRuinFeature implements Feature {
         });
         for (int x = -half; x <= half; x++)
             plan.rootColumn(x, 0, 4);
-        plan.fallUp((x, z) -> break0 + 1.5 + slope * x, 0.15);
+        plan.fallUp((x, z) -> break0 + 1.5 + slope * x, 0.15, SHARD);
     }
 
     /** Both its legs stand; the stones between them hang in the air. */
@@ -103,7 +119,7 @@ public class SmallRuinFeature implements Feature {
             plan.rootColumn(half, z, 5);
             plan.rootColumn(-half, z, 5);
         }
-        plan.fallUp((x, z) -> legs + (random.nextBoolean() ? 1 : 0), 0.12);
+        plan.fallUp((x, z) -> legs + (random.nextBoolean() ? 1 : 0), 0.12, SHARD);
     }
 
     private static void glyphStones(Blueprint plan) {
@@ -126,7 +142,7 @@ public class SmallRuinFeature implements Feature {
         int radius = 4 + random.nextInt(3);
         BigRuin.wheel(plan, radius, 1, random.nextInt(3), random.nextDouble() * 1.4);
         int stands = 1 + random.nextInt(radius);
-        plan.fallUp((x, z) -> stands + x * 0.4, 0.3);
+        plan.fallUp((x, z) -> stands + x * 0.4, 0.3, SHARD);
     }
 
     /** A floor of tiles with a post on each corner, and pieces of it in the air. */
@@ -138,7 +154,7 @@ public class SmallRuinFeature implements Feature {
             for (int z = -half; z <= half; z += 2 * half)
                 for (int y = 1 + random.nextInt(4); y > 0; y--)
                     plan.set(x, y, z, RuinsBlocks.FALLSTONE_BRICK_WALL);
-        for (int i = 5 + random.nextInt(6); i > 0; i--)
+        for (int i = 2 + random.nextInt(3); i > 0; i--)
             plan.rubble(random.nextInt(2 * half + 1) - half, 2 + random.nextInt(9), random.nextInt(2 * half + 1) - half);
     }
 
@@ -156,6 +172,6 @@ public class SmallRuinFeature implements Feature {
                     plan.rootColumn(x, step - high / 2, 3);
             }
         int stands = 3 + random.nextInt(3);
-        plan.fallUp((x, z) -> stands, 0.35);
+        plan.fallUp((x, z) -> stands, 0.35, SHARD);
     }
 }

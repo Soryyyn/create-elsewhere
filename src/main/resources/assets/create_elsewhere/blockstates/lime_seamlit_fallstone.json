@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "create_elsewhere:block/seamlit_fallstone"
+    },
+    "axis=x": {
+      "model": "create_elsewhere:block/seamlit_fallstone_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "create_elsewhere:block/seamlit_fallstone_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,6 +1,8 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.ruins.Accent;
+import io.github.soryyyn.elsewhere.ruins.FlickerturfBlock;
 import io.github.soryyyn.elsewhere.ruins.DriftingRubbleBlock;
 import io.github.soryyyn.elsewhere.ruins.FlickergrassBlock;
 import io.github.soryyyn.elsewhere.ruins.FrayingBlock;
@@ -12,7 +14,9 @@ import io.github.soryyyn.elsewhere.ruins.UpwellBlock;
 import io.github.soryyyn.elsewhere.ruins.UpwellBlockEntity;
 import io.github.soryyyn.elsewhere.ruins.VoidglassBlock;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
@@ -59,6 +63,9 @@ public final class RuinsBlocks {
     public static final Block FALLSTONE_PILLAR = item("fallstone_pillar", RotatedPillarBlock::new, stone());
     public static final Block CHISELED_FALLSTONE = item("chiseled_fallstone", Block::new, stone());
 
+    /** Stone with a line of light in it. */
+    public static final Map<Accent, Block> SEAMLIT_FALLSTONE = seamlit();
+
     /** Its glyphs light up as the player comes near. */
     public static final GlyphBlock GLYPH_FALLSTONE = item("glyph_fallstone", GlyphBlock::new, stone());
     /** Bricks that come apart into cubes at the top. */
@@ -80,7 +87,7 @@ public final class RuinsBlocks {
             .strength(3.5F, 1200F).requiresCorrectToolForDrops().lightLevel(state -> 13)
             .isValidSpawn((state, level, pos, type) -> false));
 
-    public static final Block FLICKERTURF = item("flickerturf", Block::new,
+    public static final FlickerturfBlock FLICKERTURF = item("flickerturf", FlickerturfBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).sound(SoundType.WART_BLOCK).strength(0.9F));
     public static final FlickergrassBlock FLICKERGRASS = item("flickergrass", FlickergrassBlock::new,
         growth(SoundType.NETHER_SPROUTS).replaceable().offsetType(BlockBehaviour.OffsetType.XYZ));
@@ -120,6 +127,14 @@ public final class RuinsBlocks {
     private static BlockBehaviour.Properties growth(SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().sound(sound)
             .pushReaction(PushReaction.POPPED);
+    }
+
+    private static Map<Accent, Block> seamlit() {
+        Map<Accent, Block> blocks = new EnumMap<>(Accent.class);
+        for (Accent accent : Accent.values())
+            blocks.put(accent, item(accent.getSerializedName() + "_seamlit_fallstone", RotatedPillarBlock::new,
+                stone().lightLevel(state -> 9)));
+        return blocks;
     }
 
     private static Block stairs(String name, Block of) {

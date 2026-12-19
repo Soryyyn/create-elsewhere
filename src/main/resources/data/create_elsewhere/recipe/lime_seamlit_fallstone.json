@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#D#",
+    "###"
+  ],
+  "key": {
+    "#": "create_elsewhere:fallstone_bricks",
+    "D": "minecraft:lime_dye"
+  },
+  "result": {
+    "id": "create_elsewhere:lime_seamlit_fallstone",
+    "count": 8
+  }
+}

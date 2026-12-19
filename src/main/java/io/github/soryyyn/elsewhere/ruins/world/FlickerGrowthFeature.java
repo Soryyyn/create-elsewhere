@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.ruins.world;
 
 import com.mojang.serialization.MapCodec;
 import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
+import io.github.soryyyn.elsewhere.ruins.FlickerturfBlock;
 import io.github.soryyyn.elsewhere.ruins.RuinsNoise;
 import io.github.soryyyn.elsewhere.ruins.TheRuins;
 import net.minecraft.core.BlockPos;
@@ -49,7 +50,8 @@ public class FlickerGrowthFeature implements Feature {
     static void grow(WorldGenLevel level, RandomSource random, BlockPos pos) {
         BlockState ground = level.getBlockState(pos.below());
         boolean turf = ground.is(RuinsBlocks.FLICKERTURF);
-        if (!turf && !ground.is(RuinsBlocks.FLICKER_GROWS_ON) || !level.isEmptyBlock(pos))
+        if (!turf && !ground.is(RuinsBlocks.FLICKER_GROWS_ON) || !level.isEmptyBlock(pos)
+            || turf && ground.getValue(FlickerturfBlock.LINE) != FlickerturfBlock.Line.NONE)
             return;
         double meadow = RuinsNoise.smooth(pos.getX() / 17.0, pos.getZ() / 17.0, 40);
         double vines = RuinsNoise.smooth(pos.getX() / 6.0, pos.getZ() / 6.0, 41);

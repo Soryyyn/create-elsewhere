@@ -23,9 +23,6 @@ import org.jspecify.annotations.Nullable;
  * top block of the ground in its middle.
  */
 public final class Blueprint {
-    /** About how wide the pieces are that break off, in blocks. */
-    private static final int SHARD = 4;
-
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     /** What holds a ruin up where the ground falls away below it. */
     private final Map<BlockPos, BlockState> roots = new LinkedHashMap<>();
@@ -116,17 +113,17 @@ public final class Blueprint {
     }
 
     /**
-     * Breaks off what is higher than {@code breaks}: it comes apart into shards, which have risen further, and further
+     * Breaks off what is higher than {@code breaks}: it comes apart into shards about {@code wide} blocks wide, which have risen further, and further
      * away from the middle, the higher they were. Some are gone. Bricks at the edges fray, and rubble drifts between.
      */
-    void fallUp(BreakHeight breaks, double spread) {
+    void fallUp(BreakHeight breaks, double spread, int wide) {
         Map<BlockPos, BlockState> whole = new LinkedHashMap<>(blocks);
         Map<BlockPos, Shard> shards = new HashMap<>();
         Map<BlockPos, Shard> shardOf = new HashMap<>();
         int seed = random.nextInt();
         whole.forEach((pos, state) -> {
             if (!state.isAir() && pos.getY() > breaks.at(pos.getX(), pos.getZ()))
-                shardOf.put(pos, shards.computeIfAbsent(nearestSeed(pos, seed), at -> shard(at, breaks, spread, seed)));
+                shardOf.put(pos, shards.computeIfAbsent(nearestSeed(pos, seed, wide), at -> shard(at, breaks, spread, seed)));
         });
         shardOf.keySet().forEach(blocks::remove);
         whole.forEach((pos, state) -> {
@@ -137,16 +134,14 @@ public final class Blueprint {
                     blocks.put(pos, RuinsBlocks.FRAYING_FALLSTONE_BRICKS.defaultBlockState());
                 return;
             }
-            if (shard.gone || shardOf.get(pos.below()) != shard && random.nextFloat() < 0.25f)
+            if (shard.gone || shardOf.get(pos.below()) != shard && random.nextFloat() < 0.1f)
                 return;
             boolean top = shardOf.get(pos.above()) != shard;
-            if (top && random.nextFloat() < 0.2f)
-                return;
-            blocks.put(pos.offset(shard.dx, shard.dy, shard.dz), top && isBrick(state) && random.nextFloat() < 0.6f
+            blocks.put(pos.offset(shard.dx, shard.dy, shard.dz), top && isBrick(state) && random.nextFloat() < 0.45f
                 ? RuinsBlocks.FRAYING_FALLSTONE_BRICKS.defaultBlockState() : state);
         });
         shards.forEach((at, shard) -> {
-            for (int i = random.nextInt(shard.gone ? 4 : 2); i > 0; i--)
+            for (int i = shard.gone ? random.nextInt(3) : random.nextInt(4) / 3; i > 0; i--)
                 rubble(at.getX() + shard.dx + random.nextInt(7) - 3, at.getY() + shard.dy + random.nextInt(6),
                     at.getZ() + shard.dz + random.nextInt(7) - 3);
         });
@@ -163,22 +158,27 @@ public final class Blueprint {
         Shard shard = new Shard();
         shard.dx = (int) Math.round(out.x + random.nextDouble() - 0.5);
         shard.dz = (int) Math.round(out.z + random.nextDouble() - 0.5);
-        shard.dy = 1 + (int) Math.round(over * 0.8 + random.nextDouble() * 1.5);
-        shard.gone = random.nextDouble() < 0.13 + over * 0.028;
+        shard.dy = 1 + (int) Math.round(over * 0.7 + random.nextDouble() * 2);
+        shard.gone = random.nextDouble() < 0.1 + over * 0.022;
         return shard;
     }
 
-    /** The middle of the shard a block is in: of one point in each cube of space, the nearest. */
-    private static BlockPos nearestSeed(BlockPos pos, int seed) {
-        int cx = Math.floorDiv(pos.getX(), SHARD), cy = Math.floorDiv(pos.getY(), SHARD), cz = Math.floorDiv(pos.getZ(), SHARD);
+    /**
+     * The middle of the shard a block is in: of one point in each cube of space, the nearest. Counted along the axes, so
+     * that the pieces have straight sides.
+     */
+    private static BlockPos nearestSeed(BlockPos pos, int seed, int wide) {
+        int cx = Math.floorDiv(pos.getX(), wide), cy = Math.floorDiv(pos.getY(), wide), cz = Math.floorDiv(pos.getZ(), wide);
         BlockPos nearest = pos;
         double least = Double.MAX_VALUE;
         for (int x = cx - 1; x <= cx + 1; x++)
             for (int y = cy - 1; y <= cy + 1; y++)
                 for (int z = cz - 1; z <= cz + 1; z++) {
                     int mixed = Mth.murmurHash3Mixer(x * 0x9E3779B1 ^ Mth.murmurHash3Mixer(y * 0x85EBCA6B ^ z * 0xC2B2AE35 ^ seed));
-                    BlockPos at = new BlockPos(x * SHARD + (mixed & 3), y * SHARD + (mixed >> 4 & 3), z * SHARD + (mixed >> 8 & 3));
-                    double far = at.distSqr(pos);
+                    BlockPos at = new BlockPos(x * wide + Math.floorMod(mixed, wide), y * wide + Math.floorMod(mixed >> 8, wide),
+                        z * wide + Math.floorMod(mixed >> 16, wide));
+                    double far = Math.max(Math.abs(at.getX() - pos.getX()), Math.max(Math.abs(at.getY() - pos.getY()),
+                        Math.abs(at.getZ() - pos.getZ()))) + at.distSqr(pos) * 0.001;
                     if (far < least) {
                         least = far;
                         nearest = at;

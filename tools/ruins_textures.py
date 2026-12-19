@@ -3,6 +3,8 @@
 - Fallstone: vanilla textures with their brightness mapped onto the Ruins' greys. Plain stone from tuff, bricks from End
   stone bricks (also with cracks drawn in), tiles from deepslate tiles, the pillar from the quartz pillar. The chiseled one
   has a cogwheel cut into it.
+- Seamlit Fallstone: the pillar's greys with a groove, and the light in it (seam.png and seam_end.png, which the game
+  colours).
 - glyphs.png: 16 square glyphs, drawn over Glyph Fallstone (GlyphRenderer).
 - Voidglass from far away: black with stars. Near, the game draws it (VoidglassRenderer). As an item its edges are split
   into cyan and red.
@@ -107,6 +109,21 @@ def chiseled():
             elif rows[y - 1][x] in (GREY[0], GREY[1]) and far < 6.4:
                 rows[y][x] = GREY[5]
     return rows
+
+
+def groove(end):
+    """Where the light of Seamlit Fallstone lies: a line down its side, a square at its ends."""
+    rows = stone('deepslate_tiles' if end else 'quartz_pillar_side', 1, 4)
+    light = [[CLEAR] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            off = max(abs(x - 7.5), abs(y - 7.5)) if end else abs(x - 7.5)
+            if off < 3:
+                rows[y][x] = GREY[0]
+            if off < 2:
+                glow = 255 if off < 1 else 190
+                light[y][x] = (glow, glow, glow, 255)
+    return rows, light
 
 
 def glyph(rng):
@@ -238,6 +255,10 @@ def main():
     save('block/fallstone_pillar', stone('quartz_pillar_side', 2, 6))
     save('block/fallstone_pillar_top', stone('quartz_pillar_top', 2, 6))
     save('block/chiseled_fallstone', chiseled())
+    for end in (False, True):
+        rows, light = groove(end)
+        save('block/seamlit_fallstone' + '_top' * end, rows)
+        save('block/seam' + '_end' * end, light)
     save('block/glyphs', glyphs())
     save('block/voidglass', voidglass(False))
     save('block/voidglass_item', voidglass(True))

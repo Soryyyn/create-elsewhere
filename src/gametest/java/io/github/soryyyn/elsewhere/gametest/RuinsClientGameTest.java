@@ -6,6 +6,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
+import io.github.soryyyn.elsewhere.ruins.FlickerturfBlock;
 import io.github.soryyyn.elsewhere.ruins.RuinsGround;
 import io.github.soryyyn.elsewhere.ruins.TheRuins;
 import io.github.soryyyn.elsewhere.ruins.UpwellBlockEntity;
@@ -57,13 +58,14 @@ public class RuinsClientGameTest implements FabricClientGameTest {
     /** How far round a place the test counts blocks. */
     private static final int ROUND = 32;
 
-    private record Ruin(String name, Block sign, int signs, int chests, double far, double high) {
+    private record Ruin(String name, Block sign, int signs, int chests, FlickerturfBlock.Line line, double far, double high) {
     }
 
-    private static final List<Ruin> BIG = List.of(new Ruin("fallen_well", RuinsBlocks.UPWELL, 1, 1, 34, 14),
-        new Ruin("star_gate", RuinsBlocks.VOIDGLASS, 60, 1, 34, 12),
-        new Ruin("hanging_aqueduct", ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock().getBlock(), 30, 0, 30, 11),
-        new Ruin("giant_cog", RuinsBlocks.FALLSTONE_TILES, 20, 0, 32, 8));
+    private static final List<Ruin> BIG = List.of(new Ruin("fallen_well", RuinsBlocks.UPWELL, 1, 1, FlickerturfBlock.Line.CYAN, 34, 14),
+        new Ruin("star_gate", RuinsBlocks.VOIDGLASS, 60, 1, FlickerturfBlock.Line.RED, 34, 12),
+        new Ruin("hanging_aqueduct", ElsewhereFluids.GLOAM.defaultFluidState().createLegacyBlock().getBlock(), 30, 0,
+            FlickerturfBlock.Line.VIOLET, 30, 11),
+        new Ruin("giant_cog", RuinsBlocks.FALLSTONE_TILES, 20, 0, FlickerturfBlock.Line.LIME, 32, 8));
 
     private final List<String> failures = new ArrayList<>();
 
@@ -166,6 +168,12 @@ public class RuinsClientGameTest implements FabricClientGameTest {
 
         // Assert
         int signs = server.computeOnServer(s -> count(s.getLevel(Level.END), middle, ruin.sign));
+        int leading = server.computeOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            return (int) find(end, middle, RuinsBlocks.FLICKERTURF).stream()
+                .filter(pos -> end.getBlockState(pos).getValue(FlickerturfBlock.LINE) == ruin.line).count();
+        });
+        check(leading > 40, "lines in the ground lead to a " + ruin.name + ": " + leading + " blocks, " + ruin.line.getSerializedName());
         check(signs >= ruin.signs, "a " + ruin.name + " at " + at + " has " + signs + " " + ruin.sign);
         for (int side = 0; side < 2; side++) {
             float turn = 35 + side * 180;

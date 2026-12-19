@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.ruins.world;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.ruins.Accent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -47,6 +48,14 @@ public class RuinPiece extends StructurePiece {
         seed = tag.getLongOr("Seed", 0);
         origin = tag.read("Origin", BlockPos.CODEC).orElse(BlockPos.ZERO);
         blueprint = ruin.draw(seed);
+    }
+
+    BlockPos origin() {
+        return origin;
+    }
+
+    Accent accent() {
+        return ruin.accent;
     }
 
     /** Whether they put the same blocks into the world. */

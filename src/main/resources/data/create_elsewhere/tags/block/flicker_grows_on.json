@@ -7,6 +7,10 @@
     "create_elsewhere:fallstone_tiles",
     "create_elsewhere:fallstone_pillar",
     "create_elsewhere:chiseled_fallstone",
+    "create_elsewhere:cyan_seamlit_fallstone",
+    "create_elsewhere:red_seamlit_fallstone",
+    "create_elsewhere:violet_seamlit_fallstone",
+    "create_elsewhere:lime_seamlit_fallstone",
     "create_elsewhere:glyph_fallstone",
     "create_elsewhere:flickerturf"
   ]

@@ -38,6 +38,18 @@ vec4 cog(vec3 dir, vec3 middle, float size, int teeth, float turned) {
     return vec4(mix(vec3(0.42, 0.29, 0.77), vec3(0.8, 0.95, 1.0), light), light);
 }
 
+// what a far pillar of the skyline hides, from its foot in the void up to where it broke, and the piece of it above that
+bool hides(float turn, float up, float count, int layer, float high) {
+    float at = turn * count;
+    int pillar = int(floor(at));
+    float in01 = at - float(pillar), tall = random(ivec3(pillar, layer, 1)), wide = 0.35 + 0.65 * random(ivec3(pillar, layer, 2));
+    if (in01 > wide || tall < 0.3)
+        return false;
+    float top = (tall - 0.45) * high, gap = 0.02 + 0.05 * random(ivec3(pillar, layer, 3));
+    float piece = random(ivec3(pillar, layer, 4)) * 0.12;
+    return up < top || up > top + gap && up < top + gap + piece && in01 < wide * 0.8;
+}
+
 void main() {
     vec3 dir = normalize(towards);
     vec3 size = abs(dir);
@@ -73,10 +85,34 @@ void main() {
     if (glow > 0.58) colour = vec3(0.129, 0.114, 0.341);
     if (glow > 0.69) colour = vec3(0.094, 0.208, 0.400);
 
+    float around = atan(dir.z, dir.x) / TURN + 0.5, up = asin(clamp(dir.y, -1.0, 1.0));
+    float coarse = 420.0;
+    vec2 cell = floor(vec2(around * coarse * 2.0, up * coarse / 3.0));
+    around = (cell.x + 0.5) / coarse / 2.0;
+    up = (cell.y + 0.5) * 3.0 / coarse;
+    // two places on the horizon are brighter than the rest of it
+    float bright = 0.62 + 0.38 * cos((around - 0.12) * TURN * 2.0) + 0.16 * (smoothNoise(vec2(around * 24.0, up * 5.0), 62) - 0.5);
+    float low = bright * exp(-pow((up - 0.03) / (up > 0.03 ? 0.30 : 0.22), 2.0)) + (dither(ivec2(cell)) - 0.5) * 0.10;
+    if (low > 0.16) colour = max(colour, vec3(0.078, 0.047, 0.180));
+    if (low > 0.30) colour = max(colour, vec3(0.129, 0.075, 0.302));
+    if (low > 0.45) colour = max(colour, vec3(0.157, 0.125, 0.427));
+    if (low > 0.60) colour = vec3(0.106, 0.243, 0.506);
+    if (low > 0.76) colour = vec3(0.082, 0.412, 0.576);
+    if (low > 0.92) colour = vec3(0.169, 0.612, 0.667);
+    bool hidden = false;
+    if (hides(around, up, 96.0, 70, 0.34)) {
+        colour = mix(colour, vec3(0.063, 0.043, 0.145), 0.62);
+        hidden = true;
+    }
+    if (hides(around, up, 41.0, 71, 0.42)) {
+        colour = mix(colour, vec3(0.039, 0.027, 0.086), 0.88);
+        hidden = true;
+    }
+
     vec4 small = stars(pixel, 40 + side, 7, 0.10 + 0.5 * clamp(glow, 0.0, 1.0));
-    colour = mix(colour, small.rgb * 0.7, small.a);
+    colour = mix(colour, small.rgb * 0.7, hidden ? 0.0 : small.a);
     vec4 big = stars(cellOf(pixel, 2), 50 + side, 13, 0.30);
-    colour = mix(colour, big.rgb, big.a);
+    colour = mix(colour, big.rgb, hidden ? 0.0 : big.a);
 
     float turned = GameTime * TURN;
     vec4 wheel = cog(dir, normalize(vec3(0.5, 0.62, 0.45)), 0.46, 16, turned * 3.0);

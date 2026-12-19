@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on two shelves. Screenshots: everything, each row up close. Each
+ * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on three shelves. Screenshots: everything, each row up close. Each
  * build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
@@ -103,6 +103,10 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             server.runCommand("setblock " + (i * 2 - 7) + " " + row + " 16 create_elsewhere:" + low.get(i));
             server.runCommand("setblock " + (i * 2 - 7) + " " + (row + 3) + " 16 create_elsewhere:" + high.get(i));
         }
+        List<String> lit = List.of("cyan_seamlit_fallstone", "red_seamlit_fallstone", "violet_seamlit_fallstone[axis=x]",
+            "lime_seamlit_fallstone[axis=z]", "flickerturf[line=lime]");
+        for (int i = 0; i < lit.size(); i++)
+            server.runCommand("setblock " + (i * 2 - 7) + " " + (row + 5) + " 16 create_elsewhere:" + lit.get(i));
         server.runCommand("setblock -3 " + (row + 1) + " 16 create_elsewhere:tall_flickergrass[half=upper]");
         server.runCommand("setblock 8 " + row + " 16 create_elsewhere:voidglass");
         server.runCommand("setblock 7 " + (row + 1) + " 16 create_elsewhere:voidglass");

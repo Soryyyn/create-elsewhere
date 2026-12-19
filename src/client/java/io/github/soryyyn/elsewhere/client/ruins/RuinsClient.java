@@ -21,6 +21,8 @@ public final class RuinsClient {
         BlockColorRegistry.register(List.of(FlickerColours.growthTint(), FlickerColours.tipsTint()),
             RuinsBlocks.FLICKERTURF, RuinsBlocks.FLICKERGRASS, RuinsBlocks.TALL_FLICKERGRASS, RuinsBlocks.RISEVINE,
             RuinsBlocks.RISEVINE_PLANT);
+        RuinsBlocks.SEAMLIT_FALLSTONE.forEach((accent, block) ->
+            BlockColorRegistry.register(List.of(FlickerColours.always(accent.colour)), block));
         ParticleProviderRegistry.getInstance().register(ElsewhereParticleTypes.FALLSTONE_BIT,
             FallstoneBitParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(ElsewhereParticleTypes.FLICKER_MOTE,
