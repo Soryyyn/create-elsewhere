@@ -1,7 +1,6 @@
 {
-  "type": "create_elsewhere:ruin",
-  "biomes": "#create_elsewhere:has_structure/the_ruins",
-  "ruin": "well",
+  "type": "create_elsewhere:fallen_well",
+  "biomes": "#create_elsewhere:has_structure/fallen_well",
   "spawn_overrides": {},
   "step": "surface_structures"
 }

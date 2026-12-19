@@ -1,8 +1,8 @@
 #ifndef CREATE_ELSEWHERE_STARS_GLSL
 #define CREATE_ELSEWHERE_STARS_GLSL
 
-// The void of the Ruins: near black violet with coloured stars, on a pixel grid. Colours are palettes/gloam.gpl and
-// palettes/ruins.gpl. Needs globals.glsl for the time.
+// The void behind the hole over an Upwell: near black violet with coloured stars, on a pixel grid. Colours are
+// palettes/gloam.gpl. Needs globals.glsl for the time.
 
 const float TURN = 6.2831853;
 

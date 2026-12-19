@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -51,10 +50,6 @@ public final class Blueprint {
         set(x, y, z, block.defaultBlockState());
     }
 
-    @Nullable BlockState get(int x, int y, int z) {
-        return blocks.get(new BlockPos(x, y, z));
-    }
-
     void paint(int x0, int y0, int z0, int x1, int y1, int z1, Painter painter) {
         for (int x = x0; x <= x1; x++)
             for (int y = y0; y <= y1; y++)
@@ -97,24 +92,14 @@ public final class Blueprint {
             : RuinsBlocks.FALLSTONE).defaultBlockState();
     }
 
-    BlockState tiles() {
-        float roll = random.nextFloat();
-        return (roll < 0.8f ? RuinsBlocks.FALLSTONE_TILES : roll < 0.93f ? RuinsBlocks.CRACKED_FALLSTONE_BRICKS
-            : RuinsBlocks.FLICKERTURF).defaultBlockState();
-    }
-
-    private static boolean isBrick(BlockState state) {
-        return state.is(RuinsBlocks.FALLSTONE_BRICKS) || state.is(RuinsBlocks.CRACKED_FALLSTONE_BRICKS);
-    }
-
     private static class Shard {
         int dx, dy, dz;
         boolean gone;
     }
 
     /**
-     * Breaks off what is higher than {@code breaks}: it comes apart into shards about {@code wide} blocks wide, which have risen further, and further
-     * away from the middle, the higher they were. Some are gone. Bricks at the edges fray, and rubble drifts between.
+     * Breaks off what is higher than {@code breaks}: it comes apart into shards about {@code wide} blocks wide, which have
+     * risen further, and further away from the middle, the higher they were. Some are gone.
      */
     void fallUp(BreakHeight breaks, double spread, int wide) {
         Map<BlockPos, BlockState> whole = new LinkedHashMap<>(blocks);
@@ -128,27 +113,10 @@ public final class Blueprint {
         shardOf.keySet().forEach(blocks::remove);
         whole.forEach((pos, state) -> {
             Shard shard = shardOf.get(pos);
-            if (shard == null) {
-                boolean top = shardOf.containsKey(pos.above());
-                if (top && isBrick(state) && random.nextFloat() < 0.55f)
-                    blocks.put(pos, RuinsBlocks.FRAYING_FALLSTONE_BRICKS.defaultBlockState());
+            if (shard == null || shard.gone || shardOf.get(pos.below()) != shard && random.nextFloat() < 0.1f)
                 return;
-            }
-            if (shard.gone || shardOf.get(pos.below()) != shard && random.nextFloat() < 0.1f)
-                return;
-            boolean top = shardOf.get(pos.above()) != shard;
-            blocks.put(pos.offset(shard.dx, shard.dy, shard.dz), top && isBrick(state) && random.nextFloat() < 0.45f
-                ? RuinsBlocks.FRAYING_FALLSTONE_BRICKS.defaultBlockState() : state);
+            blocks.put(pos.offset(shard.dx, shard.dy, shard.dz), state);
         });
-        shards.forEach((at, shard) -> {
-            for (int i = shard.gone ? random.nextInt(3) : random.nextInt(4) / 3; i > 0; i--)
-                rubble(at.getX() + shard.dx + random.nextInt(7) - 3, at.getY() + shard.dy + random.nextInt(6),
-                    at.getZ() + shard.dz + random.nextInt(7) - 3);
-        });
-    }
-
-    void rubble(int x, int y, int z) {
-        blocks.putIfAbsent(new BlockPos(x, y, z), RuinsBlocks.DRIFTING_RUBBLE.defaultBlockState());
     }
 
     private static Shard shard(BlockPos at, BreakHeight breaks, double spread, int seed) {
@@ -185,12 +153,6 @@ public final class Blueprint {
                     }
                 }
         return nearest;
-    }
-
-    /** All of it, moved and turned. */
-    void add(Blueprint other, int dx, int dy, int dz) {
-        other.roots.forEach((pos, state) -> roots.put(pos.offset(dx, dy, dz), state));
-        other.blocks.forEach((pos, state) -> blocks.put(pos.offset(dx, dy, dz), state));
     }
 
     Blueprint turned(Rotation rotation) {
@@ -231,10 +193,5 @@ public final class Blueprint {
 
     interface Placed {
         void at(BlockPos pos, BlockState state);
-    }
-
-    static Direction facing(int dx, int dz) {
-        return Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Direction.EAST : Direction.WEST
-            : dz > 0 ? Direction.SOUTH : Direction.NORTH;
     }
 }

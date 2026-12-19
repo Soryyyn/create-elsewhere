@@ -193,39 +193,6 @@
       "create_elsewhere:entity/tether_delivery/wait"
     ]
   },
-  "ambient.the_ruins.loop": {
-    "sounds": [
-      {
-        "name": "create_elsewhere:entity/tether_delivery/wait",
-        "pitch": 0.5,
-        "volume": 0.3
-      }
-    ]
-  },
-  "ambient.the_ruins.additions": {
-    "sounds": [
-      {
-        "name": "minecraft:block/amethyst/resonate1",
-        "pitch": 0.5,
-        "volume": 0.16
-      },
-      {
-        "name": "minecraft:block/amethyst/resonate2",
-        "pitch": 0.5,
-        "volume": 0.16
-      },
-      {
-        "name": "minecraft:block/amethyst/resonate3",
-        "pitch": 0.5,
-        "volume": 0.16
-      },
-      {
-        "name": "minecraft:block/amethyst/resonate4",
-        "pitch": 0.5,
-        "volume": 0.16
-      }
-    ]
-  },
   "block.upwell.ambient": {
     "subtitle": "create_elsewhere.subtitles.block.upwell.ambient",
     "sounds": [

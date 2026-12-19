@@ -34,13 +34,6 @@ public final class ElsewhereParticleTypes {
     public static final SimpleParticleType GLOAM_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("gloam_mote"), FabricParticleTypes.simple(false));
 
-    /** A crumb that rises off broken Fallstone. */
-    public static final SimpleParticleType FALLSTONE_BIT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("fallstone_bit"), FabricParticleTypes.simple(false));
-    /** A glowing pixel in the colour of the growth round it, drifting up through the Ruins. */
-    public static final SimpleParticleType FLICKER_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("flicker_mote"), FabricParticleTypes.simple(false));
-
     private ElsewhereParticleTypes() {
     }
 

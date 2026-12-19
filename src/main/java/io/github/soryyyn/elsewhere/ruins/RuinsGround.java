@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
-/** The ground of the Ruins' islands, without the ruins and islets that stand on it and hang over it. */
+/** The ground of the Ruins' islands, without the ruins that stand on it and hang over it. */
 public final class RuinsGround {
     /** Lower than any island. */
     public static final int NONE_BELOW = 20;

@@ -18,8 +18,7 @@
     "ClientLevelDriftMixin",
     "FogRendererDriftMixin",
     "GameRendererDriftMixin",
-    "ScreenEffectRendererDriftMixin",
-    "SkyRendererRuinsMixin"
+    "ScreenEffectRendererDriftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

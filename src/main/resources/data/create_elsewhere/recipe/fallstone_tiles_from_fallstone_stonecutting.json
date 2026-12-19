@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "create_elsewhere:fallstone",
-  "result": {
-    "id": "create_elsewhere:fallstone_tiles",
-    "count": 1
-  }
-}

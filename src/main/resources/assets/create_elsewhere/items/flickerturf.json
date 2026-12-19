@@ -1,12 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_elsewhere:block/flickerturf",
-    "tints": [
-      {
-        "type": "minecraft:constant",
-        "value": -15235160
-      }
-    ]
+    "model": "create_elsewhere:block/flickerturf"
   }
 }

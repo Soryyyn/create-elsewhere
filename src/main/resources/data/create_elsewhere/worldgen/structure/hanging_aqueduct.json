@@ -1,7 +1,0 @@
-{
-  "type": "create_elsewhere:ruin",
-  "biomes": "#create_elsewhere:has_structure/the_ruins",
-  "ruin": "aqueduct",
-  "spawn_overrides": {},
-  "step": "surface_structures"
-}

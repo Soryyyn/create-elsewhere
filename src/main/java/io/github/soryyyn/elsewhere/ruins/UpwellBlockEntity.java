@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.ruins;
 
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
-import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.RuinsBlocks;
 import net.minecraft.core.BlockPos;
@@ -49,11 +48,8 @@ public class UpwellBlockEntity extends BlockEntity {
             .setMinY(floor).setMaxY(top);
         for (Entity entity : level.getEntities((Entity) null, current, UpwellBlockEntity::isCarried))
             carry(entity, top);
-        if (level.isClientSide()) {
-            showSpecks();
-            if ((level.getGameTime() + worldPosition.hashCode()) % HUM_TICKS == 0)
-                level.playLocalSound(worldPosition, ElsewhereSounds.UPWELL_AMBIENT, SoundSource.BLOCKS, 0.5F, 1, false);
-        }
+        if (level.isClientSide() && (level.getGameTime() + worldPosition.hashCode()) % HUM_TICKS == 0)
+            level.playLocalSound(worldPosition, ElsewhereSounds.UPWELL_AMBIENT, SoundSource.BLOCKS, 0.5F, 1, false);
     }
 
     private static int freeBlocks(Level level, BlockPos from) {
@@ -87,13 +83,5 @@ public class UpwellBlockEntity extends BlockEntity {
         Vec3 moving = entity.getDeltaMovement();
         entity.setDeltaMovement(moving.x, Mth.approach((float) moving.y, (float) speed, 0.16F), moving.z);
         entity.needsSync = true;
-    }
-
-    private void showSpecks() {
-        var random = level.getRandom();
-        double turn = random.nextDouble() * Mth.TWO_PI, out = ElsewhereConfig.UPWELL_RADIUS * (0.7 + random.nextDouble());
-        level.addAlwaysVisibleParticle(ElsewhereParticleTypes.FLICKER_MOTE,
-            worldPosition.getX() + 0.5 + Math.cos(turn) * out, worldPosition.getY() + 1 + random.nextDouble() * height,
-            worldPosition.getZ() + 0.5 + Math.sin(turn) * out, 0, 0.12 + random.nextDouble() * 0.1, 0);
     }
 }

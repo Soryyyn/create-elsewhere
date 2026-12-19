@@ -11,8 +11,8 @@ import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on three shelves. Screenshots: everything, each row up close. Each
- * build step adds its blocks here.
+ * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on two shelves. Screenshots: everything, each row up
+ * close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -92,24 +92,16 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
         LOGGER.info("Texture gallery done");
     }
 
-    /** The plants on turf; the Upwell's current ends at the shelf above it. */
     private static void ruins(TestServerContext server, int row) {
-        List<String> low = List.of("flickerturf", "flickergrass", "tall_flickergrass[half=lower]", "risevine",
-            "glyph_fallstone", "fraying_fallstone_bricks", "drifting_rubble", "voidglass", "upwell");
-        List<String> high = List.of("fallstone", "fallstone_bricks", "cracked_fallstone_bricks", "fallstone_tiles",
-            "chiseled_fallstone", "fallstone_pillar", "fallstone_brick_stairs", "fallstone_brick_slab", "fallstone_brick_wall");
-        server.runCommand("fill -5 " + Y + " 16 1 " + Y + " 16 create_elsewhere:flickerturf");
+        List<String> low = List.of("flickerturf", "flickergrass", "fallstone", "fallstone_stairs", "fallstone_slab",
+            "fallstone_wall", "upwell");
+        List<String> high = List.of("fallstone_bricks", "cracked_fallstone_bricks", "chiseled_fallstone", "fallstone_pillar",
+            "fallstone_brick_stairs", "fallstone_brick_slab", "fallstone_brick_wall");
+        server.runCommand("setblock -5 " + Y + " 16 create_elsewhere:flickerturf");
         for (int i = 0; i < low.size(); i++) {
             server.runCommand("setblock " + (i * 2 - 7) + " " + row + " 16 create_elsewhere:" + low.get(i));
             server.runCommand("setblock " + (i * 2 - 7) + " " + (row + 3) + " 16 create_elsewhere:" + high.get(i));
         }
-        List<String> lit = List.of("cyan_seamlit_fallstone", "red_seamlit_fallstone", "violet_seamlit_fallstone[axis=x]",
-            "lime_seamlit_fallstone[axis=z]", "flickerturf[line=lime]");
-        for (int i = 0; i < lit.size(); i++)
-            server.runCommand("setblock " + (i * 2 - 7) + " " + (row + 5) + " 16 create_elsewhere:" + lit.get(i));
-        server.runCommand("setblock -3 " + (row + 1) + " 16 create_elsewhere:tall_flickergrass[half=upper]");
-        server.runCommand("setblock 8 " + row + " 16 create_elsewhere:voidglass");
-        server.runCommand("setblock 7 " + (row + 1) + " 16 create_elsewhere:voidglass");
     }
 
     /** An item shown floating over the floor at x, z, turned to the camera. */

@@ -217,56 +217,40 @@ A block that looks solid, and everything flies through it and keeps its speed: f
 
 ## The Ruins
 
-A biome of the End's outer islands: a city that fell up into the sky, and still does.
+A biome of the End's outer islands, where old ruins fall up. The islands are those of the End highlands, with the same
+sky, End stone and chorus plants.
 
 - **Where.** On about a fifth of the outer islands, from their middle to their edge, never on the main island
-  (`TheRuins`). `/locate biome create_elsewhere:the_ruins` finds it. No chorus plants or End cities generate in it, and
-  only endermen spawn.
-- **Ground.** Flickerturf on Fallstone, with bare Fallstone in patches and End stone further down. Meadows of
-  Flickergrass and patches of Risevine grow on it. Their colour depends on the place: indigo, teal and green
-  (`FlickerColours`). Islets with their own turf hang in the sky, the big ones with an arch or stones on them.
-- **Lines.** Five lines in the turf wind out from each big ruin, up to 88 blocks, in that ruin's colour (`RuinLines`).
-  Nothing grows on them.
-- **Sky.** Stars, nebulas and constellations of cogwheels, and low over the horizon a glow behind a far skyline.
-  It fades in over the End's sky at the biome's border.
-- **Small ruins.** Pillars, walls, arches, stones with glyphs, cogwheels, floors and stairs, up to one in a chunk.
-- **Big ruins.** One in 7x7 chunks at most, and only where all of it fits in the biome. Each is drawn whole, then its top
-  is broken into a few big pieces that hang higher the further up they were (`Blueprint`). `/locate structure` finds them:
-  - `create_elsewhere:fallen_well`: a round tower with an Upwell at its bottom. The current goes up to a floating island
-    with a chest. Its light is cyan.
-  - `create_elsewhere:star_gate`: a stepped temple with a window of Voidglass and a chest in a chamber underneath.
-    Its light is red.
-  - `create_elsewhere:hanging_aqueduct`: a row of arches with a channel on top. Gloam hangs under the channel's
-    ceiling, as it falls upward. A bucket can take it. Its light is violet.
-  - `create_elsewhere:giant_cog`: a cogwheel of Fallstone, half sunk into the ground. Its light is lime.
-- **Loot.** A chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
-  Mechanism, and blocks of the Ruins.
+  (`TheRuins`). `/locate biome create_elsewhere:the_ruins` finds it. End cities don't generate in it.
+- **Ground.** End stone with patches of Fallstone. Flickerturf and Flickergrass only grow round the foot of a ruin
+  (`Overgrowth`).
+- **Small ruins.** A broken wall or a row of broken pillars, in one of 5 chunks.
+- **Fallen well.** A round tower with an Upwell at its bottom, one in 8x8 chunks at most, and only where all of it fits in
+  the biome. The current goes up to a floating island with a chest. `/locate structure create_elsewhere:fallen_well`
+  finds it.
+- **Falling up.** A ruin is drawn whole, then its top is broken into a few big pieces that hang higher the further up they
+  were (`Blueprint`).
+- **Loot.** The chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
+  Mechanism.
+- **Gateways.** An End gateway into the Ruins leads to the ground, not onto a piece that hangs in the air
+  (`EndGatewayRuinsMixin`).
 
 Its blocks:
 
-- **Fallstone.** A dark grey stone. Bricks, Cracked Bricks, Tiles, Pillar, Chiseled and Glyph Fallstone are made from it
-  by hand or in a stonecutter, Cracked Bricks in a furnace, Glyph Fallstone only in a stonecutter. Plain Fallstone and its
-  bricks have stairs, slabs and walls, the tiles stairs and slabs.
-- **Seamlit Fallstone.** A pillar with a line of light down its sides, in cyan, red, violet or lime (`Accent`). It gives
-  light of level 9. 8 Fallstone Bricks around a dye give 8 (purple for violet).
-- **Glyph Fallstone.** One of 16 glyphs on each side. They are dim from 13 blocks away and bright within 3.
-- **Fraying Fallstone Bricks.** Their upper half comes apart into cubes, and crumbs rise off them.
-- **Drifting Rubble.** Pieces of brick that hang in the air, turning. The biggest can be stood on. 4 Fallstone around a
-  Coagulated Gloam give 8.
-- **Voidglass.** A window to stars that aren't there. Blocks next to each other are one window, with a cyan and red edge
-  round all of it. Like glass, it only drops with Silk Touch.
+- **Fallstone.** A dark grey stone. Bricks, Pillar and Chiseled Fallstone are made from it by hand or in a stonecutter,
+  Cracked Bricks in a furnace. Plain Fallstone and its bricks have stairs, slabs and walls.
+- **Flickerturf and Flickergrass.** Teal turf on Fallstone, and teal grass with pink tips. Turf drops Fallstone without
+  Silk Touch. The grass only drops with shears.
 - **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
   players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. There is
   no recipe: it is only found in fallen wells, and can be taken with a pickaxe.
-- **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone, and Fallstone Bricks into Fraying Fallstone
-  Bricks. 25 mB turn glass into Voidglass, and Fallstone into Flickerturf.
+- **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone. 25 mB turn Fallstone into Flickerturf.
 
 ## Replacing the placeholder art
 
-- The Ruins: the textures in `textures/block/` and `textures/particle/` come from `tools/ruins_textures.py`, which lists
-  them at its top and keeps repainted ones. The grass, vines, turf and the light in Seamlit Fallstone are grey, and the game colours them. Block models,
-  blockstates, recipes and loot tables come from `tools/ruins_data.py`, which writes over them. The sky, the stars in
-  Voidglass and the Upwell's current are shaders in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
+- The Ruins: the textures in `textures/block/` come from `tools/ruins_textures.py`, which lists them at its top and keeps
+  repainted ones. Models, blockstates, recipes and loot tables come from `tools/ruins_data.py`, which writes over them.
+  The Upwell's current is a shader in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
   `palettes/ruins.gpl`.
 
 - Blockbench projects of the blocks, with their textures, are in `models/` (see its README).

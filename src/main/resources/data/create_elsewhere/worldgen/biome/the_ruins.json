@@ -1,13 +1,5 @@
 {
   "attributes": {
-    "create_elsewhere:visual/ruins_sky": 1.0,
-    "minecraft:audio/ambient_sounds": {
-      "loop": "create_elsewhere:ambient.the_ruins.loop",
-      "additions": {
-        "sound": "create_elsewhere:ambient.the_ruins.additions",
-        "tick_chance": 0.004
-      }
-    },
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
         "spawn_costs": {},
@@ -22,52 +14,30 @@
         }
       },
       "modifier": "overlay"
-    },
-    "minecraft:visual/ambient_light_color": "#6c729c",
-    "minecraft:visual/ambient_particles": {
-      "argument": [
-        {
-          "particle": {
-            "type": "create_elsewhere:flicker_mote"
-          },
-          "probability": 0.006
-        },
-        {
-          "particle": {
-            "type": "create_elsewhere:fallstone_bit"
-          },
-          "probability": 0.002
-        }
-      ],
-      "modifier": "append"
-    },
-    "minecraft:visual/fog_color": "#0d0a1c",
-    "minecraft:visual/sky_light_color": "#8a7cf0",
-    "minecraft:visual/sky_light_factor": 0.25
+    }
   },
   "carvers": [],
   "downfall": 0.5,
   "effects": {
-    "water_color": "#2456c9"
+    "water_color": "#3f76e4"
   },
   "features": [
     [],
     [],
-    [
-      "create_elsewhere:islet",
-      "create_elsewhere:flicker_ground"
-    ],
+    [],
     [],
     [
       "minecraft:end_gateway_return",
       "create_elsewhere:small_ruin"
     ],
     [],
-    [],
+    [
+      "create_elsewhere:fallstone_patch"
+    ],
     [],
     [],
     [
-      "create_elsewhere:flicker_growth"
+      "minecraft:chorus_plant"
     ]
   ],
   "has_precipitation": false,

@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "create_elsewhere:fallstone",
-  "result": {
-    "id": "create_elsewhere:glyph_fallstone",
-    "count": 1
-  }
-}

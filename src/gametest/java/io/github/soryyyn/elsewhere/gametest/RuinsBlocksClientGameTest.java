@@ -31,13 +31,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
 /**
- * The blocks of the Ruins: a Spout makes four of them with Gloam, all have a recipe but the Upwell and what grows, and
+ * The blocks of the Ruins: a Spout makes two of them with Gloam, all have a recipe but the Upwell and Flickergrass, and
  * each drops something. An Upwell carries a player, a mob and an item up and floats them at its top, also one who
  * rides or falls into it, lets a sneaking player sink, and stops below a block in its way. Floating in it kicks nobody.
  */
@@ -58,7 +57,6 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
                 spout(s);
                 recipes(s);
                 drops(s);
-                shearedHalves(s);
             });
             kicksFloating = true;
             carries(context, singleplayer.getServer());
@@ -73,9 +71,7 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
 
     private void spout(MinecraftServer server) {
         // Arrange
-        Map<Item, ItemLike> made = Map.of(Items.END_STONE, RuinsBlocks.FALLSTONE, Items.GLASS, RuinsBlocks.VOIDGLASS,
-            RuinsBlocks.FALLSTONE_BRICKS.asItem(), RuinsBlocks.FRAYING_FALLSTONE_BRICKS,
-            RuinsBlocks.FALLSTONE.asItem(), RuinsBlocks.FLICKERTURF);
+        Map<Item, ItemLike> made = Map.of(Items.END_STONE, RuinsBlocks.FALLSTONE, RuinsBlocks.FALLSTONE.asItem(), RuinsBlocks.FLICKERTURF);
 
         made.forEach((from, to) -> {
             FluidStack gloam = new FluidStack(ElsewhereFluids.GLOAM, 1000 * GloamTank.MB);
@@ -91,8 +87,7 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
 
     private void recipes(MinecraftServer server) {
         // Arrange
-        Set<ItemLike> found = Set.of(RuinsBlocks.UPWELL.asItem(), RuinsBlocks.FLICKERGRASS.asItem(),
-            RuinsBlocks.TALL_FLICKERGRASS.asItem(), RuinsBlocks.RISEVINE.asItem());
+        Set<ItemLike> found = Set.of(RuinsBlocks.UPWELL.asItem(), RuinsBlocks.FLICKERGRASS.asItem());
 
         // Act
         Set<Item> made = server.getRecipeManager().getRecipes().stream()
@@ -120,24 +115,7 @@ public class RuinsBlocksClientGameTest implements FabricClientGameTest {
                 null, null, tool).isEmpty());
 
             // Assert
-            boolean whole = state.is(RuinsBlocks.VOIDGLASS) || state.is(RuinsBlocks.TALL_FLICKERGRASS);
-            check(drops != whole, state.getBlock() + " drops" + (whole ? " nothing like this" : "") + ": " + drops);
-        }
-    }
-
-    private void shearedHalves(MinecraftServer server) {
-        // Arrange
-        ServerLevel level = server.overworld();
-        BlockPos lower = new BlockPos(3, 200, 3);
-        DoublePlantBlock.placeAt(level, RuinsBlocks.TALL_FLICKERGRASS.defaultBlockState(), lower, Block.UPDATE_KNOWN_SHAPE);
-
-        for (BlockPos half : List.of(lower, lower.above())) {
-            // Act
-            List<ItemStack> drops = Block.getDrops(level.getBlockState(half), level, half, null, null, new ItemStack(Items.SHEARS));
-
-            // Assert
-            check(drops.size() == 1 && drops.getFirst().getCount() == 1,
-                "shears get one Tall Flickergrass from its half at " + half.getY() + ": " + drops);
+            check(drops, state.getBlock() + " drops something");
         }
     }
 

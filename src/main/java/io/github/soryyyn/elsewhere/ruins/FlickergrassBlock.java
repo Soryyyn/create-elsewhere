@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Grass of the Ruins. Its colour depends on where it grows (FlickerColours). */
+/** Grass of the Ruins, round the foot of what fell. */
 public class FlickergrassBlock extends VegetationBlock {
     private static final VoxelShape SHAPE = column(12, 0, 13);
 

@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_elsewhere:block/flickergrass",
-    "layer1": "create_elsewhere:block/flickergrass_tips"
+    "layer0": "create_elsewhere:block/flickergrass"
   }
 }

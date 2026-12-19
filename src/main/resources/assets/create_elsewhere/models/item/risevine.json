@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "create_elsewhere:block/risevine",
-    "layer1": "create_elsewhere:block/risevine_tips"
-  }
-}
