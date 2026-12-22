@@ -47,6 +47,9 @@ public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWhee
         if (state.getValue(VacuumLineBlock.FROSTED) && random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.2,
                 pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, -0.01, 0);
+        if (state.getValue(VacuumLineBlock.FROSTED) && random.nextInt(4) == 0)
+            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.2,
+                pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, -0.04, 0);
     }
 
     /** As Create's pump: along the pipe or holder beside it nearest to where the player looks, unless sneaking. */

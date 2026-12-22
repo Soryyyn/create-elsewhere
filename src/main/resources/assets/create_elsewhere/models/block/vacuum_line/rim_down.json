@@ -1,78 +1,81 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
-    "flange": "create_elsewhere:block/vacuum_pump",
-    "particle": "create_elsewhere:block/vacuum_pump"
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/vacuum_line"
   },
   "elements": [
     {
       "from": [
-        3,
-        0,
-        3
+        4,
+        -0.019999999999999574,
+        4
       ],
       "to": [
-        13,
-        2,
-        13
+        12,
+        3,
+        12
       ],
       "faces": {
-        "north": {
-          "texture": "#flange",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            5.5
-          ],
-          "rotation": 90
-        },
         "south": {
-          "texture": "#flange",
           "uv": [
-            6.5,
-            0.5,
-            7.5,
-            5.5
+            3.0,
+            5.0,
+            7.0,
+            6.5
           ],
-          "rotation": 90
-        },
-        "west": {
-          "texture": "#flange",
-          "uv": [
-            6.5,
-            0.5,
-            7.5,
-            5.5
-          ],
-          "rotation": 90
+          "texture": "#all",
+          "rotation": 180
         },
         "east": {
-          "texture": "#flange",
           "uv": [
-            6.5,
-            0.5,
-            7.5,
-            5.5
+            3.0,
+            5.0,
+            7.0,
+            6.5
           ],
-          "rotation": 90
+          "texture": "#all",
+          "rotation": 180
         },
-        "up": {
-          "texture": "#flange",
+        "north": {
           "uv": [
-            0.5,
-            0.5,
-            5.5,
-            5.5
-          ]
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all",
+          "rotation": 180
         },
         "down": {
-          "texture": "#flange",
           "uv": [
-            0.5,
-            0.5,
-            5.5,
-            5.5
-          ]
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all",
+          "rotation": 0
         }
       }
     }

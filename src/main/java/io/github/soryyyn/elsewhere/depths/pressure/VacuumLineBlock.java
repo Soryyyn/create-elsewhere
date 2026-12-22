@@ -73,6 +73,9 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock {
         if (state.getValue(FROSTED) && random.nextInt(3) == 0)
             level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.25,
                 pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, -0.01, 0);
+        if (state.getValue(FROSTED) && random.nextInt(4) == 0)
+            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.2,
+                pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, -0.04, 0);
     }
 
     @Override

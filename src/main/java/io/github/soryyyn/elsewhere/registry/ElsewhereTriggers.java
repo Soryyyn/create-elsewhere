@@ -15,8 +15,8 @@ public final class ElsewhereTriggers {
     public static final ElsewhereTrigger LUNG_BROUGHT_UP = register("lung_brought_up");
     /** A False Light bit a piece off the bubble of the player it hunts. */
     public static final ElsewhereTrigger BUBBLE_BITTEN = register("bubble_bitten");
-    /** A Bell Jar boiled a pearl into Unstable Matter, for players within 16 blocks. */
-    public static final ElsewhereTrigger PEARL_BOILED = register("pearl_boiled");
+    /** A Decompressor pulled something apart, for players within 16 blocks. */
+    public static final ElsewhereTrigger DECOMPRESSED = register("decompressed");
     /** A contraption with Abyssal Glue in it is at the bottom of the void, for players on it or within 32 blocks. */
     public static final ElsewhereTrigger GLUE_AT_BOTTOM = register("glue_at_bottom");
 

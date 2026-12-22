@@ -34,7 +34,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  A Bell Jar makes it, from ender pearls at -10 atm (see Negative pressure); a mixer turns Stabilized Matter back into some of
+  A Decompressor makes it, from ender pearls at -10 atm (see Negative pressure); a mixer turns Stabilized Matter back into some of
   it (see Stabilized Matter). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
@@ -234,7 +234,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   at -10 holds 10 and a full receiver 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
   of one receiver tank counts the tank once (`PressureHolder.vessel`).
-- **How pressure shows** (`tools/pressure_look.py`). Never as a fluid. Every holder has a gauge on each side: a round
+- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side: a round
   cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
   0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A receiver tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
@@ -245,8 +245,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   hisses and gives off frost, and then it implodes and is gone. In the near vacuum it leaves,
   water within 3 blocks freezes and whoever stands there freezes too. On a contraption `Strain` takes it off, with what no
   longer touches the rest; on the rope it leaves air. Out of the void its strain eases off within a minute. Specks of
-  the void are drawn into it while it fills. It is a round industrial iron vessel, like a bathysphere, with a lifting lug
-  on top; once it creaks its needles swing into the red and its iron cracks, on a contraption too.
+  the void are drawn into it while it fills. It is an industrial iron diving bell with a handle on top and a
+  gauge on each side; once it creaks its iron and the glass of its gauges crack, on a contraption too.
   Mined, it keeps its pressure and its strain. Goggles show its pressure in atm and its strain. The void's pressure never breaks it off a contraption.
 - **Atmospheric Engine.** Newcomen's atmospheric engine: it runs on the holder at its back, like Create's steam engine on
   its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole atm, and is as strong as
@@ -254,12 +254,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
   so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
-  join it. Goggles show the holder's atm and what it gives. It looks like Newcomen's engine: a crank on the shaft drives a rod up into a
-  piston that slides in and out of an iron cylinder piped back to the holder (`AtmosphericEngineRig`, the same for Flywheel
-  and without it; `tools/atmospheric_engine.py`).
+  join it. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
+  slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
+  blows steam out of a side, louder the harder the holder pulls, and out of two sides from 7 atm on (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
   Joins pressure holders, pumps (at their two ends) and other vacuum lines, and nothing else, engines neither: not Create's pipes, not tanks or chests. Like Create's pipe, a lone one runs
-  straight. Grey, with a dark collar on a straight piece, and the pump's flange where it meets a holder, as Create's pipe
+  straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
   wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). While a pump moves pressure through
   it, it frosts over and snow drifts off it (`FROSTED`); the pump keeps it frosted a second and a half at a time
   (`VacuumLineBlockEntity`). Goggles show its run's pressure.
@@ -267,9 +267,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
   strong holder. Turned the other way it moves it back; a wrench turns it round. 4 stress units per RPM. It looks the pipes up
-  again once a second, or when something beside it changes. Create's pump in grey, slimmed to the thinner pipe: flanges
-  10 pixels across (its outline too), the drum 11, the teeth thinner but still reaching the block's edge to mesh with
-  cogwheels. While it pumps its flanges frost over with the pipes, its cog not.
+  again once a second, or when something beside it changes. A slim barrel, its cog's teeth reaching the block's edge to mesh with
+  cogwheels. While it pumps the barrel frosts over with the pipes, its cog not, and cold mist sinks off both.
 - **Vacuum Receiver.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Receivers side by side join into one tank, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's
@@ -280,14 +279,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   share (the tank's pressure divided by its blocks), so every part keeps the atm. Mined, it keeps that share
   (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps the atm in every block (`Share`). Goggles
-  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a rounded tank between two square flanges, a post at each corner, its gauge on each side, on a
-  contraption too. In a bigger tank each block shows its part of that (`SHAPE`, `TOP`, `BOTTOM`): the flanges only on
-  the tank's top and bottom, the rounded iron and the posts only on its outer sides; its controller draws one gauge
-  on each side, in the middle of its lowest blocks and as big as a lone receiver's, like the gauges of Create's boiler
-  (`VacuumReceiverRenderer`, a plain block entity renderer).
+  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
+  (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
+  the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
 - The three are Create's industrial iron and withstand the void's pressure.
-  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets. `tools/pressure_network.py` writes
-  their art and data.
+  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets.
+- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver, the condenser and the Decompressor swing
+  after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, receivers and Decompressors creak now
+  and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
   the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512). A
@@ -302,8 +301,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
   it stops cooking when full. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. It steams and bubbles while it cooks. Create's Basin with an industrial
-  iron lid and weight, and a gauge on each side showing its atm (`ATM`).
+  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it, which
+  glows while it cooks (`COOKING`); its lid hops on the pressure and lets steam out, more wildly seething (`CondenserLid`).
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
@@ -314,27 +313,24 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   shard exist. Shards come out to an empty hand or to a hopper or funnel. Through the glass the water rises as it
   fills, thin enough to see through, and the crystal (a column of its block with its cluster on top) grows up the
   pillar as the cycle goes, and stays full grown until the shards are taken. Mined, the bottom layer keeps the pillar's pressure (`stored_pressure`) and drops its dust, the
-  dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. A glass column between
-  industrial iron posts, with dark-seamed caps under the pillar and over it.
-- **Bell Jar** (`BellJarBlockEntity`). The block that makes Unstable Matter. Its size is 1, like a lung, and it never
-  fills by itself: pumps fill and empty it through vacuum lines. Once it is at a full -10 atm, it boils an ender pearl
-  into 100 mB of Unstable Matter in 5 seconds: it takes the pearl when it starts and draws a lung's 1 atm over the cycle.
-  When its gauge falls below -10 (`PressureHolder.needle`, so at -9.5 atm), it waits, keeping its progress, until it is
-  full again (`pulls`), so a slow pump boils in long stretches instead of stuttering. Alone at -10 it boils
-  half a pearl and waits, so a pump has to keep it there: at 64 RPM a pump brings 1 atm in 6 seconds, a little slower
-  than a pearl boils, so about every third pearl it stops for 3 seconds. Up to 16 pearls go in by hand or from a hopper or
-  funnel on the top or a side, and none come out. Its 1000 mB of Unstable Matter comes out to Create's pipes and pumps on any side, or 1000 mB at a time to an empty
-  bucket; nothing goes in, and it starts no pearl without room for 100 mB. Under the glass the pearl boils on the plate,
-  shrinking as the cycle goes, up to four more wait round it, and the Unstable Matter rises into the dome and hangs there,
-  growing down as the tank fills (`BellJarRenderer`). Specks of it rise off the pearl, it bubbles while it boils and pops
-  when it takes a pearl (vanilla's sounds, lower). Mined, it keeps its pressure (`stored_pressure`) and drops its pearls;
-  its Unstable Matter is lost. Goggles show its atm, pearls and Unstable Matter, and in gold what stops it: -10 atm,
-  pearls or room. A glass dome in steps on an industrial iron plate, with a riveted rim, an iron knob on top and a small
-  gauge on each side of the plate (`ATM`). Made with Hadalite, so only a player who has been to the Event Horizon builds
-  one: glass over a Hadalite Shard, on iron sheets round a vacuum line (`GGG / GHG / IVI`).
+  dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
+  industrial iron cage, with a cap under the pillar and one over it.
+- **Decompressor** (`DecompressorBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
+  of air between them, like Create's Mechanical Press, and needs no shaft: pumps keep it at -10 atm through vacuum lines. Its
+  size is 1, like a lung, and it never fills by itself. At a full -10 atm its hood slams down on the Basin, pulls, and lets
+  go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 atm and turns one ender pearl in the Basin into
+  100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
+  When its gauge falls below -10 (`PressureHolder.needle`, so at -9.5 atm), it waits with its hood down, keeping its
+  progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at -10 it
+  gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
+  full Basin alone. While it pulls, the hood frosts over and shakes harder and harder, and air rushes in at its rim
+  (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
+  `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
+  Made with Hadalite, so only a player who has been to the Event Horizon builds one.
 - Goggles show the condenser's and the chamber's atm, the condenser's progress, and the chamber's water, what grows, and
-  what is missing to start, the atm its crystal needs too. Placeholder art and data of the three come from
-  `tools/pressure_machines.py`.
+  what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
+  not -10 atm.
+- The looks of all eight come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
 ## Lost machines
 
@@ -379,7 +375,7 @@ others are vanilla's.
 | Lights Out       | being hurt by a False Light, or a False Light biting a piece off the bubble one is in. Hidden until then. | `minecraft:entity_hurt_player`, `bubble_bitten` (`FalseLight`) |
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows -10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to -10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
-| Unstable         | a Bell Jar boiling a pearl, within 16 blocks. A goal.                                   | `pearl_boiled` (`BellJarBlockEntity`)           |
+| Unstable         | a Decompressor pulling a pearl apart, within 16 blocks. A goal.                         | `decompressed` (`DecompressorBlockEntity`)      |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 
 `AdvancementsClientGameTest` earns each one the way a player would, checks it was not there before, and takes pictures

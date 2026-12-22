@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/vacuum_pump/body",
+  "textures": {
+    "all": "create_elsewhere:block/vacuum_pump_frosted"
+  }
+}

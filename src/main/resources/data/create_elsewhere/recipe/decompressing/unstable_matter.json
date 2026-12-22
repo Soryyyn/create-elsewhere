@@ -1,0 +1,13 @@
+{
+  "type": "create_elsewhere:decompressing",
+  "ingredients": [
+    "minecraft:ender_pearl"
+  ],
+  "fluid_results": [
+    {
+      "id": "create_elsewhere:unstable_matter",
+      "amount": 8100
+    }
+  ],
+  "processing_time": 100
+}

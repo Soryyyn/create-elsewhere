@@ -1,37 +1,25 @@
 {
-  "variants": {
-    "atm=0": {
-      "model": "create_elsewhere:block/condenser/atm_0"
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_elsewhere:block/condenser/body"
+      }
     },
-    "atm=1": {
-      "model": "create_elsewhere:block/condenser/atm_1"
+    {
+      "when": {
+        "cooking": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/condenser/coil"
+      }
     },
-    "atm=2": {
-      "model": "create_elsewhere:block/condenser/atm_2"
-    },
-    "atm=3": {
-      "model": "create_elsewhere:block/condenser/atm_3"
-    },
-    "atm=4": {
-      "model": "create_elsewhere:block/condenser/atm_4"
-    },
-    "atm=5": {
-      "model": "create_elsewhere:block/condenser/atm_5"
-    },
-    "atm=6": {
-      "model": "create_elsewhere:block/condenser/atm_6"
-    },
-    "atm=7": {
-      "model": "create_elsewhere:block/condenser/atm_7"
-    },
-    "atm=8": {
-      "model": "create_elsewhere:block/condenser/atm_8"
-    },
-    "atm=9": {
-      "model": "create_elsewhere:block/condenser/atm_9"
-    },
-    "atm=10": {
-      "model": "create_elsewhere:block/condenser/atm_10"
+    {
+      "when": {
+        "cooking": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/condenser/coil_cooking"
+      }
     }
-  }
+  ]
 }

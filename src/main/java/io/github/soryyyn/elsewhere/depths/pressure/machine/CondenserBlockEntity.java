@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -107,12 +106,8 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         super.tick();
         if (level == null)
             return;
-        if (level.isClientSide()) {
-            if (cooking && level.getRandom().nextInt(4) == 0)
-                level.addParticle(ParticleTypes.WHITE_SMOKE, worldPosition.getX() + 0.5 + (level.getRandom().nextFloat() - 0.5) * 0.2,
-                    worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5 + (level.getRandom().nextFloat() - 0.5) * 0.2, 0, 0.04, 0);
+        if (level.isClientSide())
             return;
-        }
         int heat = heat();
         ItemStack bottles = pot.getItem(BOTTLES);
         boolean cooks = heat > 0 && hasPotion() && pressure < SIZE * MOST && bottles.getCount() < Items.GLASS_BOTTLE.getDefaultMaxStackSize();
@@ -133,17 +128,17 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
             cooking = cooks;
             sendData();
         }
-        showFull();
+        showState();
         setChanged();
         if (level.getGameTime() % 10 == 0)
             sendData();
     }
 
-    private void showFull() {
+    private void showState() {
         BlockState state = getBlockState();
-        int needle = PressureHolder.needle(atm());
-        if (state.getValue(CondenserBlock.ATM) != needle)
-            level.setBlockAndUpdate(worldPosition, state.setValue(CondenserBlock.ATM, needle));
+        BlockState shows = state.setValue(CondenserBlock.ATM, PressureHolder.needle(atm())).setValue(CondenserBlock.COOKING, cooking);
+        if (state != shows)
+            level.setBlockAndUpdate(worldPosition, shows);
     }
 
     @Override

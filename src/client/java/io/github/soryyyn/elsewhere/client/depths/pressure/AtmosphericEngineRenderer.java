@@ -38,8 +38,9 @@ public class AtmosphericEngineRenderer implements BlockEntityRenderer<Atmospheri
         BlockState block = engine.getBlockState();
         state.facing = block.getValue(BlockStateProperties.FACING);
         state.angle = AtmosphericEngineRig.angle(engine);
+        state.pressed = AtmosphericEngineRig.pressed(engine);
         state.parts.clear();
-        for (Part part : AtmosphericEngineRig.parts(block))
+        for (Part part : AtmosphericEngineRig.PARTS)
             if (!part.running() || engine.strength() > 0)
                 state.parts.add(new Drawn(part, CachedBuffers.partial(part.model(), block).cardinalLighting(lighting)
                     .light(state.lightCoords).extractRenderState()));
@@ -49,7 +50,7 @@ public class AtmosphericEngineRenderer implements BlockEntityRenderer<Atmospheri
     public void submit(State state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera) {
         for (Drawn drawn : state.parts) {
             matrices.pushPose();
-            drawn.part.place(matrices, state.facing, state.angle);
+            drawn.part.place(matrices, state.facing, state.angle, state.pressed);
             drawn.model.submit(matrices, queue);
             matrices.popPose();
         }
@@ -61,6 +62,6 @@ public class AtmosphericEngineRenderer implements BlockEntityRenderer<Atmospheri
     public static class State extends BlockEntityRenderState {
         private final List<Drawn> parts = new ArrayList<>();
         private Direction facing = Direction.NORTH;
-        private float angle;
+        private float angle, pressed;
     }
 }

@@ -5,7 +5,6 @@ import math
 import os
 
 from png_write import png, hexc
-from pressure_look import HIGH, angle, noise, turned
 
 IRON = [0x232327, 0x2B2B2E, 0x353438, 0x3F3E42, 0x494848, 0x4F4F4F, 0x595858, 0x676161, 0x757171, 0x8D8B8B, 0x989797]
 STEEL = [0x3B3A3F, 0x4E4E54, 0x66676D, 0x7B7F86, 0x90959C, 0xA6ACB2, 0xBEC5CB, 0xDCE2E6]
@@ -14,6 +13,50 @@ CREAM, CREAM_SHADE, RED, NEEDLE, HOLE, SOOT = 0xEEE4CE, 0xCFC3AC, 0xA93F4B, 0xB8
 CLEAR = (0, 0, 0, 0)
 MIDDLE = {id(IRON): 5, id(STEEL): 4, id(COPPER): 5}
 SIDES = ('north', 'east', 'south', 'west')
+
+LOW, HIGH, POSITIONS = -120, 120, 10
+"""Where a gauge's needle points at 0 and at -10 atm, clockwise from up."""
+
+
+def rgb(c):
+    return (c >> 16) & 255, (c >> 8) & 255, c & 255
+
+
+def noise(x, y, seed):
+    h = (x * 374761393 + y * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 0xFFFF
+
+
+def angle(position):
+    """The needle's angle, clockwise from straight up, at a position from 0 to POSITIONS."""
+    return LOW + (HIGH - LOW) * position / POSITIONS
+
+
+def turned(element, quarter):
+    """element turned a quarter of a turn at a time about the block's middle, as a blockstate's y does it."""
+    if quarter % 4 == 0:
+        return element
+
+    def point(p):
+        x, y, z = p
+        for _ in range(quarter % 4):
+            x, z = 16 - z, x
+        return [round(x, 4), y, round(z, 4)]
+
+    sides = ['north', 'east', 'south', 'west']
+    a, b = point(element['from']), point(element['to'])
+    out = dict(element, **{'from': [min(a[i], b[i]) for i in range(3)], 'to': [max(a[i], b[i]) for i in range(3)]})
+    out['faces'] = {(sides[(sides.index(side) + quarter) % 4] if side in sides else side): face
+                    for side, face in element['faces'].items()}
+    if 'rotation' in element:
+        r = element['rotation']
+        axis, angle = r['axis'], r['angle']
+        if axis in 'xz':
+            for _ in range(quarter % 4):
+                axis, angle = ('x', -angle) if axis == 'z' else ('z', angle)
+        out['rotation'] = dict(r, axis=axis, angle=angle, origin=point(r['origin']))
+    return out
 
 
 class Pic:

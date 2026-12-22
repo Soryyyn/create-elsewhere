@@ -14,14 +14,19 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /** A heavy pot that cooks a Potion of Slow Falling into negative pressure over Create's heat. */
@@ -29,14 +34,23 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
     public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
 
+    /** Whether it cooks: its coil glows and its lid hops. */
+    public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 14, 14), box(4, 14, 4, 12, 16, 12));
+
     public CondenserBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(ATM, 0));
+        registerDefaultState(defaultBlockState().setValue(ATM, 0).setValue(COOKING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ATM);
+        builder.add(ATM, COOKING);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

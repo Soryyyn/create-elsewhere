@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/decompressor/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/decompressor/hood"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/pressure_gauge/rest_decompressor"
+      }
+    ]
+  }
+}

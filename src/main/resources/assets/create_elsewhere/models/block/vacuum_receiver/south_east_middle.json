@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/vacuum_receiver"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.875,
+            2.0,
+            9.75,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.875,
+            2.0,
+            9.75,
+            4.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

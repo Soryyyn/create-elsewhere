@@ -120,7 +120,7 @@ it was), so deeper was only faster, never worth more. Decided:
   times its size (a lung 1, a receiver 8).
 - **Each crystal grows only at its layer's atm:** Littorite -1, Pelagite -3, Umbrite -6, Hadalite -10, what a lung brings
   from the deepest place the crystal grows.
-- **Piston engine**, Newcomen's atmospheric engine: air pushes a piston into the vacuum, a crank turns the shaft. It
+- **Piston engine**, Newcomen's atmospheric engine: air pushes a piston into the vacuum, once for each turn of the shaft. It
   runs on the holder at its back, like Create's steam engine on its tank.
 - **Its power grows with atm**, like a boiler's level: 16 SU an RPM for each atm its holder's gauge shows. It starts at
   a whole atm and stops when the gauge falls to 0. It lets in a lung's 1 atm in

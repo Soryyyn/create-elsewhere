@@ -1,57 +1,193 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "pipe": "create_elsewhere:block/vacuum_line",
-    "particle": "create_elsewhere:block/vacuum_line"
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/vacuum_line"
   },
   "elements": [
     {
       "from": [
         5,
-        5,
-        0
+        3,
+        5
       ],
       "to": [
         11,
-        11,
-        16
+        13,
+        11
       ],
       "faces": {
-        "west": {
-          "texture": "#pipe",
+        "north": {
           "uv": [
-            0,
-            5,
-            16,
-            11
-          ]
+            0.0,
+            0.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#all"
         },
         "east": {
-          "texture": "#pipe",
           "uv": [
-            0,
-            5,
-            16,
-            11
-          ]
+            0.0,
+            0.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        13,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
         },
         "up": {
-          "texture": "#pipe",
           "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all"
         },
         "down": {
-          "texture": "#pipe",
           "uv": [
-            5,
-            0,
-            11,
-            16
-          ]
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            5.0,
+            7.0,
+            6.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            0.0,
+            11.0,
+            4.0
+          ],
+          "texture": "#all"
         }
       }
     }

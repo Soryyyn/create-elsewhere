@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "SHS",
+    " B "
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet",
+    "H": "create_elsewhere:hadalite_shard",
+    "B": "create:industrial_iron_block"
+  },
+  "result": {
+    "id": "create_elsewhere:decompressor",
+    "count": 1
+  }
+}
