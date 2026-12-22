@@ -133,7 +133,11 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false"))
                 s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
         });
-        context.runOnClient(mc -> mc.gui.hud.toggle());
+        context.waitTicks(5);
+        context.runOnClient(mc -> {
+            mc.gui.hud.toggle();
+            mc.gui.hud.getChat().clearMessages(true);
+        });
         check(BackendManager.isBackendOn(), "Flywheel draws the first pictures");
         shot(context, server, "pressure_row", FROM, TO);
         shot(context, server, "pressure_engine", new Vec3(-2.6, 1.9, 2.9), new Vec3(-1.6, 0.6, 0.4));
@@ -141,7 +145,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         shot(context, server, "pressure_condenser", new Vec3(7.2, 2.4, 2.7), new Vec3(7.5, 1.3, 0.5));
         shot(context, server, "pressure_lungs", new Vec3(10, 1.4, 3.2), new Vec3(10, 1, 0.5));
 
-        film(context, server, "engine", 75, new Vec3(-2.6, 1.7, 2.6), new Vec3(-1.6, 0.6, 0.4));
+        film(context, server, "engine", 75, new Vec3(-2, 1.35, 2.1), new Vec3(-1.65, 0.45, 0.5));
         film(context, server, "decompressor", 210, new Vec3(4.4, 2.3, 3), new Vec3(5.4, 1.5, 0.5));
         film(context, server, "condenser", 60, new Vec3(7.2, 2.4, 2.7), new Vec3(7.5, 1.3, 0.5));
 
