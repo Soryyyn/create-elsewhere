@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.20.0 - 2026-12-22
+
+**The void under the End, its weather, and machines that run on negative pressure**
+
+**Before you update.** Worlds from 0.19 lose everything named Gloam. The Gloam Gullet, Gloam Siphon, Gloam Tether and Abyssal Pulley are gone too. End chunks generated before this update keep an empty void.
+
+- **The void.** The End now goes down to y -512, in three layers: the Shallows, the Lightless and the Event Horizon. There are hanging trees, huts, rigs, diggings and ruins with loot, and creatures. From y -64 down the void still kills you, unless you are in the bubble of a Void Dome.
+  - It breaks blocks off moving contraptions, faster the deeper they are. **Abyssal Glue** holds them together: a Spout makes it from Super Glue and 250 mB of Unstable Matter.
+  - Anything that hangs on a Rope Pulley under the End swings.
+  - In the End a Rope Pulley or Elevator Pulley stops at y 0. A **Littorite**, **Pelagite** or **Umbrite Rope** used on it lets it down to -128, -320 or -512. You craft each from 4 shards around a Lead.
+- **The End has weather**, about as often as the Overworld has rain. Each kind has a warning sound.
+  - **Comet Shower.** Blocks of crystal fall from the sky, and some are aimed at you. A roof protects you.
+  - **Pressure Wind.** Gusts throw you unless you crouch or stand behind a wall.
+  - **Black Frost.** Mobs freeze in ice, the ground is slippery, and you freeze away from a campfire, lava or other heat.
+- **Four crystals**, one for the End islands and one for each layer: Littorite, Pelagite, Umbrite and Hadalite. Mining them gives dust. Shards grow from the dust in a Crystallization Chamber.
+- **Negative pressure** is measured in atm, from 0 to -10.
+  - A **Void Lung** fills in the void, harder the deeper it hangs. Bring it up before it implodes.
+  - An **Atmospheric Engine** turns pressure into rotation: 1024 SU at -1 atm, 10240 SU at -10 atm.
+  - **Vacuum Lines** and **Vacuum Pumps** move pressure. **Vacuum Receivers** store it and join into tanks up to 3x3 wide.
+  - A **Condenser** makes -1 atm anywhere from heat and Potions of Slow Falling.
+  - A **Crystallization Chamber** grows shards from dust, water and pressure. It stacks up to 5 high.
+  - A **Bell Jar** boils an ender pearl into 100 mB of Unstable Matter at -10 atm.
+- **Lost machines** stand in the void, and you can craft your own: the **Void Dome**, **Gravity Inverter**, **Phaser**, **Resonator**, **Singularity** and **Heart**. For most of them the RPM sets how strong they are or how far they reach.
+- Gloam is now **Unstable Matter**, and Coagulated Gloam is **Stabilized Matter**. Unstable Matter comes from a Bell Jar.
+- New advancements lead down the void, and every pressure machine but the Bell Jar has a Ponder scene.
+- Our blocks no longer always drop when an explosion breaks them.
+- Most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.19.0 - 2026-12-18
 
 **The Gloam Siphon, the Block of Gloam, and no more drones**
