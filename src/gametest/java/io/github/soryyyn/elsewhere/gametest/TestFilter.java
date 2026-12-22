@@ -16,9 +16,4 @@ final class TestFilter {
 				return false;
 		return true;
 	}
-
-	/** Whether {@code -PonlyTest} names this one, for a test too slow to run with all the others. */
-	static boolean asked(Class<?> test) {
-		return !System.getProperty("create_elsewhere.onlyTest", "").isEmpty() && !skip(test);
-	}
 }

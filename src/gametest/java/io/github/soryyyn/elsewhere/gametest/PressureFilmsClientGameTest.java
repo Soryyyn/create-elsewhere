@@ -14,9 +14,11 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChambe
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.ObjIntConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -40,10 +42,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Films each pressure machine on its own, a picture a tick: film_NAME_000 and so on. Too many pictures for every run, so it
- * runs only when asked for: {@code -PonlyTest=PressureFilms}.
+ * Not a test: films each pressure machine on its own, a picture a tick: film_NAME_000 and so on. Runs only with
+ * {@code -Pfilms=all}, or {@code -Pfilms=engine,line} for some.
  */
 public class PressureFilmsClientGameTest implements FabricClientGameTest {
+    private static final String WANTED = System.getProperty("create_elsewhere.films", "");
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
@@ -57,10 +60,18 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!TestFilter.asked(getClass()))
+        if (WANTED.isEmpty() || TestFilter.skip(getClass()))
             return;
+        Map<String, BiConsumer<ClientGameTestContext, TestServerContext>> films = new LinkedHashMap<>();
+        films.put("engine", PressureFilmsClientGameTest::engine);
+        films.put("decompressor", PressureFilmsClientGameTest::decompressor);
+        films.put("condenser", PressureFilmsClientGameTest::condenser);
+        films.put("pump", PressureFilmsClientGameTest::pump);
+        films.put("line", PressureFilmsClientGameTest::line);
+        films.put("lung", PressureFilmsClientGameTest::lung);
+        films.put("receiver", PressureFilmsClientGameTest::receiver);
+        films.put("chamber", PressureFilmsClientGameTest::chamber);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-            // Arrange
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
                 server.runCommand(command);
@@ -74,21 +85,16 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 mc.gui.hud.toggle();
                 mc.gui.hud.getChat().clearMessages(true);
             });
-
-            // Act
-            machines(context, server);
-            lines(context, server);
-            holders(context, server);
-
-            // Assert
-            int frost = server.computeOnServer(s -> s.overworld().getBlockState(ICING.east()).getValue(Frost.LEVEL));
-            if (frost != Frost.THICKEST)
-                throw new AssertionError("the line iced over by the end of its film: " + frost);
+            List<String> wanted = List.of(WANTED.split(","));
+            films.forEach((name, film) -> {
+                if (WANTED.equals("all") || wanted.contains(name))
+                    film.accept(context, server);
+            });
         }
     }
 
-    private static void machines(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, ENGINE, new Vec3(-0.9, 1.25, 2.1), new Vec3(0.15, 0.45, 0.5));
+    private static void engine(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, ENGINE, new Vec3(-0.7, 1.15, 1.75), new Vec3(0.2, 0.4, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_RECEIVER);
             holder(s.overworld(), ENGINE.east()).fill(80, false);
@@ -98,16 +104,20 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
         film(context, server, "engine", 80, (level, tick) -> {
         });
+    }
 
-        look(context, server, BASIN, new Vec3(-0.9, 2.1, 3.1), new Vec3(0.5, 1.35, 0.5));
+    private static void decompressor(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, BASIN, new Vec3(-0.6, 2.0, 2.75), new Vec3(0.5, 1.35, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), BASIN, block("create:basin"));
             ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
             put(s.overworld(), BASIN.above(2), PressureMachines.DECOMPRESSOR);
         });
         film(context, server, "decompressor", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(10, false));
+    }
 
-        look(context, server, BURNER, new Vec3(-0.3, 2.2, 2.7), new Vec3(0.5, 1.15, 0.5));
+    private static void condenser(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, BURNER, new Vec3(-0.1, 2.1, 2.2), new Vec3(0.5, 1.2, 0.5));
         server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(BURNER, block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
                 HeatLevel.KINDLED));
@@ -120,8 +130,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** A pump at 64 RPM, and one that goes from 32 to 256 RPM while it and its line ice over. */
-    private static void lines(ClientGameTestContext context, TestServerContext server) {
+    /** At 64 RPM. */
+    private static void pump(ClientGameTestContext context, TestServerContext server) {
         look(context, server, PUMP, new Vec3(-0.3, 1.35, 2.2), new Vec3(0.5, 0.5, 0.5));
         server.runOnServer(s -> {
             pump(s.overworld(), PUMP, PUMP.east(3), 64);
@@ -130,8 +140,11 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         context.waitTicks(80);
         film(context, server, "pump", 80, (level, tick) -> {
         });
+    }
 
-        look(context, server, ICING, new Vec3(0.7, 1.9, 3.3), new Vec3(1, 1, 0.5));
+    /** Its pump goes from 32 to 256 RPM while both ice over. */
+    private static void line(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, ICING, new Vec3(0.9, 1.6, 2.9), new Vec3(1, 0.95, 0.5));
         server.runOnServer(s -> {
             pump(s.overworld(), ICING, ICING.offset(2, 3, 0), 0);
             lines(s.overworld(), ICING.east(), ICING.east(2), ICING.offset(2, 1, 0), ICING.offset(2, 2, 0));
@@ -140,21 +153,29 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             if (tick % EACH_SPEED == 0 && tick / EACH_SPEED < SPEEDS.length)
                 motor(level, ICING).generatedSpeed.setValue(SPEEDS[tick / EACH_SPEED]);
         });
+        int frost = server.computeOnServer(s -> s.overworld().getBlockState(ICING.east()).getValue(Frost.LEVEL));
+        if (frost != Frost.THICKEST)
+            throw new AssertionError("the line iced over by the end of its film: " + frost);
     }
 
-    private static void holders(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, LUNG, new Vec3(-0.15, 1.05, 1.9), new Vec3(0.5, 0.5, 0.5));
+    private static void lung(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, LUNG, new Vec3(-0.1, 1.3, 1.95), new Vec3(0.5, 0.6, 0.5));
         server.runOnServer(s -> put(s.overworld(), LUNG, PressureBlocks.VOID_LUNG));
         fills(context, server, "lung", LUNG);
+    }
 
-        look(context, server, TANK, new Vec3(-0.3, 1.9, 4.3), new Vec3(1, 0.95, 1));
+    private static void receiver(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, TANK, new Vec3(0, 1.7, 3.8), new Vec3(1, 0.95, 1));
         server.runOnServer(s -> {
             for (BlockPos part : BlockPos.betweenClosed(TANK, TANK.offset(1, 1, 1)))
                 put(s.overworld(), part, PressureBlocks.VACUUM_RECEIVER);
         });
         fills(context, server, "receiver", TANK);
+    }
 
-        look(context, server, CHAMBER, new Vec3(-0.5, 1.9, 3), new Vec3(0.5, 1, 0.5));
+    /** Two high, its crystal growing 20 times as fast as it does. */
+    private static void chamber(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, CHAMBER, new Vec3(-0.4, 1.8, 2.5), new Vec3(0.5, 1, 0.5));
         server.runOnServer(s -> {
             for (BlockPos layer : List.of(CHAMBER, CHAMBER.above()))
                 s.overworld().setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
@@ -225,7 +246,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     private static void lines(ServerLevel level, BlockPos... at) {
         for (BlockPos line : at)
-            put(level, line, PressureBlocks.VACUUM_LINE);
+            level.setBlockAndUpdate(line, Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), level, line));
     }
 
     private static PressureHolder holder(ServerLevel level, BlockPos at) {
