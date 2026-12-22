@@ -158,7 +158,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   below or above (`FrustumMistMixin`, and `ViewportMistMixin` for Sodium). It starts 16 blocks from the hills, so all of it
   is there again before one is through. Not drawn does not mean not there: the server runs as before.
 - **Sight** (`DepthLight`) is 170 blocks in the Shallows, 110 in the Lightless and 200 in the Event Horizon. In the Lightless
-  it goes down to 82 and up again every 11 seconds. Grey specks hang in the air, so that one sees how fast one sinks.
+  it goes down to 82 and up again every 11 seconds. Grey specks hang in the air, so that one sees how fast one sinks. In
+  the Event Horizon they stream down to the hole, faster the deeper it is.
 - **Sound.** The End's music fades out on the way down. Each depth has a loop and some far-off noises of its own
   (`ambient.the_*` in `sounds.json`), made of vanilla sounds played lower.
 - **Pressure** (`Strain`). From -64 down the void presses on every moving contraption. It groans, and now and then one block creaks
@@ -176,6 +177,9 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
 - A **Knell** is their large, rare kin, about 5 blocks wide. It comes with 4 to 7 Driftbells, and those near it keep
   close to it. Its arms hang 11 blocks down and sting for 4 damage. It has 60 health, never flees, and tolls now and
   then, a bell heard far off.
+- **Shoals** of tiny silver fish swim in the Shallows, up to three near a player, 26 fish each. The whole shoal bolts from
+  who comes within 9 blocks. They are particles, so only the client knows of them (`SmallLife`, `Shoal`). Fewer particles
+  in the options means fewer fish, and Minimal none.
 - The **False Light** hunts in the Lightless (`FalseLight.Mood`), behind a lamp like those on the Lost Rigs that lights
   nothing round it. It comes closer while its prey looks away. After 10 seconds within 44 blocks its lamp goes out and its
   heart beats, for at least 3 and a half seconds. Then the lamp burns again right before the prey's eyes, and it bites: 10

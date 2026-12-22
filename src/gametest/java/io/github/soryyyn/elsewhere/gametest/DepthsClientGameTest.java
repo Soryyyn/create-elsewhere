@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.life.Shoal;
+import io.github.soryyyn.elsewhere.client.depths.life.SmallLife;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
 import io.github.soryyyn.elsewhere.depths.life.Driftbell;
@@ -152,6 +154,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         behindTheMist(context, server, ruins);
         life(context, server, ruins, rig);
         bells(context, server, ruins);
+        shoal(context, server, ruins);
         hunt(context, server, rig);
         for (Depth depth : Depth.values())
             check(server.computeOnServer(s -> s.getLevel(Level.END).getBiome(at(ruins, depth.top - 20))
@@ -235,6 +238,29 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> under.hasEffect(MobEffects.SLOWNESS)), "and stings with the arms far under it");
         stand(context, server, large.offset(-14, -4, -14), -45, -6, "5_knell");
         server.runCommand("gamerule spawn_mobs true");
+    }
+
+    private void shoal(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+        // Arrange
+        BlockPos place = at(ruins, -60).offset(-30, 0, 20);
+        put(server, place, 0);
+        context.waitTicks(20);
+        Shoal shoal = context.computeOnClient(mc -> new Shoal(mc.gameRenderer.mainCamera().position().add(0, 0, 16), new Vec3(1, 0, 0)));
+        context.runOnClient(mc -> SmallLife.gather(shoal, 12, mc.level.getRandom()));
+        context.waitTicks(10);
+
+        // Act
+        Vec3 calm = shoal.middle();
+        put(server, BlockPos.containing(calm).offset(0, -1, -5), 0);
+        context.waitTicks(30);
+
+        // Assert
+        double flight = shoal.middle().distanceTo(calm);
+        check(flight > 2 * 30 * Shoal.SPEED, "a shoal bolts from who comes near, much farther than it would swim: " + flight + " blocks");
+    }
+
+    private static void put(TestServerContext server, BlockPos at, float yaw) {
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(Level.END), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), yaw, 0, true));
     }
 
     private static Mob still(ServerLevel end, BlockPos at) {
