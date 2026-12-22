@@ -129,20 +129,24 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).
 - **Nothing of it shows from the End.** Islands keep at least 7 blocks of End stone over all that hangs below them, nothing hangs
   near their edges but Littorite, and all of it lies in the first bank of mist or under it (`Underside`).
-- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss and its strands, Plumbvines, Driftsilver Ore and
-  Plumbwoods that grow downwards, more than half of them dead and bare. A few Plumbglobes light them. Islets drift below. Now and then up
-  to three **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
-- **The Lightless.** Rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split ones is a
-  **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang from the
-  islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone once turned,
-  bucket by bucket.
+- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss and its strands,
+  Plumbvines, Driftsilver Ore and Plumbwoods. A few Plumbglobes light them. Islets drift below. Now and then up to three
+  **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
+- **Plumbwoods** (`Plumbwoods`) grow down from the stone, straight as a plumb line, and their crowns open below like
+  bells, some with a Plumbglobe for a clapper. Small ones grow all over the undersides, one in four of them bare. The old
+  ones stand in groves and reach far down.
+- **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
+  (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
+  ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
+  from the islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone
+  once turned, bucket by bucket.
 - **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
   Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
   the Event Horizon.
-- **The Event Horizon.** Rocks of Tidestone, and Hadalite grows out of some of them. In about two of three cells of 176
-  blocks float **ruins** (`Ruins`): a tower, the bridge that led to its door, a gate at the bridge's other end and a hall
-  beside them. They broke apart and drifted, but all still face the same way. Hadalite grows through them, and a few lamps
-  still burn.
+- **The Event Horizon.** Rocks of Tidestone that come apart downwards, all bent the same way, and Hadalite grows out of
+  some of them. In about two of three cells of 176 blocks float **ruins** (`Ruins`): a tower, the bridge that led to its
+  door, a gate at the bridge's other end and a hall beside them. They broke apart and drifted, but all still face the
+  same way. Hadalite grows through them, and a few lamps still burn.
 - **The sky** (`VoidSky`, `void_sky.fsh`). Some stars show round the Shallows, none in the Lightless. Under the last mist
   there is a whirl of stars all round, with a black hole straight down.
 - **Mist** (`VoidMist`, `void_mist.vsh`) lies in three banks: round the feet of the islands, and where the Lightless and the

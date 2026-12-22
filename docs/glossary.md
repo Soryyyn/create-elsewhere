@@ -29,7 +29,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Mooring Iron     | What the great chains are made of that hang from the islands.                                                                                                                          |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Phaser           | A lost machine that turns the blocks in front of it into ghosts, which anything walks through until it stops.                                                                          |
-| Plumbwood        | A tree that grows down from an island. Plumbvines and Plumbglobes hang from it too.                                                                                                    |
+| Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
 | Pressure Wind    | A weather of the End: gusts that throw who does not crouch, and make gondolas swing.                                                                                                   |
 | Resonator        | A lost machine that shakes one kind of block loose: the one whose note is its RPM.                                                                                                     |
 | Sampling Syringe | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                                                               |
