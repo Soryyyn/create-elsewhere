@@ -8,8 +8,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 
 /**
- * Exposes the Cloning Chamber's Unstable Matter, a
- * Condenser's and a Crystallization Chamber's slots and water, and a Bell Jar's pearls and Unstable Matter to Fabric Transfer users (Create Fly itself finds the slots through the blocks' inventory providers).
+ * Exposes the Cloning Chamber's Unstable Matter, and a Condenser's and a Crystallization Chamber's slots and water, to
+ * Fabric Transfer users (Create Fly itself finds the slots through the blocks' inventory providers).
  */
 public final class ElsewhereTransfers {
     private ElsewhereTransfers() {
@@ -27,8 +27,5 @@ public final class ElsewhereTransfers {
             ContainerStorage.of(chamber.hold(), side == null ? Direction.UP : side), PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> FluidInventoryStorage.of(chamber.water(), side),
             PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY);
-        ItemStorage.SIDED.registerForBlockEntity((jar, side) ->
-            ContainerStorage.of(jar.pearls(), side == null ? Direction.UP : side), PressureMachines.BELL_JAR_ENTITY);
-        FluidStorage.SIDED.registerForBlockEntity((jar, side) -> FluidInventoryStorage.of(jar.matter(), side), PressureMachines.BELL_JAR_ENTITY);
     }
 }

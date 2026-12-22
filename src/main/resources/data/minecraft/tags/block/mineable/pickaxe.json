@@ -29,6 +29,6 @@
     "create_elsewhere:pelagite_cluster",
     "create_elsewhere:littorite_block",
     "create_elsewhere:littorite_cluster",
-    "create_elsewhere:bell_jar"
+    "create_elsewhere:decompressor"
   ]
 }

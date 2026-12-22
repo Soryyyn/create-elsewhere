@@ -1,0 +1,642 @@
+"""Writes the models, textures, blockstates and item models of the pressure machines: few boxes, their detail painted
+(painted.py). Run: python3 -I tools/pressure_models.py [--force]
+
+A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
+states: lines and pumps with four levels of frost, a cracked lung, a glowing coil. A sheet that is there is kept (it may have been
+repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
+
+Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
+them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
+condenser's lid, the Decompressor's hood, and every needle (needle_<size>.json, straight up on the north side at z 0,
+its pivot in the block's middle)."""
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from png_write import png  # noqa: E402
+from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+
+ID = 'create_elsewhere'
+ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
+PARTICLE = 'create:block/industrial_iron_block'
+FORCE = '--force' in sys.argv
+VOID = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
+STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
+LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
+RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
+FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
+"""For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
+HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
+MIDDLE[id(VOID)], MIDDLE[id(LEATHER)] = 2, 3
+UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
+SIDES = ('north', 'east', 'south', 'west')
+
+
+class Sheet:
+    """The texture sheet of a machine, and the models that wear it."""
+
+    def __init__(self, machine):
+        self.machine, self.pictures, self.models = machine, [], {}
+
+    def model(self, name):
+        out = Model()
+        out.pictures = self.pictures
+        self.models[name] = out
+        return out
+
+    def write(self, **twins):
+        """Every model, the sheet, and for each twin a sheet changed by twin(picture, frame) or, given a pair, so many
+        frames of it, 3 ticks each or as many as its fourth place says. models/<name>_<twin>.json are the models wearing a
+        twin, for the names in its third place."""
+        self.spots, self.size, rows = pack(self.pictures)
+        save(self.machine, rows)
+        for name, model in self.models.items():
+            self.put(name, model, f'{ID}:block/{self.machine}')
+        for twin, (change, frames, names, *ticks) in twins.items():
+            sheet = []
+            for frame in range(frames):
+                pictures = [change(as_pic(picture), frame).rows for picture in self.pictures]
+                page = [[CLEAR] * self.size for _ in range(self.size)]
+                for i, (x, y) in self.spots.items():
+                    for dy, row in enumerate(pictures[i]):
+                        page[y + dy][x:x + len(row)] = row
+                sheet += page
+            save(f'{self.machine}_{twin}', sheet, frames > 1 and (ticks or [3])[0])
+            for name in names:
+                write(f'models/block/{self.machine}/{name}_{twin}.json', {
+                    'parent': f'{ID}:block/{self.machine}/{name}', 'textures': {'all': f'{ID}:block/{self.machine}_{twin}'}})
+
+    def put(self, name, model, texture):
+        k, elements = 16 / self.size, []
+        for element in model.elements:
+            faces = {}
+            for side, face in element['faces'].items():
+                (x, y), (w, h) = self.spots[face['pic']], face['size']
+                faces[side] = {'uv': [round(v, 4) for v in (x * k, y * k, (x + w) * k, (y + h) * k)], 'texture': '#all'}
+                low, high = element['from'], element['to']
+                flush = {'down': low[1] == 0, 'up': high[1] == 16, 'north': low[2] == 0, 'south': high[2] == 16, 'west': low[0] == 0, 'east': high[0] == 16}
+                if model.culled and flush[side] and 'rotation' not in element:
+                    faces[side]['cullface'] = side
+            elements.append({**element, 'from': [round(v, 3) for v in element['from']], 'to': [round(v, 3) for v in element['to']], 'faces': faces})
+        write(f'models/block/{self.machine}/{name}.json', {
+            'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture}, 'elements': elements})
+
+
+Model.culled = False
+
+
+def as_pic(rows):
+    out = Pic(len(rows[0]), len(rows))
+    out.rows = [list(row) for row in rows]
+    return out
+
+
+def write(path, data):
+    path = os.path.join(ASSETS, path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=2)
+        f.write('\n')
+
+
+def save(name, rows, ticks=0):
+    path = os.path.join(ASSETS, 'textures', 'block', name + '.png')
+    if os.path.exists(path) and not FORCE:
+        print('kept', name)
+        return
+    png(path, rows)
+    if ticks:
+        write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': ticks, 'interpolate': True}})
+    print('wrote', name, f'{len(rows[0])}x{len(rows)}')
+
+
+def item(machine, *parts):
+    models = [{'type': 'minecraft:model', 'model': f'{ID}:block/{part}'} for part in parts]
+    write(f'items/{machine}.json', {'model': models[0] if len(models) == 1 else {'type': 'minecraft:composite', 'models': models}})
+
+
+def variants(machine, states):
+    write(f'blockstates/{machine}.json', {'variants': {
+        key: {'model': f'{ID}:block/{machine}/{model}', **turn} for key, (model, turn) in states.items()}})
+
+
+def lid(size, ramp=IRON, bolts=True, panel=3):
+    """A plate seen from above: a raised edge, bolts in its corners and a sunk panel."""
+    out = Pic(size, size, ramp, round=False, seed=size).edge()
+    if size > 8 and panel:
+        out.inset(panel)
+    return out.corners(1) if bolts and size > 6 else out
+
+
+def trim(w, h, ramp=IRON, bolts=0):
+    """The side of a plate: lit above, dark below, with a bolt every so many pixels."""
+    out = Pic(w, h, ramp, round=False, seed=w).edge(lit=3)
+    if bolts and h > 2:
+        for x in range(bolts // 2, w, bolts):
+            out.bolt(x, h // 2)
+    return out
+
+
+def mouth(w, hole, ramp=IRON):
+    """The open end of a pipe: a raised edge, bolts and a dark hole."""
+    out = Pic(w, w, ramp, round=False).edge().corners(1, STEEL)
+    a = (w - hole) // 2
+    return out.rect(a, a, w - a, w - a, HOLE).rect(a, a, w - a, a + 1, 0x08080A)
+
+
+def matter(w, h, frame=0, frames=8, streaks=2):
+    """Unstable Matter behind glass: near-black violet clouds that drift, and streaks of colour."""
+    out, turn = Pic(w, h, VOID, 2, round=False, seed=3), 2 * math.pi * frame / frames
+    for y in range(h):
+        for x in range(w):
+            out.tone(x, y, round(1.6 * math.sin(x * 0.7 + y * 0.4 + turn) + 1.2 * math.cos(y * 0.9 - x * 0.3 - turn)))
+    for i in range(streaks):
+        for k in range(2):
+            out.put((i * 5 + 1 + frame + k) % w, (i + frame // 3) % h, STREAK[(i + frame // 4) % 4])
+    return out
+
+
+def rime(level, *bare):
+    """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
+    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
+    shows, on_bare, lies = FROST[level]
+
+    def patch(x, y):
+        """Noise that changes over three pixels, so frost comes in patches and not in specks."""
+        i, j, u, v = x // 3, y // 3, x % 3 / 3, y % 3 / 3
+        low = noise(i, j, 31) * (1 - u) + noise(i + 1, j, 31) * u
+        return low * (1 - v) + (noise(i, j + 1, 31) * (1 - u) + noise(i + 1, j + 1, 31) * u) * v
+
+    def frosted(pic, _frame):
+        out, dusted = pic.copy(), any(pic.rows == other.rows for other in bare)
+        shades = [sum(px[:3]) for row in pic.rows for px in row if px[3]]
+        low, high = min(shades, default=0), max(shades, default=1)
+        for y, row in enumerate(pic.rows):
+            for x, px in enumerate(row):
+                if not px[3] or px[:3] in (rgb(HOLE), rgb(0x08080A)):
+                    continue
+                light = (sum(px[:3]) - low) / max(1, high - low)
+                grown = patch(x, y) * 0.8 + noise(x, y, 7) * 0.2 + (light - 0.5) * 0.5
+                if grown < (on_bare if dusted else shows):
+                    continue
+                ice = rgb(RIME[max(0, min(6, int(2 + light * 3 + noise(x, y, 3) * 1.4)))])
+                thick = lies if dusted else min(0.94, lies + min(0.35, (grown - shows) * 1.4))
+                out.rows[y][x] = tuple(round(c * (1 - thick) + i * thick) for c, i in zip(px[:3], ice)) + (px[3],)
+        return out
+    return frosted
+
+
+def frosts(models, *bare):
+    """The twins of a sheet for every level of frost, worn by those models."""
+    return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
+
+
+def drips(w, *each):
+    """Icicles, each (left, wide, long), that hang from the picture's upper edge: a dark root, a lit left edge, a white tip."""
+    out = Pic(w, max(long for _, _, long in each))
+    for left, wide, long in each:
+        for y in range(long):
+            tip = y == long - 1
+            for x in range(1 if tip or y == long - 2 and long > 3 else wide):
+                out.put(left + x, y, RIME[6 if tip else (3 if y else 2) + (wide > 1 and x == 0)])
+    return out
+
+
+HANGS = {2: ([(2, 1, 3), (3, 1, 1), (6, 1, 2)], [(1, 1, 1), (4, 1, 3)]),
+         3: ([(0, 1, 2), (2, 2, 4), (5, 1, 1), (6, 1, 3)], [(1, 1, 3), (2, 1, 1), (4, 2, 4), (7, 1, 2)]),
+         4: ([(0, 1, 3), (1, 2, 5), (4, 1, 2), (5, 1, 4), (7, 1, 3)], [(0, 2, 4), (2, 1, 2), (3, 1, 5), (5, 2, 4), (7, 1, 1)])}
+"""The icicles along half a block of line at each level of frost that has some, for one side of it and for the other."""
+
+
+def icicles():
+    """What hangs from a line that lies north, and from a pump's barrel, both sides of its wheel. Two of each for a line,
+    so that a long one does not repeat."""
+    sheet = Sheet('icicles')
+
+    def pair(model, x, y, z, *pics):
+        for at, pic in zip((x, 16 - x), pics):
+            model.box((at, y - pic.h, z), (at, y, z + pic.w), west=pic, east=pic.mirrored())
+
+    def short(each, start):
+        """Half of a line's icicles, for one end of the barrel."""
+        return drips(4, *[(left - start, wide, min(4, long)) for left, wide, long in each if start <= left <= start + 4 - wide])
+
+    for level, (one, other) in HANGS.items():
+        one, other = drips(8, *one), drips(8, *other)
+        pair(sheet.model(f'line_{level}_a'), 5.1, 5, 0, one, other)
+        pair(sheet.model(f'line_{level}_b'), 5.1, 5, 0, other, one)
+        if level > 2:
+            barrel = sheet.model(f'pump_{level}')
+            pair(barrel, 3.1, 3, 2, short(HANGS[level][0], 0), short(HANGS[level][1], 4))
+            pair(barrel, 3.1, 3, 10, short(HANGS[level][1], 0), short(HANGS[level][0], 4))
+    sheet.write()
+
+
+def cracked(pic, _frame):
+    """The lung's shell with cracks running in from its corners, and its gauge's glass broken from one spot."""
+    if (pic.w, pic.h) == SHELL:
+        for x, y in ((0, 5), (1, 4), (1, 3), (10, 1), (10, 2), (11, 3)):
+            pic.put(x, y, 0x08080A)
+        for x, y in ((0, 6), (1, 5), (11, 4)):
+            pic.put(x, y, STEEL[6])
+    elif pic.rows == dial(8).rows:
+        for x, y in ((6, 1), (5, 2), (4, 3), (3, 2), (2, 2), (5, 4), (6, 5)):
+            pic.put(x, y, 0x2A2A30)
+        for x, y in ((5, 3), (4, 2), (3, 3)):
+            pic.put(x, y, 0xFFFFFF)
+    return pic
+
+
+def shackle(model, y, wide=6, high=3):
+    """A lifting eye: one box with a painted hole."""
+    eye = Pic(wide, high, STEEL, 5, round=False).edge(STEEL).rect(2, 1, wide - 2, high, CLEAR)
+    edge = Pic(2, high, STEEL, 3, round=False)
+    return model.box((8 - wide / 2, y, 7), (8 + wide / 2, y + high, 9), None, Pic(wide, 2, STEEL, 6, round=False), north=eye, south=eye, east=edge, west=edge)
+
+
+def gauge(model, size, y, front):
+    """A gauge on every side, without needles: two boxes right through the machine."""
+    half, rim = size / 2 - 0.02, Pic(16, size, STEEL, 3, round=False)
+    face, side = dial(size), {'east': rim, 'west': rim}
+    model.box((8 - half, y - half, front), (8 + half, y + half, 16 - front), None, rim.turned(), rim.turned(), north=face, south=face, **side)
+    return model.box((front, y - half + 0.02, 8 - half), (16 - front, y + half - 0.02, 8 + half), None, rim, rim, east=face, west=face, north=rim, south=rim)
+
+
+def hand(size):
+    """A needle straight up from the middle of a gauge so big."""
+    reach = math.ceil(size / 2 - 1)
+    pic = Pic(1, reach).rect(0, 0, 1, reach, NEEDLE)
+    if size > 6:
+        pic.put(0, reach - 1, STEEL[0])
+    return pic, (7.5, 7.5, -0.06), (8.5, 7.5 + size / 2 - 1, -0.06)
+
+
+NEEDLES = {8: 'needle_8', 12: 'needle_12'}
+SHELL = (12, 8)
+
+
+def gauges():
+    sheet = Sheet('pressure_gauge')
+    for size, name in NEEDLES.items():
+        pic, low, high = hand(size)
+        sheet.model(name).box(low, high, north=pic)
+    half = 6 - 0.02
+    sheet.model('dial_12').box((8 - half, 8 - half, 0), (8 + half, 8 + half, 1), Pic(1, 12, STEEL, 3, round=False), Pic(12, 1, STEEL, 5, round=False),
+                               Pic(12, 1, STEEL, 2, round=False), north=dial(12))
+    for name, (y, front) in GAUGES.items():
+        at_rest = sheet.model(f'rest_{name}')
+        pic, low, high = hand(8)
+        for quarter in range(4):
+            one = Model()
+            one.pictures = sheet.pictures
+            one.box((low[0], low[1] + y - 8, front - 0.05), (high[0], high[1] + y - 8, front - 0.05), turn=-120, axis='z', middle=(8, y, front), north=pic)
+            at_rest.elements.append(turned(one.elements[0], quarter))
+    sheet.write()
+
+
+GAUGES = {'void_lung': (7, 1.5), 'condenser': (4, 0.5), 'vacuum_receiver': (8, 0), 'decompressor': (8.5, 0.5)}
+"""Where each machine's gauges are: their middle's height and how deep in from the block's side, as GaugeNeedles has it."""
+
+
+def lung():
+    sheet = Sheet('void_lung')
+    out = sheet.model('body')
+    out.square(1, 0, 3, trim(14, 3, STEEL), lid(14, STEEL, panel=0), lid(14, STEEL))
+    out.square(2, 3, 11, Pic(*SHELL, IRON, 6), lid(12, panel=0))
+    out.square(4, 11, 13, Pic(8, 2, IRON, 6).hoop(0), lid(8))
+    gauge(shackle(out, 13), 8, *GAUGES['void_lung'])
+    sheet.write(cracked=(cracked, 1, ['body']))
+    variants('void_lung', {'strained=false': ('body', {}), 'strained=true': ('body_cracked', {})})
+    item('void_lung', 'void_lung/body', 'pressure_gauge/rest_void_lung')
+
+
+def blend(ramp, value):
+    """A shade between two of a ramp, so that heat swells and never jumps."""
+    value = max(0, min(len(ramp) - 1.001, value))
+    return tuple(round(a * (1 - value % 1) + b * (value % 1)) for a, b in zip(rgb(ramp[int(value)]), rgb(ramp[int(value) + 1]))) + (255,)
+
+
+def coil(w, turns):
+    """Copper pipe wound round and round, seen from the side: three pixels a turn and a dark gap."""
+    out = Pic(w, turns * 3, COPPER)
+    for y in range(turns * 3):
+        for x in range(w):
+            out.tone(x, y, Pic.bend(x, w) + (3, 0, -4)[y % 3])
+    return out
+
+
+def rings(w):
+    """The same coil seen from above: the pipe goes round and round towards the middle."""
+    out = Pic(w, w, COPPER, round=False)
+    for y in range(w):
+        for x in range(w):
+            out.tone(x, y, (3, 0, -4)[min(x, y, w - 1 - x, w - 1 - y) % 3] - (x + y > w))
+    return out
+
+
+def condenser():
+    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut."""
+    sheet = Sheet('condenser')
+    body = sheet.model('body')
+    body.square(1, 0, 8, Pic(14, 8, IRON, 6).hoop(0).hoop(6), lid(14, bolts=False, panel=0), lid(14))
+    gauge(body, 8, *GAUGES['condenser'])
+    body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
+    winding = sheet.model('coil')
+    winding.square(2, 8, 14, coil(12, 2), rings(12))
+    winding.square(5, 14, 15, trim(6, 1, COPPER), lid(6, COPPER, bolts=False, panel=0))
+
+    def glowing(pic, frame):
+        """Red-hot, the hottest at the pot. A slow swell climbs the sides and goes on over the top to the lid."""
+        def swell(late):
+            return math.sin(2 * math.pi * (frame / 16 - late))
+        for y in range(pic.h):
+            for x in range(pic.w):
+                ring = min(x, y, pic.w - 1 - x, pic.h - 1 - y)
+                if (pic.w, pic.h) == (12, 6):
+                    far, pipe = 5 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
+                elif (pic.w, pic.h) == (12, 12):
+                    far, pipe = 6 + ring, (0.63, 0, -1.7)[ring % 3]
+                elif pic.w == 6 and pic.h in (1, 6):
+                    pic.put(x, y, blend(HOT, 1.1 + 0.35 * swell(0.5) + (0.5 if x == 0 or y == 0 else 0)))
+                    continue
+                else:
+                    return pic
+                pic.put(x, y, blend(HOT, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
+        return pic
+    sheet.write(cooking=(glowing, 16, [], 6))
+    hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
+    hot['textures']['all'] = f'{ID}:block/condenser_cooking'
+    for element in hot['elements']:
+        element['light_emission'] = 13
+    write('models/block/condenser/coil_cooking.json', hot)
+    parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
+    parts += [{'when': {'cooking': state}, 'apply': {'model': f'{ID}:block/condenser/{name}'}} for state, name in (('false', 'coil'), ('true', 'coil_cooking'))]
+    write('blockstates/condenser.json', {'multipart': parts})
+    item('condenser', 'condenser/body', 'condenser/coil', 'pressure_gauge/rest_condenser')
+
+
+def chamber():
+    caps, panes = Sheet('crystallization_chamber'), Sheet('crystallization_chamber_glass')
+    shapes = {'single': (True, True), 'bottom': (True, False), 'middle': (False, False), 'top': (False, True)}
+    for name, (foot, head) in shapes.items():
+        low, high = (3 if foot else 0), (13 if head else 16)
+        pane = glass(14, high - low, edge=False)
+        for x in (0, 4, 9, 13):
+            pane.rect(x, 0, x + 1, high - low, STEEL[5 if x < 13 else 3])
+        for x in range(14):
+            pane.put(x, high - 9, STEEL[6]).put(x, high - 8, STEEL[2])
+        panes.model(name).planes(1, low, high, pane)
+        if foot or head:
+            iron = caps.model(name)
+            iron.culled = True
+            if foot:
+                iron.square(0, 0, 3, trim(16, 3), lid(16), lid(16))
+            if head:
+                iron.square(0, 13, 16, trim(16, 3), lid(16), lid(16))
+    caps.write()
+    panes.write()
+    parts = []
+    for name, (foot, head) in shapes.items():
+        when = {'storey': '0' if foot else '1|2|3|4', 'top': str(head).lower()}
+        parts.append({'when': when, 'apply': {'model': f'{ID}:block/crystallization_chamber_glass/{name}'}})
+        if foot or head:
+            parts.append({'when': when, 'apply': {'model': f'{ID}:block/crystallization_chamber/{name}'}})
+    write('blockstates/crystallization_chamber.json', {'multipart': parts})
+    item('crystallization_chamber', 'crystallization_chamber/single', 'crystallization_chamber_glass/single')
+
+
+SHAPES = {'single': 'nesw', 'north_west': 'nw', 'north': 'n', 'north_east': 'ne', 'east': 'e', 'south_east': 'se',
+          'south': 's', 'south_west': 'sw', 'west': 'w', 'middle': ''}
+"""Which sides of its tank a block of a receiver is on, by VacuumReceiverBlock.Shape's names."""
+LAYERS = {'whole': (True, True), 'top': (True, False), 'middle': (False, False), 'bottom': (False, True)}
+
+
+def receiver():
+    """A receiver on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
+    sheet = Sheet('vacuum_receiver')
+    wall = Pic(16, 16, IRON, 5, round=False, seed=6)
+    for y in range(16):
+        wall.tone(0, y, 1).tone(15, y, -2)
+    wall.ribs(4, start=1)
+    band = trim(16, 2, STEEL)
+    states = {}
+    for shape, sides in SHAPES.items():
+        whole = Pic(48, 48, IRON, round=False, seed=9).edge().inset(3).corners(1)
+        n, e, s, w = (side in sides for side in 'nesw')
+
+        def crop(low, high):
+            """That stretch of a cap 48 across: its edge, where the tank ends, or its plain middle."""
+            return (0, 8) if low else (16, 24), (40, 48) if high else (24, 32)
+        cap = Pic(16, 16)
+        for i, x in enumerate(crop(w, e)):
+            for j, y in enumerate(crop(n, s)):
+                cap.paste(whole.copy(x[0], y[0], 8, 8), 8 * i, 8 * j)
+        outer = [side for side, on in (('north', n), ('east', e), ('south', s), ('west', w)) if on]
+        for layer, (top, bottom) in LAYERS.items():
+            out = sheet.model(f'{shape}_{layer}')
+            out.culled = True
+            low, high = (2 if bottom else 0), (14 if top else 16)
+            a, b = (1 if w else 0, low, 1 if n else 0), (15 if e else 16, high, 15 if s else 16)
+            if outer:
+                faces = {side: wall.copy(int(a[0 if side in ('north', 'south') else 2]), 16 - high, int(b[0 if side in ('north', 'south') else 2] - a[0 if side in ('north', 'south') else 2]), high - low) for side in outer}
+                out.box(a, b, **faces)
+            for on, y in ((bottom, 0), (top, 14)):
+                if on:
+                    out.box((0, y, 0), (16, y + 2, 16), None, cap, cap, **{side: band for side in outer})
+            if shape == 'single' and layer == 'whole':
+                gauge(out, 8, *GAUGES['vacuum_receiver'])
+            states[f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}'] = (f'{shape}_{layer}', {})
+    sheet.write()
+    variants('vacuum_receiver', states)
+    item('vacuum_receiver', 'vacuum_receiver/single_whole', 'pressure_gauge/rest_vacuum_receiver')
+
+
+def wheel(out, low, high):
+    """A cogwheel round y: a solid eight-sided disc of two crossing squares, and eight teeth of four long bars through it."""
+    t = int(high - low)
+    disc, rim = Pic(12, 12, STEEL, 3, round=False), Pic(12, t - 1, STEEL, 2, round=False)
+    disc.rect(1, 1, 11, 11, STEEL[2]).rect(3, 3, 9, 9, STEEL[3])
+    bar, tip = Pic(18, 3, STEEL, 4, round=False), Pic(3, t, STEEL, 4, round=False)
+    flank = Pic(18, t, STEEL, 2, round=False)
+    for x in range(18):
+        bar.tone(x, 0, 1).tone(x, 2, -1)
+    for x in range(3):
+        tip.tone(x, 0, 2).tone(x, t - 1, -2)
+    for i in range(2):
+        a, b, hair = 2, 14, 0.01 * i
+        out.box((a, low + 0.5 + hair, a), (b, high - 0.5 - hair, b), rim, disc, disc, turn=45 * i)
+    for i in range(4):
+        hair = 0.01 * i
+        out.box((6.5, low + hair, -1), (9.5, high - hair, 17), None, bar.turned(), bar.turned(), turn=45 * i - 45, north=tip, south=tip, east=flank, west=flank)
+    return out
+
+
+def along_z(element):
+    """An upright element laid down: its top to the north."""
+    def point(p):
+        return [p[0], p[2], 16 - p[1]]
+    a, b = point(element['from']), point(element['to'])
+    to = {'up': 'north', 'north': 'down', 'down': 'south', 'south': 'up', 'east': 'east', 'west': 'west'}
+    quarter = {'east': 90, 'west': 270, 'south': 180, 'north': 0, 'up': 180, 'down': 0}
+    out = {'from': [min(p) for p in zip(a, b)], 'to': [max(p) for p in zip(a, b)],
+           'faces': {to[side]: dict(face, **({'rotation': quarter[side]} if quarter[side] else {})) for side, face in element['faces'].items()}}
+    if 'rotation' in element:
+        r = element['rotation']
+        out['rotation'] = {'axis': 'z', 'angle': -r['angle'], 'origin': point(r['origin'])}
+    return out
+
+
+def facing(element, side):
+    """An upright element as UPRIGHT turns it, for a part that is no blockstate's: its top to that side."""
+    def spun(faces, by):
+        return {name: {**face, 'rotation': (face.get('rotation', 0) + by.get(name, 0)) % 360} for name, face in faces.items()}
+    if side == 'up':
+        return element
+    if side == 'down':
+        def point(p):
+            return [p[0], 16 - p[1], 16 - p[2]]
+        a, b = point(element['from']), point(element['to'])
+        to = {'up': 'down', 'down': 'up', 'north': 'south', 'south': 'north', 'east': 'east', 'west': 'west'}
+        return {'from': [min(p) for p in zip(a, b)], 'to': [max(p) for p in zip(a, b)],
+                'faces': spun({to[name]: face for name, face in element['faces'].items()}, dict.fromkeys(SIDES, 180))}
+    quarter = SIDES.index(side)
+    out = turned(along_z(element), quarter)
+    return {**out, 'faces': spun(out['faces'], {'up': 90 * quarter, 'down': 360 - 90 * quarter})}
+
+
+def pump():
+    """Upright, the cog too, but for the cog's own model: that lies along z, as Create's shafts and cogs turn it."""
+    sheet = Sheet('vacuum_pump')
+    out = sheet.model('body')
+    out.square(5, 0, 16, Pic(6, 16, IRON, 6), mouth(6, 4), mouth(6, 4))
+    barrel = Pic(10, 12, IRON, 6).hoop(0).hoop(10).triangle(8)
+    out.square(3, 2, 14, barrel, lid(10, bolts=False, panel=0), lid(10, bolts=False, panel=0))
+    cog = wheel(sheet.model('cog'), 6.5, 9.5)
+    upright = sheet.model('cog_upright')
+    upright.elements = list(cog.elements)
+    sheet.write(**frosts(['body'], mouth(6, 4)))
+    path = os.path.join(ASSETS, 'models/block/vacuum_pump/cog.json')
+    laid = json.load(open(path))
+    laid['elements'] = [along_z(element) for element in laid['elements']]
+    write('models/block/vacuum_pump/cog.json', laid)
+    parts = [{'when': {'facing': side, 'frost': str(level)}, 'apply': {'model': f'{ID}:block/vacuum_pump/body' + (f'_frost_{level}' if level else ''), **turn}}
+             for side, turn in UPRIGHT.items() for level in (0, *FROST)]
+    parts += [{'when': {'facing': sides, 'frost': str(level)}, 'apply': {'model': f'{ID}:block/icicles/pump_{level}', **turn}}
+              for sides, turn in (('north|south', {}), ('east|west', {'y': 90})) for level in HANGS if level > 2]
+    write('blockstates/vacuum_pump.json', {'multipart': parts})
+    item('vacuum_pump', 'vacuum_pump/body', 'vacuum_pump/cog_upright')
+
+
+def line():
+    """A ribbed hose out to each open side, a steel joint where it bends or branches, and a flange where it meets a holder,
+    which VacuumLineModel puts on."""
+    sheet = Sheet('vacuum_line')
+    hose = Pic(6, 8, IRON, 5, round=False)
+    for y in range(8):
+        for x in range(6):
+            hose.tone(x, y, (3, -4)[y % 2] + (Pic.bend(x, 6) if y % 2 == 0 else 0))
+    sheet.model('arm').square(5, 8, 16, hose, mouth(6, 4))
+    joint = lid(8, STEEL)
+    sheet.model('joint').square(4, 4, 12, joint, joint, joint)
+    flange, edge = mouth(8, 4, STEEL), trim(8, 3, STEEL)
+    sheet.model('rim').square(4, 13, 16.02, edge, flange, flange)
+    both = sheet.model('item')
+    both.square(5, 3, 13, Pic(6, 10).paste(hose, 0, 0).paste(hose.copy(0, 0, 6, 2), 0, 8), None, None)
+    both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
+    sheet.write(**frosts(['arm', 'joint', 'rim'], edge, flange, mouth(6, 4)))
+    folder = os.path.join(ASSETS, 'models/block/vacuum_line')
+    for level in (0, *FROST):
+        name = f'_frost_{level}' if level else ''
+        rim = json.load(open(os.path.join(folder, f'rim{name}.json')))
+        for side in UPRIGHT:
+            own = {'parent': f'{ID}:block/vacuum_line/rim_{side}'} if level else {'elements': [facing(element, side) for element in rim['elements']]}
+            write(f'models/block/vacuum_line/rim_{side}{name}.json', {**rim, **own})
+        os.remove(os.path.join(folder, f'rim{name}.json'))
+    parts = []
+    for level in (0, *FROST):
+        def apply(when, model, turn):
+            parts.append({'when': {'AND': [when, {'frost': str(level)}]}, 'apply': {
+                'model': f'{ID}:block/vacuum_line/{model}' + (f'_frost_{level}' if level else ''), **turn}})
+        for side, turn in UPRIGHT.items():
+            apply({side: 'true'}, 'arm', turn)
+        pairs = (('north', 'south'), ('east', 'west'), ('up', 'down'))
+        for i, side in enumerate(SIDES if level in HANGS else ()):
+            parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
+                {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
+        apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
+    write('blockstates/vacuum_line.json', {'multipart': parts})
+    item('vacuum_line', 'vacuum_line/item')
+
+
+def engine():
+    """A cylinder on a plate that is bolted to the holder below it; the air pushes the head in, towards that holder."""
+    sheet = Sheet('atmospheric_engine')
+    out = sheet.model('body')
+    out.square(0, 0, 2, trim(16, 2, STEEL, 0), lid(16), lid(16))
+    bore = Pic(14, 14, STEEL, 5, round=False, seed=2).edge(STEEL).rect(1, 1, 13, 13, HOLE).rect(1, 1, 13, 2, 0x08080A)
+    for x, y in ((1, 1), (12, 1), (1, 12), (12, 12)):
+        bore.tone(x, y, 1, STEEL, 4)
+    drum = Pic(10, 9, IRON, 6).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
+    cut = Pic(2, 9, IRON, 4, round=False).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
+    for x in (1, 5, 8):
+        drum.bolt(x, 0, STEEL)
+    out.rounded(1, 2, 2, 11, drum, cut, bore)
+
+    crown = Pic(10, 10, STEEL, 5, round=False, seed=5).edge(STEEL)
+    crown.inset(2, -4).corners(2)
+    skirt, side = Pic(6, 7, STEEL, 5), Pic(2, 7, STEEL, 3, round=False)
+    for pic in (skirt, side):
+        for y in (2, 4):
+            for x in range(pic.w):
+                pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, 3)
+    sheet.model('head').rounded(3, 2, 8, 15, skirt, side, crown)
+    sheet.model('shaft').square(6, 8, 16, Pic(4, 8, STEEL, 4), lid(4, STEEL, bolts=False))
+
+    trail, thin = Pic(10, 5), Pic(2, 5)
+    runs = sheet.model('streaks')
+    runs.rounded(0.94, 2, 4, 9, trail.put(0, 0, RIME[0], 1), thin.put(0, 0, RIME[1], 1))
+
+    def rushing(pic, frame):
+        """Frost streaks that rush down the cylinder to the holder."""
+        if (pic.w, pic.h) not in ((10, 5), (2, 5)):
+            return pic
+        out = Pic(pic.w, pic.h)
+        for i in range(pic.w):
+            start = int(noise(i, 2, 11 + pic.w) * 8)
+            for k, shade in enumerate((6, 5, 4, 2)):
+                y = (start + frame - k) % 8
+                if y < pic.h and noise(i, 1, 5) > 0.2:
+                    out.put(i, y, RIME[shade], 255 - 45 * k)
+        return out
+    sheet.write(running=(rushing, 8, ['streaks']))
+    variants('atmospheric_engine', {f'facing={facing}': ('body', turn) for facing, turn in UPRIGHT.items()})
+    item('atmospheric_engine', 'atmospheric_engine/body', 'atmospheric_engine/head', 'atmospheric_engine/shaft')
+
+
+def decompressor():
+    """Create's press turned round: a hood that comes down on the Basin two blocks below and pulls."""
+    sheet = Sheet('decompressor')
+    body = sheet.model('body')
+    body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
+    body.square(1, 4, 13, Pic(14, 9, IRON, 6), None, lid(14, bolts=False, panel=0))
+    body.square(2, 2, 4, trim(12, 2, STEEL), None, mouth(12, 4, STEEL))
+    gauge(body, 8, *GAUGES['decompressor'])
+    window = Pic(14, 6, IRON, 6).hoop(4, STEEL).paste(Pic(8, 2, VOID, 1, round=False), 3, 1)
+    for x in range(3, 11):
+        window.tone(x, 0, -4).tone(x, 3, 3)
+    under = lid(14, STEEL, bolts=False, panel=0).rect(1, 1, 13, 13, HOLE)
+    hood = sheet.model('hood')
+    hood.square(1, -5, 1, window, lid(14, bolts=False, panel=0), under)
+    hood.square(4, 1, 2.5, trim(8, 2, STEEL), lid(8, STEEL, bolts=False, panel=0))
+    hood.square(6, 2, 14, Pic(4, 12, STEEL, 5))
+    seen = window.copy()
+    sheet.write(pulling=(lambda pic, frame: pic.paste(matter(8, 2, frame), 3, 1) if pic.rows == seen.rows else pic, 8, ['hood']))
+    variants('decompressor', {'': ('body', {})})
+    item('decompressor', 'decompressor/body', 'decompressor/hood', 'pressure_gauge/rest_decompressor')
+
+
+if __name__ == '__main__':
+    for make in (gauges, lung, condenser, chamber, receiver, icicles, pump, line, engine, decompressor):
+        make()

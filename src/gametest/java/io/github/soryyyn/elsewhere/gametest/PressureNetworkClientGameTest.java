@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
@@ -41,13 +42,13 @@ import org.slf4j.Logger;
 
 /**
  * Pressure goes from a receiver through pipes and a pump into a lung, and back when the pump turns the other way; an engine
- * runs only on the holder at its back; vacuum lines do not join Create's; a mined receiver keeps what it holds; a pipe
+ * runs only on the holder at its back; the more goes through a line, the thicker its frost; vacuum lines do not join Create's; a mined receiver keeps what it holds; a pipe
  * wears a flange where it meets a holder.
  */
 public class PressureNetworkClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Above the void, where a lung does not fill by itself. */
-    private static final BlockPos LINE = new BlockPos(3200, 10, 0), ENGINE = LINE.south(6), JOIN = LINE.south(12), MINED = LINE.south(18);
+    private static final BlockPos LINE = new BlockPos(3200, 10, 0), ENGINE = LINE.south(6), JOIN = LINE.south(12), MINED = LINE.south(18), SHARED = LINE.north(10);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -64,6 +65,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
                 LINE.getZ() - 4.5, Set.of(), 0, 30, true));
             context.waitTicks(60);
             pumped(context, server);
+            shared(context, server);
             engine(context, server);
             join(context, server);
             mined(context, server);
@@ -101,10 +103,9 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         check(Math.abs(left + there - 40) < 0.01F, "and nothing is lost on the way: " + left + " + " + there);
         int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumReceiverBlock.ATM));
         check(shown == 5, "a receiver at -4.9 atm shows 5 on its gauge: " + shown);
-        boolean frosted = server.computeOnServer(s -> frosted(s.getLevel(Level.END), LINE.east()) && frosted(s.getLevel(Level.END), LINE.east(5)));
-        check(frosted, "the pipes it pumps through are frosted");
-        boolean pumpFrosted = server.computeOnServer(s -> frosted(s.getLevel(Level.END), LINE.east(3)));
-        check(pumpFrosted, "and so is the pump");
+        int[] frost = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
+        check(Arrays.equals(frost, new int[] {2, 2, 2}), "the pipes it pumps through and the pump have the second level of frost: "
+            + Arrays.toString(frost));
         float atm = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).atm(s.getLevel(Level.END)));
         check(Math.abs(atm + left / VacuumReceiverBlockEntity.SIZE) < 0.001F, "a pipe reads the atm of what its run joins: " + atm);
 
@@ -120,12 +121,51 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
-        context.waitTicks(50);
+        context.waitTicks(80);
 
         // Assert
-        boolean thawed = server.computeOnServer(s -> !frosted(s.getLevel(Level.END), LINE.east()) && !frosted(s.getLevel(Level.END), LINE.east(5))
-            && !frosted(s.getLevel(Level.END), LINE.east(3)));
-        check(thawed, "and they and the pump thaw once it stops");
+        int[] thawed = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
+        check(Arrays.equals(thawed, new int[3]), "and they and the pump thaw once it stops: " + Arrays.toString(thawed));
+
+        // Act
+        server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), -256));
+        context.waitTicks(130);
+
+        // Assert
+        int[] iced = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
+        check(Arrays.equals(iced, new int[] {4, 4, 4}), "at 256 RPM they ice over: " + Arrays.toString(iced));
+        server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
+    }
+
+    /** Two receivers, each with a pump of its own, into one line to a lung. */
+    private void shared(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos other = SHARED.south(4);
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (BlockPos from : List.of(SHARED, other)) {
+                receiver(end, from, 40);
+                pipes(end, from.east());
+                pump(end, from.east(2), Direction.EAST);
+                pipes(end, from.east(3));
+            }
+            for (int i = 0; i <= 4; i++)
+                pipes(end, SHARED.offset(4, 0, i));
+            end.setBlockAndUpdate(SHARED.offset(5, 0, 2), PressureBlocks.VOID_LUNG.defaultBlockState());
+        });
+
+        // Act
+        server.runOnServer(s -> {
+            for (BlockPos from : List.of(SHARED, other))
+                turn(s.getLevel(Level.END), from.east(2), -64);
+        });
+        context.waitTicks(130);
+
+        // Assert
+        int[] frost = frost(server, SHARED.east(), other.east(), SHARED.offset(4, 0, 2));
+        check(Arrays.equals(frost, new int[] {2, 2, 3}), "a line that carries what two pumps move has more frost than theirs: "
+            + Arrays.toString(frost));
+        check(Frost.next(2, 6) == 2 && Frost.next(2, 5) == 1, "a flow that drops a little leaves the frost, one that halves melts it");
     }
 
     /** An engine with a full receiver at its back, and one with only a pipe from such a receiver there. */
@@ -244,8 +284,8 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         return (VoidLungBlockEntity) level.getBlockEntity(at);
     }
 
-    private static boolean frosted(Level level, BlockPos at) {
-        return level.getBlockState(at).getValue(VacuumLineBlock.FROSTED);
+    private static int[] frost(TestServerContext server, BlockPos... at) {
+        return server.computeOnServer(s -> Arrays.stream(at).mapToInt(pos -> s.getLevel(Level.END).getBlockState(pos).getValue(Frost.LEVEL)).toArray());
     }
 
     private static void pipes(ServerLevel end, BlockPos... at) {

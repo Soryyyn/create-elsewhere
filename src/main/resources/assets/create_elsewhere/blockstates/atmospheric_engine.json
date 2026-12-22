@@ -1,27 +1,30 @@
 {
   "variants": {
+    "facing=up": {
+      "model": "create_elsewhere:block/atmospheric_engine/body"
+    },
+    "facing=down": {
+      "model": "create_elsewhere:block/atmospheric_engine/body",
+      "x": 180
+    },
     "facing=north": {
-      "model": "create_elsewhere:block/atmospheric_engine/block"
+      "model": "create_elsewhere:block/atmospheric_engine/body",
+      "x": 90
     },
     "facing=east": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+      "model": "create_elsewhere:block/atmospheric_engine/body",
+      "x": 90,
       "y": 90
     },
     "facing=south": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+      "model": "create_elsewhere:block/atmospheric_engine/body",
+      "x": 90,
       "y": 180
     },
     "facing=west": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+      "model": "create_elsewhere:block/atmospheric_engine/body",
+      "x": 90,
       "y": 270
-    },
-    "facing=up": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
-      "x": 270
-    },
-    "facing=down": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
-      "x": 90
     }
   }
 }

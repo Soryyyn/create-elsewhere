@@ -15,7 +15,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
@@ -587,7 +587,7 @@ final class PressureScenes {
     /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */
     private static void frost(CreateSceneBuilder scene, SceneBuildingUtil util, boolean frosted, int ticks, BlockPos... cold) {
         for (BlockPos at : cold) {
-            scene.world().modifyBlock(at, state -> state.setValue(VacuumLineBlock.FROSTED, frosted), false);
+            scene.world().modifyBlock(at, state -> state.setValue(Frost.LEVEL, frosted ? 2 : 0), false);
             if (frosted)
                 scene.effects().emitParticles(util.vector().centerOf(at), snow(0.2), 0.3f, ticks);
         }

@@ -1,8 +1,10 @@
 package io.github.soryyyn.elsewhere.client.compat.jei;
 
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.compat.jei.JeiClientPlugin;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -20,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * JEI pages for what Create's own don't cover: cloning. JEI finds this through the {@code jei_mod_plugin}
+ * JEI pages for what Create's own don't cover: cloning and decompressing. JEI finds this through the {@code jei_mod_plugin}
  * entrypoint, so nothing here loads without JEI.
  */
 @JeiPlugin
@@ -34,17 +36,19 @@ public class ElsewhereJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new CloningCategory());
+        registration.addRecipeCategories(new CloningCategory(), new DecompressingCategory());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CloningCategory.TYPE, CloningCategory.recipes());
+        registration.addRecipes(DecompressingCategory.TYPE, DecompressingCategory.recipes());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(CloningCategory.TYPE, ElsewhereItems.CLONING_CHAMBER);
+        registration.addCraftingStation(DecompressingCategory.TYPE, PressureMachines.DECOMPRESSOR, AllItems.BASIN);
     }
 
     @Override
@@ -82,6 +86,6 @@ public class ElsewhereJeiPlugin implements IModPlugin {
     }
 
     private static IRecipeType<?> type(String category) {
-        return CloningCategory.TYPE;
+        return category.equals("decompressing") ? DecompressingCategory.TYPE : CloningCategory.TYPE;
     }
 }

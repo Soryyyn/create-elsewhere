@@ -4,6 +4,7 @@ import io.github.soryyyn.elsewhere.registry.LostMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -13,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 public class VoidDomeBlockEntity extends LostMachineBlockEntity {
     public static final int RPM_PER_BLOCK = 16, SMALLEST = 2;
     private static final float GROWTH = 0.1f, LOSS = 0.04f;
-    private float radius;
+    private float radius, radiusBefore;
     private String place = "";
 
     public VoidDomeBlockEntity(BlockPos pos, BlockState state) {
@@ -31,6 +32,11 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
         return radius;
     }
 
+    /** How far it has opened, from 0 to 1: it is once the smallest bubble stands. */
+    public float open(float partialTicks) {
+        return Mth.clamp(Mth.lerp(partialTicks, radiusBefore, radius) / SMALLEST, 0, 1);
+    }
+
     public float fullRadius() {
         return getSpeed() == 0 ? 0 : SMALLEST + rpm() / RPM_PER_BLOCK;
     }
@@ -39,6 +45,7 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
     public void tick() {
         super.tick();
         float full = fullRadius(), before = radius;
+        radiusBefore = radius;
         radius = radius < full ? Math.min(full, radius + GROWTH) : Math.max(full, radius - LOSS);
         if (radius != before && !level.isClientSide()) {
             setChanged();
@@ -61,6 +68,7 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         radius = view.getFloatOr("Radius", 0);
+        radiusBefore = radius;
         place = view.getStringOr("Place", "");
     }
 }

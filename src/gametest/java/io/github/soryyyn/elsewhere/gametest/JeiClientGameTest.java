@@ -38,7 +38,7 @@ public class JeiClientGameTest implements FabricClientGameTest {
                     return problem == null ? null : clone.type().toShortString() + ": " + problem;
                 }).filter(java.util.Objects::nonNull).toList().toString());
             check(failures, undrawn.equals("[]"), "every mob's copy can be drawn: " + undrawn);
-            for (String category : List.of("cloning")) {
+            for (String category : List.of("cloning", "decompressing")) {
                 boolean shown = context.computeOnClient(mc -> ElsewhereJeiPlugin.show(category));
                 check(failures, shown, "JEI opens " + category);
                 context.waitTicks(20);

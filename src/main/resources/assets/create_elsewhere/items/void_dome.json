@@ -8,11 +8,87 @@
       },
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/void_dome/orb"
+        "model": "create_elsewhere:block/void_dome/outer",
+        "transformation": {
+          "translation": [
+            0,
+            0.46535,
+            -0.16014
+          ],
+          "left_rotation": [
+            0.20791,
+            0,
+            0,
+            0.97815
+          ],
+          "right_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/void_dome/ring"
+        "model": "create_elsewhere:block/void_dome/inner",
+        "transformation": {
+          "translation": [
+            0.65906,
+            0.02977,
+            0
+          ],
+          "left_rotation": [
+            0,
+            0,
+            0.48481,
+            0.87462
+          ],
+          "right_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_dome/star",
+        "transformation": {
+          "translation": [
+            0,
+            0.71875,
+            -0.20711
+          ],
+          "left_rotation": [
+            0.38268,
+            0,
+            0,
+            0.92388
+          ],
+          "right_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       }
     ]
   }

@@ -1,70 +1,10 @@
 {
   "variants": {
-    "atm=0,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_0"
+    "strained=false": {
+      "model": "create_elsewhere:block/void_lung/body"
     },
-    "atm=0,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=1,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_1"
-    },
-    "atm=1,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=2,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_2"
-    },
-    "atm=2,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=3,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_3"
-    },
-    "atm=3,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=4,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_4"
-    },
-    "atm=4,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=5,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_5"
-    },
-    "atm=5,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=6,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_6"
-    },
-    "atm=6,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=7,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_7"
-    },
-    "atm=7,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=8,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_8"
-    },
-    "atm=8,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=9,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_9"
-    },
-    "atm=9,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
-    },
-    "atm=10,strained=false": {
-      "model": "create_elsewhere:block/void_lung/atm_10"
-    },
-    "atm=10,strained=true": {
-      "model": "create_elsewhere:block/void_lung/strained"
+    "strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked"
     }
   }
 }

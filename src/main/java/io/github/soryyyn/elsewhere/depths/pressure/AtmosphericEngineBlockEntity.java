@@ -10,8 +10,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Newcomen's atmospheric engine: the air pushes its piston into the vacuum of the holder at its back, and a crank turns
- * the shaft at its front. It starts once the holder pulls a whole atm, and is as strong as the holder's gauge shows,
+ * Newcomen's atmospheric engine: the air slams its piston into the vacuum of the holder at its back, once for each turn
+ * of the shaft at its front. It starts once the holder pulls a whole atm, and is as strong as the holder's gauge shows,
  * looked at again once a second, until the gauge falls to 0. It lets the same pressure in a tick at any strength, so a lung
  * at -10 atm runs it 5 minutes, weaker every 30 seconds as its pull goes; on a holder that fills slower than that, such as
  * a kindled condenser, it runs and rests in turn.

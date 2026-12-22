@@ -1,34 +1,67 @@
 {
-  "variants": {
-    "storey=0,top=false": {
-      "model": "create_elsewhere:block/crystallization_chamber/bottom"
+  "multipart": [
+    {
+      "when": {
+        "storey": "0",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber_glass/single"
+      }
     },
-    "storey=0,top=true": {
-      "model": "create_elsewhere:block/crystallization_chamber/single"
+    {
+      "when": {
+        "storey": "0",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber/single"
+      }
     },
-    "storey=1,top=false": {
-      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    {
+      "when": {
+        "storey": "0",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber_glass/bottom"
+      }
     },
-    "storey=1,top=true": {
-      "model": "create_elsewhere:block/crystallization_chamber/top"
+    {
+      "when": {
+        "storey": "0",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber/bottom"
+      }
     },
-    "storey=2,top=false": {
-      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    {
+      "when": {
+        "storey": "1|2|3|4",
+        "top": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber_glass/middle"
+      }
     },
-    "storey=2,top=true": {
-      "model": "create_elsewhere:block/crystallization_chamber/top"
+    {
+      "when": {
+        "storey": "1|2|3|4",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber_glass/top"
+      }
     },
-    "storey=3,top=false": {
-      "model": "create_elsewhere:block/crystallization_chamber/middle"
-    },
-    "storey=3,top=true": {
-      "model": "create_elsewhere:block/crystallization_chamber/top"
-    },
-    "storey=4,top=false": {
-      "model": "create_elsewhere:block/crystallization_chamber/middle"
-    },
-    "storey=4,top=true": {
-      "model": "create_elsewhere:block/crystallization_chamber/top"
+    {
+      "when": {
+        "storey": "1|2|3|4",
+        "top": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/crystallization_chamber/top"
+      }
     }
-  }
+  ]
 }

@@ -77,6 +77,10 @@ tasks.named("runClientGameTest") {
     if (project.hasProperty("playWorld")) {
         jvmArgs "-Dcreate_elsewhere.playWorld=${project.playWorld}"
     }
+    // -Pfilms=all, or some of their names, films the pressure machines (PressureFilmsClientGameTest)
+    if (project.hasProperty("films")) {
+        jvmArgs "-Dcreate_elsewhere.films=${project.films}"
+    }
     // -PponderSchematics writes the Ponder schematics (PonderSchematicsClientGameTest) into the resources
     if (project.hasProperty("ponderSchematics")) {
         jvmArgs "-Dcreate_elsewhere.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_elsewhere/ponder"

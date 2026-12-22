@@ -1,0 +1,488 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_elsewhere:block/mooring_iron",
+    "all": "create_elsewhere:block/void_dome"
+  },
+  "elements": [
+    {
+      "from": [
+        5.93,
+        7.5,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.5,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.52,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.48,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.5,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.5,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 90,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.52,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.48,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 135,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.5,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.5,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 180,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.52,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.48,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 225,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.5,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.5,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 270,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        5.93,
+        7.52,
+        3.1
+      ],
+      "to": [
+        10.07,
+        8.48,
+        4.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            7.0,
+            15.0,
+            7.48
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.5,
+            2.0,
+            9.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 315,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "light_emission": 15
+    }
+  ]
+}

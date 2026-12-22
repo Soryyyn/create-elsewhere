@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.client.lost;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -24,10 +25,12 @@ import org.jspecify.annotations.Nullable;
 
 /** How the parts of each lost machine move, and what goggles say about it. */
 public final class LostMachineParts {
-    private static final PartialModel ORB = model("void_dome/orb"), RING = model("void_dome/ring"), WEIGHT = model("gravity_inverter/weight"),
+    private static final PartialModel STAR = model("void_dome/star"), OUTER = model("void_dome/outer"), INNER = model("void_dome/inner"), WEIGHT = model("gravity_inverter/weight"),
         OUTER_RING = model("phaser/outer_ring"), INNER_RING = model("phaser/inner_ring"), CORE = model("phaser/core"),
         LEFT = model("resonator/left"), RIGHT = model("resonator/right"), CRYSTAL = model("resonator/crystal"), WAVE = model("resonator/wave"),
         HOLE = model("singularity/hole"), DISC = model("singularity/disc"), FLESH = model("heart/flesh");
+    /** How far the rings of a Void Dome lie under the middle of the block, and float over it once it is open. */
+    private static final float LYING = 3.5f / 16;
     private static final int WAVES = 3, HUMMING = 32, BLUE = 0x8BDCF7, MINT = 0x4FE0A0, APRICOT = 0xF8B070, PINK = 0xF773DB;
 
     private LostMachineParts() {
@@ -70,14 +73,16 @@ public final class LostMachineParts {
         return Mth.sin(time * Mth.TWO_PI / period);
     }
 
+    /** Two rings lie flat in the dish until the bubble opens. Then they rise with the star between them, and each leans over its own way. */
     private static void dome(VoidDomeBlockEntity dome, float time, float turned, Canvas canvas) {
-        boolean open = dome.radius() > 0;
-        float size = open ? 1 + wave(time, 50) * 0.08f : 0.6f;
-        canvas.bright(ORB, part -> part.translate(0.5f, 0.625f, 0.5f).rotateY(time * 0.02f).scale(size, size, size).translate(-0.5f, -0.625f, -0.5f));
-        if (open)
-            canvas.glow(0.625f, 1.1f + wave(time, 50) * 0.1f, ARGB.color(0.55f, BLUE));
-        float tilt = open ? 0.35f : 0;
-        canvas.part(RING, part -> part.rotateAround(turned, Axis.Y, 0.5f, 0.625f, 0.5f).rotateAround(tilt, Axis.X, 0.5f, 0.625f, 0.5f));
+        float open = Mth.smoothstep(dome.open(AnimationTickHolder.getPartialTicks()));
+        float high = Mth.lerp(open, -LYING, LYING), size = Mth.lerp(open, 0.7f, 1) + open * wave(time, 50) * 0.06f;
+        canvas.part(OUTER, part -> part.translate(0, high, 0).rotateCentered(turned * 0.5f, Axis.Y).rotateCentered(open * 0.42f, Axis.X));
+        canvas.bright(INNER, part -> part.translate(0, high, 0).rotateCentered(-turned * 0.5f, Axis.Y).rotateCentered(open * 1.01f, Axis.Z));
+        canvas.bright(STAR, part -> part.translate(0.5f, 0.5f + high, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f).rotateX(Mth.PI / 4)
+            .scale(size, size, size).translate(-0.5f, -0.5f, -0.5f));
+        if (open > 0)
+            canvas.glow(0.5f + high, 0.8f + wave(time, 50) * 0.08f, ARGB.color(0.4f * open, BLUE));
     }
 
     private static void inverter(GravityInverterBlockEntity inverter, float time, float turned, Canvas canvas) {

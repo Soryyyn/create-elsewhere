@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "create_elsewhere:block/condenser/atm_0"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/condenser/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/condenser/coil"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/pressure_gauge/rest_condenser"
+      }
+    ]
   }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/atmospheric_engine/streaks",
+  "textures": {
+    "all": "create_elsewhere:block/atmospheric_engine_running"
+  }
+}

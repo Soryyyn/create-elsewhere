@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/pressure_gauge"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7.5,
+        -0.06
+      ],
+      "to": [
+        8.5,
+        12.5,
+        -0.06
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            0.0,
+            14.0,
+            5.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

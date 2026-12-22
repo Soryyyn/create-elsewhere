@@ -15,6 +15,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.ElsewhereRecipes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
@@ -53,6 +54,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereParticleTypes.register();
         ElsewhereSounds.register();
         ElsewhereTriggers.register();
+        ElsewhereRecipes.register();
         DepthsLife.register();
         Depths.register();
         AbyssalGlue.register();

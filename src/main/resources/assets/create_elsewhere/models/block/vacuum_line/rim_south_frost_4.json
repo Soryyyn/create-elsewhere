@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/vacuum_line/rim_south",
+  "textures": {
+    "all": "create_elsewhere:block/vacuum_line_frost_4"
+  }
+}

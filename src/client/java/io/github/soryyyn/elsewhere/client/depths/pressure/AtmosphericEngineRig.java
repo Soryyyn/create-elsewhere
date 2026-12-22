@@ -6,24 +6,24 @@ import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRendere
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
+import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Where the moving parts of an Atmospheric Engine stand as its shaft turns: a crank on the shaft, a rod from its pin up into
- * the piston, the piston sliding in the cylinder above. The parts are modelled with the shaft out of the north side at
- * the top of the stroke (tools/atmospheric_engine.py), and turned to the block's facing the way its blockstate turns it.
+ * What moves in an Atmospheric Engine: the shaft, and the piston's head, which the air slams towards the holder once a
+ * turn and which creeps back out. The parts are modelled standing on the holder with the shaft up
+ * (tools/pressure_models.py), and turned to the block's facing the way its blockstate turns the body.
  */
 final class AtmosphericEngineRig {
-    static final PartialModel CRANK = PartialModel.of(CreateElsewhere.asResource("block/atmospheric_engine/crank"));
-    static final PartialModel ROD = PartialModel.of(CreateElsewhere.asResource("block/atmospheric_engine/rod"));
-    static final PartialModel PISTON = PartialModel.of(CreateElsewhere.asResource("block/atmospheric_engine/piston"));
-    private static final float AXLE = 8 / 16F;
-    private static final float THROW = 2 / 16F;
-    private static final float ROD_LENGTH = 3.5F / 16F;
-    private static final float PIN = AXLE + THROW;
+    static final List<Part> PARTS = List.of(new Part(model("shaft"), true, false, false), new Part(model("head"), false, true, false),
+        new Part(model("streaks_running"), false, false, true));
+    /** The parts of a turn at which the head hits the bottom, and at which it starts back out. */
+    static final float HITS = 0.2F, RISES = 0.3F;
+    /** Pixels the head goes in. */
+    private static final float STROKE = 3;
 
     private AtmosphericEngineRig() {
     }
@@ -32,46 +32,63 @@ final class AtmosphericEngineRig {
     static void init() {
     }
 
-    /** The crank's turn in the model, in radians, keeping step with the shaft it drives. */
+    /** The shaft's turn in the model, in radians. */
     static float angle(AtmosphericEngineBlockEntity engine) {
         Direction facing = engine.getBlockState().getValue(BlockStateProperties.FACING);
         float angle = KineticBlockEntityRenderer.getAngleForBe(engine, engine.getBlockPos(), facing.getAxis());
-        // the model's z runs from the shaft back to the holder: on a positive facing that is against the world axis
-        return facing.getAxisDirection() == AxisDirection.POSITIVE ? -angle : angle;
+        return facing.getAxisDirection() == AxisDirection.POSITIVE ? angle : -angle;
     }
 
-    static void crank(PoseStack stack, Direction facing, float angle) {
-        face(stack, facing);
-        stack.rotateAround(Axis.ZP.rotation(angle), AXLE, AXLE, 0);
+    /** How far the engine is through its stroke, from 0 to 1, whichever way it turns. */
+    static float stroke(AtmosphericEngineBlockEntity engine) {
+        Direction facing = engine.getBlockState().getValue(BlockStateProperties.FACING);
+        float angle = KineticBlockEntityRenderer.getAngleForBe(engine, engine.getBlockPos(), facing.getAxis());
+        return Mth.frac(angle * Math.signum(engine.getSpeed()) / Mth.TWO_PI);
     }
 
-    /** The rod hangs on the pin and leans so that its top stays under the piston. */
-    static void rod(PoseStack stack, Direction facing, float angle) {
-        float sin = Mth.sin(angle);
-        face(stack, facing);
-        stack.translate(-THROW * sin, THROW * Mth.cos(angle) - THROW, 0);
-        stack.rotateAround(Axis.ZP.rotation((float) -Math.asin(THROW / ROD_LENGTH * sin)), AXLE, PIN, 0);
+    /** How far in the head is, from 0 to 1. */
+    static float pressed(AtmosphericEngineBlockEntity engine) {
+        if (engine.getSpeed() == 0)
+            return 0;
+        float stroke = stroke(engine);
+        if (stroke < HITS)
+            return Mth.square(stroke / HITS);
+        return stroke < RISES ? 1 : 1 - Mth.smoothstep((stroke - RISES) / (1 - RISES));
     }
 
-    static void piston(PoseStack stack, Direction facing, float angle) {
-        float sin = Mth.sin(angle);
-        float rise = Mth.sqrt(ROD_LENGTH * ROD_LENGTH - THROW * THROW * sin * sin);
-        face(stack, facing);
-        stack.translate(0, THROW * Mth.cos(angle) + rise - THROW - ROD_LENGTH, 0);
-    }
-
-    /** Turns the model, which faces north, the way the blockstate turns the housing to face {@code facing}. */
+    /** Turns the model, whose shaft points up, the way the blockstate turns the body to face {@code facing}. */
     private static void face(PoseStack stack, Direction facing) {
         stack.translate(0.5F, 0.5F, 0.5F);
         switch (facing) {
             case EAST -> stack.rotate(Axis.YN, Mth.HALF_PI);
-            case SOUTH -> stack.rotate(Axis.YP, Mth.PI);
+            case SOUTH -> stack.rotate(Axis.YN, Mth.PI);
             case WEST -> stack.rotate(Axis.YP, Mth.HALF_PI);
-            case UP -> stack.rotate(Axis.XP, Mth.HALF_PI);
-            case DOWN -> stack.rotate(Axis.XN, Mth.HALF_PI);
             default -> {
             }
         }
+        if (facing == Direction.DOWN)
+            stack.rotate(Axis.XN, Mth.PI);
+        else if (facing != Direction.UP)
+            stack.rotate(Axis.XN, Mth.HALF_PI);
         stack.translate(-0.5F, -0.5F, -0.5F);
+    }
+
+    private static PartialModel model(String name) {
+        return PartialModel.of(CreateElsewhere.asResource("block/atmospheric_engine/" + name));
+    }
+
+    /**
+     * @param turns   turns with the shaft
+     * @param strokes goes in and out with the head
+     * @param running shows only while the engine runs
+     */
+    record Part(PartialModel model, boolean turns, boolean strokes, boolean running) {
+        void place(PoseStack stack, Direction facing, float angle, float pressed) {
+            face(stack, facing);
+            if (turns)
+                stack.rotateAround(Axis.YP.rotation(angle), 0.5F, 0, 0.5F);
+            if (strokes)
+                stack.translate(0, -STROKE / 16 * pressed, 0);
+        }
     }
 }

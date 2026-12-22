@@ -9,7 +9,6 @@ import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -27,26 +26,24 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Moves negative pressure from its back to its front through vacuum lines, turned like a cogwheel. A wrench turns it
- * round. While it moves pressure its body is frosted ({@link VacuumLineBlock#FROSTED}), its cog not.
+ * round. While it moves pressure its body frosts over ({@link Frost}), its cog not.
  */
 public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWheel, IBE<VacuumPumpBlockEntity> {
     /** As wide as its flanges, which are slimmer than Create's pump's. */
     private static final VoxelShaper SHAPE = new Builder(Block.box(3, 0, 3, 13, 16, 13)).forDirectional(Direction.UP);
     public VacuumPumpBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(VacuumLineBlock.FROSTED, false));
+        registerDefaultState(defaultBlockState().setValue(Frost.LEVEL, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(VacuumLineBlock.FROSTED));
+        super.createBlockStateDefinition(builder.add(Frost.LEVEL));
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(VacuumLineBlock.FROSTED) && random.nextInt(3) == 0)
-            level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 0.2,
-                pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0, -0.01, 0);
+        Frost.drift(state, level, pos, random);
     }
 
     /** As Create's pump: along the pipe or holder beside it nearest to where the player looks, unless sneaking. */

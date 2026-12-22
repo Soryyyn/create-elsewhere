@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "create_elsewhere:block/vacuum_pump/item"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_pump/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_pump/cog_upright"
+      }
+    ]
   }
 }

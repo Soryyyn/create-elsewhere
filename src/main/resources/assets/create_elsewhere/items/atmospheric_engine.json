@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "create_elsewhere:block/atmospheric_engine/item"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/atmospheric_engine/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/atmospheric_engine/head"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/atmospheric_engine/shaft"
+      }
+    ]
   }
 }
