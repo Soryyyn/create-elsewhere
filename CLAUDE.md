@@ -21,13 +21,12 @@ through its pull request. For 26.3, Create and Fabric APIs, builds and game test
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
   components and tags, tests, tools and docs (the glossary too). Search the old name before you finish; none of it
   stays. Worlds made with the old id lose those items, which is fine until a release.
-- **critical-reviewer:** once, at the end, when the whole feature is finished: not per slice or step, and no
-  re-review. Fix what it finds and run the tests. Never for art or placeholder work (textures, models, art tools).
 - **Ponder:** no new Ponder scenes until the user asks, the mechanics still change. Keep the existing ones. When
   asked: short texts, colored boxes (`.colored(PonderPalette.X)`).
 - **Looks:** show a block or entity with the `minecraft-block-entity-preview` skill (offline render). Launch the game
   (`launch-client`) only to play-test or for in-world behaviour. `runClient` includes JEI and MezzConfig (`-Pno_jei`
   leaves them out); game tests never do.
+- **Sodium:** All of the mod should work with sodium installed on the client.
 
 ## Art
 
