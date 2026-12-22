@@ -304,9 +304,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
   it stops cooking when full. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it, each
-  turn narrower than the one below. While it cooks (`COOKING`) the coil glows, on top too, a slow swell of heat climbs it, and a
-  thin wisp of steam leaves the valve. Nothing on it moves but the texture and the needles.
+  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it,
+  which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
+  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture and the needles.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by

@@ -36,10 +36,10 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
     public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
 
-    /** Whether it cooks: its coil glows and its valve steams. */
+    /** Whether it cooks: its coil glows and steam leaves its lid. */
     public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
-    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 10, 14), box(3, 10, 3, 13, 12, 13),
-        box(4, 12, 4, 12, 14, 12), box(6, 14, 6, 10, 16, 10));
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 14, 14),
+        box(5, 14, 5, 11, 15, 11), box(7, 15, 7, 9, 16, 9));
 
     public CondenserBlock(Properties properties) {
         super(properties);
@@ -56,11 +56,12 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
         return SHAPE;
     }
 
-    /** A thin wisp of steam from its valve. */
+    /** A thin wisp of steam from under its lid. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(COOKING) && random.nextInt(4) == 0)
-            level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0.03, 0);
+            level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.3 + 0.4 * random.nextFloat(), pos.getY() + 0.95,
+                    pos.getZ() + 0.3 + 0.4 * random.nextFloat(), 0, 0.03, 0);
     }
 
     @Override

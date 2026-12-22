@@ -318,30 +318,52 @@ def blend(ramp, value):
     return tuple(round(a * (1 - value % 1) + b * (value % 1)) for a, b in zip(rgb(ramp[int(value)]), rgb(ramp[int(value) + 1]))) + (255,)
 
 
+def coil(w, turns):
+    """Copper pipe wound round and round, seen from the side: three pixels a turn and a dark gap."""
+    out = Pic(w, turns * 3, COPPER)
+    for y in range(turns * 3):
+        for x in range(w):
+            out.tone(x, y, Pic.bend(x, w) + (3, 0, -4)[y % 3])
+    return out
+
+
+def rings(w):
+    """The same coil seen from above: the pipe goes round and round towards the middle."""
+    out = Pic(w, w, COPPER, round=False)
+    for y in range(w):
+        for x in range(w):
+            out.tone(x, y, (3, 0, -4)[min(x, y, w - 1 - x, w - 1 - y) % 3] - (x + y > w))
+    return out
+
+
 def condenser():
-    """An iron pot, and on it a copper coil whose turns get narrower, so that its glow shows from above too."""
+    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut."""
     sheet = Sheet('condenser')
     body = sheet.model('body')
     body.square(1, 0, 8, Pic(14, 8, IRON, 6).hoop(0).hoop(6), lid(14, bolts=False, panel=0), lid(14))
     gauge(body, 8, *GAUGES['condenser'])
-    body.square(6, 14, 16, trim(4, 2, STEEL), Pic(4, 4, STEEL, 5, round=False).edge(STEEL).rect(1, 1, 3, 3, HOLE))
-    turns, winding = (12, 10, 8), sheet.model('coil')
-    for i, w in enumerate(turns):
-        side = Pic(w, 2, COPPER)
-        for x in range(w):
-            side.tone(x, 0, 3 + Pic.bend(x, w)).tone(x, 1, -3 + Pic.bend(x, w))
-        winding.square(8 - w / 2, 8 + 2 * i, 10 + 2 * i, side, Pic(w, w, COPPER, 7, round=False, seed=5 + i).edge(COPPER, lit=3, dark=1))
+    body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
+    winding = sheet.model('coil')
+    winding.square(2, 8, 14, coil(12, 2), rings(12))
+    winding.square(5, 14, 15, trim(6, 1, COPPER), lid(6, COPPER, bolts=False, panel=0))
 
     def glowing(pic, frame):
-        """Red-hot, the hottest at the pot. A slow swell climbs from turn to turn."""
-        if pic.w not in turns or pic.h not in (2, pic.w):
-            return pic
-        i, w = turns.index(pic.w), pic.w
-        turn = 3.7 - 0.7 * i + 0.5 * math.sin(2 * math.pi * (frame / 16 - i / 5))
+        """Red-hot, the hottest at the pot. A slow swell climbs the sides and goes on over the top to the lid."""
+        def swell(late):
+            return math.sin(2 * math.pi * (frame / 16 - late))
         for y in range(pic.h):
-            for x in range(w):
-                rim = min(x, y, w - 1 - x, w - 1 - y) == 0
-                pic.put(x, y, blend(HOT, turn + (Pic.bend(x, w) * 0.35 + (0.6, -1.6)[y] if pic.h == 2 else 0.8 if rim else -0.6)))
+            for x in range(pic.w):
+                ring = min(x, y, pic.w - 1 - x, pic.h - 1 - y)
+                if (pic.w, pic.h) == (12, 6):
+                    far, pipe = 5 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
+                elif (pic.w, pic.h) == (12, 12):
+                    far, pipe = 6 + ring, (0.63, 0, -1.7)[ring % 3]
+                elif pic.w == 6 and pic.h in (1, 6):
+                    pic.put(x, y, blend(HOT, 1.1 + 0.35 * swell(0.5) + (0.5 if x == 0 or y == 0 else 0)))
+                    continue
+                else:
+                    return pic
+                pic.put(x, y, blend(HOT, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
         return pic
     sheet.write(cooking=(glowing, 16, [], 6))
     hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
