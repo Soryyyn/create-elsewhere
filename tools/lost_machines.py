@@ -153,10 +153,6 @@ def base(glow):
 
 
 def models():
-    model('void_dome/block', base('glow_blue') + around(((2, 4, 2), (4, 9, 4), 'iron'), ((2.5, 9, 2.5), (3.5, 10, 3.5), 'glow_blue')))
-    model('void_dome/orb', ball((8, 10, 8), 3.2, 'glow_blue'))
-    model('void_dome/ring', [((2, 9.5, 2), (14, 10.5, 3), 'silver'), ((2, 9.5, 13), (14, 10.5, 14), 'silver'),
-                             ((2, 9.5, 3), (3, 10.5, 13), 'silver'), ((13, 9.5, 3), (14, 10.5, 13), 'silver')])
     model('gravity_inverter/block', base('glow_blue') + around(((1, 4, 1), (3, 12, 3), 'iron'), ((1, 12, 1), (4, 14, 4), 'silver')))
     model('gravity_inverter/weight', [((5, 0, 5), (11, 3, 11), 'silver'), ((6, 3, 6), (10, 4, 10), 'glow_blue'), ((6, -1, 6), (10, 0, 10), 'glow_apricot')])
     model('phaser/block', base('glow_mint') + [((0, 4, 6), (2, 11, 10), 'iron'), ((14, 4, 6), (16, 11, 10), 'iron')])
@@ -188,9 +184,32 @@ def models():
 
 UP = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90}, 'west': {'x': 90, 'y': 270}}
 NORTH = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
-PARTS = {'void_dome': ['orb', 'ring'], 'gravity_inverter': ['weight'], 'phaser': ['outer_ring', 'inner_ring', 'core'],
+PARTS = {'void_dome': ['outer', 'inner', 'star'], 'gravity_inverter': ['weight'], 'phaser': ['outer_ring', 'inner_ring', 'core'],
          'resonator': ['left', 'right', 'crystal'], 'singularity': ['hole', 'disc'], 'heart': ['flesh']}
-LIFTED = {'gravity_inverter/weight': 8, 'phaser/outer_ring': 2, 'phaser/inner_ring': 2, 'phaser/core': 2, 'singularity/hole': 3, 'singularity/disc': 3}
+LIFTED = {'void_dome/outer': 3.5, 'void_dome/inner': 3.5, 'void_dome/star': 3.5, 'gravity_inverter/weight': 8, 'phaser/outer_ring': 2,
+          'phaser/inner_ring': 2, 'phaser/core': 2, 'singularity/hole': 3, 'singularity/disc': 3}
+LEANING = {'void_dome/outer': ('x', 24), 'void_dome/inner': ('z', 58), 'void_dome/star': ('x', 45)}
+"""How many degrees a part is turned about its own middle in the item, where the machine runs."""
+
+
+def plain(value):
+    value = round(value, 5)
+    return int(value) if value == int(value) else value
+
+
+def posed(part):
+    """Where a part is in the item: lifted by so many pixels, and turned."""
+    axis, angle = LEANING.get(part, ('x', 0))
+    half, middle = math.radians(angle) / 2, [0.5, 0.5, 0.5]
+    a, b = {'x': (1, 2), 'z': (0, 1)}[axis]
+    turned = list(middle)
+    turned[a] = 0.5 * math.cos(2 * half) - 0.5 * math.sin(2 * half)
+    turned[b] = 0.5 * math.sin(2 * half) + 0.5 * math.cos(2 * half)
+    moved = [m - t for m, t in zip(middle, turned)]
+    moved[1] += LIFTED[part] / 16
+    return {'transformation': {'translation': [plain(v) for v in moved],
+                               'left_rotation': [plain(math.sin(half)) if axis == side else 0 for side in 'xyz'] + [plain(math.cos(half))],
+                               'right_rotation': [0, 0, 0, 1], 'scale': [1, 1, 1]}}
 
 
 def blocks():
@@ -199,9 +218,8 @@ def blocks():
         write('assets/%s/blockstates/%s.json' % (ID, name), {'variants': {'': {'model': here + 'block'}} if name == 'heart' else {
             'facing=' + side: {'model': here + 'block', **turn} for side, turn in UP.items()}})
         write('assets/%s/items/%s.json' % (ID, name), {'model': {'type': 'minecraft:composite', 'models': [
-            {'type': 'minecraft:model', 'model': here + part, **({'transformation': {
-                'translation': [0, LIFTED['%s/%s' % (name, part)] / 16, 0], 'left_rotation': [0, 0, 0, 1], 'right_rotation': [0, 0, 0, 1],
-                'scale': [1, 1, 1]}} if '%s/%s' % (name, part) in LIFTED else {})} for part in ['block'] + parts]}})
+            {'type': 'minecraft:model', 'model': here + part, **(posed('%s/%s' % (name, part)) if '%s/%s' % (name, part) in LIFTED else {})}
+            for part in ['block'] + parts]}})
     parts = []
     for beating, suffix in (('false', ''), ('true', '_beating')):
         parts.append({'when': {'beating': beating}, 'apply': {'model': BLOCK + 'vein/middle' + suffix}})
