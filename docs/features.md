@@ -145,13 +145,14 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   still burn.
 - **The sky** (`VoidSky`, `void_sky.fsh`). Some stars show round the Shallows, none in the Lightless. Under the last mist
   there is a whirl of stars all round, with a black hole straight down.
-- **Mist** (`VoidMist`, `void_mist.fsh`) lies in three banks: round the feet of the islands, and where the Lightless and the
-  Event Horizon begin. It is real fog, not a layer of blocks or a texture: for each pixel the shader adds up the mist between
-  the eye and what is there. Its hills and valleys roll slowly, up to 24 blocks high. Nobody can see through a bank, and
-  inside one sight is a few blocks. A dome's bubble keeps it out. It is drawn after all that is solid and before all that is
-  see-through (`LevelRendererMistMixin`). To stay cheap, its hills are drawn into a small map once a frame
-  (`void_mist_hills.fsh`), and the mist with about 720 lines, however large the screen is, then stretched over it without
-  blurring the edges of blocks (`void_mist_over.fsh`). About 2 ms a frame at 3456x2168 on an M4 Max, on OpenGL and Vulkan.
+- **Mist** (`VoidMist`, `void_mist.vsh`) lies in three banks: round the feet of the islands, and where the Lightless and the
+  Event Horizon begin. It is made like Minecraft's clouds: hills of plain cells 8 blocks wide and up to 3 steps of 4 blocks
+  high, which drift slowly, and thin wisps over them that drift the other way. The hills are opaque, but hollow. Who comes close
+  sees less and less far, by the game's own fog, down to 9 blocks, so the hollow never shows (`VoidMist.closeIn`). A dome's
+  bubble keeps the mist out. The hills end at 1.5 times the render distance. From there on it is one flat face.
+- **What the mist hides isn't drawn** (`VoidMist.sightFrom`): no blocks, block entities, mobs or particles past the next bank
+  below or above (`FrustumMistMixin`, and `ViewportMistMixin` for Sodium). It starts 16 blocks from the hills, so all of it
+  is there again before one is through. Not drawn does not mean not there: the server runs as before.
 - **Sight** (`DepthLight`) is 170 blocks in the Shallows, 110 in the Lightless and 200 in the Event Horizon. In the Lightless
   it goes down to 82 and up again every 11 seconds. Grey specks hang in the air, so that one sees how fast one sinks.
 - **Sound.** The End's music fades out on the way down. Each depth has a loop and some far-off noises of its own

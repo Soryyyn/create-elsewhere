@@ -32,11 +32,11 @@ vec2 whirl(vec3 dir, float far) {
     return vec2(light * (1.0 - smoothstep(0.6, 1.25, far)), 0.5 + 0.5 * cos(twist));
 }
 
-// how much of the sky the fog hides: most of it round the horizon, and all of it in the Lightless
+// how much of the sky the fog hides: most of it round the horizon, and all of it in the Lightless and in the mist
 float haze(float up) {
     float round = ColorModulator.r * mix(0.85, 0.4, ColorModulator.b) * (1.0 - smoothstep(0.0, 0.6, abs(up)));
     float dark = ColorModulator.g * (1.0 - ColorModulator.b);
-    return dark > 0.99 ? 1.0 : max(round, dark);
+    return dark > 0.99 ? 1.0 : max(max(round, dark), ColorModulator.a);
 }
 
 void main() {
@@ -48,6 +48,7 @@ void main() {
     // -1 straight down, 1 straight up: the void rises round the eye on the way down
     float up = asin(clamp(dir.y, -1.0, 1.0)) / (0.25 * TURN);
     float share = clamp((mix(-0.55, 1.6, shallow) - up) * 1.9, 0.0, 1.0);
+    share = max(share, ColorModulator.a);
     if (share <= 0.0)
         discard;
 

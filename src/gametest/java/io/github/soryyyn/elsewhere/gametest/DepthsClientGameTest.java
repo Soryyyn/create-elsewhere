@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -143,6 +145,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         loot(server, "a Lost Rig", rig, Blocks.BARREL);
         loot(server, "a digging", digging, Blocks.BARREL);
         loot(server, "the ruins", ruins, Blocks.CHEST);
+        behindTheMist(context, server, ruins);
         life(context, server, ruins, rig);
         hunt(context, server, rig);
         for (Depth depth : Depth.values())
@@ -169,6 +172,32 @@ public class DepthsClientGameTest implements FabricClientGameTest {
             return String.join(", ", items);
         });
         check(!found.isEmpty(), "there is loot in " + where + ": " + found);
+    }
+
+    /** What is past the next bank of mist isn't drawn, but it is again before one is through. */
+    private void behindTheMist(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+        // Arrange
+        BlockPos over = ruins.offset(80, 0, 80);
+
+        // Act
+        stand(context, server, over.atY(-84), 30, 60, "2_over_the_mist");
+        int hidden = context.computeOnClient(mc -> mc.levelExtractor.countRenderedSections());
+        boolean above = seesBelow(context, 24), below = seesBelow(context, 60);
+        stand(context, server, over.atY(-100), 30, 60, "2_at_the_mist");
+        int drawn = context.computeOnClient(mc -> mc.levelExtractor.countRenderedSections());
+
+        // Assert
+        check(above && !below, "the mist hides what is under it, but not what is over it: " + above + ", " + below);
+        check(seesBelow(context, 60), "close to it all is there again");
+        check(drawn > hidden * 1.5, "so fewer pieces of the world are drawn, " + hidden + " instead of " + drawn);
+    }
+
+    private static boolean seesBelow(ClientGameTestContext context, int blocks) {
+        return context.computeOnClient(mc -> {
+            Camera camera = mc.gameRenderer.mainCamera();
+            Vec3 far = camera.position().add(new Vec3(camera.forwardVector()).scale(blocks / Math.sin(Math.toRadians(60))));
+            return camera.getCullFrustum().isVisible(AABB.ofSize(far, 1, 1, 1));
+        });
     }
 
     private void life(ClientGameTestContext context, TestServerContext server, BlockPos ruins, BlockPos rig) {

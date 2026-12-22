@@ -150,6 +150,9 @@ dependencies {
     clientCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
     clientCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
+    // ViewportMistMixin tells Sodium what the mist of the depths hides; it is left out without Sodium
+    clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+
     // JEI (and MezzConfig, which it needs) in runClient, to look recipes up while playing; not in the game tests,
     // whose screenshots stay without it. -Pwith_jei adds it to any run, -Pno_jei leaves it out of runClient.
     def playing = gradle.startParameter.taskNames.any { it == "runClient" || it.endsWith(":runClient") }
