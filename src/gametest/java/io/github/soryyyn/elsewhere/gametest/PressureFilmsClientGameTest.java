@@ -107,7 +107,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void decompressor(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, BASIN, new Vec3(-0.6, 2.0, 2.75), new Vec3(0.5, 1.35, 0.5));
+        look(context, server, BASIN, new Vec3(-0.8, 2.1, 3.3), new Vec3(0.5, 1.5, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), BASIN, block("create:basin"));
             ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
@@ -132,7 +132,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     /** At 64 RPM. */
     private static void pump(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, PUMP, new Vec3(-0.3, 1.35, 2.2), new Vec3(0.5, 0.5, 0.5));
+        look(context, server, PUMP, new Vec3(-0.3, 1.15, 2.2), new Vec3(0.5, 0.45, 0.5));
         server.runOnServer(s -> {
             pump(s.overworld(), PUMP, PUMP.east(3), 64);
             lines(s.overworld(), PUMP.east(), PUMP.east(2));
@@ -144,7 +144,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     /** Its pump goes from 32 to 256 RPM while both ice over. */
     private static void line(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, ICING, new Vec3(0.9, 1.6, 2.9), new Vec3(1, 0.95, 0.5));
+        look(context, server, ICING, new Vec3(0.9, 1.1, 2.7), new Vec3(1, 0.75, 0.5));
         server.runOnServer(s -> {
             pump(s.overworld(), ICING, ICING.offset(2, 3, 0), 0);
             lines(s.overworld(), ICING.east(), ICING.east(2), ICING.offset(2, 1, 0), ICING.offset(2, 2, 0));

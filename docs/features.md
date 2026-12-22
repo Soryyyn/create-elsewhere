@@ -263,7 +263,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The more pressure goes through
   it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
   32 atm a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
-  (`VacuumLineBlockEntity`). Frost grows and melts a level a second. Goggles show its run's pressure.
+  (`VacuumLineBlockEntity`). Frost grows and melts a level a second. From the second level icicles
+  hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
+  pressure.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one

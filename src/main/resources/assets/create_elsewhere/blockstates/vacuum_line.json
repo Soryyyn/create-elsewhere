@@ -426,6 +426,92 @@
       "when": {
         "AND": [
           {
+            "north": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_2_a"
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_2_b"
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_2_a",
+          "y": 90
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_2_b",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_2_a",
+          "y": 180
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_2_b",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_2_a",
+          "y": 270
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_2_b",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
             "OR": [
               {
                 "north": "true",
@@ -588,6 +674,92 @@
       "when": {
         "AND": [
           {
+            "north": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_3_a"
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_3_b"
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_3_a",
+          "y": 90
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_3_b",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_3_a",
+          "y": 180
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_3_b",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_3_a",
+          "y": 270
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_3_b",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
             "OR": [
               {
                 "north": "true",
@@ -745,6 +917,92 @@
         "x": 90,
         "y": 270
       }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_4_a"
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_4_b"
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_4_a",
+          "y": 90
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_4_b",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_4_a",
+          "y": 180
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_4_b",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": [
+        {
+          "model": "create_elsewhere:block/icicles/line_4_a",
+          "y": 270
+        },
+        {
+          "model": "create_elsewhere:block/icicles/line_4_b",
+          "y": 270
+        }
+      ]
     },
     {
       "when": {

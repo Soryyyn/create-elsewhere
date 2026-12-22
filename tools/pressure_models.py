@@ -192,6 +192,47 @@ def frosts(models, *bare):
     return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
 
 
+def drips(w, *each):
+    """Icicles, each (left, wide, long), that hang from the picture's upper edge: a dark root, a lit left edge, a white tip."""
+    out = Pic(w, max(long for _, _, long in each))
+    for left, wide, long in each:
+        for y in range(long):
+            tip = y == long - 1
+            for x in range(1 if tip or y == long - 2 and long > 3 else wide):
+                out.put(left + x, y, RIME[6 if tip else (3 if y else 2) + (wide > 1 and x == 0)])
+    return out
+
+
+HANGS = {2: ([(2, 1, 3), (3, 1, 1), (6, 1, 2)], [(1, 1, 1), (4, 1, 3)]),
+         3: ([(0, 1, 2), (2, 2, 4), (5, 1, 1), (6, 1, 3)], [(1, 1, 3), (2, 1, 1), (4, 2, 4), (7, 1, 2)]),
+         4: ([(0, 1, 3), (1, 2, 5), (4, 1, 2), (5, 1, 4), (7, 1, 3)], [(0, 2, 4), (2, 1, 2), (3, 1, 5), (5, 2, 4), (7, 1, 1)])}
+"""The icicles along half a block of line at each level of frost that has some, for one side of it and for the other."""
+
+
+def icicles():
+    """What hangs from a line that lies north, and from a pump's barrel, both sides of its wheel. Two of each for a line,
+    so that a long one does not repeat."""
+    sheet = Sheet('icicles')
+
+    def pair(model, x, y, z, *pics):
+        for at, pic in zip((x, 16 - x), pics):
+            model.box((at, y - pic.h, z), (at, y, z + pic.w), west=pic, east=pic.mirrored())
+
+    def short(each, start):
+        """Half of a line's icicles, for one end of the barrel."""
+        return drips(4, *[(left - start, wide, min(4, long)) for left, wide, long in each if start <= left <= start + 4 - wide])
+
+    for level, (one, other) in HANGS.items():
+        one, other = drips(8, *one), drips(8, *other)
+        pair(sheet.model(f'line_{level}_a'), 5.1, 5, 0, one, other)
+        pair(sheet.model(f'line_{level}_b'), 5.1, 5, 0, other, one)
+        if level > 2:
+            barrel = sheet.model(f'pump_{level}')
+            pair(barrel, 3.1, 3, 2, short(HANGS[level][0], 0), short(HANGS[level][1], 4))
+            pair(barrel, 3.1, 3, 10, short(HANGS[level][1], 0), short(HANGS[level][0], 4))
+    sheet.write()
+
+
 def cracked(pic, _frame):
     """The lung's shell with cracks running in from its corners, and its gauge's glass broken from one spot."""
     if (pic.w, pic.h) == SHELL:
@@ -458,8 +499,11 @@ def pump():
     laid = json.load(open(path))
     laid['elements'] = [along_z(element) for element in laid['elements']]
     write('models/block/vacuum_pump/cog.json', laid)
-    variants('vacuum_pump', {f'facing={facing},frost={level}': (f'body_frost_{level}' if level else 'body', turn)
-                             for facing, turn in UPRIGHT.items() for level in (0, *FROST)})
+    parts = [{'when': {'facing': side, 'frost': str(level)}, 'apply': {'model': f'{ID}:block/vacuum_pump/body' + (f'_frost_{level}' if level else ''), **turn}}
+             for side, turn in UPRIGHT.items() for level in (0, *FROST)]
+    parts += [{'when': {'facing': sides, 'frost': str(level)}, 'apply': {'model': f'{ID}:block/icicles/pump_{level}', **turn}}
+              for sides, turn in (('north|south', {}), ('east|west', {'y': 90})) for level in HANGS if level > 2]
+    write('blockstates/vacuum_pump.json', {'multipart': parts})
     item('vacuum_pump', 'vacuum_pump/body', 'vacuum_pump/cog_upright')
 
 
@@ -496,6 +540,9 @@ def line():
         for side, turn in UPRIGHT.items():
             apply({side: 'true'}, 'arm', turn)
         pairs = (('north', 'south'), ('east', 'west'), ('up', 'down'))
+        for i, side in enumerate(SIDES if level in HANGS else ()):
+            parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
+                {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
@@ -569,5 +616,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, receiver, pump, line, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, receiver, icicles, pump, line, engine, decompressor):
         make()
