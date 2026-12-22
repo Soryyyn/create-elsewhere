@@ -73,7 +73,7 @@ CHESTS = {
         pool(1, 1, nothing(5), some('shulker_shell', 1, 2, 2), some('netherite_scrap', 1, 1, 1),
              some('diamond_helmet', 1, 1, 1, ENCHANTED), some('diamond_boots', 1, 1, 1, ENCHANTED))]}
 
-CREATURES = {'driftray': 'Driftray', 'false_light': 'False Light', 'comet': 'Comet'}
+CREATURES = {'driftray': 'Driftray', 'driftbell': 'Driftbell', 'knell': 'Knell', 'false_light': 'False Light', 'comet': 'Comet'}
 
 WEATHERS = {'clear': 'Clear', 'comet_shower': 'Comet Shower', 'pressure_wind': 'Pressure Wind', 'black_frost': 'Black Frost'}
 SOUNDS = {'entity.false_light.out': 'Lamp goes out', 'entity.false_light.heart': 'A heart beats',

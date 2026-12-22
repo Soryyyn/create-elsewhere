@@ -15,6 +15,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Stabilized Matter | What half the unstable copies leave when they die. A mixer turns it back into Unstable Matter, and Blocks of Unstable Matter are crafted with it.                                                             |
 | Comet Shower     | A weather of the End: blocks of crystal fall from the sky, and now and then one is meant for a player.                                                                                      |
 | Depth            | One of the three layers of the void under the End: the Shallows, the Lightless and the Event Horizon.                                                                                  |
+| Driftbell        | A jellyfish of the Shallows that swims in beats and stings whoever touches it.                                                                                                         |
 | Driftray         | A creature that glides under the islands of the End. Harmless.                                                                                                                         |
 | Driftsilver      | The metal of the Shallows, blue.                                                                                                                                                       |
 | Driftstone       | What End stone turns to under the islands, full of open pores. Further down it is Dark Driftstone, then Tidestone.                                                                     |
@@ -24,6 +25,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Gravity Inverter | A lost machine that changes how much things weigh in front of it, until they fall up.                                                                                                  |
 | Hadalite         | The crystal of the Event Horizon, mint. It grows on rocks and through the ruins.                                                                                                       |
 | Heart            | A lost machine that makes rotation out of food. Veins carry it on.                                                                                                                     |
+| Knell            | The large, rare kin of the Driftbells. It comes with a swarm of them, and tolls like a bell.                                                                                           |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
 | Mooring Iron     | What the great chains are made of that hang from the islands.                                                                                                                          |

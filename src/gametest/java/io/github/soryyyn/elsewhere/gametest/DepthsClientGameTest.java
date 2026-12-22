@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
+import io.github.soryyyn.elsewhere.depths.life.Driftbell;
 import io.github.soryyyn.elsewhere.depths.life.FalseLight;
+import io.github.soryyyn.elsewhere.depths.life.Knell;
 import io.github.soryyyn.elsewhere.depths.world.Ruins;
 import io.github.soryyyn.elsewhere.depths.world.Underside;
 import io.github.soryyyn.elsewhere.lost.Domes;
@@ -27,10 +29,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -147,6 +151,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         loot(server, "the ruins", ruins, Blocks.CHEST);
         behindTheMist(context, server, ruins);
         life(context, server, ruins, rig);
+        bells(context, server, ruins);
         hunt(context, server, rig);
         for (Depth depth : Depth.values())
             check(server.computeOnServer(s -> s.getLevel(Level.END).getBiome(at(ruins, depth.top - 20))
@@ -200,6 +205,45 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         });
     }
 
+    private void bells(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+        // Arrange
+        server.runCommand("gamerule spawn_mobs false");
+        for (String type : List.of("driftbell", "knell", "driftray"))
+            server.runCommand("kill @e[type=create_elsewhere:" + type + "]");
+        BlockPos lone = at(ruins, -60).offset(-30, 0, 20), large = lone.offset(40, 10, 40);
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(Level.END), lone.getX(), lone.getY(), lone.getZ() - 12, Set.of(), 0, 0, true));
+        context.waitTicks(20);
+
+        // Act
+        Driftbell bell = server.computeOnServer(s -> DepthsLife.DRIFTBELL.spawn(s.getLevel(Level.END), lone, EntitySpawnReason.COMMAND));
+        Mob stung = server.computeOnServer(s -> still(s.getLevel(Level.END), lone));
+        context.waitTicks(5);
+
+        // Assert
+        check(server.computeOnServer(s -> stung.hasEffect(MobEffects.SLOWNESS)), "a driftbell stings what touches it");
+        context.waitTicks(200);
+        check(server.computeOnServer(s -> bell.isAlive() && Math.abs(bell.getY() - lone.getY()) < 14), "and stays up in the air, at " + server.computeOnServer(s -> bell.getY()));
+
+        // Act
+        Knell knell = server.computeOnServer(s -> DepthsLife.KNELL.spawn(s.getLevel(Level.END), large, EntitySpawnReason.COMMAND));
+        long swarm = server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTBELL));
+        Mob under = server.computeOnServer(s -> still(s.getLevel(Level.END), knell.blockPosition().below(6)));
+        context.waitTicks(10);
+
+        // Assert
+        check(swarm > 3, "a knell comes with a swarm of " + swarm);
+        check(server.computeOnServer(s -> under.hasEffect(MobEffects.SLOWNESS)), "and stings with the arms far under it");
+        stand(context, server, large.offset(-14, -4, -14), -45, -6, "5_knell");
+        server.runCommand("gamerule spawn_mobs true");
+    }
+
+    private static Mob still(ServerLevel end, BlockPos at) {
+        Mob mob = EntityTypes.PIG.spawn(end, at, EntitySpawnReason.COMMAND);
+        mob.setNoAi(true);
+        mob.setNoGravity(true);
+        return mob;
+    }
+
     private void life(ClientGameTestContext context, TestServerContext server, BlockPos ruins, BlockPos rig) {
         // Arrange
         BlockPos shallows = at(ruins, -52).offset(-30, 0, 20), light = rig.offset(-14, 2, 12);
@@ -240,11 +284,15 @@ public class DepthsClientGameTest implements FabricClientGameTest {
             "a dropped item falls on through the void");
         check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth()) == 20, "the void spares a creative player");
         int waited = 0;
-        while (waited < 600 && server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTRAY)) == 0) {
+        while (waited < 600 && server.computeOnServer(s -> alive(s.getLevel(Level.END))) == 0) {
             context.waitTicks(20);
             waited += 20;
         }
-        check(server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTRAY)) > 0, "driftrays come on their own, after " + waited + " ticks");
+        check(server.computeOnServer(s -> alive(s.getLevel(Level.END))) > 0, "driftrays and driftbells come on their own, after " + waited + " ticks");
+    }
+
+    private static long alive(ServerLevel end) {
+        return count(end, DepthsLife.DRIFTRAY) + count(end, DepthsLife.DRIFTBELL);
     }
 
     private void hunt(ClientGameTestContext context, TestServerContext server, BlockPos rig) {

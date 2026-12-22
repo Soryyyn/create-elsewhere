@@ -135,6 +135,8 @@
   "biome.create_elsewhere.the_shallows": "The Shallows",
   "biome.create_elsewhere.the_lightless": "The Lightless",
   "biome.create_elsewhere.the_event_horizon": "The Event Horizon",
+  "entity.create_elsewhere.driftbell": "Driftbell",
+  "entity.create_elsewhere.knell": "Knell",
   "entity.create_elsewhere.driftray": "Driftray",
   "entity.create_elsewhere.false_light": "False Light",
   "block.create_elsewhere.plumbwood_planks": "Plumbwood Planks",

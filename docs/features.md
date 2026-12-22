@@ -170,6 +170,12 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
 - **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
   Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
 - **Driftrays** glide in rounds in the Shallows. They do no harm.
+- **Driftbells** are jellyfish of the Shallows. Each beat of the bell lifts one a little, and it sinks until the next.
+  They come in groups of 2 to 4, most of them small. Whoever touches one takes 2 damage and is slow for 3 seconds. One
+  that is hit swims away.
+- A **Knell** is their large, rare kin, about 5 blocks wide. It comes with 4 to 7 Driftbells, and those near it keep
+  close to it. Its arms hang 11 blocks down and sting for 4 damage. It has 60 health, never flees, and tolls now and
+  then, a bell heard far off.
 - The **False Light** hunts in the Lightless (`FalseLight.Mood`), behind a lamp like those on the Lost Rigs that lights
   nothing round it. It comes closer while its prey looks away. After 10 seconds within 44 blocks its lamp goes out and its
   heart beats, for at least 3 and a half seconds. Then the lamp burns again right before the prey's eyes, and it bites: 10
@@ -424,7 +430,7 @@ of the tab.
 - The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
   by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
   `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`, and
-  `textures/entity/driftray.png` and `false_light.png`, each with a `_glow`, from `tools/void_creatures.py`. The texture
+  `textures/entity/driftray.png`, `driftbell.png`, `knell.png` and `false_light.png`, each with a `_glow`, from `tools/void_creatures.py`. The texture
   tools keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 

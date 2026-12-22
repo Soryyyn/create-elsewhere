@@ -17,6 +17,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class DepthsLife {
     public static final EntityType<Driftray> DRIFTRAY = register("driftray", Driftray::new, MobCategory.AMBIENT, Driftray::attributes, 2.6F, 0.7F, 10,
         Drifter::hasRoom);
+    public static final EntityType<Driftbell> DRIFTBELL = register("driftbell", Driftbell::new, MobCategory.AMBIENT, Driftbell::attributes, 0.9F, 2, 8,
+        Drifter::hasRoom);
+    public static final EntityType<Knell> KNELL = register("knell", Knell::new, MobCategory.AMBIENT, Knell::attributes, 5, 3.1F, 12, Drifter::hasRoom);
     public static final EntityType<FalseLight> FALSE_LIGHT =
         register("false_light", FalseLight::new, MobCategory.MONSTER, FalseLight::attributes, 2, 1.9F, 10, FalseLight::hasHuntingGround);
 
