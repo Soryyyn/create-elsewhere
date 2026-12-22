@@ -17,7 +17,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Depth            | One of the three layers of the void under the End: the Shallows, the Lightless and the Event Horizon.                                                                                  |
 | Driftray         | A creature that glides under the islands of the End. Harmless.                                                                                                                         |
 | Driftsilver      | The metal of the Shallows, blue.                                                                                                                                                       |
-| Driftstone       | What End stone turns to under the islands. Further down it is Dark Driftstone.                                                                                                         |
+| Driftstone       | What End stone turns to under the islands, full of open pores. Further down it is Dark Driftstone, then Tidestone.                                                                     |
 | False Light      | A creature of the Lightless that hunts behind a lamp like those on the Lost Rigs, and bites pieces off bubbles.                                                                        |
 | Unstable Matter            | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. A Bell Jar makes it; the Cloning Chamber grows copies from it.                                   |
 | Unstable copy       | A mob grown by the Cloning Chamber, or one that gave a sample, drawn in Unstable Matter. Half the drops, no breeding or trading, gives no samples.                                               |
@@ -34,8 +34,9 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Resonator        | A lost machine that shakes one kind of block loose: the one whose note is its RPM.                                                                                                     |
 | Sampling Syringe | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                                                               |
 | Singularity      | A lost machine that swallows items and crushes nine of a kind into a block.                                                                                                            |
+| Tidestone        | The stone of the Event Horizon, nearly black: Driftstone that the black hole pulled long.                                                                                              |
 | Umbrite          | The crystal of the Lightless, apricot. It fills split rocks, and the lamps of the Lost Rigs burn with it.                                                                              |
-| Undermoss        | Moss on the undersides of islands.                                                                                                                                                     |
+| Undermoss        | Moss on the undersides of islands. Undermoss Strands hang from it, a block of their own.                                                                                               |
 | Vacuum Receiver  | A tank for negative pressure. Receivers side by side join into one tank, up to 3 by 3 wide; each block holds as much as 8 lungs.                                                       |
 | Vein             | Carries the rotation of a Heart round any corner.                                                                                                                                      |
 | Void Dome        | A lost machine that keeps the void out of a bubble of blocks round it.                                                                                                                 |

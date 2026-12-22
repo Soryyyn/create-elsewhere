@@ -97,6 +97,11 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         check(!hut.equals(at(ruins, -15)), "huts hang under the island, at " + hut);
         stand(context, server, hut.offset(-26, -6, -26), -45, -6, "1_huts");
         stand(context, server, hut.offset(24, -16, -20), 50, -24, "1_huts_below");
+        BlockPos strands = server.computeOnServer(s -> nearest(s.getLevel(Level.END), at(ruins, -15), DepthsBlocks.UNDERMOSS_STRANDS));
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(strands.above()).is(DepthsBlocks.UNDERMOSS)), "strands hang under the moss, at " + strands);
+        stand(context, server, strands.offset(-6, -4, -6), -45, -22, "1_strands");
+        server.runOnServer(s -> s.getLevel(Level.END).removeBlock(strands.above(), false));
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(strands).isAir()), "and go when the moss goes");
         BlockPos dome = machine(server, at(ruins, -15), LostMachines.VOID_DOME);
         stand(context, server, dome.offset(-9, 5, -9), -45, 18, "1_dead_dome");
         server.runOnServer(s -> {
@@ -121,6 +126,12 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         stand(context, server, ruins.offset(-40, 2, 46), -139, 0, "4_horizon_ruins_side");
         BlockPos lamp = server.computeOnServer(s -> nearest(s.getLevel(Level.END), ruins, DepthsBlocks.UMBRITE_LAMP));
         check(!lamp.equals(ruins), "the ruins are there, with a lamp that still burns at " + lamp);
+        BlockPos lightless = at(ruins, -220), horizon = at(ruins, -420);
+        check(!server.computeOnServer(s -> nearest(s.getLevel(Level.END), lightless, DepthsBlocks.DARK_DRIFTSTONE)).equals(lightless), "the Lightless is made of Dark Driftstone");
+        BlockPos rock = server.computeOnServer(s -> nearest(s.getLevel(Level.END), horizon, DepthsBlocks.TIDESTONE));
+        check(!rock.equals(horizon), "the Event Horizon is made of Tidestone, at " + rock);
+        check(server.computeOnServer(s -> nearest(s.getLevel(Level.END), horizon, DepthsBlocks.DARK_DRIFTSTONE)).equals(horizon), "and no longer of Dark Driftstone");
+        stand(context, server, rock.offset(-12, 5, -12), -45, 18, "4_horizon_tidestone");
         stand(context, server, lamp.offset(-13, 5, -13), -45, 12, "4_horizon_lamp");
         stand(context, server, machine(server, digging, LostMachines.RESONATOR).offset(-6, 3, -6), -45, 20, "3_digging_resonator");
         stand(context, server, machine(server, rig, LostMachines.GRAVITY_INVERTER).offset(-7, 3, -7), -45, 14, "3_rig_inverters");

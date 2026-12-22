@@ -12,7 +12,7 @@ import org.joml.Vector3d;
 
 /**
  * Rocks that drift in the void. In the Shallows they are islets with moss below, in the Lightless some are split open with Umbrite
- * inside, in the Event Horizon Hadalite grows out of them.
+ * inside, in the Event Horizon they are Tidestone and Hadalite grows out of them.
  */
 final class Boulders {
     private static final int WIDE = 44, HIGH = 36, LARGEST = 34;
@@ -48,14 +48,14 @@ final class Boulders {
             for (int i = random.nextInt(3) == 0 ? 3 + random.nextInt(3) : 0; i > 0; i--)
                 shard(pen, x, y, z, radius, new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize(),
                     4 + random.nextDouble() * radius);
-            clusters(pen, x, y, z, radius + 3, DepthsBlocks.DARK_DRIFTSTONE, DepthsBlocks.HADALITE_CLUSTER, 0.03);
+            clusters(pen, x, y, z, radius + 3, DepthsBlocks.TIDESTONE, DepthsBlocks.HADALITE_CLUSTER, 0.03);
         }
     }
 
     /** @param cut which way it is split open, or null */
     private static void rock(Pen pen, RandomSource plants, Vector3d mid, double radius, Depth depth, Vector3d cut) {
         int out = Mth.ceil(radius * 1.35), seed = pen.seed + (int) (mid.x * 7 + mid.z * 13 + mid.y);
-        BlockState dark = DepthsBlocks.DARK_DRIFTSTONE.defaultBlockState();
+        BlockState dark = (depth == Depth.EVENT_HORIZON ? DepthsBlocks.TIDESTONE : DepthsBlocks.DARK_DRIFTSTONE).defaultBlockState();
         boolean islet = depth == Depth.SHALLOWS;
         for (int x = Math.max(pen.x0, Mth.floor(mid.x) - out); x <= Math.min(pen.x0 + 15, Mth.floor(mid.x) + out); x++)
             for (int z = Math.max(pen.z0, Mth.floor(mid.z) - out); z <= Math.min(pen.z0 + 15, Mth.floor(mid.z) + out); z++) {

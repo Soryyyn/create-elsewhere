@@ -129,16 +129,20 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).
 - **Nothing of it shows from the End.** Islands keep at least 7 blocks of End stone over all that hangs below them, nothing hangs
   near their edges but Littorite, and all of it lies in the first bank of mist or under it (`Underside`).
-- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss, Plumbvines, Driftsilver Ore and
+- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss and its strands, Plumbvines, Driftsilver Ore and
   Plumbwoods that grow downwards, more than half of them dead and bare. A few Plumbglobes light them. Islets drift below. Now and then up
   to three **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
 - **The Lightless.** Rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split ones is a
   **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang from the
   islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone once turned,
   bucket by bucket.
-- **The Event Horizon.** Hadalite grows out of some of the rocks. In about two of three cells of 176 blocks float **ruins**
-  (`Ruins`): a tower, the bridge that led to its door, a gate at the bridge's other end and a hall beside them. They broke
-  apart and drifted, but all still face the same way. Hadalite grows through them, and a few lamps still burn.
+- **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
+  Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
+  the Event Horizon.
+- **The Event Horizon.** Rocks of Tidestone, and Hadalite grows out of some of them. In about two of three cells of 176
+  blocks float **ruins** (`Ruins`): a tower, the bridge that led to its door, a gate at the bridge's other end and a hall
+  beside them. They broke apart and drifted, but all still face the same way. Hadalite grows through them, and a few lamps
+  still burn.
 - **The sky** (`VoidSky`, `void_sky.fsh`). Some stars show round the Shallows, none in the Lightless. Under the last mist
   there is a whirl of stars all round, with a black hole straight down.
 - **Mist** (`VoidMist`, `void_mist.fsh`) lies in three banks: round the feet of the islands, and where the Lightless and the
@@ -412,10 +416,11 @@ of the tab.
   banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
   drawn over it by `CreativeBanner`, in Unstable Matter's violet, lit pink from above (`create_elsewhere.creative_banner.unstable_matter` in
   `en_us.json`).
-- The void: the blocks in `textures/block/` from `tools/void_textures.py` (vanilla's textures in `palettes/void.gpl`, some drawn
-  from scratch; `*_glow` and `*_berries` are the parts that shine on their own), their models and other JSON from
-  `tools/void_data.py`, and `textures/entity/driftray.png` and `false_light.png`, each with a `_glow`, from
-  `tools/void_creatures.py`. The texture tools keep repainted ones.
+- The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
+  by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
+  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`, and
+  `textures/entity/driftray.png` and `false_light.png`, each with a `_glow`, from `tools/void_creatures.py`. The texture
+  tools keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 
 ## Development

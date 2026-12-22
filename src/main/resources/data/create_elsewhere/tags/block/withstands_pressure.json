@@ -30,10 +30,12 @@
     "create_elsewhere:vacuum_pump",
     "create_elsewhere:resonator",
     "create_elsewhere:singularity",
+    "create_elsewhere:tidestone",
     "create_elsewhere:umbrite_block",
     "create_elsewhere:umbrite_cluster",
     "create_elsewhere:umbrite_lamp",
     "create_elsewhere:undermoss",
+    "create_elsewhere:undermoss_strands",
     "create_elsewhere:vein",
     "create_elsewhere:void_dome",
     "create_elsewhere:void_lung"

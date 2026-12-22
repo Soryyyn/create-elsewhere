@@ -25,6 +25,8 @@ public final class Underside {
     /** How much farther in, and how much thicker the island has to be, for it to hang down all the way. */
     private static final int WHOLE = 6, WHOLE_CRUST = 12;
     private static final int AROUND = 48;
+    /** The share of the moss without a vine that has strands. */
+    private static final double STRANDS = 0.6;
     /** Where the mist round the islands hides what is below. */
     public static final int HIDDEN = DepthLight.FEET - 1;
 
@@ -146,11 +148,14 @@ public final class Underside {
             : DepthsBlocks.DRIFTSTONE.defaultBlockState();
     }
 
-    /** Moss on the lowest stone of a column, and a vine on that share of them. */
+    /** Moss on the lowest stone of a column, and a vine on that share of them. Strands hang from most of the others. */
     static void dress(Pen pen, RandomSource random, int x, int low, int z, double vines) {
         pen.set(x, low, z, DepthsBlocks.UNDERMOSS.defaultBlockState());
-        if (random.nextDouble() > vines)
+        if (random.nextDouble() > vines) {
+            if (Place.hash(x, low, z, pen.seed + 7) < STRANDS && pen.has(x, z))
+                pen.add(x, low - 1, z, DepthsBlocks.UNDERMOSS_STRANDS.defaultBlockState());
             return;
+        }
         int length = random.nextInt(3) == 0 ? 6 + random.nextInt(14) : 2 + random.nextInt(5);
         vine(pen, random, x, low - 1, z, length, length > 5 && random.nextInt(9) == 0);
     }
