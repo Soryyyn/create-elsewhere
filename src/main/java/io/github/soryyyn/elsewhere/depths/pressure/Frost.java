@@ -40,8 +40,8 @@ public final class Frost {
         if (random.nextInt(8) < frost) {
             // The game's cloud goes through blocks, and is black inside one
             boolean floor = !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
-            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.2,
-                pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, floor ? -0.012 : -0.04, 0);
+            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.3,
+                pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, floor ? -0.004 : -0.04, 0);
         }
     }
 }
