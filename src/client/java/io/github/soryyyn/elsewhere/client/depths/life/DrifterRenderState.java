@@ -11,6 +11,8 @@ public class DrifterRenderState extends LivingEntityRenderState {
     public float jaw;
     /** How far it has thrown its lamp back to bite, from 0 to 1. */
     public float bite;
+    /** How many ticks ago its bell last closed. */
+    public float beat;
     /** Whether what glows on it does. */
     public boolean lit;
 }

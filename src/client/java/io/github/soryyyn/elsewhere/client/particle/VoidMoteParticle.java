@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.client.particle;
 
+import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather.Kind;
 import org.jspecify.annotations.Nullable;
@@ -18,6 +19,8 @@ import org.joml.Quaternionf;
 /** A speck of light that drifts through the void for some seconds. */
 public class VoidMoteParticle extends SingleQuadParticle {
     private static final int FADE_TICKS = 25;
+    /** How much faster the hole under the Event Horizon pulls them at the bottom than at the top, in blocks a tick. */
+    private static final double PULL = 0.3;
     private final float phase;
     private float nearness = 1;
 
@@ -74,7 +77,8 @@ public class VoidMoteParticle extends SingleQuadParticle {
             double xa, double ya, double za, RandomSource random) {
             if (ya == 0 && random.nextFloat() < EndWeather.strength(level, Kind.BLACK_FROST, 0))
                 return null;
-            return new VoidMoteParticle(level, x, y, z, ya, options, sprites);
+            double deep = Mth.clamp((Depth.EVENT_HORIZON.top - y) / (Depth.EVENT_HORIZON.top - Depth.BOTTOM), 0, 1);
+            return new VoidMoteParticle(level, x, y, z, ya == 0 && deep > 0 ? -0.05 - PULL * deep : ya, options, sprites);
         }
     }
 }

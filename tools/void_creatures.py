@@ -1,7 +1,8 @@
 """Placeholder textures for what lives in the void, in palettes/void.gpl, and a second one for each with what glows.
 
-The boxes here are those of the models (DriftrayModel, FalseLightModel). Run: python3 -I tools/void_creatures.py [--force]"""
+The boxes here are those of the models (DriftrayModel, DriftbellModel, KnellModel, FalseLightModel). Run: python3 -I tools/void_creatures.py [--force]"""
 import argparse
+import math
 import os
 import random
 import sys
@@ -111,6 +112,152 @@ def driftray():
     s.save('driftray', args.force)
 
 
+FLESH = [(0x14, 0x1A, 0x3A), (0x1E, 0x2C, 0x5C), (0x2B, 0x4A, 0x86), (0x3F, 0x74, 0xB4), (0x63, 0xBB, 0xE0), (0x8B, 0xDC, 0xF7), (0xD6, 0xF6, 0xFF)]
+
+
+def driftbell():
+    s = Sheet(64, 64, 6)
+
+    def clear(at, alpha):
+        return (*shade(FLESH, at)[:3], alpha)
+
+    def bell(low, ribs):
+        def paint(side, x, y, wide, high):
+            grain = s.mottle(x + wide * 3, y + high * 5) * 0.5
+            if side == 'bottom':
+                return clear(1, 110) if low else CLEAR
+            if side == 'top':
+                far = math.hypot(x - (wide - 1) / 2, y - (high - 1) / 2)
+                if far < 1.6 and wide == 6:
+                    return clear(6, 240), True
+                rib = abs(abs(x - (wide - 1) / 2) - abs(y - (high - 1) / 2)) < 0.6
+                return (clear(5, 225), True) if rib else clear(4.2 - far / 2.6 + grain, 165)
+            if y == 0:
+                return clear(5, 225), True
+            if (x - wide // 2) % ribs == 0:
+                return clear(5 - y * 0.4, 215), True
+            return clear(3.4 - (y / 2 if low else 0) + grain, 145)
+        return paint
+
+    def heart(side, x, y, wide, high):
+        far = abs(x - 2) + abs(y - 2)
+        return PINK[5 if far < 1 else 4 if far < 3 else 3], True
+
+    def hem(side, x, y, wide, high):
+        if side not in ('front', 'back') or y > (x * 5 % 7 > 2) + (x % 3 == 1):
+            return CLEAR
+        return (PINK[4 if y == 0 else 3], True) if x % 4 == 1 else clear(5 - y, 235)
+
+    def limb(start):
+        def paint(side, x, y, wide, high):
+            if side not in ('front', 'back'):
+                return CLEAR
+            down = start + y
+            middle = 1 + round(math.sin(down * 0.8) * 0.9)
+            if x == middle:
+                return clear(5 - down / 6, 230 - down * 4)
+            return (PINK[4], True) if down % 4 == 1 and x == max(0, middle - 1) and down < 21 else CLEAR
+        return paint
+
+    def arm(start):
+        def paint(side, x, y, wide, high):
+            down = start + y
+            if side not in ('front', 'back') or (x + down // 2) % 4 == 0 or down >= 16 - x % 2 * 3 or down > 9 and x in (0, 4):
+                return CLEAR
+            return shade(PINK, 4 - down / 5)[:3] + (225 - down * 5,)
+        return paint
+    s.box(0, 0, 12, 5, 12, bell(True, 4))
+    s.box(0, 17, 10, 4, 10, bell(False, 5))
+    s.box(0, 31, 6, 2, 6, bell(False, 3))
+    s.box(24, 31, 5, 5, 5, heart)
+    s.box(0, 41, 14, 3, 0, hem)
+    s.box(48, 0, 3, 12, 0, limb(0))
+    s.box(48, 12, 3, 12, 0, limb(12))
+    s.box(48, 24, 5, 9, 0, arm(0))
+    s.box(48, 33, 5, 9, 0, arm(9))
+    s.save('driftbell', args.force)
+
+
+def knell():
+    s = Sheet(256, 128, 7)
+
+    def clear(at, alpha):
+        return (*shade(FLESH, at)[:3], max(0, min(255, int(alpha))))
+
+    def bell(level, lines):
+        def paint(side, x, y, wide, high):
+            grain = s.mottle(x + wide * 3, y + high * 5) * 0.7
+            if side == 'bottom':
+                return clear(0.6 + grain, 95) if level == 0 else CLEAR
+            across = abs(x - (wide - 1) / 2)
+            if side == 'top':
+                along = abs(y - (high - 1) / 2)
+                if level == 3:
+                    return clear(6 if max(across, along) < 3 else 4.6, 235), True
+                if abs(across - along) < 0.6 or min(across, along) < 0.6 and max(across, along) > wide / 4:
+                    return clear(4.8, 215), True
+                return clear(3.9 - max(across, along) / wide * 3 + grain, 150)
+            if y == 0:
+                return clear(5 - level * 0.2, 225), True
+            if across % lines == lines // 2 + 0.5 and (y + int(across)) % 5:
+                return clear(4.6 - y * 0.18, 205), True
+            if level == 0 and y == high - 1:
+                return clear(4.2, 215), True
+            return clear(3.1 - (y / high * 1.7 if level < 2 else 0) + grain, 140)
+        return paint
+
+    def ring(side, x, y, wide, high):
+        if side in ('top', 'bottom'):
+            far = math.hypot(x - (wide - 1) / 2, y - (high - 1) / 2)
+            if not 2 < far < 5.2:
+                return CLEAR
+            return PINK[5 if 3 < far < 4.2 else 3], True
+        return (PINK[4 if y == 1 else 3], True) if 1 < x < wide - 2 else CLEAR
+
+    def hem(side, x, y, wide, high):
+        lobe = abs(x % 11 - 5)
+        end = high - 1 - (lobe * lobe) // 7
+        if side not in ('front', 'back') or y > end:
+            return CLEAR
+        if y >= end - 1:
+            return PINK[4 if lobe < 2 else 3], True
+        return clear(4.8 - y * 0.35, 215 - y * 12)
+
+    def limb(joint):
+        def paint(side, x, y, wide, high):
+            if side in ('top', 'bottom'):
+                return CLEAR
+            down = joint * 24 + y
+            if down > 84 and (down + x) % 3 == 0:
+                return CLEAR
+            if down % 16 in (7, 8):
+                return PINK[4 if down % 16 == 7 else 3], True
+            return clear(4.6 - down / 26 - (x == 0) * 0.5, 225 - down * 1.2)
+        return paint
+
+    def arm(joint):
+        def paint(side, x, y, wide, high):
+            down = joint * 22 + y
+            left, right = [round(math.sin(down * 0.55 + turn) * 1.4) + down // 16 for turn in (0, 2.2)]
+            if side not in ('front', 'back') or not left <= x < wide - right or down > 60 - x * 5 % 9:
+                return CLEAR
+            if x in (left, wide - right - 1):
+                return PINK[4], True
+            if (x + down // 3) % 5 == 0 and down % 3:
+                return CLEAR
+            return shade(PINK, 3.4 - down / 24 + s.mottle(x, down) * 0.8)[:3] + (215 - down * 2,)
+        return paint
+    for level, (u, v, wide, high, lines) in enumerate(((0, 0, 40, 10, 5), (0, 50, 34, 8, 5), (0, 92, 22, 5, 5), (88, 92, 10, 2, 3))):
+        s.box(u, v, wide, high, wide, bell(level, lines))
+    s.box(136, 50, 10, 3, 10, ring)
+    s.box(0, 119, 44, 8, 0, hem)
+    for joint in range(4):
+        s.box(160 + joint * 8, 0, 2, 24, 2, limb(joint))
+    for joint in range(3):
+        s.box(192, joint * 22, 12, 22, 0, arm(joint))
+    s.save('knell', args.force)
+
+
 def block(name):
     return decode(open(os.path.join(void.TEXTURES, 'block', name + '.png'), 'rb').read())[2]
 
@@ -207,4 +354,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     void.jar = zipfile.ZipFile(args.jar)
     driftray()
+    driftbell()
+    knell()
     false_light()

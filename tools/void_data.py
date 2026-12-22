@@ -10,10 +10,10 @@ ID = 'create_elsewhere'
 BLOCK = ID + ':block/'
 JAR = os.path.expanduser('~/.gradle/caches/fabric-loom/26.3/minecraft-client.jar')
 NAMES = {
-    'driftstone': 'Driftstone', 'driftstone_bricks': 'Driftstone Bricks', 'undermoss': 'Undermoss', 'plumbwood_log': 'Plumbwood Log',
-    'plumbwood_planks': 'Plumbwood Planks', 'plumbwood_slab': 'Plumbwood Slab', 'plumbwood_fence': 'Plumbwood Fence',
+    'driftstone': 'Driftstone', 'driftstone_bricks': 'Driftstone Bricks', 'undermoss': 'Undermoss', 'undermoss_strands': 'Undermoss Strands',
+    'plumbwood_log': 'Plumbwood Log', 'plumbwood_planks': 'Plumbwood Planks', 'plumbwood_slab': 'Plumbwood Slab', 'plumbwood_fence': 'Plumbwood Fence',
     'plumbwood_leaves': 'Plumbwood Leaves', 'plumbvine': 'Plumbvine', 'plumbglobe': 'Plumbglobe',
-    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'mooring_iron': 'Mooring Iron',
+    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'mooring_iron': 'Mooring Iron',
     'driftsilver_ore': 'Driftsilver Ore', 'driftsilver_block': 'Block of Driftsilver', 'umbrite_block': 'Block of Umbrite',
     'umbrite_cluster': 'Umbrite Cluster', 'umbrite_lamp': 'Umbrite Lamp', 'hadalite_block': 'Block of Hadalite',
     'hadalite_cluster': 'Hadalite Cluster', 'pelagite_block': 'Block of Pelagite', 'pelagite_cluster': 'Pelagite Cluster',
@@ -73,7 +73,7 @@ CHESTS = {
         pool(1, 1, nothing(5), some('shulker_shell', 1, 2, 2), some('netherite_scrap', 1, 1, 1),
              some('diamond_helmet', 1, 1, 1, ENCHANTED), some('diamond_boots', 1, 1, 1, ENCHANTED))]}
 
-CREATURES = {'driftray': 'Driftray', 'false_light': 'False Light', 'comet': 'Comet'}
+CREATURES = {'driftray': 'Driftray', 'driftbell': 'Driftbell', 'knell': 'Knell', 'false_light': 'False Light', 'comet': 'Comet'}
 
 WEATHERS = {'clear': 'Clear', 'comet_shower': 'Comet Shower', 'pressure_wind': 'Pressure Wind', 'black_frost': 'Black Frost'}
 SOUNDS = {'entity.false_light.out': 'Lamp goes out', 'entity.false_light.heart': 'A heart beats',
@@ -283,6 +283,10 @@ def undermoss():
                      box('#glow', ('down',), shade=False, light_emission=15)]})
     state('undermoss', {'variants': {'': [{'model': BLOCK + 'undermoss', **({'y': y} if y else {})} for y in (0, 90, 180, 270)]}})
     item('undermoss', BLOCK + 'undermoss')
+    model('undermoss_strands', {'ambientocclusion': False, 'textures': {'cross': BLOCK + 'undermoss_strands', 'particle': BLOCK + 'undermoss_strands'},
+                                'elements': crossed('#cross', light_emission=8)})
+    state('undermoss_strands', {'variants': {'': {'model': BLOCK + 'undermoss_strands'}}})
+    flat_item('undermoss_strands', BLOCK + 'undermoss_strands')
 
 
 def plumbvine():
@@ -366,7 +370,7 @@ def main():
                         ('littorite_block', 12)):
         glowing(name, light)
     ore('driftsilver_ore')
-    for name in ('dark_driftstone', 'plumbwood_log'):
+    for name in ('dark_driftstone', 'tidestone', 'plumbwood_log'):
         pillar(name)
     for name in ('umbrite_cluster', 'hadalite_cluster', 'pelagite_cluster', 'littorite_cluster'):
         cluster(name)
@@ -383,8 +387,8 @@ def main():
     comets()
     like_oak('slab', '', '_top')
     like_oak('fence', '_post', '_side', '_inventory')
-    merged_tag('minecraft:mineable/pickaxe', [n for n in NAMES if not n.startswith('plumb') and n != 'undermoss'])
-    merged_tag('minecraft:mineable/hoe', ['undermoss', 'plumbwood_leaves'])
+    merged_tag('minecraft:mineable/pickaxe', [n for n in NAMES if not n.startswith('plumb') and not n.startswith('undermoss')])
+    merged_tag('minecraft:mineable/hoe', ['undermoss', 'undermoss_strands', 'plumbwood_leaves'])
     merged_tag('minecraft:mineable/axe', ['plumbwood_log', 'plumbwood_planks', 'plumbwood_slab', 'plumbwood_fence', 'plumbvine', 'plumbglobe'])
     write('data/%s/tags/block/withstands_pressure.json' % ID, {'values': sorted(ID + ':' + name for name in (*NAMES, *WITHSTANDS))})
     merged_tag('minecraft:leaves', ['plumbwood_leaves'])

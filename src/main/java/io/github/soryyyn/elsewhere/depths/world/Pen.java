@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.depths.world;
 
 import io.github.soryyyn.elsewhere.depths.Depth;
+import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -42,8 +43,9 @@ final class Pen {
         return level.getBlockState(pos.set(x, y, z));
     }
 
+    /** Whether there is nothing, or only strands of moss, which anything else that grows or hangs there replaces. */
     boolean isAir(int x, int y, int z) {
-        return y > Depth.BOTTOM && get(x, y, z).isAir();
+        return y > Depth.BOTTOM && (get(x, y, z).isAir() || get(x, y, z).is(DepthsBlocks.UNDERMOSS_STRANDS));
     }
 
     void set(int x, int y, int z, BlockState state) {

@@ -38,6 +38,20 @@
               "type": "create_elsewhere:driftray",
               "count": 1,
               "weight": 10
+            },
+            {
+              "type": "create_elsewhere:driftbell",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 8
+            },
+            {
+              "type": "create_elsewhere:knell",
+              "count": 1,
+              "weight": 1
             }
           ]
         }

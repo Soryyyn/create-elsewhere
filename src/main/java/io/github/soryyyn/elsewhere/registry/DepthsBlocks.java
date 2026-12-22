@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.HangingRootsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -30,6 +31,8 @@ public final class DepthsBlocks {
     public static final Block DRIFTSTONE_BRICKS = item("driftstone_bricks", Block::new, stone(MapColor.TERRACOTTA_PURPLE, SoundType.STONE));
     public static final Block UNDERMOSS = item("undermoss", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
         .sound(SoundType.MOSS).strength(0.6F).lightLevel(state -> 3));
+    public static final Block UNDERMOSS_STRANDS = item("undermoss_strands", HangingRootsBlock::new,
+        plant(MapColor.COLOR_LIGHT_BLUE).replaceable().sound(SoundType.HANGING_ROOTS).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block PLUMBWOOD_LOG = item("plumbwood_log", RotatedPillarBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.CHERRY_WOOD).strength(2));
     public static final Block PLUMBWOOD_PLANKS = item("plumbwood_planks", Block::new, wood());
@@ -46,6 +49,7 @@ public final class DepthsBlocks {
     public static final Block DARK_DRIFTSTONE = item("dark_driftstone", RotatedPillarBlock::new, stone(MapColor.COLOR_BLACK, SoundType.DEEPSLATE));
     public static final Block DARK_DRIFTSTONE_BRICKS =
         item("dark_driftstone_bricks", Block::new, stone(MapColor.COLOR_BLACK, SoundType.DEEPSLATE_BRICKS));
+    public static final Block TIDESTONE = item("tidestone", RotatedPillarBlock::new, stone(MapColor.TERRACOTTA_BLACK, SoundType.DEEPSLATE));
     public static final Block MOORING_IRON = item("mooring_iron", Block::new,
         stone(MapColor.COLOR_GRAY, SoundType.NETHERITE_BLOCK).strength(30, 1200));
 

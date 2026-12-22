@@ -1,15 +1,13 @@
-// the hills of the mist lie in a map round the eye, one pixel a block: drawn once a frame, read many times
-const float HILLS = 512.0;
-
-// it starts over every 65536 blocks, where float precision would blur it, and drifts
-vec3 mistEye() {
-    float turn = 6.2831853 * GameTime * 3.0;
-    vec3 eye = vec3(float(CameraBlockPos.x & 65535), float(CameraBlockPos.y), float(CameraBlockPos.z & 65535)) - CameraOffset;
-    eye.xz += 40.0 * vec2(sin(turn), cos(turn)) - TextureMat[3].xy;
-    return eye;
-}
-
-// whole blocks, so that the map shows the same spots of the mist in every frame
-vec2 hillsCorner(vec3 eye) {
-    return floor(eye.xz) - 0.5 * HILLS;
-}
+layout(std140) uniform MistInfo {
+    // the colours of the lowest and the highest step
+    vec4 Low;
+    vec4 High;
+    // the colour it takes on until the hills end
+    vec4 Far;
+    // where the cell of the eye begins, seen from the eye, and where the hills end
+    vec4 Corner;
+    // the bubble of the dome round the eye, and its radius, or less than 0
+    vec4 Bubble;
+    // up or down, how high a step is, how many there are, and how far the mist reaches
+    vec4 Shape;
+};

@@ -19,10 +19,12 @@ public class DepthsFeature implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         Pen pen = new Pen(level, origin);
+        Stacks.draw(pen);
         Boulders.draw(pen, random);
         Underside underside = new Underside(pen, random);
         underside.draw();
         Ruins.draw(pen);
+        Plumbwoods.old(pen, underside, random);
         Moorings.draw(pen, underside, random);
         Huts.draw(pen, underside, random);
         Crystals.draw(pen, underside);

@@ -29,6 +29,10 @@
     {
       "config": "create_elsewhere.emf.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "create_elsewhere.sodium.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {

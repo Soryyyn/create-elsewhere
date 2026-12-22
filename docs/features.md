@@ -129,27 +129,37 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).
 - **Nothing of it shows from the End.** Islands keep at least 7 blocks of End stone over all that hangs below them, nothing hangs
   near their edges but Littorite, and all of it lies in the first bank of mist or under it (`Underside`).
-- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss, Plumbvines, Driftsilver Ore and
-  Plumbwoods that grow downwards, more than half of them dead and bare. A few Plumbglobes light them. Islets drift below. Now and then up
-  to three **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
-- **The Lightless.** Rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split ones is a
-  **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang from the
-  islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone once turned,
-  bucket by bucket.
-- **The Event Horizon.** Hadalite grows out of some of the rocks. In about two of three cells of 176 blocks float **ruins**
-  (`Ruins`): a tower, the bridge that led to its door, a gate at the bridge's other end and a hall beside them. They broke
-  apart and drifted, but all still face the same way. Hadalite grows through them, and a few lamps still burn.
+- **The Shallows.** Islands turn to Driftstone below and hang down in spikes, with Undermoss and its strands,
+  Plumbvines, Driftsilver Ore and Plumbwoods. A few Plumbglobes light them. Islets drift below. Now and then up to three
+  **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
+- **Plumbwoods** (`Plumbwoods`) grow down from the stone, straight as a plumb line, and their crowns open below like
+  bells, some with a Plumbglobe for a clapper. Small ones grow all over the undersides, one in four of them bare. The old
+  ones stand in groves and reach far down.
+- **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
+  (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
+  ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
+  from the islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone
+  once turned, bucket by bucket.
+- **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
+  Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
+  the Event Horizon.
+- **The Event Horizon.** Rocks of Tidestone that come apart downwards, all bent the same way, and Hadalite grows out of
+  some of them. In about two of three cells of 176 blocks float **ruins** (`Ruins`): a tower, the bridge that led to its
+  door, a gate at the bridge's other end and a hall beside them. They broke apart and drifted, but all still face the
+  same way. Hadalite grows through them, and a few lamps still burn.
 - **The sky** (`VoidSky`, `void_sky.fsh`). Some stars show round the Shallows, none in the Lightless. Under the last mist
   there is a whirl of stars all round, with a black hole straight down.
-- **Mist** (`VoidMist`, `void_mist.fsh`) lies in three banks: round the feet of the islands, and where the Lightless and the
-  Event Horizon begin. It is real fog, not a layer of blocks or a texture: for each pixel the shader adds up the mist between
-  the eye and what is there. Its hills and valleys roll slowly, up to 24 blocks high. Nobody can see through a bank, and
-  inside one sight is a few blocks. A dome's bubble keeps it out. It is drawn after all that is solid and before all that is
-  see-through (`LevelRendererMistMixin`). To stay cheap, its hills are drawn into a small map once a frame
-  (`void_mist_hills.fsh`), and the mist with about 720 lines, however large the screen is, then stretched over it without
-  blurring the edges of blocks (`void_mist_over.fsh`). About 2 ms a frame at 3456x2168 on an M4 Max, on OpenGL and Vulkan.
+- **Mist** (`VoidMist`, `void_mist.vsh`) lies in three banks: round the feet of the islands, and where the Lightless and the
+  Event Horizon begin. It is made like Minecraft's clouds: hills of plain cells 8 blocks wide and up to 3 steps of 4 blocks
+  high, which drift slowly, and thin wisps over them that drift the other way. The hills are opaque, but hollow. Who comes close
+  sees less and less far, by the game's own fog, down to 9 blocks, so the hollow never shows (`VoidMist.closeIn`). A dome's
+  bubble keeps the mist out. The hills end at 1.5 times the render distance. From there on it is one flat face.
+- **What the mist hides isn't drawn** (`VoidMist.sightFrom`): no blocks, block entities, mobs or particles past the next bank
+  below or above (`FrustumMistMixin`, and `ViewportMistMixin` for Sodium). It starts 16 blocks from the hills, so all of it
+  is there again before one is through. Not drawn does not mean not there: the server runs as before.
 - **Sight** (`DepthLight`) is 170 blocks in the Shallows, 110 in the Lightless and 200 in the Event Horizon. In the Lightless
-  it goes down to 82 and up again every 11 seconds. Grey specks hang in the air, so that one sees how fast one sinks.
+  it goes down to 82 and up again every 11 seconds. Grey specks hang in the air, so that one sees how fast one sinks. In
+  the Event Horizon they stream down to the hole, faster the deeper it is.
 - **Sound.** The End's music fades out on the way down. Each depth has a loop and some far-off noises of its own
   (`ambient.the_*` in `sounds.json`), made of vanilla sounds played lower.
 - **Pressure** (`Strain`). From -64 down the void presses on every moving contraption. It groans, and now and then one block creaks
@@ -161,6 +171,15 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
 - **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
   Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
 - **Driftrays** glide in rounds in the Shallows. They do no harm.
+- **Driftbells** are jellyfish of the Shallows. Each beat of the bell lifts one a little, and it sinks until the next.
+  They come in groups of 2 to 4, most of them small. Whoever touches one takes 2 damage and is slow for 3 seconds. One
+  that is hit swims away.
+- A **Knell** is their large, rare kin, about 5 blocks wide. It comes with 4 to 7 Driftbells, and those near it keep
+  close to it. Its arms hang 11 blocks down and sting for 4 damage. It has 60 health, never flees, and tolls now and
+  then, a bell heard far off.
+- **Shoals** of tiny silver fish swim in the Shallows, up to three near a player, 26 fish each. The whole shoal bolts from
+  who comes within 9 blocks. They are particles, so only the client knows of them (`SmallLife`, `Shoal`). Fewer particles
+  in the options means fewer fish, and Minimal none.
 - The **False Light** hunts in the Lightless (`FalseLight.Mood`), behind a lamp like those on the Lost Rigs that lights
   nothing round it. It comes closer while its prey looks away. After 10 seconds within 44 blocks its lamp goes out and its
   heart beats, for at least 3 and a half seconds. Then the lamp burns again right before the prey's eyes, and it bites: 10
@@ -412,10 +431,11 @@ of the tab.
   banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
   drawn over it by `CreativeBanner`, in Unstable Matter's violet, lit pink from above (`create_elsewhere.creative_banner.unstable_matter` in
   `en_us.json`).
-- The void: the blocks in `textures/block/` from `tools/void_textures.py` (vanilla's textures in `palettes/void.gpl`, some drawn
-  from scratch; `*_glow` and `*_berries` are the parts that shine on their own), their models and other JSON from
-  `tools/void_data.py`, and `textures/entity/driftray.png` and `false_light.png`, each with a `_glow`, from
-  `tools/void_creatures.py`. The texture tools keep repainted ones.
+- The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
+  by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
+  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`, and
+  `textures/entity/driftray.png`, `driftbell.png`, `knell.png` and `false_light.png`, each with a `_glow`, from `tools/void_creatures.py`. The texture
+  tools keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 
 ## Development

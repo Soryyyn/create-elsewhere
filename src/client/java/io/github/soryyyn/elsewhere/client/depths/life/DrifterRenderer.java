@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
+import io.github.soryyyn.elsewhere.depths.life.Driftbell;
 import io.github.soryyyn.elsewhere.depths.life.Drifter;
 import io.github.soryyyn.elsewhere.depths.life.FalseLight;
+import io.github.soryyyn.elsewhere.depths.life.Knell;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.EntityModel;
@@ -21,10 +23,11 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 
 /** One renderer for all that drifts in the void: a model, its texture, and a second one with what glows. */
 public class DrifterRenderer<T extends Drifter> extends MobRenderer<T, DrifterRenderState, EntityModel<DrifterRenderState>> {
-    private static final ModelLayerLocation DRIFTRAY = layer("driftray"), FALSE_LIGHT = layer("false_light");
+    private static final ModelLayerLocation DRIFTRAY = layer("driftray"), DRIFTBELL = layer("driftbell"), KNELL = layer("knell"), FALSE_LIGHT = layer("false_light");
     private final Identifier texture;
     private final float size;
 
@@ -51,8 +54,12 @@ public class DrifterRenderer<T extends Drifter> extends MobRenderer<T, DrifterRe
 
     public static void register() {
         ModelLayerRegistry.registerModelLayer(DRIFTRAY, DriftrayModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(DRIFTBELL, DriftbellModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(KNELL, KnellModel::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(FALSE_LIGHT, FalseLightModel::createBodyLayer);
         EntityRenderers.register(DepthsLife.DRIFTRAY, context -> new DrifterRenderer<>(context, DRIFTRAY, DriftrayModel::new, 1.5F));
+        EntityRenderers.register(DepthsLife.DRIFTBELL, context -> new DrifterRenderer<>(context, DRIFTBELL, DriftbellModel::new, 1));
+        EntityRenderers.register(DepthsLife.KNELL, context -> new DrifterRenderer<>(context, KNELL, KnellModel::new, 2));
         EntityRenderers.register(DepthsLife.FALSE_LIGHT, context -> new DrifterRenderer<>(context, FALSE_LIGHT, FalseLightModel::new, 1));
     }
 
@@ -72,13 +79,21 @@ public class DrifterRenderer<T extends Drifter> extends MobRenderer<T, DrifterRe
         state.roll += (Mth.clamp(Mth.wrapDegrees(entity.yBodyRot - entity.yBodyRotO) * 12, -40, 40) - state.roll) * 0.1F;
         state.jaw = entity instanceof FalseLight light ? light.jaw(partialTicks) : 0;
         state.bite = entity instanceof FalseLight light && light.mood() == FalseLight.Mood.BITES ? state.jaw : 0;
+        state.beat = entity instanceof Driftbell bell ? bell.sinceBeat(partialTicks) : 0;
         state.lit = !(entity instanceof FalseLight light) || light.isLit();
     }
 
-    /** A False Light's lamp lights nothing but its own mouth, and only when it bites. */
+    /** A False Light's lamp lights nothing but its own mouth, and only when it bites. Driftbells and Knells glow all through. */
     @Override
     protected int getBlockLightLevel(T entity, BlockPos pos) {
-        return entity instanceof FalseLight light && light.mood() == FalseLight.Mood.BITES ? 13 : super.getBlockLightLevel(entity, pos);
+        boolean glows = entity instanceof Driftbell || entity instanceof FalseLight light && light.mood() == FalseLight.Mood.BITES;
+        return glows ? 13 : super.getBlockLightLevel(entity, pos);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(T entity, float partialTicks) {
+        AABB box = super.getBoundingBoxForCulling(entity, partialTicks);
+        return entity instanceof Knell ? box.expandTowards(0, -Knell.ARMS * entity.getScale(), 0) : box;
     }
 
     @Override

@@ -12,6 +12,8 @@
     "KineticTooltipBehaviourRopeMixin",
     "PonderTextPaletteWordsMixin",
     "LevelRendererMistMixin",
+    "FrustumMistMixin",
+    "CameraMistMixin",
     "PulleyRenderStateSwingMixin",
     "SuperGlueSelectionHandlerMixin",
     "LivingEntityRendererUnstableMatterMixin",

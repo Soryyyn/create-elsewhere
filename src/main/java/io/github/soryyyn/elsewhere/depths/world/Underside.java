@@ -3,12 +3,9 @@ package io.github.soryyyn.elsewhere.depths.world;
 import io.github.soryyyn.elsewhere.depths.DepthLight;
 import io.github.soryyyn.elsewhere.depths.PlumbvineBlock;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -25,6 +22,8 @@ public final class Underside {
     /** How much farther in, and how much thicker the island has to be, for it to hang down all the way. */
     private static final int WHOLE = 6, WHOLE_CRUST = 12;
     private static final int AROUND = 48;
+    /** The share of the moss without a vine that has strands. */
+    private static final double STRANDS = 0.6;
     /** Where the mist round the islands hides what is below. */
     public static final int HIDDEN = DepthLight.FEET - 1;
 
@@ -102,9 +101,9 @@ public final class Underside {
             if (bottoms[i] != NONE)
                 column(pen.x0 + (i & 15), pen.z0 + (i >> 4), bottoms[i]);
         for (int tries = 0; tries < 2; tries++) {
-            int x = pen.x0 + random.nextInt(16), z = pen.z0 + random.nextInt(16);
+            int x = pen.x0 + Plumbwoods.inset(random.nextDouble()), z = pen.z0 + Plumbwoods.inset(random.nextDouble());
             if (bottom(x, z) >= 0 && grown(x, z, bottom(x, z)) > 0.5 && random.nextInt(5) < 3 && !Huts.isNear(pen.seed, x, z))
-                tree(x, z, random.nextInt(5) < 3);
+                Plumbwoods.small(pen, this, random, x, z);
         }
     }
 
@@ -146,11 +145,14 @@ public final class Underside {
             : DepthsBlocks.DRIFTSTONE.defaultBlockState();
     }
 
-    /** Moss on the lowest stone of a column, and a vine on that share of them. */
+    /** Moss on the lowest stone of a column, and a vine on that share of them. Strands hang from most of the others. */
     static void dress(Pen pen, RandomSource random, int x, int low, int z, double vines) {
         pen.set(x, low, z, DepthsBlocks.UNDERMOSS.defaultBlockState());
-        if (random.nextDouble() > vines)
+        if (random.nextDouble() > vines) {
+            if (Place.hash(x, low, z, pen.seed + 7) < STRANDS && pen.has(x, z))
+                pen.add(x, low - 1, z, DepthsBlocks.UNDERMOSS_STRANDS.defaultBlockState());
             return;
+        }
         int length = random.nextInt(3) == 0 ? 6 + random.nextInt(14) : 2 + random.nextInt(5);
         vine(pen, random, x, low - 1, z, length, length > 5 && random.nextInt(9) == 0);
     }
@@ -164,47 +166,5 @@ public final class Underside {
             pen.add(x, top - i, z, last && globe ? DepthsBlocks.PLUMBGLOBE.defaultBlockState()
                 : vine.setValue(PlumbvineBlock.TIP, last).setValue(PlumbvineBlock.BERRIES, random.nextInt(30) == 0));
         }
-    }
-
-    /** A Plumbwood: its trunk hangs straight down, and its crown opens below like a bell. A dead one is a bare trunk with some branches. */
-    private void tree(int x, int z, boolean dead) {
-        int top = bottom(x, z);
-        while (!pen.isAir(x, top, z))
-            top--;
-        int trunk = 6 + random.nextInt(9), high = 3 + random.nextInt(2);
-        double wide = 2.6 + random.nextDouble() * 1.9;
-        for (int y = top; y > top - trunk - high - 2; y--)
-            if (!pen.isAir(x, y, z))
-                return;
-        BlockState log = DepthsBlocks.PLUMBWOOD_LOG.defaultBlockState();
-        for (int i = 0; i < trunk; i++)
-            pen.add(x, top - i, z, log);
-        if (dead) {
-            for (int i = trunk / 2; i < trunk - 1; i += 1 + random.nextInt(2)) {
-                Direction out = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                for (int far = 1 + random.nextInt(3); far > 0; far--)
-                    pen.add(x + out.getStepX() * far, top - i, z + out.getStepZ() * far, log.setValue(RotatedPillarBlock.AXIS, out.getAxis()));
-            }
-            return;
-        }
-        int crown = top - trunk + high, seed = random.nextInt();
-        for (int down = 0; down <= high + 1; down++)
-            ring(x, crown - down, z, wide * Math.sqrt((down + 0.6) / (high + 1)), down < 2, down - high, seed);
-        vine(pen, random, x, top - trunk, z, 2, random.nextInt(3) == 0);
-    }
-
-    /** @param hem 0 on the lowest whole layer of a crown, 1 on the ragged one below it */
-    private void ring(int midX, int y, int midZ, double radius, boolean full, int hem, int seed) {
-        BlockState leaves = DepthsBlocks.PLUMBWOOD_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        int out = Mth.ceil(radius);
-        for (int x = midX - out; x <= midX + out; x++)
-            for (int z = midZ - out; z <= midZ + out; z++) {
-                double far = Math.hypot(x - midX, z - midZ);
-                if (far > radius || !full && far < radius - 1.6 || hem == 1 && Place.hash(x, 0, z, seed) < 0.45)
-                    continue;
-                pen.add(x, y, z, leaves);
-                if (hem >= 0 && far > radius - 1.4 && random.nextInt(hem == 1 ? 3 : 8) == 0)
-                    vine(pen, random, x, y - 1, z, 1 + random.nextInt(4), random.nextInt(14) == 0);
-            }
     }
 }

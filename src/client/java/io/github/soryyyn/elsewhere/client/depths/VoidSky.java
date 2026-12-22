@@ -55,7 +55,7 @@ public final class VoidSky {
         Matrix4f arms = level == null ? null : ARMS.get(EndWeather.kind(level));
         Matrix4f weather = arms == null ? new Matrix4f().zero() : new Matrix4f(arms).m33(WHIRL * EndWeather.strength(level, 0));
         return RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(
-            down(80, -60), down(-116, -128), down(-326, -354), 0), new Vector3f(), weather);
+            down(80, -60), down(-116, -128), down(-326, -354), VoidMist.closeness()), new Vector3f(), weather);
     }
 
     /** The colours of both arms, in the first two columns; the shader reads how much of them from the last. */

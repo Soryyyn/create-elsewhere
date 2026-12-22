@@ -12,7 +12,7 @@ import org.joml.Vector3d;
 
 /**
  * Rocks that drift in the void. In the Shallows they are islets with moss below, in the Lightless some are split open with Umbrite
- * inside, in the Event Horizon Hadalite grows out of them.
+ * inside. In the Event Horizon they are Tidestone that comes apart downwards, and Hadalite grows out of them.
  */
 final class Boulders {
     private static final int WIDE = 44, HIGH = 36, LARGEST = 34;
@@ -33,10 +33,11 @@ final class Boulders {
         double x = (cx + random.nextDouble()) * WIDE, y = (cy + random.nextDouble()) * HIGH, z = (cz + random.nextDouble()) * WIDE;
         Depth depth = Depth.at(y);
         double chance = random.nextDouble(), size = random.nextDouble();
-        if (chance > (depth == Depth.SHALLOWS ? 0.26 : depth == Depth.LIGHTLESS ? 0.36 : 0.24) || y < Depth.BOTTOM + 20 || y > -20
-            || !pen.touches(x, z, LARGEST) || depth != Depth.SHALLOWS && (Moorings.isNear(pen.seed, x, z) || Ruins.isNear(pen.seed, x, y, z)))
+        if (chance > (depth == Depth.SHALLOWS ? 0.36 : depth == Depth.LIGHTLESS ? 0.36 : 0.34) || y < Depth.BOTTOM + 20 || y > -20
+            || !pen.touches(x, z, LARGEST) || depth != Depth.SHALLOWS && (Moorings.isNear(pen.seed, x, z) || Ruins.isNear(pen.seed, x, y, z))
+            || depth == Depth.LIGHTLESS && Stacks.isNear(pen.seed, x, z))
             return;
-        double radius = depth == Depth.SHALLOWS ? 3 + size * 4.5 : 3.5 + size * size * size * 15;
+        double radius = depth == Depth.SHALLOWS ? 3 + size * size * 8 : 3.5 + size * size * size * 15;
         boolean split = depth == Depth.LIGHTLESS && radius > 4.5 && random.nextInt(5) < 4;
         Vector3d cut = new Vector3d(random.nextGaussian(), random.nextGaussian() * 0.5 - 0.25, random.nextGaussian()).normalize();
         rock(pen, plants, new Vector3d(x, y, z), radius, depth, split ? cut : null);
@@ -44,24 +45,55 @@ final class Boulders {
             clusters(pen, x, y, z, radius * 0.5 + 0.5, DepthsBlocks.UMBRITE_BLOCK, DepthsBlocks.UMBRITE_CLUSTER, 0.4);
         if (split && radius > 7.5 && random.nextInt(3) == 0)
             Digging.draw(pen, new Vector3d(x, y, z), radius, cut);
+        if (depth == Depth.EVENT_HORIZON)
+            torn(pen, x, y, z, radius);
         if (depth == Depth.EVENT_HORIZON && radius > 4.5) {
             for (int i = random.nextInt(3) == 0 ? 3 + random.nextInt(3) : 0; i > 0; i--)
                 shard(pen, x, y, z, radius, new Vector3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize(),
                     4 + random.nextDouble() * radius);
-            clusters(pen, x, y, z, radius + 3, DepthsBlocks.DARK_DRIFTSTONE, DepthsBlocks.HADALITE_CLUSTER, 0.03);
+            clusters(pen, x, y, z, radius + 3, DepthsBlocks.TIDESTONE, DepthsBlocks.HADALITE_CLUSTER, 0.03);
+        }
+    }
+
+    /** What the deep pulled off a rock: pieces below it, each smaller, longer and farther from the last, that all bend the same way. */
+    private static void torn(Pen pen, double x, double y, double z, double radius) {
+        int seed = pen.seed + (int) (x * 5 + z * 11);
+        double way = Place.smooth(x / 160, 0, z / 160, pen.seed + 70) * Math.PI * 4, size = radius * 0.62, at = y - radius * 1.5, gap = 1;
+        BlockState stone = DepthsBlocks.TIDESTONE.defaultBlockState();
+        for (int piece = 0; size > 0.55 && piece < 16; piece++) {
+            double high = size * (1.1 + piece * 0.3), out = Math.pow((y - at) / 26, 2) * 7;
+            at -= high;
+            double midX = x + Math.cos(way) * out + (Place.hash(piece, 0, 0, seed) - 0.5) * radius * 0.5;
+            double midZ = z + Math.sin(way) * out + (Place.hash(piece, 1, 0, seed) - 0.5) * radius * 0.5;
+            if (out > LARGEST - 6 || Ruins.isNear(pen.seed, midX, at, midZ))
+                return;
+            int reach = Mth.ceil(size);
+            if (pen.touches(midX, midZ, reach + 1))
+                for (int px = Mth.floor(midX) - reach; px <= Mth.floor(midX) + reach; px++)
+                    for (int pz = Mth.floor(midZ) - reach; pz <= Mth.floor(midZ) + reach; pz++)
+                        for (int py = Mth.floor(at - high); py <= Mth.ceil(at + high); py++) {
+                            double up = (py - at) / high, wide = size * (up > 0 ? Math.sqrt(1 - Math.min(1, up * up)) : 1 + up);
+                            double far = Math.hypot(px + 0.5 - midX, pz + 0.5 - midZ) + (Place.hash(px, py / 3, pz, seed) - 0.5) * 0.9;
+                            if (Math.abs(up) <= 1 && far < Math.max(0.6, wide))
+                                pen.set(px, py, pz, stone);
+                        }
+            at -= high + gap;
+            gap += 0.8;
+            size *= 0.8;
         }
     }
 
     /** @param cut which way it is split open, or null */
     private static void rock(Pen pen, RandomSource plants, Vector3d mid, double radius, Depth depth, Vector3d cut) {
-        int out = Mth.ceil(radius * 1.35), seed = pen.seed + (int) (mid.x * 7 + mid.z * 13 + mid.y);
-        BlockState dark = DepthsBlocks.DARK_DRIFTSTONE.defaultBlockState();
+        double below = depth == Depth.LIGHTLESS ? 1.15 : 0.62;
+        int out = Mth.ceil(radius * 1.35), deep = Mth.ceil(radius * 1.35 / Math.min(1, below)), seed = pen.seed + (int) (mid.x * 7 + mid.z * 13 + mid.y);
+        BlockState dark = (depth == Depth.EVENT_HORIZON ? DepthsBlocks.TIDESTONE : DepthsBlocks.DARK_DRIFTSTONE).defaultBlockState();
         boolean islet = depth == Depth.SHALLOWS;
         for (int x = Math.max(pen.x0, Mth.floor(mid.x) - out); x <= Math.min(pen.x0 + 15, Mth.floor(mid.x) + out); x++)
             for (int z = Math.max(pen.z0, Mth.floor(mid.z) - out); z <= Math.min(pen.z0 + 15, Mth.floor(mid.z) + out); z++) {
                 int low = Integer.MAX_VALUE;
-                for (int y = Mth.floor(mid.y) + out; y >= Mth.floor(mid.y) - out; y--) {
-                    double dx = x - mid.x, dy = y - mid.y, dz = z - mid.z, flat = !islet ? 1.15 : dy < 0 ? 0.62 : 1.5;
+                for (int y = Mth.floor(mid.y) + out; y >= Mth.floor(mid.y) - deep; y--) {
+                    double dx = x - mid.x, dy = y - mid.y, dz = z - mid.z, flat = dy < 0 ? below : islet ? 1.5 : 1.15;
                     double far = Mth.length(dx, dy * flat, dz) + (Place.smooth(x / 4.2, y / 4.2, z / 4.2, seed) - 0.5) * radius * 0.75;
                     if (far > radius)
                         continue;

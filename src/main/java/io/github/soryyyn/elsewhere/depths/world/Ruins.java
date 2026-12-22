@@ -21,7 +21,7 @@ public final class Ruins {
     private static final double SHARE = 0.7;
     private static final BlockState BRICKS = DepthsBlocks.DRIFTSTONE_BRICKS.defaultBlockState();
     private static final BlockState TRIM = DepthsBlocks.DARK_DRIFTSTONE_BRICKS.defaultBlockState();
-    private static final BlockState ROCK = DepthsBlocks.DARK_DRIFTSTONE.defaultBlockState();
+    private static final BlockState ROCK = DepthsBlocks.TIDESTONE.defaultBlockState();
     private static final BlockState LAMP = DepthsBlocks.UMBRITE_LAMP.defaultBlockState();
 
     private final Pen pen;
@@ -268,7 +268,7 @@ public final class Ruins {
                     put(-12, up, v, up % 5 == 4 ? TRIM : BRICKS);
         grown(4, 0, 0, 10, 0.6);
         chest(-10, 0, 0, to);
-        Boulders.clusters(pen, x, y + 4, z, 14, DepthsBlocks.DARK_DRIFTSTONE, DepthsBlocks.HADALITE_CLUSTER, 0.02);
+        Boulders.clusters(pen, x, y + 4, z, 14, DepthsBlocks.TIDESTONE, DepthsBlocks.HADALITE_CLUSTER, 0.02);
     }
 
     /** Bits that broke off and never fell far. */
