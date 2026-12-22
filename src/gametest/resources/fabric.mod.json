@@ -15,6 +15,7 @@
       "io.github.soryyyn.elsewhere.gametest.DepthsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GondolaClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidLungClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.AtmosphericEngineLooksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PressureNetworkClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumReceiverClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CrystalsClientGameTest",

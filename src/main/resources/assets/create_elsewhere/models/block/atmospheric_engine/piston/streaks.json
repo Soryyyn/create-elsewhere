@@ -1,0 +1,163 @@
+{
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "streaks": "create_elsewhere:block/atmospheric_engine/streaks"
+  },
+  "elements": [
+    {
+      "from": [
+        5.2082,
+        1.26,
+        5
+      ],
+      "to": [
+        10.7918,
+        14.74,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "texture": "#streaks"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            6,
+            0
+          ],
+          "texture": "#streaks"
+        }
+      }
+    },
+    {
+      "from": [
+        5.2082,
+        1.26,
+        5
+      ],
+      "to": [
+        10.7918,
+        14.74,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "texture": "#streaks"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            6,
+            0
+          ],
+          "texture": "#streaks"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5.2082,
+        1.26,
+        5
+      ],
+      "to": [
+        10.7918,
+        14.74,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "texture": "#streaks"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            6,
+            0
+          ],
+          "texture": "#streaks"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 90,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5.2082,
+        1.26,
+        5
+      ],
+      "to": [
+        10.7918,
+        14.74,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ],
+          "texture": "#streaks"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            6,
+            0
+          ],
+          "texture": "#streaks"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 135,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    }
+  ]
+}

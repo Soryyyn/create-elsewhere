@@ -1,26 +1,72 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "create_elsewhere:block/atmospheric_engine/block"
+    "facing=north,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body"
     },
-    "facing=east": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+    "facing=east,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body",
       "y": 90
     },
-    "facing=south": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+    "facing=south,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body",
       "y": 180
     },
-    "facing=west": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+    "facing=west,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body",
       "y": 270
     },
-    "facing=up": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+    "facing=up,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body",
       "x": 270
     },
-    "facing=down": {
-      "model": "create_elsewhere:block/atmospheric_engine/block",
+    "facing=down,look=piston": {
+      "model": "create_elsewhere:block/atmospheric_engine/piston/body",
+      "x": 90
+    },
+    "facing=north,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body"
+    },
+    "facing=east,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body",
+      "y": 90
+    },
+    "facing=south,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body",
+      "y": 180
+    },
+    "facing=west,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body",
+      "y": 270
+    },
+    "facing=up,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body",
+      "x": 270
+    },
+    "facing=down,look=bellows": {
+      "model": "create_elsewhere:block/atmospheric_engine/bellows/body",
+      "x": 90
+    },
+    "facing=north,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body"
+    },
+    "facing=east,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body",
+      "y": 90
+    },
+    "facing=south,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body",
+      "y": 180
+    },
+    "facing=west,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body",
+      "y": 270
+    },
+    "facing=up,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body",
+      "x": 270
+    },
+    "facing=down,look=turbine": {
+      "model": "create_elsewhere:block/atmospheric_engine/turbine/body",
       "x": 90
     }
   }

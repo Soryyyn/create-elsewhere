@@ -39,7 +39,8 @@ public final class PressureBlocks {
 
     public static final VoidLungBlock VOID_LUNG = block("void_lung", VoidLungBlock::new,
         metal().noOcclusion());
-    public static final AtmosphericEngineBlock ATMOSPHERIC_ENGINE = block("atmospheric_engine", AtmosphericEngineBlock::new, metal());
+    public static final AtmosphericEngineBlock ATMOSPHERIC_ENGINE = block("atmospheric_engine", AtmosphericEngineBlock::new,
+        metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
         metal().strength(1.5F, 6).noOcclusion().forceSolidOn());
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
