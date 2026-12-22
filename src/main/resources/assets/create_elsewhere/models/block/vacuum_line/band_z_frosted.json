@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "band": "create_elsewhere:block/vacuum_line_band_frosted",
+    "particle": "create_elsewhere:block/vacuum_line_band_frosted"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        4.5,
+        6.5
+      ],
+      "to": [
+        11.5,
+        11.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            7,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            7,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            7,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            0,
+            0,
+            7,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

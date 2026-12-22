@@ -1,0 +1,80 @@
+{
+  "textures": {
+    "flange": "create_elsewhere:block/vacuum_pump",
+    "particle": "create_elsewhere:block/vacuum_pump"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        3
+      ],
+      "to": [
+        2,
+        13,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flange",
+          "uv": [
+            6.5,
+            0.5,
+            7.5,
+            5.5
+          ],
+          "rotation": 0
+        },
+        "south": {
+          "texture": "#flange",
+          "uv": [
+            6.5,
+            0.5,
+            7.5,
+            5.5
+          ],
+          "rotation": 0
+        },
+        "west": {
+          "texture": "#flange",
+          "uv": [
+            0.5,
+            0.5,
+            5.5,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#flange",
+          "uv": [
+            0.5,
+            0.5,
+            5.5,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#flange",
+          "uv": [
+            6.5,
+            0.5,
+            7.5,
+            5.5
+          ],
+          "rotation": 0
+        },
+        "down": {
+          "texture": "#flange",
+          "uv": [
+            6.5,
+            0.5,
+            7.5,
+            5.5
+          ],
+          "rotation": 0
+        }
+      }
+    }
+  ]
+}

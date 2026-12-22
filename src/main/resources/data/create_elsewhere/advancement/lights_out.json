@@ -1,0 +1,38 @@
+{
+  "parent": "create_elsewhere:lightless",
+  "criteria": {
+    "lights_out": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "source_entity": {
+              "minecraft:entity_type": "create_elsewhere:false_light"
+            }
+          }
+        }
+      }
+    },
+    "bubble_bitten": {
+      "trigger": "create_elsewhere:bubble_bitten"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:umbrite_lamp"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.lights_out.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.lights_out.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "lights_out",
+      "bubble_bitten"
+    ]
+  ]
+}

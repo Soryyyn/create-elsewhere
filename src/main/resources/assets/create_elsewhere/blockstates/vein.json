@@ -1,0 +1,138 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "beating": "false"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/middle"
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side"
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "beating": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "beating": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/middle_beating"
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating"
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "beating": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vein/side_beating",
+        "x": 90
+      }
+    }
+  ]
+}

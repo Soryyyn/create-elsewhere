@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.registry;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,11 +19,10 @@ public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
 
-    public static final List<ItemLike> GLOAM = List.of(
-        // where Gloam comes from, then what uses it
-        ElsewhereItems.ABYSSAL_PULLEY, ElsewhereFluids.BUCKET_OF_GLOAM, ElsewhereItems.GLOAM_GULLET,
-        ElsewhereItems.GLOAM_TETHER, ElsewhereItems.GLOAM_SIPHON, ElsewhereItems.CLONING_CHAMBER,
-        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.COAGULATED_GLOAM, ElsewhereItems.BLOCK_OF_GLOAM);
+    public static final List<ItemLike> UNSTABLE_MATTER = List.of(
+        ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER,
+        ElsewhereItems.CLONING_CHAMBER,
+        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER, ElsewhereItems.BLOCK_OF_UNSTABLE_MATTER, ElsewhereItems.ABYSSAL_GLUE);
 
     private ElsewhereCreativeTab() {
     }
@@ -30,8 +30,14 @@ public final class ElsewhereCreativeTab {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN, FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_elsewhere"))
-            .icon(() -> new ItemStack(ElsewhereItems.GLOAM_GULLET))
-            .displayItems((parameters, output) -> GLOAM.forEach(output::accept))
+            .icon(() -> new ItemStack(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER))
+            .displayItems((parameters, output) -> shown().forEach(output::accept))
             .build());
+    }
+
+    /** Everything the tab shows, in order. */
+    public static List<ItemLike> shown() {
+        return Stream.of(UNSTABLE_MATTER, LostMachines.ITEMS, DepthsBlocks.ITEMS, DepthsItems.ITEMS, PressureBlocks.ITEMS, PressureMachines.ITEMS)
+            .<ItemLike>flatMap(List::stream).toList();
     }
 }

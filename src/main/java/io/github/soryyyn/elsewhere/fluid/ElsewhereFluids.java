@@ -16,21 +16,20 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Gloam: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. A bucket of it opens a
- * Gloam Gullet and a Cloning Chamber grows its copies from it. It falls upward (GloamFluid).
+ * Unstable Matter: a Create fluid (pipes, tanks, spouts, buckets), the dark matter from the End. A Cloning Chamber grows its copies from it. It falls upward (UnstableMatterFluid).
  */
 public final class ElsewhereFluids {
-    private static final GloamFluid[] GLOAM_PAIR = GloamFluid.pair();
-    /** Falls upward (GloamFluid). */
-    public static final FlowableFluid GLOAM = fluid("gloam", GLOAM_PAIR[0]);
-    public static final FlowableFluid FLOWING_GLOAM = fluid("flowing_gloam", GLOAM_PAIR[1]);
-    public static final FluidBlock GLOAM_BLOCK = block("gloam", GLOAM, MapColor.COLOR_BLACK);
-    public static final BucketItem BUCKET_OF_GLOAM = bucket("bucket_of_gloam", GLOAM);
+    private static final UnstableMatterFluid[] UNSTABLE_MATTER_PAIR = UnstableMatterFluid.pair();
+    /** Falls upward (UnstableMatterFluid). */
+    public static final FlowableFluid UNSTABLE_MATTER = fluid("unstable_matter", UNSTABLE_MATTER_PAIR[0]);
+    public static final FlowableFluid FLOWING_UNSTABLE_MATTER = fluid("flowing_unstable_matter", UNSTABLE_MATTER_PAIR[1]);
+    public static final FluidBlock UNSTABLE_MATTER_BLOCK = block("unstable_matter", UNSTABLE_MATTER, MapColor.COLOR_BLACK);
+    public static final BucketItem BUCKET_OF_UNSTABLE_MATTER = bucket("bucket_of_unstable_matter", UNSTABLE_MATTER);
 
     static {
-        for (GloamFluid fluid : GLOAM_PAIR) {
-            fluid.block = GLOAM_BLOCK;
-            fluid.bucket = BUCKET_OF_GLOAM;
+        for (UnstableMatterFluid fluid : UNSTABLE_MATTER_PAIR) {
+            fluid.block = UNSTABLE_MATTER_BLOCK;
+            fluid.bucket = BUCKET_OF_UNSTABLE_MATTER;
         }
     }
 
@@ -49,7 +48,7 @@ public final class ElsewhereFluids {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, CreateElsewhere.asResource(name));
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(color)
             .setId(key);
-        return Registry.register(BuiltInRegistries.BLOCK, key, new GloamBlock(fluid, properties));
+        return Registry.register(BuiltInRegistries.BLOCK, key, new UnstableMatterBlock(fluid, properties));
     }
 
     private static BucketItem bucket(String name, FlowableFluid fluid) {

@@ -1,0 +1,35 @@
+{
+  "parent": "create_elsewhere:air_pocket",
+  "criteria": {
+    "lightless": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "create_elsewhere:the_lightless"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:umbrite_cluster"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.lightless.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.lightless.description"
+    }
+  },
+  "requirements": [
+    [
+      "lightless"
+    ]
+  ]
+}

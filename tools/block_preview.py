@@ -18,7 +18,7 @@ Each MODEL is a row of the sheet, one picture per view. --views takes names and 
 
   create_elsewhere:cloning_chamber    a block: its blockstate (the variant not turned, or the multipart parts that
                                       apply)
-  create_elsewhere:block/gloam_gullet/ripple    a model by id
+  create_elsewhere:block/cloning_chamber    a model by id
   path/to/model.json                  a model file
   a+b                                 models drawn together, e.g. a block and a part its block entity renders
 

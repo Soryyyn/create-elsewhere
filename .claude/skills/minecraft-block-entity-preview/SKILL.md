@@ -50,7 +50,7 @@ Each model argument is a row; each view is a column (default `front,back`).
 | Argument | Draws |
 |---|---|
 | `create_elsewhere:cloning_chamber` | the block's blockstate: the unrotated variant, or the multipart parts that apply |
-| `create_elsewhere:block/gloam_gullet/ripple` | one model by id |
+| `create_elsewhere:block/cloning_chamber` | one model by id |
 | `path/to/model.json` | a model file |
 | `a+b` | models together, e.g. a block plus a part its block entity renderer draws |
 
@@ -145,7 +145,7 @@ it the same `@bob` as the entity it comes off. The clip starts full: particles r
 
 ```bash
 python3 -I tools/entity_preview.py "$CLAUDE_JOB_DIR/tmp/bee.mp4" \
-  "minecraft:bee=minecraft:entity/bee/bee>minecraft:entity/bee/bee_angry@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_elsewhere:gloam_rise:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
+  "minecraft:bee=minecraft:entity/bee/bee>minecraft:entity/bee/bee_angry@sway:z:14@bob:y:3@keys:blend:0=0,0.3=0,0.45=1,0.6=1,0.8=0+item:create:cardboard_package_12x12@move:0,-5,0@pivot:0,2,0@sway:z:22:1:-0.12@bob:y:3+fx:create_elsewhere:unstable_matter_rise:rate=0=0,0.32=0,0.4=2.5,0.62=2.5,0.72=0:at=0,6,0:spread=7,5,9:gravity=0.35:friction=0.9:life=8-17:size=0.028-0.04@bob:y:3" \
   --views front --turntable --frames 80 --size 360
 ```
 
@@ -164,5 +164,5 @@ where it spawns them, lighting and glow, light levels, how things look next to e
 mod at work. A scene shows how a part looks and moves; the game shows that the code does it. Run only the tests involved, hidden:
 
 ```bash
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=GloamGullet
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Cloning
 ```

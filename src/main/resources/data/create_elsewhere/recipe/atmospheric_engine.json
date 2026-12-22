@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "IAI",
+    " B "
+  ],
+  "key": {
+    "S": "create_elsewhere:littorite_shard",
+    "I": "create:iron_sheet",
+    "A": "create:andesite_alloy",
+    "B": "create:industrial_iron_block"
+  },
+  "result": {
+    "id": "create_elsewhere:atmospheric_engine",
+    "count": 1
+  }
+}

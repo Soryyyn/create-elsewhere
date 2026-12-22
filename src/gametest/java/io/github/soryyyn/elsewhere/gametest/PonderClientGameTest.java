@@ -12,6 +12,8 @@ import com.zurrtum.create.client.ponder.foundation.ui.PonderUI;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.PaletteWords;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Method;
@@ -41,22 +43,27 @@ import org.slf4j.Logger;
  * The mod's Ponder scenes: compiles and plays every one to its end, checks that each text the scenes show is in the
  * lang file as written in code (writes the expected entries to ponder_lang.json in the run folder when not), then
  * opens each scene and takes a screenshot every few seconds (ponder_<scene>_<seconds>s). Ponder text and goggle
- * tooltips colour Gloam like the fluid.
+ * tooltips colour Unstable Matter like the fluid.
  */
 public class PonderClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_SCENE_TICKS = 6000;
     private static final int SHOT_EVERY = 100;
-    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones, like a package falling in. */
+    /** Extra screenshots (ponder_<scene>_<tick>t) of moments between the regular ones. */
     private static final Map<String, List<Integer>> EXTRA_SHOTS = Map.of();
     /** Items whose Ponder screen shows our scenes, and how many of ours each has. */
     private static final Map<ItemLike, Integer> SCREENS = new LinkedHashMap<>();
 
     static {
-        SCREENS.put(ElsewhereItems.GLOAM_GULLET, 6);
-        SCREENS.put(ElsewhereItems.ABYSSAL_PULLEY, 1);
         SCREENS.put(ElsewhereItems.CLONING_CHAMBER, 3);
         SCREENS.put(ElsewhereItems.SAMPLING_SYRINGE, 1);
+        SCREENS.put(PressureBlocks.VOID_LUNG, 2);
+        SCREENS.put(PressureBlocks.VACUUM_LINE, 1);
+        SCREENS.put(PressureBlocks.VACUUM_PUMP, 1);
+        SCREENS.put(PressureBlocks.VACUUM_RECEIVER, 2);
+        SCREENS.put(PressureBlocks.ATMOSPHERIC_ENGINE, 1);
+        SCREENS.put(PressureMachines.CONDENSER, 1);
+        SCREENS.put(PressureMachines.CRYSTALLIZATION_CHAMBER, 1);
     }
 
     private final List<String> failures = new ArrayList<>();
@@ -107,18 +114,18 @@ public class PonderClientGameTest implements FabricClientGameTest {
         LOGGER.info("Ponder test passed");
     }
 
-    /** Gloam's name coloured like the fluid, the rest of the line as it was. */
+    /** Unstable Matter's name coloured like the fluid, the rest of the line as it was. */
     private void paletteWords() {
         String marked = marked(PaletteWords.tint(FormattedText.of(
-            "Fill it with Gloam, or gloam, or GLOAM; not gloaming or Gloams")));
-        String expected = "Fill it with [Gloam#6A48C4], or [gloam#6A48C4], or [GLOAM#6A48C4]; not gloaming or Gloams";
+            "Fill it with Unstable Matter, or unstable matter, or UNSTABLE MATTER; not unstable mattering or Unstable Matters")));
+        String expected = "Fill it with [Unstable Matter#6A48C4], or [unstable matter#6A48C4], or [UNSTABLE MATTER#6A48C4]; not unstable mattering or Unstable Matters";
         if (!marked.equals(expected))
             failures.add("palette words: " + marked);
-        marked = marked(PaletteWords.tint(Component.literal("2000 mB Gloam").withStyle(ChatFormatting.GRAY)));
-        if (!marked.equals("[2000 mB #AAAAAA][Gloam#6A48C4]"))
+        marked = marked(PaletteWords.tint(Component.literal("2000 mB Unstable Matter").withStyle(ChatFormatting.GRAY)));
+        if (!marked.equals("[2000 mB #AAAAAA][Unstable Matter#6A48C4]"))
             failures.add("palette words keep the line's own colour: " + marked);
-        marked = marked(PaletteWords.marked("A Gloam Gullet: _1 mB of Gloam_, a *belt*, !closes!"));
-        if (!marked.equals("A [Gloam Gullet#6A48C4]: [1 mB of #F3AF7B][Gloam#6A48C4], a [belt#8BDCF7], [closes#FF7A7A]"))
+        marked = marked(PaletteWords.marked("An Unstable Matter: _1 mB of Unstable Matter_, a *belt*, !closes!"));
+        if (!marked.equals("An [Unstable Matter#6A48C4]: [1 mB of #F3AF7B][Unstable Matter#6A48C4], a [belt#8BDCF7], [closes#FF7A7A]"))
             failures.add("marked words: " + marked);
     }
 

@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
-import io.github.soryyyn.elsewhere.client.drift.GloamView;
+import io.github.soryyyn.elsewhere.client.drift.UnstableMatterView;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Inside a Block of Gloam there is no sky: sun, moon and stars are drawn without fog, so they would shine through. */
+/** Inside a Block of Unstable Matter there is no sky: sun, moon and stars are drawn without fog, so they would shine through. */
 @Mixin(GameRenderer.class)
 abstract class GameRendererDriftMixin {
     @Shadow
@@ -22,7 +22,7 @@ abstract class GameRendererDriftMixin {
     @Inject(method = "extractCamera", at = @At("TAIL"))
     private void create_elsewhere$hideSky(DeltaTracker deltaTracker, float worldPartialTicks, CallbackInfo ci) {
         // only the sky looks at this, and draws nothing in powder snow
-        if (GloamView.hidesSky())
+        if (UnstableMatterView.hidesSky())
             gameRenderState.levelRenderState.cameraRenderState.fogType = FogType.POWDER_SNOW;
     }
 }

@@ -1,9 +1,34 @@
 {
   "values": [
     "create_elsewhere:cloning_chamber",
-    "create_elsewhere:abyssal_pulley",
-    "create_elsewhere:gloam_gullet",
-    "create_elsewhere:gloam_gullet_edge",
-    "create_elsewhere:gloam_siphon"
+    "create_elsewhere:void_dome",
+    "create_elsewhere:gravity_inverter",
+    "create_elsewhere:phaser",
+    "create_elsewhere:resonator",
+    "create_elsewhere:singularity",
+    "create_elsewhere:void_lung",
+    "create_elsewhere:atmospheric_engine",
+    "create_elsewhere:vacuum_line",
+    "create_elsewhere:vacuum_pump",
+    "create_elsewhere:vacuum_receiver",
+    "create_elsewhere:condenser",
+    "create_elsewhere:crystallization_chamber",
+    "create_elsewhere:driftstone",
+    "create_elsewhere:driftstone_bricks",
+    "create_elsewhere:dark_driftstone",
+    "create_elsewhere:dark_driftstone_bricks",
+    "create_elsewhere:mooring_iron",
+    "create_elsewhere:driftsilver_ore",
+    "create_elsewhere:driftsilver_block",
+    "create_elsewhere:umbrite_block",
+    "create_elsewhere:umbrite_cluster",
+    "create_elsewhere:umbrite_lamp",
+    "create_elsewhere:hadalite_block",
+    "create_elsewhere:hadalite_cluster",
+    "create_elsewhere:pelagite_block",
+    "create_elsewhere:pelagite_cluster",
+    "create_elsewhere:littorite_block",
+    "create_elsewhere:littorite_cluster",
+    "create_elsewhere:bell_jar"
   ]
 }

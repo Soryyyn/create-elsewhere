@@ -1,0 +1,36 @@
+{
+  "parent": "create_elsewhere:lightless",
+  "criteria": {
+    "event_horizon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "create_elsewhere:the_event_horizon"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:hadalite_cluster"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.event_horizon.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.event_horizon.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "event_horizon"
+    ]
+  ]
+}

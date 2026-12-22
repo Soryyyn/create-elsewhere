@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG"
+  ],
+  "key": {
+    "G": "create_elsewhere:plumbglobe",
+    "R": "create:shaft"
+  },
+  "result": {
+    "id": "create_elsewhere:vein",
+    "count": 8
+  }
+}

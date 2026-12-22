@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "SIS",
+    "ISI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "create_elsewhere:driftstone"
+  },
+  "result": {
+    "id": "create_elsewhere:mooring_iron",
+    "count": 4
+  }
+}

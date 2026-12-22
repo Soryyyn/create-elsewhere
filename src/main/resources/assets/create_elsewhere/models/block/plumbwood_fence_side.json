@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_side",
+  "textures": {
+    "texture": "create_elsewhere:block/plumbwood_planks"
+  }
+}

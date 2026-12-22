@@ -1,8 +1,8 @@
 """Placeholder art for the banner over the mod's creative tab, in the manner of Create Aeronautics' banners: a calm
-left side for the title, the scene on the right, in the Gloam palette (palettes/gloam.gpl): Gloam with specks rising and
+left side for the title, the scene on the right, in the Unstable Matter palette (palettes/unstable_matter.gpl): Unstable Matter with specks rising and
 slime cubes bouncing, squashing as they land. CreativeBanner draws the title over the left side, so the art has no text.
 
-Writes textures/gui/creative_banner_gloam.png, 162x18 (the width of the 9 item slots, a row high): the scene's first
+Writes textures/gui/creative_banner_unstable_matter.png, 162x18 (the width of the 9 item slots, a row high): the scene's first
 frame. The banner doesn't move for now; frame(f) still draws the others (cubes bouncing) for when it does. Round it a
 pixel wide bevel sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have.
 It skips a banner that is already there (it may have been repainted); --force writes it anyway.
@@ -18,8 +18,8 @@ GUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'mai
                    'create_elsewhere', 'textures', 'gui')
 W, H, FRAMES = 162, 18, 8
 
-# palettes/gloam.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks
-GLOAM = [hexc(c) for c in (0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)]
+# palettes/unstable_matter.gpl: the dark ramp and the lighter violets, dark -> light, then the streaks
+UNSTABLE_MATTER = [hexc(c) for c in (0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)]
 PINK, MINT, CYAN, PEACH = hexc(0xF773DB), hexc(0x81F7B0), hexc(0x8BDCF7), hexc(0xF3AF7B)
 STREAKS = [PINK, MINT, CYAN, PEACH]
 
@@ -35,20 +35,20 @@ BUBBLES = [(70, 12), (84, 6), (93, 14), (109, 4), (127, 13), (142, 9)]
 
 
 def calm(y):
-    """Plain dark Gloam, a little lighter at the top."""
-    return GLOAM[2] if y < 4 else GLOAM[1]
+    """Plain dark Unstable Matter, a little lighter at the top."""
+    return UNSTABLE_MATTER[2] if y < 4 else UNSTABLE_MATTER[1]
 
 
-def gloam(x, y):
-    """Gloam getting darker downwards, with faint lighter stripes across it."""
+def unstable_matter(x, y):
+    """Unstable Matter getting darker downwards, with faint lighter stripes across it."""
     level = 3 if y < 6 else 2 if y < 12 else 1
     if (x + 2 * y) % 13 == 0 and 2 < y < 15:
-        return GLOAM[level + 2]
-    return GLOAM[level]
+        return UNSTABLE_MATTER[level + 2]
+    return UNSTABLE_MATTER[level]
 
 
 def cube(img, x0, y0, size, squash):
-    """A slime cube as the slime block looks, in Gloam: a mint shell round a dark core; squashed, a pixel lower and
+    """A slime cube as the slime block looks, in Unstable Matter: a mint shell round a dark core; squashed, a pixel lower and
     wider."""
     w, h = (size + 1, size - 1) if squash else (size, size)
     if squash:
@@ -59,11 +59,11 @@ def cube(img, x0, y0, size, squash):
             edge = dx in (0, w - 1) or dy in (0, h - 1)
             core = 2 <= dx <= w - 3 and 2 <= dy <= h - 3
             if edge and (dx == w - 1 or dy == h - 1):
-                img[y][x] = GLOAM[0]
+                img[y][x] = UNSTABLE_MATTER[0]
             elif edge:
                 img[y][x] = MINT
             else:
-                img[y][x] = GLOAM[5] if core else GLOAM[7]
+                img[y][x] = UNSTABLE_MATTER[5] if core else UNSTABLE_MATTER[7]
     if 1 <= y0 + 1 < H - 1:
         img[y0 + 1][x0 + 1] = CYAN
 
@@ -76,14 +76,14 @@ def frame(f):
                 img[y][x] = calm(y)
             elif x < FADE_END:
                 t = (x - CALM_END) / (FADE_END - CALM_END)
-                img[y][x] = gloam(x, y) if t * 16 > BAYER[y % 4][x % 4] else calm(y)
+                img[y][x] = unstable_matter(x, y) if t * 16 > BAYER[y % 4][x % 4] else calm(y)
             else:
-                img[y][x] = gloam(x, y)
+                img[y][x] = unstable_matter(x, y)
     for i, (bx, by) in enumerate(BUBBLES):
         y = 2 + (by - 2 - f // 2) % 12
         img[y][bx] = STREAKS[i % len(STREAKS)]
         if y + 1 < H - 2:
-            img[y + 1][bx] = GLOAM[7]
+            img[y + 1][bx] = UNSTABLE_MATTER[7]
     for x0, y0, size, phase in CUBES:
         step = (f + phase) % FRAMES
         cube(img, x0, y0 - HOP[step], size, step == 0)
@@ -113,7 +113,7 @@ def write(path, rows):
 
 
 def main():
-    write(os.path.join(GUI, 'creative_banner_gloam.png'), border(frame(0)))
+    write(os.path.join(GUI, 'creative_banner_unstable_matter.png'), border(frame(0)))
 
 
 if __name__ == '__main__':

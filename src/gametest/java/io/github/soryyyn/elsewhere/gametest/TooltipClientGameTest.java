@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 
 /**
  * Item tooltips as Create's: every item has a description in the lang file, its tooltip shows "Hold [Shift] for
- * Summary" instead of the text, and no line is too wide. Screenshots of the Gloam Gullet's tooltip,
+ * Summary" instead of the text, and no line is too wide. Screenshots of the Cloning Chamber's tooltip,
  * plain and with Shift (the Shift lines are put in by hand: the test can't hold the key).
  */
 public class TooltipClientGameTest implements FabricClientGameTest {
@@ -34,10 +34,9 @@ public class TooltipClientGameTest implements FabricClientGameTest {
         if (TestFilter.skip(getClass()))
             return;
         List<String> failures = new ArrayList<>();
-        List<Item> items = List.of(ElsewhereItems.GLOAM_TETHER, ElsewhereItems.SAMPLING_SYRINGE,
-            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.COAGULATED_GLOAM,
-            ElsewhereItems.ABYSSAL_PULLEY, ElsewhereItems.GLOAM_GULLET, ElsewhereItems.GLOAM_SIPHON,
-            ElsewhereItems.BLOCK_OF_GLOAM);
+        List<Item> items = List.of(ElsewhereItems.SAMPLING_SYRINGE,
+            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER,
+            ElsewhereItems.BLOCK_OF_UNSTABLE_MATTER);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.waitTicks(20);
             context.runOnClient(mc -> {
@@ -56,7 +55,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
                     LOGGER.info("Tooltip test: {} {} lines, {} with Shift", name, lines.size(), shift.size());
                 }
             });
-            for (Item item : List.of(ElsewhereItems.GLOAM_GULLET)) {
+            for (Item item : List.of(ElsewhereItems.CLONING_CHAMBER)) {
                 String id = item.getDescriptionId().substring(item.getDescriptionId().lastIndexOf('.') + 1);
                 show(context, mc -> tooltip(mc, item));
                 context.takeScreenshot("tooltip_" + id);

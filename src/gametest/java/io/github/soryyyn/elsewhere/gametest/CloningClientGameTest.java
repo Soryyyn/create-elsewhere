@@ -10,11 +10,11 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.gloam.CloneSamples;
-import io.github.soryyyn.elsewhere.gloam.Cloning;
-import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
-import io.github.soryyyn.elsewhere.gloam.GloamTank;
-import io.github.soryyyn.elsewhere.gloam.SamplingSyringeItem;
+import io.github.soryyyn.elsewhere.unstablematter.CloneSamples;
+import io.github.soryyyn.elsewhere.unstablematter.Cloning;
+import io.github.soryyyn.elsewhere.unstablematter.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
+import io.github.soryyyn.elsewhere.unstablematter.SamplingSyringeItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
@@ -75,15 +75,15 @@ import org.slf4j.Logger;
 /**
  * Cloning: the Sampling Syringe samples mobs (through the real interact packet, so a villager does not trade), once each,
  * one kind per syringe, 30 at most, never a boss; a full one sets a Cloning Chamber's mob; the chamber turns
- * Gloam (piped in from the top only) into gloam copies, 3 to 6 a batch like a spawner, bubbling before each
- * batch comes out, with nothing turning it, waits when crowded or out of gloam; copies do not breed or trade, give a quarter of the
- * experience, half the drops and at most 1 Coagulated Gloam, however often they split (half leave one, all do with the Looting III
+ * Unstable Matter (piped in from the top only) into unstable copies, 3 to 6 a batch like a spawner, bubbling before each
+ * batch comes out, with nothing turning it, waits when crowded or out of Unstable Matter; copies do not breed or trade, give a quarter of the
+ * experience, half the drops and at most 1 Stabilized Matter, however often they split (half leave one, all do with the Looting III
  * the tests kill with). The recipes: a mechanical crafter makes
- * the chamber, a mixer makes Gloam of Coagulated Gloam, sticky
+ * the chamber, a mixer makes Unstable Matter of Stabilized Matter, sticky
  * things take slimeballs again.
  * Sampled mobs turn into such copies.
- * Screenshots: cloning_sampled (the sampled cows in gloam, beside the one that is not), cloning_pour_n and cloning_bubble_n (one a tick, for a
- * video), cloning_copies (gloam copies next to a real cow, and a pool of Gloam).
+ * Screenshots: cloning_sampled (the sampled cows in Unstable Matter, beside the one that is not), cloning_pour_n and cloning_bubble_n (one a tick, for a
+ * video), cloning_copies (unstable copies next to a real cow, and a pool of Unstable Matter).
  */
 public class CloningClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -124,7 +124,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(samples(player) != null && samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
                     "a cow gives a sample and takes a " + Cloning.POKE_DAMAGE + " poke: " + first.getHealth());
-                check(Cloning.isCopy(first) && Cloning.coagulates(first), "it turns into a whole Gloam copy");
+                check(Cloning.isCopy(first) && Cloning.coagulates(first), "it turns into a whole unstable copy");
                 interact(player, first);
                 check(samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
@@ -216,14 +216,14 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(takesSlime(s, "minecraft:sticky_piston") && takesSlime(s, "create:crafting/kinetics/super_glue")
                     && takesSlime(s, "create:crafting/kinetics/sticker"), "sticky things take slimeballs again");
             });
-            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_GLOAM, 40,
-                "without gloam it waits for gloam");
+            waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.NO_UNSTABLE_MATTER, 40,
+                "without Unstable Matter it waits for Unstable Matter");
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 check(FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.UP)
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.NORTH)
                     && !FluidPropagator.hasFluidCapability(level, CHAMBER, Direction.DOWN),
-                    "gloam goes in from the top only");
+                    "Unstable Matter goes in from the top only");
                 check(chamber(s).tank().fill(Fluids.WATER, 1000) == 0, "it takes no other fluid");
                 player(s).setGameMode(GameType.CREATIVE);
                 look(player(s), new Vec3(CHAMBER.getX() + 1.4, CHAMBER.getY() - 0.75, CHAMBER.getZ() + 1.7),
@@ -234,10 +234,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 if (i % 4 == 0 && i < 40)
                     server.runOnServer(s -> chamber(s).tank().fill(100));
                 if (i == 21)
-                    growing = context.computeOnClient(mc -> clientChamber(mc).gloamLevel(1));
+                    growing = context.computeOnClient(mc -> clientChamber(mc).unstableMatterLevel(1));
                 context.takeScreenshot(String.format("cloning_fill_%03d", i));
             }
-            check(growing > 0.05f && growing < 0.45f, "the gloam grows while it is piped in: " + growing);
+            check(growing > 0.05f && growing < 0.45f, "the Unstable Matter grows while it is piped in: " + growing);
             check(server.computeOnServer(s -> chamber(s).tank().millibuckets()) == 1000, "1000 mB went in");
             check(server.computeOnServer(s -> s.overworld().getBlockState(CHAMBER).getAnalogOutputSignal(s.overworld(),
                 CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
@@ -246,12 +246,12 @@ public class CloningClientGameTest implements FabricClientGameTest {
             // enough for the biggest batch
             server.runOnServer(s -> chamber(s).tank().fill(500));
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
-                "with gloam it grows a batch");
+                "with Unstable Matter it grows a batch");
             check(server.computeOnServer(s -> chamber(s).secondsLeft() > 0 && chamber(s).secondsLeft() <= 10),
                 "goggles can tell the seconds left");
             context.waitTicks(30);
-            check(context.computeOnClient(mc -> Math.abs(clientChamber(mc).gloamLevel(1) - 0.75f) < 0.01f),
-                "the gloam shows three quarters");
+            check(context.computeOnClient(mc -> Math.abs(clientChamber(mc).unstableMatterLevel(1) - 0.75f) < 0.01f),
+                "the Unstable Matter shows three quarters");
             check(context.computeOnClient(mc -> Stream.of(ElsewhereSounds.CLONING_CHAMBER_BUBBLE, ElsewhereSounds.CLONING_CHAMBER_BURST)
                 .map(sound -> mc.getSoundManager().getSoundEvent(sound.location()))
                 .allMatch(sound -> sound != null && sound.getWeight() > 0)), "the bubbling and the burst have sounds of their own");
@@ -259,7 +259,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.BUBBLING, 260,
                 "a grown batch bubbles first");
             check(server.computeOnServer(s -> copies(s, EntityTypes.COW).isEmpty()), "nothing comes out yet");
-            // filmed: the gloam bubbles, harder and harder, then the copy climbs out
             for (int i = 0; i < CloningChamberBlockEntity.BUBBLE_TICKS + 16; i++)
                 context.takeScreenshot(String.format("cloning_bubble_%03d", i));
             waitUntil(context, server, s -> !copies(s, EntityTypes.COW).isEmpty(), 40, "then the copies climb out");
@@ -268,7 +267,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(out.size() == batch, "the whole batch came out at once: " + out.size() + " of " + batch);
                 check(chamber(s).tank().millibuckets() == 1500 - 250 * out.size(),
                     "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
-                check(out.stream().allMatch(Cloning::coagulates), "what the chamber grew leaves Coagulated Gloam");
+                check(out.stream().allMatch(Cloning::coagulates), "what the chamber grew leaves Stabilized Matter");
                 Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
                 hold(player(s), new ItemStack(ElsewhereItems.SAMPLING_SYRINGE));
@@ -291,7 +290,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 Mob villager = villagerAt(s, -6);
                 Cloning.markCopy(villager);
                 interact(player, villager);
-                check(player.containerMenu == player.inventoryMenu, "a gloam farmer does not trade");
+                check(player.containerMenu == player.inventoryMenu, "an unstable farmer does not trade");
                 List<ItemStack> drops = new ArrayList<>(List.of(new ItemStack(Items.BEEF, 3),
                     new ItemStack(Items.LEATHER, 2), new ItemStack(Items.FEATHER, 1)));
                 Cloning.halve(drops, RandomSource.create(1));
@@ -333,12 +332,12 @@ public class CloningClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class,
                 new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(CloningClientGameTest::killWithLooting));
             context.waitTicks(30);
-            check(server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, 2.5))) == 1,
-                "a slime and all it splits into leave 1 Coagulated Gloam: "
-                    + server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, 2.5))));
-            check(server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, -2.5))) == 1,
+            check(server.computeOnServer(s -> stabilized(s, new Vec3(9.5, Y1, 2.5))) == 1,
+                "a slime and all it splits into leave 1 Stabilized Matter: "
+                    + server.computeOnServer(s -> stabilized(s, new Vec3(9.5, Y1, 2.5))));
+            check(server.computeOnServer(s -> stabilized(s, new Vec3(9.5, Y1, -2.5))) == 1,
                 "a copy that turned into another mob leaves 1: "
-                    + server.computeOnServer(s -> coagulated(s, new Vec3(9.5, Y1, -2.5))));
+                    + server.computeOnServer(s -> stabilized(s, new Vec3(9.5, Y1, -2.5))));
             testCoagulating(context, server);
 
             server.runOnServer(s -> {
@@ -376,7 +375,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 return false;
             }), "a broken chamber keeps its cows");
 
-            // the look: gloam copies beside a real cow, and a pool of Gloam
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
                 level.getEntitiesOfClass(Mob.class, new AABB(-12, Y, -2, 12, Y + 6, 14)).forEach(Entity::discard);
@@ -402,27 +400,26 @@ public class CloningClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             context.takeScreenshot("cloning_copies");
 
-            // Gloam has its own textures, both animated like lava's
             context.runOnClient(mc -> {
                 TextureAtlas blocks = mc.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
-                int still = blocks.getSprite(Identifier.parse("create_elsewhere:block/gloam_still")).contents()
+                int still = blocks.getSprite(Identifier.parse("create_elsewhere:block/unstable_matter_still")).contents()
                     .getUniqueFrames().size();
-                int flow = blocks.getSprite(Identifier.parse("create_elsewhere:block/gloam_flow")).contents()
+                int flow = blocks.getSprite(Identifier.parse("create_elsewhere:block/unstable_matter_flow")).contents()
                     .getUniqueFrames().size();
-                check(still == 38 && flow == 32, "the gloam is animated, still and flowing: " + still + " and " + flow
+                check(still == 38 && flow == 32, "the Unstable Matter is animated, still and flowing: " + still + " and " + flow
                     + " frames");
             });
-            server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_elsewhere:gloam"));
+            server.runCommand(setblock(new BlockPos(11, Y1, 10), "create_elsewhere:unstable_matter"));
             server.runOnServer(s -> look(player(s), new Vec3(10.5, Y1 + 2.5, 14.5), new Vec3(10, Y, 10.5)));
             context.waitTicks(40);
-            context.takeScreenshot("gloam_flowing");
+            context.takeScreenshot("unstable_matter_flowing");
         }
         if (!failures.isEmpty())
             throw new AssertionError("Cloning test failed: " + failures);
         LOGGER.info("Cloning test passed");
     }
 
-    /** Only copies leave Coagulated Gloam, and only while mobs drop loot; a mixer makes Gloam of it. */
+    /** Only copies leave Stabilized Matter, and only while mobs drop loot; a mixer makes Unstable Matter of it. */
     private void testCoagulating(ClientGameTestContext context, TestServerContext server) {
         Vec3 real = new Vec3(-11.5, Y1, -2.5);
         Vec3 ruled = new Vec3(-11.5, Y1, 2.5);
@@ -446,10 +443,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         server.runOnServer(s -> {
-            check(coagulated(s, sampled) + carried(player(s)) == 1, "a sampled cow leaves 1");
-            check(coagulated(s, young) == 0, "a calf leaves none");
-            check(coagulated(s, real) == 0, "a real cow leaves none");
-            check(coagulated(s, ruled) == 0, "without mob drops a copy leaves none");
+            check(stabilized(s, sampled) + carried(player(s)) == 1, "a sampled cow leaves 1");
+            check(stabilized(s, young) == 0, "a calf leaves none");
+            check(stabilized(s, real) == 0, "a real cow leaves none");
+            check(stabilized(s, ruled) == 0, "without mob drops a copy leaves none");
 
             ServerLevel level = s.overworld();
             Difficulty before = level.getDifficulty();
@@ -466,11 +463,11 @@ public class CloningClientGameTest implements FabricClientGameTest {
             villager.hurtServer(level, level.damageSources().mobAttack(zombie), 1000);
             zombie.discard();
             List<Mob> infected = mobs(s, EntityTypes.ZOMBIE_VILLAGER, new AABB(real, real).inflate(1));
-            check(infected.size() == 1 && Cloning.isCopy(infected.getFirst()) && coagulated(s, real) == 0,
+            check(infected.size() == 1 && Cloning.isCopy(infected.getFirst()) && stabilized(s, real) == 0,
                 "a copied villager a zombie infects leaves none yet");
             s.setDifficulty(before, true);
             infected.forEach(CloningClientGameTest::killWithLooting);
-            check(coagulated(s, real) == 1, "it leaves 1 once it dies as a zombie: " + coagulated(s, real));
+            check(stabilized(s, real) == 1, "it leaves 1 once it dies as a zombie: " + stabilized(s, real));
 
             Mob grown = spawnCow(s, ruled);
             Cloning.markGrown(grown);
@@ -480,7 +477,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
             check(looting > 610 && looting < 790, "about 70% do with Looting I: " + looting + " of 1000");
             int all = rolls(grown, level.damageSources().mobAttack(butcher(level, 3)));
             check(all == 1000, "all do with Looting III: " + all + " of 1000");
-            LOGGER.info("Coagulated Gloam from 1000 copies: {}, with Looting I: {}, with Looting III: {}", plain, looting, all);
+            LOGGER.info("Stabilized Matter from 1000 copies: {}, with Looting I: {}, with Looting III: {}", plain, looting, all);
             grown.discard();
         });
 
@@ -493,16 +490,16 @@ public class CloningClientGameTest implements FabricClientGameTest {
             if (s.overworld().getBlockEntity(BASIN.south().above()) instanceof CreativeMotorBlockEntity motor)
                 motor.generatedSpeed.setValue(128);
             BasinBlockEntity basin = basin(s);
-            basin.itemCapability.setItem(0, new ItemStack(ElsewhereItems.COAGULATED_GLOAM, 4));
+            basin.itemCapability.setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER, 4));
             basin.itemCapability.setItem(1, new ItemStack(AllItems.EXP_NUGGET));
             basin.itemCapability.setChanged();
-            basin.fluidCapability.setStack(2, new FluidStack(Fluids.WATER, 250 * GloamTank.MB));
+            basin.fluidCapability.setStack(2, new FluidStack(Fluids.WATER, 250 * UnstableMatterTank.MB));
             basin.fluidCapability.markDirty();
         });
         waitUntil(context, server, s -> {
             FluidStack out = basin(s).fluidCapability.getStack(0);
-            return out.getFluid() == ElsewhereFluids.GLOAM && out.getAmount() == 200 * GloamTank.MB;
-        }, 400, "4 Coagulated Gloam, a Nugget of Experience and 250 mB of water mix into 200 mB of Gloam");
+            return out.getFluid() == ElsewhereFluids.UNSTABLE_MATTER && out.getAmount() == 200 * UnstableMatterTank.MB;
+        }, 400, "4 Stabilized Matter, a Nugget of Experience and 250 mB of water mix into 200 mB of Unstable Matter");
         check(server.computeOnServer(s -> basin(s).itemCapability.isEmpty()
             && basin(s).fluidCapability.getStack(2).isEmpty()), "nothing else is left in the basin");
     }
@@ -514,7 +511,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
         return drops.stream().mapToInt(ItemStack::getCount).sum();
     }
 
-    /** Looting III makes Coagulated Gloam a sure drop. */
+    /** Looting III makes Stabilized Matter a sure drop. */
     private static void killWithLooting(Mob mob) {
         ServerLevel level = (ServerLevel) mob.level();
         mob.hurtServer(level, level.damageSources().mobAttack(butcher(level, 3)), 1000);
@@ -535,15 +532,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
         return cow;
     }
 
-    private static int coagulated(MinecraftServer s, Vec3 at) {
+    private static int stabilized(MinecraftServer s, Vec3 at) {
         return s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(2.4)).stream()
-            .map(ItemEntity::getItem).filter(stack -> stack.is(ElsewhereItems.COAGULATED_GLOAM))
+            .map(ItemEntity::getItem).filter(stack -> stack.is(ElsewhereItems.STABILIZED_MATTER))
             .mapToInt(ItemStack::getCount).sum();
     }
 
     /** The player stands next to a mob it samples, close enough to pick up its loot. */
     private static int carried(ServerPlayer player) {
-        return player.getInventory().countItem(ElsewhereItems.COAGULATED_GLOAM);
+        return player.getInventory().countItem(ElsewhereItems.STABILIZED_MATTER);
     }
 
     private static BasinBlockEntity basin(MinecraftServer s) {
@@ -591,11 +588,9 @@ public class CloningClientGameTest implements FabricClientGameTest {
             "fill -14 " + Y + " -16 14 " + Y + " 16 minecraft:smooth_stone",
             "fill -14 " + Y1 + " -16 14 " + (Y + 12) + " 16 minecraft:air",
             setblock(CHAMBER, "create_elsewhere:cloning_chamber"),
-            // the pipe the gloam comes down
             setblock(CHAMBER.above(), "create:fluid_pipe[up=true,down=true]"),
             setblock(CHAMBER.above(2), "create:fluid_pipe[up=true,down=true]"),
-            // a pool of Gloam, sunk into the floor
-            "fill 8 " + Y + " 9 9 " + Y + " 11 create_elsewhere:gloam",
+            "fill 8 " + Y + " 9 9 " + Y + " 11 create_elsewhere:unstable_matter",
             "summon minecraft:pig 3 " + Y1 + " 0 {NoAI:1b}",
             "summon minecraft:villager -3 " + Y1 + " 0 " + FARMER,
             "summon minecraft:villager -6 " + Y1 + " 0 " + FARMER,

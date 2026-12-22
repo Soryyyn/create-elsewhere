@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DPD",
+    "DGD",
+    "ISI"
+  ],
+  "key": {
+    "I": "create_elsewhere:mooring_iron",
+    "S": "create:shaft",
+    "D": "create_elsewhere:driftsilver_ingot",
+    "P": "minecraft:ender_pearl",
+    "G": "create_elsewhere:plumbglobe"
+  },
+  "result": {
+    "id": "create_elsewhere:void_dome",
+    "count": 1
+  }
+}

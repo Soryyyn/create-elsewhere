@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.EjectorItemEntity;
-import io.github.soryyyn.elsewhere.drift.GloamDrift;
+import io.github.soryyyn.elsewhere.drift.UnstableMatterDrift;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * An item a Weighted Ejector throws follows a fixed arc and becomes a moving item only where it lands. In a Block of
- * Gloam it does so at once, with the speed it had on the arc.
+ * Unstable Matter it does so at once, with the speed it had on the arc.
  */
 @Mixin(EjectorItemEntity.class)
 public abstract class EjectorItemEntityDriftMixin {
@@ -39,12 +39,12 @@ public abstract class EjectorItemEntityDriftMixin {
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void create_elsewhere$flyIntoGloam(CallbackInfo ci) {
+    private void create_elsewhere$flyIntoUnstableMatter(CallbackInfo ci) {
         if (alive)
             return;
         EjectorItemEntity self = (EjectorItemEntity) (Object) this;
         Vec3 next = getLaunchedItemLocation(progress + 1);
-        if (!GloamDrift.isIn(self.level(), next))
+        if (!UnstableMatterDrift.isIn(self.level(), next))
             return;
         earlyTarget = Pair.of(next, BlockPos.containing(next));
         create_elsewhere$caught = true;

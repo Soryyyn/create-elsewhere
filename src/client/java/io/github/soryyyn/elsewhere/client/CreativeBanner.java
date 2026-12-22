@@ -14,13 +14,13 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The banner over the mod's creative tab, "Elsewhere" in Gloam's violet, lit pink. The first row is kept empty for it
+ * The banner over the mod's creative tab, "Elsewhere" in Unstable Matter's violet, lit pink. The first row is kept empty for it
  * (CreativeBannerPickerMixin) and it is drawn over that row (CreativeBannerScreenMixin), scrolling with it. Art:
- * {@code textures/gui/creative_banner_gloam.png}, 162x18, its slot-like border painted in.
+ * {@code textures/gui/creative_banner_unstable_matter.png}, 162x18, its slot-like border painted in.
  */
 public final class CreativeBanner {
-    private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/creative_banner_gloam.png");
-    private static final int DARK = 0xFF000000 | PaletteWords.GLOAM, LIGHT = 0xFFF773DB;
+    private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/creative_banner_unstable_matter.png");
+    private static final int DARK = 0xFF000000 | PaletteWords.UNSTABLE_MATTER, LIGHT = 0xFFF773DB;
     private static final int ROW = 9, WIDTH = 9 * 18, HEIGHT = 18;
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
     public static int scrolledRow;
@@ -48,7 +48,7 @@ public final class CreativeBanner {
         int y = top + 17;
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         Font font = Minecraft.getInstance().font;
-        Component title = Component.translatable("create_elsewhere.creative_banner.gloam");
+        Component title = Component.translatable("create_elsewhere.creative_banner.unstable_matter");
         int textX = x + 5;
         graphics.fill(x + 2, y + 2, textX + font.width(title) + 3, y + HEIGHT - 2, 0xAA000000);
         twoTone(graphics, font, title, textX, y + 5, DARK, LIGHT);

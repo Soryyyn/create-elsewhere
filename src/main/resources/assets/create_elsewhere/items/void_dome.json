@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_dome/block"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_dome/orb"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_dome/ring"
+      }
+    ]
+  }
+}

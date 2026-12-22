@@ -1,0 +1,59 @@
+{
+  "attributes": {
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "create_elsewhere:void_mote",
+            "color": [
+              0.2,
+              0.19,
+              0.26,
+              1.0
+            ]
+          },
+          "probability": 0.02
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "create_elsewhere:false_light",
+              "count": 1,
+              "weight": 10
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "loop": "create_elsewhere:ambient.the_lightless.loop",
+      "additions": {
+        "sound": "create_elsewhere:ambient.the_lightless.additions",
+        "tick_chance": 0.003
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "create_elsewhere:depths"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5
+}

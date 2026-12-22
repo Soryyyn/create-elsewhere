@@ -1,0 +1,25 @@
+{
+  "parent": "create_elsewhere:unstable",
+  "criteria": {
+    "bring_everything": {
+      "trigger": "create_elsewhere:glue_at_bottom"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:abyssal_glue"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.bring_everything.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.bring_everything.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "bring_everything"
+    ]
+  ]
+}

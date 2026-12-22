@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Goggle tooltips colour Gloam like the fluid ({@link PaletteWords}). */
+/** Goggle tooltips colour Unstable Matter like the fluid ({@link PaletteWords}). */
 @Mixin(GoggleOverlayRenderer.class)
 public abstract class GoggleOverlayPaletteWordsMixin {
     @ModifyArg(method = "renderOverlay", at = @At(value = "INVOKE",

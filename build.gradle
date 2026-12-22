@@ -73,9 +73,22 @@ tasks.named("runClientGameTest") {
     if (System.getenv("CI")) {
         jvmArgs "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
     }
+    // -PplayWorld=<name> builds a world to play-test negative pressure in (PlayWorldClientGameTest)
+    if (project.hasProperty("playWorld")) {
+        jvmArgs "-Dcreate_elsewhere.playWorld=${project.playWorld}"
+    }
     // -PponderSchematics writes the Ponder schematics (PonderSchematicsClientGameTest) into the resources
     if (project.hasProperty("ponderSchematics")) {
         jvmArgs "-Dcreate_elsewhere.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_elsewhere/ponder"
+    }
+}
+
+// -Pvulkan runs the game on Vulkan instead of OpenGL
+["runClient", "runClientGameTest"].each { name ->
+    tasks.named(name) {
+        if (project.hasProperty("vulkan")) {
+            args "--graphicsBackend", "vulkan"
+        }
     }
 }
 
@@ -133,12 +146,20 @@ dependencies {
     clientCompileOnly "maven.modrinth:jei:${project.jei_version}"
     gametestCompileOnly "maven.modrinth:jei:${project.jei_version}"
 
+    // The frost holds mobs from resource packs still in EmfMathFrostMixin, which is left out without Entity Model Features
+    clientCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+    clientCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
+
     // JEI (and MezzConfig, which it needs) in runClient, to look recipes up while playing; not in the game tests,
     // whose screenshots stay without it. -Pwith_jei adds it to any run, -Pno_jei leaves it out of runClient.
     def playing = gradle.startParameter.taskNames.any { it == "runClient" || it.endsWith(":runClient") }
     if ((playing && !project.hasProperty("no_jei")) || project.hasProperty("with_jei")) {
         runtimeOnly "maven.modrinth:jei:${project.jei_version}"
         runtimeOnly "maven.modrinth:mezzconfig:${project.mezz_config_version}"
+    }
+    // -Psodium adds Sodium to any run: everything has to work with it on the client
+    if (project.hasProperty("sodium")) {
+        runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
     }
 }
 

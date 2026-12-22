@@ -3,17 +3,14 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
-import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
-import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.gloam.GloamTank;
-import io.github.soryyyn.elsewhere.gullet.GloamGulletBlock;
-import io.github.soryyyn.elsewhere.gullet.GloamGulletBlockEntity;
-import io.github.soryyyn.elsewhere.gullet.GulletDirection;
-import io.github.soryyyn.elsewhere.gullet.GulletSplit;
+import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -33,8 +30,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,6 +47,8 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String OUT = System.getProperty("create_elsewhere.ponderSchematics", "");
     private static final int Y = 200;
+    /** Schematics to a row, so each is built within simulation distance, where its block entities tick and settle. */
+    private static final int ROW = 8;
 
     private record Schematic(String name, Vec3i size, BiConsumer<ServerLevel, BlockPos> build) {
     }
@@ -63,20 +60,20 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         if (OUT.isEmpty() || TestFilter.skip(getClass()))
             return;
         List<Schematic> schematics = List.of(
-            new Schematic("gloam_gullet_opening", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletOpening),
-            new Schematic("gloam_gullet_feeding", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletFeeding),
-            new Schematic("gloam_gullet_falling", new Vec3i(7, 7, 7), PonderSchematicsClientGameTest::gulletFalling),
-            new Schematic("gloam_gullet_dimensions", new Vec3i(7, 6, 7), PonderSchematicsClientGameTest::gulletDimensions),
-            new Schematic("gloam_gullet_many", new Vec3i(9, 3, 9), PonderSchematicsClientGameTest::gulletMany),
-            new Schematic("abyssal_pulley", new Vec3i(7, 29, 7), PonderSchematicsClientGameTest::abyssalPulley),
             new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
-            new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing));
+            new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing),
+            new Schematic("void_lung", new Vec3i(7, 16, 5), PonderSchematicsClientGameTest::voidLung),
+            new Schematic("vacuum_pump", new Vec3i(7, 4, 8), PonderSchematicsClientGameTest::vacuumPump),
+            new Schematic("vacuum_receiver", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumReceiver),
+            new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
+            new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
+            new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
             for (int i = 0; i < schematics.size(); i++) {
                 Schematic schematic = schematics.get(i);
-                BlockPos origin = new BlockPos(i * 20, Y, 0);
+                BlockPos origin = new BlockPos(i % ROW * 20, Y, i / ROW * 40);
                 server.runOnServer(s -> schematic.build().accept(s.overworld(), origin));
                 context.waitTicks(100);
                 server.runOnServer(s -> {
@@ -123,95 +120,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         LOGGER.info("Ponder schematic {} written", path);
     }
 
-    private static void gulletOpening(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 9, null);
-        gullet(level, origin.offset(6, 1, 2));
-        gullet(level, origin.offset(2, 1, 6));
-    }
-
-    private static void gulletFeeding(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 9, null);
-        open(gullet(level, origin.offset(6, 1, 2)), GulletDirection.SEND);
-        open(gullet(level, origin.offset(3, 1, 6)), GulletDirection.RECEIVE);
-        BlockPos belt = origin.offset(6, 1, 8);
-        for (BlockPos end : List.of(belt, belt.north(4)))
-            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
-                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        BeltConnectorItem.createBelts(level, belt, belt.north(4));
-        motor(level, belt.east(), Direction.WEST, 32);
-        BlockPos ejector = origin.offset(1, 1, 2);
-        level.setBlockAndUpdate(ejector, AllBlocks.WEIGHTED_EJECTOR.defaultBlockState()
-            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-        ((EjectorBlockEntity) level.getBlockEntity(ejector)).setTarget(5, 0);
-        motor(level, ejector.north(), Direction.SOUTH, 64);
-    }
-
-    private static void gulletFalling(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 7, null);
-        open(gullet(level, origin.offset(4, 5, 4)), GulletDirection.RECEIVE);
-        for (int y = 1; y <= 4; y++)
-            for (BlockPos post : List.of(origin.offset(3, y, 5), origin.offset(5, y, 3)))
-                level.setBlockAndUpdate(post, AllBlocks.METAL_GIRDER.defaultBlockState());
-        BlockPos belt = origin.offset(4, 1, 4);
-        for (BlockPos end : List.of(belt, belt.west(4)))
-            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
-                .setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        BeltConnectorItem.createBelts(level, belt, belt.west(4));
-        motor(level, belt.south(), Direction.NORTH, -32);
-    }
-
-    private static void gulletDimensions(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 7, null);
-        open(gullet(level, origin.offset(4, 1, 2)), GulletDirection.SEND);
-        open(gullet(level, origin.offset(2, 4, 5)), GulletDirection.RECEIVE);
-        BlockPos belt = origin.offset(2, 1, 5);
-        for (BlockPos end : List.of(belt, belt.north(4)))
-            level.setBlockAndUpdate(end, AllBlocks.SHAFT.defaultBlockState()
-                .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        BeltConnectorItem.createBelts(level, belt, belt.north(4));
-        motor(level, belt.east(), Direction.WEST, 32);
-    }
-
-    private static void gulletMany(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 9, null);
-        open(gullet(level, origin.offset(7, 1, 1)), GulletDirection.SEND);
-        for (BlockPos middle : List.of(origin.offset(1, 1, 1), origin.offset(1, 1, 7), origin.offset(7, 1, 5)))
-            open(gullet(level, middle), GulletDirection.RECEIVE);
-        level.setBlockAndUpdate(origin.offset(1, 1, 5), Blocks.LEVER.defaultBlockState()
-            .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
-    }
-
-    /** The north edge of an End island, with nothing under it but the block that ends the hose. */
-    private static void abyssalPulley(ServerLevel level, BlockPos origin) {
-        BlockState stone = Blocks.END_STONE.defaultBlockState();
-        level.setBlock(origin.offset(3, 0, 1), stone, Block.UPDATE_CLIENTS);
-        BlockPos edge = origin.above(20);
-        for (int y = 3; y <= 5; y++)
-            for (int x = 5 - y; x <= y + 1; x++)
-                for (int z = 2; z <= y + 1; z++)
-                    level.setBlock(edge.offset(x, y, z), stone, Block.UPDATE_CLIENTS);
-        for (BlockPos pos : List.of(edge.offset(5, 5, 1), edge.offset(6, 5, 1), edge.offset(5, 4, 1),
-            edge.offset(3, 3, 1)))
-            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
-        for (int y = 6; y <= 7; y++)
-            level.setBlock(edge.offset(1, y, 5), Blocks.CHORUS_PLANT.defaultBlockState()
-                .setValue(BlockStateProperties.UP, true).setValue(BlockStateProperties.DOWN, true), Block.UPDATE_CLIENTS);
-        level.setBlock(edge.offset(1, 8, 5), Blocks.CHORUS_FLOWER.defaultBlockState(), Block.UPDATE_CLIENTS);
-
-        level.setBlockAndUpdate(edge.offset(3, 6, 1), ElsewhereBlocks.ABYSSAL_PULLEY.defaultBlockState()
-            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(edge.offset(2, 6, 1), alongX(AllBlocks.COGWHEEL));
-        for (int x = 0; x <= 5; x++)
-            level.setBlockAndUpdate(edge.offset(x, 6, 2), alongX(x == 1 || x == 3 || x == 4 ? AllBlocks.SHAFT : AllBlocks.COGWHEEL));
-        level.setBlockAndUpdate(edge.offset(0, 5, 3), alongX(AllBlocks.LARGE_COGWHEEL));
-
-        for (int y = 6; y <= 7; y++)
-            level.setBlockAndUpdate(edge.offset(6, y, 1), AllBlocks.FLUID_TANK.defaultBlockState());
-        level.setBlockAndUpdate(edge.offset(5, 6, 1), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
-            .setValue(BlockStateProperties.FACING, Direction.EAST));
-        level.setBlockAndUpdate(edge.offset(4, 6, 1), alongX(AllBlocks.GLASS_FLUID_PIPE));
-    }
-
     private static void cloningSampling(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
         level.setBlockAndUpdate(origin.offset(3, 1, 5), ElsewhereBlocks.CLONING_CHAMBER.defaultBlockState());
@@ -231,7 +139,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         BlockPos tank = origin.offset(6, 1, 5);
         level.setBlockAndUpdate(tank, AllBlocks.FLUID_TANK.defaultBlockState());
         ((FluidTankBlockEntity) level.getBlockEntity(tank)).getTankInventory()
-            .insert(new FluidStack(ElsewhereFluids.GLOAM, 8000 * GloamTank.MB));
+            .insert(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, 8000 * UnstableMatterTank.MB));
         level.setBlockAndUpdate(origin.offset(5, 2, 5), AllBlocks.MECHANICAL_PUMP.defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.WEST));
         level.setBlockAndUpdate(origin.offset(4, 2, 5), alongX(AllBlocks.GLASS_FLUID_PIPE));
@@ -240,28 +148,106 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 Direction.DOWN, null, level, corner));
     }
 
+    /** The thin north edge of an End island, its top at y 14, a Rope Pulley over it with a Void Lung hanging under it. */
+    private static void voidLung(ServerLevel level, BlockPos origin) {
+        BlockState stone = Blocks.END_STONE.defaultBlockState();
+        for (int x = 0; x <= 6; x++)
+            for (int z = 2; z <= 4; z++) {
+                level.setBlock(origin.offset(x, 14, z), stone, Block.UPDATE_CLIENTS);
+                if (x >= 1 && x <= 5 && z <= 3)
+                    level.setBlock(origin.offset(x, 13, z), stone, Block.UPDATE_CLIENTS);
+            }
+        for (BlockPos pos : List.of(origin.offset(5, 14, 1), origin.offset(6, 14, 1), origin.offset(5, 13, 1),
+            origin.offset(3, 12, 2), origin.offset(4, 12, 2)))
+            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
+
+        level.setBlockAndUpdate(origin.offset(2, 14, 2), alongX(AllBlocks.LARGE_COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(2, 15, 1), alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(3, 15, 1), AllBlocks.ROPE_PULLEY.defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        level.setBlockAndUpdate(origin.offset(3, 14, 1), PressureBlocks.VOID_LUNG.defaultBlockState());
+    }
+
+    private static void vacuumPump(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        for (int y = 1; y <= 3; y++)
+            level.setBlockAndUpdate(origin.offset(6, y, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(1, 1, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
+        vacuumPumpWest(level, origin.offset(4, 1, 3));
+        pipes(level, origin.offset(5, 1, 3), origin.offset(5, 2, 3), origin.offset(5, 3, 3), origin.offset(3, 1, 3),
+            origin.offset(2, 1, 3));
+    }
+
+    private static void vacuumReceiver(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        for (int y = 1; y <= 2; y++)
+            for (BlockPos lung : List.of(origin.offset(5, y, 2), origin.offset(6, y, 3)))
+                level.setBlockAndUpdate(lung, PressureBlocks.VOID_LUNG.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(2, 1, 3), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        engine(level, origin.offset(1, 1, 3), Direction.WEST);
+        level.setBlockAndUpdate(origin.offset(0, 1, 3), alongX(AllBlocks.SHAFT));
+        vacuumPumpWest(level, origin.offset(4, 1, 3));
+        pipes(level, origin.offset(5, 1, 3), origin.offset(5, 2, 3), origin.offset(3, 1, 3));
+    }
+
+    private static void atmosphericEngine(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        level.setBlockAndUpdate(origin.offset(3, 1, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
+        engine(level, origin.offset(2, 1, 3), Direction.WEST);
+        engine(level, origin.offset(4, 1, 3), Direction.EAST);
+        for (int x : new int[] {0, 1, 5, 6})
+            level.setBlockAndUpdate(origin.offset(x, 1, 3), alongX(AllBlocks.SHAFT));
+    }
+
+    private static void condenser(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 5, null);
+        level.setBlockAndUpdate(origin.offset(2, 1, 2), AllBlocks.BLAZE_BURNER.defaultBlockState()
+            .setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.SMOULDERING));
+        level.setBlockAndUpdate(origin.offset(2, 2, 2), PressureMachines.CONDENSER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.INDUSTRIAL_IRON_BLOCK.defaultBlockState());
+        engine(level, origin.offset(1, 2, 2), Direction.WEST);
+        level.setBlockAndUpdate(origin.offset(0, 2, 2), alongX(AllBlocks.SHAFT));
+    }
+
+    private static void crystallizationChamber(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 5, null);
+        for (int y = 1; y <= 3; y++) {
+            BlockPos layer = origin.offset(2, y, 2);
+            level.setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
+                level, layer));
+        }
+        level.setBlockAndUpdate(origin.offset(4, 1, 2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 1, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        for (BlockPos cog : List.of(origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
+            level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
+    }
+
+    /** A vacuum pump facing west, its cog turned through two cogwheels behind it by a large one sunk in the ground. */
+    private static void vacuumPumpWest(ServerLevel level, BlockPos pump) {
+        level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        for (int z = 1; z <= 3; z++)
+            level.setBlockAndUpdate(pump.south(z), alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(pump.offset(0, -1, 4), alongX(AllBlocks.LARGE_COGWHEEL));
+    }
+
+    private static void engine(ServerLevel level, BlockPos pos, Direction facing) {
+        level.setBlockAndUpdate(pos, PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, facing));
+    }
+
+    /** Vacuum lines there, joined to what is beside them once all are placed. */
+    private static void pipes(ServerLevel level, BlockPos... at) {
+        for (BlockPos pipe : at)
+            level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
+        for (BlockPos pipe : at)
+            level.setBlockAndUpdate(pipe, Block.updateFromNeighbourShapes(level.getBlockState(pipe), level, pipe));
+    }
+
     private static BlockState alongX(Block block) {
         return block.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
-    }
-
-    /** A Gullet facing north with its middle there. */
-    private static GloamGulletBlockEntity gullet(ServerLevel level, BlockPos middle) {
-        level.setBlockAndUpdate(middle.north(), ElsewhereBlocks.GLOAM_GULLET.defaultBlockState()
-            .setValue(GloamGulletBlock.FACING, Direction.NORTH));
-        return (GloamGulletBlockEntity) level.getBlockEntity(middle.north());
-    }
-
-    private static void open(GloamGulletBlockEntity gullet, GulletDirection direction) {
-        gullet.frequency().setFrequency(true, new ItemStack(Items.ENDER_PEARL));
-        gullet.frequency().setFrequency(false, new ItemStack(Items.AMETHYST_SHARD));
-        gullet.setMode(direction, GulletSplit.ROUND_ROBIN);
-        gullet.activate();
-    }
-
-    private static void motor(ServerLevel level, BlockPos pos, Direction facing, int speed) {
-        level.setBlockAndUpdate(pos, AllBlocks.CREATIVE_MOTOR.defaultBlockState()
-            .setValue(BlockStateProperties.FACING, facing));
-        ((CreativeMotorBlockEntity) level.getBlockEntity(pos)).generatedSpeed.setValue(speed);
     }
 
     private static Block block(String id) {

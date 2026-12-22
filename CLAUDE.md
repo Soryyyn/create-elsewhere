@@ -30,9 +30,10 @@ through its pull request. For 26.3, Create and Fabric APIs, builds and game test
 
 ## Art
 
-- Palettes in `palettes/`: `gloam.gpl` for Gloam (the mod's dark matter: a near-black violet ramp and four streak
-  colours). A copy is in Aseprite's palette folder. New palettes go to both places.
+- Palettes in `palettes/`: `unstable_matter.gpl` for Unstable Matter (the mod's dark matter: a near-black violet ramp
+  and four streak colours). A copy is in Aseprite's palette folder. New palettes go to both places.
 - Placeholder art uses the palettes, hue-shifted, and starts from the closest vanilla or Create texture.
 - The user repaints placeholders in Aseprite: keep the `.aseprite` next to the `.png`.
 - Placeholders are prototype art: the user replaces most of them later. Make one, render it, show it to the user. Don't
   look at it, critique it or iterate on it yourself first.
+- Sounds: `docs/sounds.md` says how ElevenLabs takes become sounds, and the credit a release owes ElevenLabs.

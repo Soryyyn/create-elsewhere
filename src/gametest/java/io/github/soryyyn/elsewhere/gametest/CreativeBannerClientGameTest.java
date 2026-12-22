@@ -33,11 +33,11 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
-            Item first = ElsewhereCreativeTab.GLOAM.getFirst().asItem();
+            Item first = ElsewhereCreativeTab.UNSTABLE_MATTER.getFirst().asItem();
             check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
                 "the first row is empty for the banner");
             check(failures, items.size() > 9 && items.get(9).is(first), "the items start on the row after it");
-            check(failures, items.size() == 9 + ElsewhereCreativeTab.GLOAM.size()
+            check(failures, items.size() == 9 + ElsewhereCreativeTab.shown().size()
                     && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
                 "all items are there, with no gap: " + items);
             context.takeScreenshot("creative_banner");

@@ -1,0 +1,484 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_north"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_north_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_north"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_north_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_south"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_south_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_south"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_south_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_west"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_west_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_west"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_west_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_east"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_east_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_east"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_east_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_up"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_up_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_up"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_up_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_down"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/arm_down_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_down"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/core_down_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false",
+            "south": "false",
+            "west": "true",
+            "east": "true",
+            "up": "false",
+            "down": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_x"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false",
+            "south": "false",
+            "west": "true",
+            "east": "true",
+            "up": "false",
+            "down": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_x_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_y"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "false",
+            "south": "false",
+            "west": "false",
+            "east": "false",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_y_frosted"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true",
+            "south": "true",
+            "west": "false",
+            "east": "false",
+            "up": "false",
+            "down": "false"
+          },
+          {
+            "frosted": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_z"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true",
+            "south": "true",
+            "west": "false",
+            "east": "false",
+            "up": "false",
+            "down": "false"
+          },
+          {
+            "frosted": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_line/band_z_frosted"
+      }
+    }
+  ]
+}

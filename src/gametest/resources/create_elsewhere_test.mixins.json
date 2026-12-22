@@ -3,8 +3,10 @@
   "package": "io.github.soryyyn.elsewhere.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ClientLevelAccessor",
     "HiddenWindowMixin",
     "NoSwapMixin",
+    "ParticleEngineAccessor",
     "QuietOptionsMixin",
     "QuitAfterTestsMixin",
     "SilentSoundMixin"

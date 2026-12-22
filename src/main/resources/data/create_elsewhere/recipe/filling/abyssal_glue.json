@@ -1,0 +1,12 @@
+{
+  "type": "create:filling",
+  "ingredient": "create:super_glue",
+  "fluid_ingredient": {
+    "type": "fluid_stack",
+    "amount": 20250,
+    "fluid": "create_elsewhere:unstable_matter"
+  },
+  "result": {
+    "id": "create_elsewhere:abyssal_glue"
+  }
+}

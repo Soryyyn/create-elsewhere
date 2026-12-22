@@ -10,18 +10,17 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
 /**
- * Gloam, the Gloam Gullet, Tether and Siphon named in Ponder text and goggle tooltips are coloured like the fluid: in
- * its violet, made lighter (the fluid's own is too dark to read). Our Ponder texts also mark what matters:
+ * Unstable Matter named in Ponder text and goggle tooltips is coloured like the fluid: in its violet, made lighter (the fluid's own is too dark to read). Our Ponder texts also mark what matters:
  * {@code _what to do or know_}, {@code *a block or item to use*} and {@code !what stops it!}.
  */
 public final class PaletteWords {
-    private static final Pattern WORDS = Pattern.compile("(?i)\\bgloam( gullets?| tethers?| siphons?)?\\b");
-    /** The lightest violet in palettes/gloam.gpl. */
-    public static final int GLOAM = 0x6A48C4;
-    private static final TextColor GLOAM_COLOR = TextColor.fromRgb(GLOAM);
+    private static final Pattern WORDS = Pattern.compile("(?i)\\bunstable matter\\b");
+    /** The lightest violet in palettes/unstable_matter.gpl. */
+    public static final int UNSTABLE_MATTER = 0x6A48C4;
+    private static final TextColor UNSTABLE_MATTER_COLOR = TextColor.fromRgb(UNSTABLE_MATTER);
 
     private static final Pattern MARKS = Pattern.compile("_([^_]+)_|\\*([^*]+)\\*|!([^!]+)!");
-    /** By the group of {@link #MARKS}. The first two are streak colours of palettes/gloam.gpl. */
+    /** By the group of {@link #MARKS}. The first two are streak colours of palettes/unstable_matter.gpl. */
     private static final List<Style> MARKED = List.of(Style.EMPTY.withColor(0xF3AF7B).withItalic(true),
         Style.EMPTY.withColor(0x8BDCF7), Style.EMPTY.withColor(0xFF7A7A).withItalic(true));
 
@@ -44,7 +43,7 @@ public final class PaletteWords {
         return tint(FormattedText.composite(parts));
     }
 
-    /** {@code text} with its Gloam words coloured; itself if it has none. */
+    /** {@code text} with its Unstable Matter words coloured; itself if it has none. */
     public static FormattedText tint(FormattedText text) {
         List<FormattedText> parts = new ArrayList<>();
         boolean[] found = {false};
@@ -55,7 +54,7 @@ public final class PaletteWords {
                 found[0] = true;
                 if (match.start() > from)
                     parts.add(FormattedText.of(part.substring(from, match.start()), style));
-                parts.add(FormattedText.of(match.group(), style.withColor(GLOAM_COLOR)));
+                parts.add(FormattedText.of(match.group(), style.withColor(UNSTABLE_MATTER_COLOR)));
                 from = match.end();
             }
             if (from < part.length())

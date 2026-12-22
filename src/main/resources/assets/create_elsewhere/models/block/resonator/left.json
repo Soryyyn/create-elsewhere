@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "silver": "create_elsewhere:block/driftsilver_block",
+    "glow_blue": "create_elsewhere:block/glow_blue",
+    "particle": "create_elsewhere:block/mooring_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        8,
+        6
+      ],
+      "to": [
+        4.5,
+        15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            7
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            7
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            4
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            4
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        15,
+        6.5
+      ],
+      "to": [
+        4,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#glow_blue"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#glow_blue"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ],
+          "texture": "#glow_blue"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            1
+          ],
+          "texture": "#glow_blue"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            3.0
+          ],
+          "texture": "#glow_blue"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            3.0
+          ],
+          "texture": "#glow_blue"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    }
+  ]
+}

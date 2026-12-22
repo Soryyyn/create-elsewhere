@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "STS",
+    " S "
+  ],
+  "key": {
+    "S": "create:iron_sheet",
+    "T": "create:fluid_tank"
+  },
+  "result": {
+    "id": "create_elsewhere:vacuum_receiver",
+    "count": 1
+  }
+}

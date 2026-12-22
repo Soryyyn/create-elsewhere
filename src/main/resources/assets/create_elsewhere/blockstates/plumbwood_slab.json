@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "create_elsewhere:block/plumbwood_slab"
+    },
+    "type=double": {
+      "model": "create_elsewhere:block/plumbwood_planks"
+    },
+    "type=top": {
+      "model": "create_elsewhere:block/plumbwood_slab_top"
+    }
+  }
+}

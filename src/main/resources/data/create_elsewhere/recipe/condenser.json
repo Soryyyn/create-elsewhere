@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "SBS",
+    "S S"
+  ],
+  "key": {
+    "S": "create:iron_sheet",
+    "P": "create:fluid_pipe",
+    "B": "create:basin"
+  },
+  "result": {
+    "id": "create_elsewhere:condenser",
+    "count": 1
+  }
+}

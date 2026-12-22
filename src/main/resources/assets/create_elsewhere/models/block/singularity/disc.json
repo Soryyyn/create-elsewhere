@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "accretion_disc": "create_elsewhere:block/accretion_disc",
+    "particle": "create_elsewhere:block/mooring_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        8,
+        -4
+      ],
+      "to": [
+        20,
+        8,
+        20
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#accretion_disc"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#accretion_disc"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    }
+  ]
+}

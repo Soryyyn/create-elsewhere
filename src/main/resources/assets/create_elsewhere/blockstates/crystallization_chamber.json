@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "storey=0,top=false": {
+      "model": "create_elsewhere:block/crystallization_chamber/bottom"
+    },
+    "storey=0,top=true": {
+      "model": "create_elsewhere:block/crystallization_chamber/single"
+    },
+    "storey=1,top=false": {
+      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    },
+    "storey=1,top=true": {
+      "model": "create_elsewhere:block/crystallization_chamber/top"
+    },
+    "storey=2,top=false": {
+      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    },
+    "storey=2,top=true": {
+      "model": "create_elsewhere:block/crystallization_chamber/top"
+    },
+    "storey=3,top=false": {
+      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    },
+    "storey=3,top=true": {
+      "model": "create_elsewhere:block/crystallization_chamber/top"
+    },
+    "storey=4,top=false": {
+      "model": "create_elsewhere:block/crystallization_chamber/middle"
+    },
+    "storey=4,top=true": {
+      "model": "create_elsewhere:block/crystallization_chamber/top"
+    }
+  }
+}

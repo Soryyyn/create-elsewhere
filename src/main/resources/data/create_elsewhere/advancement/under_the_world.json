@@ -1,0 +1,40 @@
+{
+  "parent": "create_elsewhere:seed_crystal",
+  "criteria": {
+    "under_the_world": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "minecraft:the_end",
+              "position": {
+                "y": {
+                  "max": -0.01
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:driftstone"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.under_the_world.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.under_the_world.description"
+    }
+  },
+  "requirements": [
+    [
+      "under_the_world"
+    ]
+  ]
+}

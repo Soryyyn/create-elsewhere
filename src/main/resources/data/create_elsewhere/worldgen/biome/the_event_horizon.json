@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "create_elsewhere:void_mote",
+            "color": [
+              0.32,
+              0.2,
+              0.24,
+              1.0
+            ]
+          },
+          "probability": 0.014
+        },
+        {
+          "particle": {
+            "type": "create_elsewhere:void_mote",
+            "color": [
+              1.0,
+              0.45,
+              0.42,
+              1.0
+            ]
+          },
+          "probability": 0.0015
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "loop": "create_elsewhere:ambient.the_event_horizon.loop",
+      "additions": {
+        "sound": "create_elsewhere:ambient.the_event_horizon.additions",
+        "tick_chance": 0.002
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "create_elsewhere:depths"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5
+}

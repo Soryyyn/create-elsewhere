@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "P",
+    "S"
+  ],
+  "key": {
+    "S": "create:iron_sheet",
+    "P": "create:mechanical_pump"
+  },
+  "result": {
+    "id": "create_elsewhere:vacuum_pump",
+    "count": 1
+  }
+}

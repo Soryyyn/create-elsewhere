@@ -11,7 +11,8 @@ def decode(data):
         if k == b'IHDR': w, h, depth, ct = struct.unpack('>IIBB', c[:10])
         elif k == b'IDAT': idat += c
         elif k == b'PLTE': pal = [tuple(c[j:j + 3]) for j in range(0, len(c), 3)]
-        elif k == b'tRNS': trns = list(c)
+        elif k == b'tRNS': trns = c
+    clear = struct.unpack('>%dH' % (len(trns) // 2), trns) if trns and ct in (0, 2) else None
     raw = zlib.decompress(idat)
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]
     bits = channels * depth
@@ -39,14 +40,15 @@ def decode(data):
                 al = trns[idx] if trns and idx < len(trns) else 255
                 px.append(pal[idx] + (al,))
             elif ct == 6: px.append(tuple(line[x * 4:x * 4 + 4]))
-            elif ct == 2: px.append(tuple(line[x * 3:x * 3 + 3]) + (255,))
+            elif ct == 2:
+                rgb = tuple(line[x * 3:x * 3 + 3])
+                px.append(rgb + (0 if rgb == clear else 255,))
             elif ct == 4: px.append((line[x * 2],) * 3 + (line[x * 2 + 1],))
             elif ct == 0:
-                if depth == 8: g = line[x]
-                else:
-                    per = 8 // depth; shift = 8 - depth * (x % per + 1)
-                    g = ((line[x // per] >> shift) & ((1 << depth) - 1)) * 255 // ((1 << depth) - 1)
-                px.append((g, g, g, 255))
+                per = 8 // depth; shift = 8 - depth * (x % per + 1); most = (1 << depth) - 1
+                sample = (line[x // per] >> shift) & most
+                g = sample * 255 // most
+                px.append((g, g, g, 0 if (sample,) == clear else 255))
         rows.append(px)
     return w, h, rows
 

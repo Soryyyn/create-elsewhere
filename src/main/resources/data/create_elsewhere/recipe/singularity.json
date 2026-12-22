@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "H H",
+    "HNH",
+    "ISI"
+  ],
+  "key": {
+    "I": "create_elsewhere:mooring_iron",
+    "S": "create:shaft",
+    "H": "create_elsewhere:hadalite_shard",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "create_elsewhere:singularity",
+    "count": 1
+  }
+}

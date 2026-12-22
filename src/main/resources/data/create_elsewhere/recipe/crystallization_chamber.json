@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GTG",
+    "SGS"
+  ],
+  "key": {
+    "S": "create:iron_sheet",
+    "G": "minecraft:glass",
+    "T": "create:fluid_tank"
+  },
+  "result": {
+    "id": "create_elsewhere:crystallization_chamber",
+    "count": 2
+  }
+}

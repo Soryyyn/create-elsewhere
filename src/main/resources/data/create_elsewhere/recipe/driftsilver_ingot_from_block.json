@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "driftsilver_ingot",
+  "ingredients": [
+    "create_elsewhere:driftsilver_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "create_elsewhere:driftsilver_ingot"
+  }
+}

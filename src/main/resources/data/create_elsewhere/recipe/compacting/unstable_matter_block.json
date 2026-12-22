@@ -1,0 +1,16 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    "create_elsewhere:stabilized_matter",
+    "create_elsewhere:stabilized_matter",
+    "create_elsewhere:stabilized_matter",
+    "create_elsewhere:stabilized_matter",
+    "minecraft:magma_cream"
+  ],
+  "results": [
+    {
+      "count": 4,
+      "id": "create_elsewhere:unstable_matter_block"
+    }
+  ]
+}

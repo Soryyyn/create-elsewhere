@@ -3,7 +3,7 @@
   "id": "create_elsewhere",
   "version": "${version}",
   "name": "Create: Elsewhere",
-  "description": "Endgame Create machines around Gloam, a dark matter from the void under the End: send packages to any dimension and to players, and grow copies of mobs.",
+  "description": "Endgame Create machines around Unstable Matter, a dark matter from the void under the End: grow copies of mobs. Some sounds were made with ElevenLabs (elevenlabs.io).",
   "authors": [
     "Soryyyn"
   ],
@@ -24,6 +24,10 @@
     "create_elsewhere.mixins.json",
     {
       "config": "create_elsewhere.client.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "create_elsewhere.emf.mixins.json",
       "environment": "client"
     }
   ],

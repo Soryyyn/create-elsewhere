@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "create_elsewhere:block/undermoss"
+      },
+      {
+        "model": "create_elsewhere:block/undermoss",
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/undermoss",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/undermoss",
+        "y": 270
+      }
+    ]
+  }
+}

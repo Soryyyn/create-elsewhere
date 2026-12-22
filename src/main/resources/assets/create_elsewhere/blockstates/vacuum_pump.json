@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=down,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block",
+      "x": 180
+    },
+    "facing=down,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted",
+      "x": 180
+    },
+    "facing=east,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block",
+      "x": 90
+    },
+    "facing=north,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted",
+      "x": 90
+    },
+    "facing=south,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block"
+    },
+    "facing=up,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted"
+    },
+    "facing=west,frosted=false": {
+      "model": "create_elsewhere:block/vacuum_pump/block",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,frosted=true": {
+      "model": "create_elsewhere:block/vacuum_pump/block_frosted",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

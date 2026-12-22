@@ -1,0 +1,225 @@
+package io.github.soryyyn.elsewhere.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+/** Crystal ores give only dust, a Rope Pulley in the End reaches as deep as its crystal rope, and Littorite hangs under the islands. */
+public class CrystalsClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    /** Over the void between the main island and the others. */
+    private static final BlockPos BARE = new BlockPos(600, 40, 40), ROPED = new BlockPos(600, 40, 80), BROKEN = new BlockPos(600, 40, 120);
+    private final List<String> failures = new ArrayList<>();
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (TestFilter.skip(getClass()))
+            return;
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            TestServerContext server = singleplayer.getServer();
+            for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamemode creative @a"))
+                server.runCommand(command);
+            dust(server);
+            ropes(context, server);
+            shore(server);
+        }
+        if (!failures.isEmpty())
+            throw new AssertionError("Crystals test failed: " + failures);
+    }
+
+    private void dust(TestServerContext server) {
+        // Arrange
+        record Ore(Block block, Item dust) {
+        }
+        List<Ore> ores = List.of(new Ore(DepthsBlocks.LITTORITE_CLUSTER, DepthsItems.LITTORITE_DUST), new Ore(DepthsBlocks.PELAGITE_CLUSTER, DepthsItems.PELAGITE_DUST),
+            new Ore(DepthsBlocks.UMBRITE_CLUSTER, DepthsItems.UMBRITE_DUST), new Ore(DepthsBlocks.HADALITE_CLUSTER, DepthsItems.HADALITE_DUST));
+        List<Ore> blocks = List.of(new Ore(DepthsBlocks.LITTORITE_BLOCK, DepthsItems.LITTORITE_DUST), new Ore(DepthsBlocks.PELAGITE_BLOCK, DepthsItems.PELAGITE_DUST),
+            new Ore(DepthsBlocks.UMBRITE_BLOCK, DepthsItems.UMBRITE_DUST), new Ore(DepthsBlocks.HADALITE_BLOCK, DepthsItems.HADALITE_DUST));
+
+        // Act & Assert
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE), silk = new ItemStack(Items.DIAMOND_PICKAXE);
+            silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+            BlockPos at = BlockPos.ZERO.above(200);
+            for (Ore ore : ores)
+                for (ItemStack tool : List.of(pickaxe, silk)) {
+                    List<ItemStack> drops = Block.getDrops(ore.block.defaultBlockState(), level, at, null, player, tool);
+                    check(!drops.isEmpty() && drops.stream().allMatch(drop -> drop.is(ore.dust)),
+                        ore.block + " gives only its dust" + (tool == silk ? ", even with Silk Touch: " : ": ") + drops);
+                }
+            for (Ore block : blocks) {
+                List<ItemStack> mined = Block.getDrops(block.block.defaultBlockState(), level, at, null, player, pickaxe);
+                check(!mined.isEmpty() && mined.stream().allMatch(drop -> drop.is(block.dust)), block.block + " gives its dust: " + mined);
+                List<ItemStack> kept = Block.getDrops(block.block.defaultBlockState(), level, at, null, player, silk);
+                check(kept.size() == 1 && kept.getFirst().is(block.block.asItem()), "and itself with Silk Touch: " + kept);
+            }
+        });
+    }
+
+    private void ropes(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            for (BlockPos pulley : List.of(BARE, ROPED, BROKEN)) {
+                end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+                end.setBlockAndUpdate(pulley.below(), DepthsBlocks.DRIFTSTONE.defaultBlockState());
+            }
+            end.setBlockAndUpdate(ROPED.offset(3, 1, 0), Blocks.END_STONE.defaultBlockState());
+            player.teleportTo(end, ROPED.getX() + 3.5, ROPED.getY() + 2, ROPED.getZ() + 0.5, Set.of(), 90, 10, true);
+        });
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            use(player, ROPED, DepthsItems.LITTORITE_ROPE);
+            use(player, BROKEN, DepthsItems.LITTORITE_ROPE);
+            use(player, BROKEN, DepthsItems.PELAGITE_ROPE);
+            turn(end, BARE, -256);
+            turn(end, ROPED, -256);
+        });
+
+        // Assert
+        check(server.computeOnServer(s -> rope(s.getLevel(Level.END), ROPED).is(DepthsItems.LITTORITE_ROPE)), "a Littorite rope goes into a Rope Pulley");
+        check(server.computeOnServer(s -> rope(s.getLevel(Level.END), BROKEN).is(DepthsItems.PELAGITE_ROPE)), "another rope takes its place");
+        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().contains(stack -> stack.is(DepthsItems.LITTORITE_ROPE))),
+            "and the player gets the first one back");
+
+        // Act
+        double bare = Double.NaN, roped = Double.NaN;
+        for (int i = 0; i < 600 && !(roped < -120); i += 20) {
+            context.waitTicks(20);
+            bare = server.computeOnServer(s -> hanging(s.getLevel(Level.END), BARE));
+            roped = server.computeOnServer(s -> hanging(s.getLevel(Level.END), ROPED));
+        }
+        context.waitTicks(60);
+        bare = server.computeOnServer(s -> hanging(s.getLevel(Level.END), BARE));
+        LOGGER.info("CRYSTALS bare pulley hangs at {}, roped at {}", bare, roped);
+
+        // Assert
+        check(bare >= -0.5 && bare < 1.5, "without a rope a Rope Pulley in the End stops at y 0: " + bare);
+        check(roped < -100, "with a Littorite rope it reaches below -100: " + roped);
+        check(server.computeOnServer(s -> CrystalRopeItem.reach(s.overworld(), BARE, ItemStack.EMPTY, 384)) == 384,
+            "out of the End a Rope Pulley reaches as far as ever");
+
+        // Act
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            turn(end, BARE, 0);
+            turn(end, ROPED, 0);
+            end.destroyBlock(BROKEN, true);
+        });
+        context.waitTicks(5);
+
+        // Assert
+        check(server.computeOnServer(s -> !s.getLevel(Level.END).getEntitiesOfClass(ItemEntity.class, new AABB(BROKEN).inflate(3),
+            item -> item.getItem().is(DepthsItems.PELAGITE_ROPE)).isEmpty()), "a broken pulley drops its rope");
+    }
+
+    private void shore(TestServerContext server) {
+        // Arrange
+        List<BlockPos> found = new ArrayList<>();
+
+        // Act
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4;
+                BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+                int far = 40;
+                while (far < 240 && end.getHeight(Heightmap.Types.WORLD_SURFACE, (int) (Math.cos(angle) * far), (int) (Math.sin(angle) * far)) > 0)
+                    far += 2;
+                int x = (int) (Math.cos(angle) * far), z = (int) (Math.sin(angle) * far);
+                for (int u = x - 16; u <= x + 16; u++)
+                    for (int v = z - 16; v <= z + 16; v++)
+                        for (int y = 1; y < 80; y++) {
+                            BlockState state = end.getBlockState(at.set(u, y, v));
+                            if (state.is(DepthsBlocks.LITTORITE_CLUSTER) && state.getValue(AmethystClusterBlock.FACING) == Direction.DOWN
+                                && end.getBlockState(at.above()).is(Blocks.END_STONE))
+                                found.add(at.immutable());
+                        }
+            }
+        });
+
+        // Assert
+        LOGGER.info("CRYSTALS Littorite under the edge of the main island at {}", found);
+        check(!found.isEmpty(), "Littorite hangs under the edge of the main island, pointing down");
+    }
+
+    private static void use(ServerPlayer player, BlockPos pulley, Item rope) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(rope));
+        rope.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pulley), Direction.UP, pulley, false)));
+    }
+
+    private static ItemStack rope(Level level, BlockPos pulley) {
+        return level.getBlockEntity(pulley) instanceof CrystalRopeItem.Holder holder ? holder.create_elsewhere$rope() : ItemStack.EMPTY;
+    }
+
+    private static void turn(ServerLevel end, BlockPos pulley, int rpm) {
+        BlockPos motor = pulley.east();
+        if (!end.getBlockState(motor).is(block("create:creative_motor")))
+            end.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+        ((CreativeMotorBlockEntity) end.getBlockEntity(motor)).generatedSpeed.setValue(rpm);
+    }
+
+    /** Where what hangs on the pulley is, or NaN. */
+    private static double hanging(Level level, BlockPos pulley) {
+        if (!(level.getBlockEntity(pulley) instanceof PulleyBlockEntity rope))
+            return Double.NaN;
+        Entity entity = rope.getAttachedContraption();
+        if (entity instanceof AbstractContraptionEntity hangs && !hangs.isRemoved())
+            return hangs.getY();
+        return level.getBlockState(pulley.below(Math.round(rope.offset) + 1)).is(DepthsBlocks.DRIFTSTONE) ? pulley.getY() - Math.round(rope.offset) - 1 : Double.NaN;
+    }
+
+    private static Block block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
+    }
+
+    private void check(boolean ok, String what) {
+        LOGGER.info("{}: {}", ok ? "ok" : "FAILED", what);
+        if (!ok)
+            failures.add(what);
+    }
+}

@@ -1,0 +1,18 @@
+GIMP Palette
+Name: Unstable Matter
+Columns: 13
+# Unstable Matter, the dark matter from the End: the dark ramp of the fluid (near-black to deep violet), four lighter violets
+# for items, particles and text, then the streaks of colour that drift through it.
+ 15  12  24	0F0C18
+ 21  16  38	151026
+ 27  20  51	1B1433
+ 35  23  71	231747
+ 43  25  91	2B195B
+ 52  30 111	341E6F
+ 61  36 130	3D2482
+ 82  48 158	52309E
+106  72 196	6A48C4
+247 115 219	F773DB
+129 247 176	81F7B0
+139 220 247	8BDCF7
+243 175 123	F3AF7B

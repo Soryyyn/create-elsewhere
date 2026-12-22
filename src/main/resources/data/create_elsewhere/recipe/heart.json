@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GCG",
+    "IGI"
+  ],
+  "key": {
+    "I": "create_elsewhere:mooring_iron",
+    "G": "create_elsewhere:plumbglobe",
+    "C": "create_elsewhere:stabilized_matter"
+  },
+  "result": {
+    "id": "create_elsewhere:heart",
+    "count": 1
+  }
+}

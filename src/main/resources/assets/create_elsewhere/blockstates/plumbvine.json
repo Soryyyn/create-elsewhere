@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "berries=false,tip=true": {
+      "model": "create_elsewhere:block/plumbvine"
+    },
+    "berries=true,tip=true": {
+      "model": "create_elsewhere:block/plumbvine_lit"
+    },
+    "berries=false,tip=false": {
+      "model": "create_elsewhere:block/plumbvine_plant"
+    },
+    "berries=true,tip=false": {
+      "model": "create_elsewhere:block/plumbvine_plant_lit"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "create_elsewhere:event_horizon",
+  "criteria": {
+    "rock_bottom": {
+      "trigger": "create_elsewhere:lung_brought_up"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:void_lung"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.rock_bottom.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.rock_bottom.description"
+    }
+  },
+  "requirements": [
+    [
+      "rock_bottom"
+    ]
+  ]
+}

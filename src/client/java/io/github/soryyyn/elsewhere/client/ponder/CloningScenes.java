@@ -9,10 +9,10 @@ import com.zurrtum.create.client.ponder.api.element.EntityElement;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
-import io.github.soryyyn.elsewhere.gloam.CloneSamples;
-import io.github.soryyyn.elsewhere.gloam.Cloning;
-import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity;
-import io.github.soryyyn.elsewhere.gloam.CloningChamberBlockEntity.Status;
+import io.github.soryyyn.elsewhere.unstablematter.CloneSamples;
+import io.github.soryyyn.elsewhere.unstablematter.Cloning;
+import io.github.soryyyn.elsewhere.unstablematter.CloningChamberBlockEntity;
+import io.github.soryyyn.elsewhere.unstablematter.CloningChamberBlockEntity.Status;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
@@ -70,7 +70,7 @@ final class CloningScenes {
         scene.overlay().showControls(above(first), Pointing.DOWN, 60).showing(AllIcons.I_MTD_CLOSE).withItem(syringe(1));
         scene.idle(7);
         scene.overlay().showText(90)
-            .text("Each mob gives !only one!, and _turns into Gloam_")
+            .text("Each mob gives !only one!, and _turns into Unstable Matter_")
             .pointAt(side(first)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -119,7 +119,7 @@ final class CloningScenes {
         scene.world().showSection(machine.chamberAt, Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-            .text("Once it knows its mob, the Cloning Chamber grows _copies_ of it out of Gloam")
+            .text("Once it knows its mob, the Cloning Chamber grows _copies_ of it out of Unstable Matter")
             .pointAt(side).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
@@ -128,13 +128,13 @@ final class CloningScenes {
         turnPump(scene, util);
         scene.world().propagatePipeChange(machine.pump);
         scene.overlay().showText(90)
-            .text("All it needs is Gloam, pumped in _from the top_. Every copy takes _250 mB_")
+            .text("All it needs is Unstable Matter, pumped in _from the top_. Every copy takes _250 mB_")
             .pointAt(util.vector().topOf(chamber)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
         status(scene, util, chamber, Status.BUBBLING);
         scene.overlay().showText(60)
-            .text("When the Gloam _bubbles_, they are ready...")
+            .text("When the Unstable Matter _bubbles_, they are ready...")
             .pointAt(side).placeNearTarget().attachKeyFrame();
         scene.idle(65);
         letOut(scene, util, chamber, List.of(new Vec3(4.9, 1, 3.4), new Vec3(1.2, 1, 3.6), new Vec3(2.9, 1, 1.9),
@@ -183,7 +183,7 @@ final class CloningScenes {
         }
         scene.idle(5);
         scene.overlay().showText(110)
-            .text("Copies drop _half the loot_. About _every second one_ leaves *Coagulated Gloam*")
+            .text("Copies drop _half the loot_. About _every second one_ leaves *Stabilized Matter*")
             .pointAt(spots.get(killed.get(1)).add(0, 0.25, 0)).placeNearTarget();
         scene.idle(120);
 
@@ -216,7 +216,7 @@ final class CloningScenes {
     }
 
     /**
-     * cloning_chamber_growing: at the back of the plate a Cloning Chamber at (3, 1, 5). A pump at (5, 2, 5) moves Gloam
+     * cloning_chamber_growing: at the back of the plate a Cloning Chamber at (3, 1, 5). A pump at (5, 2, 5) moves Unstable Matter
      * from the tank at (6, 1, 5) over the pipes at y 2 into its top. As in Create's scenes the pump's power comes out of the
      * ground behind the plate: a large cogwheel sunk in at (5, 0, 7) turns the cogwheels at (5, 1, 6) and (5, 1, 5).
      */
@@ -247,7 +247,7 @@ final class CloningScenes {
         });
     }
 
-    /** The Gloam bursts, and a copy climbs out at each of the spots. */
+    /** The Unstable Matter bursts, and a copy climbs out at each of the spots. */
     private static List<ElementLink<EntityElement>> letOut(CreateSceneBuilder scene, SceneBuildingUtil util,
         BlockPos chamber, List<Vec3> spots) {
         status(scene, util, chamber, Status.GROWING);
@@ -279,7 +279,7 @@ final class CloningScenes {
         });
     }
 
-    /** Takes a sample: the cow flinches and turns into Gloam. */
+    /** Takes a sample: the cow flinches and turns into Unstable Matter. */
     private static void poke(CreateSceneBuilder scene, ElementLink<EntityElement> cow, Vec3 at) {
         scene.world().modifyEntity(cow, entity -> {
             Cloning.markCopy(entity);
@@ -300,14 +300,14 @@ final class CloningScenes {
         scene.world().createItemEntity(at.add(0.2, 0.4, 0), new Vec3(0.02, 0.15, 0), new ItemStack(Items.BEEF));
         if (coagulates)
             scene.world().createItemEntity(at.add(-0.2, 0.4, 0), new Vec3(-0.03, 0.15, -0.02),
-                new ItemStack(ElsewhereItems.COAGULATED_GLOAM));
+                new ItemStack(ElsewhereItems.STABILIZED_MATTER));
         scene.idle(3);
     }
 
     private static void splash(Level level, Vec3 at, int bits, double spread) {
         RandomSource random = level.getRandom();
         for (int i = 0; i < bits; i++)
-            level.addParticle(ElsewhereParticleTypes.GLOAM_BIT, at.x + random.nextGaussian() * spread,
+            level.addParticle(ElsewhereParticleTypes.UNSTABLE_MATTER_BIT, at.x + random.nextGaussian() * spread,
                 at.y + random.nextGaussian() * spread, at.z + random.nextGaussian() * spread, random.nextGaussian() * 0.1,
                 random.nextGaussian() * 0.1, random.nextGaussian() * 0.1);
     }

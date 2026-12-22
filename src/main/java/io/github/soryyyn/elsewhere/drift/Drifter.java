@@ -1,6 +1,6 @@
 package io.github.soryyyn.elsewhere.drift;
 
-/** Every entity: what {@link GloamDrift} remembers about it. */
+/** Every entity: what {@link UnstableMatterDrift} remembers about it. */
 public interface Drifter {
-    GloamDrift.State create_elsewhere$drift();
+    UnstableMatterDrift.State create_elsewhere$drift();
 }

@@ -1,0 +1,31 @@
+{
+  "parent": "create_elsewhere:root",
+  "criteria": {
+    "over_the_edge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_elsewhere:littorite_dust"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:littorite_dust"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.over_the_edge.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.over_the_edge.description"
+    }
+  },
+  "requirements": [
+    [
+      "over_the_edge"
+    ]
+  ]
+}

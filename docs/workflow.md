@@ -51,8 +51,8 @@ Straight to `main`, without an issue or a pull request: the user's own art, docs
 ```bash
 gh issue list --label ready-for-agent
 gh issue edit 12 --remove-label ready-for-agent --add-label in-progress
-git fetch origin && git worktree add -b 12-gloam-gullet \
-  ~/projects/.worktrees/create-elsewhere/12-gloam-gullet origin/main
-gh pr create --draft --title "Add the Gloam Gullet" --body-file - # ends with "Closes #12"
+git fetch origin && git worktree add -b 12-cloning-chamber \
+  ~/projects/.worktrees/create-elsewhere/12-cloning-chamber origin/main
+gh pr create --draft --title "Add the Cloning Chamber" --body-file - # ends with "Closes #12"
 gh issue create --template issue.md --label idea
 ```

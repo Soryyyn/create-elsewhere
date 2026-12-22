@@ -1,20 +1,26 @@
 package io.github.soryyyn.elsewhere;
 
-import com.zurrtum.create.api.stress.BlockStressValues;
+import io.github.soryyyn.elsewhere.depths.Depths;
+import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
+import io.github.soryyyn.elsewhere.depths.weather.Weathers;
+import io.github.soryyyn.elsewhere.depths.DepthsParticles;
+import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
+import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
-import io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
-import io.github.soryyyn.elsewhere.tether.TetherDeliveries;
-import io.github.soryyyn.elsewhere.tether.TetherNetwork;
-import io.github.soryyyn.elsewhere.ticker.ElsewherePackets;
+import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
+import io.github.soryyyn.elsewhere.registry.LostMachines;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -32,19 +38,25 @@ public class CreateElsewhere implements ModInitializer {
     public void onInitialize() {
         ElsewhereDataComponents.register();
         ElsewhereFluids.register();
+        DepthsParticles.register();
         ElsewhereBlocks.register();
+        DepthsBlocks.register();
+        DepthsItems.register();
+        LostMachines.register();
+        PressureBlocks.register();
+        PressureMachines.register();
         ElsewhereBlockEntityTypes.register();
         ElsewhereItems.register();
-        ElsewhereMenuTypes.register();
         ElsewhereEntityTypes.register();
         ElsewhereCreativeTab.register();
         ElsewhereTransfers.register();
         ElsewhereParticleTypes.register();
         ElsewhereSounds.register();
-        BlockStressValues.IMPACTS.register(ElsewhereBlocks.ABYSSAL_PULLEY, () -> 16.0);
-        io.github.soryyyn.elsewhere.gloam.Cloning.register();
-        ElsewherePackets.register();
-        TetherDeliveries.register();
-        TetherNetwork.register();
+        ElsewhereTriggers.register();
+        DepthsLife.register();
+        Depths.register();
+        AbyssalGlue.register();
+        Weathers.register();
+        io.github.soryyyn.elsewhere.unstablematter.Cloning.register();
     }
 }

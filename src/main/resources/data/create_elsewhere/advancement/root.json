@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "root": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "minecraft:the_end"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:littorite_cluster"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.root.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.root.description"
+    },
+    "background": "create_elsewhere:block/dark_driftstone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "root"
+    ]
+  ]
+}

@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Bucket of Gloam), Gloam still and flowing, and the syringes. Screenshots: everything, each row up close. Each
+ * and the Bucket of Unstable Matter), Unstable Matter still and flowing, and the syringes. Screenshots: everything, each row up close. Each
  * build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
@@ -31,21 +31,20 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 "fill -12 " + (Y - 1) + " -4 14 " + (Y + 12) + " 36 minecraft:air",
                 "fill -12 " + (Y - 1) + " -4 14 " + Y + " 36 minecraft:smooth_stone",
                 // cloning: the back row (z 0)
-                "setblock -8 " + row + " 0 create_elsewhere:abyssal_pulley[facing=south]",
                 "setblock -6 " + row + " 0 create_elsewhere:cloning_chamber",
-                item(-4, row, 0, "bucket_of_gloam"),
-                // Gloam: the front row (z 8)
-                "fill 4 " + Y + " 8 5 " + Y + " 9 create_elsewhere:gloam",
-                // a trench for the flowing Gloam
+                item(-4, row, 0, "bucket_of_unstable_matter"),
+                // Unstable Matter: the front row (z 8)
+                "fill 4 " + Y + " 8 5 " + Y + " 9 create_elsewhere:unstable_matter",
+                // a trench for the flowing Unstable Matter
                 "fill 7 " + Y + " 8 9 " + Y + " 8 minecraft:air",
-                "setblock 7 " + Y + " 8 create_elsewhere:gloam",
+                "setblock 7 " + Y + " 8 create_elsewhere:unstable_matter",
                 item(-8, row, 24, "sampling_syringe"), syringe(-6, row, 24, 8), syringe(-4, row, 24, 15),
                 syringe(-2, row, 24, 23), syringe(0, row, 24, 30)))
                 server.runCommand(command);
             for (Object[] label : new Object[][] {
-                {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Bucket of Gloam"},
-                {4.5, Y, 8.5, "Gloam"},
-                {7.5, Y, 8, "Gloam flowing"},
+                {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Bucket of Unstable Matter"},
+                {4.5, Y, 8.5, "Unstable Matter"},
+                {7.5, Y, 8, "Unstable Matter flowing"},
                 {-8, row, 24, "Sampling Syringe"}, {-6, row, 24, "8 samples"}, {-4, row, 24, "15 samples"},
                 {-2, row, 24, "23 samples"}, {0, row, 24, "30 samples"}})
                 server.runCommand("summon minecraft:text_display " + (((Number) label[0]).doubleValue() + 0.5) + " "
@@ -74,7 +73,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 1.0, Y + 1.0,
                 14.6, Set.of(), 180, 14, true));
             settle(context);
-            context.takeScreenshot("gallery_gloam_row");
+            context.takeScreenshot("gallery_unstable_matter_row");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), -3.5, Y + 1.0,
                 29.8, Set.of(), 180, 14, true));
             settle(context);

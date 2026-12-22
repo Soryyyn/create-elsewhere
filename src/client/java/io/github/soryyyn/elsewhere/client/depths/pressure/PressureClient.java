@@ -1,0 +1,32 @@
+package io.github.soryyyn.elsewhere.client.depths.pressure;
+
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+
+/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump and receiver. */
+public final class PressureClient {
+    private PressureClient() {
+    }
+
+    public static void register() {
+        BlockEntityBehaviour.addClient(PressureBlocks.VOID_LUNG_ENTITY, LungGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, EngineGoggles::new);
+        AtmosphericEngineRig.init();
+        VacuumLineModel.init();
+        BlockEntityRendererRegistry.register(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, AtmosphericEngineRenderer::new);
+        SimpleBlockEntityVisualizer.builder(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY)
+            .factory(AtmosphericEngineVisual::new).skipVanillaRender(engine -> true).apply();
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_PUMP_ENTITY, KineticTooltipBehaviour::new);
+        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_PUMP_ENTITY, VacuumPumpRenderer::new);
+        SimpleBlockEntityVisualizer.builder(PressureBlocks.VACUUM_PUMP_ENTITY)
+            .factory(SingleAxisRotatingVisual.ofZ(VacuumPumpRenderer.COG)).skipVanillaRender(pump -> true).apply();
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_RECEIVER_ENTITY, ReceiverGoggles::new);
+        VacuumReceiverRenderer.init();
+        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_RECEIVER_ENTITY, VacuumReceiverRenderer::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_LINE_ENTITY, LineGoggles::new);
+    }
+}

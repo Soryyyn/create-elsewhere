@@ -1,27 +1,18 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.gullet.GulletChannel;
-import io.github.soryyyn.elsewhere.siphon.SiphonSettings;
-import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 
 public final class ElsewhereDataComponents {
-    /** A Gloam Tether's links, as they are on its page: some may be empty. */
-    public static final DataComponentType<List<GulletChannel>> TETHER_LINKS = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("tether_links"),
-        DataComponentType.<List<GulletChannel>>builder().persistent(GulletChannel.CODEC.listOf())
-            .networkSynchronized(GulletChannel.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
-
     /** The mob samples in a Sampling Syringe. */
-    public static final DataComponentType<io.github.soryyyn.elsewhere.gloam.CloneSamples> CLONE_SAMPLES = Registry.register(
+    public static final DataComponentType<io.github.soryyyn.elsewhere.unstablematter.CloneSamples> CLONE_SAMPLES = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("clone_samples"),
-        DataComponentType.<io.github.soryyyn.elsewhere.gloam.CloneSamples>builder()
-            .persistent(io.github.soryyyn.elsewhere.gloam.CloneSamples.CODEC)
-            .networkSynchronized(io.github.soryyyn.elsewhere.gloam.CloneSamples.STREAM_CODEC).build());
+        DataComponentType.<io.github.soryyyn.elsewhere.unstablematter.CloneSamples>builder()
+            .persistent(io.github.soryyyn.elsewhere.unstablematter.CloneSamples.CODEC)
+            .networkSynchronized(io.github.soryyyn.elsewhere.unstablematter.CloneSamples.STREAM_CODEC).build());
 
     /** The mob a Cloning Chamber grows, kept on its item when it is broken. */
     public static final DataComponentType<net.minecraft.world.entity.EntityType<?>> CLONED_MOB = Registry.register(
@@ -30,14 +21,24 @@ public final class ElsewhereDataComponents {
             .persistent(net.minecraft.world.entity.EntityType.CODEC)
             .networkSynchronized(net.minecraft.world.entity.EntityType.STREAM_CODEC).build());
 
-    /** What another Gloam Siphon is set to, for the next one that is placed. */
-    public static final DataComponentType<SiphonSettings> SIPHON_SETTINGS = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("siphon_settings"),
-        DataComponentType.<SiphonSettings>builder().persistent(SiphonSettings.CODEC)
-            .networkSynchronized(SiphonSettings.STREAM_CODEC).build());
-
     private ElsewhereDataComponents() {
     }
+
+    /** What a Void Lung holds, and how strained it is, kept on its item when it is mined. */
+    public static final DataComponentType<Float> LUNG_PRESSURE = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_pressure"),
+        DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
+    public static final DataComponentType<Float> LUNG_STRAIN = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_strain"),
+        DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
+    /** On a mined Void Lung that still holds what it got at the bottom of the void. */
+    public static final DataComponentType<Boolean> LUNG_FROM_BOTTOM = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_from_bottom"),
+        DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** What a vacuum receiver holds, kept on its item when it is mined. */
+    public static final DataComponentType<Float> STORED_PRESSURE = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_pressure"),
+        DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
 
     public static void register() {
     }

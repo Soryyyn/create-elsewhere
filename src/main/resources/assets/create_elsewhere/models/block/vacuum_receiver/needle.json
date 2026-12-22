@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "particle": "create_elsewhere:block/pressure_gauge",
+    "gauge": "create_elsewhere:block/pressure_gauge"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7.5,
+        -0.050000000000000044
+      ],
+      "to": [
+        8.5,
+        11.5,
+        -0.050000000000000044
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            13,
+            4
+          ],
+          "texture": "#gauge"
+        }
+      }
+    }
+  ]
+}

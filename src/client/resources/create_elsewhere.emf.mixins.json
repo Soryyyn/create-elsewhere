@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "io.github.soryyyn.elsewhere.client.compat.emf",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EmfMathFrostMixin"
+  ]
+}

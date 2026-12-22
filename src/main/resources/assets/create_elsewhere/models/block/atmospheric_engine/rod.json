@@ -1,0 +1,70 @@
+{
+  "textures": {
+    "particle": "create_elsewhere:block/atmospheric_engine_crank",
+    "crank": "create_elsewhere:block/atmospheric_engine_crank",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top"
+  },
+  "elements": [
+    {
+      "name": "rod",
+      "from": [
+        7,
+        8.75,
+        5
+      ],
+      "to": [
+        9,
+        14.0,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            0,
+            8,
+            5.25
+          ],
+          "texture": "#crank"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            8,
+            5.25
+          ],
+          "texture": "#crank"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            0,
+            16,
+            5.25
+          ],
+          "texture": "#crank"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            0,
+            16,
+            5.25
+          ],
+          "texture": "#crank"
+        },
+        "down": {
+          "uv": [
+            8,
+            2,
+            10,
+            3.5
+          ],
+          "texture": "#crank"
+        }
+      }
+    }
+  ]
+}

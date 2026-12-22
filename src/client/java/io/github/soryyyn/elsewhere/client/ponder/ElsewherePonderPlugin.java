@@ -6,6 +6,8 @@ import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistration
 import com.zurrtum.create.client.ponder.api.registration.PonderTagRegistrationHelper;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ItemLike;
@@ -24,30 +26,35 @@ public class ElsewherePonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
         PonderSceneRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.forComponents(ElsewhereItems.GLOAM_GULLET)
-            .addStoryBoard("gloam_gullet_opening", GloamGulletScenes::opening)
-            .addStoryBoard("gloam_gullet_feeding", GloamGulletScenes::feeding)
-            .addStoryBoard("gloam_gullet_falling", GloamGulletScenes::falling)
-            .addStoryBoard("gloam_gullet_dimensions", GloamGulletScenes::dimensions)
-            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::sharing)
-            .addStoryBoard("gloam_gullet_many", GloamGulletScenes::linking);
-        items.forComponents(ElsewhereItems.ABYSSAL_PULLEY)
-            .addStoryBoard("abyssal_pulley", AbyssalPulleyScenes::drawing);
         items.forComponents(ElsewhereItems.CLONING_CHAMBER)
             .addStoryBoard("cloning_chamber_sampling", CloningScenes::sampling)
             .addStoryBoard("cloning_chamber_growing", CloningScenes::growing)
             .addStoryBoard("cloning_chamber_growing", CloningScenes::running);
         items.forComponents(ElsewhereItems.SAMPLING_SYRINGE)
             .addStoryBoard("cloning_chamber_sampling", CloningScenes::sampling);
+        items.forComponents(PressureBlocks.VOID_LUNG)
+            .addStoryBoard("void_lung", PressureScenes::lung)
+            .addStoryBoard("atmospheric_engine", PressureScenes::engine);
+        items.forComponents(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP)
+            .addStoryBoard("vacuum_pump", PressureScenes::pumping);
+        items.forComponents(PressureBlocks.VACUUM_RECEIVER)
+            .addStoryBoard("vacuum_receiver", PressureScenes::receiver)
+            .addStoryBoard("atmospheric_engine", PressureScenes::engine);
+        items.forComponents(PressureBlocks.ATMOSPHERIC_ENGINE)
+            .addStoryBoard("atmospheric_engine", PressureScenes::engine);
+        items.forComponents(PressureMachines.CONDENSER)
+            .addStoryBoard("condenser", PressureScenes::condenser);
+        items.forComponents(PressureMachines.CRYSTALLIZATION_CHAMBER)
+            .addStoryBoard("crystallization_chamber", PressureScenes::chamber);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
-        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(ElsewhereItems.GLOAM_TETHER)
-            .add(ElsewhereItems.GLOAM_GULLET);
-        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.ABYSSAL_PULLEY)
-            .add(ElsewhereItems.CLONING_CHAMBER);
+        items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.CLONING_CHAMBER).add(PressureBlocks.VACUUM_LINE).add(PressureBlocks.VACUUM_PUMP)
+            .add(PressureBlocks.VACUUM_RECEIVER);
+        items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
+        items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureBlocks.VACUUM_PUMP);
     }
 
     private static Identifier id(ItemLike item) {

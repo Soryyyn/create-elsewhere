@@ -1,0 +1,23 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/resonator/block"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/resonator/left"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/resonator/right"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/resonator/crystal"
+      }
+    ]
+  }
+}

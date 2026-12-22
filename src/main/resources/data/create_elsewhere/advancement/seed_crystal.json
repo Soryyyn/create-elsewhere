@@ -1,0 +1,24 @@
+{
+  "parent": "create_elsewhere:over_the_edge",
+  "criteria": {
+    "seed_crystal": {
+      "trigger": "create_elsewhere:shard_grown"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:littorite_shard"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.seed_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.seed_crystal.description"
+    }
+  },
+  "requirements": [
+    [
+      "seed_crystal"
+    ]
+  ]
+}

@@ -31,166 +31,514 @@
       "create_elsewhere:block/cloning_chamber/burst"
     ]
   },
-  "block.gloam_gullet.open": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.open",
+  "entity.false_light.out": {
+    "subtitle": "create_elsewhere.subtitles.entity.false_light.out",
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/open_1",
-      "create_elsewhere:block/gloam_gullet/open_2",
-      "create_elsewhere:block/gloam_gullet/open_3"
-    ]
-  },
-  "block.gloam_siphon.open": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.open",
-    "sounds": [
-      "create_elsewhere:block/gloam_gullet/open_1",
-      "create_elsewhere:block/gloam_gullet/open_2",
-      "create_elsewhere:block/gloam_gullet/open_3"
-    ]
-  },
-  "block.gloam_gullet.close": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.close",
-    "sounds": [
-      "create_elsewhere:block/gloam_gullet/close",
       {
-        "name": "create_elsewhere:block/gloam_gullet/close",
-        "pitch": 0.88
+        "name": "minecraft:block/candle/extinguish1",
+        "pitch": 0.5,
+        "volume": 1.0
       },
       {
-        "name": "create_elsewhere:block/gloam_gullet/close",
-        "pitch": 1.12
+        "name": "minecraft:block/candle/extinguish2",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block/candle/extinguish3",
+        "pitch": 0.5,
+        "volume": 1.0
       }
     ]
   },
-  "block.gloam_siphon.close": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_siphon.close",
+  "entity.false_light.heart": {
+    "subtitle": "create_elsewhere.subtitles.entity.false_light.heart",
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/close",
       {
-        "name": "create_elsewhere:block/gloam_gullet/close",
-        "pitch": 0.88
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "pitch": 0.7
       },
       {
-        "name": "create_elsewhere:block/gloam_gullet/close",
-        "pitch": 1.12
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_4",
+        "pitch": 0.7
       }
     ]
   },
-  "block.gloam_gullet.send": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.send",
+  "entity.false_light.roar": {
+    "subtitle": "create_elsewhere.subtitles.entity.false_light.roar",
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/send",
       {
-        "name": "create_elsewhere:block/gloam_gullet/send",
-        "pitch": 0.98
+        "name": "minecraft:mob/warden/agitated_1",
+        "pitch": 0.6
       },
       {
-        "name": "create_elsewhere:block/gloam_gullet/send",
-        "pitch": 1.02
+        "name": "minecraft:mob/warden/agitated_2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_6",
+        "pitch": 0.6
       }
     ]
   },
-  "block.gloam_gullet.receive": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.receive",
+  "entity.false_light.bite": {
+    "subtitle": "create_elsewhere.subtitles.entity.false_light.bite",
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/receive",
       {
-        "name": "create_elsewhere:block/gloam_gullet/receive",
-        "pitch": 0.98
-      },
-      {
-        "name": "create_elsewhere:block/gloam_gullet/receive",
-        "pitch": 1.02
+        "name": "minecraft:mob/evocation_illager/fangs",
+        "pitch": 0.55
       }
     ]
   },
-  "block.gloam_gullet.land": {
-    "subtitle": "create_elsewhere.subtitles.block.gloam_gullet.land",
+  "ambient.the_shallows.loop": {
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/land",
       {
-        "name": "create_elsewhere:block/gloam_gullet/land",
-        "pitch": 0.98
-      },
-      {
-        "name": "create_elsewhere:block/gloam_gullet/land",
-        "pitch": 1.02
+        "name": "minecraft:ambient/nether/soulsand_valley/ambience",
+        "stream": true,
+        "volume": 1.0,
+        "pitch": 0.7
       }
     ]
   },
-  "entity.tether_delivery.open": {
-    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.open",
+  "ambient.the_shallows.additions": {
     "sounds": [
-      "create_elsewhere:entity/tether_delivery/open",
       {
-        "name": "create_elsewhere:entity/tether_delivery/open",
-        "pitch": 0.98
+        "name": "minecraft:ambient/nether/basalt_deltas/twist1",
+        "volume": 0.7,
+        "pitch": 0.6
       },
       {
-        "name": "create_elsewhere:entity/tether_delivery/open",
-        "pitch": 1.02
+        "name": "minecraft:ambient/nether/basalt_deltas/twist2",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist3",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist4",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind3",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind4",
+        "volume": 0.8,
+        "pitch": 0.6
       }
     ]
   },
-  "entity.tether_delivery.close": {
-    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.close",
+  "ambient.the_lightless.loop": {
     "sounds": [
-      "create_elsewhere:entity/tether_delivery/close",
       {
-        "name": "create_elsewhere:entity/tether_delivery/close",
-        "pitch": 0.98
-      },
-      {
-        "name": "create_elsewhere:entity/tether_delivery/close",
-        "pitch": 1.02
+        "name": "minecraft:ambient/underwater/underwater_ambience",
+        "stream": true,
+        "volume": 1.0,
+        "pitch": 0.5
       }
     ]
   },
-  "entity.tether_delivery.receive": {
-    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.receive",
+  "ambient.the_lightless.additions": {
     "sounds": [
-      "create_elsewhere:block/gloam_gullet/receive",
       {
-        "name": "create_elsewhere:block/gloam_gullet/receive",
-        "pitch": 0.98
+        "name": "minecraft:ambient/underwater/additions/dark1",
+        "volume": 1.0,
+        "pitch": 0.6
       },
       {
-        "name": "create_elsewhere:block/gloam_gullet/receive",
-        "pitch": 1.02
+        "name": "minecraft:ambient/underwater/additions/dark2",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/dark3",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/dark4",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist1",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist2",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist3",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/basalt_deltas/twist4",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper1",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper3",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper5",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper8",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/bass_whale2",
+        "volume": 0.8,
+        "pitch": 0.5
       }
     ]
   },
-  "entity.tether_delivery.take": {
-    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.take",
+  "ambient.the_event_horizon.loop": {
     "sounds": [
-      "create_elsewhere:entity/tether_delivery/close",
       {
-        "name": "create_elsewhere:entity/tether_delivery/close",
-        "pitch": 0.98
-      },
-      {
-        "name": "create_elsewhere:entity/tether_delivery/close",
-        "pitch": 1.02
+        "name": "minecraft:ambient/nether/warped_forest/ambience",
+        "stream": true,
+        "volume": 1.0,
+        "pitch": 0.5
       }
     ]
   },
-  "item.gloam_tether.link": {
-    "subtitle": "create_elsewhere.subtitles.item.gloam_tether.link",
+  "ambient.the_event_horizon.additions": {
     "sounds": [
-      "create_elsewhere:entity/tether_delivery/open",
       {
-        "name": "create_elsewhere:entity/tether_delivery/open",
-        "pitch": 0.98
+        "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "volume": 1.0,
+        "pitch": 0.5
       },
       {
-        "name": "create_elsewhere:entity/tether_delivery/open",
-        "pitch": 1.02
+        "name": "minecraft:ambient/underwater/additions/bass_whale2",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/voices1",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/voices2",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/voices3",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/voices4",
+        "volume": 0.6,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/voices5",
+        "volume": 0.6,
+        "pitch": 0.5
       }
     ]
   },
-  "entity.tether_delivery.wait": {
-    "subtitle": "create_elsewhere.subtitles.entity.tether_delivery.wait",
+  "contraption.groan": {
+    "subtitle": "create_elsewhere.subtitles.contraption.groan",
     "sounds": [
-      "create_elsewhere:entity/tether_delivery/wait"
+      {
+        "name": "minecraft:mob/creaking/creaking_sway1",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_sway2",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_sway3",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_sway4",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "pitch": 0.45,
+        "volume": 0.7
+      }
+    ]
+  },
+  "contraption.creak": {
+    "subtitle": "create_elsewhere.subtitles.contraption.creak",
+    "sounds": [
+      {
+        "name": "minecraft:mob/creaking/creaking_idle1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle5",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle6",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "contraption.break": {
+    "subtitle": "create_elsewhere.subtitles.contraption.break",
+    "sounds": [
+      {
+        "name": "minecraft:mob/creaking/creaking_attack1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_attack2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_attack3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_attack4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/chain/break1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/chain/break3",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "entity.comet.strike": {
+    "subtitle": "create_elsewhere.subtitles.entity.comet.strike",
+    "sounds": [
+      "create_elsewhere:entity/comet/strike1",
+      "create_elsewhere:entity/comet/strike2",
+      "create_elsewhere:entity/comet/strike3",
+      "create_elsewhere:entity/comet/strike4",
+      "create_elsewhere:entity/comet/strike5"
+    ]
+  },
+  "entity.comet.burst": {
+    "subtitle": "create_elsewhere.subtitles.entity.comet.burst",
+    "sounds": [
+      "create_elsewhere:entity/comet/burst1",
+      "create_elsewhere:entity/comet/burst2",
+      "create_elsewhere:entity/comet/burst3",
+      "create_elsewhere:entity/comet/burst4",
+      "create_elsewhere:entity/comet/burst5"
+    ]
+  },
+  "weather.comet_shower.nears": {
+    "subtitle": "create_elsewhere.subtitles.weather.comet_shower.nears",
+    "sounds": [
+      "create_elsewhere:weather/comet_shower/nears1",
+      "create_elsewhere:weather/comet_shower/nears2",
+      "create_elsewhere:weather/comet_shower/nears3",
+      "create_elsewhere:weather/comet_shower/nears4"
+    ]
+  },
+  "weather.pressure_wind.nears": {
+    "subtitle": "create_elsewhere.subtitles.weather.pressure_wind.nears",
+    "sounds": [
+      "create_elsewhere:weather/pressure_wind/nears1",
+      "create_elsewhere:weather/pressure_wind/nears2",
+      "create_elsewhere:weather/pressure_wind/nears3",
+      "create_elsewhere:weather/pressure_wind/nears4"
+    ]
+  },
+  "weather.black_frost.nears": {
+    "subtitle": "create_elsewhere.subtitles.weather.black_frost.nears",
+    "sounds": [
+      "create_elsewhere:weather/black_frost/nears1",
+      "create_elsewhere:weather/black_frost/nears2",
+      "create_elsewhere:weather/black_frost/nears3",
+      "create_elsewhere:weather/black_frost/nears4"
+    ]
+  },
+  "weather.pressure_wind": {
+    "sounds": [
+      "create_elsewhere:weather/pressure_wind/wind"
+    ]
+  },
+  "entity.comet.fall": {
+    "subtitle": "create_elsewhere.subtitles.entity.comet.fall",
+    "sounds": [
+      "create_elsewhere:entity/comet/fall1",
+      "create_elsewhere:entity/comet/fall2",
+      "create_elsewhere:entity/comet/fall3",
+      "create_elsewhere:entity/comet/fall4",
+      "create_elsewhere:entity/comet/fall5"
+    ]
+  },
+  "weather.black_frost.freezes": {
+    "subtitle": "create_elsewhere.subtitles.weather.black_frost.freezes",
+    "sounds": [
+      "create_elsewhere:weather/black_frost/freezes1",
+      "create_elsewhere:weather/black_frost/freezes2",
+      "create_elsewhere:weather/black_frost/freezes3"
+    ]
+  },
+  "weather.black_frost.thaws": {
+    "subtitle": "create_elsewhere.subtitles.weather.black_frost.thaws",
+    "sounds": [
+      {
+        "name": "minecraft:random/glass1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:random/glass2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:random/glass3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "weather.pressure_wind.breath": {
+    "subtitle": "create_elsewhere.subtitles.weather.pressure_wind.breath",
+    "sounds": [
+      {
+        "name": "create_elsewhere:weather/pressure_wind/breath1",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/breath2",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/breath3",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/breath4",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/breath5",
+        "volume": 0.75
+      }
+    ]
+  },
+  "weather.pressure_wind.gust": {
+    "subtitle": "create_elsewhere.subtitles.weather.pressure_wind.gust",
+    "sounds": [
+      {
+        "name": "create_elsewhere:weather/pressure_wind/gust1",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/gust2",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/gust3",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/gust4",
+        "volume": 0.75
+      },
+      {
+        "name": "create_elsewhere:weather/pressure_wind/gust5",
+        "volume": 0.75
+      }
+    ]
+  },
+  "block.void_lung.full": {
+    "subtitle": "create_elsewhere.subtitles.block.void_lung.full",
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.charge",
+        "type": "event"
+      }
+    ]
+  },
+  "block.void_lung.hiss": {
+    "subtitle": "create_elsewhere.subtitles.block.void_lung.hiss",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
+  },
+  "block.void_lung.implode": {
+    "subtitle": "create_elsewhere.subtitles.block.void_lung.implode",
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "type": "event"
+      }
     ]
   }
 }

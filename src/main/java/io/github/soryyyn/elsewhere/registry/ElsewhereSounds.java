@@ -1,6 +1,8 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.Depth;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -11,33 +13,47 @@ public final class ElsewhereSounds {
     public static final SoundEvent SAMPLING_SYRINGE_SAMPLE = register("item.sampling_syringe.sample");
     /** A full one being emptied into a Cloning Chamber. */
     public static final SoundEvent SAMPLING_SYRINGE_EMPTY = register("item.sampling_syringe.empty");
-    /** The Gloam in a Cloning Chamber before its copies come out: as long as it bubbles, 2 seconds. */
+    /** The Unstable Matter in a Cloning Chamber before its copies come out: as long as it bubbles, 2 seconds. */
     public static final SoundEvent CLONING_CHAMBER_BUBBLE = register("block.cloning_chamber.bubble");
     /** Copies bursting out of a Cloning Chamber. Ringing swells first: the hit comes half a second in. */
     public static final SoundEvent CLONING_CHAMBER_BURST = register("block.cloning_chamber.burst");
-    /** A Gloam Gullet opening: one of three at random. */
-    public static final SoundEvent GLOAM_GULLET_OPEN = register("block.gloam_gullet.open");
-    /** A Gloam Gullet closing: one sound at one of three pitches. */
-    public static final SoundEvent GLOAM_GULLET_CLOSE = register("block.gloam_gullet.close");
-    /** A package landing in the pool of a Gloam Gullet. */
-    public static final SoundEvent GLOAM_GULLET_LAND = register("block.gloam_gullet.land");
-    /** A package leaving a Gloam Gullet, and one arriving. */
-    public static final SoundEvent GLOAM_GULLET_SEND = register("block.gloam_gullet.send");
-    public static final SoundEvent GLOAM_GULLET_RECEIVE = register("block.gloam_gullet.receive");
-    /** A Gloam Siphon opening and closing: the Gullet's sounds with subtitles of their own, played higher. */
-    public static final SoundEvent GLOAM_SIPHON_OPEN = register("block.gloam_siphon.open");
-    public static final SoundEvent GLOAM_SIPHON_CLOSE = register("block.gloam_siphon.close");
-    /** The pool of a Gloam Tether opening and closing. */
-    public static final SoundEvent TETHER_DELIVERY_OPEN = register("entity.tether_delivery.open");
-    public static final SoundEvent TETHER_DELIVERY_CLOSE = register("entity.tether_delivery.close");
-    /** A package rising out of it: the Gullet's receiving sound with a subtitle of its own. */
-    public static final SoundEvent TETHER_DELIVERY_RECEIVE = register("entity.tether_delivery.receive");
-    /** A player taking the package: the closing sound, played higher. */
-    public static final SoundEvent TETHER_DELIVERY_TAKE = register("entity.tether_delivery.take");
-    /** The pool while a package waits to be taken: a loop of 6 seconds that swells every 3. */
-    public static final SoundEvent TETHER_DELIVERY_WAIT = register("entity.tether_delivery.wait");
-    /** A Gloam Tether taking over the link of a Gullet: the sound of its pool opening. */
-    public static final SoundEvent GLOAM_TETHER_LINK = register("item.gloam_tether.link");
+    /** A False Light: its lamp goes out, its heart while it is dark, its roar when the lamp burns again, and its bite. */
+    public static final SoundEvent FALSE_LIGHT_OUT = register("entity.false_light.out");
+    public static final SoundEvent FALSE_LIGHT_HEART = register("entity.false_light.heart");
+    public static final SoundEvent FALSE_LIGHT_ROAR = register("entity.false_light.roar");
+    public static final SoundEvent FALSE_LIGHT_BITE = register("entity.false_light.bite");
+
+    /** A contraption under the pressure of the void: it groans as a whole, then one block creaks and breaks off. */
+    public static final SoundEvent CONTRAPTION_GROAN = register("contraption.groan");
+    public static final SoundEvent CONTRAPTION_CREAK = register("contraption.creak");
+    public static final SoundEvent CONTRAPTION_BREAK = register("contraption.break");
+    /** A comet hitting something, and one that bursts far down in the void. */
+    public static final SoundEvent COMET_STRIKE = register("entity.comet.strike");
+    public static final SoundEvent COMET_BURST = register("entity.comet.burst");
+    /** What one hears of a comet that comes closer. */
+    public static final SoundEvent COMET_FALL = register("entity.comet.fall");
+    /** As the ice of a Black Frost grows over a mob, and when it breaks. */
+    public static final SoundEvent FROST_FREEZES = register("weather.black_frost.freezes");
+    public static final SoundEvent FROST_THAWS = register("weather.black_frost.thaws");
+    /** The weathers of the End: each is heard coming, then it sounds for as long as it lasts. */
+    public static final SoundEvent COMET_SHOWER_NEARS = register("weather.comet_shower.nears");
+    public static final SoundEvent PRESSURE_WIND_NEARS = register("weather.pressure_wind.nears");
+    public static final SoundEvent BLACK_FROST_NEARS = register("weather.black_frost.nears");
+    public static final SoundEvent WEATHER_PRESSURE_WIND = register("weather.pressure_wind");
+    /** Before a gust the wind draws its breath, and then it blows. */
+    public static final SoundEvent WIND_BREATH = register("weather.pressure_wind.breath");
+    public static final SoundEvent WIND_GUST = register("weather.pressure_wind.gust");
+
+    /** A Void Lung that is full, one that is about to implode, and one that implodes. */
+    public static final SoundEvent VOID_LUNG_FULL = register("block.void_lung.full");
+    public static final SoundEvent VOID_LUNG_HISS = register("block.void_lung.hiss");
+    public static final SoundEvent VOID_LUNG_IMPLODE = register("block.void_lung.implode");
+
+    static {
+        for (Depth depth : Depth.values())
+            for (String kind : List.of("loop", "additions"))
+                register("ambient." + depth.biome.identifier().getPath() + "." + kind);
+    }
 
     private ElsewhereSounds() {
     }
