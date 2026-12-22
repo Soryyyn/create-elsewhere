@@ -281,16 +281,22 @@ def receiver_frame(n):
 
 
 def wheel(out, low, high):
-    """A cogwheel: eight teeth of four long bars, and four wider, shorter bars between them that make its rim."""
+    """A cogwheel: a solid eight-sided disc of two crossing squares, and eight teeth of four long bars through it."""
     t = int(high - low)
-    tip, teeth, rim = Pic(3, t, STEEL, 5, round=False).edge(), Pic(18, 3, STEEL, 5, round=False), Pic(14, 5, STEEL, 3, round=False)
+    disc, rim = Pic(12, 12, STEEL, 3, round=False), Pic(12, t - 1, STEEL, 2, round=False)
+    disc.rect(1, 1, 11, 11, STEEL[2]).rect(3, 3, 9, 9, STEEL[3])
+    bar, tip = Pic(18, 3, STEEL, 4, round=False), Pic(3, t, STEEL, 4, round=False)
+    flank = Pic(18, t, STEEL, 2, round=False)
     for x in range(18):
-        teeth.tone(x, 0, 2).tone(x, 2, -1)
-    flank, edge = Pic(18, t, STEEL, 3, round=False).edge(STEEL, 1, -3), Pic(5, t, STEEL, 2, round=False).edge(STEEL, 0, -3)
+        bar.tone(x, 0, 1).tone(x, 2, -1)
+    for x in range(3):
+        tip.tone(x, 0, 2).tone(x, t - 1, -2)
+    for i in range(2):
+        a, b, hair = 2, 14, 0.01 * i
+        out.box((a, low + 0.5 + hair, a), (b, high - 0.5 - hair, b), rim, disc, disc, turn=45 * i)
     for i in range(4):
-        hair, turn = 0.01 * i, 45 * i - 45
-        out.box((6.5, low + hair, -1), (9.5, high - hair, 17), None, teeth.turned(), teeth.turned(), turn=turn, north=tip, south=tip, east=flank, west=flank)
-        out.box((5.5, low + 0.5 + hair, 0.9), (10.5, high - 0.5 - hair, 15.1), None, rim.turned(), rim.turned(), turn=turn + 22.5, north=edge, south=edge)
+        hair = 0.01 * i
+        out.box((6.5, low + hair, -1), (9.5, high - hair, 17), None, bar.turned(), bar.turned(), turn=45 * i - 45, north=tip, south=tip, east=flank, west=flank)
     return out
 
 
