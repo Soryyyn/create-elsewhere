@@ -1,0 +1,246 @@
+package io.github.soryyyn.elsewhere.gametest;
+
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.ObjIntConsumer;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Films each pressure machine on its own, a picture a tick: film_NAME_000 and so on. Too many pictures for every run, so it
+ * runs only when asked for: {@code -PonlyTest=PressureFilms}.
+ */
+public class PressureFilmsClientGameTest implements FabricClientGameTest {
+    /** Far enough apart that no machine is in another one's film. */
+    private static final int APART = 14;
+    private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
+    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final int[] SPEEDS = {32, 64, 128, 256};
+    private static final int EACH_SPEED = 80, FILLS = 100;
+
+    private static BlockPos station(int number) {
+        return new BlockPos(APART * number, -59, 0);
+    }
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (!TestFilter.asked(getClass()))
+            return;
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+            // Arrange
+            TestServerContext server = singleplayer.getServer();
+            for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
+                server.runCommand(command);
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), CHAMBER.offset(8, -1, 8)))
+                    level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            });
+            context.waitTicks(20);
+            context.runOnClient(mc -> {
+                mc.gui.hud.toggle();
+                mc.gui.hud.getChat().clearMessages(true);
+            });
+
+            // Act
+            machines(context, server);
+            lines(context, server);
+            holders(context, server);
+
+            // Assert
+            int frost = server.computeOnServer(s -> s.overworld().getBlockState(ICING.east()).getValue(Frost.LEVEL));
+            if (frost != Frost.THICKEST)
+                throw new AssertionError("the line iced over by the end of its film: " + frost);
+        }
+    }
+
+    private static void machines(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, ENGINE, new Vec3(-0.9, 1.25, 2.1), new Vec3(0.15, 0.45, 0.5));
+        server.runOnServer(s -> {
+            put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_RECEIVER);
+            holder(s.overworld(), ENGINE.east()).fill(80, false);
+            put(s.overworld(), ENGINE, PressureBlocks.ATMOSPHERIC_ENGINE, Direction.WEST);
+            s.overworld().setBlockAndUpdate(ENGINE.west(), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS,
+                Direction.Axis.X));
+        });
+        film(context, server, "engine", 80, (level, tick) -> {
+        });
+
+        look(context, server, BASIN, new Vec3(-0.9, 2.1, 3.1), new Vec3(0.5, 1.35, 0.5));
+        server.runOnServer(s -> {
+            put(s.overworld(), BASIN, block("create:basin"));
+            ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
+            put(s.overworld(), BASIN.above(2), PressureMachines.DECOMPRESSOR);
+        });
+        film(context, server, "decompressor", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(10, false));
+
+        look(context, server, BURNER, new Vec3(-0.3, 2.2, 2.7), new Vec3(0.5, 1.15, 0.5));
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(BURNER, block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
+                HeatLevel.KINDLED));
+            ((BlazeBurnerBlockEntity) s.overworld().getBlockEntity(BURNER)).isCreative = true;
+            put(s.overworld(), BURNER.above(), PressureMachines.CONDENSER);
+            ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).addPotion(PotionContents.createItemStack(Items.POTION,
+                Potions.SLOW_FALLING));
+        });
+        film(context, server, "condenser", 80, (level, tick) -> {
+        });
+    }
+
+    /** A pump at 64 RPM, and one that goes from 32 to 256 RPM while it and its line ice over. */
+    private static void lines(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, PUMP, new Vec3(-0.3, 1.35, 2.2), new Vec3(0.5, 0.5, 0.5));
+        server.runOnServer(s -> {
+            pump(s.overworld(), PUMP, PUMP.east(3), 64);
+            lines(s.overworld(), PUMP.east(), PUMP.east(2));
+        });
+        context.waitTicks(80);
+        film(context, server, "pump", 80, (level, tick) -> {
+        });
+
+        look(context, server, ICING, new Vec3(0.7, 1.9, 3.3), new Vec3(1, 1, 0.5));
+        server.runOnServer(s -> {
+            pump(s.overworld(), ICING, ICING.offset(2, 3, 0), 0);
+            lines(s.overworld(), ICING.east(), ICING.east(2), ICING.offset(2, 1, 0), ICING.offset(2, 2, 0));
+        });
+        film(context, server, "line", SPEEDS.length * EACH_SPEED + 20, (level, tick) -> {
+            if (tick % EACH_SPEED == 0 && tick / EACH_SPEED < SPEEDS.length)
+                motor(level, ICING).generatedSpeed.setValue(SPEEDS[tick / EACH_SPEED]);
+        });
+    }
+
+    private static void holders(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, LUNG, new Vec3(-0.15, 1.05, 1.9), new Vec3(0.5, 0.5, 0.5));
+        server.runOnServer(s -> put(s.overworld(), LUNG, PressureBlocks.VOID_LUNG));
+        fills(context, server, "lung", LUNG);
+
+        look(context, server, TANK, new Vec3(-0.3, 1.9, 4.3), new Vec3(1, 0.95, 1));
+        server.runOnServer(s -> {
+            for (BlockPos part : BlockPos.betweenClosed(TANK, TANK.offset(1, 1, 1)))
+                put(s.overworld(), part, PressureBlocks.VACUUM_RECEIVER);
+        });
+        fills(context, server, "receiver", TANK);
+
+        look(context, server, CHAMBER, new Vec3(-0.5, 1.9, 3), new Vec3(0.5, 1, 0.5));
+        server.runOnServer(s -> {
+            for (BlockPos layer : List.of(CHAMBER, CHAMBER.above()))
+                s.overworld().setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
+                    s.overworld(), layer));
+        });
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            CrystallizationChamberBlockEntity chamber = (CrystallizationChamberBlockEntity) s.overworld().getBlockEntity(CHAMBER);
+            chamber.water().fill(2 * CrystallizationChamberBlockEntity.WATER);
+            chamber.add(new ItemStack(Seed.HADALITE.dust().orElseThrow(), 2));
+            chamber.fill(holder(s.overworld(), CHAMBER).capacity(), false);
+        });
+        film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
+    }
+
+    /** Films a holder's needle from 0 to -10 atm, and a while there. */
+    private static void fills(ClientGameTestContext context, TestServerContext server, String name, BlockPos at) {
+        film(context, server, name, FILLS + 40, (level, tick) -> {
+            PressureHolder holder = holder(level, at);
+            holder.fill(holder.capacity() / FILLS, false);
+        });
+    }
+
+    private static void grow(ServerLevel level, int progress) {
+        CompoundTag saved = level.getBlockEntity(CHAMBER).saveWithFullMetadata(level.registryAccess());
+        saved.putInt("Progress", progress);
+        BlockEntity later = BlockEntity.loadStatic(CHAMBER, level.getBlockState(CHAMBER), saved, level.registryAccess());
+        level.setBlockEntity(later);
+        ((SmartBlockEntity) later).sendData();
+    }
+
+    /** Taking a picture waits a tick. */
+    private static void film(ClientGameTestContext context, TestServerContext server, String name, int ticks, ObjIntConsumer<ServerLevel> each) {
+        context.waitTicks(20);
+        for (int i = 0; i < ticks; i++) {
+            int tick = i;
+            server.runOnServer(s -> each.accept(s.overworld(), tick));
+            context.takeScreenshot(TestScreenshotOptions.of("film_%s_%03d".formatted(name, i)).withSize(960, 720).disableCounterPrefix());
+        }
+    }
+
+    private static void look(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
+        Vec3 to = target.subtract(eye), feet = Vec3.atLowerCornerOf(at).add(eye).subtract(0, 1.62, 0);
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
+            true));
+        context.waitTicks(20);
+    }
+
+    /** A pump that draws from a full receiver to the west for the holder at {@code to}, turned from a motor out of the picture. */
+    private static void pump(ServerLevel level, BlockPos pump, BlockPos to, int rpm) {
+        put(level, pump.west(3), PressureBlocks.VACUUM_RECEIVER);
+        holder(level, pump.west(3)).fill(80, false);
+        put(level, to, PressureBlocks.VACUUM_RECEIVER);
+        lines(level, pump.west(), pump.west(2));
+        level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
+        BlockPos cog = pump.north();
+        level.setBlockAndUpdate(cog, block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        for (int i = 1; i <= 6; i++)
+            level.setBlockAndUpdate(cog.east(i), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        put(level, cog.east(7), block("create:creative_motor"), Direction.WEST);
+        motor(level, pump).generatedSpeed.setValue(rpm);
+    }
+
+    private static CreativeMotorBlockEntity motor(ServerLevel level, BlockPos pump) {
+        return (CreativeMotorBlockEntity) level.getBlockEntity(pump.north().east(7));
+    }
+
+    private static void lines(ServerLevel level, BlockPos... at) {
+        for (BlockPos line : at)
+            put(level, line, PressureBlocks.VACUUM_LINE);
+    }
+
+    private static PressureHolder holder(ServerLevel level, BlockPos at) {
+        return PressureHolder.at(level, at);
+    }
+
+    private static void put(ServerLevel level, BlockPos at, Block block) {
+        level.setBlockAndUpdate(at, block.defaultBlockState());
+    }
+
+    private static void put(ServerLevel level, BlockPos at, Block block, Direction facing) {
+        level.setBlockAndUpdate(at, block.defaultBlockState().setValue(BlockStateProperties.FACING, facing));
+    }
+
+    private static Block block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
+    }
+}

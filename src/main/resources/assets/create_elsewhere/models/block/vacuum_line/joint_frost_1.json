@@ -1,6 +1,6 @@
 {
   "parent": "create_elsewhere:block/vacuum_line/joint",
   "textures": {
-    "all": "create_elsewhere:block/vacuum_line_frosted"
+    "all": "create_elsewhere:block/vacuum_line_frost_1"
   }
 }

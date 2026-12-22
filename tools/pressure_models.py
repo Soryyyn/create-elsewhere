@@ -2,7 +2,7 @@
 (painted.py). Run: python3 -I tools/pressure_models.py [--force]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: frosted lines and pumps, a cracked lung, a glowing coil. A sheet that is there is kept (it may have been
+states: lines and pumps with four levels of frost, a cracked lung, a glowing coil. A sheet that is there is kept (it may have been
 repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
@@ -26,6 +26,8 @@ VOID = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x
 STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
+FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
+"""For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)] = 2, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
@@ -155,9 +157,11 @@ def matter(w, h, frame=0, frames=8, streaks=2):
     return out
 
 
-def rime(*bare):
+def rime(level, *bare):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
-    only a dusting on the pictures given: the flanges."""
+    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
+    shows, on_bare, lies = FROST[level]
+
     def patch(x, y):
         """Noise that changes over three pixels, so frost comes in patches and not in specks."""
         i, j, u, v = x // 3, y // 3, x % 3 / 3, y % 3 / 3
@@ -174,13 +178,18 @@ def rime(*bare):
                     continue
                 light = (sum(px[:3]) - low) / max(1, high - low)
                 grown = patch(x, y) * 0.8 + noise(x, y, 7) * 0.2 + (light - 0.5) * 0.5
-                if grown < (0.78 if dusted else 0.46):
+                if grown < (on_bare if dusted else shows):
                     continue
                 ice = rgb(RIME[max(0, min(6, int(2 + light * 3 + noise(x, y, 3) * 1.4)))])
-                thick = 0.5 if dusted else 0.5 + min(0.35, (grown - 0.46) * 1.4)
+                thick = lies if dusted else min(0.94, lies + min(0.35, (grown - shows) * 1.4))
                 out.rows[y][x] = tuple(round(c * (1 - thick) + i * thick) for c, i in zip(px[:3], ice)) + (px[3],)
         return out
     return frosted
+
+
+def frosts(models, *bare):
+    """The twins of a sheet for every level of frost, worn by those models."""
+    return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
 
 
 def cracked(pic, _frame):
@@ -444,13 +453,13 @@ def pump():
     cog = wheel(sheet.model('cog'), 6.5, 9.5)
     upright = sheet.model('cog_upright')
     upright.elements = list(cog.elements)
-    sheet.write(frosted=(rime(mouth(6, 4)), 1, ['body']))
+    sheet.write(**frosts(['body'], mouth(6, 4)))
     path = os.path.join(ASSETS, 'models/block/vacuum_pump/cog.json')
     laid = json.load(open(path))
     laid['elements'] = [along_z(element) for element in laid['elements']]
     write('models/block/vacuum_pump/cog.json', laid)
-    variants('vacuum_pump', {f'facing={facing},frosted={str(frost).lower()}': ('body_frosted' if frost else 'body', turn)
-                             for facing, turn in UPRIGHT.items() for frost in (False, True)})
+    variants('vacuum_pump', {f'facing={facing},frost={level}': (f'body_frost_{level}' if level else 'body', turn)
+                             for facing, turn in UPRIGHT.items() for level in (0, *FROST)})
     item('vacuum_pump', 'vacuum_pump/body', 'vacuum_pump/cog_upright')
 
 
@@ -470,19 +479,20 @@ def line():
     both = sheet.model('item')
     both.square(5, 3, 13, Pic(6, 10).paste(hose, 0, 0).paste(hose.copy(0, 0, 6, 2), 0, 8), None, None)
     both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
-    sheet.write(frosted=(rime(edge, flange, mouth(6, 4)), 1, ['arm', 'joint', 'rim']))
-    upright = json.load(open(os.path.join(ASSETS, 'models/block/vacuum_line/rim.json')))
-    frosted = json.load(open(os.path.join(ASSETS, 'models/block/vacuum_line/rim_frosted.json')))
-    for side in UPRIGHT:
-        write(f'models/block/vacuum_line/rim_{side}.json', {**upright, 'elements': [facing(element, side) for element in upright['elements']]})
-        write(f'models/block/vacuum_line/rim_{side}_frosted.json', {**frosted, 'parent': f'{ID}:block/vacuum_line/rim_{side}'})
-    for name in ('rim', 'rim_frosted'):
-        os.remove(os.path.join(ASSETS, f'models/block/vacuum_line/{name}.json'))
+    sheet.write(**frosts(['arm', 'joint', 'rim'], edge, flange, mouth(6, 4)))
+    folder = os.path.join(ASSETS, 'models/block/vacuum_line')
+    for level in (0, *FROST):
+        name = f'_frost_{level}' if level else ''
+        rim = json.load(open(os.path.join(folder, f'rim{name}.json')))
+        for side in UPRIGHT:
+            own = {'parent': f'{ID}:block/vacuum_line/rim_{side}'} if level else {'elements': [facing(element, side) for element in rim['elements']]}
+            write(f'models/block/vacuum_line/rim_{side}{name}.json', {**rim, **own})
+        os.remove(os.path.join(folder, f'rim{name}.json'))
     parts = []
-    for frost in (False, True):
+    for level in (0, *FROST):
         def apply(when, model, turn):
-            parts.append({'when': {'AND': [when, {'frosted': str(frost).lower()}]}, 'apply': {
-                'model': f'{ID}:block/vacuum_line/{model}' + ('_frosted' if frost else ''), **turn}})
+            parts.append({'when': {'AND': [when, {'frost': str(level)}]}, 'apply': {
+                'model': f'{ID}:block/vacuum_line/{model}' + (f'_frost_{level}' if level else ''), **turn}})
         for side, turn in UPRIGHT.items():
             apply({side: 'true'}, 'arm', turn)
         pairs = (('north', 'south'), ('east', 'west'), ('up', 'down'))

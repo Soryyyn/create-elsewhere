@@ -7,9 +7,9 @@ import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEnt
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.ReceiverGoggles;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
@@ -248,9 +248,9 @@ public class VacuumReceiverClientGameTest implements FabricClientGameTest {
         int[] reached = server.computeOnServer(s -> new int[] {LineRun.of(end(s), pump.below()).holders().size(), LineRun.of(end(s), pump.above()).holders().size()});
         check(speed != 0 && reached[0] == 1 && reached[1] == 1, "a turned pump reaches the same tank at both ends: " + speed + " RPM, "
             + reached[0] + " and " + reached[1]);
-        boolean frosted = server.computeOnServer(s -> end(s).getBlockState(pump).getValue(VacuumLineBlock.FROSTED));
+        int frost = server.computeOnServer(s -> end(s).getBlockState(pump).getValue(Frost.LEVEL));
         float pressure = server.computeOnServer(s -> receiver(s, LOOP).pressure());
-        check(!frosted && pressure == 120, "and moves nothing from the tank into itself: " + pressure + ", frosted " + frosted);
+        check(frost == 0 && pressure == 120, "and moves nothing from the tank into itself: " + pressure + ", frost " + frost);
     }
 
     /** A rope pulley over a full 1x1x2 tank lowers it and pulls it up again. It touches only the top block. */

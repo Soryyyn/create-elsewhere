@@ -260,15 +260,16 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
   Joins pressure holders, pumps (at their two ends) and other vacuum lines, and nothing else, engines neither: not Create's pipes, not tanks or chests. Like Create's pipe, a lone one runs
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
-  wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). While a pump moves pressure through
-  it, it frosts over and snow drifts off it (`FROSTED`); the pump keeps it frosted a second and a half at a time
-  (`VacuumLineBlockEntity`). Goggles show its run's pressure.
+  wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The more pressure goes through
+  it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
+  32 atm a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
+  (`VacuumLineBlockEntity`). Frost grows and melts a level a second. Goggles show its run's pressure.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
   strong holder. Turned the other way it moves it back; a wrench turns it round. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes. A slim barrel, its cog's teeth reaching the block's edge to mesh with
-  cogwheels. While it pumps the barrel frosts over with the pipes, its cog not, and cold mist sinks off both.
+  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
 - **Vacuum Receiver.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Receivers side by side join into one tank, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's

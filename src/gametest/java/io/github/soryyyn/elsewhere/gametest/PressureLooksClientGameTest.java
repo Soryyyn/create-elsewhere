@@ -44,8 +44,7 @@ import org.slf4j.Logger;
 /**
  * The pressure machines at work in one row, west to east: an engine on a tank, a pump that draws from the tank for a
  * Decompressor over a Basin, a condenser over a burner and lungs at 0, -5, -8 and -10 atm. Screenshots (pressure_*) of the
- * row and of each machine with Flywheel, one without, and in pressure_film_* four turns of the engine, two strokes of the
- * Decompressor and the condenser, a tick a picture.
+ * row and of each machine with Flywheel, and one without. {@link PressureFilmsClientGameTest} films them one by one.
  */
 public class PressureLooksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -145,22 +144,10 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         shot(context, server, "pressure_condenser", new Vec3(7.2, 2.4, 2.7), new Vec3(7.5, 1.3, 0.5));
         shot(context, server, "pressure_lungs", new Vec3(10, 1.4, 3.2), new Vec3(10, 1, 0.5));
 
-        film(context, server, "engine", 75, new Vec3(-2, 1.35, 2.1), new Vec3(-1.65, 0.45, 0.5));
-        film(context, server, "decompressor", 210, new Vec3(4.4, 2.3, 3), new Vec3(5.4, 1.5, 0.5));
-        film(context, server, "condenser", 60, new Vec3(7.2, 2.4, 2.7), new Vec3(7.5, 1.3, 0.5));
-
         context.runOnClient(mc -> mc.player.connection.sendCommand("flywheel backend flywheel:off"));
         context.waitTicks(20);
         check(!BackendManager.isBackendOn(), "the block entity renderers draw the last one");
         shot(context, server, "pressure_plain", FROM, TO);
-    }
-
-    /** A picture a tick, which taking the picture waits for: pressure_film_NAME_000 and so on. */
-    private static void film(ClientGameTestContext context, TestServerContext server, String name, int ticks, Vec3 eye, Vec3 target) {
-        look(server, eye, target);
-        context.waitTicks(20);
-        for (int i = 0; i < ticks; i++)
-            context.takeScreenshot(TestScreenshotOptions.of("pressure_film_%s_%03d".formatted(name, i)).withSize(1280, 720).disableCounterPrefix());
     }
 
     /** Puts the player's eye at {@code eye}, looking at {@code target}, both beside ROW. */

@@ -1,54 +1,132 @@
 {
   "variants": {
-    "facing=up,frosted=false": {
+    "facing=up,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body"
     },
-    "facing=up,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted"
+    "facing=up,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1"
     },
-    "facing=down,frosted=false": {
+    "facing=up,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2"
+    },
+    "facing=up,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3"
+    },
+    "facing=up,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4"
+    },
+    "facing=down,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body",
       "x": 180
     },
-    "facing=down,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted",
+    "facing=down,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1",
       "x": 180
     },
-    "facing=north,frosted=false": {
+    "facing=down,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2",
+      "x": 180
+    },
+    "facing=down,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3",
+      "x": 180
+    },
+    "facing=down,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4",
+      "x": 180
+    },
+    "facing=north,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body",
       "x": 90
     },
-    "facing=north,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted",
+    "facing=north,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1",
       "x": 90
     },
-    "facing=east,frosted=false": {
+    "facing=north,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2",
+      "x": 90
+    },
+    "facing=north,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3",
+      "x": 90
+    },
+    "facing=north,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4",
+      "x": 90
+    },
+    "facing=east,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body",
       "x": 90,
       "y": 90
     },
-    "facing=east,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted",
+    "facing=east,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1",
       "x": 90,
       "y": 90
     },
-    "facing=south,frosted=false": {
+    "facing=east,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body",
       "x": 90,
       "y": 180
     },
-    "facing=south,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted",
+    "facing=south,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1",
       "x": 90,
       "y": 180
     },
-    "facing=west,frosted=false": {
+    "facing=south,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,frost=0": {
       "model": "create_elsewhere:block/vacuum_pump/body",
       "x": 90,
       "y": 270
     },
-    "facing=west,frosted=true": {
-      "model": "create_elsewhere:block/vacuum_pump/body_frosted",
+    "facing=west,frost=1": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,frost=2": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,frost=3": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,frost=4": {
+      "model": "create_elsewhere:block/vacuum_pump/body_frost_4",
       "x": 90,
       "y": 270
     }
