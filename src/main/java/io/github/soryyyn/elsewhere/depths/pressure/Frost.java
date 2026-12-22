@@ -34,10 +34,10 @@ public final class Frost {
     /** Snow and cold mist that sink off it, more the thicker the frost. */
     static void drift(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int frost = state.getValue(LEVEL);
-        if (random.nextInt(6) < frost)
+        if (random.nextInt(12) < frost)
             level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.25 + random.nextDouble() * 0.5, pos.getY() + 0.2,
                 pos.getZ() + 0.25 + random.nextDouble() * 0.5, 0, -0.01, 0);
-        if (random.nextInt(8) < frost) {
+        if (random.nextInt(24) < frost) {
             // The game's cloud goes through blocks, and is black inside one
             boolean floor = !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
             level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 0.3,

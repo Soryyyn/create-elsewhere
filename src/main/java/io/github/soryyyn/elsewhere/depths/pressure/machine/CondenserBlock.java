@@ -6,9 +6,11 @@ import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,9 +36,10 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
     public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
 
-    /** Whether it cooks: its coil glows and its lid hops. */
+    /** Whether it cooks: its coil glows and its valve steams. */
     public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
-    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 14, 14), box(4, 14, 4, 12, 16, 12));
+    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 10, 14), box(3, 10, 3, 13, 12, 13),
+        box(4, 12, 4, 12, 14, 12), box(6, 14, 6, 10, 16, 10));
 
     public CondenserBlock(Properties properties) {
         super(properties);
@@ -51,6 +54,13 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** A thin wisp of steam from its valve. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(COOKING) && random.nextInt(4) == 0)
+            level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0.03, 0);
     }
 
     @Override

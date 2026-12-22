@@ -12,10 +12,6 @@
       },
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/condenser/lid"
-      },
-      {
-        "type": "minecraft:model",
         "model": "create_elsewhere:block/pressure_gauge/rest_condenser"
       }
     ]

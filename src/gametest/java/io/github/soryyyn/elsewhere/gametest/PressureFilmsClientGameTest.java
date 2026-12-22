@@ -117,7 +117,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void condenser(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, BURNER, new Vec3(-0.1, 2.1, 2.2), new Vec3(0.5, 1.2, 0.5));
+        look(context, server, BURNER, new Vec3(-0.2, 2.8, 2.1), new Vec3(0.5, 1.35, 0.5));
         server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(BURNER, block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
                 HeatLevel.KINDLED));
@@ -126,7 +126,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).addPotion(PotionContents.createItemStack(Items.POTION,
                 Potions.SLOW_FALLING));
         });
-        film(context, server, "condenser", 80, (level, tick) -> {
+        film(context, server, "condenser", 120, (level, tick) -> {
         });
     }
 

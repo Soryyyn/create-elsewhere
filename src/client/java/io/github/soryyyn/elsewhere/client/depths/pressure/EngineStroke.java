@@ -17,8 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Each time an Atmospheric Engine's piston hits the bottom: a thump and a gust out of its side, bigger the harder its holder pulls. */
 public class EngineStroke extends AnimationBehaviour<AtmosphericEngineBlockEntity> {
-    /** The strength from which on it blows out of two sides. */
-    private static final int STRONG = 7;
     private float since;
 
     public EngineStroke(AtmosphericEngineBlockEntity engine) {
@@ -44,10 +42,7 @@ public class EngineStroke extends AnimationBehaviour<AtmosphericEngineBlockEntit
             if (side.getAxis() != facing.getAxis() && !level.getBlockState(pos.relative(side)).isSolidRender())
                 open.add(side);
         if (!open.isEmpty()) {
-            Direction side = Util.getRandom(open, level.getRandom());
-            blow(level, facing, side);
-            if (strength >= STRONG && open.contains(side.getOpposite()))
-                blow(level, facing, side.getOpposite());
+            blow(level, facing, Util.getRandom(open, level.getRandom()));
         }
         Vec3 middle = Vec3.atCenterOf(pos);
         float loud = strength / 10F, pitch = level.getRandom().nextFloat() * 0.1F;

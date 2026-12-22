@@ -256,7 +256,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
   join it. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
-  blows steam out of a side, louder the harder the holder pulls, and out of two sides from 7 atm on (`EngineStroke`).
+  blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
   Joins pressure holders, pumps (at their two ends) and other vacuum lines, and nothing else, engines neither: not Create's pipes, not tanks or chests. Like Create's pipe, a lone one runs
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
@@ -304,8 +304,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
   it stops cooking when full. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it, which
-  glows while it cooks (`COOKING`); its lid hops on the pressure and lets steam out, more wildly seething (`CondenserLid`).
+  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it, each
+  turn narrower than the one below. While it cooks (`COOKING`) the coil glows, on top too, a slow swell of heat climbs it, and a
+  thin wisp of steam leaves the valve. Nothing on it moves but the texture and the needles.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by

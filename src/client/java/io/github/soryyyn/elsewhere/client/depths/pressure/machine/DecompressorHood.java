@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity> {
     /** Pixels it shakes as it starts to pull, and how many more at the end. */
     private static final float SHAKES = 0.12F, MORE = 0.5F;
-    private static final int LANDING_JETS = 4, BLAST_JETS = 8;
+    private static final int LANDING_JETS = 3, BLAST_JETS = 5, FLAKES = 12, SPECKS = 5;
     private float down, before, fell, rose, from;
 
     public DecompressorHood(DecompressorBlockEntity decompressor) {
@@ -74,12 +74,12 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         RandomSource random = level.getRandom();
         Vec3 rim = rim();
         Gusts.ring(level, rim, 0.4, BLAST_JETS, 0.25);
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < FLAKES; i++) {
             float angle = random.nextFloat() * Mth.TWO_PI, fast = 0.1F + random.nextFloat() * 0.15F;
             level.addParticle(ParticleTypes.SNOWFLAKE, rim.x + Mth.cos(angle) * 0.5, rim.y, rim.z + Mth.sin(angle) * 0.5,
                 Mth.cos(angle) * fast, 0.05, Mth.sin(angle) * fast);
         }
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < SPECKS; i++)
             level.addParticle(ElsewhereParticleTypes.UNSTABLE_MATTER_RISE, rim.x + (random.nextFloat() - 0.5) * 0.6, rim.y - 0.2,
                 rim.z + (random.nextFloat() - 0.5) * 0.6, 0, 0, 0);
     }
@@ -87,7 +87,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
     /** Air on its way in under the rim, from about a block away. */
     private void drawIn(Level level) {
         RandomSource random = level.getRandom();
-        if (random.nextFloat() > 0.35F + 0.5F * blockEntity.progress())
+        if (random.nextFloat() > 0.18F + 0.25F * blockEntity.progress())
             return;
         float angle = random.nextFloat() * Mth.TWO_PI, away = 1.1F + random.nextFloat() * 0.3F;
         Vec3 rim = rim();

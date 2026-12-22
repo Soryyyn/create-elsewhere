@@ -48,12 +48,13 @@ class Sheet:
 
     def write(self, **twins):
         """Every model, the sheet, and for each twin a sheet changed by twin(picture, frame) or, given a pair, so many
-        frames of it. models/<name>_<twin>.json are the models wearing a twin, for the names in the twin's third place."""
+        frames of it, 3 ticks each or as many as its fourth place says. models/<name>_<twin>.json are the models wearing a
+        twin, for the names in its third place."""
         self.spots, self.size, rows = pack(self.pictures)
         save(self.machine, rows)
         for name, model in self.models.items():
             self.put(name, model, f'{ID}:block/{self.machine}')
-        for twin, (change, frames, names) in twins.items():
+        for twin, (change, frames, names, *ticks) in twins.items():
             sheet = []
             for frame in range(frames):
                 pictures = [change(as_pic(picture), frame).rows for picture in self.pictures]
@@ -62,7 +63,7 @@ class Sheet:
                     for dy, row in enumerate(pictures[i]):
                         page[y + dy][x:x + len(row)] = row
                 sheet += page
-            save(f'{self.machine}_{twin}', sheet, frames > 1)
+            save(f'{self.machine}_{twin}', sheet, frames > 1 and (ticks or [3])[0])
             for name in names:
                 write(f'models/block/{self.machine}/{name}_{twin}.json', {
                     'parent': f'{ID}:block/{self.machine}/{name}', 'textures': {'all': f'{ID}:block/{self.machine}_{twin}'}})
@@ -100,14 +101,14 @@ def write(path, data):
         f.write('\n')
 
 
-def save(name, rows, animated=False):
+def save(name, rows, ticks=0):
     path = os.path.join(ASSETS, 'textures', 'block', name + '.png')
     if os.path.exists(path) and not FORCE:
         print('kept', name)
         return
     png(path, rows)
-    if animated:
-        write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': 3, 'interpolate': True}})
+    if ticks:
+        write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': ticks, 'interpolate': True}})
     print('wrote', name, f'{len(rows[0])}x{len(rows)}')
 
 
@@ -311,39 +312,38 @@ def lung():
     item('void_lung', 'void_lung/body', 'pressure_gauge/rest_void_lung')
 
 
-def coil(w, turns):
-    """Copper pipe wound round and round, seen from the side: three pixels a turn and a dark gap."""
-    out = Pic(w, turns * 3, COPPER)
-    for y in range(turns * 3):
-        for x in range(w):
-            out.tone(x, y, Pic.bend(x, w) + (3, 0, -4)[y % 3])
-    return out
+def blend(ramp, value):
+    """A shade between two of a ramp, so that heat swells and never jumps."""
+    value = max(0, min(len(ramp) - 1.001, value))
+    return tuple(round(a * (1 - value % 1) + b * (value % 1)) for a, b in zip(rgb(ramp[int(value)]), rgb(ramp[int(value) + 1]))) + (255,)
 
 
 def condenser():
+    """An iron pot, and on it a copper coil whose turns get narrower, so that its glow shows from above too."""
     sheet = Sheet('condenser')
-    crown = lid(12, COPPER, bolts=False, panel=0)
-    crown.rect(3, 3, 9, 9, SOOT).rect(3, 3, 9, 4, HOLE)
     body = sheet.model('body')
     body.square(1, 0, 8, Pic(14, 8, IRON, 6).hoop(0).hoop(6), lid(14, bolts=False, panel=0), lid(14))
     gauge(body, 8, *GAUGES['condenser'])
-    winding = coil(12, 2)
-    sheet.model('coil').square(2, 8, 14, winding, crown)
-    top = sheet.model('lid')
-    top.square(4, 14, 15, trim(8, 1, COPPER), lid(8, COPPER, bolts=False, panel=0), Pic(8, 8, COPPER, 1, round=False))
-    top.square(6.5, 15, 16, Pic(3, 1, STEEL, 4), Pic(3, 3, STEEL, 6, round=False))
+    body.square(6, 14, 16, trim(4, 2, STEEL), Pic(4, 4, STEEL, 5, round=False).edge(STEEL).rect(1, 1, 3, 3, HOLE))
+    turns, winding = (12, 10, 8), sheet.model('coil')
+    for i, w in enumerate(turns):
+        side = Pic(w, 2, COPPER)
+        for x in range(w):
+            side.tone(x, 0, 3 + Pic.bend(x, w)).tone(x, 1, -3 + Pic.bend(x, w))
+        winding.square(8 - w / 2, 8 + 2 * i, 10 + 2 * i, side, Pic(w, w, COPPER, 7, round=False, seed=5 + i).edge(COPPER, lit=3, dark=1))
 
     def glowing(pic, frame):
-        """The coil red-hot, a wave of heat climbing it from the pot."""
-        if (pic.w, pic.h) != (winding.w, winding.h):
+        """Red-hot, the hottest at the pot. A slow swell climbs from turn to turn."""
+        if pic.w not in turns or pic.h not in (2, pic.w):
             return pic
+        i, w = turns.index(pic.w), pic.w
+        turn = 3.7 - 0.7 * i + 0.5 * math.sin(2 * math.pi * (frame / 16 - i / 5))
         for y in range(pic.h):
-            for x in range(pic.w):
-                wave = math.sin(2 * math.pi * (y / pic.h + frame / 8))
-                heat = 2.6 + 1.3 * wave + y * 0.12 + Pic.bend(x, pic.w) * 0.5 + (0.9, 0, -2.2)[y % 3]
-                pic.put(x, y, HOT[max(0, min(5, round(heat)))])
+            for x in range(w):
+                rim = min(x, y, w - 1 - x, w - 1 - y) == 0
+                pic.put(x, y, blend(HOT, turn + (Pic.bend(x, w) * 0.35 + (0.6, -1.6)[y] if pic.h == 2 else 0.8 if rim else -0.6)))
         return pic
-    sheet.write(cooking=(glowing, 8, []))
+    sheet.write(cooking=(glowing, 16, [], 6))
     hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
     hot['textures']['all'] = f'{ID}:block/condenser_cooking'
     for element in hot['elements']:
@@ -352,7 +352,7 @@ def condenser():
     parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
     parts += [{'when': {'cooking': state}, 'apply': {'model': f'{ID}:block/condenser/{name}'}} for state, name in (('false', 'coil'), ('true', 'coil_cooking'))]
     write('blockstates/condenser.json', {'multipart': parts})
-    item('condenser', 'condenser/body', 'condenser/coil', 'condenser/lid', 'pressure_gauge/rest_condenser')
+    item('condenser', 'condenser/body', 'condenser/coil', 'pressure_gauge/rest_condenser')
 
 
 def chamber():
