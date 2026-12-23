@@ -102,7 +102,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         float[] pressures = {0, 5, 8, 10};
         for (int i = 0; i < pressures.length; i++) {
             BlockPos lung = LUNGS.offset(i % 2, i / 2, 0);
-            level.setBlockAndUpdate(lung, PressureBlocks.VOID_LUNG.defaultBlockState());
+            put(level, lung, PressureBlocks.VOID_LUNG, Direction.NORTH);
             ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
             carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressures[i]);
             level.getBlockEntity(lung).applyComponentsFromItemStack(carried);

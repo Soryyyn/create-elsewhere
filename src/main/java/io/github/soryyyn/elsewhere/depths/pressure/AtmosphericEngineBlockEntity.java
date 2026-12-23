@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
@@ -37,8 +38,8 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
 
     /** What it runs on: the holder at its back. */
     public @Nullable PressureHolder holder() {
-        return level == null ? null
-            : PressureHolder.at(level, worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING).getOpposite()));
+        Direction facing = getBlockState().getValue(BlockStateProperties.FACING);
+        return level == null ? null : PressureHolder.at(level, worldPosition.relative(facing.getOpposite()), facing);
     }
 
     /** How strong a holder pulling so hard makes it: what its gauge shows. */

@@ -9,6 +9,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,12 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     public float size() {
         return 1;
+    }
+
+    /** Only its output, at the end its block faces. */
+    @Override
+    public boolean opensAt(Direction side) {
+        return side == getBlockState().getValue(VoidLungBlock.FACING);
     }
 
     public float strain() {

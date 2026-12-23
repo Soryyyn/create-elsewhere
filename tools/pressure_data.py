@@ -21,7 +21,8 @@ TEXTS = {
         ('In the void', 'Takes _5 minutes_ divided by the pull, _30 seconds_ at the bottom. It may stay _10 minutes_ '
                         'divided by the pull, added up. Then it _implodes_ and is gone.'),
         ('When it creaks and hisses', 'It is about to implode. Out of the void it eases off within a minute.'),
-        ('Mined', 'Keeps its pull, so it can be carried home.')]),
+        ('Mined', 'Keeps its pull, so it can be carried home.'),
+        ('At its output', 'The only side that joins _lines, pumps and engines_, across from its gauge. A _Wrench_ turns it.')]),
     'atmospheric_engine': ('Air rushing into a vacuum slams its piston in, which turns the _shaft at its front_.', [
         ('With a holder at its back', 'A lung, a receiver or a condenser. Starts once it pulls _-1 atm_, then turns at '
                                       '_64 RPM_, as strong as the holder\'s gauge shows: _1024 SU_ an atm, _10240 SU_ at -10.'),

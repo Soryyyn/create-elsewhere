@@ -84,7 +84,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             pipes(end, LINE.east(), LINE.east(2));
             pump(end, LINE.east(3), Direction.EAST);
             pipes(end, LINE.east(4), LINE.east(5));
-            end.setBlockAndUpdate(LINE.east(6), PressureBlocks.VOID_LUNG.defaultBlockState());
+            lung(end, LINE.east(6), Direction.WEST);
             turn(end, LINE.east(3), -64);
         });
         context.waitTicks(5);
@@ -145,11 +145,35 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         // Assert
         int[] iced = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
         check(Arrays.equals(iced, new int[] {4, 4, 4}), "at 256 RPM they ice over: " + Arrays.toString(iced));
+
+        // Act
+        server.runOnServer(s -> {
+            lung(s.getLevel(Level.END), LINE.east(6)).drain(10);
+            face(s.getLevel(Level.END), LINE.east(6), Direction.UP);
+        });
+        context.waitTicks(25);
+        float away = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
+        context.waitTicks(20);
+        float still = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
+        List<BlockPos> joined = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east(5)).holders());
+        server.runOnServer(s -> face(s.getLevel(Level.END), LINE.east(6), Direction.WEST));
+        context.waitTicks(40);
+
+        // Assert
+        float again = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
+        check(still == away && joined.isEmpty(), "a lung whose output is turned away from its line gets no more within a second, and the line lets go of it: "
+            + away + ", " + still + ", " + joined);
+        check(again > still + 0.6F, "turned back, it fills again within a second: " + again);
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
     }
 
-    private static void face(ServerLevel level, BlockPos pump, Direction facing) {
-        level.setBlockAndUpdate(pump, level.getBlockState(pump).setValue(VacuumPumpBlock.FACING, facing));
+    /** Turns a pump, or a lung. */
+    private static void face(ServerLevel level, BlockPos at, Direction facing) {
+        level.setBlockAndUpdate(at, level.getBlockState(at).setValue(BlockStateProperties.FACING, facing));
+    }
+
+    private static void lung(ServerLevel level, BlockPos at, Direction output) {
+        level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
     }
 
     /** Two receivers, each with a pump of its own, into one line to a lung. */
@@ -166,7 +190,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             }
             for (int i = 0; i <= 4; i++)
                 pipes(end, SHARED.offset(4, 0, i));
-            end.setBlockAndUpdate(SHARED.offset(5, 0, 2), PressureBlocks.VOID_LUNG.defaultBlockState());
+            lung(end, SHARED.offset(5, 0, 2), Direction.WEST);
         });
 
         // Act

@@ -147,8 +147,8 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
     /** Lungs from empty to full, and a strained one. */
     private static void lungs(ServerLevel end, BlockPos top) {
         for (int i = 0; i <= 4; i++)
-            lung(end, top.offset(4 + i * 2, 0, -12), i * 2.5F, 0);
-        lung(end, top.offset(14, 0, -12), 10, 0.85F);
+            lung(end, top.offset(4 + i * 2, 0, -12), Direction.NORTH, i * 2.5F, 0);
+        lung(end, top.offset(14, 0, -12), Direction.NORTH, 10, 0.85F);
     }
 
     private static void receivers(ServerLevel end, BlockPos top) {
@@ -162,7 +162,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         pipes(end, at.east(), at.east(2));
         pump(end, at.east(3), -64);
         pipes(end, at.east(4), at.east(5));
-        end.setBlockAndUpdate(at.east(6), PressureBlocks.VOID_LUNG.defaultBlockState());
+        lung(end, at.east(6), Direction.WEST, 0, 0);
     }
 
     /** An engine on a full receiver, turning a shaft and a cog. */
@@ -173,7 +173,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
 
     /** An engine on a lung at -3 atm: strength 3 of 10, for a minute and a half. */
     private static void weakEngine(ServerLevel end, BlockPos at) {
-        lung(end, at, 3, 0);
+        lung(end, at, Direction.EAST, 3, 0);
         drive(end, at.east());
     }
 
@@ -208,7 +208,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
             end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z));
             end.setBlockAndUpdate(pulley.north(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
             ((CreativeMotorBlockEntity) end.getBlockEntity(pulley.north())).generatedSpeed.setValue(0);
-            end.setBlockAndUpdate(pulley.below(), PressureBlocks.VOID_LUNG.defaultBlockState());
+            lung(end, pulley.below(), Direction.EAST, 0, 0);
             if (end.getBlockEntity(pulley) instanceof CrystalRopeItem.Holder holder)
                 holder.create_elsewhere$rope(new ItemStack(rope));
         }
@@ -255,8 +255,8 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         return potion;
     }
 
-    private static void lung(ServerLevel end, BlockPos at, float pressure, float strain) {
-        end.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState());
+    private static void lung(ServerLevel end, BlockPos at, Direction output, float pressure, float strain) {
+        end.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
         ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
         carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressure);
         carried.set(ElsewhereDataComponents.LUNG_STRAIN, strain);

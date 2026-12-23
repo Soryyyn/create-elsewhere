@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 /** The needle of a holder's gauges: it swings after the pressure, and trembles the more the harder the holder pulls. */
 public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     public static final BehaviourType<Gauge> TYPE = new BehaviourType<>("gauge");
-    /** The needle on a small dial, and on a receiver's big one. */
+    /** The needle on a small dial, and on the big one of a receiver or a lung. */
     static final PartialModel NEEDLE = model("needle_8"), LONG_NEEDLE = model("needle_12"), DIAL = model("dial_12");
     /** Where the needle points at 0 atm and how far it turns an atm, clockwise from up, as tools/pressure_models.py paints the dials. */
     private static final float ZERO = -120, STEP = 24;
@@ -73,14 +73,17 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
             Gusts.creak(level, getPos(), -target, holder.size());
     }
 
+    /** How hard that holder's gauges show it pulls now, from 0 to 1 at the bottom of the void. */
+    static float pull(SmartBlockEntity holder, float partialTick) {
+        Gauge gauge = holder.getBehaviour(TYPE);
+        return gauge == null || Float.isNaN(gauge.now) ? 0 : Mth.lerp(partialTick, gauge.before, gauge.now) / Pressure.DEEPEST;
+    }
+
     /** Where the needle of that holder's gauges stands now, in radians clockwise from up. */
     static float needle(SmartBlockEntity holder, float partialTick) {
-        Gauge gauge = holder.getBehaviour(TYPE);
-        float atm = gauge == null || Float.isNaN(gauge.now) ? 0 : Mth.lerp(partialTick, gauge.before, gauge.now);
-        float time = AnimationTickHolder.getRenderTime(holder.getLevel());
-        float strained = atm / Pressure.DEEPEST;
-        float tremble = TREMBLES * strained * strained * strained * Mth.sin(time * 1.9F) * Mth.sin(time * 0.73F + 1);
-        return Mth.DEG_TO_RAD * (ZERO + STEP * atm + tremble);
+        float time = AnimationTickHolder.getRenderTime(holder.getLevel()), pull = pull(holder, partialTick);
+        float tremble = TREMBLES * pull * pull * pull * Mth.sin(time * 1.9F) * Mth.sin(time * 0.73F + 1);
+        return Mth.DEG_TO_RAD * (ZERO + STEP * Pressure.DEEPEST * pull + tremble);
     }
 
     /** A part of a gauge on the side so many quarter turns from north, on a block or tank whose middle and front are that far in. */

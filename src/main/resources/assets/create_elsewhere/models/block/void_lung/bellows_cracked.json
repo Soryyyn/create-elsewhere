@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/void_lung/bellows",
+  "textures": {
+    "all": "create_elsewhere:block/void_lung_cracked"
+  }
+}

@@ -20,7 +20,8 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.VOID_LUNG_ENTITY, lung -> new Gauge(lung, VoidLungBlock.ATM, true));
         BlockEntityBehaviour.addClient(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, EngineStroke::new);
         Gauge.init();
-        BlockEntityRendererRegistry.register(PressureBlocks.VOID_LUNG_ENTITY, context -> new GaugeRenderer<>(7, 1.5F));
+        BlockEntityRendererRegistry.register(PressureBlocks.VOID_LUNG_ENTITY, VoidLungRenderer::new);
+        VoidLungRenderer.init();
         AtmosphericEngineRig.init();
         VacuumLineModel.init();
         BlockEntityRendererRegistry.register(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, AtmosphericEngineRenderer::new);

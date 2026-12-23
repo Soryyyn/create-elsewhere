@@ -83,7 +83,7 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock {
             return true;
         if (neighbour.getBlock() instanceof VacuumPumpBlock)
             return neighbour.getValue(VacuumPumpBlock.FACING).getAxis() == side.getAxis();
-        return level.getBlockEntity(neighbourPos) instanceof PressureHolder;
+        return level.getBlockEntity(neighbourPos) instanceof PressureHolder holder && holder.opensAt(side.getOpposite());
     }
 
     private BlockState update(BlockState state, Direction preferred, @Nullable Direction ignore, BlockGetter level, BlockPos pos) {

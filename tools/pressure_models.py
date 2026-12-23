@@ -7,7 +7,7 @@ repainted) unless --force. Changing a box or a picture moves the sheet's picture
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the lung's bellows, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -235,25 +235,23 @@ def icicles():
 
 
 def cracked(pic, _frame):
-    """The lung's shell with cracks running in from its corners, and its gauge's glass broken from one spot."""
-    if (pic.w, pic.h) == SHELL:
-        for x, y in ((0, 5), (1, 4), (1, 3), (10, 1), (10, 2), (11, 3)):
+    """The lung's rims with cracks across them, its bellows torn open, and its gauge's glass broken from one spot."""
+    if (pic.w, pic.h) == RIM:
+        for x, y in ((4, 0), (5, 1), (5, 2), (6, 3), (11, 3), (11, 2), (12, 1)):
             pic.put(x, y, 0x08080A)
-        for x, y in ((0, 6), (1, 5), (11, 4)):
+        for x, y in ((4, 1), (6, 2), (12, 2)):
             pic.put(x, y, STEEL[6])
-    elif pic.rows == dial(8).rows:
-        for x, y in ((6, 1), (5, 2), (4, 3), (3, 2), (2, 2), (5, 4), (6, 5)):
+    elif (pic.w, pic.h) == FOLDS:
+        for x, y in ((3, 2), (4, 3), (4, 4), (5, 5), (5, 6), (6, 7), (10, 13), (9, 12), (9, 11), (10, 10), (10, 9), (11, 8)):
+            pic.put(x, y, 0x0E0A10)
+        for x, y in ((4, 2), (5, 4), (6, 6), (8, 12), (9, 10), (10, 8)):
+            pic.put(x, y, LEATHER[5])
+    elif (pic.w, pic.h) == (16, 16) and pic.rows[7][3:13] == dial(12).rows[5][1:11]:
+        for x, y in ((11, 3), (10, 4), (9, 5), (8, 5), (7, 6), (6, 5), (5, 5), (8, 7), (9, 8), (10, 8), (11, 9), (7, 8), (6, 9)):
             pic.put(x, y, 0x2A2A30)
-        for x, y in ((5, 3), (4, 2), (3, 3)):
+        for x, y in ((8, 6), (7, 7), (9, 7), (6, 6)):
             pic.put(x, y, 0xFFFFFF)
     return pic
-
-
-def shackle(model, y, wide=6, high=3):
-    """A lifting eye: one box with a painted hole."""
-    eye = Pic(wide, high, STEEL, 5, round=False).edge(STEEL).rect(2, 1, wide - 2, high, CLEAR)
-    edge = Pic(2, high, STEEL, 3, round=False)
-    return model.box((8 - wide / 2, y, 7), (8 + wide / 2, y + high, 9), None, Pic(wide, 2, STEEL, 6, round=False), north=eye, south=eye, east=edge, west=edge)
 
 
 def gauge(model, size, y, front):
@@ -274,7 +272,8 @@ def hand(size):
 
 
 NEEDLES = {8: 'needle_8', 12: 'needle_12'}
-SHELL = (12, 8)
+RIM, FOLDS = (16, 4), (14, 15)
+"""The pictures of the lung's plates and of its bellows, seen from the side."""
 
 
 def gauges():
@@ -296,20 +295,38 @@ def gauges():
     sheet.write()
 
 
-GAUGES = {'void_lung': (7, 1.5), 'condenser': (4, 0.5), 'vacuum_receiver': (8, 0), 'decompressor': (8.5, 0.5)}
+GAUGES = {'condenser': (4, 0.5), 'vacuum_receiver': (8, 0), 'decompressor': (8.5, 0.5)}
 """Where each machine's gauges are: their middle's height and how deep in from the block's side, as GaugeNeedles has it."""
 
 
 def lung():
+    """Two plates and the bellows between them, which the vacuum sucks in: its output on top, its one gauge below. The item
+    lies, so that its gauge shows in the inventory."""
     sheet = Sheet('void_lung')
+    under = Pic(*RIM, IRON, 5, round=False).edge().hoop(0, STEEL)
+    over = Pic(*RIM, IRON, 5, round=False).edge().hoop(2, STEEL)
+    for pic, y in ((under, 2), (over, 0)):
+        pic.bolt(1, y, STEEL).bolt(14, y, STEEL)
+    hollow = lid(16, STEEL, panel=0).rect(2, 2, 14, 14, HOLE)
     out = sheet.model('body')
-    out.square(1, 0, 3, trim(14, 3, STEEL), lid(14, STEEL, panel=0), lid(14, STEEL))
-    out.square(2, 3, 11, Pic(*SHELL, IRON, 6), lid(12, panel=0))
-    out.square(4, 11, 13, Pic(8, 2, IRON, 6).hoop(0), lid(8))
-    gauge(shackle(out, 13), 8, *GAUGES['void_lung'])
-    sheet.write(cracked=(cracked, 1, ['body']))
-    variants('void_lung', {'strained=false': ('body', {}), 'strained=true': ('body_cracked', {})})
-    item('void_lung', 'void_lung/body', 'pressure_gauge/rest_void_lung')
+    out.square(0, 0, 4, under, hollow, lid(16, panel=0).paste(dial(12), 2, 2))
+    out.square(0, 12, 16, over, lid(16, panel=0).paste(mouth(10, 4, STEEL), 3, 3), hollow)
+    folds = Pic(*FOLDS, LEATHER, 3, round=False)
+    for y in range(folds.h):
+        for x in range(folds.w):
+            folds.tone(x, y, (2, 0, -2)[y % 3] - (x in (0, 13)) + (x in (3, 4)) * (y % 3 == 0))
+    bellows = sheet.model('bellows').square(1, 0.5, 15.5, folds)
+    pic, low, high = hand(12)
+    whole = sheet.model('item')
+    whole.elements += out.elements + bellows.elements
+    whole.box((low[0], low[2], low[1]), (high[0], high[2], high[1]), turn=-120, middle=(8, 0, 8), down=pic)
+    sheet.write(cracked=(cracked, 1, ['body', 'bellows']))
+    path = os.path.join(ASSETS, 'models/block/void_lung/item.json')
+    lying = json.load(open(path))
+    write('models/block/void_lung/item.json', {**lying, 'elements': [facing(element, 'south') for element in lying['elements']]})
+    variants('void_lung', {f'facing={side},strained={"true" if strained else "false"}': ('body_cracked' if strained else 'body', turn)
+                           for side, turn in UPRIGHT.items() for strained in (False, True)})
+    item('void_lung', 'void_lung/item')
 
 
 def blend(ramp, value):
