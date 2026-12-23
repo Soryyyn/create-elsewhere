@@ -174,7 +174,8 @@ def crystals():
     save('item/littorite_cluster', shaded(void_drawings.LITTORITE_CLUSTER, CRYSTALS['littorite'])[::-1])
     save('item/littorite_dust', mapped(vanilla('glowstone_dust', 'item'), LITTORITE))
     for name, shades in ROPES.items():
-        save('item/%s_rope' % name, shaded(void_drawings.ROPE, shades))
+        reel = dict(zip('0123', (HULL[0], HULL[3], HULL[6], HULL[7])))
+        save('item/%s_rope' % name, drawn(getattr(void_drawings, name.upper() + '_ROPE'), {**dict(zip('abcdefg', shades)), **reel}))
 
 
 def main():
