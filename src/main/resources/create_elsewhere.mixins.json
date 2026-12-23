@@ -29,7 +29,6 @@
     "EntityStepFrostMixin",
     "ProjectileDriftMixin",
     "PulleyBlockEntityRopeMixin",
-    "PulleyBlockEntitySwingMixin",
     "ServerLevelDriftMixin",
     "ServerPlayerDriftMixin",
     "TheEndBiomeSourceDepthsMixin",

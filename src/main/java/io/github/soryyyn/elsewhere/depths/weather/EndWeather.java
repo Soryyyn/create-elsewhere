@@ -185,14 +185,6 @@ public record EndWeather(Kind kind, long from, long until, int seed) {
         return wind(level, partialTicks, gust(level, at, partialTicks));
     }
 
-    /** The wind for something heavy on a rope, which follows a gust slowly. */
-    public static Vec3 slowWind(Level level, Vec3 at) {
-        float gust = 0;
-        for (int before = 0; before <= 32; before += 4)
-            gust += gust(level, at, -before) / 9;
-        return wind(level, 0, gust);
-    }
-
     private static Vec3 wind(Level level, float partialTicks, float gust) {
         float strength = strength(level, Kind.PRESSURE_WIND, partialTicks);
         if (strength == 0)

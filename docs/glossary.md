@@ -27,7 +27,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Mooring Iron     | What the great chains are made of that hang from the islands.                                                                                                                          |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
-| Pressure Wind    | A weather of the End: gusts that throw who does not crouch, and make gondolas swing.                                                                                                   |
+| Pressure Wind    | A weather of the End: gusts that throw who does not crouch.                                                                                                                            |
 | Sampling Syringe | Takes samples from mobs, 30 of one kind, to set a Cloning Chamber's mob.                                                                                                               |
 | Tidestone        | The stone of the Event Horizon, nearly black: Driftstone that the black hole pulled long.                                                                                              |
 | Umbrite          | The crystal of the Lightless, apricot. It fills split rocks, and the lamps of the Lost Rigs burn with it.                                                                              |

@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.depths.weather;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import io.github.soryyyn.elsewhere.depths.Crystal;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.Swing;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -163,8 +162,6 @@ public class Comet extends Entity {
                     return;
                 }
             }
-            if (passes && from.y >= target().y && to.y < target().y)
-                Swing.shake(level, target().y, 0.45f * hard());
             if (passes ? to.y < level.getMinY() + 4 : to.y < target().y) {
                 end(level, to);
                 return;
@@ -223,8 +220,6 @@ public class Comet extends Entity {
             near.syncVelocity = true;
         }
         leaveDust(level, at);
-        if (!ground)
-            Swing.shake(level, at.y, hard());
         discard();
     }
 
