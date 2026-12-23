@@ -43,6 +43,11 @@ CRYSTALS = {'littorite': ramp(0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 
             'pelagite': ramp(0x1B3F86, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
             'umbrite': ramp(0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF),
             'hadalite': ramp(0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4)}
+# a wall of them is seen by the hundred, so the blocks keep closer shades than the single crystals
+CRYSTAL_WALLS = {'littorite': ramp(0x74659E, 0x8A7CB9, 0xA597D0, 0xBBB0E0, 0xCCC3EA),
+                 'pelagite': ramp(0x2559A0, 0x2C71BF, 0x3A8FD6, 0x56ADE2, 0x79C4EC, 0x9BD4F0),
+                 'umbrite': ramp(0x94412C, 0xB8502E, 0xDA6B33, 0xEE8A3E, 0xF5A751, 0xFAC072),
+                 'hadalite': ramp(0x0E5552, 0x116E62, 0x1C8F70, 0x32B67F, 0x5BD093, 0x89DAA9)}
 CLEAR = (0, 0, 0, 0)
 
 args = None
@@ -167,7 +172,8 @@ def blocks():
 def crystals():
     """The clusters, blocks and shards of crystal, what Littorite and Pelagite are mined as, and the ropes made of crystal."""
     for name, shades in CRYSTALS.items():
-        for part in ('block', 'cluster', 'cluster_2'):
+        save('block/%s_block' % name, shaded(getattr(void_drawings, name.upper() + '_BLOCK'), CRYSTAL_WALLS[name]))
+        for part in ('cluster', 'cluster_2'):
             save('block/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
         for part in ('shard', 'dust'):
             save('item/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
