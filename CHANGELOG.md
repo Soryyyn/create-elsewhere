@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.21.1 - 2026-12-23
+
+**Vacuum Pumps that always pump the way they point**
+
+**Before you update.** If you turned a Vacuum Pump round to make it work, turn it back with a wrench.
+
+- **Vacuum Pumps** push to their front whichever way their cog turns, like Create's pumps. Before, every second one in a row of meshed pumps pushed back into its Condenser, and the pressure stayed there.
+  - A pump shares evenly between several machines on one line, and pumps in a row pass pressure on.
+  - Placed at a machine, pumps and Atmospheric Engines face the way that works. Sneak to turn that off.
+- **Condensers** stop cooking when they are full, so no potion is wasted. Goggles say when one is full of empty bottles.
+- An **Atmospheric Engine** on a Crystallization Chamber no longer starts and stops all the time. It stays still there.
+- Large **Vacuum Receivers** no longer lose small amounts of pressure.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.21.0 - 2026-12-23
 
 **Pressure machines that slam, and an emptier void**
