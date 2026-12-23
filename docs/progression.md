@@ -38,6 +38,9 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
+- **The rig** ends the trips with lungs. A Foot Valve, made with Hadalite, hangs at the end of a vacuum line, and a gondola lays the line and
+  puts on its collars. One valve at the bottom keeps ten engines at full strength. Collars take 4 shards each, a string to the bottom
+  about 32 collars: 8 Littorite, 12 Pelagite and 12 Umbrite.
 
 ## The Decompressor
 

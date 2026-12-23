@@ -2,14 +2,17 @@ package io.github.soryyyn.elsewhere.depths;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** How far a contraption on a Rope Pulley swings under the End. Server and client work it out alike from the time, so nothing is sent. */
@@ -69,6 +72,14 @@ public final class Swing {
         double there = Math.sin(time / THERE), across = Math.sin(time / ACROSS + 1.3);
         return new Vec3(calm * there + knocked * Math.sin(time / 3.4) + blown * (wind.x * (0.75 + 0.4 * there) - wind.z * 0.3 * across), 0,
             0.7 * calm * across + knocked * Math.sin(time / 4.3) + blown * (wind.z * (0.75 + 0.4 * there) + wind.x * 0.3 * across));
+    }
+
+    /** Whether it runs along a vacuum line, which holds it. Deployers that lay the line reach 2 blocks. */
+    public static boolean isGuided(Level level, AABB hangs) {
+        for (BlockPos pos : BlockPos.betweenClosed(hangs.inflate(2, 0, 2)))
+            if (level.getBlockState(pos).is(PressureBlocks.VACUUM_LINE))
+                return true;
+        return false;
     }
 
     /** Degrees it tips when it is so far off the middle. */

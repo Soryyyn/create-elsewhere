@@ -169,7 +169,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
 - **Abyssal Glue** holds the rest. It glues like Super Glue and shows in violet. A Spout makes it from Super Glue and 250 mB of
   Unstable Matter. It is Create's glue with a mark on it (`AbyssalGlue`), and a contraption remembers which blocks were in it.
 - **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
-  Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
+  Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down, and
+  next to a vacuum line (up to 2 blocks away), which guides it.
 - **Nothing lives there** for now. The jellyfish, rays, shoals and the False Light are archived on the branch `archive/creatures`.
 
 ## The weather of the End
@@ -195,7 +196,7 @@ something of its own in the open air, on the islands and down in the void alike.
   for the last 3 seconds it no longer follows them. Who stays loses about half the hearts and is thrown. It
   breaks no blocks, and every roof holds, but the view shakes and dust falls from the ceiling (`Impacts`).
   Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment and make what hangs there
-  swing. Some hit it: that hurts who is on it and breaks nothing.
+  swing. Some hit it: that hurts who is on it and breaks nothing. One that hits a vacuum line there knocks a collar off it.
 - **Pressure Wind.** One can walk in it, until a gust comes, 11 to 21 seconds after the one before, at no steady beat, and now
   and then one stays away for half a minute. Gusts move over the land at 12 blocks a second
   (`EndWeather.front`), and a low line of dust comes closer with them. Over 5 seconds a dark haze closes in, to 55 blocks
@@ -282,9 +283,28 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
-  pressure.
+  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a collar.
+- **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
+  - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
+    of it the void empties again, as fast as it does a lung there: 20 atm a minute at the bottom, which is what ten Atmospheric
+    Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
+    holds nothing. Mined or moved to another depth, it starts from nothing.
+  - **Collars** (`Collar`). A line in the void needs one every 16 pieces. A Littorite Collar holds down to y -128, a Pelagite one to
+    -320 and an Umbrite one to -512; deeper it does not go on. It goes round a line by hand or by a Deployer, a wrench takes it
+    off, and a mined line drops it. A Deployer only puts one on where no other is within 15 pieces, so one on a gondola spaces
+    them by itself.
+  - **Without a collar** (`Stretch`). A collar holds its piece, and so does a machine or an open end, and the edge of the void at y 0.
+    Where two of those are more than 16 apart, the piece furthest from them creaks for 20 seconds, louder and higher, and
+    then caves in and is gone. What is left hangs on, and caves in further only where it is still too long. So a line up to 16 long needs none.
+  - **Reach.** A line carries pressure through 64 pieces, and each collar on it lets it go on for 64 more, at home too. A
+    line that hangs straight down is in one chunk, and nothing about it loads chunks.
+  - **Building it.** Deployers on a Rope Pulley's gondola lay the line and put the collars on as it goes down, and a Foot Valve
+    that rides below the line ends up under its last piece. The line guides the gondola, so it doesn't swing and the Deployers
+    don't miss. All of it withstands the void's pressure.
+  - **Comets** that hit a line in the void knock off the nearest collar within 16 pieces, which drops.
+  - A collar is a steel band with four shards that stand out like a crown, and glows; the Foot Valve a steel strainer with a Hadalite Shard in it.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, more with collars: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
   source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
@@ -323,7 +343,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   End a rope changes nothing. Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Charge: a Pelagite Shard used on a
   Void Lung. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron.
+  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. Foot Valve: a Hadalite Shard with a Vacuum Line over it
+  and 3 Driftsilver Ingots round it. Collar: 4 shards of its crystal round an Iron Sheet.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works

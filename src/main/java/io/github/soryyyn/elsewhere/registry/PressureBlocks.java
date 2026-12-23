@@ -8,6 +8,10 @@ import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.ChargeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.ChargeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Collar;
+import io.github.soryyyn.elsewhere.depths.pressure.CollarItem;
+import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
@@ -45,7 +49,12 @@ public final class PressureBlocks {
     public static final AtmosphericEngineBlock ATMOSPHERIC_ENGINE = block("atmospheric_engine", AtmosphericEngineBlock::new,
         metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
-        metal().strength(1.5F, 6).noOcclusion().forceSolidOn());
+        metal().strength(1.5F, 6).noOcclusion().forceSolidOn()
+            .lightLevel(state -> state.getValue(VacuumLineBlock.COLLAR) == Collar.NONE ? 0 : 9));
+    /** Each holds a vacuum line down to the bottom of the next layer of the void. */
+    public static final CollarItem LITTORITE_COLLAR = collar(Collar.LITTORITE), PELAGITE_COLLAR = collar(Collar.PELAGITE),
+        UMBRITE_COLLAR = collar(Collar.UMBRITE);
+    public static final FootValveBlock FOOT_VALVE = block("foot_valve", FootValveBlock::new, metal().noOcclusion().lightLevel(state -> 6));
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumReceiverBlock VACUUM_RECEIVER = block("vacuum_receiver", VacuumReceiverBlock::new,
         metal().noOcclusion());
@@ -60,6 +69,8 @@ public final class PressureBlocks {
         entity("vacuum_pump", VacuumPumpBlockEntity::new, VACUUM_PUMP);
     public static final BlockEntityType<VacuumLineBlockEntity> VACUUM_LINE_ENTITY =
         entity("vacuum_line", VacuumLineBlockEntity::new, VACUUM_LINE);
+    public static final BlockEntityType<FootValveBlockEntity> FOOT_VALVE_ENTITY =
+        entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
     public static final BlockEntityType<VacuumReceiverBlockEntity> VACUUM_RECEIVER_ENTITY =
         entity("vacuum_receiver", VacuumReceiverBlockEntity::new, VACUUM_RECEIVER);
 
@@ -84,6 +95,12 @@ public final class PressureBlocks {
         T block = ElsewhereBlocks.register(name, factory, properties);
         ITEMS.add(ElsewhereItems.registerBlock(name, block));
         return block;
+    }
+
+    private static CollarItem collar(Collar collar) {
+        CollarItem item = ElsewhereItems.register(collar.getSerializedName() + "_collar", properties -> new CollarItem(properties, collar));
+        ITEMS.add(item);
+        return item;
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> entity(String name, FabricBlockEntityTypeBuilder.Factory<T> factory, Block block) {

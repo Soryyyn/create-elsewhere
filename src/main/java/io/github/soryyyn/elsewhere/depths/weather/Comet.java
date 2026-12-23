@@ -4,8 +4,11 @@ import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import io.github.soryyyn.elsewhere.depths.Crystal;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.Swing;
+import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
+import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -143,7 +146,14 @@ public class Comet extends Entity {
             Vec3 from = position(), to = from.add(getDeltaMovement());
             BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (hit.getType() != HitResult.Type.MISS) {
+                LineRun.knock(level, hit.getBlockPos());
                 strike(level, hit.getLocation(), true);
+                return;
+            }
+            BlockPos line = grazed(level, from, to);
+            if (line != null) {
+                LineRun.knock(level, line);
+                strike(level, Vec3.atCenterOf(line), false);
                 return;
             }
             for (AbstractContraptionEntity contraption : level.getEntitiesOfClass(AbstractContraptionEntity.class, new AABB(from, to).inflate(size()))) {
@@ -165,6 +175,17 @@ public class Comet extends Entity {
         setPos(position().add(getDeltaMovement()));
     }
 
+    /** A line in the void is thin, and the middle of a large comet may pass beside it. */
+    private @Nullable BlockPos grazed(ServerLevel level, Vec3 from, Vec3 to) {
+        double half = size() / 2 - 0.3;
+        if (half < 0.3 || !Pressure.inVoid(level, from.y))
+            return null;
+        for (BlockPos pos : BlockPos.betweenClosed(new AABB(from, to).inflate(half)))
+            if (level.getBlockState(pos).is(PressureBlocks.VACUUM_LINE))
+                return pos.immutable();
+        return null;
+    }
+
     /** High up nobody sees that it moves along with whom it is meant for. */
     private void follow(ServerLevel level, ServerPlayer prey) {
         if (prey.isRemoved() || prey.level() != level || prey.isSpectator())
@@ -183,7 +204,7 @@ public class Comet extends Entity {
         setPos(position().add(now.subtract(before)));
     }
 
-    /** It bursts, and hurts who is near and can be seen from there. It takes nobody's blocks, and throws nobody off a contraption. */
+    /** It bursts, and hurts who is near and can be seen from there. It takes nobody's blocks, only a collar off a vacuum line, and throws nobody off a contraption. */
     private void strike(ServerLevel level, Vec3 at, boolean ground) {
         level.broadcastEntityEvent(this, STRIKES);
         level.playSound(null, at.x, at.y, at.z, ElsewhereSounds.COMET_STRIKE, SoundSource.WEATHER, 4 + 2 * size(), pitch());

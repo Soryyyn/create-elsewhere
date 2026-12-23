@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CSC",
+    " C "
+  ],
+  "key": {
+    "C": "create_elsewhere:littorite_shard",
+    "S": "create:iron_sheet"
+  },
+  "result": {
+    "id": "create_elsewhere:littorite_collar",
+    "count": 1
+  }
+}

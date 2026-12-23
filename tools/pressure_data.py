@@ -9,7 +9,8 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'charge': 'Charge', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
+    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve'}
+COLLARS = {'littorite': ('the Shallows', -128), 'pelagite': ('the Lightless', -320), 'umbrite': ('the void', -512)}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
@@ -35,6 +36,7 @@ TEXTS = {
                            'its pull goes.')]),
     'vacuum_line': ('Carries _negative pressure_ between lungs, receivers, condensers, pumps, Crystallization Chambers and Decompressors. Nothing else: no fluid, no items.', [
         ('While a pump pumps through it', 'Frosts over.'),
+        ('In the void', 'Needs a _collar_ every _16 blocks_. Without one it creaks, and _caves in_ where it is furthest from one.'),
         ('Next to a Create pipe', 'Does not join it.')]),
     'vacuum_pump': ('Moves _negative pressure_ through vacuum lines, from its back to its front.', [
         ('When turned', 'Empties _a lung at -10 atm_ in a minute at 64 RPM, faster the faster it turns. It pumps to its front whichever way it turns.'),
@@ -57,10 +59,16 @@ TEXTS = {
         ('Two blocks above a Basin', 'Its hood slams down on the Basin, pulls, and lets go. It needs no shaft.'),
         ('Joined by a Vacuum Line', 'A pump keeps it at _-10 atm_, from lungs that hung at the _bottom of the void_. It never pulls by itself.'),
         ('Each pearl', 'Becomes _100 mB_ of Unstable Matter in _5 seconds_, using up a lung\'s _1 atm_.')]),
+    'foot_valve': ('The lower end of a Vacuum Line in the void. It _pulls as hard as the void_ where it hangs, and _never wears out_.', [
+        ('In the void', 'Gives _20 atm_ a minute at the bottom, enough for _ten_ Atmospheric Engines at full strength. '
+                        'Less further up.'),
+        ('Out of the void', 'Holds nothing.')]),
 }
 LANG = {
     'goggles.pressure': 'Pressure: %s atm',
     'goggles.void_lung.strain': 'Strained: %s%%',
+    'goggles.vacuum_line.depth': 'Down to y %s',
+    'goggles.vacuum_line.weak': 'Needs a collar at y %s',
     'goggles.charge.reach': 'Reach: %s blocks',
     'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
     'goggles.condenser.cooking': 'Cooking: %s%%',
@@ -111,6 +119,10 @@ def recipes():
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
+    shaped('foot_valve', [' V ', 'DHD', ' D '], {
+        'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard'})
+    for name in COLLARS:
+        shaped(f'{name}_collar', [' C ', 'CSC', ' C '], {'C': f'{ID}:{name}_shard', 'S': sheet})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
@@ -120,9 +132,14 @@ def loot(name):
     entry = {'type': 'minecraft:item', 'name': f'{ID}:{name}'}
     if name in KEEPS:
         entry['modifier'] = {'type': 'minecraft:copy_components', 'source': 'block_entity', 'include': KEEPS[name]}
+    pools = [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry]}]
+    if name == 'vacuum_line':
+        pools += [{'rolls': 1, 'bonus_rolls': 0,
+                   'condition': {'type': 'minecraft:match_block', 'blocks': f'{ID}:{name}', 'state': {'collar': collar}},
+                   'entries': [{'type': 'minecraft:item', 'name': f'{ID}:{collar}_collar'}]} for collar in COLLARS]
     write(f'data/{ID}/loot_table/blocks/{name}.json', {
         'type': 'minecraft:block',
-        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry]}],
+        'pools': pools,
         'random_sequence': f'{ID}:blocks/{name}'})
 
 
@@ -136,6 +153,16 @@ def lang():
         words[key + 'summary'] = summary
         for i, (condition, behaviour) in enumerate(rest, 1):
             words[f'{key}condition{i}'], words[f'{key}behaviour{i}'] = condition, behaviour
+    for name, (layer, floor) in COLLARS.items():
+        key = f'item.{ID}.{name}_collar'
+        words.update({key: f'{name.title()} Collar', f'{key}.tooltip.summary':
+                      f'Holds a _Vacuum Line_ against the pressure of the void, down to the bottom of _{layer}_, y {floor}.',
+                      f'{key}.tooltip.condition1': 'Used on a Vacuum Line',
+                      f'{key}.tooltip.behaviour1': 'Goes round it. A line in the void needs one every _16 blocks_. A _Wrench_ takes it off.',
+                      f'{key}.tooltip.condition2': 'Used by a Deployer',
+                      f'{key}.tooltip.behaviour2': 'Goes on only where the line _needs one_.',
+                      f'{key}.tooltip.condition3': 'On any Vacuum Line',
+                      f'{key}.tooltip.behaviour3': 'Lets pressure go _64 blocks_ further.'})
     words.update({f'{ID}.{key}': text for key, text in LANG.items()})
     words.update({
         f'entity.{ID}.rubble': 'Rubble', f'death.attack.{ID}.charge': '%1$s was pulled into a Charge',

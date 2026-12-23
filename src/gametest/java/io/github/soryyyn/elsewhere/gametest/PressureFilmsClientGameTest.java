@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
@@ -39,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -55,6 +57,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), CHARGE = station(10);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -76,6 +79,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("receiver", PressureFilmsClientGameTest::receiver);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("charge", PressureFilmsClientGameTest::charge);
+        films.put("rig", PressureFilmsClientGameTest::rig);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -200,6 +204,31 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             if (tick == 15)
                 level.setBlockAndUpdate(CHARGE.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
         });
+    }
+
+    /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */
+    private static void rig(ClientGameTestContext context, TestServerContext server) {
+        for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900"))
+            server.runCommand(command);
+        server.runOnServer(s -> beside(s.getLevel(Level.END), RIG.getY() - 2));
+        context.waitTicks(100);
+        server.runOnServer(s -> RigClientGameTest.gondola(s.getLevel(Level.END), RIG));
+        context.waitTicks(20);
+        server.runOnServer(s -> ((CreativeMotorBlockEntity) s.getLevel(Level.END).getBlockEntity(RIG.west())).generatedSpeed.setValue(64));
+        while (server.computeOnServer(s -> hangs(s.getLevel(Level.END))) > -38)
+            context.waitTicks(1);
+        film(context, server, "rig", 240, (level, tick) -> {
+            ServerLevel end = level.getServer().getLevel(Level.END);
+            beside(end, hangs(end) + 1);
+        });
+    }
+
+    private static double hangs(ServerLevel end) {
+        return RIG.getY() - ((PulleyBlockEntity) end.getBlockEntity(RIG)).offset;
+    }
+
+    private static void beside(ServerLevel end, double y) {
+        end.getServer().getPlayerList().getPlayers().getFirst().teleportTo(end, RIG.getX() + 5.5, y, RIG.getZ() + 9.5, Set.of(), 158, 14, true);
     }
 
     /** Two high, its crystal growing 20 times as fast as it does. */

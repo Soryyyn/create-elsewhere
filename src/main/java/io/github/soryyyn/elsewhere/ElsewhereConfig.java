@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere;
 
 /**
- * Numbers of the Cloning Chamber, the Block of Unstable Matter and the Charge. Fixed for now; meant to become a server config.
+ * Numbers of the Cloning Chamber, the Block of Unstable Matter, the Charge and the rig. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
@@ -21,6 +21,12 @@ public final class ElsewhereConfig {
 
     /** What a Charge hurts who is right at it, for each atm it pulls. */
     public static final float CHARGE_DAMAGE_AN_ATM = 2.5F;
+
+    /** A vacuum line in the void needs a collar every so many pieces. */
+    public static final int COLLARS_APART = 16;
+
+    /** How long a piece of vacuum line creaks before the void caves it in. */
+    public static final int LINE_CREAK_TICKS = 400;
 
     private ElsewhereConfig() {
     }

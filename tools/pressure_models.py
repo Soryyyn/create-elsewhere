@@ -313,9 +313,12 @@ def lung():
 
 
 PELAGITE = [0x1F3F8F, 0x2461B7, 0x3B8AD9, 0x62B4EA, 0x97DFF7, 0xC9F6FC, 0xFFFFFF]
+HADALITE = [0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4]
+COLLARS = {'littorite': [0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 0xF1EEFF, 0xFFFFFF], 'pelagite': PELAGITE,
+           'umbrite': [0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF]}
 
 
-def shard(w, h):
+def shard(w, h, ramp=PELAGITE):
     """A crystal that stands: a point at the top, lit on the left, dark at its foot."""
     out = Pic(w, h)
     for y in range(h):
@@ -323,8 +326,8 @@ def shard(w, h):
         for x in range(cut, w - cut):
             at = x / (w - 1)
             shade = 5 if y == 0 or y == cut and x < w - 1 - cut else 4 if at < 0.3 else 3 if at < 0.55 else 2 if at < 0.8 else 1
-            out.put(x, y, PELAGITE[max(0, shade - (y > h * 0.7))])
-    return out.put(w // 2 - 1, 0, PELAGITE[6])
+            out.put(x, y, ramp[max(0, shade - (y > h * 0.7))])
+    return out.put(w // 2 - 1, 0, ramp[6])
 
 
 def charge():
@@ -602,8 +605,54 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
+    lies = {side: 'false' for side in ('up', 'down')}
+    for name in COLLARS:
+        for when, turn in (({'OR': [{'up': 'true'}, {'down': 'true'}]}, {}),
+                           ({'AND': [lies, {'OR': [{'north': 'true'}, {'south': 'true'}]}]}, UPRIGHT['north']),
+                           ({**lies, 'north': 'false', 'south': 'false'}, UPRIGHT['east'])):
+            parts.append({'when': {'AND': [when, {'collar': name}]}, 'apply': {'model': f'{ID}:block/{name}_collar/ring', **turn}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
+
+
+def collars():
+    """A steel band round a line, with a shard of its crystal standing out on each side like a crown."""
+    for name, ramp in COLLARS.items():
+        sheet = Sheet(f'{name}_collar')
+        out = sheet.model('ring')
+        out.square(3, 5, 9, trim(10, 4, STEEL, bolts=8), lid(10, STEEL, bolts=False, panel=2), lid(10, STEEL, bolts=False, panel=2))
+        point = Model()
+        point.pictures = out.pictures
+        pic = shard(5, 8, ramp)
+        point.box((5.5, 6, 2.6), (10.5, 14, 2.6), turn=22.5, axis='x', middle=(8, 6, 2.6), north=pic, south=pic.mirrored())
+        out.elements += [turned(point.elements[0], quarter) for quarter in range(4)]
+        sheet.write()
+        item(f'{name}_collar', f'{name}_collar/ring')
+
+
+def foot_valve():
+    """A Hadalite Shard that hangs in a steel strainer, point down, under the flange that the line ends in."""
+    sheet = Sheet('foot_valve')
+    out = sheet.model('body')
+    out.square(3, 13, 16, trim(10, 3, STEEL, bolts=4), mouth(10, 4, STEEL), lid(10, STEEL, panel=2))
+    bars = Pic(12, 9)
+    for x in (0, 1, 5, 6, 10, 11):
+        for y in range(9):
+            bars.tone(x, y, (2, -1)[x in (1, 6, 11)], STEEL, 4)
+    for x in range(12):
+        bars.tone(x, 0, 2, STEEL, 4).tone(x, 4, 1, STEEL, 4).tone(x, 8, -1, STEEL, 4)
+    cage = Model()
+    cage.pictures = out.pictures
+    cage.box((2, 4, 2), (14, 13, 2), north=bars, south=bars.mirrored())
+    out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
+    out.square(2, 2, 4, trim(12, 2, STEEL), lid(12, STEEL, bolts=False, panel=0), lid(12, STEEL, panel=3))
+    crystal = shard(6, 9, HADALITE)
+    crystal.rows.reverse()
+    out.box((5, 4, 8), (11, 13, 8), turn=45, middle=(8, 8, 8), north=crystal, south=crystal.mirrored())
+    out.box((8, 4, 5), (8, 13, 11), turn=45, middle=(8, 8, 8), east=crystal, west=crystal.mirrored())
+    sheet.write()
+    variants('foot_valve', {'': ('body', {})})
+    item('foot_valve', 'foot_valve/body')
 
 
 def engine():
@@ -674,5 +723,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, charge, condenser, chamber, receiver, icicles, pump, line, engine, decompressor):
+    for make in (gauges, lung, charge, condenser, chamber, receiver, icicles, pump, line, collars, foot_valve, engine, decompressor):
         make()

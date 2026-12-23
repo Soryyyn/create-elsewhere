@@ -1067,6 +1067,225 @@
       "apply": {
         "model": "create_elsewhere:block/vacuum_line/joint_frost_4"
       }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "collar": "littorite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/littorite_collar/ring"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "up": "false",
+                "down": "false"
+              },
+              {
+                "OR": [
+                  {
+                    "north": "true"
+                  },
+                  {
+                    "south": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "collar": "littorite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/littorite_collar/ring",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false",
+            "down": "false",
+            "north": "false",
+            "south": "false"
+          },
+          {
+            "collar": "littorite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/littorite_collar/ring",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "collar": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_collar/ring"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "up": "false",
+                "down": "false"
+              },
+              {
+                "OR": [
+                  {
+                    "north": "true"
+                  },
+                  {
+                    "south": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "collar": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_collar/ring",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false",
+            "down": "false",
+            "north": "false",
+            "south": "false"
+          },
+          {
+            "collar": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_collar/ring",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "collar": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_collar/ring"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "AND": [
+              {
+                "up": "false",
+                "down": "false"
+              },
+              {
+                "OR": [
+                  {
+                    "north": "true"
+                  },
+                  {
+                    "south": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "collar": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_collar/ring",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "false",
+            "down": "false",
+            "north": "false",
+            "south": "false"
+          },
+          {
+            "collar": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_collar/ring",
+        "x": 90,
+        "y": 90
+      }
     }
   ]
 }
