@@ -168,6 +168,13 @@ def pillar(name):
     item(name, BLOCK + name)
 
 
+def turned(name, twin, parent, textures, first, **others):
+    """A second look and half turns, as vanilla does with its stone and deepslate, so that a wall does not repeat."""
+    model(name + twin, {'parent': 'minecraft:block/' + parent, 'textures': textures})
+    mixed = [{'model': BLOCK + name + suffix, **({'y': y} if y else {})} for y in (0, 180) for suffix in ('', twin)]
+    state(name, {'variants': {first: mixed, **others}})
+
+
 def cluster(name):
     # full light (15) flattens the pale crystals to white in the dark, 11 still glows and keeps their two sides apart
     planes = crossed('#cross', light_emission=11)
@@ -395,8 +402,15 @@ def main():
                         ('littorite_block', 12)):
         glowing(name, light)
     ore('driftsilver_ore')
+    turned('driftstone', '_mirrored', 'cube_mirrored_all', {'all': BLOCK + 'driftstone'}, '')
     for name in ('dark_driftstone', 'tidestone', 'plumbwood_log'):
         pillar(name)
+    # mirrored strands meet in diamonds, so Tidestone has a second drawing instead
+    for name, twin, parent, side in (('dark_driftstone', '_mirrored', 'cube_column_mirrored', 'dark_driftstone'),
+                                     ('tidestone', '_other', 'cube_column', 'tidestone_other')):
+        lying = BLOCK + name + '_horizontal'
+        turned(name, twin, parent, {'end': BLOCK + name + '_top', 'side': BLOCK + side}, 'axis=y',
+               **{'axis=x': {'model': lying, 'x': 90, 'y': 90}, 'axis=z': {'model': lying, 'x': 90}})
     for name in ('umbrite_cluster', 'hadalite_cluster', 'pelagite_cluster', 'littorite_cluster'):
         cluster(name)
     flat_item('littorite_cluster', ID + ':item/littorite_cluster')

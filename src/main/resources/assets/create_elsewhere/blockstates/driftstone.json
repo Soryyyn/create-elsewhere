@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "create_elsewhere:block/driftstone"
-    }
+    "": [
+      {
+        "model": "create_elsewhere:block/driftstone"
+      },
+      {
+        "model": "create_elsewhere:block/driftstone_mirrored"
+      },
+      {
+        "model": "create_elsewhere:block/driftstone",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/driftstone_mirrored",
+        "y": 180
+      }
+    ]
   }
 }
