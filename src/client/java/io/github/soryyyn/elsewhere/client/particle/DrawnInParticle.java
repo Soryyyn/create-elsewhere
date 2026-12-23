@@ -31,7 +31,8 @@ public class DrawnInParticle extends SingleQuadParticle {
         from = (float) Mth.atan2(za, xa);
         whirls = 2.6F + random.nextFloat() * 0.2F;
         lifetime = (int) (7 + 6 * Math.sqrt(far * far + high * high));
-        quadSize = 0.018F + random.nextFloat() * 0.016F;
+        float large = random.nextFloat();
+        quadSize = 0.012F + large * large * large * 0.06F;
         float bright = 0.8F + random.nextFloat() * 0.2F;
         setColor(colour.getRed() * bright, colour.getGreen() * bright, colour.getBlue() * bright);
     }

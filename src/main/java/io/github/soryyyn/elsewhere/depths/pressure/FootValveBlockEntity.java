@@ -23,7 +23,7 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
     private static final int SENDS = 10;
     /** Degrees a tick that the cube turns when it pulls as much as at the bottom, and how fast it gets there. */
     private static final float TURNS = 12, EASES = 0.08F;
-    private static final int ARMS = 3, SPARKS = 4;
+    private static final int ARMS = 3, AROUND = 5, SPARKS = 5;
     /** Unstable Matter's lightest violet and lighter ones, which show against the void, and its four streaks. */
     private static final int[] VIOLETS = {0x6A48C4, 0x8A63E0, 0xB08CF5, 0xDCCBFF}, STREAKS = {0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B};
     private final Held held = new Held();
@@ -89,17 +89,18 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
         }
     }
 
-    /** On the client: arms of specks that whirl in from below, a few from anywhere, and sparks in the cage. */
+    /** On the client: arms of specks that whirl in from below, others from anywhere, and sparks in the cage. */
     private void drawIn(RandomSource random) {
         float strength = speed / TURNS;
         if (strength < 0.02F)
             return;
-        for (int speck = 0; speck < ARMS * 3; speck++)
+        for (int speck = 0; speck < ARMS * 5; speck++)
             if (random.nextFloat() < strength)
-                speck(random, VIOLETS, -turn * Mth.DEG_TO_RAD / 3 + speck * Mth.TWO_PI / ARMS + random.nextFloat() * 0.3F,
-                    2.3F + random.nextFloat() * 0.3F, -1.5F + random.nextFloat() * 0.35F);
-        if (random.nextFloat() < strength)
-            speck(random, VIOLETS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 1, 3), Mth.lerp(random.nextFloat(), -2.5F, 1.5F));
+                speck(random, VIOLETS, -turn * Mth.DEG_TO_RAD / 3 + speck * Mth.TWO_PI / ARMS + random.nextFloat() * 0.35F,
+                    2.2F + random.nextFloat() * 0.5F, -1.6F + random.nextFloat() * 0.5F);
+        for (int speck = 0; speck < AROUND; speck++)
+            if (random.nextFloat() < strength)
+                speck(random, VIOLETS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 1, 3.5F), Mth.lerp(random.nextFloat(), -3, 1.5F));
         for (int spark = 0; spark < SPARKS; spark++)
             if (random.nextFloat() < strength)
                 speck(random, STREAKS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 0.4F, 0.6F), Mth.lerp(random.nextFloat(), -0.5F, 0.3F));
