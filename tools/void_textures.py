@@ -19,8 +19,6 @@ TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src',
                         'create_elsewhere', 'textures')
 JAR = os.path.expanduser('~/.gradle/caches/fabric-loom/26.3/minecraft-client.jar')
 
-CREATE = os.path.expanduser('~/projects/private/port-ref/dl/create-fly-26.3-6.0.9-3.jar')
-
 
 def ramp(*colours):
     return [hexc(c) for c in colours]
@@ -35,15 +33,22 @@ APRICOT = ramp(0x5E1E22, 0x9C3E27, 0xD66D38, 0xF39D5C, 0xF3AF7B, 0xFFE2B2)
 MINT = ramp(0x0A3E3F, 0x13705E, 0x2BA878, 0x51DB98, 0x81F7B0, 0xDEFFEA)
 PELAGITE = ramp(0x14235F, 0x1F459E, 0x3A78DE, 0x6FB8FF, 0xA6DBFF, 0xE8F8FF)
 LITTORITE = ramp(0x4A3866, 0x6E5592, 0x9A7FC0, 0xC4AEE6, 0xEDE4FF)
-# the icy blue of the Shallows, its darkest shade turned a little warmer
-ICE = ramp(0x1D2A60, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
-UNSTABLE_MATTER = ramp(0x0F0C18, 0x1B1433, 0x231747, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)
 TIDE = ramp(0x050308, 0x110912, 0x1E0F1C, 0x301726, 0x4A2234)
 MOSS = ramp(0x0F2350, 0x163464, 0x1D4A7C, 0x2A6A9E, 0x408FBF, 0x63BBE0, 0x8BDCF7)
 CRYSTALS = {'littorite': ramp(0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 0xF1EEFF, 0xFFFFFF),
             'pelagite': ramp(0x1B3F86, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
             'umbrite': ramp(0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF),
             'hadalite': ramp(0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4)}
+# the iron and steel of the pressure machines, its shadows turned towards violet
+HULL = ramp(0x2A2930, 0x35343A, 0x403F43, 0x494848, 0x535253, 0x636163, 0x78777F, 0x999CA3)
+SILVER = ramp(0x2F3F6B, 0x4A689A, 0x6C95BE, 0x90BCD7, 0xAFD5E6, 0xC6E5EF, 0xE4F6F8, 0xFFFFFF)
+# seen as a wall, the items' contrast is too loud
+STORED = SILVER[:2] + ramp(0x86AECF, 0x9CC5DC, 0xAFD5E6, 0xC0E1ED, 0xD8F1F6, 0xF4FDFD)
+ROPES = {'littorite': ramp(0x3E3266, 0x6E5FA0, 0x9282C0, 0xB3A5DA, 0xD0C6EE, 0xE8E3FC, 0xFFFFFF),
+         'pelagite': ramp(0x1B2F66, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
+         'umbrite': ramp(0x551620, 0xA53A24, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF)}
+GLUE = dict(zip('abcdefghijklp', ramp(0x0B0812, 0x1B1433, 0x2B195B, 0x3D2482, 0x5A34AE, 0x8A68E0, 0xE4DCFF,
+                                      0x232327, 0x494848, 0x757171, 0xA6ACB2, 0xDCE2E6, 0xF773DB)))
 CLEAR = (0, 0, 0, 0)
 
 args = None
@@ -139,10 +144,6 @@ def in_the_air():
         save('particle/wind_chip_%d' % i, [[hexc(*grey[c]) if grey[c] else CLEAR for c in row] for row in picture])
 
 
-def greenish(px):
-    return px[1] > px[0] and px[1] > px[2]
-
-
 def blocks():
     """What islands and rocks are made of, and what grows and was built there."""
     stone = shaded(void_drawings.DRIFTSTONE, DRIFT)
@@ -172,8 +173,8 @@ def crystals():
         save('item/%s_shard' % name, shaded(getattr(void_drawings, name.upper() + '_SHARD'), shades))
     save('item/littorite_cluster', shaded(void_drawings.LITTORITE_CLUSTER, CRYSTALS['littorite'])[::-1])
     save('item/littorite_dust', mapped(vanilla('glowstone_dust', 'item'), LITTORITE))
-    for name, colours in (('littorite', LITTORITE), ('pelagite', ICE), ('umbrite', APRICOT)):
-        save('item/%s_rope' % name, mapped(vanilla('lead', 'item'), colours))
+    for name, shades in ROPES.items():
+        save('item/%s_rope' % name, shaded(getattr(void_drawings, name.upper() + '_ROPE'), shades))
 
 
 def main():
@@ -201,16 +202,11 @@ bcddccbb........
 ................
 ................''', {c: PINK[i] for i, c in enumerate('abcdef')}))
 
-    save('block/driftsilver_block', mapped(vanilla('iron_block'), ramp(0x408FBF, 0x63BBE0, 0x8BBEDC, 0xA9D3EA, 0xC6E9F6, 0xE9FBFF), 0, 5))
-
-    save('block/mooring_iron', mapped(vanilla('netherite_block'), IRON, 0.4, 4.4))
+    for name, shades in (('block/driftsilver_block', STORED), ('item/raw_driftsilver', SILVER), ('item/driftsilver_ingot', SILVER),
+                         ('block/mooring_iron', HULL)):
+        save(name, shaded(getattr(void_drawings, name.split('/')[1].upper()), shades))
     in_the_air()
-    with zipfile.ZipFile(args.create) as create:
-        glue = [list(row) for row in decode(create.read('assets/create/textures/item/super_glue.png'))[2]]
-    save('item/abyssal_glue', mapped(glue, UNSTABLE_MATTER, 1, 6, only=greenish))
-    silver = ramp(0x2C5A86, 0x408FBF, 0x63BBE0, 0x8BBEDC, 0xA9D3EA, 0xC6E9F6, 0xE9FBFF)
-    for name, of, colours in (('raw_driftsilver', 'raw_iron', BLUE), ('driftsilver_ingot', 'iron_ingot', silver)):
-        save('item/' + name, mapped(vanilla(of, 'item'), colours))
+    save('item/abyssal_glue', drawn(void_drawings.ABYSSAL_GLUE, GLUE))
     for name, colours in (('pelagite', PELAGITE), ('umbrite', APRICOT), ('hadalite', MINT)):
         save('item/%s_dust' % name, mapped(vanilla('glowstone_dust', 'item'), colours))
     crystals()
@@ -221,7 +217,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--jar', default=JAR)
-    parser.add_argument('--create', default=CREATE, help="Create's jar")
     args = parser.parse_args()
     jar = zipfile.ZipFile(args.jar)
     main()

@@ -1,5 +1,5 @@
-"""Draws the Void Dome's block: a dish of Mooring Iron with a gyroscope in it, two rings round a star. The rings lie flat in the dish
-until it turns (VoidDomeRenderer). Writes its blockstate, item, recipe, loot table, texts and tag too.
+"""Draws the Void Dome's block: a plate of the pressure machines' iron with a post at each corner and a gyroscope between them,
+two rings round a star. The rings lie flat over the plate until it turns (VoidDomeRenderer). Writes its blockstate, item, recipe, loot table, texts and tag too.
 
 Run: python3 -I tools/void_dome.py (keeps a texture that is there; --force draws it anew)"""
 import json
@@ -10,15 +10,13 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pressure_models
-from painted import MIDDLE, Pic, noise
+from painted import HOLE, IRON, MIDDLE, STEEL, Pic, noise
 from pressure_models import Sheet, lid, trim
 from void_data import BLOCK, ID, ROOT, drops, shaped, write
 
-MOORING = [0x10121C, 0x171A27, 0x1E2231, 0x272C3E, 0x2F364A, 0x3A4358, 0x465066, 0x556277, 0x657288, 0x7B899D, 0x92A0B2]
 SILVER = [0x233A5C, 0x34557C, 0x4A769B, 0x6796B4, 0x8AB6CA, 0xAFD2DD, 0xD2EAEE, 0xF2FCFC]
 GLOW = [0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF, 0xFFFFFF]
-MIDDLE.update({id(MOORING): 4, id(SILVER): 4, id(GLOW): 4})
-SHAFT = 0x0A0B12
+MIDDLE.update({id(SILVER): 4, id(GLOW): 4})
 pressure_models.PARTICLE = 'create_elsewhere:block/mooring_iron'
 
 
@@ -26,13 +24,56 @@ def lit(model):
     model.elements[-1].update(shade=False, light_emission=15)
 
 
-def dish(model):
-    top = lid(14, MOORING, panel=0)
-    for i in range(5, 9):
-        for x, y in ((i, 5), (i, 8), (5, i), (8, i)):
-            top.put(x, y, GLOW[3 if (x + y) % 3 else 5])
-    top.rect(6, 6, 8, 8, SHAFT)
-    model.square(1, 0, 3, trim(14, 3, MOORING, bolts=4), top, lid(14, MOORING, panel=0).rect(4, 4, 10, 10, SHAFT))
+PLATE = '''
+iiiiiiiiiiiiiiie
+iffffffffffffffd
+iffffccwxccffffd
+ifffcccwxcccfffd
+iffccffffffeeffd
+ifccftttttsfeefd
+ifccftoooorfeefd
+ifwwftoooorfwwfd
+ifxxftoooorfxxfd
+ifccftoooorfeefd
+ifccfsrrrrrfeefd
+iffceffffffeeffd
+ifffeeewxeeefffd
+iffffeewxeeffffd
+iffffffffffffffd
+eddddddddddddddd
+'''
+
+
+def plate():
+    """The top of the base: an eight-sided track under the outer ring with four lights in it, and the collar the shaft comes through."""
+    shades = {**dict(zip('abcdefghijk', IRON)), **dict(zip('pqrstu', STEEL)), 'o': HOLE, 'w': GLOW[4], 'x': GLOW[3]}
+    out = Pic(16, 16)
+    for y, row in enumerate(PLATE.split()):
+        for x, letter in enumerate(row):
+            out.put(x, y, shades[letter])
+    return out
+
+
+def post():
+    """A side of a post, two pixels wide: lit on its left, with a collar of steel under the light and at its foot."""
+    out = Pic(2, 11)
+    for y in range(11):
+        out.put(0, y, IRON[8]).put(1, y, IRON[4])
+    for y in (0, 8):
+        out.rect(0, y, 1, y + 2, STEEL[5]).rect(1, y, 2, y + 2, STEEL[2])
+    return out
+
+
+def cradle(model):
+    """The posts stand further than the outer ring's eight pixels from the middle, so it never touches them."""
+    model.square(0, 0, 3, trim(16, 3, IRON, bolts=5), plate(), lid(16, IRON, panel=0))
+    side, lamp = post(), Pic(2, 2).rect(0, 0, 2, 2, GLOW[3]).put(0, 0, GLOW[5]).put(1, 0, GLOW[4]).put(0, 1, GLOW[4])
+    cap = Pic(2, 2).rect(0, 0, 2, 2, STEEL[3]).put(0, 0, STEEL[6]).put(1, 1, STEEL[1])
+    for x in (0, 14):
+        for z in (0, 14):
+            model.box((x, 3, z), (x + 2, 14, z + 2), side)
+            model.box((x, 14, z), (x + 2, 16, z + 2), lamp, cap, lamp)
+            lit(model)
 
 
 def ring(model, r, wide, high, ramp, base, glows):
@@ -45,7 +86,7 @@ def ring(model, r, wide, high, ramp, base, glows):
         if glows:
             top.put(x, wide // 2, GLOW[4 if x % 3 else 3])
     if not glows:
-        top.bolt(long // 2, wide // 2, SILVER)
+        top.bolt(long // 2, wide // 2, STEEL)
     half = r * 0.4142 + 0.04
     for eighth in range(8):
         slip = eighth % 2 * 0.02
@@ -123,8 +164,8 @@ def data():
 if __name__ == '__main__':
     data()
     sheet = Sheet('void_dome')
-    dish(sheet.model('block'))
-    ring(sheet.model('outer'), 7.4, 2, 2, MOORING, 5, False)
+    cradle(sheet.model('block'))
+    ring(sheet.model('outer'), 7.4, 2, 2, IRON, 5, False)
     ring(sheet.model('inner'), 4.9, 1, 1, SILVER, 4, True)
     star(sheet.model('star'))
     sheet.write()
