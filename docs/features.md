@@ -360,17 +360,15 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 
 ## Void Dome
 
-A waist-high casing of the pressure machines' iron and steel, and a gyroscope that sleeps on it and rises out of it while a shaft
-at its back drives it. It keeps the void out of a bubble of whole blocks. In there nothing comes to harm from the void, and nothing
-dropped is lost.
+A waist-high casing of the pressure machines' iron and steel with a well in its top, and a gyroscope that sleeps on it and rises
+while a shaft at its back drives it. It keeps the void out of a bubble of whole blocks. In there nothing comes to harm from the
+void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
 - It is made of Mooring Iron (iron and Driftstone), Driftsilver, ender pearls and a Plumbglobe, so it comes from the Shallows.
 - Goggles show the bubble's radius.
-- Its model, texture, recipe and texts come from `tools/void_dome.py`. It draws three looks, `--look a|b|c`: the Well (a casing with a
-  well), the Yoke (two rams lift the outer ring by its pivots) and the Lantern (the gyroscope behind glass). The one drawn last is the
-  one the renderer poses (`Pose` in `VoidDomeRenderer`).
+- Its model, texture, recipe and texts come from `tools/void_dome.py`.
 
 The lost machines (Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein) are gone since the pressure machines took
 their place. The branch `archive/creatures` still has them.

@@ -36,26 +36,9 @@ import org.jspecify.annotations.Nullable;
  * Then they rise, and each ring leans over its own way.
  */
 public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity, VoidDomeRenderer.State> {
-    /** Where the gyroscope lies while the dome stands still, in pixels over the middle of the block, in each look tools/void_dome.py draws. */
-    private enum Pose {
-        A(1, 1.5f, 1.5f, false), B(0, 0.5f, 1.5f, true), C(0, 0.5f, 1.5f, false);
-
-        private final float outer, inner, star;
-        private final boolean yoke;
-
-        Pose(float outer, float inner, float star, boolean yoke) {
-            this.outer = outer / 16;
-            this.inner = inner / 16;
-            this.star = star / 16;
-            this.yoke = yoke;
-        }
-    }
-
-    /** The look drawn last: tools/void_dome.py --look sets it. */
-    private static final Pose POSE = Pose.A;
     private static final PartialModel STAR = model("star"), OUTER = model("outer"), INNER = model("inner");
-    /** The arms that carry the outer ring, in the look that has them. */
-    private static final @Nullable PartialModel YOKE = POSE.yoke ? model("yoke") : null;
+    /** How far over the middle of the block the outer ring lies while the dome stands still, and the inner ring and the star. */
+    private static final float OUTER_LYING = 1f / 16, INNER_LYING = 1.5f / 16;
     /** How far over the middle of the block the gyroscope turns once the bubble is open. */
     private static final float RISEN = 5f / 16;
     private static final int LIGHT = 0x8BDCF7;
@@ -86,7 +69,7 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         float time = AnimationTickHolder.getRenderTime(SmartBlockEntityRenderer.extractBase(dome, state, crumbling));
         float turned = time * dome.getSpeed() * 0.3f % 360 * Mth.DEG_TO_RAD, wave = Mth.sin(time * Mth.TWO_PI / 50);
         float open = Mth.smoothstep(dome.open(partialTick));
-        float ring = Mth.lerp(open, POSE.outer, RISEN), core = Mth.lerp(open, POSE.inner, RISEN), high = Mth.lerp(open, POSE.star, RISEN);
+        float outer = Mth.lerp(open, OUTER_LYING, RISEN), inner = Mth.lerp(open, INNER_LYING, RISEN);
         float size = Mth.lerp(open, 0.7f, 1) + open * wave * 0.06f;
         BlockState block = dome.getBlockState();
         Direction facing = block.getValue(VoidDomeBlock.FACING);
@@ -94,18 +77,16 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         state.parts.clear();
         state.parts.add(CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, block, facing.getOpposite()).light(state.lightCoords)
             .rotateCentered(turned, facing.getAxis()).extractRenderState());
-        if (YOKE != null)
-            state.parts.add(part(YOKE, block, state.lightCoords).translate(0, ring, 0).rotateCentered(turned * 0.5f, Axis.Y).extractRenderState());
-        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, ring, 0).rotateCentered(turned * 0.5f, Axis.Y)
+        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, outer, 0).rotateCentered(turned * 0.5f, Axis.Y)
             .rotateCentered(open * 0.42f, Axis.X).extractRenderState());
-        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, core, 0).rotateCentered(-turned * 0.5f, Axis.Y)
+        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, inner, 0).rotateCentered(-turned * 0.5f, Axis.Y)
             .rotateCentered(open * 1.01f, Axis.Z).extractRenderState());
-        state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + high, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
+        state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + inner, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
             .rotateX(Mth.PI / 4).scale(size, size, size).translate(-0.5f, -0.5f, -0.5f).extractRenderState());
 
         state.glow = open > 0 ? 0.8f + wave * 0.08f : 0;
         state.colour = ARGB.color(0.4f * open, LIGHT);
-        state.middle.set(0.5f).add(facing.step().mul(high));
+        state.middle.set(0.5f).add(facing.step().mul(inner));
     }
 
     /** A part as if the dome stood up, turned to where it faces. */
