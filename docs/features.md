@@ -303,8 +303,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
-  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512). A
-  shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
+  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
+  from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a rope changes nothing. Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
