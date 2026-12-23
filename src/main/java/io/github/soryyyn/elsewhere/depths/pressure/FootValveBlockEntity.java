@@ -2,16 +2,18 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Pulls as hard as the void where it hangs, and is emptied again as fast as a Void Lung there ({@link Lung#FILLS}), for ever and without
@@ -21,6 +23,9 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
     private static final int SENDS = 10;
     /** Degrees a tick that the cube turns when it pulls as much as at the bottom, and how fast it gets there. */
     private static final float TURNS = 12, EASES = 0.08F;
+    private static final int ARMS = 3, SPARKS = 4;
+    /** Unstable Matter's lightest violet and lighter ones, which show against the void, and its four streaks. */
+    private static final int[] VIOLETS = {0x6A48C4, 0x8A63E0, 0xB08CF5, 0xDCCBFF}, STREAKS = {0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B};
     private final Held held = new Held();
     private float sent;
     /** What it pulled since it was last sent, and what that was of the most it can. */
@@ -57,6 +62,7 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
             speed += (pulls * TURNS - speed) * EASES;
             turnBefore = turn;
             turn += speed;
+            drawIn(level.getRandom());
             return;
         }
         int y = worldPosition.getY();
@@ -71,9 +77,6 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
             held.add(strength, drawn);
             pulled += drawn;
             setChanged();
-            RandomSource random = server.getRandom();
-            if (random.nextFloat() < pull * 0.08F)
-                Lung.drawIn(server, Vec3.atCenterOf(worldPosition), random, Mth.lerp(random.nextFloat(), 1.5, 4.5));
         }
         if (server.getGameTime() % SENDS == 0) {
             float now = pulled * Lung.FILLS / (Pressure.DEEPEST * Pressure.DEEPEST * SENDS);
@@ -84,6 +87,27 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
                 sendData();
             }
         }
+    }
+
+    /** On the client: arms of specks that whirl in from below, a few from anywhere, and sparks in the cage. */
+    private void drawIn(RandomSource random) {
+        float strength = speed / TURNS;
+        if (strength < 0.02F)
+            return;
+        for (int speck = 0; speck < ARMS * 3; speck++)
+            if (random.nextFloat() < strength)
+                speck(random, VIOLETS, -turn * Mth.DEG_TO_RAD / 3 + speck * Mth.TWO_PI / ARMS + random.nextFloat() * 0.3F,
+                    2.3F + random.nextFloat() * 0.3F, -1.5F + random.nextFloat() * 0.35F);
+        if (random.nextFloat() < strength)
+            speck(random, VIOLETS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 1, 3), Mth.lerp(random.nextFloat(), -2.5F, 1.5F));
+        for (int spark = 0; spark < SPARKS; spark++)
+            if (random.nextFloat() < strength)
+                speck(random, STREAKS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 0.4F, 0.6F), Mth.lerp(random.nextFloat(), -0.5F, 0.3F));
+    }
+
+    private void speck(RandomSource random, int[] colours, float angle, float far, float high) {
+        level.addParticle(ColorParticleOption.create(DepthsParticles.DRAWN_IN, ARGB.opaque(colours[random.nextInt(colours.length)])),
+            worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, Mth.cos(angle) * far, high, Mth.sin(angle) * far);
     }
 
     /** On the client: how far the cube in it has turned, in degrees. */

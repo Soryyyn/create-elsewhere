@@ -15,6 +15,7 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.machine.MachinesClient
 import io.github.soryyyn.elsewhere.client.particle.CometShardParticle;
 import io.github.soryyyn.elsewhere.client.particle.CometTrailParticle;
 import io.github.soryyyn.elsewhere.client.particle.ChipParticle;
+import io.github.soryyyn.elsewhere.client.particle.DrawnInParticle;
 import io.github.soryyyn.elsewhere.client.particle.FrostGlintParticle;
 import io.github.soryyyn.elsewhere.client.particle.VoidMoteParticle;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
@@ -83,6 +84,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
         EntityRenderers.register(ElsewhereEntityTypes.RUBBLE, RubbleRenderer::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.VOID_MOTE, VoidMoteParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.FROST_GLINT, FrostGlintParticle.Provider::new);
+        ParticleProviderRegistry.getInstance().register(DepthsParticles.DRAWN_IN, DrawnInParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.WIND_CHIP, ChipParticle.Wind::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.COMET_DUST, ChipParticle.CometDust::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.COMET_TRAIL, CometTrailParticle.Provider::new);

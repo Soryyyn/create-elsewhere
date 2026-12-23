@@ -229,7 +229,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     /** A Foot Valve at the bottom of the void while the pump over it starts, runs and stops. */
     private static void valve(ClientGameTestContext context, TestServerContext server) {
-        lit(context, server, VALVE, new Vec3(-0.2, 1.1, 2), new Vec3(0.5, 0.75, 0.5));
+        lit(context, server, VALVE, new Vec3(-0.9, 1.5, 3.9), new Vec3(0.5, 0.3, 0.5));
         BlockPos top = VALVE.above(6);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
