@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -19,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -36,6 +38,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +63,7 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamemode creative @a"))
                 server.runCommand(command);
             dust(server);
+            chests(server);
             ropes(context, server);
             shore(server);
         }
@@ -93,6 +100,31 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
                 check(kept.size() == 1 && kept.getFirst().is(block.block.asItem()), "and itself with Silk Touch: " + kept);
             }
         });
+    }
+
+    private void chests(TestServerContext server) {
+        // Arrange
+        record Chest(String table, Item dust) {
+        }
+        List<Item> shards = List.of(DepthsItems.LITTORITE_SHARD, DepthsItems.PELAGITE_SHARD, DepthsItems.UMBRITE_SHARD, DepthsItems.HADALITE_SHARD);
+
+        for (Chest chest : List.of(new Chest("hut", null), new Chest("lost_rig", DepthsItems.UMBRITE_DUST), new Chest("digging", DepthsItems.UMBRITE_DUST),
+            new Chest("ruins", DepthsItems.HADALITE_DUST))) {
+            // Act
+            List<ItemStack> found = server.computeOnServer(s -> {
+                LootTable table = s.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, CreateElsewhere.asResource("chests/" + chest.table)));
+                LootParams params = new LootParams.Builder(s.overworld()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+                List<ItemStack> items = new ArrayList<>();
+                for (int i = 0; i < 200; i++)
+                    items.addAll(table.getRandomItems(params));
+                return items;
+            });
+
+            // Assert
+            check(!found.isEmpty() && found.stream().noneMatch(stack -> shards.contains(stack.getItem())), "200 chests of kind " + chest.table + " hold no shard");
+            if (chest.dust != null)
+                check(found.stream().anyMatch(stack -> stack.is(chest.dust)), "but " + chest.dust);
+        }
     }
 
     private void ropes(ClientGameTestContext context, TestServerContext server) {

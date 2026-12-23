@@ -62,13 +62,13 @@ CHESTS = {
     'lost_rig': [
         pool(4, 7, some('create:andesite_alloy', 3, 8, 10), some('create:shaft', 2, 6, 8), some('create:cogwheel', 1, 4, 8),
              some('create:large_cogwheel', 1, 2, 5), some('copper_ingot', 3, 9, 8), some('iron_ingot', 2, 6, 8), some('iron_chain', 2, 6, 6),
-             ours('umbrite_shard', 2, 5, 6), ours('driftsilver_ingot', 1, 3, 4)),
+             ours('umbrite_dust', 2, 5, 6), ours('driftsilver_ingot', 1, 3, 4)),
         pool(1, 1, nothing(5), some('diamond', 1, 2, 2), some('create:goggles', 1, 1, 1))],
     'digging': [
-        pool(3, 6, ours('umbrite_shard', 3, 8, 12), ours('raw_driftsilver', 2, 6, 6), some('rail', 4, 12, 6), some('iron_ingot', 1, 4, 5),
+        pool(3, 6, ours('umbrite_dust', 3, 8, 12), ours('raw_driftsilver', 2, 6, 6), some('rail', 4, 12, 6), some('iron_ingot', 1, 4, 5),
              some('iron_pickaxe', 1, 1, 4, WORN), some('tnt', 1, 3, 3), some('glow_berries', 1, 4, 5))],
     'ruins': [
-        pool(3, 5, ours('hadalite_shard', 2, 6, 12), ours('driftsilver_ingot', 3, 7, 10), some('diamond', 1, 4, 6),
+        pool(3, 5, ours('hadalite_dust', 2, 6, 12), ours('driftsilver_ingot', 3, 7, 10), some('diamond', 1, 4, 6),
              some('ender_pearl', 2, 4, 5), ours('stabilized_matter', 1, 3, 5), some('book', 1, 1, 6, ENCHANTED)),
         pool(1, 1, nothing(5), some('shulker_shell', 1, 2, 2), some('netherite_scrap', 1, 1, 1),
              some('diamond_helmet', 1, 1, 1, ENCHANTED), some('diamond_boots', 1, 1, 1, ENCHANTED))]}

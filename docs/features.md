@@ -116,7 +116,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   of stone, and the light of the ruined tower was a lamp before a mirror that a shaft turned.
 - **Loot** lies in a barrel in every hut, Lost Rig and digging, and in two chests in the ruins, one beside the tower's lamp
   (`Loot`, `loot_table/chests`, from `CHESTS` in `tools/void_data.py`): food and household things in the huts, Create's parts on
-  the rigs, Umbrite and tools at the diggings, Driftsilver, diamonds, enchanted things and Stabilized Matter in the ruins.
+  the rigs, Umbrite Dust and tools at the diggings, Hadalite Dust, Driftsilver, diamonds, enchanted things and Stabilized Matter in
+  the ruins. No chest holds a shard: those are grown.
 - **Materials.** Driftsilver Ore gives Raw Driftsilver, which smelts into ingots. Every layer has an ore of its own crystal,
   named after the zones of the deep sea: **Littorite** (pale lilac) hangs in clusters under the edges of the islands, pointing
   down into the void, so mining it means leaning out over the drop; **Pelagite** (icy blue) grows on the Driftstone of the
