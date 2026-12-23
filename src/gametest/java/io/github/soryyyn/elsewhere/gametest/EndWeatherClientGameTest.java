@@ -50,6 +50,7 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.item.Item;
@@ -196,21 +197,22 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> walls(s.getLevel(Level.END), Blocks.AIR));
 
         // Arrange
-        int cow = server.computeOnServer(s -> EntityTypes.COW.spawn(s.getLevel(Level.END), FLOOR.offset(-6, 1, -6), EntitySpawnReason.COMMAND).getId());
-        context.waitFor(mc -> mc.level.getEntity(cow) != null, 100);
-        context.waitFor(mc -> EndWeather.gust(mc.level, mc.level.getEntity(cow).position(), 0) == 0
-            && EndWeather.howl(mc.level, mc.level.getEntity(cow).position(), 0) > 0.5f, 1200);
-        context.waitFor(mc -> EndWeather.gust(mc.level, mc.level.getEntity(cow).position(), 0) > 0, 1200);
-        Vec3 grazes = server.computeOnServer(s -> s.getLevel(Level.END).getEntity(cow).position());
+        BlockPos meadow = FLOOR.offset(-6, 1, -6);
+        Vec3 there = Vec3.atBottomCenterOf(meadow), upwind = there.subtract(wind.scale(12));
+        context.waitFor(mc -> EndWeather.gust(mc.level, there, 0) == 0 && EndWeather.howl(mc.level, there, 0) < 0.3f, 1200);
+        context.waitFor(mc -> EndWeather.howl(mc.level, there, 0) > 0.3f, 1200);
+        int cow = server.computeOnServer(s -> EntityTypes.COW.spawn(s.getLevel(Level.END), meadow, EntitySpawnReason.COMMAND).getId());
+        context.waitTicks(5);
+        boolean walks = server.computeOnServer(s -> ((Mob) s.getLevel(Level.END).getEntity(cow)).getNavigation().moveTo(upwind.x, upwind.y, upwind.z, 1));
+        context.waitFor(mc -> mc.level.getEntity(cow) != null && EndWeather.gust(mc.level, mc.level.getEntity(cow).position(), 0) > 0, 100);
+        Vec3 walked = server.computeOnServer(s -> s.getLevel(Level.END).getEntity(cow).position());
 
         // Act
         context.waitFor(mc -> EndWeather.gust(mc.level, mc.level.getEntity(cow).position(), 0) == 0, 1200);
-        context.waitTicks(10);
 
         // Assert
-        Vec3 blown = server.computeOnServer(s -> s.getLevel(Level.END).getEntity(cow).position()).subtract(grazes);
-        LOGGER.info("WEATHER a gust of {} moved a cow by {}", wind, blown);
-        check(blown.dot(wind.normalize()) > 2, "a gust throws mobs too, even one that walks into it: " + blown.dot(wind.normalize()));
+        double blown = server.computeOnServer(s -> s.getLevel(Level.END).getEntity(cow).position()).subtract(walked).dot(wind);
+        check(walks && walked.subtract(there).dot(wind) < 0 && blown > 1, "a gust throws mobs too, even one that walks into it: " + blown);
         server.runOnServer(s -> s.getLevel(Level.END).getEntity(cow).discard());
 
         // Arrange
