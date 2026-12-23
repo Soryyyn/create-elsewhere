@@ -73,12 +73,10 @@ CHESTS = {
         pool(1, 1, nothing(5), some('shulker_shell', 1, 2, 2), some('netherite_scrap', 1, 1, 1),
              some('diamond_helmet', 1, 1, 1, ENCHANTED), some('diamond_boots', 1, 1, 1, ENCHANTED))]}
 
-CREATURES = {'driftray': 'Driftray', 'driftbell': 'Driftbell', 'knell': 'Knell', 'false_light': 'False Light', 'comet': 'Comet'}
+ENTITIES = {'comet': 'Comet'}
 
 WEATHERS = {'clear': 'Clear', 'comet_shower': 'Comet Shower', 'pressure_wind': 'Pressure Wind', 'black_frost': 'Black Frost'}
-SOUNDS = {'entity.false_light.out': 'Lamp goes out', 'entity.false_light.heart': 'A heart beats',
-          'entity.false_light.roar': 'False Light roars', 'entity.false_light.bite': 'False Light bites',
-          'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet bursts',
+SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet bursts',
           'entity.comet.fall': 'Comet falls', 'weather.black_frost.freezes': 'Mob freezes', 'weather.black_frost.thaws': 'Mob breaks out of the ice',
           'contraption.groan': 'Contraption groans',
           'contraption.creak': 'Block creaks', 'contraption.break': 'Block breaks off',
@@ -337,7 +335,7 @@ def names():
     lang = json.load(open(path))
     lang.update({'block.%s.%s' % (ID, name): text for name, text in NAMES.items()})
     lang.update({'item.%s.%s' % (ID, name): text for name, text in ITEMS.items()})
-    lang.update({'entity.%s.%s' % (ID, name): text for name, text in CREATURES.items()})
+    lang.update({'entity.%s.%s' % (ID, name): text for name, text in ENTITIES.items()})
     lang.update({'biome.%s.the_%s' % (ID, name.lower().replace(' ', '_')): 'The ' + name for name in ('Shallows', 'Lightless', 'Event Horizon')})
     lang.update({'%s.subtitles.%s' % (ID, name): text for name, text in SOUNDS.items()})
     lang.update({'%s.weather.%s' % (ID, name): text for name, text in WEATHERS.items()})

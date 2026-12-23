@@ -17,11 +17,6 @@ public final class ElsewhereSounds {
     public static final SoundEvent CLONING_CHAMBER_BUBBLE = register("block.cloning_chamber.bubble");
     /** Copies bursting out of a Cloning Chamber. Ringing swells first: the hit comes half a second in. */
     public static final SoundEvent CLONING_CHAMBER_BURST = register("block.cloning_chamber.burst");
-    /** A False Light: its lamp goes out, its heart while it is dark, its roar when the lamp burns again, and its bite. */
-    public static final SoundEvent FALSE_LIGHT_OUT = register("entity.false_light.out");
-    public static final SoundEvent FALSE_LIGHT_HEART = register("entity.false_light.heart");
-    public static final SoundEvent FALSE_LIGHT_ROAR = register("entity.false_light.roar");
-    public static final SoundEvent FALSE_LIGHT_BITE = register("entity.false_light.bite");
 
     /** A contraption under the pressure of the void: it groans as a whole, then one block creaks and breaks off. */
     public static final SoundEvent CONTRAPTION_GROAN = register("contraption.groan");

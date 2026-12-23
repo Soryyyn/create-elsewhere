@@ -14,10 +14,6 @@ public final class DepthsParticles {
     public static final ParticleType<ColorParticleOption> VOID_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("void_mote"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 
-    /** A tiny fish of a shoal in the Shallows. */
-    public static final SimpleParticleType SHOAL_FISH = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("shoal_fish"), FabricParticleTypes.simple());
-
     /** A speck of frost that hangs in the air of a Black Frost. */
     public static final SimpleParticleType FROST_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("frost_glint"), FabricParticleTypes.simple());

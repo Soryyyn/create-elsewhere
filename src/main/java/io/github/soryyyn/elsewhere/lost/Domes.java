@@ -9,19 +9,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The bubbles that Void Domes keep the void out of. One that was bitten is smaller for a while. */
+/** The bubbles that Void Domes keep the void out of. */
 public final class Domes {
     private static final Fields<Dome> FIELDS = new Fields<>();
-    private static final double BITE = 2, HEALS = 0.012;
 
-    /** @param wound how much smaller it is than its machine would make it */
-    public record Dome(Vec3 before, Vec3 middle, double radiusBefore, double radius, @Nullable Place place, @Nullable Law law, double wound) {
+    public record Dome(Vec3 before, Vec3 middle, double radiusBefore, double radius, @Nullable Place place, @Nullable Law law) {
         public boolean holds(double x, double y, double z) {
             return Math.abs(Math.round(y - middle.y)) <= reach(radius, (int) Math.round(x - middle.x), (int) Math.round(z - middle.z));
-        }
-
-        double gap(Vec3 at) {
-            return at.distanceTo(middle) - radius;
         }
     }
 
@@ -32,20 +26,8 @@ public final class Domes {
         Place place = Place.of(level, name);
         Law law = Law.of(name);
         Dome last = FIELDS.last(level, machine);
-        double wound = last == null ? 0 : Math.max(0, last.wound - HEALS), left = Math.max(0, radius - wound);
-        FIELDS.tell(level, machine, last == null ? new Dome(middle, middle, left, left, place, law, 0)
-            : new Dome(last.middle, middle, last.radius, left, place, law, wound));
-    }
-
-    /** Takes a piece off the bubble closest to the spot. It grows back slowly. */
-    public static void bite(Level level, Vec3 at) {
-        FIELDS.change(level, dome -> dome.gap(at), dome -> new Dome(dome.before, dome.middle, dome.radiusBefore, dome.radius, dome.place,
-            dome.law, Math.min(dome.wound + BITE, dome.wound + dome.radius)));
-    }
-
-    /** How far it is from the spot to the closest bubble, less than 0 in one. */
-    public static double gap(Level level, Vec3 at) {
-        return in(level).stream().mapToDouble(dome -> dome.gap(at)).min().orElse(Double.MAX_VALUE);
+        FIELDS.tell(level, machine, last == null ? new Dome(middle, middle, radius, radius, place, law)
+            : new Dome(last.middle, middle, last.radius, radius, place, law));
     }
 
     public static Collection<Dome> in(Level level) {

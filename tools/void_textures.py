@@ -139,14 +139,6 @@ def in_the_air():
         save('particle/wind_chip_%d' % i, [[hexc(*grey[c]) if grey[c] else CLEAR for c in row] for row in picture])
 
 
-def shoal_fish():
-    """The fish of a shoal, swimming to the right."""
-    fish = {'O': 0xE9FBFF, '#': 0xA9D3EA, '+': 0x63BBE0, '-': 0x225B8F, 'e': 0x0D0B18, '.': None}
-    for i, picture in enumerate((('........', '........', '-..---..', '+++###+.', '.+#OOOe+', '+-+###+.', '-...-...', '........'),
-                                 ('........', '........', '........', '-.+---+.', '++#OOOe+', '-.+++++.', '........', '........'))):
-        save('particle/shoal_fish_%d' % i, [[hexc(fish[c]) if fish[c] is not None else CLEAR for c in row] for row in picture])
-
-
 def greenish(px):
     return px[1] > px[0] and px[1] > px[2]
 
@@ -214,7 +206,6 @@ bcddccbb........
 
     save('block/mooring_iron', mapped(vanilla('netherite_block'), IRON, 0.4, 4.4))
     in_the_air()
-    shoal_fish()
     with zipfile.ZipFile(args.create) as create:
         glue = [list(row) for row in decode(create.read('assets/create/textures/item/super_glue.png'))[2]]
     save('item/abyssal_glue', mapped(glue, UNSTABLE_MATTER, 1, 6, only=greenish))

@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths;
 
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.life.Drifter;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
 import io.github.soryyyn.elsewhere.depths.world.DepthsFeature;
 import io.github.soryyyn.elsewhere.lost.Domes;
@@ -36,12 +35,12 @@ public final class Depths {
     }
 
     /**
-     * The void kills from as high up as ever, but not what lives in it, only falls through it or is in a Void Dome's bubble, nor who can fly
+     * The void kills from as high up as ever, but not what only falls through it or is in a Void Dome's bubble, nor who can fly
      * and take no harm. What was dropped falls all the way down before it is gone. Contraptions are left to the pressure
      * ({@link io.github.soryyyn.elsewhere.depths.pressure.Strain}).
      */
     public static int deadlyBottom(Entity entity) {
-        boolean safe = entity instanceof Drifter || entity instanceof Comet || entity instanceof FallingBlockEntity || entity instanceof ItemEntity
+        boolean safe = entity instanceof Comet || entity instanceof FallingBlockEntity || entity instanceof ItemEntity
             || entity instanceof AbstractContraptionEntity || entity instanceof Player player && (player.isCreative() || player.isSpectator())
             || sheltered(entity);
         return safe ? entity.level().getMinY() : oldBottom(entity.level());

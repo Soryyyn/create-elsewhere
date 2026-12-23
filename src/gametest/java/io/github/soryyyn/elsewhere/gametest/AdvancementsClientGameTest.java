@@ -11,8 +11,6 @@ import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.Depth;
-import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
-import io.github.soryyyn.elsewhere.depths.life.FalseLight;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -48,7 +46,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,13 +64,13 @@ import org.slf4j.Logger;
 /**
  * The advancement tab leads down the void, and each advancement comes with doing what it is for, through the game's own
  * workings, and not before: the End, mining Littorite, a chamber growing a shard, going under y 0, into the Lightless, a
- * Void Dome's bubble below -64, a False Light's bite, the Event Horizon, a lung from the bottom at -10 atm set down above the void, a
+ * Void Dome's bubble below -64, the Event Horizon, a lung from the bottom at -10 atm set down above the void, a
  * Decompressor pulling a pearl apart, and a contraption in Abyssal Glue at the bottom.
  */
 public class AdvancementsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<String> NAMES = List.of("root", "over_the_edge", "seed_crystal", "under_the_world", "air_pocket", "lightless",
-        "lights_out", "event_horizon", "rock_bottom", "unstable", "bring_everything");
+        "event_horizon", "rock_bottom", "unstable", "bring_everything");
     /** Out in the End between the main island and the outer ones, where nothing hangs and the dragon never comes. */
     private static final BlockPos BASE = new BlockPos(600, 60, 600);
     private static final BlockPos CLUSTER = BASE.east(), CHAMBER = BASE.offset(-3, 0, 3), DECOMPRESSOR = BASE.offset(3, 0, 3);
@@ -101,7 +98,6 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
             standIn(context, server, "under_the_world", BASE.getX(), -0.5, BASE.getZ());
             standIn(context, server, "lightless", BASE.getX(), -200, BASE.getZ());
             airPocket(context, server);
-            lightsOut(context, server);
             standIn(context, server, "event_horizon", BASE.getX(), -420, BASE.getZ());
             rockBottom(context, server);
             unstable(context, server);
@@ -113,7 +109,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         LOGGER.info("Advancements test passed");
     }
 
-    /** All eleven are in the mod's own tab, with their texts. */
+    /** All ten are in the mod's own tab, with their texts. */
     private void texts(MinecraftServer server) {
         // Arrange
         List<AdvancementHolder> ours = server.getAdvancements().getAllAdvancements().stream()
@@ -130,7 +126,6 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
                     check(false, holder.id() + " has no text for " + text);
             check(server.getAdvancements().tree().get(holder.id()).root().holder().id().equals(id("root")), holder.id().getPath() + " is in the mod's tab");
         }
-        check(holder(server, "lights_out").value().display().orElseThrow().hidden(), "Lights Out is hidden until it happens");
     }
 
     private void root(ClientGameTestContext context, TestServerContext server) {
@@ -242,67 +237,6 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         float health = server.computeOnServer(s -> player(s).getHealth());
         check(bubble == 4 && health == 20, "in a bubble of " + bubble + " blocks below -64 the void spares a survival player: " + health);
         check(!before && has(server, "air_pocket"), "Air Pocket comes in the bubble, and not in creative mode");
-    }
-
-    /**
-     * A False Light just outside the bubble, close enough to bite the player at its edge: there it bites the player, not the
-     * bubble, and it can't get in.
-     */
-    private void lightsOut(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        server.runOnServer(s -> player(s).teleportTo(s.getLevel(Level.END), DOME.getX() + 0.5 + 4.4, DOME.getY(), DOME.getZ() + 0.5, Set.of(), -90, 0, true));
-        context.waitTicks(5);
-        boolean sheltered = server.computeOnServer(s -> Domes.shelters(player(s)));
-        check(sheltered, "the player stands at the edge of the bubble, still in it");
-        if (!sheltered) {
-            creative(server);
-            return;
-        }
-        FalseLight light = server.computeOnServer(s -> {
-            ServerLevel end = s.getLevel(Level.END);
-            FalseLight spawned = DepthsLife.FALSE_LIGHT.create(end, EntitySpawnReason.COMMAND);
-            spawned.snapTo(DOME.getX() + 0.5 + 6, DOME.getY() + 0.5 - spawned.getBbHeight() / 2, DOME.getZ() + 0.5, 90, 0);
-            end.addFreshEntity(spawned);
-            spawned.become(FalseLight.Mood.BITES);
-            return spawned;
-        });
-        boolean before = has(server, "lights_out");
-
-        // Act
-        for (int i = 0; i < 60 && server.computeOnServer(s -> player(s).getHealth()) == 20; i++)
-            context.waitTicks(1);
-
-        // Assert
-        float health = server.computeOnServer(s -> player(s).getHealth());
-        check(health < 20, "the False Light bites the player: " + health + " health left");
-        check(!before && has(server, "lights_out"), "Lights Out comes with the bite");
-        server.runOnServer(s -> {
-            light.discard();
-            player(s).setHealth(20);
-            player(s).getAdvancements().revoke(holder(s, "lights_out"), "lights_out");
-        });
-
-        // Arrange
-        server.runOnServer(s -> player(s).teleportTo(s.getLevel(Level.END), DOME.getX() + 0.5, DOME.getY(), DOME.getZ() + 0.5, Set.of(), -90, 0, true));
-        context.waitTicks(5);
-        FalseLight outside = server.computeOnServer(s -> {
-            ServerLevel end = s.getLevel(Level.END);
-            FalseLight spawned = DepthsLife.FALSE_LIGHT.create(end, EntitySpawnReason.COMMAND);
-            spawned.snapTo(DOME.getX() + 0.5 + 5, DOME.getY() + 0.5 - spawned.getBbHeight() / 2, DOME.getZ() + 0.5, 90, 0);
-            end.addFreshEntity(spawned);
-            spawned.become(FalseLight.Mood.BITES);
-            return spawned;
-        });
-        boolean revoked = !has(server, "lights_out");
-
-        // Act
-        for (int i = 0; i < 60 && !has(server, "lights_out"); i++)
-            context.waitTicks(1);
-
-        // Assert
-        check(revoked && has(server, "lights_out") && server.computeOnServer(s -> player(s).getHealth()) == 20,
-            "in the middle of the bubble, Lights Out comes when the False Light bites the bubble, unhurt");
-        server.runOnServer(s -> outside.discard());
         creative(server);
     }
 

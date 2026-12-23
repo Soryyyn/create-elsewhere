@@ -17,7 +17,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
                             -> Void Dome, the ticket down
  -64      the void is lethal from here, except inside a dome
- -128     3 Lightless       Umbrite, diggings, the False Light
+ -128     3 Lightless       Umbrite, diggings
                             -> Umbrite shards, Umbrite Rope
  -320     4 Event Horizon   Hadalite, ruins, Singularity
                             -> lungs come back at -10 atm
@@ -29,7 +29,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Condenser (-1 atm from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at -1 atm), Littorite Rope      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Rope              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Mooring Iron, Void Dome; lungs at -128 bring -3 atm: Pelagite shards | going below -64, Pelagite Rope                                         |
-| 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs, the False Light       | lungs at -320 bring -6 atm: Umbrite shards                         | Umbrite Rope                                                           |
+| 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring -6 atm: Umbrite shards                         | Umbrite Rope                                                           |
 | 4 Event Horizon  | -320 to -512              | the Umbrite Rope                                                 | Hadalite, ruins (Stabilized Matter, diamonds), the Singularity | lungs at the bottom bring -10 atm: Hadalite shards                 | Resonator, Phaser, Singularity, Heart, Gravity Inverter, 10240 SU engines |
 | 5 Unstable       | anywhere                  | -10 atm brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning, Block of Unstable Matter |
 
@@ -61,6 +61,8 @@ gauge falls below -10, then waits until it is full again (`docs/features.md`, Ne
 6. **The Heart and the Gravity Inverter** need Stabilized Matter, so they come with the ruins, not the Shallows. Done.
 7. **Advancements**, in a tab of their own. Built (`docs/features.md`, Advancements).
 8. **The Gullet, Siphon and Tether are archived** on the branch `archive/gullet`, to come back later.
+9. **The creatures of the void are archived** on the branch `archive/creatures`, with the Lights Out advancement, to come
+   back later.
 
 ## Advancements
 
@@ -73,7 +75,6 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
 | Under the World  | going below y 0                             |
 | Air Pocket       | standing in a Void Dome's bubble below -64  |
 | Lightless        | reaching the Lightless                      |
-| Lights Out       | being bitten by the False Light             |
 | Event Horizon    | reaching the Event Horizon                  |
 | Rock Bottom      | bringing a lung up from the bottom, at -10 atm |
 | Unstable         | making Unstable Matter with a Decompressor  |
@@ -83,5 +84,5 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
 
 - Pumps keep squeezing. A pump that could not make pressure deeper would only even out its two sides, and a receiver
   could then never be filled to -10 atm. The Decompressor's recipe gates Unstable Matter instead.
-- The advancements are the ten above.
+- The advancements are the nine above.
 - Stages after Unstable Matter are left open for now.

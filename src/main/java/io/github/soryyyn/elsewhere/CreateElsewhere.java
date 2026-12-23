@@ -4,7 +4,6 @@ import io.github.soryyyn.elsewhere.depths.Depths;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
 import io.github.soryyyn.elsewhere.depths.weather.Weathers;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -55,7 +54,6 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereSounds.register();
         ElsewhereTriggers.register();
         ElsewhereRecipes.register();
-        DepthsLife.register();
         Depths.register();
         AbyssalGlue.register();
         Weathers.register();

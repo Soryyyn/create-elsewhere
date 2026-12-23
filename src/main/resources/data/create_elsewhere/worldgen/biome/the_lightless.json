@@ -17,21 +17,6 @@
       ],
       "modifier": "append"
     },
-    "minecraft:gameplay/natural_mob_spawns": {
-      "argument": {
-        "spawn_costs": {},
-        "spawns_by_category": {
-          "monster": [
-            {
-              "type": "create_elsewhere:false_light",
-              "count": 1,
-              "weight": 10
-            }
-          ]
-        }
-      },
-      "modifier": "overlay"
-    },
     "minecraft:audio/ambient_sounds": {
       "loop": "create_elsewhere:ambient.the_lightless.loop",
       "additions": {

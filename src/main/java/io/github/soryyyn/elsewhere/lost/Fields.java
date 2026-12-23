@@ -2,13 +2,10 @@ package io.github.soryyyn.elsewhere.lost;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.ToDoubleFunction;
-import java.util.function.UnaryOperator;
 import net.minecraft.world.level.Level;
 
 /**
@@ -39,16 +36,6 @@ public final class Fields<F> {
         Told<F> told = levels.get(level);
         Entry<F> entry = told == null ? null : told.machines.get(machine);
         return entry == null ? null : entry.field;
-    }
-
-    /** Changes the one that is least by that measure, until its machine tells again. */
-    void change(Level level, ToDoubleFunction<F> measure, UnaryOperator<F> change) {
-        Told<F> told = levels.get(level);
-        if (told == null)
-            return;
-        told.machines.entrySet().stream().min(Comparator.comparingDouble(entry -> measure.applyAsDouble(entry.getValue().field)))
-            .ifPresent(entry -> entry.setValue(new Entry<>(change.apply(entry.getValue().field), entry.getValue().told)));
-        told.list = null;
     }
 
     public Collection<F> in(Level level) {

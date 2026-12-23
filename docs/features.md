@@ -98,7 +98,7 @@ A block that looks solid, and everything flies through it and keeps its speed: f
 ## The void
 
 The End goes down to -512 (`dimension_type/the_end.json`), and the void under its islands is a place. It kills from -64, as it
-always did, all but what lives there, players in creative or spectator mode, and what is in the bubble of a Void Dome
+always did, all but players in creative or spectator mode and what is in the bubble of a Void Dome
 (`Depths.deadlyBottom`). Dropped items fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
 The planned way down, from the island edge to the bottom, is in `docs/progression.md`.
 
@@ -170,21 +170,7 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Unstable Matter. It is Create's glue with a mark on it (`AbyssalGlue`), and a contraption remembers which blocks were in it.
 - **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
   Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
-- **Driftrays** glide in rounds in the Shallows. They do no harm.
-- **Driftbells** are jellyfish of the Shallows. Each beat of the bell lifts one a little, and it sinks until the next.
-  They come in groups of 2 to 4, most of them small. Whoever touches one takes 2 damage and is slow for 3 seconds. One
-  that is hit swims away.
-- A **Knell** is their large, rare kin, about 5 blocks wide. It comes with 4 to 7 Driftbells, and those near it keep
-  close to it. Its arms hang 11 blocks down and sting for 4 damage. It has 60 health, never flees, and tolls now and
-  then, a bell heard far off.
-- **Shoals** of tiny silver fish swim in the Shallows, up to three near a player, 26 fish each. The whole shoal bolts from
-  who comes within 9 blocks. They are particles, so only the client knows of them (`SmallLife`, `Shoal`). Fewer particles
-  in the options means fewer fish, and Minimal none.
-- The **False Light** hunts in the Lightless (`FalseLight.Mood`), behind a lamp like those on the Lost Rigs that lights
-  nothing round it. It comes closer while its prey looks away. After 10 seconds within 44 blocks its lamp goes out and its
-  heart beats, for at least 3 and a half seconds. Then the lamp burns again right before the prey's eyes, and it bites: 10
-  damage and a push down, or 2 blocks off the radius of a Void Dome's bubble, which grow back in about 8 seconds
-  (`Domes.bite`). It can't get into a bubble. A hit drives it off. There is never more than one within 110 blocks.
+- **Nothing lives there** for now. The jellyfish, rays, shoals and the False Light are archived on the branch `archive/creatures`.
 
 ## The weather of the End
 
@@ -218,8 +204,8 @@ something of its own in the open air, on the islands and down in the void alike.
   trembles, then for a moment nothing moves and the wind is all but silent. Then it blows: the view jolts, crumbs of the ground fly up, and the gust
   shoves for 3 seconds, also off an edge. Who crouches on the ground isn't
   moved at all. Neither is who has a wall at eye height within 6 blocks on the side of the wind, or is in a dome. Mobs are
-  thrown the same way, all but bosses, and one that walks into the wind is carried back; those that steer themselves
-  through the void are carried along. It does nothing to
+  thrown the same way, all but bosses, and one that walks into the wind is carried back; those that fly
+  are carried along. It does nothing to
   items and builds on the islands. Gusts tilt and shake the view (as much as the Damage Tilt setting
   allows). Gondolas swing far, and contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
   past with the wind, a few in the calm and many in a gust (`ChipParticle`). Down in the void grit flies past instead,
@@ -233,7 +219,7 @@ something of its own in the open air, on the islands and down in the void alike.
   3 hearts. Leather armor helps. Every mob but a boss freezes, one after another, within 8 seconds
   after the frost sets in: each slows down, the ice crackles, frost gathers on it and the ice grows up from its feet in 3
   seconds, until it stands frozen, eyes open, in ice a little bigger than itself (`FrozenMobs`, drawn by
-  `IceAround`). Those in the void hang where they are. Who hits one breaks its ice and wakes it, and 4 seconds after the last hit the ice grows
+  `IceAround`). Those in the air hang where they are. Who hits one breaks its ice and wakes it, and 4 seconds after the last hit the ice grows
   over it again. When the frost is over they all move again.
   This holds for mobs of other mods and resource packs too: the ice is drawn round every entity, whatever renderer it has
   (`EntityRendererFrostMixin`, `EntityRenderDispatcherFrostMixin`). On the client a frozen mob grows no older, so nothing
@@ -383,7 +369,7 @@ do the Phaser, Resonator and Singularity.
 ## Advancements
 
 A tab of its own leads down the void, the way `docs/progression.md` lays it out. Each description says what to do next.
-The icons are the thing each one is about, the background is Dark Driftstone. Six wait for triggers of our own
+The icons are the thing each one is about, the background is Dark Driftstone. Five wait for triggers of our own
 (`ElsewhereTriggers`, each an `ElsewhereTrigger`, a copy of Create's `CreateTrigger`), fired where it happens; the
 others are vanilla's.
 
@@ -395,7 +381,6 @@ others are vanilla's.
 | Under the World  | being in the End below y 0                                                              | `minecraft:location`                            |
 | Air Pocket       | standing in a Void Dome's bubble in the End below y -64, where the void would kill: not in creative or spectator mode | `in_bubble` (`Depths.deadlyBottom`) |
 | Lightless        | being in the Lightless                                                                  | `minecraft:location`                            |
-| Lights Out       | being hurt by a False Light, or a False Light biting a piece off the bubble one is in. Hidden until then. | `minecraft:entity_hurt_player`, `bubble_bitten` (`FalseLight`) |
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows -10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to -10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
 | Unstable         | a Decompressor pulling a pearl apart, within 16 blocks. A goal.                         | `decompressed` (`DecompressorBlockEntity`)      |
@@ -433,8 +418,7 @@ of the tab.
   `en_us.json`).
 - The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
   by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
-  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`, and
-  `textures/entity/driftray.png`, `driftbell.png`, `knell.png` and `false_light.png`, each with a `_glow`, from `tools/void_creatures.py`. The texture
+  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`. The texture
   tools keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 

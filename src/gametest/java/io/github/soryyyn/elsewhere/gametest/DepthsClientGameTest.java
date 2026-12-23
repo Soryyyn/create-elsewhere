@@ -1,14 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.life.Shoal;
-import io.github.soryyyn.elsewhere.client.depths.life.SmallLife;
 import io.github.soryyyn.elsewhere.depths.Depth;
-import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
-import io.github.soryyyn.elsewhere.depths.life.Driftbell;
-import io.github.soryyyn.elsewhere.depths.life.FalseLight;
-import io.github.soryyyn.elsewhere.depths.life.Knell;
 import io.github.soryyyn.elsewhere.depths.world.Ruins;
 import io.github.soryyyn.elsewhere.depths.world.Underside;
 import io.github.soryyyn.elsewhere.lost.Domes;
@@ -26,17 +19,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,7 +34,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -152,10 +139,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         loot(server, "a digging", digging, Blocks.BARREL);
         loot(server, "the ruins", ruins, Blocks.CHEST);
         behindTheMist(context, server, ruins);
-        life(context, server, ruins, rig);
-        bells(context, server, ruins);
-        shoal(context, server, ruins);
-        hunt(context, server, rig);
+        falls(context, server, ruins);
         for (Depth depth : Depth.values())
             check(server.computeOnServer(s -> s.getLevel(Level.END).getBiome(at(ruins, depth.top - 20))
                 .is(depth.biome)), "the void has the biome " + depth);
@@ -208,174 +192,33 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private void bells(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+    private void falls(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
         // Arrange
-        server.runCommand("gamerule spawn_mobs false");
-        for (String type : List.of("driftbell", "knell", "driftray"))
-            server.runCommand("kill @e[type=create_elsewhere:" + type + "]");
-        BlockPos lone = at(ruins, -60).offset(-30, 0, 20), large = lone.offset(40, 10, 40);
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(Level.END), lone.getX(), lone.getY(), lone.getZ() - 12, Set.of(), 0, 0, true));
-        context.waitTicks(20);
-
-        // Act
-        Driftbell bell = server.computeOnServer(s -> DepthsLife.DRIFTBELL.spawn(s.getLevel(Level.END), lone, EntitySpawnReason.COMMAND));
-        Mob stung = server.computeOnServer(s -> still(s.getLevel(Level.END), lone));
-        context.waitTicks(5);
-
-        // Assert
-        check(server.computeOnServer(s -> stung.hasEffect(MobEffects.SLOWNESS)), "a driftbell stings what touches it");
-        context.waitTicks(200);
-        check(server.computeOnServer(s -> bell.isAlive() && Math.abs(bell.getY() - lone.getY()) < 14), "and stays up in the air, at " + server.computeOnServer(s -> bell.getY()));
-
-        // Act
-        Knell knell = server.computeOnServer(s -> DepthsLife.KNELL.spawn(s.getLevel(Level.END), large, EntitySpawnReason.COMMAND));
-        long swarm = server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTBELL));
-        Mob under = server.computeOnServer(s -> still(s.getLevel(Level.END), knell.blockPosition().below(6)));
-        context.waitTicks(10);
-
-        // Assert
-        check(swarm > 3, "a knell comes with a swarm of " + swarm);
-        check(server.computeOnServer(s -> under.hasEffect(MobEffects.SLOWNESS)), "and stings with the arms far under it");
-        stand(context, server, large.offset(-14, -4, -14), -45, -6, "5_knell");
-        server.runCommand("gamerule spawn_mobs true");
-    }
-
-    private void shoal(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
-        // Arrange
-        BlockPos place = at(ruins, -60).offset(-30, 0, 20);
-        put(server, place, 0);
-        context.waitTicks(20);
-        Shoal shoal = context.computeOnClient(mc -> new Shoal(mc.gameRenderer.mainCamera().position().add(0, 0, 16), new Vec3(1, 0, 0)));
-        context.runOnClient(mc -> SmallLife.gather(shoal, 12, mc.level.getRandom()));
-        context.waitTicks(10);
-
-        // Act
-        Vec3 calm = shoal.middle();
-        put(server, BlockPos.containing(calm).offset(0, -1, -5), 0);
-        context.waitTicks(30);
-
-        // Assert
-        double flight = shoal.middle().distanceTo(calm);
-        check(flight > 2 * 30 * Shoal.SPEED, "a shoal bolts from who comes near, much farther than it would swim: " + flight + " blocks");
-    }
-
-    private static void put(TestServerContext server, BlockPos at, float yaw) {
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(Level.END), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), yaw, 0, true));
-    }
-
-    private static Mob still(ServerLevel end, BlockPos at) {
-        Mob mob = EntityTypes.PIG.spawn(end, at, EntitySpawnReason.COMMAND);
-        mob.setNoAi(true);
-        mob.setNoGravity(true);
-        return mob;
-    }
-
-    private void life(ClientGameTestContext context, TestServerContext server, BlockPos ruins, BlockPos rig) {
-        // Arrange
-        BlockPos shallows = at(ruins, -52).offset(-30, 0, 20), light = rig.offset(-14, 2, 12);
+        BlockPos air = at(ruins, -100).offset(-30, 0, 20);
         server.runOnServer(s -> {
-            ServerLevel end = s.getLevel(Level.END);
-            for (int i = 0; i < 5; i++)
-                DepthsLife.DRIFTRAY.spawn(end, shallows.offset(i * 5 - 8, i % 3 * 3 - 2, 14 + i % 2 * 7), EntitySpawnReason.COMMAND);
             ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
             player.setGameMode(GameType.CREATIVE);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
+            player.teleportTo(s.getLevel(Level.END), air.getX(), -90, air.getZ(), Set.of(), 0, 0, true);
         });
 
-        // Act & Assert
-        stand(context, server, shallows, 0, 2, "5_driftrays");
-        check(server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTRAY)) == 5, "the driftrays stay in the air");
-        stand(context, server, light.offset(-13, 1, 14), -137, 4, "5_no_false_light");
-        server.runOnServer(s -> DepthsLife.FALSE_LIGHT.spawn(s.getLevel(Level.END), light, EntitySpawnReason.COMMAND));
-        stand(context, server, light.offset(-13, 1, 14), -137, 4, "5_false_light");
-        check(server.computeOnServer(s -> jaw(s.getLevel(Level.END))) < 0.05, "a false light far away keeps its mouth shut");
-        stand(context, server, light.offset(-4, -1, 4), -135, 0, "5_false_light_near");
-        check(server.computeOnServer(s -> jaw(s.getLevel(Level.END))) > 0.9, "a false light opens its mouth when someone is near");
-        server.runCommand("kill @e[type=create_elsewhere:driftray]");
-        check(server.computeOnServer(s -> count(s.getLevel(Level.END), DepthsLife.DRIFTRAY)) == 0, "no driftrays are left");
-        server.runCommand("gamerule spawn_mobs true");
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst()
-            .teleportTo(s.getLevel(Level.END), ruins.getX() - 30, -90, ruins.getZ() + 20, Set.of(), 0, 0, true));
-        server.runCommand("execute in minecraft:the_end run summon minecraft:pig " + (ruins.getX() - 30) + " -100 " + (ruins.getZ() + 20));
-        context.waitTicks(60);
-        check(server.computeOnServer(s -> count(s.getLevel(Level.END), EntityTypes.PIG)) == 0, "the void kills a pig");
+        // Act
         int diamond = server.computeOnServer(s -> {
-            ItemEntity dropped = new ItemEntity(s.getLevel(Level.END), ruins.getX() - 30, -100, ruins.getZ() + 20, new ItemStack(Items.DIAMOND));
-            s.getLevel(Level.END).addFreshEntity(dropped);
+            ServerLevel end = s.getLevel(Level.END);
+            EntityTypes.PIG.spawn(end, air, EntitySpawnReason.COMMAND);
+            ItemEntity dropped = new ItemEntity(end, air.getX(), air.getY(), air.getZ(), new ItemStack(Items.DIAMOND));
+            end.addFreshEntity(dropped);
             return dropped.getId();
         });
         context.waitTicks(40);
-        check(server.computeOnServer(s -> s.getLevel(Level.END).getEntity(diamond) instanceof ItemEntity falls && falls.isAlive() && falls.getY() < -100),
-            "a dropped item falls on through the void");
-        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth()) == 20, "the void spares a creative player");
-        int waited = 0;
-        while (waited < 600 && server.computeOnServer(s -> alive(s.getLevel(Level.END))) == 0) {
-            context.waitTicks(20);
-            waited += 20;
-        }
-        check(server.computeOnServer(s -> alive(s.getLevel(Level.END))) > 0, "driftrays and driftbells come on their own, after " + waited + " ticks");
-    }
-
-    private static long alive(ServerLevel end) {
-        return count(end, DepthsLife.DRIFTRAY) + count(end, DepthsLife.DRIFTBELL);
-    }
-
-    private void hunt(ClientGameTestContext context, TestServerContext server, BlockPos rig) {
-        // Arrange
-        BlockPos dome = rig.offset(-30, 2, -30);
-        server.runCommand("kill @e[type=create_elsewhere:false_light]");
-        server.runOnServer(s -> {
-            ServerLevel end = s.getLevel(Level.END);
-            for (BlockPos pos : BlockPos.betweenClosed(dome.offset(-12, -8, -12), dome.offset(12, 8, 12)))
-                end.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            end.setBlockAndUpdate(dome.below(), BuiltInRegistries.BLOCK.getValue(Identifier.parse("create:creative_motor")).defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.UP));
-            ((CreativeMotorBlockEntity) end.getBlockEntity(dome.below())).generatedSpeed.setValue(32);
-            end.setBlockAndUpdate(dome, LostMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        });
-        stand(context, server, dome.offset(0, 1, 2), 0, 0, "6_bubble");
-        FalseLight light = server.computeOnServer(s -> DepthsLife.FALSE_LIGHT.spawn(s.getLevel(Level.END), dome.offset(0, 1, 24), EntitySpawnReason.COMMAND));
-        check(server.computeOnServer(s -> light.isLit()), "its lamp burns while it lures");
-        double full = server.computeOnServer(s -> bubble(s.getLevel(Level.END), dome));
-
-        // Act
-        server.runOnServer(s -> light.become(FalseLight.Mood.COMES));
-        context.waitTicks(30);
-        boolean dark = server.computeOnServer(s -> !light.isLit());
-        context.takeScreenshot(TestScreenshotOptions.of("depths_6_lamp_out").withSize(1600, 900).disableCounterPrefix());
-        double closest = Double.MAX_VALUE;
-        boolean roared = false;
-        for (int i = 0; i < 160 && server.computeOnServer(s -> light.mood()) != FalseLight.Mood.LEAVES; i++) {
-            context.waitTicks(1);
-            closest = Math.min(closest, server.computeOnServer(s -> Domes.gap(s.getLevel(Level.END), light.position())));
-            if (!roared && server.computeOnServer(s -> light.mood()) == FalseLight.Mood.BITES) {
-                roared = true;
-                context.waitTicks(6);
-                context.takeScreenshot(TestScreenshotOptions.of("depths_6_mouth").withSize(1600, 900).disableCounterPrefix());
-            }
-        }
-        context.waitTicks(3);
-        double smallest = server.computeOnServer(s -> bubble(s.getLevel(Level.END), dome));
-        double smallestSeen = context.computeOnClient(mc -> bubble(mc.level, dome));
-        context.takeScreenshot(TestScreenshotOptions.of("depths_6_bitten").withSize(1600, 900).disableCounterPrefix());
-        context.waitTicks(60);
+        boolean falling = server.computeOnServer(s -> s.getLevel(Level.END).getEntity(diamond) instanceof ItemEntity falls && falls.isAlive() && falls.getY() < air.getY());
+        context.waitTicks(20);
 
         // Assert
-        check(dark, "its lamp goes out when it comes");
-        check(roared, "its lamp burns again when it bites");
-        check(full == 4 && smallest < 2.2, "a bite makes the bubble smaller, from " + full + " to " + smallest);
-        check(Math.abs(smallest - smallestSeen) < 0.1, "the player sees the same bubble, " + smallestSeen);
-        check(closest > 0, "it never gets into the bubble, only as close as " + closest);
-        double healed = server.computeOnServer(s -> bubble(s.getLevel(Level.END), dome));
-        check(healed > smallest + 0.5, "the bubble grows back, to " + healed);
-        server.runOnServer(s -> light.become(FalseLight.Mood.COMES));
-        server.runOnServer(s -> light.hurtServer(s.getLevel(Level.END), s.getLevel(Level.END).damageSources().generic(), 2));
-        check(server.computeOnServer(s -> light.mood()) == FalseLight.Mood.LEAVES, "it leaves when it is hit");
-    }
-
-    private static double bubble(Level level, BlockPos dome) {
-        return Domes.in(level).stream().filter(bubble -> bubble.middle().distanceTo(Vec3.atCenterOf(dome)) < 1).mapToDouble(Domes.Dome::radius).max().orElse(0);
+        check(server.computeOnServer(s -> count(s.getLevel(Level.END), EntityTypes.PIG)) == 0, "the void kills a pig");
+        check(falling, "a dropped item falls on through the void");
+        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth()) == 20, "the void spares a creative player");
     }
 
     /** A block of the void that hangs higher than the mist round the islands hides, or has too little End stone over it, or "". */
@@ -395,10 +238,6 @@ public class DepthsClientGameTest implements FabricClientGameTest {
                     break;
                 }
         return columns > 100 ? "" : "only " + columns + " columns have anything below";
-    }
-
-    private static float jaw(ServerLevel end) {
-        return end.getEntities(DepthsLife.FALSE_LIGHT, Entity::isAlive).getFirst().jaw(1);
     }
 
     private static int count(ServerLevel end, EntityType<?> type) {

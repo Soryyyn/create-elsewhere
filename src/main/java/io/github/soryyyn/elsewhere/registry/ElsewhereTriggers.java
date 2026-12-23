@@ -13,8 +13,6 @@ public final class ElsewhereTriggers {
     public static final ElsewhereTrigger IN_BUBBLE = register("in_bubble");
     /** A Void Lung at -10 atm was set down or placed at y 0 or higher in the End, for players within 32 blocks. */
     public static final ElsewhereTrigger LUNG_BROUGHT_UP = register("lung_brought_up");
-    /** A False Light bit a piece off the bubble of the player it hunts. */
-    public static final ElsewhereTrigger BUBBLE_BITTEN = register("bubble_bitten");
     /** A Decompressor pulled something apart, for players within 16 blocks. */
     public static final ElsewhereTrigger DECOMPRESSED = register("decompressed");
     /** A contraption with Abyssal Glue in it is at the bottom of the void, for players on it or within 32 blocks. */

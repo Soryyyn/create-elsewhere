@@ -8,8 +8,6 @@ import io.github.soryyyn.elsewhere.client.depths.weather.WeatherSky;
 import io.github.soryyyn.elsewhere.client.depths.weather.Bursts;
 import io.github.soryyyn.elsewhere.client.depths.weather.CometRenderer;
 import io.github.soryyyn.elsewhere.client.depths.weather.WeatherView;
-import io.github.soryyyn.elsewhere.client.depths.life.DrifterRenderer;
-import io.github.soryyyn.elsewhere.client.depths.life.SmallLife;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderTypes;
 import io.github.soryyyn.elsewhere.client.lost.DomeRenderer;
 import io.github.soryyyn.elsewhere.client.lost.GravityRenderer;
@@ -87,8 +85,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         WeatherView.register();
         EntityRenderers.register(ElsewhereEntityTypes.COMET, CometRenderer::new);
         GravityRenderer.register();
-        DrifterRenderer.register();
-        SmallLife.register();
         ParticleProviderRegistry.getInstance().register(DepthsParticles.VOID_MOTE, VoidMoteParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.FROST_GLINT, FrostGlintParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.WIND_CHIP, ChipParticle.Wind::new);

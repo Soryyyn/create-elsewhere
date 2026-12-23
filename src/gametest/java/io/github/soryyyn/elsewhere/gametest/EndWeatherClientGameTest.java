@@ -7,7 +7,6 @@ import io.github.soryyyn.elsewhere.client.depths.weather.IceAround;
 import io.github.soryyyn.elsewhere.client.depths.weather.Meteors;
 import io.github.soryyyn.elsewhere.client.particle.ChipParticle;
 import io.github.soryyyn.elsewhere.depths.Crystal;
-import io.github.soryyyn.elsewhere.depths.life.DepthsLife;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather.Kind;
@@ -399,7 +398,7 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         List<Integer> others = server.computeOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             return List.of(EntityTypes.COW.spawn(end, FLOOR.offset(-4, 1, 6), EntitySpawnReason.COMMAND).getId(),
-                DepthsLife.DRIFTRAY.spawn(end, FLOOR.offset(4, 6, 8), EntitySpawnReason.COMMAND).getId());
+                EntityTypes.ALLAY.spawn(end, FLOOR.offset(4, 6, 8), EntitySpawnReason.COMMAND).getId());
         });
         for (int waited = 0; waited < 240 && !server.computeOnServer(s -> others.stream().allMatch(id -> FrozenMobs.isFrozen(s.getLevel(Level.END).getEntity(id)))); waited += 5)
             context.waitTicks(5);
@@ -409,7 +408,7 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         context.waitTicks(60);
 
         // Assert
-        check(server.computeOnServer(s -> others.stream().allMatch(id -> FrozenMobs.isFrozen(s.getLevel(Level.END).getEntity(id)))), "every mob freezes, a cow and a driftray too");
+        check(server.computeOnServer(s -> others.stream().allMatch(id -> FrozenMobs.isFrozen(s.getLevel(Level.END).getEntity(id)))), "every mob freezes, a cow and an allay too");
         List<Vec3> after = server.computeOnServer(s -> others.stream().map(id -> s.getLevel(Level.END).getEntity(id).position()).toList());
         double moved = Math.max(after.get(0).distanceTo(placed.get(0)), after.get(1).distanceTo(placed.get(1)));
         check(moved < 0.001, "they don't move, not even in the air: " + moved);
