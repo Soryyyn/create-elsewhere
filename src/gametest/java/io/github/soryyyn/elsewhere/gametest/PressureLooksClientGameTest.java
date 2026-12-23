@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.flywheel.api.backend.BackendManager;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -137,7 +138,8 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             mc.gui.hud.toggle();
             mc.gui.hud.getChat().clearMessages(true);
         });
-        check(BackendManager.isBackendOn(), "Flywheel draws the first pictures");
+        boolean openGl = context.computeOnClient(mc -> RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL"));
+        check(BackendManager.isBackendOn() == openGl, "Flywheel draws the first pictures on OpenGL, and is off on Vulkan");
         shot(context, server, "pressure_row", FROM, TO);
         shot(context, server, "pressure_engine", new Vec3(-2.6, 1.9, 2.9), new Vec3(-1.6, 0.6, 0.4));
         shot(context, server, "pressure_pump", new Vec3(2.9, 1.7, 2.6), new Vec3(2.6, 0.5, 0.4));
