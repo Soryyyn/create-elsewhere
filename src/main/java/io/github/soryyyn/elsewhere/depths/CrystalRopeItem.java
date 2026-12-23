@@ -45,7 +45,12 @@ public class CrystalRopeItem extends Item {
     public static int reach(Level level, BlockPos pulley, ItemStack rope, int reach) {
         if (level == null || level.dimension() != Level.END)
             return reach;
-        return Math.max(0, Math.min(reach, pulley.getY() - 1 - floor(rope)));
+        return Math.max(0, pulley.getY() - 1 - Math.max(floor(rope), level.getMinY()));
+    }
+
+    /** How long a rope can hang in {@code level}, where Create stops counting at {@code limit}. */
+    public static int longest(Level level, int limit) {
+        return level != null && level.dimension() == Level.END ? Math.max(limit, level.getHeight()) : limit;
     }
 
     @Override

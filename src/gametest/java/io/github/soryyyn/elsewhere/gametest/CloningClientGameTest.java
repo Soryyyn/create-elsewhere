@@ -124,7 +124,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 check(samples(player) != null && samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
                     "a cow gives a sample and takes a " + Cloning.POKE_DAMAGE + " poke: " + first.getHealth());
-                check(Cloning.isCopy(first) && Cloning.coagulates(first), "it turns into a whole unstable copy");
+                check(Cloning.isCopy(first) && !Cloning.coagulates(first), "it turns into an unstable copy that leaves no Stabilized Matter");
                 interact(player, first);
                 check(samples(player).count() == 1
                     && Math.abs(first.getHealth() - (first.getMaxHealth() - Cloning.POKE_DAMAGE)) < 0.01f,
@@ -314,12 +314,12 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 level.addFreshEntity(zombie);
                 Mob drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, true),
                     d -> { });
-                check(drowned != null && Cloning.isCopy(drowned), "a copied zombie that drowns is a copied drowned");
+                check(drowned != null && Cloning.isCopy(drowned) && Cloning.coagulates(drowned), "a grown zombie that drowns is a grown drowned");
                 Mob villager = villagerAt(s, -3);
                 Mob witch = villager.convertTo(EntityTypes.WITCH, ConversionParams.single(villager, false, false),
                     w -> { });
-                check(witch != null && Cloning.isCopy(witch) && Cloning.coagulates(witch),
-                    "a sampled villager struck into a witch is a copied witch");
+                check(witch != null && Cloning.isCopy(witch) && !Cloning.coagulates(witch),
+                    "a sampled villager struck into a witch is a copied witch that leaves none either");
                 if (witch != null)
                     witch.discard();
             });
@@ -443,7 +443,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         server.runOnServer(s -> {
-            check(stabilized(s, sampled) + carried(player(s)) == 1, "a sampled cow leaves 1");
+            check(stabilized(s, sampled) + carried(player(s)) == 0, "a sampled cow leaves none");
             check(stabilized(s, young) == 0, "a calf leaves none");
             check(stabilized(s, real) == 0, "a real cow leaves none");
             check(stabilized(s, ruled) == 0, "without mob drops a copy leaves none");
