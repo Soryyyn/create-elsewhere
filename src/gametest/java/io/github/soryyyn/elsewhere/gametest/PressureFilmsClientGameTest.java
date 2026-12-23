@@ -7,9 +7,11 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Collar;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -32,6 +34,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -57,7 +60,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), CHARGE = station(10);
-    private static final BlockPos RIG = new BlockPos(520, 14, 0);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), COLLAR = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -80,6 +83,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("charge", PressureFilmsClientGameTest::charge);
         films.put("rig", PressureFilmsClientGameTest::rig);
+        films.put("valve", PressureFilmsClientGameTest::valve);
+        films.put("collar", PressureFilmsClientGameTest::collar);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -223,6 +228,50 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
+    /** A Foot Valve at the bottom of the void while the pump over it starts, runs and stops. */
+    private static void valve(ClientGameTestContext context, TestServerContext server) {
+        lit(context, server, VALVE, new Vec3(-1.1, 1.9, 3.6), new Vec3(0.5, 1.35, 0.5));
+        BlockPos top = VALVE.above(6);
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            RigClientGameTest.string(end, top, 6);
+            end.setBlockAndUpdate(VALVE.above(2), end.getBlockState(VALVE.above(2)).setValue(VacuumLineBlock.COLLAR, Collar.UMBRITE));
+            put(end, VALVE, PressureBlocks.FOOT_VALVE);
+            RigClientGameTest.pump(end, top);
+        });
+        film(context, server, "valve", 260, (level, tick) -> {
+            if (tick == 40 || tick == 200)
+                ((CreativeMotorBlockEntity) level.getServer().getLevel(Level.END).getBlockEntity(top.west())).generatedSpeed.setValue(tick == 40 ? 256 : 0);
+        });
+    }
+
+    /** The last seconds of a line without a collar, and beside it one that has one. */
+    private static void collar(ClientGameTestContext context, TestServerContext server) {
+        BlockPos middle = COLLAR.below(12);
+        lit(context, server, middle, new Vec3(1.5, 0.9, 5), new Vec3(1.5, 0.5, 0.5));
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (BlockPos top : List.of(COLLAR, COLLAR.east(2)))
+                RigClientGameTest.string(end, top, 25);
+            end.setBlockAndUpdate(middle.east(2), end.getBlockState(middle.east(2)).setValue(VacuumLineBlock.COLLAR, Collar.LITTORITE));
+        });
+        context.waitTicks(270);
+        film(context, server, "collar", 180, (level, tick) -> {
+        });
+    }
+
+    /** Looks at a place in the void, with light on it. */
+    private static void lit(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
+        for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900", "effect give @a night_vision infinite 0 true"))
+            server.runCommand(command);
+        look(context, server, Level.END, at, eye, target);
+        context.waitTicks(80);
+        server.runOnServer(s -> {
+            for (BlockPos light : List.of(at.offset(-2, 1, 2), at.offset(3, 1, 2), at.offset(0, 3, 2)))
+                put(s.getLevel(Level.END), light, Blocks.LIGHT);
+        });
+    }
+
     private static double hangs(ServerLevel end) {
         return RIG.getY() - ((PulleyBlockEntity) end.getBlockEntity(RIG)).offset;
     }
@@ -276,9 +325,13 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void look(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
+        look(context, server, Level.OVERWORLD, at, eye, target);
+    }
+
+    private static void look(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, BlockPos at, Vec3 eye, Vec3 target) {
         Vec3 to = target.subtract(eye), feet = Vec3.atLowerCornerOf(at).add(eye).subtract(0, 1.62, 0);
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(dimension), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
             true));
         context.waitTicks(20);
     }

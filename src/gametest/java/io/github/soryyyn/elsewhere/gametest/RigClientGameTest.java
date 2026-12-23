@@ -21,10 +21,13 @@ import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
+import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -222,7 +225,10 @@ public class RigClientGameTest implements FabricClientGameTest {
         });
 
         // Act
-        server.runOnServer(s -> Comet.fall(end(s), Crystal.PELAGITE, Comet.LARGEST, Vec3.atCenterOf(STRUCK.below(5)), 40, null, true));
+        server.runOnServer(s -> {
+            clear(end(s), Vec3.atCenterOf(STRUCK.below(5)), 40);
+            Comet.fall(end(s), Crystal.PELAGITE, Comet.LARGEST, Vec3.atCenterOf(STRUCK.below(5)), 40, null, true);
+        });
         int waited = 0;
         while (waited++ < 200 && collar(server, STRUCK.below(8)) != Collar.NONE && collar(server, STRUCK.below(24)) != Collar.NONE)
             context.waitTicks(1);
@@ -283,6 +289,21 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
     }
 
+    /** Takes away the islets a comet could hit on its way there: each world's comets come from another side. */
+    private static void clear(ServerLevel end, Vec3 target, int high) {
+        Vec3 way = EndWeather.fall(end);
+        Map<Block, Integer> cleared = new HashMap<>();
+        for (int up = 0; up <= high; up++)
+            for (BlockPos pos : BlockPos.betweenClosed(new AABB(BlockPos.containing(target.add(way.scale(up / way.y)))).inflate(3))) {
+                BlockState there = end.getBlockState(pos);
+                if (there.isAir() || there.is(PressureBlocks.VACUUM_LINE))
+                    continue;
+                cleared.merge(there.getBlock(), 1, Integer::sum);
+                end.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        LOGGER.info("RIG cleared {} out of the way of a comet that falls {}", cleared, way);
+    }
+
     /** A string from home to the bottom, with the collars each depth needs. */
     private void bottom(ClientGameTestContext context, TestServerContext server) {
         // Arrange
@@ -317,14 +338,17 @@ public class RigClientGameTest implements FabricClientGameTest {
 
     /** A pump on that line at 256 RPM, with a receiver over it. */
     private static void pump(TestServerContext server, BlockPos top) {
+        server.runOnServer(s -> pump(end(s), top).generatedSpeed.setValue(256));
+    }
+
+    /** The same, standing still, and the motor that turns it. */
+    static CreativeMotorBlockEntity pump(ServerLevel end, BlockPos top) {
         BlockPos pump = top.above(), motor = pump.west().below();
-        server.runOnServer(s -> {
-            end(s).setBlockAndUpdate(pump, block("create_elsewhere:vacuum_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-            end(s).setBlockAndUpdate(pump.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-            end(s).setBlockAndUpdate(pump.west(), block("create:cogwheel").defaultBlockState());
-            end(s).setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-            ((CreativeMotorBlockEntity) end(s).getBlockEntity(motor)).generatedSpeed.setValue(256);
-        });
+        end.setBlockAndUpdate(pump, block("create_elsewhere:vacuum_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        end.setBlockAndUpdate(pump.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        end.setBlockAndUpdate(pump.west(), block("create:cogwheel").defaultBlockState());
+        end.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        return (CreativeMotorBlockEntity) end.getBlockEntity(motor);
     }
 
     /** A Rope Pulley with a motor that stands still, and under it a gondola that builds a rig 2 blocks to the east. */
@@ -367,7 +391,7 @@ public class RigClientGameTest implements FabricClientGameTest {
     }
 
     /** So many pieces of line that hang from there. */
-    private static void string(ServerLevel end, BlockPos top, int pieces) {
+    static void string(ServerLevel end, BlockPos top, int pieces) {
         for (int down = 0; down < pieces; down++)
             end.setBlock(top.below(down), PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(PipeBlock.UP, true).setValue(PipeBlock.DOWN, true), Block.UPDATE_CLIENTS);
     }
