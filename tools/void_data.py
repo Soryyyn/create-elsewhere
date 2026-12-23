@@ -169,8 +169,13 @@ def pillar(name):
 
 
 def cluster(name):
-    model(name, {'ambientocclusion': False, 'textures': {'cross': BLOCK + name, 'particle': BLOCK + name},
-                 'elements': crossed('#cross', light_emission=15)})
+    # full light (15) flattens the pale crystals to white in the dark, 11 still glows and keeps their two sides apart
+    planes = crossed('#cross', light_emission=11)
+    for face in planes[1]['faces'].values():
+        face['texture'] = '#cross_2'
+    model(name, {'ambientocclusion': False,
+                 'textures': {'cross': BLOCK + name, 'cross_2': BLOCK + name + '_2', 'particle': BLOCK + name},
+                 'elements': planes})
     turned = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90},
               'west': {'x': 90, 'y': 270}}
     state(name, {'variants': {'facing=' + side: {'model': BLOCK + name, **turn} for side, turn in turned.items()}})
