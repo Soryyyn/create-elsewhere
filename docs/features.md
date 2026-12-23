@@ -288,7 +288,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     A line that hangs straight down is in one chunk, and nothing about it loads chunks.
   - **Building it.** Tie the rope to the top of the line. A Deployer on a Rope Pulley's gondola lays the line as it goes down and the rope follows. A
     Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
-  - The rope winds round the hose and glows. The Foot Valve is a steel cage, open all round and below, with a cube of Stabilized Matter in it, which
+  - The rope winds round the hose and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
     turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's -10 atm a minute at 64 RPM, in

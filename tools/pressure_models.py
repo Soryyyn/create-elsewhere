@@ -620,26 +620,36 @@ def drawn(rows):
 
 
 def foot_valve():
-    """A cube of Stabilized Matter in a steel cage that is open all round and below, under the flange that the line ends in."""
+    """A cube of Stabilized Matter in a steel cage as big as the block, open all round and below, under the plate that the
+    line ends in."""
     sheet = Sheet('foot_valve')
     out = sheet.model('body')
-    out.square(3, 13, 16, trim(10, 3, STEEL, bolts=4), mouth(10, 4, STEEL), lid(10, STEEL, panel=2))
+    out.culled = True
+    head = lid(16, STEEL, panel=0).paste(mouth(10, 4, STEEL), 3, 3)
+    out.square(0, 13, 16, trim(16, 3, STEEL, bolts=5), head, lid(16, STEEL, panel=2))
+    post, rail = Pic(2, 11, STEEL, 4, round=False), trim(16, 2, STEEL)
+    for y in range(11):
+        post.tone(0, y, 2).tone(1, y, -1)
+    for x in (0, 14):
+        out.box((x, 0, 0), (x + 2, 2, 16), rail, rail.turned(), rail.turned(), north=rail.copy(0, 0, 2, 2), south=rail.copy(0, 0, 2, 2))
+        out.box((2, 0, x), (14, 2, x + 2), None, rail.copy(2, 0, 12, 2), rail.copy(2, 0, 12, 2), north=rail.copy(2, 0, 12, 2), south=rail.copy(2, 0, 12, 2))
+        for z in (0, 14):
+            out.box((x, 2, z), (x + 2, 13, z + 2), post)
     bars, grate = Pic(12, 11), Pic(12, 12)
-    for x in (0, 1, 5, 6, 10, 11):
+    for x in (2, 3, 8, 9):
         for y in range(11):
-            bars.tone(x, y, (2, -1)[x in (1, 6, 11)], STEEL, 4)
-    for x in range(12):
-        bars.tone(x, 0, 2, STEEL, 4).tone(x, 5, 1, STEEL, 4).tone(x, 9, 2, STEEL, 4).tone(x, 10, -1, STEEL, 4)
+            bars.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
         for y in range(12):
-            if {x, y} & {0, 5, 6, 11}:
-                grate.tone(x, y, 2 if {x, y} & {0, 5} else -1, STEEL, 4)
+            grate.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4).tone(y, x, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+    for x in range(12):
+        bars.tone(x, 5, 2, STEEL, 4).tone(x, 6, -1, STEEL, 4)
     cage = Model()
     cage.pictures = out.pictures
-    cage.box((2, 2, 2), (14, 13, 2), north=bars, south=bars.mirrored())
+    cage.box((2, 2, 1), (14, 13, 1), north=bars, south=bars.mirrored())
     out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
-    out.square(2, 2, 3, None, grate, grate)
+    out.box((2, 1, 2), (14, 1, 14), None, grate, grate)
     one, two, three, top = (drawn(rows) for rows in MATTER)
-    sheet.model('core').box((4, 4, 4), (12, 12, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
+    sheet.model('core').box((4, 3.5, 4), (12, 11.5, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
     sheet.write()
     variants('foot_valve', {'': ('body', {})})
     item('foot_valve', 'foot_valve/body', 'foot_valve/core')
