@@ -297,5 +297,6 @@
   "block.create_elsewhere.decompressor.tooltip.behaviour3": "Becomes _100 mB_ of Unstable Matter in _5 seconds_, using up a lung's _1 atm_.",
   "create_elsewhere.goggles.decompressor.no_basin": "Needs a Basin two blocks below it",
   "create_elsewhere.goggles.decompressor.no_pressure": "Needs -10 atm",
-  "create_elsewhere.recipe.decompressing": "Decompressing"
+  "create_elsewhere.recipe.decompressing": "Decompressing",
+  "block.create_elsewhere.tidestone_bricks": "Tidestone Bricks"
 }

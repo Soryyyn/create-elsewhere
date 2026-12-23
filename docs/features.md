@@ -142,7 +142,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   once turned, bucket by bucket.
 - **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
   Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
-  the Event Horizon.
+  the Event Horizon. Each makes bricks as stone does: 4 give 4, or one at a time in a stonecutter. Tidestone Bricks stand
+  upright, as the pores of their stone run.
 - **The Event Horizon.** Rocks of Tidestone that come apart downwards, all bent the same way, and Hadalite grows out of
   some of them. In about two of three cells of 176 blocks float **ruins** (`Ruins`): a tower, the bridge that led to its
   door, a gate at the bridge's other end and a hall beside them. They broke apart and drifted, but all still face the

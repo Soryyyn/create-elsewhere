@@ -13,7 +13,8 @@ NAMES = {
     'driftstone': 'Driftstone', 'driftstone_bricks': 'Driftstone Bricks', 'undermoss': 'Undermoss', 'undermoss_strands': 'Undermoss Strands',
     'plumbwood_log': 'Plumbwood Log', 'plumbwood_planks': 'Plumbwood Planks', 'plumbwood_slab': 'Plumbwood Slab', 'plumbwood_fence': 'Plumbwood Fence',
     'plumbwood_leaves': 'Plumbwood Leaves', 'plumbvine': 'Plumbvine', 'plumbglobe': 'Plumbglobe',
-    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'mooring_iron': 'Mooring Iron',
+    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'tidestone_bricks': 'Tidestone Bricks',
+    'mooring_iron': 'Mooring Iron',
     'driftsilver_ore': 'Driftsilver Ore', 'driftsilver_block': 'Block of Driftsilver', 'umbrite_block': 'Block of Umbrite',
     'umbrite_cluster': 'Umbrite Cluster', 'umbrite_lamp': 'Umbrite Lamp', 'hadalite_block': 'Block of Hadalite',
     'hadalite_cluster': 'Hadalite Cluster', 'pelagite_block': 'Block of Pelagite', 'pelagite_cluster': 'Pelagite Cluster',
@@ -243,6 +244,14 @@ def shaped(name, pattern, key, category='misc', count=1):
         'key': {k: v if ':' in v else ID + ':' + v for k, v in key.items()}, 'result': {'id': ID + ':' + name, 'count': count}})
 
 
+def bricks():
+    """Made like vanilla's stone bricks, by hand or in a stonecutter."""
+    for stone in ('driftstone', 'dark_driftstone', 'tidestone'):
+        shaped(stone + '_bricks', ['##', '##'], {'#': stone}, 'building', 4)
+        write('data/%s/recipe/%s_bricks_from_%s_stonecutting.json' % (ID, stone, stone), {
+            'type': 'minecraft:stonecutting', 'ingredient': '%s:%s' % (ID, stone), 'result': {'id': '%s:%s_bricks' % (ID, stone)}})
+
+
 def crystals():
     """The ropes, and what the first crystal makes."""
     for name in ROPES:
@@ -360,7 +369,7 @@ def names():
 
 
 def main():
-    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'mooring_iron', 'driftsilver_ore', 'driftsilver_block',
+    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'tidestone_bricks', 'mooring_iron', 'driftsilver_ore', 'driftsilver_block',
                  'umbrite_block', 'umbrite_lamp', 'hadalite_block', 'plumbwood_leaves', 'plumbwood_planks', 'pelagite_block',
                  'littorite_block'):
         cube(name)
@@ -379,6 +388,7 @@ def main():
     for name in NAMES:
         drops(name)
     materials()
+    bricks()
     crystals()
     unstable_matter()
     chests()

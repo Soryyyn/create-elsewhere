@@ -149,7 +149,7 @@ def blocks():
     save('block/driftstone', stone)
     save('block/driftstone_bricks', shaded(void_drawings.DRIFTSTONE_BRICKS, DRIFT))
     for name, shades in (('dark_driftstone', DARK), ('dark_driftstone_top', DARK), ('dark_driftstone_bricks', DARK),
-                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('undermoss', MOSS), ('plumbwood_leaves', MOSS),
+                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_bricks', TIDE), ('undermoss', MOSS), ('plumbwood_leaves', MOSS),
                          ('plumbwood_log', [DARK[1]] + DRIFT), ('plumbwood_log_top', [DARK[1]] + DRIFT[:3] + DRIFT[4:]),
                          ('plumbwood_planks', DRIFT)):
         save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
@@ -165,13 +165,12 @@ def blocks():
 
 
 def crystals():
-    """The clusters and blocks of crystal, what Littorite and Pelagite are mined as, and the ropes made of crystal."""
+    """The clusters, blocks and shards of crystal, what Littorite and Pelagite are mined as, and the ropes made of crystal."""
     for name, shades in CRYSTALS.items():
         for part in ('block', 'cluster'):
             save('block/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
+        save('item/%s_shard' % name, shaded(getattr(void_drawings, name.upper() + '_SHARD'), shades))
     save('item/littorite_cluster', shaded(void_drawings.LITTORITE_CLUSTER, CRYSTALS['littorite'])[::-1])
-    for name, colours in (('littorite', LITTORITE), ('pelagite', ICE)):
-        save('item/%s_shard' % name, mapped(vanilla('amethyst_shard', 'item'), colours))
     save('item/littorite_dust', mapped(vanilla('glowstone_dust', 'item'), LITTORITE))
     for name, colours in (('littorite', LITTORITE), ('pelagite', ICE), ('umbrite', APRICOT)):
         save('item/%s_rope' % name, mapped(vanilla('lead', 'item'), colours))
@@ -210,8 +209,7 @@ bcddccbb........
         glue = [list(row) for row in decode(create.read('assets/create/textures/item/super_glue.png'))[2]]
     save('item/abyssal_glue', mapped(glue, UNSTABLE_MATTER, 1, 6, only=greenish))
     silver = ramp(0x2C5A86, 0x408FBF, 0x63BBE0, 0x8BBEDC, 0xA9D3EA, 0xC6E9F6, 0xE9FBFF)
-    for name, of, colours in (('raw_driftsilver', 'raw_iron', BLUE), ('driftsilver_ingot', 'iron_ingot', silver),
-                              ('umbrite_shard', 'amethyst_shard', APRICOT), ('hadalite_shard', 'amethyst_shard', MINT)):
+    for name, of, colours in (('raw_driftsilver', 'raw_iron', BLUE), ('driftsilver_ingot', 'iron_ingot', silver)):
         save('item/' + name, mapped(vanilla(of, 'item'), colours))
     for name, colours in (('pelagite', PELAGITE), ('umbrite', APRICOT), ('hadalite', MINT)):
         save('item/%s_dust' % name, mapped(vanilla('glowstone_dust', 'item'), colours))
