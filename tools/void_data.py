@@ -283,17 +283,32 @@ def chests():
 
 
 def undermoss():
-    model('undermoss', {'parent': 'minecraft:block/block', 'textures': {
-        'top': BLOCK + 'driftstone', 'side': BLOCK + 'undermoss_side', 'bottom': BLOCK + 'undermoss', 'glow': BLOCK + 'undermoss_glow',
-        'particle': BLOCK + 'undermoss'},
-        'elements': [box('#top', ('up',)), box('#side', SIDES[2:]), box('#bottom', ('down',), shade=False),
-                     box('#glow', ('down',), shade=False, light_emission=15)]})
-    state('undermoss', {'variants': {'': [{'model': BLOCK + 'undermoss', **({'y': y} if y else {})} for y in (0, 90, 180, 270)]}})
+    textures = {'top': BLOCK + 'driftstone', 'side': BLOCK + 'undermoss_side', 'bottom': BLOCK + 'undermoss', 'particle': BLOCK + 'undermoss'}
+    plain = [box('#top', ('up',)), box('#side', SIDES[2:]), box('#bottom', ('down',), shade=False)]
+    model('undermoss', {'parent': 'minecraft:block/block', 'textures': {**textures, 'glow': BLOCK + 'undermoss_glow'},
+                        'elements': plain + [box('#glow', ('down',), shade=False, light_emission=15)]})
+    model('undermoss_plain', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': plain})
+    state('undermoss', {'variants': {'': [{'model': BLOCK + name, **({'y': y} if y else {}), 'weight': weight}
+                                          for name, weight in (('undermoss', 1), ('undermoss_plain', 2)) for y in (0, 90, 180, 270)]}})
     item('undermoss', BLOCK + 'undermoss')
-    model('undermoss_strands', {'ambientocclusion': False, 'textures': {'cross': BLOCK + 'undermoss_strands', 'particle': BLOCK + 'undermoss_strands'},
-                                'elements': crossed('#cross', light_emission=8)})
-    state('undermoss_strands', {'variants': {'': {'model': BLOCK + 'undermoss_strands'}}})
+    mirrored = crossed('#cross', light_emission=8)
+    for element in mirrored:
+        for face in element['faces'].values():
+            face['uv'] = [16, 0, 0, 16]
+    for name, elements in (('undermoss_strands', crossed('#cross', light_emission=8)), ('undermoss_strands_mirrored', mirrored)):
+        model(name, {'ambientocclusion': False, 'textures': {'cross': BLOCK + 'undermoss_strands', 'particle': BLOCK + 'undermoss_strands'},
+                     'elements': elements})
+    state('undermoss_strands', {'variants': {'': [{'model': BLOCK + 'undermoss_strands'}, {'model': BLOCK + 'undermoss_strands_mirrored'}]}})
     flat_item('undermoss_strands', BLOCK + 'undermoss_strands')
+
+
+def plumbwood_leaves():
+    """One in a few has tips that shine."""
+    model('plumbwood_leaves_lit', {'parent': 'minecraft:block/block', 'textures': {
+        'all': BLOCK + 'plumbwood_leaves', 'glow': BLOCK + 'plumbwood_leaves_glow', 'particle': BLOCK + 'plumbwood_leaves'},
+        'elements': [box('#all'), box('#glow', light_emission=15)]})
+    state('plumbwood_leaves', {'variants': {'': [{'model': BLOCK + 'plumbwood_leaves', 'weight': 6},
+                                                 {'model': BLOCK + 'plumbwood_leaves_lit', 'weight': 1}]}})
 
 
 def plumbvine():
@@ -310,20 +325,28 @@ def plumbvine():
 
 
 def plumbglobe():
-    def faces(size, uv, names='north south east west up down'):
-        return {side: {'uv': uv, 'texture': '#globe'} for side in names.split()}
-    round_ = [0, 0, 8, 8]
+    def part(low, high, faces, glows=True):
+        return {'from': low, 'to': high, **({'shade': False, 'light_emission': 13} if glows else {}),
+                'faces': {side: {'uv': uv, 'texture': texture} for sides, texture, uv in faces for side in sides.split()}}
+    sides = 'north south east west'
     model('plumbglobe', {
-        'ambientocclusion': False, 'textures': {'globe': BLOCK + 'plumbglobe', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
+        'parent': 'minecraft:block/block', 'ambientocclusion': False,
+        'textures': {'skin': BLOCK + 'plumbglobe', 'under': BLOCK + 'plumbglobe_bottom', 'calyx': BLOCK + 'plumbglobe_calyx',
+                     'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
-            {'from': [4, 4, 4], 'to': [12, 12, 12], 'shade': False, 'light_emission': 15, 'faces': faces(8, round_)},
-            {'from': [5, 2, 5], 'to': [11, 4, 11], 'shade': False, 'light_emission': 15, 'faces': {
-                **faces(6, [1, 6, 7, 8], 'north south east west'), **faces(6, [1, 1, 7, 7], 'down')}},
-            {'from': [5, 12, 5], 'to': [11, 13, 11], 'shade': False, 'light_emission': 15, 'faces': {
-                **faces(6, [1, 0, 7, 1], 'north south east west'), **faces(6, [1, 1, 7, 7], 'up')}},
-            *({'from': a, 'to': b, 'shade': False, 'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45},
-               'faces': {side: {'uv': [0, 0, 16, 4], 'texture': '#stalk'} for side in sides}}
-              for a, b, sides in (([0, 12, 8], [16, 16, 8], ('north', 'south')), ([8, 12, 0], [8, 16, 16], ('east', 'west'))))]})
+            # a core and two slabs that bulge out of it, so that it is round seen from above and below
+            part([3, 3, 3], [13, 10, 13], (('north south', '#skin', [1, 0, 11, 7]), ('east west', '#skin', [1, 8, 11, 15]),
+                                          ('up', '#skin', [1, 9, 11, 15]), ('down', '#under', [3, 3, 13, 13]))),
+            part([2, 4, 4], [14, 9, 12], (('east west', '#skin', [2, 9, 10, 14]), ('north south', '#skin', [0, 9, 12, 14]),
+                                         ('up down', '#under', [2, 4, 14, 12]))),
+            part([4, 4, 2], [12, 9, 14], (('north south', '#skin', [2, 1, 10, 6]), ('east west', '#skin', [0, 9, 12, 14]),
+                                         ('up down', '#under', [4, 2, 12, 14]))),
+            part([3, 10, 3], [13, 12, 13], (('north south', '#skin', [1, 0, 11, 2]), ('east west up', '#skin', [1, 8, 11, 10]))),
+            part([4, 1, 4], [12, 3, 12], (('north south', '#skin', [2, 5, 10, 7]), ('east west', '#skin', [2, 13, 10, 15]),
+                                         ('down', '#under', [4, 4, 12, 12]))),
+            part([7, 0, 7], [9, 1, 9], (('north south east west down', '#under', [7, 7, 9, 8]),)),
+            part([1.5, 7.5, 1.5], [14.5, 12.5, 14.5], ((sides, '#calyx', [0, 0, 13, 5]), ('up', '#crown', [0, 0, 16, 16])), glows=False),
+            part([7, 12.5, 7], [9, 16, 9], ((sides, '#stalk', [7, 0, 9, 3.5]),), glows=False)]})
     state('plumbglobe', {'variants': {'': {'model': BLOCK + 'plumbglobe'}}})
     item('plumbglobe', BLOCK + 'plumbglobe')
 
@@ -383,6 +406,7 @@ def main():
         cluster(name)
     flat_item('littorite_cluster', ID + ':item/littorite_cluster')
     undermoss()
+    plumbwood_leaves()
     plumbvine()
     plumbglobe()
     for name in NAMES:

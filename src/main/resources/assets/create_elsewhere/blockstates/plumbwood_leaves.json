@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "create_elsewhere:block/plumbwood_leaves"
-    }
+    "": [
+      {
+        "model": "create_elsewhere:block/plumbwood_leaves",
+        "weight": 6
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_leaves_lit",
+        "weight": 1
+      }
+    ]
   }
 }
