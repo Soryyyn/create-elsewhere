@@ -1,16 +1,16 @@
 package io.github.soryyyn.elsewhere.depths.pressure;
 
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
-import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
-import io.github.soryyyn.elsewhere.ElsewhereConfig;
-import java.util.Map;
-import java.util.function.Function;
+import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -34,91 +33,78 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Carries negative pressure between pressure holders and pumps, and nothing else, engines neither: it never joins Create's fluid
  * pipes or anything that holds fluid or items. Like Create's pipe it is always open at two ends at least, so a lone one
- * runs straight. While pumps move pressure through it, it frosts over ({@link Frost}). A {@link Collar} on it holds it in the void
- * ({@link Stretch}) and lets pressure go further ({@link LineRun}).
+ * runs straight. While pumps move pressure through it, it frosts over ({@link Frost}). A crystal rope along it holds it in the void and
+ * lets pressure go further ({@link LineRope}).
  */
 public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchable {
-    public static final EnumProperty<Collar> COLLAR = EnumProperty.create("collar", Collar.class);
-    private static final Map<Direction.Axis, VoxelShape> RINGS = Map.of(Direction.Axis.X, Block.box(4, 3, 3, 12, 13, 13),
-        Direction.Axis.Y, Block.box(3, 4, 3, 13, 12, 13), Direction.Axis.Z, Block.box(3, 3, 4, 13, 13, 12));
-
-    private final Function<BlockState, VoxelShape> shapes;
+    public static final EnumProperty<LineRope> ROPE = EnumProperty.create("rope", LineRope.class);
+    /** The most pieces that count as one line. */
+    static final int MOST = 4096;
 
     public VacuumLineBlock(Properties properties) {
         super(6, properties);
-        BlockState closed = defaultBlockState().setValue(Frost.LEVEL, 0).setValue(COLLAR, Collar.NONE);
+        BlockState closed = defaultBlockState().setValue(Frost.LEVEL, 0).setValue(ROPE, LineRope.NONE);
         for (Direction side : Direction.values())
             closed = closed.setValue(PROPERTY_BY_DIRECTION.get(side), false);
         registerDefaultState(closed);
-        shapes = getShapeForEachState(state -> {
-            VoxelShape line = super.getShape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
-            return collar(state) == Collar.NONE ? line : Shapes.or(line, RINGS.get(ringed(state)));
-        });
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, Frost.LEVEL, COLLAR);
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, Frost.LEVEL, ROPE);
     }
 
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapes.apply(state);
-    }
-
-    /** The axis that a collar on it goes round: up and down where it can, as its blockstate draws it. */
-    private static Direction.Axis ringed(BlockState state) {
-        return state.getValue(UP) || state.getValue(DOWN) ? Direction.Axis.Y
-            : state.getValue(NORTH) || state.getValue(SOUTH) ? Direction.Axis.Z : Direction.Axis.X;
-    }
-
-    /** A collar goes on where it can hold. A Deployer that lays a rig passes every piece, so it only puts one on where it is needed. */
+    /** A crystal rope goes on where it reaches, unless one that is as long is there. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof CollarItem item))
+        LineRope rope = LineRope.of(stack);
+        if (rope == LineRope.NONE)
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
-        if (collar(state) != Collar.NONE || !item.collar.holds(level, pos.getY())
-            || player instanceof DeployerPlayer && Collar.nearest(level, pos, ElsewhereConfig.COLLARS_APART - 1) != null)
+        if (!rope.holds(level, pos.getY()) || rope.compareTo(rope(state)) <= 0)
             return InteractionResult.FAIL;
-        if (level.isClientSide())
+        if (!(level instanceof ServerLevel server))
             return InteractionResult.SUCCESS;
-        level.setBlockAndUpdate(pos, state.setValue(COLLAR, item.collar));
+        ItemStack old = LineRope.tie(server, pos, stack.copyWithCount(1));
         stack.consume(1, player);
+        CrystalRopeItem.giveBack(level, pos, player, old);
         level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 1.2F, 0.8F);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        if (collar(state) == Collar.NONE)
+        if (rope(state) == LineRope.NONE)
             return InteractionResult.PASS;
-        Level level = context.getLevel();
-        if (level.isClientSide())
+        if (!(context.getLevel() instanceof ServerLevel level))
             return InteractionResult.SUCCESS;
-        takeOff(level, context.getClickedPos(), state);
-        if (context.getPlayer() == null)
-            Block.popResource(level, context.getClickedPos(), collar(state).item());
-        else if (!context.getPlayer().isCreative())
-            context.getPlayer().getInventory().placeItemBackInInventory(collar(state).item(), Prediction.SERVER_ONLY);
+        ItemStack rope = LineRope.untie(level, context.getClickedPos());
+        if (rope.isEmpty())
+            return InteractionResult.FAIL;
+        if (context.getPlayer() == null || !context.getPlayer().isCreative())
+            CrystalRopeItem.giveBack(level, context.getClickedPos(), context.getPlayer(), rope);
         IWrenchable.playRemoveSound(level, context.getClickedPos());
         return InteractionResult.SUCCESS;
     }
 
-    static void takeOff(Level level, BlockPos pos, BlockState state) {
-        level.setBlockAndUpdate(pos, state.setValue(COLLAR, Collar.NONE));
+    /** The rope round what may be a vacuum line. */
+    static LineRope rope(BlockState state) {
+        return state.getBlock() instanceof VacuumLineBlock ? state.getValue(ROPE) : LineRope.NONE;
     }
 
-    /** The collar on what may be a vacuum line. */
-    static Collar collar(BlockState state) {
-        return state.getBlock() instanceof VacuumLineBlock ? state.getValue(COLLAR) : Collar.NONE;
+    /** Every piece of the line that this one is part of, itself first, then the nearest. */
+    static List<BlockPos> line(Level level, BlockPos from) {
+        List<BlockPos> pieces = new ArrayList<>(List.of(from));
+        Set<BlockPos> seen = new HashSet<>(pieces);
+        for (int i = 0; i < pieces.size() && pieces.size() < MOST; i++)
+            for (Direction side : Direction.values())
+                if (joins(level, pieces.get(i), side) && seen.add(pieces.get(i).relative(side)))
+                    pieces.add(pieces.get(i).relative(side));
+        return pieces;
     }
 
     /** Whether the line at that place goes on into another piece on that side. */
@@ -127,10 +113,10 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
         return level.isLoaded(there) && isOpenAt(level.getBlockState(pos), side) && isOpenAt(level.getBlockState(there), side.getOpposite());
     }
 
-    /** Only the void strains it. */
+    /** Only the void strains it, and only a rope has to be followed. */
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level instanceof ServerLevel server && level.dimension() == Level.END ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).hang(server) : null;
+        return level instanceof ServerLevel server && (level.dimension() == Level.END || rope(state) != LineRope.NONE) ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).hang(server) : null;
     }
 
     @Override

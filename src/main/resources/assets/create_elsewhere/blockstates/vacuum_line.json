@@ -1072,52 +1072,30 @@
       "when": {
         "AND": [
           {
-            "OR": [
-              {
-                "up": "true"
-              },
-              {
-                "down": "true"
-              }
-            ]
+            "up": "true"
           },
           {
-            "collar": "littorite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_collar/ring"
+        "model": "create_elsewhere:block/littorite_rope/upper"
       }
     },
     {
       "when": {
         "AND": [
           {
-            "AND": [
-              {
-                "up": "false",
-                "down": "false"
-              },
-              {
-                "OR": [
-                  {
-                    "north": "true"
-                  },
-                  {
-                    "south": "true"
-                  }
-                ]
-              }
-            ]
+            "north": "true"
           },
           {
-            "collar": "littorite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_collar/ring",
+        "model": "create_elsewhere:block/littorite_rope/upper",
         "x": 90
       }
     },
@@ -1125,18 +1103,15 @@
       "when": {
         "AND": [
           {
-            "up": "false",
-            "down": "false",
-            "north": "false",
-            "south": "false"
+            "east": "true"
           },
           {
-            "collar": "littorite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_collar/ring",
+        "model": "create_elsewhere:block/littorite_rope/upper",
         "x": 90,
         "y": 90
       }
@@ -1145,52 +1120,30 @@
       "when": {
         "AND": [
           {
-            "OR": [
-              {
-                "up": "true"
-              },
-              {
-                "down": "true"
-              }
-            ]
+            "down": "true"
           },
           {
-            "collar": "pelagite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_collar/ring"
+        "model": "create_elsewhere:block/littorite_rope/lower"
       }
     },
     {
       "when": {
         "AND": [
           {
-            "AND": [
-              {
-                "up": "false",
-                "down": "false"
-              },
-              {
-                "OR": [
-                  {
-                    "north": "true"
-                  },
-                  {
-                    "south": "true"
-                  }
-                ]
-              }
-            ]
+            "south": "true"
           },
           {
-            "collar": "pelagite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_collar/ring",
+        "model": "create_elsewhere:block/littorite_rope/lower",
         "x": 90
       }
     },
@@ -1198,18 +1151,15 @@
       "when": {
         "AND": [
           {
-            "up": "false",
-            "down": "false",
-            "north": "false",
-            "south": "false"
+            "west": "true"
           },
           {
-            "collar": "pelagite"
+            "rope": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_collar/ring",
+        "model": "create_elsewhere:block/littorite_rope/lower",
         "x": 90,
         "y": 90
       }
@@ -1218,52 +1168,30 @@
       "when": {
         "AND": [
           {
-            "OR": [
-              {
-                "up": "true"
-              },
-              {
-                "down": "true"
-              }
-            ]
+            "up": "true"
           },
           {
-            "collar": "umbrite"
+            "rope": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_collar/ring"
+        "model": "create_elsewhere:block/pelagite_rope/upper"
       }
     },
     {
       "when": {
         "AND": [
           {
-            "AND": [
-              {
-                "up": "false",
-                "down": "false"
-              },
-              {
-                "OR": [
-                  {
-                    "north": "true"
-                  },
-                  {
-                    "south": "true"
-                  }
-                ]
-              }
-            ]
+            "north": "true"
           },
           {
-            "collar": "umbrite"
+            "rope": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_collar/ring",
+        "model": "create_elsewhere:block/pelagite_rope/upper",
         "x": 90
       }
     },
@@ -1271,18 +1199,159 @@
       "when": {
         "AND": [
           {
-            "up": "false",
-            "down": "false",
-            "north": "false",
-            "south": "false"
+            "east": "true"
           },
           {
-            "collar": "umbrite"
+            "rope": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_collar/ring",
+        "model": "create_elsewhere:block/pelagite_rope/upper",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "true"
+          },
+          {
+            "rope": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_rope/lower"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "rope": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_rope/lower",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "rope": "pelagite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/pelagite_rope/lower",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/upper"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/upper",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/upper",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/lower"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/lower",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "rope": "umbrite"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/umbrite_rope/lower",
         "x": 90,
         "y": 90
       }

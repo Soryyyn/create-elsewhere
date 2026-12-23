@@ -11,23 +11,19 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
-import io.github.soryyyn.elsewhere.depths.Crystal;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
-import io.github.soryyyn.elsewhere.depths.pressure.Collar;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.LineRope;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.weather.Comet;
-import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -62,13 +58,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** A vacuum line that hangs in the void: a Foot Valve at its end, collars that hold it, and a gondola that builds all of it. */
+/** A vacuum line that hangs in the void: a Foot Valve at its end, a crystal rope that holds it, and a gondola that builds all of it. */
 public class RigClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos HAND = new BlockPos(500, 60, 0), FAR = new BlockPos(500, 60, 20), VALVE = new BlockPos(506, -500, 0);
     private static final BlockPos SHALLOW = new BlockPos(510, -100, 0), HOME = new BlockPos(506, 60, 6);
-    private static final BlockPos BARE = new BlockPos(500, -40, 6), COLLARED = new BlockPos(504, -40, 6), SHORT = new BlockPos(508, -40, 6);
-    private static final BlockPos STRUCK = new BlockPos(516, -200, 0), PULLEY = new BlockPos(520, 14, 0), COLUMN = PULLEY.east(2);
+    private static final BlockPos BARE = new BlockPos(500, -40, 6), ROPED = new BlockPos(504, -40, 6), SHORT = new BlockPos(508, -40, 6);
+    private static final BlockPos PULLEY = new BlockPos(520, 14, 0), COLUMN = PULLEY.east(2);
     private static final BlockPos DEEP = new BlockPos(516, 10, 16);
     private static final int CAVES_IN = ElsewhereConfig.LINE_CREAK_TICKS + 60;
 
@@ -84,11 +80,10 @@ public class RigClientGameTest implements FabricClientGameTest {
                 "gamemode spectator @a", "elsewhere weather clear 900"))
                 server.runCommand(command);
             look(context, server, new Vec3(512, 20, 16));
-            collars(context, server);
+            ropes(context, server);
             reaches(server);
             pulls(context, server);
             cavesIn(context, server);
-            struck(context, server);
             builds(context, server);
             bottom(context, server);
             recipes(server);
@@ -97,37 +92,63 @@ public class RigClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Rig test failed: " + failures);
     }
 
-    private void collars(ClientGameTestContext context, TestServerContext server) {
+    private void ropes(ClientGameTestContext context, TestServerContext server) {
         // Arrange
+        BlockPos deep = HAND.atY(-200), over = HAND.atY(-120);
         server.runCommand("gamemode survival @a");
         server.runOnServer(s -> {
             string(end(s), HAND, 3);
-            string(end(s), HAND.atY(-200), 3);
-            end(s).setBlockAndUpdate(HAND.north(4), PressureBlocks.VACUUM_LINE.defaultBlockState());
+            string(end(s), deep, 3);
+            string(end(s), over, 20);
         });
 
         // Act
-        int left = server.computeOnServer(s -> use(s.getPlayerList().getPlayers().getFirst(), HAND, new ItemStack(PressureBlocks.PELAGITE_COLLAR, 2)));
-        int again = server.computeOnServer(s -> use(s.getPlayerList().getPlayers().getFirst(), HAND, new ItemStack(PressureBlocks.UMBRITE_COLLAR, 2)));
-        int deep = server.computeOnServer(s -> use(s.getPlayerList().getPlayers().getFirst(), HAND.atY(-200), new ItemStack(PressureBlocks.LITTORITE_COLLAR, 2)));
-        int held = server.computeOnServer(s -> use(s.getPlayerList().getPlayers().getFirst(), HAND.atY(-200), new ItemStack(PressureBlocks.PELAGITE_COLLAR, 2)));
+        int left = use(server, HAND, DepthsItems.PELAGITE_ROPE), shorter = use(server, HAND.below(2), DepthsItems.LITTORITE_ROPE);
+        List<LineRope> first = ropes(server, HAND, 3);
+        int longer = use(server, HAND.below(2), DepthsItems.UMBRITE_ROPE);
+        int short200 = use(server, deep, DepthsItems.LITTORITE_ROPE), long200 = use(server, deep, DepthsItems.PELAGITE_ROPE);
+        use(server, over, DepthsItems.LITTORITE_ROPE);
 
         // Assert
-        check(collar(server, HAND) == Collar.PELAGITE && left == 1, "a collar goes onto a line and is used up: " + collar(server, HAND) + ", " + left + " of 2 left");
-        check(again == 2, "a second one doesn't: " + again + " of 2 left");
-        check(deep == 2 && held == 1 && collar(server, HAND.atY(-200)) == Collar.PELAGITE, "at y -200 a Littorite Collar doesn't go on, a Pelagite one does");
-        List<ItemStack> drops = server.computeOnServer(s -> Block.getDrops(end(s).getBlockState(HAND), end(s), HAND, end(s).getBlockEntity(HAND)));
-        check(drops.size() == 2 && drops.stream().anyMatch(drop -> drop.is(PressureBlocks.PELAGITE_COLLAR)) && drops.stream().anyMatch(drop -> drop.is(PressureBlocks.VACUUM_LINE.asItem())),
-            "mined, a line gives its collar too: " + drops);
+        check(left == 1 && first.equals(Collections.nCopies(3, LineRope.PELAGITE)), "a rope runs along all of a line and is used up: " + first + ", " + left + " of 2 left");
+        check(shorter == 2, "a shorter one doesn't go on: " + shorter + " of 2 left");
+        check(longer == 1 && ropes(server, HAND, 3).equals(Collections.nCopies(3, LineRope.UMBRITE)) && has(server, DepthsItems.PELAGITE_ROPE) == 1,
+            "a longer one takes its place, and gives it back: " + ropes(server, HAND, 3));
+        check(short200 == 2 && long200 == 1, "at y -200 a Littorite Rope doesn't go on, a Pelagite one does");
+        check(ropes(server, over, 20).equals(IntStream.range(0, 20).mapToObj(down -> down <= 8 ? LineRope.LITTORITE : LineRope.NONE).toList()),
+            "a Littorite Rope ends at y -128: " + ropes(server, over, 20));
 
         // Act
-        InteractionResult wrenched = server.computeOnServer(s -> wrench(s.getPlayerList().getPlayers().getFirst(), HAND));
-        InteractionResult bare = server.computeOnServer(s -> wrench(s.getPlayerList().getPlayers().getFirst(), HAND));
+        server.runOnServer(s -> string(end(s), HAND.below(3), 3));
+        context.waitTicks(25);
 
         // Assert
-        check(wrenched == InteractionResult.SUCCESS && collar(server, HAND) == Collar.NONE, "a wrench takes it off");
-        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().countItem(PressureBlocks.PELAGITE_COLLAR)) == 1, "and gives it back");
-        check(bare == InteractionResult.PASS && server.computeOnServer(s -> end(s).getBlockState(HAND).is(PressureBlocks.VACUUM_LINE)), "a line without one is left alone");
+        check(ropes(server, HAND, 6).equals(Collections.nCopies(6, LineRope.UMBRITE)), "it goes on along what is added: " + ropes(server, HAND, 6));
+
+        // Act
+        server.runOnServer(s -> end(s).destroyBlock(HAND.below(4), true));
+        context.waitTicks(25);
+
+        // Assert
+        check(rope(server, HAND.below(3)) == LineRope.UMBRITE && rope(server, HAND.below(5)) == LineRope.NONE && lying(server, HAND, DepthsItems.UMBRITE_ROPE) == 0,
+            "a line that is cut keeps it on the side where it is tied");
+
+        // Act
+        server.runOnServer(s -> end(s).destroyBlock(HAND, true));
+        context.waitTicks(25);
+
+        // Assert
+        check(lying(server, HAND, DepthsItems.UMBRITE_ROPE) == 1 && ropes(server, HAND.below(), 3).equals(Collections.nCopies(3, LineRope.NONE)),
+            "mined where it is tied, it drops: " + lying(server, HAND, DepthsItems.UMBRITE_ROPE));
+
+        // Act
+        InteractionResult wrenched = server.computeOnServer(s -> wrench(player(s), deep.below(2)));
+        InteractionResult bare = server.computeOnServer(s -> wrench(player(s), deep));
+
+        // Assert
+        check(wrenched == InteractionResult.SUCCESS && ropes(server, deep, 3).equals(Collections.nCopies(3, LineRope.NONE)), "a wrench takes it off all of the line");
+        check(has(server, DepthsItems.PELAGITE_ROPE) == 2, "and gives it back: " + has(server, DepthsItems.PELAGITE_ROPE));
+        check(bare == InteractionResult.PASS && missing(server, deep, 3).isEmpty(), "a line without one is left alone");
         server.runCommand("clear @a");
         server.runCommand("gamemode spectator @a");
     }
@@ -143,13 +164,13 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Act
         int plain = server.computeOnServer(s -> LineRun.of(end(s), FAR).holders().size());
-        server.runOnServer(s -> end(s).setBlockAndUpdate(FAR.east(30), end(s).getBlockState(FAR.east(30)).setValue(VacuumLineBlock.COLLAR, Collar.LITTORITE)));
-        LineRun collared = server.computeOnServer(s -> LineRun.of(end(s), FAR));
+        use(server, FAR.east(30), DepthsItems.LITTORITE_ROPE);
+        LineRun roped = server.computeOnServer(s -> LineRun.of(end(s), FAR));
 
         // Assert
         check(plain == 1, "a plain line of 100 doesn't carry pressure to its other end: " + plain + " holder");
-        check(collared.holders().size() == 2 && collared.pipes().size() == 100, "with a collar on it, it does: " + collared.holders().size() + " holders, "
-            + collared.pipes().size() + " pieces");
+        check(roped.holders().size() == 2 && roped.pipes().size() == 100, "with a rope along it, it does: " + roped.holders().size() + " holders, "
+            + roped.pipes().size() + " pieces");
     }
 
     private void pulls(ClientGameTestContext context, TestServerContext server) {
@@ -167,13 +188,17 @@ public class RigClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(120);
         float deep = server.computeOnServer(s -> valve(end(s), VALVE).pressure()), shallow = server.computeOnServer(s -> valve(end(s), SHALLOW).pressure());
+        float early = turned(context);
         context.waitTicks(700);
+        float late = turned(context);
+        context.waitTicks(20);
 
         // Assert
         float pull = 1 + 9 * 500 / 512F, high = 1 + 9 * 100 / 512F;
         check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 atm a minute: " + deep * 10);
         check(Math.abs(shallow * 10 - high * high / 5) < 0.4F, "at y -100 only " + high * high / 5 + ": " + shallow * 10);
         check(Math.abs(server.computeOnServer(s -> valve(end(s), VALVE).atm()) + pull) < 0.05F, "it pulls as hard as the void there");
+        check(early > 360 && Math.abs(turned(context) - late) < 0.5F, "the cube in it turns while it pulls, and stands still when it is full: " + early + ", " + late);
         check(server.computeOnServer(s -> valve(end(s), HOME).pressure()) == 0, "above the void it holds nothing");
         check(server.computeOnServer(s -> !valve(end(s), VALVE).takes()), "nothing can be pumped into it");
     }
@@ -183,11 +208,10 @@ public class RigClientGameTest implements FabricClientGameTest {
         look(context, server, new Vec3(504, -48, 22));
         server.runOnServer(s -> {
             string(end(s), BARE, 25);
-            string(end(s), COLLARED, 40);
+            string(end(s), ROPED, 40);
             string(end(s), SHORT, 16);
-            for (int down : List.of(8, 24))
-                end(s).setBlockAndUpdate(COLLARED.below(down), end(s).getBlockState(COLLARED.below(down)).setValue(VacuumLineBlock.COLLAR, Collar.LITTORITE));
         });
+        use(server, ROPED, DepthsItems.LITTORITE_ROPE);
 
         // Act
         context.waitTicks(ElsewhereConfig.LINE_CREAK_TICKS / 2);
@@ -196,52 +220,28 @@ public class RigClientGameTest implements FabricClientGameTest {
         List<Integer> strained = context.computeOnClient(mc -> IntStream.range(0, 25)
             .filter(down -> mc.level.getBlockEntity(BARE.below(down)) instanceof VacuumLineBlockEntity line && line.strain() > 0).boxed().toList());
         check(strained.equals(List.of(12)), "the client knows which piece is strained, the middle one: " + strained);
-        context.takeScreenshot(TestScreenshotOptions.of("rig_collars").withSize(1280, 720).disableCounterPrefix());
+        float shakes = context.<Float, RuntimeException>computeOnClient(mc -> mc.level.getBlockEntity(BARE.below(12)) instanceof VacuumLineBlockEntity line ? line.shakes(1) : 0F);
+        check(shakes > 0.35F && shakes < 0.7F, "which shakes harder and harder there: " + shakes);
+        context.takeScreenshot(TestScreenshotOptions.of("rig_shakes").withSize(1280, 720).disableCounterPrefix());
 
         // Act
         context.waitTicks(CAVES_IN);
 
         // Assert
-        check(missing(server, BARE, 25).equals(List.of(12)), "in the void a line without collars loses the piece in its middle: " + missing(server, BARE, 25));
-        check(missing(server, COLLARED, 40).isEmpty(), "one with a collar every 16 blocks holds: " + missing(server, COLLARED, 40));
+        check(missing(server, BARE, 25).equals(List.of(12)), "in the void a line without a rope loses the piece in its middle: " + missing(server, BARE, 25));
+        check(missing(server, ROPED, 40).isEmpty(), "one with a rope along it holds: " + missing(server, ROPED, 40));
         check(missing(server, SHORT, 16).isEmpty(), "a short one needs none: " + missing(server, SHORT, 16));
 
         // Act
-        server.runOnServer(s -> wrench(s.getPlayerList().getPlayers().getFirst(), COLLARED.below(24)));
+        server.runOnServer(s -> wrench(player(s), ROPED.below(24)));
         context.waitTicks(CAVES_IN);
 
         // Assert
-        check(missing(server, COLLARED, 40).equals(List.of(24)), "a collar gone, the line caves in between the next ones: " + missing(server, COLLARED, 40));
+        check(missing(server, ROPED, 40).equals(List.of(20)), "its rope gone, that one caves in too: " + missing(server, ROPED, 40));
         check(missing(server, BARE, 25).equals(List.of(12)), "what is left of a line stays: " + missing(server, BARE, 25));
     }
 
-    private void struck(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        look(context, server, Vec3.atCenterOf(STRUCK).add(0, 4, 14));
-        server.runOnServer(s -> {
-            string(end(s), STRUCK, 40);
-            for (int down : List.of(8, 24))
-                end(s).setBlockAndUpdate(STRUCK.below(down), end(s).getBlockState(STRUCK.below(down)).setValue(VacuumLineBlock.COLLAR, Collar.PELAGITE));
-        });
-
-        // Act
-        server.runOnServer(s -> {
-            clear(end(s), Vec3.atCenterOf(STRUCK.below(5)), 40);
-            Comet.fall(end(s), Crystal.PELAGITE, Comet.LARGEST, Vec3.atCenterOf(STRUCK.below(5)), 40, null, true);
-        });
-        int waited = 0;
-        while (waited++ < 200 && collar(server, STRUCK.below(8)) != Collar.NONE && collar(server, STRUCK.below(24)) != Collar.NONE)
-            context.waitTicks(1);
-
-        // Assert
-        check(collar(server, STRUCK.below(8)) == Collar.NONE, "a comet that hits a line knocks off the nearest collar, after " + waited + " ticks");
-        check(collar(server, STRUCK.below(24)) == Collar.PELAGITE && missing(server, STRUCK, 40).isEmpty(), "only that one, and none of the line");
-        int lying = server.computeOnServer(s -> end(s).getEntitiesOfClass(ItemEntity.class, new AABB(STRUCK.below(8)).inflate(6, 20, 6),
-            item -> item.getItem().is(PressureBlocks.PELAGITE_COLLAR)).size());
-        check(lying == 1, "which drops: " + lying);
-    }
-
-    /** A Rope Pulley lets it down: the lower Deployer lays the line, the one above it puts on the collars, and the Foot Valve hangs under the line. */
+    /** A Rope Pulley lets it down: a Deployer lays the line, the rope that is tied to its top goes down along it, and the Foot Valve hangs under it. */
     private void builds(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         look(context, server, Vec3.atCenterOf(PULLEY).add(1, -2, 12));
@@ -275,9 +275,9 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(swung < 0.01, "it hangs straight all the way: " + swung);
         BlockPos top = COLUMN.above(2);
         int length = top.getY() - valve.getY();
-        check(missing(server, top, length).isEmpty(), "Deployers on it lay the line on the way, " + length + " pieces, missing: " + missing(server, top, length));
-        List<Integer> collars = IntStream.range(0, length).filter(down -> collar(server, top.below(down)) != Collar.NONE).boxed().toList();
-        check(collars.size() >= length / 16 && collars.size() <= length / 16 + 1, "and put a collar on it every 16 blocks: " + collars);
+        check(missing(server, top, length).isEmpty(), "a Deployer on it lays the line on the way, " + length + " pieces, missing: " + missing(server, top, length));
+        int roped = top.getY() - LineRope.LITTORITE.floor + 1;
+        check(ropes(server, top, roped).equals(Collections.nCopies(roped, LineRope.LITTORITE)), "and its rope goes down along it, as deep as it reaches: " + ropes(server, top, length));
 
         // Act
         pump(server, top);
@@ -289,35 +289,17 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
     }
 
-    /** Takes away the islets a comet could hit on its way there: each world's comets come from another side. */
-    private static void clear(ServerLevel end, Vec3 target, int high) {
-        Vec3 way = EndWeather.fall(end);
-        Map<Block, Integer> cleared = new HashMap<>();
-        for (int up = 0; up <= high; up++)
-            for (BlockPos pos : BlockPos.betweenClosed(new AABB(BlockPos.containing(target.add(way.scale(up / way.y)))).inflate(3))) {
-                BlockState there = end.getBlockState(pos);
-                if (there.isAir() || there.is(PressureBlocks.VACUUM_LINE))
-                    continue;
-                cleared.merge(there.getBlock(), 1, Integer::sum);
-                end.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        LOGGER.info("RIG cleared {} out of the way of a comet that falls {}", cleared, way);
-    }
-
-    /** A string from home to the bottom, with the collars each depth needs. */
+    /** A string from home to the bottom, with an Umbrite Rope along it. */
     private void bottom(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos valve = DEEP.atY(-510);
         int length = DEEP.getY() - valve.getY();
         server.runOnServer(s -> {
             string(end(s), DEEP, length);
-            for (int y = -8; y > valve.getY(); y -= ElsewhereConfig.COLLARS_APART) {
-                BlockPos at = DEEP.atY(y);
-                Collar collar = Stream.of(Collar.LITTORITE, Collar.PELAGITE, Collar.UMBRITE).filter(one -> one.holds(end(s), at.getY())).findFirst().orElseThrow();
-                end(s).setBlockAndUpdate(at, end(s).getBlockState(at).setValue(VacuumLineBlock.COLLAR, collar));
-            }
             end(s).setBlockAndUpdate(valve, PressureBlocks.FOOT_VALVE.defaultBlockState());
         });
+
+        use(server, DEEP, DepthsItems.UMBRITE_ROPE);
 
         // Act
         pump(server, DEEP);
@@ -331,9 +313,8 @@ public class RigClientGameTest implements FabricClientGameTest {
     }
 
     private void recipes(TestServerContext server) {
-        for (String recipe : List.of("mechanical_crafting/foot_valve", "littorite_collar", "pelagite_collar", "umbrite_collar"))
-            check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                Identifier.parse("create_elsewhere:" + recipe))).isPresent()), "a recipe makes it: " + recipe);
+        check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+            Identifier.parse("create_elsewhere:mechanical_crafting/foot_valve"))).isPresent()), "Mechanical Crafters make a Foot Valve");
     }
 
     /** A pump on that line at 256 RPM, with a receiver over it. */
@@ -355,16 +336,15 @@ public class RigClientGameTest implements FabricClientGameTest {
     static void gondola(ServerLevel end, BlockPos pulley) {
         BlockPos chest = pulley.below(), foot = pulley.below(5), column = pulley.east(2);
         end.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
-        deployer(end, pulley.below(2), PressureBlocks.LITTORITE_COLLAR);
         deployer(end, pulley.below(3), PressureBlocks.VACUUM_LINE.asItem());
-        for (BlockPos frame : List.of(pulley.below(4), foot, foot.east(), foot.east(2)))
+        for (BlockPos frame : List.of(pulley.below(2), pulley.below(4), foot, foot.east(), foot.east(2)))
             end.setBlockAndUpdate(frame, Blocks.SPRUCE_PLANKS.defaultBlockState());
         end.setBlockAndUpdate(column.below(4), PressureBlocks.FOOT_VALVE.defaultBlockState());
         string(end, column.above(2), 6);
+        use(player(end.getServer()), column.above(2), new ItemStack(DepthsItems.LITTORITE_ROPE));
         ChestBlockEntity stock = (ChestBlockEntity) end.getBlockEntity(chest);
         for (int slot = 0; slot < 4; slot++)
             stock.setItem(slot, new ItemStack(PressureBlocks.VACUUM_LINE, 64));
-        stock.setItem(4, new ItemStack(PressureBlocks.LITTORITE_COLLAR, 32));
         for (AABB glue : List.of(new AABB(chest).minmax(new AABB(foot)), new AABB(foot).minmax(new AABB(column.below(4))).setMaxY(foot.getY() + 1),
             new AABB(column.below(5)).minmax(new AABB(column.below(4))))) {
             SuperGlueEntity abyssal = new SuperGlueEntity(end, glue);
@@ -402,8 +382,17 @@ public class RigClientGameTest implements FabricClientGameTest {
         ((SmartBlockEntity) end.getBlockEntity(at)).getBehaviour(ServerFilteringBehaviour.TYPE).setFilter(new ItemStack(uses));
     }
 
+    private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    /** What is left of two of them after using one on that line. */
+    private static int use(TestServerContext server, BlockPos line, Item item) {
+        return server.computeOnServer(s -> use(player(s), line, new ItemStack(item, 2)));
+    }
+
     /** What is left in the hand. */
-    private static int use(ServerPlayer player, BlockPos line, ItemStack held) {
+    static int use(ServerPlayer player, BlockPos line, ItemStack held) {
         ServerLevel end = player.level().getServer().getLevel(Level.END);
         end.getBlockState(line).useItemOn(held, end, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(line), Direction.NORTH, line, false));
         return held.getCount();
@@ -421,11 +410,29 @@ public class RigClientGameTest implements FabricClientGameTest {
         return server.computeOnServer(s -> IntStream.range(0, pieces).filter(down -> !end(s).getBlockState(top.below(down)).is(PressureBlocks.VACUUM_LINE)).boxed().toList());
     }
 
-    private static Collar collar(TestServerContext server, BlockPos line) {
+    /** The rope round each piece of a string. */
+    private static List<LineRope> ropes(TestServerContext server, BlockPos top, int pieces) {
+        return IntStream.range(0, pieces).mapToObj(down -> rope(server, top.below(down))).toList();
+    }
+
+    private static LineRope rope(TestServerContext server, BlockPos line) {
         return server.computeOnServer(s -> {
             BlockState state = end(s).getBlockState(line);
-            return state.is(PressureBlocks.VACUUM_LINE) ? state.getValue(VacuumLineBlock.COLLAR) : Collar.NONE;
+            return state.is(PressureBlocks.VACUUM_LINE) ? state.getValue(VacuumLineBlock.ROPE) : LineRope.NONE;
         });
+    }
+
+    private static int has(TestServerContext server, Item item) {
+        return server.computeOnServer(s -> player(s).getInventory().countItem(item));
+    }
+
+    private static int lying(TestServerContext server, BlockPos near, Item item) {
+        return server.computeOnServer(s -> end(s).getEntitiesOfClass(ItemEntity.class, new AABB(near).inflate(4, 30, 4), lies -> lies.getItem().is(item)).size());
+    }
+
+    /** How far the cube in the deep valve has turned, as the client shows it. */
+    private static float turned(ClientGameTestContext context) {
+        return context.<Float, RuntimeException>computeOnClient(mc -> mc.level.getBlockEntity(VALVE) instanceof FootValveBlockEntity valve ? valve.turn(1) : -1F);
     }
 
     private static FootValveBlockEntity valve(ServerLevel level, BlockPos at) {

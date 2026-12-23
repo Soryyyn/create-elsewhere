@@ -13,57 +13,6 @@
           "name": "create_elsewhere:vacuum_line"
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "bonus_rolls": 0,
-      "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "create_elsewhere:vacuum_line",
-        "state": {
-          "collar": "littorite"
-        }
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "create_elsewhere:littorite_collar"
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "bonus_rolls": 0,
-      "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "create_elsewhere:vacuum_line",
-        "state": {
-          "collar": "pelagite"
-        }
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "create_elsewhere:pelagite_collar"
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "bonus_rolls": 0,
-      "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "create_elsewhere:vacuum_line",
-        "state": {
-          "collar": "umbrite"
-        }
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "create_elsewhere:umbrite_collar"
-        }
-      ]
     }
   ],
   "random_sequence": "create_elsewhere:blocks/vacuum_line"

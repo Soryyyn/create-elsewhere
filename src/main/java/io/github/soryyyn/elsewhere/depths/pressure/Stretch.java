@@ -17,19 +17,17 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A stretch of vacuum line in the void, from one piece that is held to the next. A collar holds the piece it is on, and so does a machine
- * or an open end, and the edge of the void. Where two of those are more than {@link ElsewhereConfig#COLLARS_APART} pieces apart, the
+ * A stretch of vacuum line in the void, from one piece that is held to the next. A crystal rope holds every piece it reaches, and a machine, an
+ * open end and the edge of the void hold the one they are at. Where two of those are more than {@link ElsewhereConfig#LINE_HOLDS} pieces apart, the
  * piece furthest from them creaks for a while and then caves in.
  */
 final class Stretch {
     /** Ticks between two looks at a stretch. */
     static final int LOOKS = 20;
-    private static final int MOST = 4096;
 
     private Stretch() {
     }
@@ -44,7 +42,7 @@ final class Stretch {
         Map<BlockPos, Integer> away = new HashMap<>();
         away.put(from.getBlockPos(), 0);
         Deque<BlockPos> next = new ArrayDeque<>();
-        for (int i = 0; i < pieces.size() && pieces.size() < MOST; i++) {
+        for (int i = 0; i < pieces.size() && pieces.size() < VacuumLineBlock.MOST; i++) {
             BlockPos piece = pieces.get(i);
             boolean beside = false;
             for (Direction side : Direction.values()) {
@@ -88,7 +86,7 @@ final class Stretch {
         }
         // a ring that nothing holds has no piece that is nearest
         int furthest = away.get(weakest) == 0 ? pieces.size() : away.get(weakest);
-        strain = furthest * 2 > ElsewhereConfig.COLLARS_APART ? strain + (float) LOOKS / ElsewhereConfig.LINE_CREAK_TICKS : 0;
+        strain = furthest * 2 > ElsewhereConfig.LINE_HOLDS ? strain + (float) LOOKS / ElsewhereConfig.LINE_CREAK_TICKS : 0;
         for (BlockPos piece : pieces)
             if (level.getBlockEntity(piece) instanceof VacuumLineBlockEntity line)
                 line.looked(piece.equals(weakest) ? strain : 0);
@@ -100,7 +98,7 @@ final class Stretch {
 
     private static boolean isHeld(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!Pressure.inVoid(level, pos.getY()) || VacuumLineBlock.collar(state).holds(level, pos.getY()))
+        if (!Pressure.inVoid(level, pos.getY()) || VacuumLineBlock.rope(state) != LineRope.NONE)
             return true;
         for (Direction side : Direction.values())
             if (VacuumLineBlock.isOpenAt(state, side) && !VacuumLineBlock.joins(level, pos, side))
@@ -123,18 +121,6 @@ final class Stretch {
         for (int i = 0; i < 30; i++)
             Lung.drawIn(level, Vec3.atCenterOf(pos), level.getRandom(), 2.5);
         level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.4, 0.6, 0.4, 0.05);
-    }
-
-    /** A comet that hits a line in the void knocks off the collar nearest to where it hit. */
-    static void knock(ServerLevel level, BlockPos hit) {
-        BlockPos pos = Collar.nearest(level, hit, ElsewhereConfig.COLLARS_APART);
-        if (pos == null || !Pressure.inVoid(level, hit.getY()))
-            return;
-        BlockState state = level.getBlockState(pos);
-        VacuumLineBlock.takeOff(level, pos, state);
-        Block.popResource(level, pos, VacuumLineBlock.collar(state).item());
-        sound(level, pos, ElsewhereSounds.CONTRAPTION_BREAK, 3, 1.3F);
-        crumble(level, pos, state, 16);
     }
 
     private static void crumble(ServerLevel level, BlockPos pos, BlockState state, int count) {

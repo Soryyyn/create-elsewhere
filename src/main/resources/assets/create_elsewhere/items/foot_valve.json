@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "create_elsewhere:block/foot_valve/body"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/foot_valve/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/foot_valve/core"
+      }
+    ]
   }
 }

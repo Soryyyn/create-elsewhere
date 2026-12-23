@@ -5,15 +5,16 @@
     "V": "create_elsewhere:vacuum_line",
     "D": "create_elsewhere:driftsilver_ingot",
     "H": "create_elsewhere:hadalite_shard",
+    "S": "create_elsewhere:stabilized_matter",
     "U": "create_elsewhere:unstable_matter_block",
     "L": "create_elsewhere:void_lung",
     "I": "create:industrial_iron_block"
   },
   "pattern": [
     " DVD ",
-    "DHHHD",
-    "UHLHU",
-    "DHHHD",
+    "DHSHD",
+    "USLSU",
+    "DHSHD",
     " DID "
   ],
   "result": {

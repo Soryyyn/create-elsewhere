@@ -38,10 +38,10 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
-- **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, and a gondola lays
-  the line and puts on its collars. One valve at the bottom keeps ten engines at full strength. The valve takes 8 Hadalite Shards and 2
-  Blocks of Unstable Matter in Mechanical Crafters. A string to the bottom takes about 32 collars (8 Littorite, 12 Pelagite and 12
-  Umbrite), which is 128 shards and 32 Driftsilver Ingots.
+- **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
+  the line, and an Umbrite Rope along it holds it down to the bottom. One valve at the bottom keeps ten engines at full strength. The
+  valve carries the price: 21 Mechanical Crafters, 4 Stabilized Matter, 4 Hadalite Shards, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots and a
+  Void Lung. The rope is 4 shards and a Lead, and the line to the bottom about 510 pieces.
 
 ## The Decompressor
 

@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,12 +13,12 @@ import java.util.Set;
 
 /**
  * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
- * is pumped into it. It never goes through a pump, nor into chunks that are not loaded. It ends after {@link #PIPES} pipes, and each
- * {@link Collar} on the way lets it go on for as many more.
+ * is pumped into it. It never goes through a pump, nor into chunks that are not loaded. It ends after {@link #PIPES} pipes, but those
+ * with a crystal rope round them ({@link LineRope}) don't count.
  */
-public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps, int collars) {
+public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
     public static final int PIPES = 64;
-    public static final LineRun NONE = new LineRun(List.of(), List.of(), List.of(), 0);
+    public static final LineRun NONE = new LineRun(List.of(), List.of(), List.of());
 
     /** What that side of the block at from reaches, right beside it or through pipes. */
     public static LineRun reach(Level level, BlockPos from, Direction side) {
@@ -28,9 +27,9 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
             return NONE;
         BlockState beside = level.getBlockState(start);
         if (isBack(beside, side))
-            return new LineRun(List.of(), List.of(), List.of(start), 0);
+            return new LineRun(List.of(), List.of(), List.of(start));
         if (!VacuumLineBlock.isOpenAt(beside, side.getOpposite()))
-            return PressureHolder.at(level, start) != null ? new LineRun(List.of(start), List.of(), List.of(), 0) : NONE;
+            return PressureHolder.at(level, start) != null ? new LineRun(List.of(start), List.of(), List.of()) : NONE;
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
@@ -56,11 +55,6 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return PressureHolder.atm(pressure, size);
     }
 
-    /** What a comet does that hits a line in the void. */
-    public static void knock(ServerLevel level, BlockPos hit) {
-        Stretch.knock(level, hit);
-    }
-
     /** How far down it goes. */
     public int lowest() {
         return pipes.stream().mapToInt(BlockPos::getY).min().orElse(0);
@@ -69,13 +63,13 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
     private static LineRun walk(Level level, BlockPos first, Set<BlockPos> seen) {
         List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>(), pumps = new ArrayList<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(first));
-        int collars = 0;
-        while (!next.isEmpty() && pipes.size() < PIPES * (1 + collars)) {
+        int counted = 0;
+        while (!next.isEmpty() && counted < PIPES && pipes.size() < VacuumLineBlock.MOST) {
             BlockPos pipe = next.poll();
             pipes.add(pipe);
             BlockState state = level.getBlockState(pipe);
-            if (VacuumLineBlock.collar(state) != Collar.NONE)
-                collars++;
+            if (VacuumLineBlock.rope(state) == LineRope.NONE)
+                counted++;
             for (Direction out : Direction.values()) {
                 BlockPos there = pipe.relative(out);
                 if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || !seen.add(there))
@@ -89,6 +83,6 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
                     holders.add(there);
             }
         }
-        return new LineRun(holders, pipes, pumps, collars);
+        return new LineRun(holders, pipes, pumps);
     }
 }

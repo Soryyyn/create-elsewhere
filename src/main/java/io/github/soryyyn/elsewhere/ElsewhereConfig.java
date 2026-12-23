@@ -22,8 +22,8 @@ public final class ElsewhereConfig {
     /** What a Charge hurts who is right at it, for each atm it pulls. */
     public static final float CHARGE_DAMAGE_AN_ATM = 2.5F;
 
-    /** A vacuum line in the void needs a collar every so many pieces. */
-    public static final int COLLARS_APART = 16;
+    /** So many pieces of vacuum line hold in the void without a crystal rope. */
+    public static final int LINE_HOLDS = 16;
 
     /** How long a piece of vacuum line creaks before the void caves it in. */
     public static final int LINE_CREAK_TICKS = 400;

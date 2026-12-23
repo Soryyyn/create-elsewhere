@@ -7,15 +7,14 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Collar;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.LinkedHashMap;
@@ -60,7 +59,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), CHARGE = station(10);
-    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), COLLAR = new BlockPos(600, -40, 0);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -84,7 +83,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("charge", PressureFilmsClientGameTest::charge);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
-        films.put("collar", PressureFilmsClientGameTest::collar);
+        films.put("shakes", PressureFilmsClientGameTest::shakes);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -230,12 +229,12 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
 
     /** A Foot Valve at the bottom of the void while the pump over it starts, runs and stops. */
     private static void valve(ClientGameTestContext context, TestServerContext server) {
-        lit(context, server, VALVE, new Vec3(-1.1, 1.9, 3.6), new Vec3(0.5, 1.35, 0.5));
+        lit(context, server, VALVE, new Vec3(-0.2, 1.1, 2), new Vec3(0.5, 0.75, 0.5));
         BlockPos top = VALVE.above(6);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             RigClientGameTest.string(end, top, 6);
-            end.setBlockAndUpdate(VALVE.above(2), end.getBlockState(VALVE.above(2)).setValue(VacuumLineBlock.COLLAR, Collar.UMBRITE));
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), top, new ItemStack(DepthsItems.UMBRITE_ROPE));
             put(end, VALVE, PressureBlocks.FOOT_VALVE);
             RigClientGameTest.pump(end, top);
         });
@@ -245,18 +244,18 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** The last seconds of a line without a collar, and beside it one that has one. */
-    private static void collar(ClientGameTestContext context, TestServerContext server) {
-        BlockPos middle = COLLAR.below(12);
-        lit(context, server, middle, new Vec3(1.5, 0.9, 5), new Vec3(1.5, 0.5, 0.5));
+    /** The last seconds of a line without a crystal rope, and beside it one that has one. */
+    private static void shakes(ClientGameTestContext context, TestServerContext server) {
+        BlockPos middle = WEAK.below(12);
+        lit(context, server, middle, new Vec3(1.1, 0.8, 3), new Vec3(1.3, 0.5, 0.5));
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            for (BlockPos top : List.of(COLLAR, COLLAR.east(2)))
+            for (BlockPos top : List.of(WEAK, WEAK.east(2)))
                 RigClientGameTest.string(end, top, 25);
-            end.setBlockAndUpdate(middle.east(2), end.getBlockState(middle.east(2)).setValue(VacuumLineBlock.COLLAR, Collar.LITTORITE));
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), WEAK.east(2), new ItemStack(DepthsItems.LITTORITE_ROPE));
         });
-        context.waitTicks(270);
-        film(context, server, "collar", 180, (level, tick) -> {
+        context.waitTicks(210);
+        film(context, server, "shakes", 180, (level, tick) -> {
         });
     }
 

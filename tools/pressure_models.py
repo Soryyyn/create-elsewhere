@@ -316,7 +316,7 @@ def lung():
 
 PELAGITE = [0x1F3F8F, 0x2461B7, 0x3B8AD9, 0x62B4EA, 0x97DFF7, 0xC9F6FC, 0xFFFFFF]
 HADALITE = [0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4]
-COLLARS = ('littorite', 'pelagite', 'umbrite')
+ROPES = ('littorite', 'pelagite', 'umbrite')
 
 
 def shard(w, h, ramp=PELAGITE):
@@ -606,57 +606,78 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
-    lies = {side: 'false' for side in ('up', 'down')}
-    for name in COLLARS:
-        for when, turn in (({'OR': [{'up': 'true'}, {'down': 'true'}]}, {}),
-                           ({'AND': [lies, {'OR': [{'north': 'true'}, {'south': 'true'}]}]}, UPRIGHT['north']),
-                           ({**lies, 'north': 'false', 'south': 'false'}, UPRIGHT['east'])):
-            parts.append({'when': {'AND': [when, {'collar': name}]}, 'apply': {'model': f'{ID}:block/{name}_collar/ring', **turn}})
+    for name in ROPES:
+        for half, sides in (('upper', ('up', 'north', 'east')), ('lower', ('down', 'south', 'west'))):
+            for side, along in zip(sides, ('up', 'north', 'east')):
+                parts.append({'when': {'AND': [{side: 'true'}, {'rope': name}]},
+                              'apply': {'model': f'{ID}:block/{name}_rope/{half}', **UPRIGHT[along]}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
 
 
-def collars():
-    """Two steel clamps round a line, with a ring of its crystal pressed between them."""
-    clamp, face = trim(10, 2, STEEL, bolts=0), lid(10, STEEL, panel=2)
-    for x in (1, 4, 7):
-        clamp.tone(x, 0, 6, STEEL, 1)
-    for name in COLLARS:
-        rows = getattr(void_drawings, name.upper() + '_BLOCK').strip().split('\n')
-        crystal = Pic(9, 4)
-        for y in range(4):
-            for x in range(9):
-                crystal.put(x, y, tuple(CRYSTALS[name]['abcdefg'.index(rows[y + 2][x + 2])]))
-        sheet = Sheet(f'{name}_collar')
-        out = sheet.model('ring')
-        out.square(3, 4, 6, clamp, face, face).square(3.5, 6, 10, crystal).square(3, 10, 12, clamp, face, face)
+def ropes():
+    """A crystal rope that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
+    for name in ROPES:
+        sheet = Sheet(f'{name}_rope')
+        for half, bottom in (('upper', 8), ('lower', 0)):
+            sides = {}
+            for quarter, side in enumerate(('north', 'west', 'south', 'east')):
+                sides[side] = Pic(7, 8)
+                for x in range(7):
+                    for i, shade in enumerate((5, 3, 1)):
+                        y = ((quarter * 7 + x) * 16 // 28 + i) % 16 - 8 + bottom
+                        if 0 <= y < 8:
+                            sides[side].put(x, y, tuple(CRYSTALS[name][shade]))
+            sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
         sheet.write()
-        item(f'{name}_collar', f'{name}_collar/ring')
+        for half in ('upper', 'lower'):
+            path = f'models/block/{name}_rope/{half}.json'
+            drawn = json.load(open(os.path.join(ASSETS, path)))
+            for element in drawn['elements']:
+                element['light_emission'] = 8
+            write(path, drawn)
+
+
+MATTER = (
+    '87776665 73332232 7p322123 6pp32222 623p2132 62222332 52123b22 42322211',
+    '87766655 72233222 72322g32 6322gg22 62123222 63222312 52332122 42221321',
+    '77766665 72322332 6221232o 63232oo2 6222o132 62312222 5b233212 42122221',
+    '88887776 83333232 83p32333 7333pp32 73232332 7g333233 73323332 62333332')
+"""The sides and the top of a cube of Stabilized Matter: a shade of violet each, or one of the four streaks of colour."""
+
+
+def drawn(rows):
+    out = Pic(8, 8)
+    for y, row in enumerate(rows.split()):
+        for x, key in enumerate(row):
+            out.put(x, y, STREAK['pgbo'.index(key)] if key in 'pgbo' else VOID[int(key)])
+    return out
 
 
 def foot_valve():
-    """A Hadalite Shard that hangs in a steel strainer, point down, under the flange that the line ends in."""
+    """A cube of Stabilized Matter in a steel cage that is open all round and below, under the flange that the line ends in."""
     sheet = Sheet('foot_valve')
     out = sheet.model('body')
     out.square(3, 13, 16, trim(10, 3, STEEL, bolts=4), mouth(10, 4, STEEL), lid(10, STEEL, panel=2))
-    bars = Pic(12, 9)
+    bars, grate = Pic(12, 11), Pic(12, 12)
     for x in (0, 1, 5, 6, 10, 11):
-        for y in range(9):
+        for y in range(11):
             bars.tone(x, y, (2, -1)[x in (1, 6, 11)], STEEL, 4)
     for x in range(12):
-        bars.tone(x, 0, 2, STEEL, 4).tone(x, 4, 1, STEEL, 4).tone(x, 8, -1, STEEL, 4)
+        bars.tone(x, 0, 2, STEEL, 4).tone(x, 5, 1, STEEL, 4).tone(x, 9, 2, STEEL, 4).tone(x, 10, -1, STEEL, 4)
+        for y in range(12):
+            if {x, y} & {0, 5, 6, 11}:
+                grate.tone(x, y, 2 if {x, y} & {0, 5} else -1, STEEL, 4)
     cage = Model()
     cage.pictures = out.pictures
-    cage.box((2, 4, 2), (14, 13, 2), north=bars, south=bars.mirrored())
+    cage.box((2, 2, 2), (14, 13, 2), north=bars, south=bars.mirrored())
     out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
-    out.square(2, 2, 4, trim(12, 2, STEEL), lid(12, STEEL, bolts=False, panel=0), lid(12, STEEL, panel=3))
-    crystal = shard(6, 9, HADALITE)
-    crystal.rows.reverse()
-    out.box((5, 4, 8), (11, 13, 8), turn=45, middle=(8, 8, 8), north=crystal, south=crystal.mirrored())
-    out.box((8, 4, 5), (8, 13, 11), turn=45, middle=(8, 8, 8), east=crystal, west=crystal.mirrored())
+    out.square(2, 2, 3, None, grate, grate)
+    one, two, three, top = (drawn(rows) for rows in MATTER)
+    sheet.model('core').box((4, 4, 4), (12, 12, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
     sheet.write()
     variants('foot_valve', {'': ('body', {})})
-    item('foot_valve', 'foot_valve/body')
+    item('foot_valve', 'foot_valve/body', 'foot_valve/core')
 
 
 def engine():
@@ -727,5 +748,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, charge, condenser, chamber, receiver, icicles, pump, line, collars, foot_valve, engine, decompressor):
+    for make in (gauges, lung, charge, condenser, chamber, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor):
         make()

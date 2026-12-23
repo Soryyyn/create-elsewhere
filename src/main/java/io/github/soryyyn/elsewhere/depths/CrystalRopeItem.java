@@ -13,10 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A rope of crystal, put into a Rope Pulley (or an Elevator Pulley). In the End a pulley lets its rope down only to y 0, and with
- * one of these to the bottom of the next layer of the void. Anywhere else it changes nothing.
+ * one of these to the bottom of the next layer of the void. Anywhere else it changes nothing. Round a vacuum line it holds the line as deep
+ * ({@link io.github.soryyyn.elsewhere.depths.pressure.LineRope}).
  */
 public class CrystalRopeItem extends Item {
     /** Where a Rope Pulley's rope stops in the End when it holds none. */
@@ -48,6 +50,16 @@ public class CrystalRopeItem extends Item {
         return Math.max(0, Math.min(reach, pulley.getY() - 1 - floor(rope)));
     }
 
+    /** Gives them the rope that was taken off, or drops it there if nobody did. */
+    public static void giveBack(Level level, BlockPos pos, @Nullable Player player, ItemStack rope) {
+        if (rope.isEmpty())
+            return;
+        if (player != null)
+            player.getInventory().placeItemBackInInventory(rope, Prediction.SERVER_ONLY);
+        else
+            Block.popResource(level, pos, rope);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -61,14 +73,8 @@ public class CrystalRopeItem extends Item {
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
         holder.create_elsewhere$rope(held.copyWithCount(1));
-        Player player = context.getPlayer();
-        held.consume(1, player);
-        if (!old.isEmpty()) {
-            if (player != null)
-                player.getInventory().placeItemBackInInventory(old, Prediction.SERVER_ONLY);
-            else
-                Block.popResource(level, pos.above(), old);
-        }
+        held.consume(1, context.getPlayer());
+        giveBack(level, pos.above(), context.getPlayer(), old);
         pulley.notifyUpdate();
         level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 1, 0.8F);
         return InteractionResult.SUCCESS;

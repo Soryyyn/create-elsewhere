@@ -193,7 +193,7 @@ something of its own in the open air, on the islands and down in the void alike.
   for the last 3 seconds it no longer follows them. Who stays loses about half the hearts and is thrown. It
   breaks no blocks, and every roof holds, but the view shakes and dust falls from the ceiling (`Impacts`).
   Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment. Some hit what hangs
-  there: that hurts who is on it and breaks nothing. One that hits a vacuum line there knocks a collar off it.
+  there: that hurts who is on it and breaks nothing.
 - **Pressure Wind.** One can walk in it, until a gust comes, 11 to 21 seconds after the one before, at no steady beat, and now
   and then one stays away for half a minute. Gusts move over the land at 12 blocks a second
   (`EndWeather.front`), and a low line of dust comes closer with them. Over 5 seconds a dark haze closes in, to 55 blocks
@@ -280,28 +280,28 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
-  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a collar.
+  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a crystal rope.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
   - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
     of it the void empties again, as fast as it does a lung there: 20 atm a minute at the bottom, which is what ten Atmospheric
     Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
     holds nothing. Mined or moved to another depth, it starts from nothing.
-  - **Collars** (`Collar`). A line in the void needs one every 16 pieces. A Littorite Collar holds down to y -128, a Pelagite one to
-    -320 and an Umbrite one to -512; deeper it does not go on. It goes round a line by hand or by a Deployer, a wrench takes it
-    off, and a mined line drops it. A Deployer only puts one on where no other is within 15 pieces, so one on a gondola spaces
-    them by itself.
-  - **Without a collar** (`Stretch`). A collar holds its piece, and so does a machine or an open end, and the edge of the void at y 0.
-    Where two of those are more than 16 apart, the piece furthest from them creaks for 20 seconds, louder and higher, and
-    then caves in and is gone. What is left hangs on, and caves in further only where it is still too long. So a line up to 16 long needs none.
-  - **Reach.** A line carries pressure through 64 pieces, and each collar on it lets it go on for 64 more, at home too. A
-    line that hangs straight down is in one chunk, and nothing about it loads chunks.
-  - **Building it.** Deployers on a Rope Pulley's gondola lay the line and put the collars on as it goes down, and a Foot Valve
-    that rides below the line ends up under its last piece. All of it withstands the void's
-    pressure.
-  - **Comets** that hit a line in the void knock off the nearest collar within 16 pieces, which drops.
-  - A collar is a ring of its crystal pressed between two steel clamps, and glows; the Foot Valve a steel strainer with a Hadalite Shard in it.
+  - **Crystal rope along the line** (`LineRope`). Used on a line, by hand or by a Deployer, a crystal rope is tied to that piece and runs along the
+    whole line, also along what is added to it later, as deep as it lets a Rope Pulley down: Littorite to y -128, Pelagite to -320,
+    Umbrite to -512. The ropes look down the line once a second. A longer one takes the place of a shorter one, which
+    comes back. A wrench anywhere on the line takes it off. Mined where it is tied, it drops, and a line that is cut keeps it on that side.
+  - **Without a rope** (`Stretch`). A rope holds every piece it reaches. A machine or an open end holds the piece at it, and so does the edge
+    of the void at y 0. Where two held pieces are more than 16 apart, the one furthest from them creaks and shakes for 20 seconds, harder and
+    harder (`VacuumLineRenderer`), and then caves in and is gone. What is left hangs on, and caves in further only where it is still too long.
+    So a line up to 16 long needs no rope.
+  - **Reach.** A line carries pressure through 64 pieces. Those with a rope round them don't count, at home too, so a string to the bottom works.
+    A line that hangs straight down is in one chunk, and nothing about it loads chunks.
+  - **Building it.** Tie the rope to the top of the line. A Deployer on a Rope Pulley's gondola lays the line as it goes down and the rope follows. A
+    Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
+  - The rope winds round the hose and glows. The Foot Valve is a steel cage, open all round and below, with a cube of Stabilized Matter in it, which
+    turns while it pulls, faster the more it pulls (`FootValveRenderer`), and dust streams into it from all sides.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes, more with collars: a lung's -10 atm a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
   source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
@@ -337,12 +337,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512). A
   shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
-  End a rope changes nothing. Made of 4 shards round a Lead.
+  End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Charge: a Pelagite Shard used on a
   Void Lung. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. Collar: 4 shards of its
-  crystal round a Driftsilver Ingot. The Foot Valve is the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in
-  the middle, 8 Hadalite Shards round it, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
+  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 4 Stabilized Matter and 4 Hadalite Shards
+  round it, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
