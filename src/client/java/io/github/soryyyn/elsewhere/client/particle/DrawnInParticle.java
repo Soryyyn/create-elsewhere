@@ -12,11 +12,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
-/** A speck that is drawn into a Foot Valve: it whirls round it the way its cube turns, closer and faster, until it is in the cube. */
+/** A speck that is drawn straight into a Foot Valve, faster and faster, until it is in its cube. */
 public class DrawnInParticle extends SingleQuadParticle {
     private static final int FADE_TICKS = 5;
-    private final double middleX, middleY, middleZ, far, high;
-    private final float from, whirls;
+    private final double middleX, middleY, middleZ, fromX, fromY, fromZ;
     private float nearness = 1;
 
     protected DrawnInParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, ColorParticleOption colour,
@@ -26,11 +25,10 @@ public class DrawnInParticle extends SingleQuadParticle {
         middleX = x;
         middleY = y;
         middleZ = z;
-        far = Math.sqrt(xa * xa + za * za);
-        high = ya;
-        from = (float) Mth.atan2(za, xa);
-        whirls = 2.6F + random.nextFloat() * 0.2F;
-        lifetime = (int) (7 + 6 * Math.sqrt(far * far + high * high));
+        fromX = xa;
+        fromY = ya;
+        fromZ = za;
+        lifetime = (int) (7 + 6 * Math.sqrt(xa * xa + ya * ya + za * za));
         float large = random.nextFloat();
         quadSize = 0.012F + large * large * large * 0.06F;
         float bright = 0.8F + random.nextFloat() * 0.2F;
@@ -47,10 +45,8 @@ public class DrawnInParticle extends SingleQuadParticle {
             return;
         }
         float gone = (float) age / lifetime;
-        float drawn = gone * gone;
-        float angle = from - whirls * drawn;
-        double away = far * (1 - drawn);
-        setPos(middleX + Mth.cos(angle) * away, middleY + high * (1 - drawn), middleZ + Mth.sin(angle) * away);
+        float left = 1 - gone * gone;
+        setPos(middleX + fromX * left, middleY + fromY * left, middleZ + fromZ * left);
     }
 
     /** Smaller the closer it is to the eye: right before it, it would be a big plain square. */

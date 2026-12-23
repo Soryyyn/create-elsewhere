@@ -14,6 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Pulls as hard as the void where it hangs, and is emptied again as fast as a Void Lung there ({@link Lung#FILLS}), for ever and without
@@ -23,7 +24,7 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
     private static final int SENDS = 10;
     /** Degrees a tick that the cube turns when it pulls as much as at the bottom, and how fast it gets there. */
     private static final float TURNS = 12, EASES = 0.08F;
-    private static final int ARMS = 3, AROUND = 5, SPARKS = 5;
+    private static final int SPECKS = 8, SPARKS = 2;
     /** Unstable Matter's lightest violet and lighter ones, which show against the void, and its four streaks. */
     private static final int[] VIOLETS = {0x6A48C4, 0x8A63E0, 0xB08CF5, 0xDCCBFF}, STREAKS = {0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B};
     private final Held held = new Held();
@@ -89,26 +90,25 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
         }
     }
 
-    /** On the client: arms of specks that whirl in from below, others from anywhere, and sparks in the cage. */
+    /** On the client: specks are drawn in from all round, and sparks fly in the cage. */
     private void drawIn(RandomSource random) {
         float strength = speed / TURNS;
         if (strength < 0.02F)
             return;
-        for (int speck = 0; speck < ARMS * 5; speck++)
+        for (int speck = 0; speck < SPECKS; speck++)
             if (random.nextFloat() < strength)
-                speck(random, VIOLETS, -turn * Mth.DEG_TO_RAD / 3 + speck * Mth.TWO_PI / ARMS + random.nextFloat() * 0.35F,
-                    2.2F + random.nextFloat() * 0.5F, -1.6F + random.nextFloat() * 0.5F);
-        for (int speck = 0; speck < AROUND; speck++)
-            if (random.nextFloat() < strength)
-                speck(random, VIOLETS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 1, 3.5F), Mth.lerp(random.nextFloat(), -3, 1.5F));
+                speck(random, VIOLETS, 1.2F, 3.5F);
         for (int spark = 0; spark < SPARKS; spark++)
             if (random.nextFloat() < strength)
-                speck(random, STREAKS, random.nextFloat() * Mth.TWO_PI, Mth.lerp(random.nextFloat(), 0.4F, 0.6F), Mth.lerp(random.nextFloat(), -0.5F, 0.3F));
+                speck(random, STREAKS, 0.45F, 0.7F);
     }
 
-    private void speck(RandomSource random, int[] colours, float angle, float far, float high) {
+    /** From anywhere so far away. */
+    private void speck(RandomSource random, int[] colours, float least, float most) {
+        Vec3 from = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize()
+            .scale(Mth.lerp(random.nextFloat(), least, most));
         level.addParticle(ColorParticleOption.create(DepthsParticles.DRAWN_IN, ARGB.opaque(colours[random.nextInt(colours.length)])),
-            worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, Mth.cos(angle) * far, high, Mth.sin(angle) * far);
+            worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, from.x, from.y, from.z);
     }
 
     /** On the client: how far the cube in it has turned, in degrees. */
