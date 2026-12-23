@@ -228,21 +228,23 @@ def load_model_full(assets, ref):
     return {'elements': elements or [], 'textures': textures, 'display': display, 'generated': generated}
 
 
-def item_model(assets, ref):
-    """The model the item {@code ref} (namespace:id) shows, from its items/ definition (the first plain model in it)."""
+def item_models(assets, ref):
+    """The models the item {@code ref} (namespace:id) shows, from its items/ definition: every part of a composite, else the
+    first plain model in it."""
     ns, path = split(ref)
     data = assets.json(f'{ns}/items/{path}.json')
 
     def find(node):
         if isinstance(node, dict):
-            if node.get('type') in ('minecraft:model', 'model') and isinstance(node.get('model'), str):
-                return node['model']
-            return next((r for r in map(find, node.values()) if r), None)
-        if isinstance(node, list):
-            return next((r for r in map(find, node) if r), None)
-        return None
+            kind = str(node.get('type', '')).split(':')[-1]
+            if kind == 'model' and isinstance(node.get('model'), str):
+                return [node['model']]
+            if kind == 'composite':
+                return [model for part in node['models'] for model in find(part)]
+            node = list(node.values())
+        return next(filter(None, map(find, node)), []) if isinstance(node, list) else []
 
-    return (find(data) if data else None) or f'{ns}:item/{path}'
+    return find(data) or [f'{ns}:item/{path}']
 
 
 def generated_quads(assets, textures):
@@ -257,6 +259,9 @@ def generated_quads(assets, textures):
         f, t = (0, 0, 7.5), (16, 16, 8.5)
         for face in ('south', 'north'):
             u0, v0, u1, v1 = default_uv(face, f, t)
+            if face == 'north':
+                # The back is the front seen from behind, not a sprite of its own.
+                u0, u1 = u1, u0
             out.append((corners(face, f, t), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], ref, True))
         solid = lambda x, y: 0 <= x < w and 0 <= y < h and tex[y][x][3] > 0
         for y in range(h):
@@ -276,7 +281,11 @@ def generated_quads(assets, textures):
 def item_quads(assets, ref, context='ground'):
     """The item {@code ref} as the game shows it {@code context} (ground, gui, fixed, head, thirdperson_righthand...):
     its faces in pixels about its middle, (corners, uvs, texture, shaded) each."""
-    model = load_model_full(assets, item_model(assets, ref))
+    return [face for model in item_models(assets, ref) for face in item_part(assets, load_model_full(assets, model), context)]
+
+
+def item_part(assets, model, context):
+    """One model of an item, as item_quads: each part of a composite is shown by its own display settings."""
     faces = generated_quads(assets, model['textures']) if model['generated'] and not model['elements'] \
         else quads_of(assets, model['elements'], model['textures'], 0, 0)
     display = model['display'].get(context, {})
