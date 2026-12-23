@@ -314,42 +314,7 @@ def lung():
     item('void_lung', 'void_lung/body', 'pressure_gauge/rest_void_lung')
 
 
-PELAGITE = [0x1F3F8F, 0x2461B7, 0x3B8AD9, 0x62B4EA, 0x97DFF7, 0xC9F6FC, 0xFFFFFF]
-HADALITE = [0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4]
 ROPES = ('littorite', 'pelagite', 'umbrite')
-
-
-def shard(w, h, ramp=PELAGITE):
-    """A crystal that stands: a point at the top, lit on the left, dark at its foot."""
-    out = Pic(w, h)
-    for y in range(h):
-        cut = max(0, w // 2 - 1 - y)
-        for x in range(cut, w - cut):
-            at = x / (w - 1)
-            shade = 5 if y == 0 or y == cut and x < w - 1 - cut else 4 if at < 0.3 else 3 if at < 0.55 else 2 if at < 0.8 else 1
-            out.put(x, y, ramp[max(0, shade - (y > h * 0.7))])
-    return out.put(w // 2 - 1, 0, ramp[6])
-
-
-def charge():
-    """A Void Lung whose lifting eye gave way to a steel claw, with a Pelagite Shard in it."""
-    sheet = Sheet('charge')
-    out = sheet.model('body')
-    out.square(1, 0, 3, trim(14, 3, STEEL), lid(14, STEEL, panel=0), lid(14, STEEL))
-    out.square(2, 3, 11, Pic(*SHELL, IRON, 6), lid(12, panel=0))
-    out.square(4, 11, 13, Pic(8, 2, STEEL, 5).hoop(0, STEEL), lid(8, STEEL, panel=0).rect(2, 2, 6, 6, HOLE))
-    gauge(out, 8, *GAUGES['void_lung'])
-    fuse = shard(6, 7)
-    out.box((5, 12, 8), (11, 19, 8), turn=45, middle=(8, 12, 8), north=fuse, south=fuse.mirrored())
-    out.box((8, 12, 5), (8, 19, 11), turn=45, middle=(8, 12, 8), east=fuse, west=fuse.mirrored())
-    claw = Model()
-    claw.pictures = out.pictures
-    claw.box((7, 13, 4), (9, 16, 5), Pic(2, 3, STEEL, 5, round=False).edge(STEEL), Pic(2, 1, STEEL, 7, round=False))
-    out.elements += [turned(claw.elements[0], quarter) for quarter in range(4)]
-    sheet.write()
-    write('models/block/charge/set_off.json', {'textures': {'particle': PARTICLE}})
-    variants('charge', {'set_off=false': ('body', {}), 'set_off=true': ('set_off', {})})
-    item('charge', 'charge/body', 'pressure_gauge/rest_void_lung')
 
 
 def blend(ramp, value):
@@ -748,5 +713,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, charge, condenser, chamber, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor):
         make()

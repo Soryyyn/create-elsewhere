@@ -251,16 +251,6 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the void are drawn into it while it fills. It is an industrial iron diving bell with a handle on top and a
   gauge on each side; once it creaks its iron and the glass of its gauges crack, on a contraption too.
   Mined, it keeps its pressure and its strain. Goggles show its pressure in atm and its strain. The void's pressure never breaks it off a contraption.
-- **Charge** (`ChargeBlockEntity`). A Pelagite Shard put on a Void Lung, by hand or by a Deployer, makes it a Charge with the
-  same pull. It is a holder of size 1, so pumps can fill it up, and it keeps its pull when mined; it neither fills in the void
-  nor strains. A redstone signal sets it off: it trembles and creaks for 2 seconds, then tears every block in reach loose that
-  can be mined, obsidian too, and pulls them, what lay in them and loose items into its middle. There it is gone and leaves one
-  heap of few stacks. It takes blocks up to 2 away at -1 atm and up to 6 at -10, evenly in between; under -1 atm it only
-  fizzles, and stays. Whoever stands within a block more than that is hurt, more the closer, and pulled in too. Water in reach
-  freezes, as when a lung implodes. Other Charges in reach that can go off do so next, one after another, and are not torn
-  loose. It works in every dimension. The heap is in the Charge until it is gone, so nothing is lost when the world is saved
-  in between; the blocks that fly are only to look at, 90 at most (`Rubble`). Its numbers are in `ElsewhereConfig`. A lung that
-  implodes from strain still takes no blocks. Goggles show its atm and its reach.
 - **Atmospheric Engine.** Newcomen's atmospheric engine: it runs on the holder at its back, like Create's steam engine on
   its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole atm, and is as strong as
   the holder's gauge shows (`strength`, looked at once a second), until the gauge falls to 0: 16 stress units per RPM a
@@ -338,8 +328,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
-- **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Charge: a Pelagite Shard used on a
-  Void Lung. Atmospheric Engine: a Littorite Shard
+- **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 4 Stabilized Matter and 4 Hadalite Shards
   round it, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
