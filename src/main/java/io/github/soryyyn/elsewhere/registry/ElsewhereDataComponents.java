@@ -1,6 +1,8 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +37,11 @@ public final class ElsewhereDataComponents {
     public static final DataComponentType<Boolean> LUNG_FROM_BOTTOM = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_from_bottom"),
         DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** How strong the sources of what a mined holder holds were, and how much of it is from each. */
+    public static final DataComponentType<List<Held.Part>> PRESSURE_FROM = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("pressure_from"),
+        DataComponentType.<List<Held.Part>>builder().persistent(Held.Part.CODEC.listOf())
+            .networkSynchronized(Held.Part.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
     /** What a vacuum receiver holds, kept on its item when it is mined. */
     public static final DataComponentType<Float> STORED_PRESSURE = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_pressure"),

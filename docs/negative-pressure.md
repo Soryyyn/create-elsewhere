@@ -125,7 +125,7 @@ it was), so deeper was only faster, never worth more. Decided:
 - **Its power grows with atm**, like a boiler's level: 16 SU an RPM for each atm its holder's gauge shows. It starts at
   a whole atm and stops when the gauge falls to 0. It lets in a lung's 1 atm in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
-- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10; the condenser makes at most -1, as
+- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10 (since changed: never harder than what the pressure came from); the condenser makes at most -1, as
   hard as it gets at home. Strain stays as agreed: 10 minutes divided by the pull.
 - **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the receiver a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.

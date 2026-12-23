@@ -8,6 +8,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
@@ -241,11 +242,11 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         CrystallizationChamberBlockEntity pillar = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(4, 0, 11));
         pillar.water().fill(3 * CrystallizationChamberBlockEntity.WATER);
         pillar.add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-        pillar.fill(20, false);
+        pillar.fill(Held.BOTTOM, 20, false);
         CrystallizationChamberBlockEntity single = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(7, 0, 11));
         single.water().fill(CrystallizationChamberBlockEntity.WATER);
         single.add(new ItemStack(DepthsItems.LITTORITE_DUST));
-        single.fill(2, false);
+        single.fill(Held.BOTTOM, 2, false);
     }
 
     private static ItemStack potions(int count) {
