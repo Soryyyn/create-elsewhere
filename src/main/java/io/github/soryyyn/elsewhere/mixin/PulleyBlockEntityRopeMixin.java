@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.zurrtum.create.content.contraptions.piston.LinearActuatorBlockEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
@@ -39,6 +40,11 @@ public abstract class PulleyBlockEntityRopeMixin extends LinearActuatorBlockEnti
     @ModifyReturnValue(method = "getExtensionRange", at = @At("RETURN"))
     private int create_elsewhere$reach(int reach) {
         return CrystalRopeItem.reach(level, worldPosition, create_elsewhere$rope, reach);
+    }
+
+    @ModifyExpressionValue(method = "assemble", at = @At(value = "INVOKE", target = "Ljava/lang/Integer;intValue()I"))
+    private int create_elsewhere$longest(int limit) {
+        return CrystalRopeItem.longest(level, limit);
     }
 
     @Inject(method = "write", at = @At("TAIL"))

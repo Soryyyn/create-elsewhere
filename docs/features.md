@@ -28,8 +28,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. It has a sound of its own, at three pitches, and so has emptying the syringe (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
   samples), its atm too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
-  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), Stabilized Matter
-  included.
+  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), but
+  leaves no Stabilized Matter.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
@@ -63,7 +63,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Unstable Matter. They are marked with a
   synced data attachment (`create_elsewhere:unstable_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Stabilized Matter.** A copy a Cloning Chamber grew, or a sampled mob, has a 50% chance to leave one with its loot when it dies: 70%,
+- **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
@@ -116,7 +116,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   of stone, and the light of the ruined tower was a lamp before a mirror that a shaft turned.
 - **Loot** lies in a barrel in every hut, Lost Rig and digging, and in two chests in the ruins, one beside the tower's lamp
   (`Loot`, `loot_table/chests`, from `CHESTS` in `tools/void_data.py`): food and household things in the huts, Create's parts on
-  the rigs, Umbrite and tools at the diggings, Driftsilver, diamonds, enchanted things and Stabilized Matter in the ruins.
+  the rigs, Umbrite Dust and tools at the diggings, Hadalite Dust, Driftsilver, diamonds, enchanted things and Stabilized Matter in
+  the ruins. No chest holds a shard: those are grown.
 - **Materials.** Driftsilver Ore gives Raw Driftsilver, which smelts into ingots. Every layer has an ore of its own crystal,
   named after the zones of the deep sea: **Littorite** (pale lilac) hangs in clusters under the edges of the islands, pointing
   down into the void, so mining it means leaning out over the drop; **Pelagite** (icy blue) grows on the Driftstone of the
@@ -324,8 +325,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
-  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512). A
-  shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
+  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
+  from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard

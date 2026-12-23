@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_elsewhere:hadalite_shard",
+          "name": "create_elsewhere:hadalite_dust",
           "weight": 12,
           "modifier": [
             {
