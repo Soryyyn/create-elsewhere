@@ -55,9 +55,9 @@ gauge falls below -10, then waits until it is full again (`docs/features.md`, Ne
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
    only from the ruins or from cloning, which needs Unstable Matter. Done.
-5. **Pumps keep squeezing** weak holders into a strong one, so a Vacuum Receiver can still be filled to -10 atm. That
-   also lets -1 atm from Condensers or shallow lungs reach -10, so the dive is gated by crystals instead: Hadalite dust
-   only comes from the Event Horizon, and the Decompressor is made with Hadalite.
+5. **Pumps never make pressure stronger than its source.** Condensers fill anything to -1 atm, and only lungs from the
+   bottom of the void reach -10, so a Decompressor needs somebody or something down there again and again. Many lungs from
+   one depth still fill a big Vacuum Receiver. Done.
 6. **The lost machines go**, all but the Void Dome: the pressure machines took their place. The branch `archive/creatures` still
    has them. Done.
 7. **Advancements**, in a tab of their own. Built (`docs/features.md`, Advancements).
@@ -83,7 +83,8 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
 
 ## Decided along the way
 
-- Pumps keep squeezing. A pump that could not make pressure deeper would only even out its two sides, and a receiver
-  could then never be filled to -10 atm. The Decompressor's recipe gates Unstable Matter instead.
+- Pumps push until the front pulls as hard as the pressure's source did, not only until both sides are even. So lungs from
+  the bottom fill a receiver to -10 atm and end up empty. At first pumps squeezed any weak pressure up to -10; then the
+  deep void was needed only once, for the Decompressor's Hadalite.
 - The advancements are the nine above.
 - Stages after Unstable Matter are left open for now.

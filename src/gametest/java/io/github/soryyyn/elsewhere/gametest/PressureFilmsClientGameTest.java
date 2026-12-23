@@ -7,6 +7,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
@@ -97,7 +98,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         look(context, server, ENGINE, new Vec3(-0.7, 1.15, 1.75), new Vec3(0.2, 0.4, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_RECEIVER);
-            holder(s.overworld(), ENGINE.east()).fill(80, false);
+            holder(s.overworld(), ENGINE.east()).fill(Held.BOTTOM, 80, false);
             put(s.overworld(), ENGINE, PressureBlocks.ATMOSPHERIC_ENGINE, Direction.WEST);
             s.overworld().setBlockAndUpdate(ENGINE.west(), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS,
                 Direction.Axis.X));
@@ -113,7 +114,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
             put(s.overworld(), BASIN.above(2), PressureMachines.DECOMPRESSOR);
         });
-        film(context, server, "decompressor", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(10, false));
+        film(context, server, "decompressor", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(Held.BOTTOM, 10, false));
     }
 
     private static void condenser(ClientGameTestContext context, TestServerContext server) {
@@ -186,7 +187,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             CrystallizationChamberBlockEntity chamber = (CrystallizationChamberBlockEntity) s.overworld().getBlockEntity(CHAMBER);
             chamber.water().fill(2 * CrystallizationChamberBlockEntity.WATER);
             chamber.add(new ItemStack(Seed.HADALITE.dust().orElseThrow(), 2));
-            chamber.fill(holder(s.overworld(), CHAMBER).capacity(), false);
+            chamber.fill(Held.BOTTOM, holder(s.overworld(), CHAMBER).capacity(), false);
         });
         film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
     }
@@ -195,7 +196,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static void fills(ClientGameTestContext context, TestServerContext server, String name, BlockPos at) {
         film(context, server, name, FILLS + 40, (level, tick) -> {
             PressureHolder holder = holder(level, at);
-            holder.fill(holder.capacity() / FILLS, false);
+            holder.fill(Held.BOTTOM, holder.capacity() / FILLS, false);
         });
     }
 
@@ -228,7 +229,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** A pump that draws from a full receiver to the west for the holder at {@code to}, turned from a motor out of the picture. */
     private static void pump(ServerLevel level, BlockPos pump, BlockPos to, int rpm) {
         put(level, pump.west(3), PressureBlocks.VACUUM_RECEIVER);
-        holder(level, pump.west(3)).fill(80, false);
+        holder(level, pump.west(3)).fill(Held.BOTTOM, 80, false);
         put(level, to, PressureBlocks.VACUUM_RECEIVER);
         lines(level, pump.west(), pump.west(2));
         level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));

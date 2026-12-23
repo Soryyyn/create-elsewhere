@@ -6,6 +6,7 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinInput;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.recipe.RecipeFinder;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -45,7 +45,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     private static final int LOOKS = 10;
     private static final String PRESSURE = "Pressure";
     private static final Object RECIPES = new Object();
-    private float pressure;
+    private final Held held = new Held();
     private int progress, pulling, moving;
     private boolean pulls, lowered;
     private @Nullable DecompressingRecipe recipe;
@@ -132,9 +132,9 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
             return;
         }
         float draw = DRAWS / pulling;
-        if (!pulls || pressure < draw)
+        if (!pulls || pressure() < draw)
             return;
-        pressure -= draw;
+        held.take(draw);
         progress++;
         if (progress == pulling * 2 / 3)
             sound(ElsewhereSounds.CONTRAPTION_CREAK, 0.35F, 0.8F);
@@ -174,33 +174,13 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     }
 
     @Override
-    public float pressure() {
-        return pressure;
+    public Held held() {
+        return held;
     }
 
     @Override
     public float size() {
         return SIZE;
-    }
-
-    @Override
-    public float fill(float most, boolean simulate) {
-        float taken = Mth.clamp(most, 0, capacity() - pressure);
-        if (!simulate && taken > 0) {
-            pressure += taken;
-            setChanged();
-        }
-        return taken;
-    }
-
-    @Override
-    public float drain(float most, boolean simulate) {
-        float given = Mth.clamp(most, 0, pressure);
-        if (!simulate && given > 0) {
-            pressure -= given;
-            setChanged();
-        }
-        return given;
     }
 
     /** Its hood hangs a block below it. */
@@ -212,7 +192,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        view.putFloat(PRESSURE, pressure);
+        held.write(view, PRESSURE);
         view.putBoolean("Pulls", pulls);
         view.putBoolean("Lowered", lowered);
         view.putInt("Moving", moving);
@@ -223,7 +203,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        pressure = view.getFloatOr(PRESSURE, 0);
+        held.read(view, PRESSURE, Held.BOTTOM);
         pulls = view.getBooleanOr("Pulls", false);
         lowered = view.getBooleanOr("Lowered", false);
         moving = view.getIntOr("Moving", 0);
@@ -234,19 +214,18 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        pressure = components.getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (pressure > 0)
-            components.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
+        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
     }
 
     @Override
     public void removeComponentsFromTag(ValueOutput output) {
         super.removeComponentsFromTag(output);
-        output.discard(PRESSURE);
+        Held.discard(output, PRESSURE);
     }
 }

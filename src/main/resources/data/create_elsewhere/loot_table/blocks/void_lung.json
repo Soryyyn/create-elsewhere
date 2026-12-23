@@ -16,6 +16,7 @@
             "source": "block_entity",
             "include": [
               "create_elsewhere:lung_pressure",
+              "create_elsewhere:pressure_from",
               "create_elsewhere:lung_strain",
               "create_elsewhere:lung_from_bottom"
             ]

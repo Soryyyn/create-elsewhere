@@ -9,6 +9,8 @@
     "BiomeFilterDepthsMixin",
     "ContraptionCollidersMixin",
     "ContraptionGlueMixin",
+    "ContraptionRopeMixin",
+    "ElevatorPulleyBlockEntityRopeMixin",
     "EnderDragonFightAccessor",
     "EndermanFrostMixin",
     "EntityDepthsMixin",

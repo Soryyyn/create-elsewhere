@@ -10,7 +10,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Black Frost      | A weather of the End: mobs frozen in ice, ground as slippery as ice, and only warmth helps.                                                                                   |
 | Bucket of Unstable Matter  | A bucket full of Unstable Matter. Pour it out to place it.                                                                                                                                       |
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
-| Stabilized Matter | What half the unstable copies leave when they die. A mixer turns it back into Unstable Matter.                                                             |
+| Stabilized Matter | What half the copies grown in a Cloning Chamber leave when they die. A mixer turns it back into Unstable Matter.                                                             |
 | Comet Shower     | A weather of the End: blocks of crystal fall from the sky, and now and then one is meant for a player.                                                                                      |
 | Decompressor     | A machine over a Basin whose hood slams down and pulls ender pearls apart into Unstable Matter, at -10 atm.                                                                    |
 | Depth            | One of the three layers of the void under the End: the Shallows, the Lightless and the Event Horizon.                                                                                  |
@@ -31,7 +31,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Undermoss        | Moss on the undersides of islands. Undermoss Strands hang from it, a block of their own.                                                                                               |
 | Vacuum Receiver  | A tank for negative pressure. Receivers side by side join into one tank, up to 3 by 3 wide; each block holds as much as 8 lungs.                                                       |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |
-| atm              | How hard pressure pulls: 0 the air, -1 just under the islands, -10 the bottom of the void. Deeper is stronger.                                                                         |
+| atm              | How hard pressure pulls: 0 the air, -1 just under the islands, -10 the bottom of the void. Pumps never make it stronger than its source.                                                                        |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |
 | crystal rope     | Put into a Rope Pulley, it lets the rope down in the End to the bottom of the next layer. Without one the rope stops at y 0.                                                           |
 | digging          | A deck and a crane at a split rock in the Lightless, where somebody dug Umbrite.                                                                                                       |

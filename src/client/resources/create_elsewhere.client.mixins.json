@@ -3,6 +3,7 @@
   "package": "io.github.soryyyn.elsewhere.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractPulleyRendererRopeMixin",
     "AbstractPulleyRendererSwingMixin",
     "AbstractPulleyVisualSwingMixin",
     "AllHandleBrokenBlockMixin",
