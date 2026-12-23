@@ -299,7 +299,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     that rides below the line ends up under its last piece. All of it withstands the void's
     pressure.
   - **Comets** that hit a line in the void knock off the nearest collar within 16 pieces, which drops.
-  - A collar is a steel band with four shards that stand out like a crown, and glows; the Foot Valve a steel strainer with a Hadalite Shard in it.
+  - A collar is a ring of its crystal pressed between two steel clamps, and glows; the Foot Valve a steel strainer with a Hadalite Shard in it.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes, more with collars: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the

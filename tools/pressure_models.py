@@ -15,8 +15,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+from void_textures import CRYSTALS  # noqa: E402
 
 ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
@@ -314,8 +316,7 @@ def lung():
 
 PELAGITE = [0x1F3F8F, 0x2461B7, 0x3B8AD9, 0x62B4EA, 0x97DFF7, 0xC9F6FC, 0xFFFFFF]
 HADALITE = [0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4]
-COLLARS = {'littorite': [0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 0xF1EEFF, 0xFFFFFF], 'pelagite': PELAGITE,
-           'umbrite': [0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF]}
+COLLARS = ('littorite', 'pelagite', 'umbrite')
 
 
 def shard(w, h, ramp=PELAGITE):
@@ -616,16 +617,19 @@ def line():
 
 
 def collars():
-    """A steel band round a line, with a shard of its crystal standing out on each side like a crown."""
-    for name, ramp in COLLARS.items():
+    """Two steel clamps round a line, with a ring of its crystal pressed between them."""
+    clamp, face = trim(10, 2, STEEL, bolts=0), lid(10, STEEL, panel=2)
+    for x in (1, 4, 7):
+        clamp.tone(x, 0, 6, STEEL, 1)
+    for name in COLLARS:
+        rows = getattr(void_drawings, name.upper() + '_BLOCK').strip().split('\n')
+        crystal = Pic(9, 4)
+        for y in range(4):
+            for x in range(9):
+                crystal.put(x, y, tuple(CRYSTALS[name]['abcdefg'.index(rows[y + 2][x + 2])]))
         sheet = Sheet(f'{name}_collar')
         out = sheet.model('ring')
-        out.square(3, 5, 9, trim(10, 4, STEEL, bolts=8), lid(10, STEEL, bolts=False, panel=2), lid(10, STEEL, bolts=False, panel=2))
-        point = Model()
-        point.pictures = out.pictures
-        pic = shard(5, 8, ramp)
-        point.box((5.5, 6, 2.6), (10.5, 14, 2.6), turn=22.5, axis='x', middle=(8, 6, 2.6), north=pic, south=pic.mirrored())
-        out.elements += [turned(point.elements[0], quarter) for quarter in range(4)]
+        out.square(3, 4, 6, clamp, face, face).square(3.5, 6, 10, crystal).square(3, 10, 12, clamp, face, face)
         sheet.write()
         item(f'{name}_collar', f'{name}_collar/ring')
 

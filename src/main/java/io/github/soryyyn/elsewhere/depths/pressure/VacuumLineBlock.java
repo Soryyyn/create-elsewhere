@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchable {
     public static final EnumProperty<Collar> COLLAR = EnumProperty.create("collar", Collar.class);
-    private static final Map<Direction.Axis, VoxelShape> RINGS = Map.of(Direction.Axis.X, Block.box(6, 2, 2, 10, 14, 14),
-        Direction.Axis.Y, Block.box(2, 6, 2, 14, 10, 14), Direction.Axis.Z, Block.box(2, 2, 6, 14, 14, 10));
+    private static final Map<Direction.Axis, VoxelShape> RINGS = Map.of(Direction.Axis.X, Block.box(4, 3, 3, 12, 13, 13),
+        Direction.Axis.Y, Block.box(3, 4, 3, 13, 12, 13), Direction.Axis.Z, Block.box(3, 3, 4, 13, 13, 12));
 
     private final Function<BlockState, VoxelShape> shapes;
 
