@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from png_write import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
 import void_drawings  # noqa: E402
+from painted import IRON as PLATE, STEEL  # noqa: E402
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
                         'create_elsewhere', 'textures')
@@ -32,8 +33,6 @@ IRON = ramp(0x10121C, 0x1E2231, 0x2F364A, 0x465066, 0x657288, 0x92A0B2)
 BLUE = ramp(0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
 PINK = ramp(0x65185E, 0xA62D8E, 0xDC4FBB, 0xF773DB, 0xFFADEE, 0xFFE4FA)
 APRICOT = ramp(0x5E1E22, 0x9C3E27, 0xD66D38, 0xF39D5C, 0xF3AF7B, 0xFFE2B2)
-MINT = ramp(0x0A3E3F, 0x13705E, 0x2BA878, 0x51DB98, 0x81F7B0, 0xDEFFEA)
-PELAGITE = ramp(0x14235F, 0x1F459E, 0x3A78DE, 0x6FB8FF, 0xA6DBFF, 0xE8F8FF)
 LITTORITE = ramp(0x4A3866, 0x6E5592, 0x9A7FC0, 0xC4AEE6, 0xEDE4FF)
 # the icy blue of the Shallows, its darkest shade turned a little warmer
 ICE = ramp(0x1D2A60, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
@@ -161,17 +160,18 @@ def blocks():
     ore = over(stone, drawn(void_drawings.DRIFTSILVER, dict(zip('stuvw', BLUE[1:]))))
     save('block/driftsilver_ore', ore)
     save('block/driftsilver_ore_glow', brightest(ore, BLUE, 3))
-    save('block/umbrite_lamp', drawn(void_drawings.UMBRITE_LAMP, {**dict(zip('abcdef', IRON)), **dict(zip('tuvwxy', CRYSTALS['umbrite'][1:]))}))
+    metal = {**{str(i): hexc(c) for i, c in enumerate(PLATE[:10])}, **{letter: hexc(c) for letter, c in zip('ABCDEFGH', STEEL)}}
+    save('block/umbrite_lamp', drawn(void_drawings.UMBRITE_LAMP, {**metal, **dict(zip('tuvwxyz', CRYSTALS['umbrite']))}))
 
 
 def crystals():
     """The clusters, blocks and shards of crystal, what Littorite and Pelagite are mined as, and the ropes made of crystal."""
     for name, shades in CRYSTALS.items():
-        for part in ('block', 'cluster'):
+        for part in ('block', 'cluster', 'cluster_2'):
             save('block/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
-        save('item/%s_shard' % name, shaded(getattr(void_drawings, name.upper() + '_SHARD'), shades))
+        for part in ('shard', 'dust'):
+            save('item/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
     save('item/littorite_cluster', shaded(void_drawings.LITTORITE_CLUSTER, CRYSTALS['littorite'])[::-1])
-    save('item/littorite_dust', mapped(vanilla('glowstone_dust', 'item'), LITTORITE))
     for name, colours in (('littorite', LITTORITE), ('pelagite', ICE), ('umbrite', APRICOT)):
         save('item/%s_rope' % name, mapped(vanilla('lead', 'item'), colours))
 
@@ -211,8 +211,6 @@ bcddccbb........
     silver = ramp(0x2C5A86, 0x408FBF, 0x63BBE0, 0x8BBEDC, 0xA9D3EA, 0xC6E9F6, 0xE9FBFF)
     for name, of, colours in (('raw_driftsilver', 'raw_iron', BLUE), ('driftsilver_ingot', 'iron_ingot', silver)):
         save('item/' + name, mapped(vanilla(of, 'item'), colours))
-    for name, colours in (('pelagite', PELAGITE), ('umbrite', APRICOT), ('hadalite', MINT)):
-        save('item/%s_dust' % name, mapped(vanilla('glowstone_dust', 'item'), colours))
     crystals()
     save('particle/void_mote', [[hexc(0xFFFFFF)] * 2] * 2)
 

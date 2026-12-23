@@ -2,6 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "cross": "create_elsewhere:block/umbrite_cluster",
+    "cross_2": "create_elsewhere:block/umbrite_cluster_2",
     "particle": "create_elsewhere:block/umbrite_cluster"
   },
   "elements": [
@@ -27,7 +28,7 @@
         "rescale": true
       },
       "shade": false,
-      "light_emission": 15,
+      "light_emission": 11,
       "faces": {
         "north": {
           "uv": [
@@ -71,7 +72,7 @@
         "rescale": true
       },
       "shade": false,
-      "light_emission": 15,
+      "light_emission": 11,
       "faces": {
         "west": {
           "uv": [
@@ -80,7 +81,7 @@
             16,
             16
           ],
-          "texture": "#cross"
+          "texture": "#cross_2"
         },
         "east": {
           "uv": [
@@ -89,7 +90,7 @@
             16,
             16
           ],
-          "texture": "#cross"
+          "texture": "#cross_2"
         }
       }
     }
