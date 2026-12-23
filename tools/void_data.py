@@ -334,19 +334,14 @@ def plumbglobe():
         'textures': {'skin': BLOCK + 'plumbglobe', 'under': BLOCK + 'plumbglobe_bottom', 'calyx': BLOCK + 'plumbglobe_calyx',
                      'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
-            # a core and two slabs that bulge out of it, so that it is round seen from above and below
-            part([3, 3, 3], [13, 10, 13], (('north south', '#skin', [1, 0, 11, 7]), ('east west', '#skin', [1, 8, 11, 15]),
-                                          ('up', '#skin', [1, 9, 11, 15]), ('down', '#under', [3, 3, 13, 13]))),
-            part([2, 4, 4], [14, 9, 12], (('east west', '#skin', [2, 9, 10, 14]), ('north south', '#skin', [0, 9, 12, 14]),
-                                         ('up down', '#under', [2, 4, 14, 12]))),
-            part([4, 4, 2], [12, 9, 14], (('north south', '#skin', [2, 1, 10, 6]), ('east west', '#skin', [0, 9, 12, 14]),
-                                         ('up down', '#under', [4, 2, 12, 14]))),
-            part([3, 10, 3], [13, 12, 13], (('north south', '#skin', [1, 0, 11, 2]), ('east west up', '#skin', [1, 8, 11, 10]))),
-            part([4, 1, 4], [12, 3, 12], (('north south', '#skin', [2, 5, 10, 7]), ('east west', '#skin', [2, 13, 10, 15]),
-                                         ('down', '#under', [4, 4, 12, 12]))),
-            part([7, 0, 7], [9, 1, 9], (('north south east west down', '#under', [7, 7, 9, 8]),)),
-            part([1.5, 7.5, 1.5], [14.5, 12.5, 14.5], ((sides, '#calyx', [0, 0, 13, 5]), ('up', '#crown', [0, 0, 16, 16])), glows=False),
-            part([7, 12.5, 7], [9, 16, 9], ((sides, '#stalk', [7, 0, 9, 3.5]),), glows=False)]})
+            # two boxes crossed, so that the corners of the fruit are cut
+            part([3, 2, 2], [13, 11, 14], (('north south', '#skin', [3, 5, 13, 14]), ('east west', '#skin', [2, 5, 14, 14]),
+                                          ('up', '#skin', [3, 2, 13, 14]), ('down', '#under', [3, 2, 13, 14]))),
+            part([2, 2, 3], [14, 11, 13], (('north south', '#skin', [2, 5, 14, 14]), ('east west', '#skin', [3, 5, 13, 14]),
+                                          ('up', '#skin', [2, 3, 14, 13]), ('down', '#under', [2, 3, 14, 13]))),
+            part([4, 0.5, 4], [12, 2, 12], (('north south east west', '#skin', [4, 14, 12, 15.5]), ('down', '#under', [4, 4, 12, 12]))),
+            part([1.5, 6.5, 1.5], [14.5, 11.5, 14.5], ((sides, '#calyx', [0, 0, 13, 5]), ('up', '#crown', [0, 0, 16, 16])), glows=False),
+            part([7, 11.5, 7], [9, 16, 9], ((sides, '#stalk', [7, 0, 9, 4.5]),), glows=False)]})
     state('plumbglobe', {'variants': {'': {'model': BLOCK + 'plumbglobe'}}})
     item('plumbglobe', BLOCK + 'plumbglobe')
 
