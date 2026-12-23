@@ -28,6 +28,10 @@ def ramp(*colours):
 
 DRIFT = ramp(0x241F3A, 0x352D52, 0x4A3F6B, 0x625583, 0x7D6E9A, 0x9A8CB1, 0xB7ABC6, 0xD3CADA)
 DARK = ramp(0x0D0B18, 0x16122A, 0x211A3B, 0x2E254D, 0x3E3362, 0x524579, 0x6B5D92)
+# the Plumbwood textures are painted from DRIFT and DARK, so the stone has ramps of its own
+STONE = ramp(0x4C4169, 0x5E5279, 0x746890, 0x877A9F, 0x968AAA, 0xA699B4, 0xBAAEC1, 0xD3C9CD)
+DEEP = ramp(0x0A0812, 0x141025, 0x1F1936, 0x2E264A, 0x453A67)
+NUGGET = ramp(0x42608F, 0x5C89B4, 0x88B6DA, 0xBCE0F2, 0xF4FDFF)
 IRON = ramp(0x10121C, 0x1E2231, 0x2F364A, 0x465066, 0x657288, 0x92A0B2)
 BLUE = ramp(0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
 PINK = ramp(0x65185E, 0xA62D8E, 0xDC4FBB, 0xF773DB, 0xFFADEE, 0xFFE4FA)
@@ -38,7 +42,7 @@ LITTORITE = ramp(0x4A3866, 0x6E5592, 0x9A7FC0, 0xC4AEE6, 0xEDE4FF)
 # the icy blue of the Shallows, its darkest shade turned a little warmer
 ICE = ramp(0x1D2A60, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
 UNSTABLE_MATTER = ramp(0x0F0C18, 0x1B1433, 0x231747, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)
-TIDE = ramp(0x050308, 0x110912, 0x1E0F1C, 0x301726, 0x4A2234)
+TIDE = ramp(0x050308, 0x110912, 0x1E0F1C, 0x301726, 0x4A2234, 0x6A2E43)
 MOSS = ramp(0x0F2350, 0x163464, 0x1D4A7C, 0x2A6A9E, 0x408FBF, 0x63BBE0, 0x8BDCF7)
 CRYSTALS = {'littorite': ramp(0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 0xF1EEFF, 0xFFFFFF),
             'pelagite': ramp(0x1B3F86, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
@@ -145,11 +149,11 @@ def greenish(px):
 
 def blocks():
     """What islands and rocks are made of, and what grows and was built there."""
-    stone = shaded(void_drawings.DRIFTSTONE, DRIFT)
+    stone = shaded(void_drawings.DRIFTSTONE, STONE)
     save('block/driftstone', stone)
-    save('block/driftstone_bricks', shaded(void_drawings.DRIFTSTONE_BRICKS, DRIFT))
-    for name, shades in (('dark_driftstone', DARK), ('dark_driftstone_top', DARK), ('dark_driftstone_bricks', DARK),
-                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_bricks', TIDE), ('undermoss', MOSS), ('plumbwood_leaves', MOSS),
+    save('block/driftstone_bricks', shaded(void_drawings.DRIFTSTONE_BRICKS, STONE))
+    for name, shades in (('dark_driftstone', DEEP), ('dark_driftstone_top', DEEP), ('dark_driftstone_bricks', DEEP),
+                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_other', TIDE), ('tidestone_bricks', TIDE), ('undermoss', MOSS), ('plumbwood_leaves', MOSS),
                          ('plumbwood_log', [DARK[1]] + DRIFT), ('plumbwood_log_top', [DARK[1]] + DRIFT[:3] + DRIFT[4:]),
                          ('plumbwood_planks', DRIFT)):
         save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
@@ -158,9 +162,9 @@ def blocks():
     save('block/undermoss_side', over(over(stone, shadow), fringe))
     save('block/undermoss_strands', shaded(void_drawings.MOSS_STRANDS, MOSS))
     save('block/undermoss_glow', specks(BLUE, ((2, 2), (11, 2), (8, 8), (13, 8), (4, 14))))
-    ore = over(stone, drawn(void_drawings.DRIFTSILVER, dict(zip('stuvw', BLUE[1:]))))
+    ore = over(stone, drawn(void_drawings.DRIFTSILVER, dict(zip('stuvw', NUGGET))))
     save('block/driftsilver_ore', ore)
-    save('block/driftsilver_ore_glow', brightest(ore, BLUE, 3))
+    save('block/driftsilver_ore_glow', brightest(ore, NUGGET, 4))
     save('block/umbrite_lamp', drawn(void_drawings.UMBRITE_LAMP, {**dict(zip('abcdef', IRON)), **dict(zip('tuvwxy', CRYSTALS['umbrite'][1:]))}))
 
 
