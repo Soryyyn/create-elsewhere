@@ -41,9 +41,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Pressure goes from a receiver through pipes and a pump into a lung, and back when the pump turns the other way; an engine
- * runs only on the holder at its back; the more goes through a line, the thicker its frost; vacuum lines do not join Create's; a mined receiver keeps what it holds; a pipe
- * wears a flange where it meets a holder.
+ * Pressure goes from a receiver through pipes and a pump into a lung, whichever way the pump turns, and back when it is
+ * turned round; an engine runs only on the holder at its back; the more goes through a line, the thicker its frost; vacuum
+ * lines do not join Create's; a mined receiver keeps what it holds; a pipe wears a flange where it meets a holder.
  */
 public class PressureNetworkClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -111,13 +111,21 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 64));
-        context.waitTicks(5);
+        context.waitTicks(45);
+
+        // Assert
+        float reversed = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
+        check(reversed > there + 0.28F, "turned the other way, it still moves it to its front, as Create's pump does: " + there + " to " + reversed);
+
+        // Act
+        server.runOnServer(s -> face(s.getLevel(Level.END), LINE.east(3), Direction.WEST));
+        context.waitTicks(25);
         float turned = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
         context.waitTicks(40);
 
         // Assert
         float back = turned - server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
-        check(back > 0.28F && back < 0.35F, "turned the other way, it moves it back, a third of an atm in 2 seconds: " + back);
+        check(back > 0.28F && back < 0.35F, "turned round, it moves it back, a third of an atm in 2 seconds: " + back);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
@@ -128,13 +136,20 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         check(Arrays.equals(thawed, new int[3]), "and they and the pump thaw once it stops: " + Arrays.toString(thawed));
 
         // Act
-        server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), -256));
+        server.runOnServer(s -> {
+            face(s.getLevel(Level.END), LINE.east(3), Direction.EAST);
+            turn(s.getLevel(Level.END), LINE.east(3), -256);
+        });
         context.waitTicks(130);
 
         // Assert
         int[] iced = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
         check(Arrays.equals(iced, new int[] {4, 4, 4}), "at 256 RPM they ice over: " + Arrays.toString(iced));
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
+    }
+
+    private static void face(ServerLevel level, BlockPos pump, Direction facing) {
+        level.setBlockAndUpdate(pump, level.getBlockState(pump).setValue(VacuumPumpBlock.FACING, facing));
     }
 
     /** Two receivers, each with a pump of its own, into one line to a lung. */

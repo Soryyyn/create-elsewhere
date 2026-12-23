@@ -31,6 +31,16 @@ public interface PressureHolder {
     /** Takes up to so much out, and says how much it gave. Nothing changes when simulating. */
     float drain(float most, boolean simulate);
 
+    /** Whether pumps can ever put pressure in: not into a condenser. */
+    default boolean takes() {
+        return true;
+    }
+
+    /** Whether pumps and engines can ever take pressure out: not out of a Crystallization Chamber. */
+    default boolean gives() {
+        return true;
+    }
+
     /** What really holds it: the whole tank for a block of a receiver tank, else itself. */
     default PressureHolder vessel() {
         return this;
@@ -60,8 +70,8 @@ public interface PressureHolder {
         return Mth.clamp(Math.round(-atm), 0, (int) Pressure.DEEPEST);
     }
 
-    /** The vessel of the holder at that place, so every block of a tank is the same holder. */
+    /** The vessel of the holder at that place, so every block of a tank is the same holder. None where nothing is loaded. */
     static @Nullable PressureHolder at(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof PressureHolder holder ? holder.vessel() : null;
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PressureHolder holder ? holder.vessel() : null;
     }
 }

@@ -13,7 +13,8 @@ through its pull request. For 26.3, Create and Fabric APIs, builds and game test
   and `-A` once pushed their unfinished Apiary remodel. Anything under `models/` is the user's unless you made it in
   this session.
 - **Game tests:** `bash gradlew runClientGameTest -PhiddenTests -PonlyTest=<Class>[,<Class>]`, only new test classes
-  and the ones whose tests use the feature you changed. Leave the rest out. Screenshots land in
+  and the ones whose tests use the feature you changed. Leave the rest out. They run at up to 100 ticks a second
+  (`-PtestTicks=20` for normal speed), so wait in ticks, never in real time. Screenshots land in
   `build/run/clientGameTest/screenshots`. The full suite runs on GitHub Actions on every pull
   request and push to `main` (`.github/workflows/tests.yml`, about 12 minutes: `runServerSmoke`, where a dedicated
   server boots with the mod and stops, then every client game test); `/bump` waits for it.

@@ -38,6 +38,11 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     public static final float SIZE = 2;
     /** As hard as it pulls when full: a kitchen makes no stronger vacuum than this. */
     public static final float MOST = 1;
+    /**
+     * How much has to be drawn before a full one cooks on. Else one that a slow pump draws from would cook all the time, and burn
+     * whole potions for the little that fits.
+     */
+    private static final float SLACK = 0.08F;
     /** Ticks a potion takes over kindled heat. */
     public static final int COOKS = 1200;
     public static final int POTION = 0, BOTTLES = 1;
@@ -46,7 +51,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     private final Pot pot = new Pot();
     private float pressure;
     private int progress;
-    private boolean cooking;
+    private boolean cooking, full;
 
     public CondenserBlockEntity(BlockPos pos, BlockState state) {
         super(PressureMachines.CONDENSER_ENTITY, pos, state);
@@ -76,6 +81,11 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
 
     public boolean hasPotion() {
         return !pot.getItem(POTION).isEmpty();
+    }
+
+    /** Whether no more empty bottles fit, so that it cannot cook on. */
+    public boolean bottlesFull() {
+        return pot.getItem(BOTTLES).getCount() >= Items.GLASS_BOTTLE.getDefaultMaxStackSize();
     }
 
     /** How fast the heat under it cooks: 0 for none or smouldering, 1 kindled, 2 seething. */
@@ -110,11 +120,13 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
             return;
         int heat = heat();
         ItemStack bottles = pot.getItem(BOTTLES);
-        boolean cooks = heat > 0 && hasPotion() && pressure < SIZE * MOST && bottles.getCount() < Items.GLASS_BOTTLE.getDefaultMaxStackSize();
+        full = pressure >= SIZE * MOST - (full ? SLACK : 0);
+        boolean cooks = heat > 0 && hasPotion() && !full && !bottlesFull();
         if (cooks) {
             int step = Math.min(heat, COOKS - progress);
             progress += step;
             pressure = Math.min(SIZE * MOST, pressure + step / (float) COOKS);
+            full = pressure >= SIZE * MOST;
             if (level.getGameTime() % 80 == 0)
                 level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.5F, 0.6F);
             if (progress >= COOKS) {
@@ -149,6 +161,11 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     @Override
     public float size() {
         return SIZE;
+    }
+
+    @Override
+    public boolean takes() {
+        return false;
     }
 
     @Override

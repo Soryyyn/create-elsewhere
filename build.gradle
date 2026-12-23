@@ -69,6 +69,8 @@ tasks.named("runClientGameTest") {
         environment "SDL_MAC_BACKGROUND_APP", "1"
         jvmArgs "-Dcreate_elsewhere.hiddenTests=true"
     }
+    // Up to 100 ticks a second; -PtestTicks=20 for the game's own speed
+    jvmArgs "-Dcreate_elsewhere.testTicks=${project.findProperty("testTicks") ?: 100}"
     // On GitHub Actions the network synchronizer can fail the tests (Fabric docs, "Automated Testing")
     if (System.getenv("CI")) {
         jvmArgs "-Dfabric.client.gametest.disableNetworkSynchronizer=true"

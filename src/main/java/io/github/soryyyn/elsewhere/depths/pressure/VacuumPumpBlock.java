@@ -46,7 +46,10 @@ public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWhee
         Frost.drift(state, level, pos, random);
     }
 
-    /** As Create's pump: along the pipe or holder beside it nearest to where the player looks, unless sneaking. */
+    /**
+     * As Create's pump: along the pipe or holder beside it nearest to where the player looks, unless sneaking. Turned round if
+     * it would pump into a condenser or out of a Crystallization Chamber, where nothing would ever move.
+     */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState placed = super.getStateForPlacement(context);
@@ -64,7 +67,14 @@ public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWhee
                 best = side;
             }
         }
-        return best != null && best.getAxis() != target.getAxis() && !sneaking ? placed.setValue(FACING, best) : placed;
+        if (sneaking)
+            return placed;
+        if (best != null && best.getAxis() != target.getAxis())
+            placed = placed.setValue(FACING, best);
+        Direction facing = placed.getValue(FACING);
+        PressureHolder front = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing));
+        PressureHolder back = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing.getOpposite()));
+        return front != null && !front.takes() || back != null && !back.gives() ? placed.setValue(FACING, facing.getOpposite()) : placed;
     }
 
     @Override

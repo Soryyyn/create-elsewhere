@@ -35,8 +35,11 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
     public static final int SIZE = 8;
     public static final int MAX_WIDTH = 3;
     private static final String PRESSURE = "Pressure", SHARE = "Share";
-    /** The whole tank's on its controller. Any other block holds some only while it leaves a tank or joins one. */
-    private float pressure;
+    /**
+     * The whole tank's on its controller. Any other block holds some only while it leaves a tank or joins one. A float is too
+     * coarse for a big tank: what a slow pump moves a tick would be rounded away beside the thousands it holds.
+     */
+    private double pressure;
     private @Nullable BlockPos controller, lastKnownPos;
     private boolean changed, updateConnectivity;
     private int width = 1, height = 1;
@@ -52,7 +55,7 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
     @Override
     public float pressure() {
         VacuumReceiverBlockEntity tank = getControllerBE();
-        return tank == null ? 0 : tank.pressure;
+        return tank == null ? 0 : (float) tank.pressure;
     }
 
     @Override
@@ -77,9 +80,9 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
         VacuumReceiverBlockEntity tank = getControllerBE();
         if (tank == null)
             return 0;
-        float taken = Math.max(0, Math.min(most, tank.capacity() - tank.pressure));
+        float taken = Math.max(0, Math.min(most, (float) (tank.capacity() - tank.pressure)));
         if (!simulate && taken > 0) {
-            tank.pressure += taken;
+            tank.pressure = Math.min(tank.capacity(), tank.pressure + taken);
             tank.changed = true;
             tank.setChanged();
         }
@@ -91,9 +94,9 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
         VacuumReceiverBlockEntity tank = getControllerBE();
         if (tank == null)
             return 0;
-        float given = Math.max(0, Math.min(most, tank.pressure));
+        float given = Math.max(0, Math.min(most, (float) tank.pressure));
         if (!simulate && given > 0) {
-            tank.pressure -= given;
+            tank.pressure = Math.max(0, tank.pressure - given);
             tank.changed = true;
             tank.setChanged();
         }
@@ -103,7 +106,7 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
     /** What this block holds of its tank's pressure: all of it on its own. */
     private float share() {
         VacuumReceiverBlockEntity tank = getControllerBE();
-        return tank == null ? pressure : tank.pressure / tank.blocks();
+        return (float) (tank == null ? pressure : tank.pressure / tank.blocks());
     }
 
     /** Its controller if that is loaded. Saving asks for it, and a chunk that loads another while it unloads is lost. */
@@ -172,7 +175,7 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
                         parts.add(part);
         if (parts.size() < 2)
             return;
-        float total = 0;
+        double total = 0;
         for (VacuumReceiverBlockEntity part : parts)
             total += part.pressure;
         for (VacuumReceiverBlockEntity part : parts) {
@@ -303,10 +306,10 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        view.putFloat(PRESSURE, pressure);
+        view.putDouble(PRESSURE, pressure);
         VacuumReceiverBlockEntity tank = clientPacket ? null : loadedController();
         if (tank != null)
-            view.putFloat(SHARE, tank.pressure / tank.blocks());
+            view.putDouble(SHARE, tank.pressure / tank.blocks());
         if (updateConnectivity)
             view.putBoolean("Uninitialized", true);
         if (lastKnownPos != null)
@@ -324,7 +327,7 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
         super.read(view, clientPacket);
         BlockPos controllerBefore = controller;
         int widthBefore = width, heightBefore = height;
-        pressure = view.getFloatOr(PRESSURE, 0);
+        pressure = view.getDoubleOr(PRESSURE, 0);
         updateConnectivity = view.getBooleanOr("Uninitialized", false);
         lastKnownPos = view.read("LastKnownPos", BlockPos.CODEC).orElse(null);
         controller = view.read("Controller", BlockPos.CODEC).orElse(null);
@@ -332,7 +335,7 @@ public class VacuumReceiverBlockEntity extends SmartBlockEntity implements Press
         height = isController() ? view.getIntOr("Height", 1) : 1;
         // Create sets a tank it turned on its side down as single blocks, and only one of them held the pressure
         if (level instanceof ServerLevel && lastKnownPos != null && !lastKnownPos.equals(worldPosition)) {
-            pressure = view.getFloatOr(SHARE, pressure);
+            pressure = view.getDoubleOr(SHARE, pressure);
             controller = null;
             width = 1;
             height = 1;

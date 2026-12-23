@@ -259,7 +259,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
   so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
-  join it. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
+  join it. Put on a holder, it has it at its back, however the player looks, unless they sneak. It does not start on a
+  Crystallization Chamber, which gives nothing back. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
   blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
@@ -268,14 +269,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The more pressure goes through
   it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
   32 atm a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
-  (`VacuumLineBlockEntity`). Frost grows and melts a level a second. From the second level icicles
+  (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
+  Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
   pressure.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
-  strong holder. Turned the other way it moves it back; a wrench turns it round. 4 stress units per RPM. It looks the pipes up
-  again once a second, or when something beside it changes. A slim barrel, its cog's teeth reaching the block's edge to mesh with
+  strong holder. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
+  Several holders on one side share alike (`share`): two Decompressors on a line fill side by side. A pump whose back its lines
+  reach takes on what it brings (`takeOn`), so pumps in a row carry pressure further than 64 pipes, as much as the slowest of them
+  moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization
+  Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
+  again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
   cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
 - **Vacuum Receiver.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Receivers side by side join into one tank, standing up, as Create's Fluid Tanks do
@@ -307,13 +313,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
   anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
-  it stops cooking when full. The potion goes in by hand or from a hopper
+  it stops cooking when full, and cooks on once 0.04 atm are drawn, so a potion makes a lung's 1 atm however slowly it is drawn. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
   taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it,
   which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
   and a thin wisp of steam leaves the lid. Nothing on it moves but the texture and the needles.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
-  one, so a sixth starts a new pillar and breaking one in the middle splits it). The bottom layer holds everything; the
+  one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
   bucket or pipe, not used up), a dust a layer of one crystal, and the pull of the crystal's
   layer: Littorite -1 atm, Pelagite -3, Umbrite -6, Hadalite -10, what a lung brings from the deepest place it grows
@@ -336,7 +342,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
-- Goggles show the condenser's and the chamber's atm, the condenser's progress, and the chamber's water, what grows, and
+- Goggles show the condenser's and the chamber's atm, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
   not -10 atm.
 - The looks of all eight come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
@@ -418,6 +424,7 @@ bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Cloning   # only the tests whose names contain these
+bash gradlew runClientGameTest -PhiddenTests -PtestTicks=20   # at the game's own speed instead of up to 100 ticks a second
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
 python3 -I tools/block_preview.py out.png create_elsewhere:cloning_chamber create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving

@@ -223,7 +223,7 @@ final class PressureScenes {
         scene.idle(7);
         scene.world().modifyBlock(pump, state -> state.setValue(BlockStateProperties.FACING, Direction.EAST), false);
         scene.overlay().showText(90)
-            .text("Turned the other way, or turned round with a *Wrench*, it pumps _back_")
+            .text("Turned round with a *Wrench*, it pumps _back_")
             .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         frost(scene, util, true, 60, cold);
         for (int atm = 1; atm <= 2; atm++) {

@@ -11,17 +11,30 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** A run of vacuum lines: the holders it joins and the pipes on the way. It never goes through a pump. */
-public record LineRun(List<BlockPos> holders, List<BlockPos> pipes) {
+/**
+ * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
+ * is pumped into it. It never goes through a pump, nor into chunks that are not loaded.
+ */
+public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
     public static final int PIPES = 64;
-    public static final LineRun NONE = new LineRun(List.of(), List.of());
+    public static final LineRun NONE = new LineRun(List.of(), List.of(), List.of());
 
     /** What that side of the block at from reaches, right beside it or through pipes. */
     public static LineRun reach(Level level, BlockPos from, Direction side) {
         BlockPos start = from.relative(side);
-        if (!VacuumLineBlock.isOpenAt(level.getBlockState(start), side.getOpposite()))
-            return PressureHolder.at(level, start) != null ? new LineRun(List.of(start), List.of()) : NONE;
+        if (!level.isLoaded(start))
+            return NONE;
+        BlockState beside = level.getBlockState(start);
+        if (isBack(beside, side))
+            return new LineRun(List.of(), List.of(), List.of(start));
+        if (!VacuumLineBlock.isOpenAt(beside, side.getOpposite()))
+            return PressureHolder.at(level, start) != null ? new LineRun(List.of(start), List.of(), List.of()) : NONE;
         return walk(level, start, new HashSet<>(List.of(from, start)));
+    }
+
+    /** Whether that is a pump whose back one meets going that way. */
+    private static boolean isBack(BlockState state, Direction going) {
+        return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going;
     }
 
     /** The run a pipe is part of. */
@@ -42,7 +55,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes) {
     }
 
     private static LineRun walk(Level level, BlockPos first, Set<BlockPos> seen) {
-        List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>();
+        List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>(), pumps = new ArrayList<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(first));
         while (!next.isEmpty() && pipes.size() < PIPES) {
             BlockPos pipe = next.poll();
@@ -50,14 +63,17 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes) {
             BlockState state = level.getBlockState(pipe);
             for (Direction out : Direction.values()) {
                 BlockPos there = pipe.relative(out);
-                if (!VacuumLineBlock.isOpenAt(state, out) || !seen.add(there))
+                if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || !seen.add(there))
                     continue;
-                if (VacuumLineBlock.isOpenAt(level.getBlockState(there), out.getOpposite()))
+                BlockState beside = level.getBlockState(there);
+                if (VacuumLineBlock.isOpenAt(beside, out.getOpposite()))
                     next.add(there);
+                else if (isBack(beside, out))
+                    pumps.add(there);
                 else if (PressureHolder.at(level, there) != null)
                     holders.add(there);
             }
         }
-        return new LineRun(holders, pipes);
+        return new LineRun(holders, pipes, pumps);
     }
 }
