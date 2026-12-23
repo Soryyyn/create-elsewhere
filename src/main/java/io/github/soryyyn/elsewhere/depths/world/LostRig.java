@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths.world;
 
 import com.zurrtum.create.AllBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * A machine that somebody built round a great chain and left: a platform with lamps, and a wheel as high as a house. Stone fell
- * on one side of it, bucket by bucket, and Gravity Inverters made it rise again on the other.
+ * A machine that somebody built round a great chain and left: a platform with lamps, and a wheel as high as a house that hauled
+ * stone up from below, bucket by bucket.
  */
 final class LostRig {
     private static final int FLOOR = 10, WHEEL_AT = 13, WHEEL = 7, HIGH = 10;
@@ -82,17 +81,13 @@ final class LostRig {
         }
     }
 
-    /** Buckets on two lines, as far down as they are still whole. On the side that rose, the Gravity Inverters hang on them still. */
+    /** Buckets on two lines, as far down as they are still whole. */
     private void buckets(int out, int length) {
-        boolean rose = out < WHEEL_AT;
         for (int down = 0; down < length; down++) {
             int up = HIGH / 2 - down;
             for (int side = -1; side <= 2; side += 3)
-                if (rose || down < length - random.nextInt(5))
+                if (down < length - random.nextInt(5))
                     put(out, up, side, LINE);
-            if (rose && down == length - 1)
-                for (int side = 0; side < 2; side++)
-                    put(out, up, side, LostMachines.GRAVITY_INVERTER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
             if (down > length - 5 || down % 7 != 3 || random.nextInt(5) == 0)
                 continue;
             boolean full = random.nextInt(4) == 0;

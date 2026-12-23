@@ -1,7 +1,9 @@
 """Draws the Void Dome's block: a dish of Mooring Iron with a gyroscope in it, two rings round a star. The rings lie flat in the dish
-until it turns (LostMachineParts). Blockstate, item and recipe come from lost_machines.py.
+until it turns (VoidDomeRenderer). Writes its blockstate, item, recipe, loot table, texts and tag too.
 
 Run: python3 -I tools/void_dome.py (keeps a texture that is there; --force draws it anew)"""
+import json
+import math
 import os
 import sys
 
@@ -10,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pressure_models
 from painted import MIDDLE, Pic, noise
 from pressure_models import Sheet, lid, trim
+from void_data import BLOCK, ID, ROOT, drops, shaped, write
 
 MOORING = [0x10121C, 0x171A27, 0x1E2231, 0x272C3E, 0x2F364A, 0x3A4358, 0x465066, 0x556277, 0x657288, 0x7B899D, 0x92A0B2]
 SILVER = [0x233A5C, 0x34557C, 0x4A769B, 0x6796B4, 0x8AB6CA, 0xAFD2DD, 0xD2EAEE, 0xF2FCFC]
@@ -62,7 +65,63 @@ def star(model):
     lit(model)
 
 
+TEXTS = {
+    'block.{}.void_dome': 'Void Dome',
+    'block.{}.void_dome.tooltip.summary': 'Keeps the _void_ out of a _bubble_ round it. Nothing in there comes to harm from it, and nothing dropped is lost.',
+    'block.{}.void_dome.tooltip.condition1': 'While it turns',
+    'block.{}.void_dome.tooltip.behaviour1':
+        'Blows up the bubble: _3 blocks_ of radius at _16 RPM_, and _one more_ for every 16. When it stops, the bubble _shrinks slowly_.',
+    'block.{}.void_dome.tooltip.condition2': 'On a contraption',
+    'block.{}.void_dome.tooltip.behaviour2': 'Keeps the bubble it _left with_.',
+    '{}.goggles.void_dome.radius': 'Bubble: %s blocks'}
+FACING = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90}, 'west': {'x': 90, 'y': 270}}
+LIFTED = 3.5
+LEANING = {'outer': ('x', 24), 'inner': ('z', 58), 'star': ('x', 45)}
+"""How many pixels the parts float over the dish in the item, where it runs, and how many degrees each leans about its own middle."""
+
+
+def plain(value):
+    value = round(value, 5)
+    return int(value) if value == int(value) else value
+
+
+def posed(axis, angle):
+    half, middle = math.radians(angle) / 2, [0.5, 0.5, 0.5]
+    a, b = {'x': (1, 2), 'z': (0, 1)}[axis]
+    turned = list(middle)
+    turned[a] = 0.5 * math.cos(2 * half) - 0.5 * math.sin(2 * half)
+    turned[b] = 0.5 * math.sin(2 * half) + 0.5 * math.cos(2 * half)
+    moved = [m - t for m, t in zip(middle, turned)]
+    moved[1] += LIFTED / 16
+    return {'transformation': {'translation': [plain(v) for v in moved],
+                               'left_rotation': [plain(math.sin(half)) if axis == side else 0 for side in 'xyz'] + [plain(math.cos(half))],
+                               'right_rotation': [0, 0, 0, 1], 'scale': [1, 1, 1]}}
+
+
+def data():
+    here = BLOCK + 'void_dome/'
+    write(f'assets/{ID}/blockstates/void_dome.json', {'variants': {
+        'facing=' + side: {'model': here + 'block', **turn} for side, turn in FACING.items()}})
+    write(f'assets/{ID}/items/void_dome.json', {'model': {'type': 'minecraft:composite', 'models': [
+        {'type': 'minecraft:model', 'model': here + 'block'},
+        *({'type': 'minecraft:model', 'model': here + part, **posed(*lean)} for part, lean in LEANING.items())]}})
+    shaped('void_dome', ['DPD', 'DGD', 'ISI'], {
+        'I': 'mooring_iron', 'S': 'create:shaft', 'D': 'driftsilver_ingot', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
+    drops('void_dome')
+    path = os.path.join(ROOT, f'assets/{ID}/lang/en_us.json')
+    with open(path) as f:
+        words = json.load(f)
+    with open(path, 'w') as f:
+        json.dump({**words, **{key.format(ID): text for key, text in TEXTS.items()}}, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    path = 'data/minecraft/tags/block/mineable/pickaxe.json'
+    with open(os.path.join(ROOT, path)) as f:
+        mined = json.load(f)['values']
+    write(path, {'values': mined + [f'{ID}:void_dome'] * (f'{ID}:void_dome' not in mined)})
+
+
 if __name__ == '__main__':
+    data()
     sheet = Sheet('void_dome')
     dish(sheet.model('block'))
     ring(sheet.model('outer'), 7.4, 2, 2, MOORING, 5, False)

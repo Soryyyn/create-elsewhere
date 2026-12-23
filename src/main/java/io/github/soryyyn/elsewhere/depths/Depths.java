@@ -2,9 +2,9 @@ package io.github.soryyyn.elsewhere.depths;
 
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
 import io.github.soryyyn.elsewhere.depths.world.DepthsFeature;
-import io.github.soryyyn.elsewhere.lost.Domes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
 import java.util.EnumMap;
 import java.util.Map;

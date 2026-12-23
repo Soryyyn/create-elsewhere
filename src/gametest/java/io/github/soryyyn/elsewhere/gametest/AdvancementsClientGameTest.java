@@ -10,16 +10,15 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.lost.Domes;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -220,7 +219,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
                 end.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             end.setBlockAndUpdate(DOME.below(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
             ((CreativeMotorBlockEntity) end.getBlockEntity(DOME.below())).generatedSpeed.setValue(32);
-            end.setBlockAndUpdate(DOME, LostMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+            end.setBlockAndUpdate(DOME, PressureMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         });
         teleport(server, DOME.getX() + 2.5, DOME.getY(), DOME.getZ() + 0.5);
         for (int i = 0; i < 100 && server.computeOnServer(AdvancementsClientGameTest::bubble) < 4; i++)

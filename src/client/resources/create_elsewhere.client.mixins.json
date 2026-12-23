@@ -25,7 +25,6 @@
     "FluidTankRendererUnstableMatterMixin",
     "SpoutRendererUnstableMatterMixin",
     "ClientLevelDriftMixin",
-    "ClientPacketListenerTurnbackMixin",
     "EndFlashStateMixin",
     "ClientLevelEndAirMixin",
     "ClientLevelFrostMixin",
@@ -37,7 +36,6 @@
     "GameRendererGustMixin",
     "LightmapImpactMixin",
     "ScreenEffectRendererDriftMixin",
-    "SheepRenderStateDollMixin",
     "SkyRendererDepthsMixin"
   ],
   "injectors": {

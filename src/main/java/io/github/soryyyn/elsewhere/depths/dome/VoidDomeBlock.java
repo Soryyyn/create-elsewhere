@@ -1,10 +1,9 @@
-package io.github.soryyyn.elsewhere.lost;
+package io.github.soryyyn.elsewhere.depths.dome;
 
 import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
-import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.foundation.block.IBE;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.Map;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -18,27 +17,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A machine of the void that is one block: a shaft drives it from behind, and it works on what is in front of it or all round it. */
-public class LostMachineBlock<T extends KineticBlockEntity> extends DirectionalKineticBlock implements IBE<T> {
+/** Keeps the void out of a bubble round it. It stands on the side that was clicked, and a shaft drives it from there. */
+public class VoidDomeBlock extends DirectionalKineticBlock implements IBE<VoidDomeBlockEntity> {
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.box(1, 1, 1, 15, 15, 16));
-    private final Class<T> type;
-    private final Supplier<BlockEntityType<T>> blockEntity;
-    /** Whether it is placed to look where the player looks. The others stand on the side that was clicked. */
-    private final boolean aimed;
 
-    public LostMachineBlock(Class<T> type, Supplier<BlockEntityType<T>> blockEntity, boolean aimed, Properties properties) {
+    public VoidDomeBlock(Properties properties) {
         super(properties);
-        this.type = type;
-        this.blockEntity = blockEntity;
-        this.aimed = aimed;
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction shaft = getPreferredFacing(context);
-        if (shaft != null)
-            return defaultBlockState().setValue(FACING, shaft.getOpposite());
-        return defaultBlockState().setValue(FACING, aimed ? context.getNearestLookingDirection() : context.getClickedFace());
+        return defaultBlockState().setValue(FACING, shaft != null ? shaft.getOpposite() : context.getClickedFace());
     }
 
     @Override
@@ -57,12 +47,12 @@ public class LostMachineBlock<T extends KineticBlockEntity> extends DirectionalK
     }
 
     @Override
-    public Class<T> getBlockEntityClass() {
-        return type;
+    public Class<VoidDomeBlockEntity> getBlockEntityClass() {
+        return VoidDomeBlockEntity.class;
     }
 
     @Override
-    public BlockEntityType<? extends T> getBlockEntityType() {
-        return blockEntity.get();
+    public BlockEntityType<? extends VoidDomeBlockEntity> getBlockEntityType() {
+        return PressureMachines.VOID_DOME_ENTITY;
     }
 }

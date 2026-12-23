@@ -1,7 +1,8 @@
 package io.github.soryyyn.elsewhere.depths.world;
 
+import com.zurrtum.create.AllBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -158,8 +159,8 @@ final class Huts {
     }
 
     /**
-     * What kept the void away from them: a Void Dome on the Heart that turned it. It starved long ago, and still works once somebody
-     * feeds it.
+     * What kept the void away from them: a Void Dome on a cogwheel. What turned it is long gone, but it still works once somebody
+     * turns the cogwheel again.
      */
     private void dome(int out, int up, int side) {
         BlockState iron = DepthsBlocks.MOORING_IRON.defaultBlockState();
@@ -175,8 +176,8 @@ final class Huts {
             for (int v = -1; v <= 1; v++)
                 if (u == 0 || v == 0)
                     put(out + u, up + 1, side + v, iron);
-        put(out, up + 2, side, LostMachines.HEART.defaultBlockState());
-        put(out, up + 3, side, LostMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        put(out, up + 2, side, AllBlocks.COGWHEEL.defaultBlockState());
+        put(out, up + 3, side, PressureMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         for (int u = -2; u <= 2; u += 4)
             for (int v = -2; v <= 2; v += 4) {
                 int high = random.nextInt(3);

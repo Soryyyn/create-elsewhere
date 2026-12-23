@@ -16,8 +16,8 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.DepthLight;
-import io.github.soryyyn.elsewhere.lost.Domes;
-import io.github.soryyyn.elsewhere.lost.Domes.Dome;
+import io.github.soryyyn.elsewhere.depths.dome.Domes;
+import io.github.soryyyn.elsewhere.depths.dome.Domes.Dome;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
@@ -152,7 +152,7 @@ public final class VoidMist {
     }
 
     private static @Nullable Dome around(Vec3 camera) {
-        return Domes.in(Minecraft.getInstance().level).stream().filter(dome -> dome.law() == null && dome.middle().distanceTo(camera) < dome.radius())
+        return Domes.in(Minecraft.getInstance().level).stream().filter(dome -> dome.middle().distanceTo(camera) < dome.radius())
             .findFirst().orElse(null);
     }
 

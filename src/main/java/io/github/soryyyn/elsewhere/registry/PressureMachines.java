@@ -1,6 +1,11 @@
 package io.github.soryyyn.elsewhere.registry;
 
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.dome.Domes;
+import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
+import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
@@ -21,7 +26,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** The machines that make negative pressure and spend it: the Condenser, the Crystallization Chamber and the Decompressor. */
+/**
+ * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber and the Decompressor, and the
+ * one that keeps the void out, the Void Dome.
+ */
 public final class PressureMachines {
     /** In the order of the creative tab. */
     public static final List<ItemLike> ITEMS = new ArrayList<>();
@@ -31,6 +39,8 @@ public final class PressureMachines {
         iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false)
             .isRedstoneConductor((state, level, pos) -> false));
     public static final DecompressorBlock DECOMPRESSOR = block("decompressor", DecompressorBlock::new, iron().noOcclusion());
+    public static final VoidDomeBlock VOID_DOME = block("void_dome", VoidDomeBlock::new,
+        iron().strength(3.5F, 1200).noOcclusion().lightLevel(state -> 9));
 
     public static final BlockEntityType<CondenserBlockEntity> CONDENSER_ENTITY =
         entity("condenser", CondenserBlockEntity::new, CONDENSER);
@@ -38,11 +48,14 @@ public final class PressureMachines {
         entity("crystallization_chamber", CrystallizationChamberBlockEntity::new, CRYSTALLIZATION_CHAMBER);
     public static final BlockEntityType<DecompressorBlockEntity> DECOMPRESSOR_ENTITY =
         entity("decompressor", DecompressorBlockEntity::new, DECOMPRESSOR);
+    public static final BlockEntityType<VoidDomeBlockEntity> VOID_DOME_ENTITY = entity("void_dome", VoidDomeBlockEntity::new, VOID_DOME);
 
     private PressureMachines() {
     }
 
     public static void register() {
+        BlockStressValues.IMPACTS.register(VOID_DOME, () -> 8);
+        MovementBehaviour.REGISTRY.register(VOID_DOME, new Domes.Movement());
     }
 
     private static BlockBehaviour.Properties iron() {

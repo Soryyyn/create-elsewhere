@@ -37,7 +37,7 @@ public final class ElsewhereCreativeTab {
 
     /** Everything the tab shows, in order. */
     public static List<ItemLike> shown() {
-        return Stream.of(UNSTABLE_MATTER, LostMachines.ITEMS, DepthsBlocks.ITEMS, DepthsItems.ITEMS, PressureBlocks.ITEMS, PressureMachines.ITEMS)
+        return Stream.of(UNSTABLE_MATTER, DepthsBlocks.ITEMS, DepthsItems.ITEMS, PressureBlocks.ITEMS, PressureMachines.ITEMS)
             .<ItemLike>flatMap(List::stream).toList();
     }
 }

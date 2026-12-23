@@ -19,7 +19,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
  -64      the void is lethal from here, except inside a dome
  -128     3 Lightless       Umbrite, diggings
                             -> Umbrite shards, Umbrite Rope
- -320     4 Event Horizon   Hadalite, ruins, Singularity
+ -320     4 Event Horizon   Hadalite, ruins
                             -> lungs come back at -10 atm
  home     5 Unstable        Decompressor: pearls + -10 atm
                             -> Unstable Matter
@@ -30,7 +30,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Condenser (-1 atm from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at -1 atm), Littorite Rope      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Rope              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Mooring Iron, Void Dome; lungs at -128 bring -3 atm: Pelagite shards | going below -64, Pelagite Rope                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring -6 atm: Umbrite shards                         | Umbrite Rope                                                           |
-| 4 Event Horizon  | -320 to -512              | the Umbrite Rope                                                 | Hadalite, ruins (Stabilized Matter, diamonds), the Singularity | lungs at the bottom bring -10 atm: Hadalite shards                 | Resonator, Phaser, Singularity, Heart, Gravity Inverter, 10240 SU engines |
+| 4 Event Horizon  | -320 to -512              | the Umbrite Rope                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring -10 atm: Hadalite shards                 | the Decompressor, 10240 SU engines |
 | 5 Unstable       | anywhere                  | -10 atm brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning, Block of Unstable Matter |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Mooring Iron,
@@ -58,7 +58,8 @@ gauge falls below -10, then waits until it is full again (`docs/features.md`, Ne
 5. **Pumps keep squeezing** weak holders into a strong one, so a Vacuum Receiver can still be filled to -10 atm. That
    also lets -1 atm from Condensers or shallow lungs reach -10, so the dive is gated by crystals instead: Hadalite dust
    only comes from the Event Horizon, and the Decompressor is made with Hadalite.
-6. **The Heart and the Gravity Inverter** need Stabilized Matter, so they come with the ruins, not the Shallows. Done.
+6. **The lost machines go**, all but the Void Dome: the pressure machines took their place. The branch `archive/creatures` still
+   has them. Done.
 7. **Advancements**, in a tab of their own. Built (`docs/features.md`, Advancements).
 8. **The Gullet, Siphon and Tether are archived** on the branch `archive/gullet`, to come back later.
 9. **The creatures of the void are archived** on the branch `archive/creatures`, with the Lights Out advancement, to come

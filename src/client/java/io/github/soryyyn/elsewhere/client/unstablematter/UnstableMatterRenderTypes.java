@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
-/** What the lost machines draw their light with: the shader is in {@code shaders/core}. */
+/** What the Void Dome draws its light and its bubble with: the shader is in {@code shaders/core}. */
 public final class UnstableMatterRenderTypes {
     private static final Identifier GLOW_SHADER = CreateElsewhere.asResource("core/unstable_matter_glow");
 

@@ -1,14 +1,8 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableCopyTextures;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderState;
-import io.github.soryyyn.elsewhere.client.lost.DollLook;
 import io.github.soryyyn.elsewhere.unstablematter.Cloning;
-import io.github.soryyyn.elsewhere.lost.Likeness;
-import io.github.soryyyn.elsewhere.lost.Restless;
-import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -36,18 +30,7 @@ public abstract class LivingEntityRendererUnstableMatterMixin {
         at = @At("TAIL"))
     private void create_elsewhere$extractUnstableMatter(LivingEntity entity, LivingEntityRenderState state, float partialTicks,
         CallbackInfo ci) {
-        ((UnstableMatterRenderState) state).create_elsewhere$setUnstableMatter(Cloning.isCopy(entity) || Restless.isDown(entity));
-        DollLook.set((FabricRenderState) state, Likeness.is(entity));
-        if (Restless.isDown(entity)) {
-            float down = entity.level().getGameTime() - entity.getAttached(Restless.FELL) + partialTicks;
-            state.deathTime = Math.max(0.01f, Math.min(Math.min(down * 3, (Restless.DOWN - down) * 2), 20) + 1);
-            state.hasRedOverlay = false;
-        }
-    }
-
-    @ModifyReturnValue(method = "getModelTint", at = @At("RETURN"))
-    private int create_elsewhere$dollTint(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
-        return DollLook.body((FabricRenderState) state, tint);
+        ((UnstableMatterRenderState) state).create_elsewhere$setUnstableMatter(Cloning.isCopy(entity));
     }
 
     @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)

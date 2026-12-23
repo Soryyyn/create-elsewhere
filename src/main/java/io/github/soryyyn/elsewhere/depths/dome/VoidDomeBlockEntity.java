@@ -1,6 +1,7 @@
-package io.github.soryyyn.elsewhere.lost;
+package io.github.soryyyn.elsewhere.depths.dome;
 
-import io.github.soryyyn.elsewhere.registry.LostMachines;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,21 +12,13 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** Blows up a bubble, wide enough to stand in as soon as it turns, and a block wider for every 16 RPM. Without rotation it shrinks slowly, so there is time to get out. */
-public class VoidDomeBlockEntity extends LostMachineBlockEntity {
+public class VoidDomeBlockEntity extends KineticBlockEntity {
     public static final int RPM_PER_BLOCK = 16, SMALLEST = 2;
     private static final float GROWTH = 0.1f, LOSS = 0.04f;
     private float radius, radiusBefore;
-    private String place = "";
 
     public VoidDomeBlockEntity(BlockPos pos, BlockState state) {
-        super(LostMachines.VOID_DOME_ENTITY, pos, state);
-    }
-
-    /** Makes it a bubble of that biome or {@link Law}, or with "" one of nothing but air. */
-    public void setPlace(String name) {
-        place = name;
-        setChanged();
-        sendData();
+        super(PressureMachines.VOID_DOME_ENTITY, pos, state);
     }
 
     public float radius() {
@@ -38,7 +31,7 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
     }
 
     public float fullRadius() {
-        return getSpeed() == 0 ? 0 : SMALLEST + rpm() / RPM_PER_BLOCK;
+        return getSpeed() == 0 ? 0 : SMALLEST + Math.abs(getSpeed()) / RPM_PER_BLOCK;
     }
 
     @Override
@@ -54,14 +47,13 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
                     SoundSource.BLOCKS, 0.7f, 0.6f);
         }
         if (radius > 0)
-            Domes.tell(level, worldPosition, Vec3.atCenterOf(worldPosition), radius, place);
+            Domes.tell(level, worldPosition, Vec3.atCenterOf(worldPosition), radius);
     }
 
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         view.putFloat("Radius", radius);
-        view.putString("Place", place);
     }
 
     @Override
@@ -69,6 +61,5 @@ public class VoidDomeBlockEntity extends LostMachineBlockEntity {
         super.read(view, clientPacket);
         radius = view.getFloatOr("Radius", 0);
         radiusBefore = radius;
-        place = view.getStringOr("Place", "");
     }
 }

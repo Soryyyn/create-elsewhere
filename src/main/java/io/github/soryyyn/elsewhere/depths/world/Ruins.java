@@ -2,14 +2,12 @@ package io.github.soryyyn.elsewhere.depths.world;
 
 import com.zurrtum.create.AllBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Vector3d;
 
 /**
@@ -152,7 +150,7 @@ public final class Ruins {
         Boulders.clusters(pen, x, y + 6, z, 15, DepthsBlocks.DRIFTSTONE_BRICKS, DepthsBlocks.HADALITE_CLUSTER, 0.035);
     }
 
-    /** The top of the tower, that broke off and drifts above it. Its light was a Singularity before a mirror, that a shaft kept turning. */
+    /** The top of the tower, that broke off and drifts above it. Its light was a lamp before a mirror, on a shaft that turned it. */
     private void light() {
         BlockState iron = DepthsBlocks.MOORING_IRON.defaultBlockState(), copper = Blocks.CUT_COPPER.weathering().exposed().defaultBlockState();
         for (int u = -5; u <= 5; u++)
@@ -186,7 +184,7 @@ public final class Ruins {
             }
         for (int up = -6; up <= 3; up++)
             put(0, up, 0, AllBlocks.SHAFT.defaultBlockState());
-        put(0, 4, 0, LostMachines.SINGULARITY.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        put(0, 4, 0, LAMP);
         put(0, 1, 0, AllBlocks.LARGE_COGWHEEL.defaultBlockState());
         put(0, -4, 0, AllBlocks.LARGE_COGWHEEL.defaultBlockState());
         chest(-3, 1, 3, to);

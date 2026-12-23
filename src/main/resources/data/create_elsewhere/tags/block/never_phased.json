@@ -1,9 +1,0 @@
-{
-  "values": [
-    "create:rope",
-    "create:pulley_magnet",
-    "create:piston_extension_pole",
-    "create:mechanical_piston_head",
-    "create:gantry_shaft"
-  ]
-}

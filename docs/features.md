@@ -111,10 +111,10 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
 - **Who was here.** Every depth has traces of the same people, at a size a player could build: where they lived (the huts), where
   they worked (Lost Rigs and diggings) and what is left of their town (the ruins). Copper, Plumbwood and Umbrite Lamps
   that still burn tie them together.
-- **Their machines** still stand where they were used, and still work (see Lost machines): a **Void Dome** on a starved Heart
-  beside the huts, which opens its bubble again once somebody feeds the Heart, a **Resonator** at the diggings, **Gravity
-  Inverters** under the wheel of the Lost Rigs, and a **Singularity** in the top of the ruined tower, which drifts above it.
-- **Loot** lies in a barrel in every hut, Lost Rig and digging, and in two chests in the ruins, one beside the Singularity
+- **Their machines** still stand where they were used: a **Void Dome** on a cogwheel beside the huts, which opens its bubble
+  again once somebody turns the cogwheel, and a Mechanical Drill at the diggings. The wheel of the Lost Rigs hauled up buckets
+  of stone, and the light of the ruined tower was a lamp before a mirror that a shaft turned.
+- **Loot** lies in a barrel in every hut, Lost Rig and digging, and in two chests in the ruins, one beside the tower's lamp
   (`Loot`, `loot_table/chests`, from `CHESTS` in `tools/void_data.py`): food and household things in the huts, Create's parts on
   the rigs, Umbrite and tools at the diggings, Driftsilver, diamonds, enchanted things and Stabilized Matter in the ruins.
 - **Materials.** Driftsilver Ore gives Raw Driftsilver, which smelts into ingots. Every layer has an ore of its own crystal,
@@ -123,7 +123,7 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Shallows, on the spikes and the islets (`Crystals`); **Umbrite** in the split rocks of the Lightless, **Hadalite** on the
   rocks of the Event Horizon. Mined, a cluster gives only its dust, 1 or 2 and more with Fortune, even with Silk Touch. A block
   of crystal gives 2 to 4 dust, or itself with Silk Touch. Whole crystals, the shards, grow from the dust in a Crystallization Chamber;
-  4 make a block. The lost machines are made of shards. What falls in the void below -64 is gone, also what a broken block
+  4 make a block. What falls in the void below -64 is gone, also what a broken block
   drops.
 - **Everything hangs.** One feature, `create_elsewhere:depths`, draws a whole chunk (`depths/world`). What is wider than a
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).
@@ -341,30 +341,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   not -10 atm.
 - The looks of all eight come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
-## Lost machines
+## Void Dome
 
-Machines of one block, driven by a shaft at their back, that bend one rule each. The RPM says how far. All need Mooring Iron
-(iron and Driftstone). What else they need decides how deep one has to go first: the Void Dome comes from the Shallows, and the Heart and the
-Gravity Inverter need Stabilized Matter, which lies in the ruins of the Event Horizon (or comes from unstable copies), as
-do the Phaser, Resonator and Singularity.
+A block with a gyroscope in it, driven by a shaft at its back, that keeps the void out of a bubble of whole blocks. In there
+nothing comes to harm from the void, and nothing dropped is lost.
 
-| Machine          | What it does                                                                                      | What the RPM sets                                             |
-|------------------|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Void Dome        | Keeps the void out of a bubble of whole blocks. It shrinks slowly when the rotation stops.        | Its radius: 3 blocks at 16 RPM, one more for every 16 RPM     |
-| Gravity Inverter | Changes how much everything weighs in the 5x5x12 blocks before it, sand too.                      | 64: weightless. 128: things fall up. Backwards: heavier       |
-| Phaser           | Turns the 3x3 blocks before it into ghosts that anything walks through.                           | How deep: a block for every 32 RPM                            |
-| Resonator        | Shakes one kind of block loose in the 9x9x12 blocks before it, and leaves all others.             | Which kind: every block has a note. Click it with one to hear |
-| Singularity      | Swallows items round it and crushes nine of a kind into a block. It gives back when turned back.  | How far it reaches                                            |
-| Heart            | Makes rotation out of food, on all its sides. No shaft needed.                                    | It beats at 16, 32 or 64 RPM for one, two or three kinds      |
+- The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
+- **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
+- It is made of Mooring Iron (iron and Driftstone), Driftsilver, ender pearls and a Plumbglobe, so it comes from the Shallows.
+- Goggles show the bubble's radius.
+- Its model, texture, recipe and texts come from `tools/void_dome.py`.
 
-- **Veins** carry the Heart's rotation round any corner.
-- **On contraptions** (`LostMachineMovement`) the Void Dome, Gravity Inverter, Phaser and Resonator go on as strong as they
-  were when it set off. A Phaser lets a contraption through solid rock, which closes behind it, and a Resonator mines into its chests.
-- **Ghosts** (`PhasedBlock`) remember what they were. They come back when no Phaser holds them, but never round a creature or a
-  contraption. Blocks with an inventory, unbreakable ones and those in `#create_elsewhere:never_phased` (ropes and poles) stay solid.
-- **The Singularity** bursts and drops all it swallowed if it stands still for half a second.
-- **Notes** (`ResonatorBlockEntity.note`) come from the block's id, between 32 and 256 RPM, so they are the same in every world.
-- Models, textures, recipes and names come from `tools/lost_machines.py`. The art is placeholder art.
+The lost machines (Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein) are gone since the pressure machines took
+their place. The branch `archive/creatures` still has them.
 
 ## Advancements
 

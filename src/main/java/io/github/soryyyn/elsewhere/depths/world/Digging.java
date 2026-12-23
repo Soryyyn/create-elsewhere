@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths.world;
 
 import com.zurrtum.create.AllBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -13,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import org.joml.Vector3d;
 
-/** Where somebody dug Umbrite out of a split rock: a deck at its opening with rails on it, a Resonator aimed at the rock, and a crane with a bucket. */
+/** Where somebody dug Umbrite out of a split rock: a deck at its opening with rails on it, a Mechanical Drill aimed at the rock, and a crane with a bucket. */
 final class Digging {
     private static final int HALF = 2, CRANE = 6;
     private static final BlockState LOG = DepthsBlocks.PLUMBWOOD_LOG.defaultBlockState();
@@ -82,7 +81,7 @@ final class Digging {
         for (int i = 1; i < down; i++)
             put(end + 4, CRANE - i, 0, LINE);
         bucket(end + 4, CRANE - down - 2);
-        put(end - 3, 1, 0, LostMachines.RESONATOR.defaultBlockState().setValue(BlockStateProperties.FACING, to.getOpposite()));
+        put(end - 3, 1, 0, AllBlocks.MECHANICAL_DRILL.defaultBlockState().setValue(BlockStateProperties.FACING, to.getOpposite()));
         put(end - 2, 1, 0, AllBlocks.SHAFT.defaultBlockState().setValue(BlockStateProperties.AXIS, to.getAxis()));
         put(end - 1, 1, 0, AllBlocks.LARGE_COGWHEEL.defaultBlockState().setValue(BlockStateProperties.AXIS, to.getAxis()));
         put(end - 4, 0, 1, DepthsBlocks.PLUMBWOOD_PLANKS.defaultBlockState());

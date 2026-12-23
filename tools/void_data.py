@@ -84,8 +84,7 @@ SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet b
           'weather.pressure_wind.nears': 'Pressure drops', 'weather.black_frost.nears': 'Ice cracks far off', 'weather.pressure_wind.breath': 'Wind draws in',
           'weather.pressure_wind.gust': 'Gust blows'}
 # the void's own blocks hold by themselves, and its machines have to
-WITHSTANDS = ('void_dome', 'gravity_inverter', 'resonator', 'singularity', 'heart', 'vein', 'phaser', 'unstable_matter_block', 'void_lung',
-              'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver')
+WITHSTANDS = ('void_dome', 'unstable_matter_block', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver')
 
 
 def write(path, data):
@@ -221,6 +220,7 @@ def materials():
         if 'group' in data:
             data['group'] = 'driftsilver_ingot'
         write('data/%s/recipe/%s.json' % (ID, name), data)
+    shaped('mooring_iron', ['ISI', 'SIS', 'ISI'], {'I': 'minecraft:iron_ingot', 'S': 'driftstone'}, count=4)
 
 
 def dust(name, crystal, least, most, silk=False):
@@ -237,10 +237,10 @@ def dust(name, crystal, least, most, silk=False):
         'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [entry]}], 'random_sequence': '%s:blocks/%s' % (ID, name)})
 
 
-def shaped(name, pattern, key, category='misc'):
+def shaped(name, pattern, key, category='misc', count=1):
     write('data/%s/recipe/%s.json' % (ID, name), {
         'type': 'minecraft:crafting_shaped', 'category': category, 'pattern': pattern,
-        'key': {k: v if ':' in v else ID + ':' + v for k, v in key.items()}, 'result': {'id': ID + ':' + name, 'count': 1}})
+        'key': {k: v if ':' in v else ID + ':' + v for k, v in key.items()}, 'result': {'id': ID + ':' + name, 'count': count}})
 
 
 def crystals():

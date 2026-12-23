@@ -1,13 +1,16 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.Depth;
+import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.world.Ruins;
 import io.github.soryyyn.elsewhere.depths.world.Underside;
-import io.github.soryyyn.elsewhere.lost.Domes;
-import io.github.soryyyn.elsewhere.lost.HeartBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
-import io.github.soryyyn.elsewhere.registry.LostMachines;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,6 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -34,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -97,15 +102,13 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         stand(context, server, strands.offset(-6, -4, -6), -45, -22, "1_strands");
         server.runOnServer(s -> s.getLevel(Level.END).removeBlock(strands.above(), false));
         check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(strands).isAir()), "and go when the moss goes");
-        BlockPos dome = machine(server, at(ruins, -15), LostMachines.VOID_DOME);
-        stand(context, server, dome.offset(-9, 5, -9), -45, 18, "1_dead_dome");
-        server.runOnServer(s -> {
-            HeartBlockEntity heart = (HeartBlockEntity) s.getLevel(Level.END).getBlockEntity(dome.below());
-            heart.stomach().setItem(0, new ItemStack(Items.BREAD, 4));
-        });
-        context.waitTicks(40);
-        check(server.computeOnServer(s -> Domes.in(s.getLevel(Level.END)).stream().anyMatch(bubble -> bubble.radius() >= 3)), "its bubble opens once the Heart is fed");
-        stand(context, server, dome.offset(-9, 5, -9), -45, 18, "1_fed_dome");
+        BlockPos dome = machine(server, at(ruins, -15), PressureMachines.VOID_DOME);
+        stand(context, server, dome.offset(-9, 5, -9), -45, 18, "1_still_dome");
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(dome.below()).is(AllBlocks.COGWHEEL)), "it stands on a cogwheel");
+        server.runOnServer(s -> motor(s.getLevel(Level.END), dome.below(2), Direction.UP, 32));
+        context.waitTicks(50);
+        check(server.computeOnServer(s -> bubble(s.getLevel(Level.END), dome).radius()) == 4, "its bubble opens once somebody turns the cogwheel");
+        stand(context, server, dome.offset(-9, 5, -9), -45, 18, "1_turned_dome");
         BlockPos digging = server.computeOnServer(s -> nearest(s.getLevel(Level.END), at(ruins, -220), Blocks.RAIL));
         check(!digging.equals(at(ruins, -220)), "somebody dug in the Lightless, at " + digging);
         stand(context, server, digging.offset(-24, 8, -24), -45, 12, "3_digging");
@@ -128,18 +131,20 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> nearest(s.getLevel(Level.END), horizon, DepthsBlocks.DARK_DRIFTSTONE)).equals(horizon), "and no longer of Dark Driftstone");
         stand(context, server, rock.offset(-12, 5, -12), -45, 18, "4_horizon_tidestone");
         stand(context, server, lamp.offset(-13, 5, -13), -45, 12, "4_horizon_lamp");
-        stand(context, server, machine(server, digging, LostMachines.RESONATOR).offset(-6, 3, -6), -45, 20, "3_digging_resonator");
-        stand(context, server, machine(server, rig, LostMachines.GRAVITY_INVERTER).offset(-7, 3, -7), -45, 14, "3_rig_inverters");
-        machine(server, ruins.above(30), LostMachines.SINGULARITY);
+        BlockPos drill = machine(server, digging, AllBlocks.MECHANICAL_DRILL);
+        Direction rockwards = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(drill).getValue(BlockStateProperties.FACING));
+        stand(context, server, drill.relative(rockwards.getClockWise(), 6).relative(rockwards, 3).above(3), rockwards.getCounterClockWise().toYRot() - 27, 25,
+            "3_digging_drill");
         BlockPos mirror = server.computeOnServer(s -> nearest(s.getLevel(Level.END), ruins.above(30), DepthsBlocks.DRIFTSILVER_BLOCK));
-        stand(context, server, mirror.offset(-15, 3, -15), -45, 6, "4_dead_singularity");
-        stand(context, server, mirror.offset(17, -8, 15), 131, -14, "4_dead_singularity_b");
+        stand(context, server, mirror.offset(12, 0, 0), 90, 0, "4_tower_lamp");
+        stand(context, server, mirror.offset(17, -8, 15), 131, -14, "4_tower_lamp_b");
         loot(server, "a hut", hut, Blocks.BARREL);
         loot(server, "a Lost Rig", rig, Blocks.BARREL);
         loot(server, "a digging", digging, Blocks.BARREL);
         loot(server, "the ruins", ruins, Blocks.CHEST);
         behindTheMist(context, server, ruins);
         falls(context, server, ruins);
+        carried(context, server, ruins);
         for (Depth depth : Depth.values())
             check(server.computeOnServer(s -> s.getLevel(Level.END).getBiome(at(ruins, depth.top - 20))
                 .is(depth.biome)), "the void has the biome " + depth);
@@ -219,6 +224,47 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> count(s.getLevel(Level.END), EntityTypes.PIG)) == 0, "the void kills a pig");
         check(falling, "a dropped item falls on through the void");
         check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth()) == 20, "the void spares a creative player");
+    }
+
+    /** On a contraption a dome keeps the bubble it left with, and takes it along. */
+    private void carried(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+        // Arrange
+        BlockPos pulley = at(ruins, -80).offset(-20, 0, 20), dome = pulley.below();
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (BlockPos pos : BlockPos.betweenClosed(pulley.offset(-10, -24, -10), pulley.offset(10, 6, 10)))
+                end.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            end.setBlockAndUpdate(dome, PressureMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+            motor(end, dome.east(), Direction.WEST, 32);
+            end.setBlockAndUpdate(pulley, AllBlocks.ROPE_PULLEY.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+            ((CrystalRopeItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+        });
+        context.waitTicks(60);
+
+        // Act
+        server.runOnServer(s -> motor(s.getLevel(Level.END), pulley.east(), Direction.WEST, -64));
+        context.waitTicks(60);
+        Domes.Dome bubble = server.computeOnServer(s -> bubble(s.getLevel(Level.END), dome));
+        double seen = context.computeOnClient(mc -> bubble(mc.level, dome).radius());
+        boolean gone = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(dome).isAir());
+
+        // Assert
+        check(gone && bubble.middle().y < dome.getY() - 3, "a Rope Pulley takes a dome down, from y " + dome.getY() + " to " + bubble.middle().y);
+        check(bubble.radius() == 4 && seen == 4, "it keeps its bubble of 4 blocks without a shaft: " + bubble.radius() + ", the player sees " + seen);
+        server.runOnServer(s -> motor(s.getLevel(Level.END), pulley.east(), Direction.WEST, -1));
+        stand(context, server, dome.offset(-8, -4, -8), -45, 20, "5_carried_dome");
+    }
+
+    /** The bubble round a dome that was there, also after it swung a little on its rope. */
+    private static Domes.Dome bubble(Level level, BlockPos dome) {
+        Vec3 at = Vec3.atCenterOf(dome);
+        return Domes.in(level).stream().filter(bubble -> bubble.middle().subtract(at).horizontalDistance() < 5).findFirst()
+            .orElse(new Domes.Dome(at, at, 0, 0));
+    }
+
+    private static void motor(ServerLevel level, BlockPos at, Direction facing, int rpm) {
+        level.setBlockAndUpdate(at, AllBlocks.CREATIVE_MOTOR.defaultBlockState().setValue(BlockStateProperties.FACING, facing));
+        ((CreativeMotorBlockEntity) level.getBlockEntity(at)).generatedSpeed.setValue(rpm);
     }
 
     /** A block of the void that hangs higher than the mist round the islands hides, or has too little End stone over it, or "". */
