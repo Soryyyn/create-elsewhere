@@ -8,6 +8,7 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -73,6 +74,8 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
             ServerLevel end = s.getLevel(Level.END);
             lung(end, DEEP, 0, 0);
             lung(end, DEEP.west(2), 9.3F, 0);
+            end.setBlockAndUpdate(DEEP.west(4), PressureBlocks.VOID_LUNG.defaultBlockState());
+            ((PressureHolder) end.getBlockEntity(DEEP.west(4))).fill(10, 1, false);
             lung(end, DEEP.east(2), 0, 0.99F);
             end.setBlockAndUpdate(DEEP.east(3).below(), Blocks.STONE.defaultBlockState());
             end.setBlockAndUpdate(DEEP.east(3), Blocks.WATER.defaultBlockState());
@@ -88,6 +91,8 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         float strained = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).strain());
         check(deep > 1.2F && deep < 2F, "in the void a lung empties, to about -1.5 atm in 5 seconds near the bottom: " + deep);
         check(strained > 0.06F && strained < 0.1F, "and strains: " + strained);
+        List<Integer> strengths = server.computeOnServer(s -> ((PressureHolder) s.getLevel(Level.END).getBlockEntity(DEEP.west(4))).held().strengths());
+        check(strengths.equals(List.of(94)), "what a lung brought down from higher up pulls as hard as the void there too: " + strengths);
         float most = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP.west(2)).pressure());
         float there = server.computeOnServer(s -> Pressure.at(s.getLevel(Level.END), DEEP.getY()));
         check(Math.abs(most - there) < 0.01F, "until it pulls as hard as the void where it hangs, -9.4 atm at y -480: " + most);

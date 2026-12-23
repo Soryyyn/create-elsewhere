@@ -32,8 +32,8 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     @Override
-    public float pressure() {
-        return lung.pressure;
+    public Held held() {
+        return lung.held;
     }
 
     @Override
@@ -43,27 +43,6 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
 
     public float strain() {
         return lung.strain;
-    }
-
-    @Override
-    public float fill(float most, boolean simulate) {
-        float taken = Math.max(0, Math.min(most, capacity() - lung.pressure));
-        if (!simulate && taken > 0) {
-            lung.pressure += taken;
-            setChanged();
-        }
-        return taken;
-    }
-
-    @Override
-    public float drain(float most, boolean simulate) {
-        float given = Math.max(0, Math.min(most, lung.pressure));
-        if (!simulate && given > 0) {
-            lung.pressure -= given;
-            lung.fromBottom &= lung.pressure > 0;
-            setChanged();
-        }
-        return given;
     }
 
     @Override
@@ -113,7 +92,7 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        lung.pressure = components.getOrDefault(ElsewhereDataComponents.LUNG_PRESSURE, 0F);
+        lung.held.read(components, ElsewhereDataComponents.LUNG_PRESSURE, Held.BOTTOM);
         lung.strain = components.getOrDefault(ElsewhereDataComponents.LUNG_STRAIN, 0F);
         lung.fromBottom = components.getOrDefault(ElsewhereDataComponents.LUNG_FROM_BOTTOM, false);
     }
@@ -121,9 +100,8 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (lung.pressure > 0)
-            components.set(ElsewhereDataComponents.LUNG_PRESSURE, lung.pressure);
-        if (lung.pressure > 0 && lung.fromBottom)
+        lung.held.write(components, ElsewhereDataComponents.LUNG_PRESSURE);
+        if (lung.pressure() > 0 && lung.fromBottom)
             components.set(ElsewhereDataComponents.LUNG_FROM_BOTTOM, true);
         if (lung.strain > 0)
             components.set(ElsewhereDataComponents.LUNG_STRAIN, lung.strain);
@@ -132,7 +110,7 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     public void removeComponentsFromTag(ValueOutput output) {
         super.removeComponentsFromTag(output);
-        output.discard("Pressure");
+        Held.discard(output, "Pressure");
         output.discard("Strain");
         output.discard("Filling");
         output.discard("FromBottom");

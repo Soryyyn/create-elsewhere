@@ -40,7 +40,8 @@ public final class Lung {
     private static final String PRESSURE = "Pressure", STRAIN = "Strain", FILLING = "Filling",
         FROM_BOTTOM = "FromBottom";
 
-    public float pressure, strain;
+    final Held held = new Held();
+    public float strain;
     /** Whether it has been well under the void's pull since it was last full. */
     private boolean filling;
     /** Whether it has pulled as hard as the void at the bottom while it hung there. */
@@ -48,7 +49,7 @@ public final class Lung {
 
     static Lung of(CompoundTag saved) {
         Lung lung = new Lung();
-        lung.pressure = saved.getFloatOr(PRESSURE, 0);
+        lung.held.read(saved, PRESSURE);
         lung.strain = saved.getFloatOr(STRAIN, 0);
         lung.filling = saved.getBooleanOr(FILLING, false);
         lung.fromBottom = saved.getBooleanOr(FROM_BOTTOM, false);
@@ -56,43 +57,52 @@ public final class Lung {
     }
 
     void into(CompoundTag saved) {
-        saved.putFloat(PRESSURE, pressure);
+        held.write(saved, PRESSURE);
         saved.putFloat(STRAIN, strain);
         saved.putBoolean(FILLING, filling);
         saved.putBoolean(FROM_BOTTOM, fromBottom);
     }
 
     void read(ValueInput view) {
-        pressure = view.getFloatOr(PRESSURE, 0);
+        held.read(view, PRESSURE, Held.BOTTOM);
         strain = view.getFloatOr(STRAIN, 0);
         filling = view.getBooleanOr(FILLING, false);
         fromBottom = view.getBooleanOr(FROM_BOTTOM, false);
     }
 
     void write(ValueOutput view) {
-        view.putFloat(PRESSURE, pressure);
+        held.write(view, PRESSURE);
         view.putFloat(STRAIN, strain);
         view.putBoolean(FILLING, filling);
         view.putBoolean(FROM_BOTTOM, fromBottom);
     }
 
+    float pressure() {
+        return (float) held.total();
+    }
+
     /** The lung's block as it shows what it holds and whether it strains. */
     public BlockState shown(BlockState state) {
-        return state.setValue(VoidLungBlock.ATM, PressureHolder.needle(-pressure)).setValue(VoidLungBlock.STRAINED, strain >= CREAKS);
+        return state.setValue(VoidLungBlock.ATM, PressureHolder.needle(-pressure())).setValue(VoidLungBlock.STRAINED, strain >= CREAKS);
     }
 
     /** One tick where it is, with what it sounds and shows. True once it implodes. */
     boolean tick(ServerLevel level, Vec3 at) {
+        float pressure = pressure();
         if (!Pressure.inVoid(level, at.y)) {
+            fromBottom &= pressure > 0;
             strain = Math.max(0, strain - 1F / EASES);
             return false;
         }
         float pressing = Pressure.at(level, at.y);
+        held.deepen(Held.strength(pressing));
         RandomSource random = level.getRandom();
         if (pressure < pressing) {
             // it tops itself up within a tick of an engine or pump drawing on it: only a real refill sounds full
             filling |= pressure < pressing - REFILLED;
-            pressure = Math.min(pressing, pressure + pressing * pressing / FILLS);
+            float drawn = Math.min(pressing - pressure, pressing * pressing / FILLS);
+            held.add(Held.strength(pressing), drawn);
+            pressure = pressing - pressure <= drawn ? pressing : pressure + drawn;
             if (pressure == pressing && filling) {
                 filling = false;
                 sound(level, at, ElsewhereSounds.VOID_LUNG_FULL, 1.5F, 0.8F);

@@ -52,7 +52,7 @@ public final class Cloning {
     public static final AttachmentType<Boolean> UNSTABLE_COPY = AttachmentRegistry.create(
         CreateElsewhere.asResource("unstable_copy"),
         builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    /** Set on a copy that can leave Stabilized Matter: one a chamber grew or a sampled mob, not the pieces it splits into. */
+    /** Set on a copy that can leave Stabilized Matter: one a chamber grew, not a sampled mob or the pieces it splits into. */
     public static final AttachmentType<Boolean> COAGULATES = AttachmentRegistry.createPersistent(
         CreateElsewhere.asResource("coagulates"), Codec.BOOL);
     /** The chance of Stabilized Matter from a copy that {@link #COAGULATES}. */
@@ -111,7 +111,7 @@ public final class Cloning {
         entity.setAttached(UNSTABLE_COPY, true);
     }
 
-    /** A copy grown by a Cloning Chamber, or a mob that gave its sample: it can leave Stabilized Matter. */
+    /** A copy grown by a Cloning Chamber: it can leave Stabilized Matter. */
     public static void markGrown(Entity entity) {
         markCopy(entity);
         entity.setAttached(COAGULATES, true);

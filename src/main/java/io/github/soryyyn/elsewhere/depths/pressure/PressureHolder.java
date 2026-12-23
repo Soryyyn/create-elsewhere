@@ -11,11 +11,17 @@ import org.jspecify.annotations.Nullable;
  * A block entity that holds negative pressure: a Void Lung, a vacuum receiver, the condenser, the
  * Crystallization Chamber, a Decompressor. Players see it in atm, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
  * is its atm times its size, so a lung (size 1) at -10 atm holds 10 and a receiver (size 8) at -10 holds 80. Pumps move
- * it from holder to holder through vacuum lines; engines and crystallization chambers use it up.
+ * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization
+ * chambers use it up.
  */
 public interface PressureHolder {
+    /** What it holds, and how strong the sources of it were. */
+    Held held();
+
     /** How much it holds now: its atm times its size. */
-    float pressure();
+    default float pressure() {
+        return (float) vessel().held().total();
+    }
 
     /** How big it is: a Void Lung is 1. */
     float size();
@@ -25,11 +31,46 @@ public interface PressureHolder {
         return size() * Pressure.DEEPEST;
     }
 
-    /** Puts up to so much in, and says how much it took. Nothing changes when simulating. */
-    float fill(float most, boolean simulate);
+    void setChanged();
 
-    /** Takes up to so much out, and says how much it gave. Nothing changes when simulating. */
-    float drain(float most, boolean simulate);
+    /**
+     * Puts up to so much of that strength in, while it pulls less hard than that, and says how much it took. Nothing changes when
+     * simulating.
+     */
+    default float fill(int strength, float most, boolean simulate) {
+        PressureHolder vessel = vessel();
+        double room = Held.pull(strength) * vessel.size() - vessel.held().total();
+        if (!takes() || room <= 0)
+            return 0;
+        float taken = Math.min(most, (float) room);
+        if (!simulate) {
+            vessel.held().add(strength, taken);
+            vessel.setChanged();
+        }
+        return taken;
+    }
+
+    /** Takes up to so much of that strength out, and says how much it gave. Nothing changes when simulating. */
+    default float drain(int strength, float most, boolean simulate) {
+        PressureHolder vessel = vessel();
+        float given = gives() ? Math.min(most, (float) vessel.held().of(strength)) : 0;
+        if (!simulate && given > 0) {
+            vessel.held().take(strength, given);
+            vessel.setChanged();
+        }
+        return given;
+    }
+
+    /** Takes up to so much out, the weakest first, and says how much it gave. */
+    default float drain(float most) {
+        PressureHolder vessel = vessel();
+        float given = gives() ? Math.min(most, pressure()) : 0;
+        if (given > 0) {
+            vessel.held().take(given);
+            vessel.setChanged();
+        }
+        return given;
+    }
 
     /** Whether pumps can ever put pressure in: not into a condenser. */
     default boolean takes() {

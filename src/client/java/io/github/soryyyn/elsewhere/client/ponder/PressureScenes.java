@@ -146,6 +146,9 @@ final class PressureScenes {
         scene.world().setKineticSpeed(util.select().position(2, 14, 2), 0);
     }
 
+    /** How hard the lungs in the pump's scene pull at first. */
+    private static final int PULL = 6;
+
     /**
      * vacuum_pump: three Void Lungs stacked from (6, 1, 3) to (6, 3, 3), joined by pipes beside them at x 5 to a pump at
      * (4, 1, 3) that faces west; in front of it pipes at (3, 1, 3) and (2, 1, 3) lead to a lung at (1, 1, 3). As in Create's scenes the pump's
@@ -165,7 +168,7 @@ final class PressureScenes {
         BlockPos[] cold = {util.grid().at(5, 1, 3), util.grid().at(5, 2, 3), util.grid().at(5, 3, 3),
             util.grid().at(3, 1, 3), util.grid().at(2, 1, 3), pump};
         for (BlockPos lung : back)
-            needle(scene, lung, 2);
+            needle(scene, lung, PULL);
         scene.world().setBlock(pump, PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(PipeBlock.EAST, true)
             .setValue(PipeBlock.WEST, true), false);
 
@@ -214,7 +217,7 @@ final class PressureScenes {
         frost(scene, util, false, 0, cold);
 
         scene.overlay().showText(90)
-            .text("So it _squeezes_ many weak lungs into _one strong one_, up to _-10 atm_")
+            .text("It never makes pressure _stronger_ than where it came from")
             .pointAt(util.vector().blockSurface(front, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -226,23 +229,25 @@ final class PressureScenes {
             .text("Turned round with a *Wrench*, it pumps _back_")
             .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         frost(scene, util, true, 60, cold);
-        for (int atm = 1; atm <= 2; atm++) {
-            scene.idle(20);
+        for (int atm = 1; atm <= back.size(); atm++) {
+            scene.idle(15);
             needle(scene, front, filled - atm);
-            needle(scene, back.getFirst(), atm);
         }
+        for (BlockPos lung : back)
+            needle(scene, lung, PULL - filled / back.size() + 1);
         scene.idle(40);
         frost(scene, util, false, 0, cold);
         scene.idle(30);
         scene.markAsFinished();
     }
 
-    /** One step of the pump: the next back lung with something left loses an atm, the front lung gains it. */
+    /** One step of the pump: the front lung gains an atm, and each time that is one for every back lung, they show one less. */
     private static int pump(CreateSceneBuilder scene, List<BlockPos> back, BlockPos front, int filled, int ticks) {
         scene.idle(ticks);
-        BlockPos from = back.get(filled / 2);
-        needle(scene, from, 1 - filled % 2);
         needle(scene, front, filled + 1);
+        if ((filled + 1) % back.size() == 0)
+            for (BlockPos lung : back)
+                needle(scene, lung, PULL - (filled + 1) / back.size());
         return filled + 1;
     }
 
