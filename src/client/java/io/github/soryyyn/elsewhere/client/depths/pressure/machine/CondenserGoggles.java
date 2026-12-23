@@ -10,7 +10,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Condenser: the pressure in it, and how far the potion in it is cooked. */
+/** Goggles on a Condenser: the pressure in it, how far the potion in it is cooked while it cooks, and what stops it, if anything but being full. */
 public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> implements IHaveGoggleInformation {
     public CondenserGoggles(CondenserBlockEntity condenser) {
         super(condenser);
@@ -28,7 +28,9 @@ public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> imp
             return true;
         if (blockEntity.heat() == 0)
             lang().translate("goggles.condenser.no_heat").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        else
+        else if (blockEntity.bottlesFull())
+            lang().translate("goggles.condenser.bottles").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+        else if (blockEntity.cooking())
             lang().translate("goggles.condenser.cooking", Math.round(blockEntity.progress() * 100)).forGoggles(tooltip, 1);
         return true;
     }

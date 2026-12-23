@@ -255,6 +255,7 @@
   "create_elsewhere.goggles.vacuum_receiver.size": "Tank: %sx%sx%s",
   "create_elsewhere.goggles.condenser.cooking": "Cooking: %s%%",
   "create_elsewhere.goggles.condenser.no_heat": "Needs heat below it",
+  "create_elsewhere.goggles.condenser.bottles": "Full of empty bottles",
   "create_elsewhere.goggles.crystallization_chamber.water": "Water: %s of %s mB",
   "create_elsewhere.goggles.crystallization_chamber.growing": "Growing %s: %s%%",
   "create_elsewhere.goggles.crystallization_chamber.no_water": "Needs water",

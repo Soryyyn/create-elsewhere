@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * of the shaft at its front. It starts once the holder pulls a whole atm, and is as strong as the holder's gauge shows,
  * looked at again once a second, until the gauge falls to 0. It lets the same pressure in a tick at any strength, so a lung
  * at -10 atm runs it 5 minutes, weaker every 30 seconds as its pull goes; on a holder that fills slower than that, such as
- * a kindled condenser, it runs and rests in turn.
+ * a kindled condenser, it runs and rests in turn. It never starts on a Crystallization Chamber, which gives nothing.
  */
 public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
     public static final int SPEED = 64;
@@ -63,7 +63,7 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
         if (holder == null)
             now = 0;
         else if (strength == 0)
-            now = holder.reaches(1) ? strength(holder.atm()) : 0;
+            now = holder.reaches(1) && holder.gives() ? strength(holder.atm()) : 0;
         else if (holder.drain(USES, false) <= 0)
             now = 0;
         else if (level.getGameTime() % LOOKS == 0)

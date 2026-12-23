@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -22,6 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -120,6 +122,36 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(5, false));
         check(filled == 0, "pressure cannot be put into a condenser: " + filled);
         check(Math.abs(drained - 1) < 0.01F, "and what it holds can be taken out: " + drained);
+
+        // Act
+        server.runOnServer(s -> {
+            condenser(s, SEETHING).pot().setItem(CondenserBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 64));
+            condenser(s, SEETHING).addPotion(thinAir());
+        });
+        context.waitTicks(40);
+
+        // Assert
+        String blocked = goggles(context, SEETHING);
+        seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
+        check(seething == 0 && blocked.contains("Full of empty bottles") && !blocked.contains("Cooking"),
+            "with no room for its bottle it waits, and goggles say so: " + seething + " " + blocked);
+
+        // Act
+        server.runOnServer(s -> condenser(s, SEETHING).takeBottles());
+        context.waitTicks(40);
+
+        // Assert
+        String cooks = goggles(context, SEETHING);
+        seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
+        check(seething > 0.04F && cooks.contains("Cooking"), "once they are taken out it cooks on: " + seething + " " + cooks);
+    }
+
+    private static String goggles(ClientGameTestContext context, BlockPos at) {
+        return context.computeOnClient(client -> {
+            List<Component> lines = new ArrayList<>();
+            new CondenserGoggles((CondenserBlockEntity) client.level.getBlockEntity(at)).addToGoggleTooltip(lines, false);
+            return lines.stream().map(Component::getString).toList().toString();
+        });
     }
 
     private void chamber(ClientGameTestContext context, TestServerContext server) {

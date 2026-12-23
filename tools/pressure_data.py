@@ -57,6 +57,7 @@ LANG = {
     'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
     'goggles.condenser.cooking': 'Cooking: %s%%',
     'goggles.condenser.no_heat': 'Needs heat below it',
+    'goggles.condenser.bottles': 'Full of empty bottles',
     'goggles.crystallization_chamber.water': 'Water: %s of %s mB',
     'goggles.crystallization_chamber.growing': 'Growing %s: %s%%',
     'goggles.crystallization_chamber.no_water': 'Needs water',

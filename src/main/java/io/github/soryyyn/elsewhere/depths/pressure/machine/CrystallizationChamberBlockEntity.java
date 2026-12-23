@@ -157,6 +157,8 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
         if (measured != height) {
             height = measured;
             water.resize(WATER * height);
+            if (growing != null && layers > height)
+                loseLayers();
             sendData();
         }
         grow();
@@ -243,8 +245,18 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     private void dropGrowingDust() {
         if (growing == null)
             return;
-        ItemStack dust = growing.dust().map(item -> new ItemStack(item, layers)).orElse(ItemStack.EMPTY);
+        dropDust(growing, layers);
         growing = null;
+    }
+
+    /** Its top was taken off while the crystal grew: it grows on in the layers left, and the others' dust comes back. */
+    private void loseLayers() {
+        dropDust(growing, layers - height);
+        layers = height;
+    }
+
+    private void dropDust(Seed seed, int count) {
+        ItemStack dust = seed.dust().map(item -> new ItemStack(item, count)).orElse(ItemStack.EMPTY);
         Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, dust);
     }
 
@@ -277,6 +289,11 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
             bottom.setChanged();
         }
         return taken;
+    }
+
+    @Override
+    public boolean gives() {
+        return false;
     }
 
     @Override

@@ -18,10 +18,15 @@ public class AtmosphericEngineBlock extends DirectionalKineticBlock implements I
         super(properties);
     }
 
+    /** With the holder it was put on at its back, else on a shaft beside it, unless sneaking. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        Direction side = context.getClickedFace();
+        if (!sneaking && PressureHolder.at(context.getLevel(), context.getClickedPos().relative(side.getOpposite())) != null)
+            return defaultBlockState().setValue(FACING, side);
         Direction preferred = getPreferredFacing(context);
-        if (context.getPlayer() != null && context.getPlayer().isShiftKeyDown() || preferred == null)
+        if (sneaking || preferred == null)
             return super.getStateForPlacement(context);
         return defaultBlockState().setValue(FACING, preferred);
     }
