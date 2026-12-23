@@ -29,20 +29,22 @@ def ramp(*colours):
 
 DRIFT = ramp(0x241F3A, 0x352D52, 0x4A3F6B, 0x625583, 0x7D6E9A, 0x9A8CB1, 0xB7ABC6, 0xD3CADA)
 DARK = ramp(0x0D0B18, 0x16122A, 0x211A3B, 0x2E254D, 0x3E3362, 0x524579, 0x6B5D92)
-# the Plumbwood textures are painted from DRIFT and DARK, so the stone has ramps of its own
 STONE = ramp(0x4C4169, 0x5E5279, 0x746890, 0x877A9F, 0x968AAA, 0xA699B4, 0xBAAEC1, 0xD3C9CD)
 DEEP = ramp(0x0B0914, 0x16112A, 0x231D3D, 0x342B53, 0x4C4072)
 NUGGET = ramp(0x4A5C84, 0x6F8CB4, 0x9DBCD8, 0xD0E8F4, 0xF8FFFF)
 IRON = ramp(0x10121C, 0x1E2231, 0x2F364A, 0x465066, 0x657288, 0x92A0B2)
 BLUE = ramp(0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
-PINK = ramp(0x65185E, 0xA62D8E, 0xDC4FBB, 0xF773DB, 0xFFADEE, 0xFFE4FA)
+PINK = ramp(0x4C1760, 0x8A2189, 0xC63AA6, 0xEE62C4, 0xFF97D6, 0xFFD9EC)
 APRICOT = ramp(0x5E1E22, 0x9C3E27, 0xD66D38, 0xF39D5C, 0xF3AF7B, 0xFFE2B2)
 LITTORITE = ramp(0x4A3866, 0x6E5592, 0x9A7FC0, 0xC4AEE6, 0xEDE4FF)
 # the icy blue of the Shallows, its darkest shade turned a little warmer
 ICE = ramp(0x1D2A60, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF)
 UNSTABLE_MATTER = ramp(0x0F0C18, 0x1B1433, 0x231747, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4)
 TIDE = ramp(0x07040A, 0x140A15, 0x221122, 0x381A2B, 0x57263A, 0x7C3349)
-MOSS = ramp(0x0F2350, 0x163464, 0x1D4A7C, 0x2A6A9E, 0x408FBF, 0x63BBE0, 0x8BDCF7)
+MOSS = ramp(0x0E1A3D, 0x12294F, 0x163C66, 0x1A5279, 0x206C88, 0x2F8D96, 0x55B8AE, 0xA8EDD6)
+LEAF = ramp(0x0E1842, 0x14275E, 0x1C3A78, 0x254F92, 0x3069A8, 0x428DBC, 0x62BACE, 0xB0ECE4)
+BARK = ramp(0x141025, 0x1D1733, 0x281F42, 0x352A52, 0x453763, 0x594776, 0x72608C)
+WOOD = ramp(0x55446F, 0x665385, 0x776294, 0x8872A1, 0x9984AD, 0xAB97BB, 0xBEACCA)
 CRYSTALS = {'littorite': ramp(0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 0xF1EEFF, 0xFFFFFF),
             'pelagite': ramp(0x1B3F86, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
             'umbrite': ramp(0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF),
@@ -105,23 +107,6 @@ def shaded(picture, ramp_):
     return drawn(picture, dict(zip('abcdefgh', ramp_)))
 
 
-def specks(ramp_, places):
-    """Single bright pixels, each with a darker one beside it."""
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    for x, y in places:
-        rows[y][x] = ramp_[4]
-        rows[y][(x + 1) % 16] = ramp_[3]
-    return rows
-
-
-def round_berries(places):
-    rows = [[CLEAR] * 16 for _ in range(16)]
-    for x, y in places:
-        for dx, dy, shade in ((0, 0, 4), (1, 0, 3), (0, 1, 3), (1, 1, 2), (0, -1, 1)):
-            rows[(y + dy) % 16][x + dx] = PINK[shade]
-    return rows
-
-
 def brightest(rows, ramp_, low):
     """Only its lightest pixels, the part of an ore that glows."""
     of_ramp = {colour: i for i, colour in enumerate(ramp_)}
@@ -157,15 +142,17 @@ def blocks():
     save('block/driftstone', stone)
     save('block/driftstone_bricks', shaded(void_drawings.DRIFTSTONE_BRICKS, STONE))
     for name, shades in (('dark_driftstone', DEEP), ('dark_driftstone_top', DEEP), ('dark_driftstone_bricks', DEEP),
-                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_other', TIDE), ('tidestone_bricks', TIDE), ('undermoss', MOSS), ('plumbwood_leaves', MOSS),
-                         ('plumbwood_log', [DARK[1]] + DRIFT), ('plumbwood_log_top', [DARK[1]] + DRIFT[:3] + DRIFT[4:]),
-                         ('plumbwood_planks', DRIFT)):
+                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_other', TIDE), ('tidestone_bricks', TIDE)):
         save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
+    for name, shades in (('undermoss', MOSS), ('plumbwood_leaves', LEAF), ('plumbwood_log', BARK),
+                         ('plumbwood_log_top', [BARK[1], BARK[3]] + WOOD[:6]), ('plumbwood_planks', WOOD)):
+        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
+    save('block/plumbwood_leaves_glow', shaded(void_drawings.PLUMBWOOD_LEAVES_GLOW, MOSS))
     fringe = shaded(void_drawings.MOSS_FRINGE, MOSS)
-    shadow = [[DRIFT[1] if below[3] else CLEAR for below in row] for row in fringe[1:]] + [[CLEAR] * 16]
+    shadow = [[STONE[0] if below[3] else CLEAR for below in row] for row in fringe[1:]] + [[CLEAR] * 16]
     save('block/undermoss_side', over(over(stone, shadow), fringe))
     save('block/undermoss_strands', shaded(void_drawings.MOSS_STRANDS, MOSS))
-    save('block/undermoss_glow', specks(BLUE, ((2, 2), (11, 2), (8, 8), (13, 8), (4, 14))))
+    save('block/undermoss_glow', shaded(void_drawings.MOSS_GLOW, MOSS[:6] + [MOSS[6], hexc(0xE4FFF2)]))
     ore = over(stone, drawn(void_drawings.DRIFTSILVER, {**dict(zip('stuvw', NUGGET)), 'r': STONE[1]}))
     save('block/driftsilver_ore', ore)
     save('block/driftsilver_ore_glow', brightest(ore, NUGGET, 4))
@@ -188,28 +175,9 @@ def crystals():
 
 def main():
     blocks()
-    for part, berries in (('weeping_vines', ((5, 3), (10, 6), (4, 9))), ('weeping_vines_plant', ((10, 2), (4, 7), (11, 12)))):
-        name = 'block/' + part.replace('weeping_vines', 'plumbvine')
-        save(name, mapped(vanilla(part), BLUE, 0.2, 3.6))
-        save(name + '_berries', round_berries(berries))
-
-    save('block/plumbglobe', drawn('''
-cccccccc........
-cddccddc........
-dddddddd........
-deeedddd........
-deffeddd........
-deffeedc........
-deeeeddc........
-ddeedddc........
-cdddddcc........
-bcddccbb........
-................
-................
-................
-................
-................
-................''', {c: PINK[i] for i, c in enumerate('abcdef')}))
+    for name, shades in (('plumbvine', MOSS), ('plumbvine_plant', MOSS), ('plumbvine_berries', PINK), ('plumbvine_plant_berries', PINK),
+                         ('plumbglobe', PINK), ('plumbglobe_bottom', PINK), ('plumbglobe_calyx', MOSS), ('plumbglobe_crown', MOSS)):
+        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
 
     save('block/driftsilver_block', mapped(vanilla('iron_block'), ramp(0x408FBF, 0x63BBE0, 0x8BBEDC, 0xA9D3EA, 0xC6E9F6, 0xE9FBFF), 0, 5))
 

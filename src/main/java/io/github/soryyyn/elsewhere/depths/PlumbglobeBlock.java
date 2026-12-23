@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The fruit of the Plumbwood: a lamp on a stalk. Motes fall off it. */
 public class PlumbglobeBlock extends Block {
-    private static final VoxelShape SHAPE = box(4, 3, 4, 12, 13, 12);
+    private static final VoxelShape SHAPE = box(2, 0, 2, 14, 16, 14);
 
     public PlumbglobeBlock(Properties properties) {
         super(properties);

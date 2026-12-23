@@ -2,19 +2,42 @@
   "variants": {
     "": [
       {
-        "model": "create_elsewhere:block/undermoss"
+        "model": "create_elsewhere:block/undermoss",
+        "weight": 1
       },
       {
         "model": "create_elsewhere:block/undermoss",
-        "y": 90
+        "y": 90,
+        "weight": 1
       },
       {
         "model": "create_elsewhere:block/undermoss",
-        "y": 180
+        "y": 180,
+        "weight": 1
       },
       {
         "model": "create_elsewhere:block/undermoss",
-        "y": 270
+        "y": 270,
+        "weight": 1
+      },
+      {
+        "model": "create_elsewhere:block/undermoss_plain",
+        "weight": 2
+      },
+      {
+        "model": "create_elsewhere:block/undermoss_plain",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "create_elsewhere:block/undermoss_plain",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "create_elsewhere:block/undermoss_plain",
+        "y": 270,
+        "weight": 2
       }
     ]
   }
