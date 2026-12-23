@@ -35,8 +35,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
             return;
         List<String> failures = new ArrayList<>();
         List<Item> items = List.of(ElsewhereItems.SAMPLING_SYRINGE,
-            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER,
-            ElsewhereItems.BLOCK_OF_UNSTABLE_MATTER);
+            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.waitTicks(20);
             context.runOnClient(mc -> {

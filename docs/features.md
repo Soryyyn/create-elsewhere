@@ -67,33 +67,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Blocks of
-  Unstable Matter are crafted with it. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
-
-## Block of Unstable Matter
-
-A block that looks solid, and everything flies through it and keeps its speed: for lanes, launch columns and trampolines.
-
-- **Inside.** No gravity, no drag, no steering: what enters keeps its speed and direction until it is out again, and
-  what is slower than a walk (0.2 blocks a tick, `ElsewhereConfig.UNSTABLE_MATTER_BLOCK_MIN_SPEED`) is brought up to that. What
-  stands still, like a player the block is placed on, is pushed out the shortest way that nothing solid is in. Off a
-  solid block it bounces and loses no speed, so between two walls it goes to and fro for good. A sneaking player is
-  pushed out the shortest way, or holds still when walled in, to mine their way out.
-- **Reach.** Whoever's eyes are inside looks and reaches through all Unstable Matter: they break, use and hit what is behind it,
-  but can't break Unstable Matter itself. They place blocks where there is room; Unstable Matter isn't replaced. From outside it breaks as
-  any block.
-- **What changes the speed.** Whatever acts from outside, for good: fans, hits, explosions.
-- **Falls** start anew: through any Unstable Matter no fall hurts, and a pit of it on the ground throws you back up.
-- **Who.** Players, mobs, items, packages, projectiles, TNT, falling blocks, boats, and minecarts off their rails. What a
-  Weighted Ejector throws is let go of its arc there. Not contraptions, minecarts on rails, fishing hooks, players who
-  fly in creative, spectators, or riders: they go with what they ride.
-- **Looks.** Opaque, but light goes through and it darkens no corners; touching blocks have no faces between them. From
-  inside one sees out, in the dark, up to 48 blocks far and no sky (`UnstableMatterView`), and specks hang still (`unstable_matter_mote`).
-- **Handling.** Breaks fast with anything. Mobs walk neither through nor over it, liquids don't flow into it, nothing
-  can be attached to it, pistons and contraptions move it. On a moving contraption it does nothing.
-- **How.** `UnstableMatterDrift` wraps the tick of every entity where it is simulated, for players on their own client. Their
-  moves are replaced by the speed they hold, and what changes it between two ticks counts.
-- Pressed in a basin, without heat: 4 Stabilized Matter and a magma cream give 4.
+  200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
 
 ## The void
 
@@ -401,9 +375,6 @@ of the tab.
   placeholders from vanilla's lava in `palettes/unstable_matter.gpl`, written by `tools/unstable_matter_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_unstable_matter.png`, vanilla's lava bucket with Unstable Matter in it, by the same tool. Stabilized Matter:
   `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool.
-- Block of Unstable Matter: `textures/block/unstable_matter_block.png`, 40 frames of 16x16, 6 ticks a frame and interpolated. A placeholder
-  from `tools/unstable_matter_textures.py` (keeps a repainted one): a still frame of the fluid, darker, with specks that come and go
-  like stars. The blockstate turns it 8 ways at random. The specks inside use the `unstable_matter_pull` sprites.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banner: `textures/gui/creative_banner_unstable_matter.png`, in the Unstable Matter palette, 162x18 (the width of the 9 item

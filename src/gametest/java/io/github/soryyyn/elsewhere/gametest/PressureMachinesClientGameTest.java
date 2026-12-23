@@ -288,7 +288,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
     private void blownUp(TestServerContext server) {
         // Arrange
         List<Block> blocks = Stream.of("atmospheric_engine", "cloning_chamber", "condenser", "crystallization_chamber", "decompressor",
-            "unstable_matter_block", "vacuum_line", "vacuum_pump", "vacuum_receiver", "void_lung").map(name -> block("create_elsewhere:" + name)).toList();
+            "vacuum_line", "vacuum_pump", "vacuum_receiver", "void_lung").map(name -> block("create_elsewhere:" + name)).toList();
 
         // Act
         List<String> kept = server.computeOnServer(s -> blocks.stream().filter(block -> !drops(s.overworld(), block, 1_000_000F).isEmpty()).map(Block::toString).toList());

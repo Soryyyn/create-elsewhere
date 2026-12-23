@@ -36,9 +36,6 @@ public final class ElsewhereItems {
     public static final Item STABILIZED_MATTER = register("stabilized_matter",
         properties -> new Item(properties.rarity(Rarity.UNCOMMON)));
 
-    /** Everything flies through it and keeps its speed. */
-    public static final BlockItem BLOCK_OF_UNSTABLE_MATTER = registerBlock("unstable_matter_block", ElsewhereBlocks.BLOCK_OF_UNSTABLE_MATTER);
-
     private ElsewhereItems() {
     }
 

@@ -20,10 +20,6 @@ public final class ElsewhereParticleTypes {
     public static final SimpleParticleType UNSTABLE_MATTER_ARC = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("unstable_matter_arc"), FabricParticleTypes.simple(false));
 
-    /** A speck that hangs still inside a Block of Unstable Matter. */
-    public static final SimpleParticleType UNSTABLE_MATTER_MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-        CreateElsewhere.asResource("unstable_matter_mote"), FabricParticleTypes.simple(false));
-
     private ElsewhereParticleTypes() {
     }
 
