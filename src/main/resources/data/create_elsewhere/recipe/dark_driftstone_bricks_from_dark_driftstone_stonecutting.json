@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:dark_driftstone",
+  "result": {
+    "id": "create_elsewhere:dark_driftstone_bricks"
+  }
+}
