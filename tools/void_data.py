@@ -349,12 +349,12 @@ def plumbglobe():
                      'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
             # two boxes crossed, so that the corners of the fruit are cut
-            tier(5, 5, 10, 12),
-            tier(4.5, 3.5, 8, 10), tier(3.5, 4.5, 8, 10),
-            tier(3, 2, 6, 8), tier(2, 3, 6, 8),
-            tier(2.5, 1, 2.5, 6), tier(1, 2.5, 2.5, 6),
-            tier(4, 2.5, 1, 2.5), tier(2.5, 4, 1, 2.5),
-            tier(5, 5, 0, 1),
+            tier(5.5, 5.5, 10, 12),
+            tier(5, 4, 8, 10), tier(4, 5, 8, 10),
+            tier(4, 3, 6, 8), tier(3, 4, 6, 8),
+            tier(3, 2, 2.5, 6), tier(2, 3, 2.5, 6),
+            tier(4.5, 3, 1, 2.5), tier(3, 4.5, 1, 2.5),
+            tier(5.5, 5.5, 0, 1),
             leaf([3, 6, 5], [13, 12, 5], 'north south', [8, 12, 5], 'x', 45),
             leaf([3, 6, 11], [13, 12, 11], 'north south', [8, 12, 11], 'x', -45),
             leaf([5, 6, 3], [5, 12, 13], 'east west', [5, 12, 8], 'z', -45),
