@@ -4,6 +4,7 @@ tools/block_preview.py's camera and raster draw them, the same as the minecraft-
 import math
 import os
 import sys
+import zipfile
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +14,7 @@ import block_preview as bp  # noqa: E402
 from entity_preview import shade as light_of  # noqa: E402
 from png_read import decode  # noqa: E402
 from void_creatures import Sheet  # noqa: E402
+from void_textures import JAR  # noqa: E402
 
 TEXTURES = os.path.join(PROJECT, 'src', 'main', 'resources', 'assets', 'create_elsewhere', 'textures')
 RAD = math.pi / 180
@@ -22,6 +24,13 @@ def art(path):
     """One of the mod's own textures (block/driftstone, entity/driftbell), the first frame, as rows of RGBA."""
     rows = [[tuple(px) if len(px) == 4 else (*px, 255) for px in row] for row in decode(open(os.path.join(TEXTURES, path + '.png'), 'rb').read())[2]]
     return rows
+
+
+def game(path):
+    """One of the game's own textures (entity/cow/cow_temperate), from the jar Loom keeps."""
+    with zipfile.ZipFile(JAR) as jar:
+        rows = decode(jar.read(f'assets/minecraft/textures/{path}.png'))[2]
+    return [[tuple(px) if len(px) == 4 else (*px, 255) for px in row] for row in rows]
 
 
 def tiled(path, dark=1.0, glows=False):
@@ -38,13 +47,14 @@ def tiled(path, dark=1.0, glows=False):
 class Mob:
     def __init__(self, name, seed, wide=512):
         self.name, self.seed, self.wide = name, seed, wide
-        self.parts, self.children, self.boxes = {}, {None: []}, {}
+        self.parts, self.children, self.boxes, self.above = {}, {None: []}, {}, {}
         self.keys, self.spots, self.shelf = {}, [], [0, 0, 0]
         self.sheet = None
 
     def part(self, name, parent=None, at=(0, 0, 0), turn=(0, 0, 0), boxes=()):
         """boxes: (x, y, z, wide, high, deep, painter[, key]); boxes with one key share their texture."""
         self.parts[name] = (at, turn)
+        self.above[name] = parent
         self.children.setdefault(parent, []).append(name)
         self.children.setdefault(name, [])
         self.boxes[name] = []
@@ -78,6 +88,46 @@ class Mob:
         for (u, v), (w, h, d), paint in self.spots:
             self.sheet.box(u, v, w, h, d, lambda side, x, y, wide, high: paint(self.sheet, side, x, y, wide, high))
         return self
+
+    def where(self, name, point=(0, 0, 0), pose=None):
+        """Where a point of a part is in the model (y down), the part and those it hangs on posed."""
+        pose = pose or {}
+        while name is not None:
+            (p, r), more = self.parts[name], pose.get(name, {})
+            m = rotation(*(r[i] + more.get(('rx', 'ry', 'rz')[i], 0) for i in range(3)))
+            size = more.get('s', 1)
+            size = size if isinstance(size, tuple) else (size,) * 3
+            point = [p[i] + more.get('xyz'[i], 0) + sum(m[i][k] * point[k] * size[k] for k in range(3)) for i in range(3)]
+            name = self.above[name]
+        return point
+
+    def reach(self, joints, goals, pose=None):
+        """Turns joints ((part, axis, first guess) each, degrees) until points of parts are at their goals ((part, point, goal, weight)
+        each): a pose of those joints alone."""
+        turn = [guess for _, _, guess in joints]
+
+        def posed(values):
+            out = {k: dict(v) for k, v in (pose or {}).items()}
+            for (part, axis, _), value in zip(joints, values):
+                out.setdefault(part, {})[axis] = value
+            return out
+
+        def off(values):
+            now = posed(values)
+            return sum(w * math.dist(self.where(part, point, now), goal) for part, point, goal, w in goals)
+        best, step = off(turn), 24.0
+        while step > 0.7:
+            better = False
+            for i in range(len(turn)):
+                for way in (-step, step):
+                    tried = [*turn[:i], turn[i] + way, *turn[i + 1:]]
+                    if (far := off(tried)) < best:
+                        best, turn, better = far, tried, True
+            step = step if better else step / 2
+        out = {}
+        for (part, axis, _), value in zip(joints, turn):
+            out.setdefault(part, {})[axis] = value
+        return out
 
     def faces(self, pose=None, at=(0, 0, 0), yaw=0, scale=1, ambient=1.0):
         """World faces (pixels, y up, facing south): (corners, uvs, (texture, glow), light)."""
@@ -155,6 +205,18 @@ def key(t, *keys):
             k = (t - t0) / (t1 - t0)
             return a + (b - a) * k * k * (3 - 2 * k)
     return keys[-1][1]
+
+
+def between(calm, awake, k):
+    """A pose k of the way from one to the other, joint by joint."""
+    out = {}
+    for part in {*calm, *awake}:
+        a, b = calm.get(part, {}), awake.get(part, {})
+        out[part] = {}
+        for what in {*a, *b}:
+            rest = 1 if what == 's' else 0
+            out[part][what] = a.get(what, rest) + (b.get(what, rest) - a.get(what, rest)) * k
+    return out
 
 
 def wave(t, turns=1, late=0.0):

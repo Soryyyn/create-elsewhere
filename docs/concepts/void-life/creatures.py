@@ -1,55 +1,97 @@
-"""The nine creatures: models, textures (painted in palettes/void.gpl) and how each one moves over a clip (t from 0 to 1)."""
+"""The creatures of the void: models, textures (painted in palettes/void.gpl) and how each one moves over a clip (t from 0 to 1).
+
+All of them are copies that Unstable Matter made of what fell down, so each has a place where it is not finished (unstable)."""
 import math
 
-from kit import RAD, Mob, art, key, tiled, wave
-from void_creatures import BONE, FLESH, shade
-from void_textures import APRICOT, BLUE, CLEAR, CRYSTALS, DARK, DRIFT, MINT, MOSS, PINK, TIDE, ramp
+from kit import RAD, Mob, art, between, game, key, tiled, wave
+from void_creatures import BONE, shade
+from void_textures import APRICOT, BLUE, CLEAR, CRYSTALS, DARK, MINT, MOSS, PINK, TIDE, UNSTABLE_MATTER, ramp
 
-UMBRITE, PELAGITE, HADALITE = (CRYSTALS[k] for k in ('umbrite', 'pelagite', 'hadalite'))
+UMBRITE = CRYSTALS['umbrite']
 RED = ramp(0x2A070B, 0x5E0F14, 0xA11B1B, 0xE0352A, 0xFF7A5C)
 COPPER = ramp(0x4A2A2A, 0x7C4433, 0xB5654A, 0xDE8E6A)
-HOLE = (3, 2, 8, 255)
+SKIN = ramp(0x352D52, 0x4A3F6B, 0x6F6483, 0x8F8A92, 0xB7ABC6, 0xC9C3B4, 0xEDE8D6)
+STREAKS = (BLUE[4], APRICOT[4], MINT[4], PINK[3])
+HOLE, BLACK = (3, 2, 8, 255), (6, 4, 12, 255)
+SIDES = ('front', 'back', 'left', 'right')
 
 
 def thin(colour, alpha):
     return (*colour[:3], max(0, min(255, int(alpha))))
 
 
-def skin(ramp_, base, up=1.0, rough=1.0):
-    """Mottled hide: lighter on top, darker below."""
+def glow(ramp_, base, rough=0.6):
+    return lambda s, side, x, y, w, h: (shade(ramp_, base + s.mottle(x, y) * rough), True)
+
+
+def unstable(s, side, x, y, w, h):
+    """Unstable Matter with its streaks: where a copy is not finished."""
+    n = (x * 73 + y * 151 + w * 31 + h * 17) % 83
+    if n < 4:
+        return STREAKS[n], True
+    return shade(UNSTABLE_MATTER, 1.6 + s.mottle(x + w, y + h) * 1.8)
+
+
+def skin(ramp_, base, up=0.8, rough=0.7):
+    """Hide, lighter on top and at its upper end."""
     def paint(s, side, x, y, w, h):
         lift = {'top': up, 'bottom': -up}.get(side, up * (0.5 - y / max(1, h)))
         return shade(ramp_, base + lift + s.mottle(x + w * 3, y + h * 5) * rough)
     return paint
 
 
-def jelly(base, alpha, rim=True):
+def unfinished(paint, start, up=False):
+    """The same, but from {@code start} of its length on it is still Unstable Matter."""
+    def mixed(s, side, x, y, w, h):
+        far = {'top': 0, 'bottom': 1}.get(side, y / max(1, h - 1))
+        far = 1 - far if up else far
+        return (unstable if far + s.mottle(x + w, y + 3) * 0.16 > start else paint)(s, side, x, y, w, h)
+    return mixed
+
+
+def threads(tip, every=3):
+    """Unstable Matter that trails off in threads, each its own length."""
     def paint(s, side, x, y, w, h):
-        if rim and (y == 0 or x in (0, w - 1)) and side not in ('top', 'bottom'):
-            return thin(shade(FLESH, base + 2), alpha + 60), True
-        return thin(shade(FLESH, base + s.mottle(x + w, y + h) * 0.7), alpha)
-    return paint
-
-
-def glow(ramp_, base, rough=0.6):
-    return lambda s, side, x, y, w, h: (shade(ramp_, base + s.mottle(x, y) * rough), True)
-
-
-def strands(ramp_, every, tip, long, alpha=200):
-    """Loose threads hanging in a plane, each its own length, with a lit tip."""
-    def paint(s, side, x, y, w, h):
-        if side not in ('front', 'back', 'left', 'right') or x % every:
+        if side not in SIDES or x % every == every - 1:
             return CLEAR
-        end = h * (long + (1 - long) * ((x * 7 + 3) % 11) / 10) - 1
+        end = h * (0.4 + 0.6 * ((x // every * 7 + 3) % 5) / 4) - 1
         if y > end:
             return CLEAR
-        if y > end - 2:
-            return shade(tip, 4), True
-        return CLEAR if (y + x) % 7 == 6 else thin(shade(ramp_, 4 - 2.5 * y / h), alpha - 60 * y / h)
+        return (shade(tip, 4), True) if y > end - 2 else thin(shade(UNSTABLE_MATTER, 4 - 2 * y / h + s.mottle(x, y)), 245 - 110 * y / h)
     return paint
 
 
-# ---- the player, for scale ----
+def hand(m, name, parent, at, size, paint, nails=None, turn=(0, 0, 0)):
+    """A hand that hangs down (+y) from a wrist, its palm to the front: four fingers of two bones and a thumb. Returns pose(open)."""
+    nails = nails or paint
+    wide, long, thick = 5 * size, 5 * size, max(1, 2 * size)
+    m.part(name, parent, at, turn, [(-wide / 2, 0, -thick / 2, round(wide), round(long), round(thick), paint, name[:4])])
+    f, bone = max(1, round(size)), round(5 * size)
+    for k in range(4):
+        m.part(f'{name}k{k}', name, ((k - 1.5) * wide / 3.6, long, 0), boxes=[(-f / 2, 0, -f / 2, f, bone, f, paint, 'k')])
+        m.part(f'{name}t{k}', f'{name}k{k}', (0, bone, 0), boxes=[(-f / 2, 0, -f / 2, f, bone, f, nails, 't')])
+    m.part(f'{name}k4', name, (wide / 2, long * 0.3, 0), boxes=[(-f / 2, 0, -f / 2, f, round(bone * 1.2), f, nails, 'q')])
+
+    def pose(open_, curl=8.0):
+        """1: spread wide; 0: hanging; the fingers bend towards the palm (-z) by curl."""
+        out = {}
+        for k in range(4):
+            out[f'{name}k{k}'] = {'rz': -(k - 1.5) * 15 * open_, 'rx': -curl}
+            out[f'{name}t{k}'] = {'rx': -curl * 1.5}
+        out[f'{name}k4'] = {'rz': -12 - 45 * open_, 'rx': -curl}
+        return out
+    return pose
+
+
+def joined(*poses):
+    out = {}
+    for pose in poses:
+        for part, moves in pose.items():
+            out[part] = {**out.get(part, {}), **moves}
+    return out
+
+
+# ---- what is there for scale ----
 
 def player():
     m = Mob('player', 3)
@@ -89,109 +131,62 @@ def crossed(path, high, glow_path=None):
     return m.bake()
 
 
-# ---- the Shallows ----
+# ---- the Shallows: it tries out single parts ----
 
 def plumbline():
-    """A bigfin squid. Its arms hang like Plumbvines until they bend at the elbow."""
+    """Arms, and nothing they belong to. They hang out of a crack among the Plumbvines, each with an elbow or two too many."""
     m = Mob('plumbline', 11)
-    vine = art('block/plumbvine_plant')[:16]
-
-    def mantle(s, side, x, y, w, h):
-        if side in ('front', 'back', 'left', 'right') and (x + 2) % 5 == 0 and y % 9 == 4:
-            return PINK[3], True
-        return shade(ICE_FLESH, 2.6 - 1.6 * y / h + s.mottle(x, y) * 0.8)
-
-    def fin(s, side, x, y, w, h):
-        far = x / w if side == 'front' else 1 - x / w
-        if abs(y - h / 2) > h / 2 * math.sqrt(max(0, 1 - far ** 2)) + 0.5:
-            return CLEAR
-        return thin(shade(FLESH, 3.2 - far + (x % 4 == 0) * 0.9 + s.mottle(x, y) * 0.5), 205 - 50 * far)
-
-    def eye(s, side, x, y, w, h):
-        if side in ('left', 'right') and 0 < x < w - 1 and 0 < y < h - 1:
-            return (PINK[5], True) if x == w // 2 and y == h // 2 else (6, 5, 14, 255)
-        return thin(shade(FLESH, 4.5), 255)
+    vine, roof = art('block/plumbvine_plant')[:16], -60
 
     def leaves(s, side, x, y, w, h):
-        px = vine[y % 16][(x + 3) % 16]
-        return px if side in ('front', 'back', 'left', 'right') and y < h - 6 else CLEAR
+        return vine[y % 16][(x + 3) % 16] if side in SIDES and y < h - 5 else CLEAR
+    upper = unfinished(skin(MOSS, 2.3), 0.72, up=True)
+    middle, lower = skin(MOSS, 2.7), skin(SKIN, 3.0)
 
-    def arm(s, side, x, y, w, h):
-        return shade(MOSS, 2.2 + s.mottle(x, y) * 0.9 + (y % 8 == 0))
+    def mixed(s, side, x, y, w, h):
+        return (lower if y / h + s.mottle(x, y) * 0.3 > 0.45 else middle)(s, side, x, y, w, h)
 
-    def hook(s, side, x, y, w, h):
-        return (PINK[4 if (x + y) % 3 else 5], True) if y > 1 else PINK[1]
-    m.part('body', None, boxes=[(-5, -26, -4, 10, 22, 8, mantle), (-3, -32, -3, 6, 6, 6, mantle), (-4, -4, -4, 8, 8, 8, mantle),
-                                (-6, -3, -3, 2, 6, 6, eye, 'eye'), (4, -3, -3, 2, 6, 6, eye, 'eye')])
-    m.part('fin0', 'body', (5, -19, 0), boxes=[(0, -12, 0, 26, 24, 0, fin, 'fin')])
-    m.part('fin1', 'body', (-5, -19, 0), (0, 180, 0), boxes=[(0, -12, 0, 26, 24, 0, fin, 'fin')])
-    for i in range(10):
-        a = i * 36 + 12
-        m.part(f'a{i}', 'body', (-math.sin(a * RAD) * 3, 4, -math.cos(a * RAD) * 3), (0, a, 0), [(-1, -1, -26, 2, 2, 26, arm, 'upper')])
-        m.part(f'f{i}', f'a{i}', (0, 0, -26), boxes=[(-1, 0, -1, 2, 72, 2, arm, 'fore'), (-5, 4, 0, 10, 68, 0, leaves, 'l'), (0, 4, -5, 0, 68, 10, leaves, 'm')])
-        m.part(f'g{i}', f'f{i}', (0, 72, 0), boxes=[(-1, 0, -1, 2, 56, 2, arm, 'end'), (-4, 0, 0, 8, 56, 0, leaves, 'n'), (-2, 54, -2, 4, 7, 4, hook, 'hook')])
+    def rim(s, side, x, y, w, h):
+        return (STREAKS[(x // 3) % 4], True) if side in SIDES and (x + y * 2) % 7 < 2 else unstable(s, side, x, y, w, h)
+    m.part('crack')
+    for k, (x, z, w, d, turn) in enumerate(((-54, 6, 24, 7, 18), (-34, -2, 24, 12, -24), (-13, 2, 26, 17, 14), (8, -3, 26, 20, -10), (30, 3, 26, 14, 22), (50, -1, 22, 8, -16), (66, 5, 16, 4, 20))):
+        m.part(f'c{k}', 'crack', (x, roof + 0.02 * k, z), (0, turn, 0), [(-w / 2, -2, -d / 2, w, 3, d, rim)])
+    hands, arms = [], [(38, 34 + d, 32, 30 + d) for d in (0, -7, 4, -2, 6, -9, 2, -5)]
+    for i in range(8):
+        at = (-50 + 15 * i, roof - 2, (6, -5, 3, -7, 5, -4, 7, -2)[i])
+        above, where = 'crack', at
+        for k, long in enumerate(arms[i]):
+            size = 4 if k < 2 else 3
+            boxes = [(-size / 2, 0, -size / 2, size, long, size, (upper, middle, mixed, lower)[k], f'b{k}'), (-size / 2 - 0.5, long - 2, -size / 2 - 0.5, size + 1, 4, size + 1, (middle, middle, lower, lower)[k], f'e{k}')]
+            boxes += [(-5, 4, 0, 10, long - 4, 0, leaves, f'l{k}'), (0, 4, -5, 0, long - 4, 10, leaves, f'm{k}')] if k < 3 and (i + k) % 3 else []
+            above = m.part(f'a{i}{k}', above, where, boxes=boxes)
+            where = (0, long, 0)
+        hands.append(hand(m, f'hand{i}', above, where, 1.3, lower, glow(PINK, 1.6)))
+    # where the player is held, and the hands round them: two on the chest, the others not there yet
+    held, awake = (8, 26, -24), {}
+    for i in range(8):
+        a, far = i * 137 * RAD, 7 if i in (3, 4) else 22 + 5 * (i % 3)
+        goal = [held[0] + (-7 if i == 3 else 7) if i in (3, 4) else held[0] + math.cos(a) * far * 1.4, held[1] + (0 if i in (3, 4) else math.sin(a) * far), held[2] + (2 if i in (3, 4) else 6 + 10 * math.sin(a * 2))]
+        way = 1 if i % 2 else -1
+        guess = [(f'a{i}0', 'rz', 30 * way), (f'a{i}0', 'rx', 24), (f'a{i}1', 'rz', -74 * way), (f'a{i}2', 'rz', 80 * way), (f'a{i}2', 'rx', -30), (f'a{i}3', 'rz', -48 * way), (f'a{i}3', 'rx', -20)]
+        awake.update(m.reach(guess, [(f'a{i}3', (0, arms[i][-1] + 5, 0), goal, 1)]))
 
     def pose(t):
-        out = {'fin0': {'ry': 16 * wave(t)}, 'fin1': {'ry': -16 * wave(t)}, 'body': {'y': 1.5 * wave(t, 1, 0.2)}}
-        for i in range(10):
-            late = (i * 7 % 10) * 0.012
-            up = key(t, (0.16 + late, 0), (0.34 + late, 1), (0.8, 1), (0.98, 0))
-            bend = 84 - 96 * up
-            out[f'a{i}'] = {'rx': bend}
-            out[f'f{i}'] = {'rx': -bend + up * 4 * wave(t, 2, i / 10)}
-            out[f'g{i}'] = {'rx': -26 * up * (0.7 + 0.3 * wave(t, 2, i / 10))}
+        out = {}
+        for i in range(8):
+            late = (i * 5 % 8) * 0.012
+            up = key(t, (0.16 + late, 0), (0.36 + late, 1), (0.82, 1), (0.98, 0))
+            arm = between({}, {p: v for p, v in awake.items() if p.startswith(f'a{i}')}, up)
+            for k in range(4):
+                arm.setdefault(f'a{i}{k}', {})
+                arm[f'a{i}{k}']['rz'] = arm[f'a{i}{k}'].get('rz', 0) + 2.5 * up * wave(t, 2, i * 0.13 + k * 0.2)
+            out = joined(out, arm, hands[i](up, 4 + (26 if i in (3, 4) else 12) * up + 5 * up * wave(t, 3, i / 8)))
         return out
     return m.bake(), pose
 
 
-ICE_FLESH = ramp(0x10183A, 0x1C2F5E, 0x2B4A86, 0x4F7FB4, 0x8FB9D6, 0xCFE6F2)
-
-
-def upgazer():
-    """A barreleye. Harmless: it looks up, until something comes from below."""
-    m = Mob('upgazer', 12)
-
-    def tube(s, side, x, y, w, h):
-        if side == 'top':
-            return MINT[5 if x == 1 and y == 1 else 4], True
-        return (MINT[3], True) if y == 0 else shade(BONE, 2.6 - y * 0.25)
-
-    def snout(s, side, x, y, w, h):
-        if side == 'front' and y == 1 and x in (1, w - 2):
-            return DRIFT[0]
-        if side == 'front' and y == h - 1 and 1 < x < w - 2:
-            return PINK[0]
-        return shade(DRIFT, 2.6 + s.mottle(x, y) * 0.6)
-
-    def dome(s, side, x, y, w, h):
-        edge = x in (0, w - 1) or y in (0, h - 1)
-        return (thin(BLUE[5], 120), True) if edge else thin(BLUE[3], 46)
-
-    def body(s, side, x, y, w, h):
-        if side in ('left', 'right') and y == h - 3 and x % 4 == 1:
-            return BLUE[4], True
-        return shade(DRIFT, 1.7 + {'top': -0.6, 'bottom': 1.8}.get(side, 1.2 * y / h) + s.mottle(x, y) * 0.8)
-
-    def fan(s, side, x, y, w, h):
-        return CLEAR if (x * 3 + y) % 7 == 6 else thin(shade(DRIFT, 3.4 + (x % 3 == 0) + s.mottle(x, y) * 0.5), 215)
-    m.part('body', None, boxes=[(-5, -4, -6, 10, 10, 16, body), (-4, -1, -15, 8, 6, 9, body), (-3, 0, -19, 6, 4, 4, snout), (-5, -8, -16, 10, 8, 11, dome)])
-    m.part('tail', 'body', (0, 1, 10), boxes=[(-3, -4, 0, 6, 7, 8, body)])
-    m.part('fan', 'tail', (0, 0, 8), boxes=[(0, -8, 0, 0, 15, 10, fan)])
-    m.part('sail', 'body', (0, -4, 2), boxes=[(0, -6, 0, 0, 6, 9, fan)])
-    for side in (-1, 1):
-        m.part(f'eye{side}', 'body', (side * 2.5, -1, -10), boxes=[(-1.5, -6, -1.5, 3, 7, 3, tube, 'eye')])
-        m.part(f'oar{side}', 'body', (side * 5, 2, -2), (0, 0, 14 * side if side > 0 else 180 - 14), [(0, 0, 0, 13, 0, 8, fan, 'oar')])
-
-    def pose(t, late=0.0, down=True):
-        look = key(t, (0.24 + late, 0), (0.33 + late, 1), (0.86, 1), (0.97, 0)) if down else 0
-        return {'body': {'y': 1.5 * wave(t, 1, late * 4), 'rx': 9 * look}, 'tail': {'ry': 10 * wave(t, 2, late * 3)},
-                'fan': {'ry': 16 * wave(t, 2, late * 3 + 0.15)}, 'oar1': {'rz': 14 * wave(t, 2, late * 2)}, 'oar-1': {'rz': -14 * wave(t, 2, late * 2)},
-                'eye1': {'rx': 152 * look}, 'eye-1': {'rx': 152 * look}}
-    return m.bake(), pose
-
-
 def tenant():
-    """A Phronima: it ate a Driftbell hollow and lives in the bell."""
+    """Somebody who has moved into a Driftbell. They are far too big for it, so they are folded."""
     m = Mob('tenant', 13)
     bell = (art('entity/driftbell'), art('entity/driftbell_glow'))
     m.part('all')
@@ -199,216 +194,281 @@ def tenant():
     for i in range(4):
         a = i * 90
         m.part(f'hem{i}', 'bell', (-math.sin(a * RAD) * 6, 0, -math.cos(a * RAD) * 6), (0, a, 0), [(-7, 0, 0, 14, 3, 0, (*bell, 0, 41))])
-    m.part('torn', 'bell', (4.2, 0, 4.2), (-10, 225, 0), [(-1.5, 0, 0, 3, 12, 0, (*bell, 48, 0))])
+    pale, dim = skin(SKIN, 4.2), skin(SKIN, 3.4)
 
-    def plate(s, side, x, y, w, h):
-        if side not in ('top', 'bottom') and y % 5 == 4:
-            return BONE[0]
-        return shade(BONE, 2.3 + (y % 5 == 0) * 0.7 + s.mottle(x, y) * 0.5)
+    def ribs(s, side, x, y, w, h):
+        if side == 'back' and abs(x - (w - 1) / 2) < 1:
+            return shade(SKIN, 5 if y % 3 else 2)
+        return shade(SKIN, (2.4 if y % 3 == 2 and side in SIDES else 4.3) + s.mottle(x, y) * 0.5)
 
     def face(s, side, x, y, w, h):
-        if side == 'front' and y > h - 4 and abs(x - (w - 1) / 2) < 1:
-            return PINK[0]
-        return shade(BONE, 2.5 - 0.8 * y / h + s.mottle(x, y) * 0.4)
+        y = h - 1 - y  # the head hangs upside down
+        if side == 'front' and y in (4, 5) and x in (1, 2, w - 3, w - 2):
+            return shade(SKIN, 1.4)
+        if side == 'front' and y == h - 3 and 0 < x < w - 1:
+            return shade(SKIN, 0)
+        return shade(SKIN, 4.4 - 0.7 * abs(y / h - 0.4) + s.mottle(x, y) * 0.5)
 
-    def facets(s, side, x, y, w, h):
-        lit = (x + y) % 2
-        return PINK[(4 if lit else 1) if y < h * 0.7 else 0], bool(lit)
-
-    def limb(s, side, x, y, w, h):
-        along = max(w, h)
-        return shade(BONE, 2.6 - 1.6 * (y if h == along else 0) / along + s.mottle(x, y) * 0.5)
-    m.part('guest', 'all', boxes=[(-4, -14, -3, 8, 14, 6, plate)])
-    m.part('back', 'guest', (0, -14, 1), boxes=[(-3, -11, -2, 6, 11, 4, plate), (-2, -17, 0, 1, 6, 1, limb), (1, -17, 0, 1, 6, 1, limb)])
-    m.part('head', 'guest', (0, 0, -1), boxes=[(-5, 0, -5, 10, 11, 9, face), (-3, 11, -4, 6, 4, 6, face), (-7, 0, -4, 2, 9, 7, facets, 'e'),
-                                              (5, 0, -4, 2, 9, 7, facets, 'e'), (-4, 1, -6, 8, 5, 1, facets)])
+    def eyes(s, side, x, y, w, h):
+        y = h - 1 - y
+        if side != 'front':
+            return CLEAR
+        if y in (4, 5) and x in (1, 2, w - 3, w - 2):
+            return (PINK[5 if x in (2, w - 3) else 3], True) if y == 4 or x in (1, w - 2) else BLACK
+        return BLACK if y in (h - 3, h - 4) and 0 < x < w - 1 and (x + y) % 3 else CLEAR
+    m.part('guest', 'all', boxes=[(-5, -3, -3, 10, 5, 6, dim), (-4, 2, -2, 8, 7, 5, unfinished(ribs, 0.45, up=True)), (-6, 9, -3, 12, 9, 7, ribs)])
+    m.part('head', 'guest', (0, 18, 0), boxes=[(-1.5, -1, -1.5, 3, 5, 3, dim), (-4, 3, -5, 8, 11, 8, face)])
+    m.part('eyes', 'head', (0, 3, -5.1), boxes=[(-4, 0, 0, 8, 11, 0, eyes)])
+    hands, calm, awake = {}, {'guest': {'y': -24, 's': 0.86}, 'head': {'rx': -28}}, {'guest': {'y': -10, 'rx': 8}, 'head': {'rx': -26}}
     for side in (-1, 1):
-        for k in range(4):
-            m.part(f'leg{side}{k}', 'guest', (side * 4, -12 + 3 * k, 0), (0, side * (34 - 23 * k), 0), [(0 if side > 0 else -17, -1, -1, 17, 2, 2, limb, 'thigh')])
-            m.part(f'shin{side}{k}', f'leg{side}{k}', (side * 17, 0, 0), boxes=[(-1, 0, -1, 2, 14, 2, limb, 'shin'), (-0.5, 14, -0.5, 1, 8, 1, limb, 'toe')])
-        m.part(f'claw{side}', 'guest', (side * 4, -2, -4), (0, side * 62, 0), [(0 if side > 0 else -13, -1, -1, 13, 3, 3, limb, 'arm')])
-        m.part(f'hand{side}', f'claw{side}', (side * 13, 0, 0), boxes=[(-3, 0, -1, 6, 9, 3, face, 'hand'), (-3, 9, 0, 2, 8, 1, limb, 'f1'), (1, 9, 0, 2, 6, 1, limb, 'f2')])
+        for what, at, upper, fore, thick in (('arm', (side * 6, 14, 0), 24, 31, 3), ('leg', (side * 4, -1, 2), 27, 36, 4)):
+            n = f'{what}{side}'
+            m.part(n, 'guest', at, boxes=[(-thick / 2, 0, -thick / 2, thick, upper, thick, dim, what)])
+            m.part('low' + n, n, (0, upper, 0), boxes=[(-1.5, -1, -1.5, 3, fore + 1, 3, pale, 'low' + what), (-2, -2, -2, 4, 4, 4, pale, 'knob')])
+            if what == 'arm':
+                hands[side] = hand(m, f'palm{side}', 'low' + n, (0, fore, 0), 1.1, pale, skin(SKIN, 2))
+            else:
+                m.part(f'foot{side}', 'low' + n, (0, fore, 0), boxes=[(-2, -1, -9, 4, 2, 11, pale, 'foot')])
+        for pose_, goals in ((calm, {'arm': ((-side * 9, -22, -8), (side * 9, -5, -11)), 'leg': ((side * 9, -3, 8), (-side * 10, -26, 10))}),
+                             (awake, {'arm': ((side * 22, -10, -13), (side * 33, 17, -21)), 'leg': ((side * 22, -28, 13), (side * 34, 5, 20))})):
+            for what, (bend, end) in goals.items():
+                n, upper, fore = f'{what}{side}', *((24, 31) if what == 'arm' else (27, 36))
+                flip = -1 if pose_ is calm and what == 'arm' else 1
+                pose_.update({k: v for k, v in m.reach([(n, 'rx', 20 if what == 'arm' else -20), (n, 'rz', -120 * side * flip)], [(n, (0, upper, 0), bend, 1)], pose_).items()})
+                pose_.update(m.reach([('low' + n, 'rx', 0), ('low' + n, 'rz', 100 * side * flip)], [('low' + n, (0, fore, 0), end, 1)], pose_))
+        calm.update(m.reach([(f'palm{side}', 'rx', 0), (f'palm{side}', 'rz', 0)], [(f'palm{side}', (0, 9, 0), (side * 2, -2, -9), 1)], calm))
 
     def pose(t):
-        out_ = key(t, (0.3, 0), (0.42, 1), (0.84, 1), (0.98, 0))
-        beat = max(0, wave(t, 3)) * (1 - out_)
-        size = 2.7
-        out = {'bell': {'s': (size * (1.03 - 0.16 * beat), size * (1 + 0.12 * beat), size * (1.03 - 0.16 * beat))},
-               'guest': {'y': -13 + 25 * out_, 's': 0.92}, 'back': {'rx': 168 - 150 * out_}, 'head': {'rx': -20 * out_, 'rz': 9 * out_ * wave(t, 5)}}
+        out_ = key(t, (0.3, 0), (0.44, 1), (0.84, 1), (0.98, 0))
+        beat, size = max(0, wave(t, 3)) * (1 - out_), 2.7
+        out = between(calm, awake, out_)
+        out['bell'] = {'s': (size * (1.03 - 0.16 * beat), size * (1 + 0.12 * beat), size * (1.03 - 0.16 * beat))}
+        out['head']['rz'] = 24 * key(t, (0.5, 0), (0.54, 1), (0.66, 1), (0.7, 0))
+        out['eyes'] = {'s': 1 if out_ > 0.5 else 0}
         for i in range(4):
             out[f'hem{i}'] = {'rx': -30 + 40 * beat + 12 * out_}
         for side in (-1, 1):
-            for k in range(4):
-                lift = -84 + (56 - 6 * k) * out_ + 5 * out_ * wave(t, 6, k * 0.23 + side * 0.1)
-                out[f'leg{side}{k}'] = {'rz': side * lift}
-                out[f'shin{side}{k}'] = {'rz': side * (-lift + 10 - 24 * out_)}
-            out[f'claw{side}'] = {'rz': side * (-80 + 72 * out_), 's': 0.4 + 0.6 * out_}
-            out[f'hand{side}'] = {'rz': side * (80 - 74 * out_ + 14 * out_ * wave(t, 4))}
+            tap = max(0, wave(t, 8)) if side > 0 and 0.46 < t < 0.8 else 0
+            out[f'lowarm{side}']['rx'] += -9 * tap
+            out = joined(out, hands[side](out_, 10 + 8 * out_))
         return out
     return m.bake(), pose
 
 
-# ---- the Lightless ----
+# ---- the Lightless: it copies what you would come to ----
 
-def teeth(down, long, every=4):
-    def paint(s, side, x, y, w, h):
-        at = y if down else h - 1 - y
-        end = h * (1 if (x // every) % 3 == 0 else long + 0.12 * ((x // every * 5) % 3))
-        if at >= end or abs(x % every - (every - 1) / 2) > (every / 2 if at < end * 0.35 else 0.6):
-            return CLEAR
-        return BONE[3 if at > end * 0.5 else 2 if at else 1]
-    return paint
+def false_light():
+    """The rework of the anglerfish. One of the riggers, copied with their lamp. The lamp is the only thing that came out right."""
+    m = Mob('false_light', 14)
+    hide = skin(DARK, 3.2, 0.9)
+    lamp = art('block/umbrite_lamp')[:16]
 
+    def shell(s, side, x, y, w, h):
+        """Half a chest: ribs under the hide, raw inside."""
+        if y % 6 in (4, 5) and side in SIDES:
+            return shade(DARK, 1.6 + s.mottle(x, y) * 0.4)
+        return shade(DARK, 3.6 + (y % 6 == 0) + s.mottle(x + w, y) * 0.6)
 
-def afterglow():
-    """A stoplight loosejaw: black, with a red lamp under each eye that nothing else down there can see."""
-    m = Mob('afterglow', 14)
+    def raw(s, side, x, y, w, h):
+        return shade(PINK, 0.4 + (y % 6 == 1) * 0.8 + s.mottle(x + w, y) * 0.7)
 
-    def hide(s, side, x, y, w, h):
-        if side in ('left', 'right') and y == h - 4 and x % 6 == 2:
-            return DARK[5]
-        edge = side == 'top' and x in (0, w - 1)
-        return shade(DARK, (1.5 if edge else 0.5) + s.mottle(x + w, y + h) * 0.7 + (0.7 if side == 'top' else 0))
+    def ribs(left):
+        """The ribs' ends are its teeth. Those of one half stand between those of the other."""
+        def paint(s, side, x, y, w, h):
+            if side not in ('front', 'back'):
+                return CLEAR
+            reach = x if (side == 'front') == left else w - 1 - x
+            row = (y + (0 if left else 3)) % 6
+            if row > 2 or row != 1 and reach > w * 0.5:
+                return CLEAR
+            return BONE[3 if reach > w * 0.6 else 2 if reach > 1 else 1]
+        return paint
 
-    def eye(s, side, x, y, w, h):
-        far = math.hypot(x - (w - 1) / 2, y - (h - 1) / 2)
-        if side not in ('left', 'right') or far > 2.9:
-            return DARK[1]
-        return (5, 4, 10, 255) if far < 1.5 else BONE[1]
+    def hood(s, side, x, y, w, h):
+        if side == 'front' and y in (5, 6) and x in (2, 3, w - 4, w - 3):
+            return shade(DARK, 1)
+        return shade(DARK, 3.9 - 0.9 * y / h + s.mottle(x, y) * 0.5)
 
-    def lamp(s, side, x, y, w, h):
-        return RED[4 if 1 < x < w - 2 and 0 < y < h - 1 else 3], True
-
-    def fin(s, side, x, y, w, h):
-        return CLEAR if (x * 5 + y * 3) % 11 == 0 else DARK[3] if x % 4 == 1 else thin(DARK[1], 235)
-
-    def beam(s, side, x, y, w, h):
-        flat = side in ('top', 'bottom')
-        far, across = (1 - y / h, abs(x - (w - 1) / 2) / (w / 2)) if flat else ((x if side == 'right' else w - 1 - x) / w, abs(y - (h - 1) / 2) / (h / 2))
-        far = 1 - far if side in ('right', 'left') else far
-        return CLEAR if across > 0.12 + 0.88 * far else (thin(RED[3], 105 * (1 - far) + 14), True)
-    red = lambda s, side, x, y, w, h: shade(RED, 2 + s.mottle(x, y))
-    m.part('body', None, boxes=[(-6, -8, 0, 12, 15, 20, hide)])
-    m.part('b1', 'body', (0, 0, 20), boxes=[(-5, -7, 0, 10, 13, 20, hide)])
-    m.part('b2', 'b1', (0, 0, 20), boxes=[(-3, -5, 0, 6, 9, 20, hide), (0, -13, 4, 0, 8, 15, fin), (0, 4, 4, 0, 8, 15, fin)])
-    m.part('b3', 'b2', (0, 0, 20), boxes=[(-1, -3, 0, 2, 5, 9, hide), (0, -9, 7, 0, 17, 13, fin)])
-    m.part('head', 'body', (0, -3, 0), boxes=[(-6, -6, -17, 12, 9, 17, hide), (-5.5, 3, -16.5, 11, 8, 0, teeth(True, 0.4)), (-5.5, 3, -16.5, 0, 6, 15, teeth(True, 0.5), 'gum'),
-                                              (5.5, 3, -16.5, 0, 6, 15, teeth(True, 0.5), 'gum'), (-7, -5, -12, 1, 6, 6, eye, 'eye'), (6, -5, -12, 1, 6, 6, eye, 'eye'),
-                                              (-7, 1, -14, 1, 3, 8, lamp, 'lamp'), (6, 1, -14, 1, 3, 8, lamp, 'lamp')])
-    m.part('jaw', 'body', (0, 4, -1), boxes=[(-6, -1, -27, 2, 2, 27, hide, 'bone'), (4, -1, -27, 2, 2, 27, hide, 'bone'), (-6, -1, -29, 12, 3, 2, hide), (-5.5, -14, -28, 11, 13, 0, teeth(False, 0.35, 3)),
-                                             (-5.5, -7, -27, 0, 6, 22, teeth(False, 0.4), 'low'), (5.5, -7, -27, 0, 6, 22, teeth(False, 0.4), 'low')])
-    m.part('strand', 'jaw', (0, 0, -27), boxes=[(-1, -0.5, 0, 2, 1, 27, red)])
-    m.part('barbel', 'jaw', (0, 2, -27), boxes=[(-0.5, 0, 0, 1, 22, 1, hide), (-1, 22, -0.5, 2, 3, 2, glow(UMBRITE, 5))])
+    def collar(s, side, x, y, w, h):
+        return shade(COPPER, 1.2 + (y == 0) + s.mottle(x, y) * 0.8)
+    m.part('body', None, boxes=[(-4, -22, 6, 8, 46, 5, hide), (-7, 18, -3, 14, 12, 10, unfinished(hide, 0.55)), (-8, -24, -5, 16, 4, 13, collar), (-13, -20, 7, 26, 5, 4, hide)])
+    m.part('heart', 'body', (0, -2, 0), boxes=[(-4, -5, -4, 8, 10, 8, glow(PINK, 2.4, 1)), (-1, -20, -1, 2, 15, 2, glow(PINK, 1))])
     for side in (-1, 1):
-        m.part(f'beam{side}', 'head', (side * 6.6, 2.5, -14), (4, -4 * side, 0), [(-20, 0, -110, 40, 0, 110, beam, 'flat'), (0, -20, -110, 0, 40, 110, beam, 'tall')])
+        x = 0 if side > 0 else -13
+        m.part(f'half{side}', 'body', (0, 0, 8), boxes=[(x, -20, -18, 13, 38, 2, shell, f'front{side}'), (11 if side > 0 else -13, -20, -16, 2, 38, 16, shell, f'side{side}'),
+                                                        (x, -20, -16, 11 if side > 0 else 13, 2, 14, hide, f'lid{side}'), (0.4 if side > 0 else -11, -18, -15.8, 11, 36, 0, raw, f'raw{side}'),
+                                                        (10.8 if side > 0 else -10.8, -18, -16, 0, 36, 14, raw, f'cheek{side}')])
+        m.part(f'ribs{side}', f'half{side}', (0, 0, -15), boxes=[(-9 if side > 0 else 0, -18, 0, 9, 36, 0, ribs(side < 0), f'ribs{side}')])
+    m.part('head', 'body', (0, -24, -1), boxes=[(-2, -4, -2, 4, 5, 4, hide), (-5, -15, -7, 10, 12, 10, hood)])
+    for side in (-1, 1):
+        m.part(f'leg{side}', 'body', (side * 4, 28, 2), boxes=[(-2, 0, -2, 4, 26, 4, hide, 'thigh')])
+        m.part(f'shin{side}', f'leg{side}', (0, 26, 0), boxes=[(-1.5, 0, -1.5, 3, 26, 3, unfinished(hide, 0.5), 'shin'), (-4, 22, 0, 8, 22, 0, threads(UMBRITE), 'thread')])
+        m.part(f'arm{side}', 'body', (side * 12, -17, 5), boxes=[(-2, 0, -2, 4, 26, 4, hide, 'arm')])
+        m.part(f'fore{side}', f'arm{side}', (0, 26, 0), boxes=[(-1.5, -1, -1.5, 3, 27, 3, hide, 'fore')])
+    hands = {side: hand(m, f'palm{side}', f'fore{side}', (0, 26, 0), 1.5, skin(DARK, 4.6), skin(BONE, 1.4)) for side in (-1, 1)}
+    # the third arm grows out of its back and holds the lamp in front of it
+    m.part('rod', 'body', (3, -18, 9), boxes=[(-2.5, 0, -2.5, 5, 36, 5, hide)])
+    m.part('bow', 'rod', (0, 36, 0), boxes=[(-3, -3, -3, 6, 6, 6, hide), (-2, 0, -2, 4, 34, 4, hide)])
+    m.part('end', 'bow', (0, 34, 0), boxes=[(-2.5, -2.5, -2.5, 5, 5, 5, hide), (-1.5, 0, -1.5, 3, 26, 3, hide)])
+    holds = hand(m, 'grip', 'end', (0, 26, 0), 1.5, skin(DARK, 4.6), skin(BONE, 1.4))
+    m.part('line', 'end', (0, 33, 0), boxes=[(-0.5, 0, -0.5, 1, 14, 1, lambda s, side, x, y, w, h: shade(BONE, (y // 2) % 2)), (-1.5, 0, 0, 3, 14, 0, lambda s, side, x, y, w, h: shade(BONE, 1) if (x + y) % 2 else CLEAR)])
+    m.part('lit', 'line', (0, 14, 0), boxes=[(-8, 0, -8, 16, 16, 16, lambda s, side, x, y, w, h: (lamp[y][x], True))])
+    m.part('out', 'line', (0, 14, 0), boxes=[(-8, 0, -8, 16, 16, 16, lambda s, side, x, y, w, h: tuple(round(c * 0.16) for c in lamp[y][x][:3]) + (255,))])
+    # the arm with the lamp: up behind the head, over it, down in front; and out of the way once it bites
+    calm, awake = {}, {}
+    for pose_, one, two, three in ((calm, (6, -53, 14), (4, -62, -19), (0, -44, -38)), (awake, (12, -52, 17), (22, -76, -7), (30, -64, -30))):
+        pose_.update(m.reach([('rod', 'rx', 170), ('rod', 'rz', 0)], [('rod', (0, 36, 0), one, 1)], pose_))
+        pose_.update(m.reach([('bow', 'rx', 100), ('bow', 'rz', 0)], [('bow', (0, 34, 0), two, 1)], pose_))
+        pose_.update(m.reach([('end', 'rx', 50), ('end', 'rz', 0)], [('end', (0, 26, 0), three, 1)], pose_))
+        pose_.update(m.reach([('line', 'rx', -300), ('line', 'rz', 0)], [('line', (0, 30, 0), tuple(a + b for a, b in zip(m.where('line', (0, 0, 0), pose_), (0, 30, 0))), 1)], pose_))
+    for side in (-1, 1):
+        for pose_, bend, end in ((calm, (side * 21, 4, -8), (side * 5, -4, -13)), (awake, (side * 36, -9, 10), (side * 20, 4, -7))):
+            pose_.update(m.reach([(f'arm{side}', 'rx', 20), (f'arm{side}', 'rz', -30 * side)], [(f'arm{side}', (0, 26, 0), bend, 1)], pose_))
+            pose_.update(m.reach([(f'fore{side}', 'rx', 10), (f'fore{side}', 'rz', 60 * side)], [(f'fore{side}', (0, 26, 0), end, 1)], pose_))
 
     def pose(t):
-        on = 1 if 0.18 < t < 0.94 else 0
-        drop = key(t, (0.42, 0), (0.55, 1), (0.6, 1), (0.66, 1.25), (0.72, 0.1), (0.8, 0))
-        thrust = key(t, (0.56, 0), (0.63, 1), (0.72, 0))
-        return {'body': {'y': 1.2 * wave(t), 'ry': 2 * wave(t, 1)}, 'b1': {'ry': 8 * wave(t, 1, 0.12)}, 'b2': {'ry': 13 * wave(t, 1, 0.24)}, 'b3': {'ry': 18 * wave(t, 1, 0.36)},
-                'head': {'rx': -30 * min(1, drop)}, 'jaw': {'rx': 4 + 62 * drop, 'z': -15 * thrust}, 'barbel': {'rx': -20 - 40 * drop + 8 * wave(t, 2)},
-                'beam1': {'s': on}, 'beam-1': {'s': on}}
+        lit = t < 0.3 or 0.33 < t < 0.35 or t > 0.52
+        gape = key(t, (0.44, 0), (0.54, 1), (0.74, 1), (0.78, 0.15), (0.84, 0.9), (0.98, 0))
+        beat = max(0, wave(t, 6)) ** 2
+        out = between(calm, awake, key(t, (0.4, 0), (0.54, 1), (0.84, 1), (0.99, 0)))
+        out = joined(out, {'body': {'y': 1.4 * wave(t)}, 'heart': {'s': 0.86 + 0.26 * beat}, 'head': {'rx': 24 - 58 * gape, 'rz': 7 + 5 * wave(t)},
+                           'lit': {'s': 1 if lit else 0}, 'out': {'s': 0 if lit else 1}}, holds(0.1, 32))
+        out['line']['rz'] = out['line'].get('rz', 0) + 5 * wave(t, 1, 0.1)
+        for side in (-1, 1):
+            out[f'half{side}'] = {'ry': -side * (72 * gape + 1.5 * beat)}
+            out[f'ribs{side}'] = {'ry': side * 38 * gape}
+            out[f'leg{side}'] = {'rx': 9 + 6 * wave(t, 1, 0.1 * side), 'rz': -side * 3}
+            out[f'shin{side}'] = {'rx': 13 + 9 * wave(t, 1, 0.2 + 0.1 * side)}
+            out = joined(out, hands[side](0.25 + 0.5 * gape, 14 + 26 * gape))
+        return out
     return m.bake(), pose
 
 
-FACES = {  # what it has eaten: 8x8, p pale, d dark, b brown, g green-grey, n nose, m mouth, w white
-    'none': ['pppppppp', 'pppppppp', 'pppppppp', 'pppppppp', 'pppppppp', 'pppddppp', 'pppppppp', 'pppppppp'],
-    'cow': ['bbwwwwbb', 'bbbwwbbb', 'bbbwwbbb', 'bddwwddb', 'bbbwwbbb', 'bbnnnnbb', 'bndnndnb', 'bbnnnnbb'],
-    'ender': ['kkkkkkkk', 'kkkkkkkk', 'kkkkkkkk', 'kkkkkkkk', 'dddkkddd', 'kkkkkkkk', 'kkkkkkkk', 'kkkkkkkk'],
-    'villager': ['ssssssss', 'ssssssss', 'sbbbbbbs', 'sddssdds', 'sssnnsss', 'sssnnsss', 'ssmnnmss', 'sssnnsss'],
-    'player': ['hhhhhhhh', 'hhhhhhhh', 'hsssssssh'[:8], 'ssssssss', 'sddssdds', 'sssnnsss', 'ssmmmmss', 'ssssssss']}
-TONES = {'p': 0xB9B3C9, 'd': 0x2B2338, 'b': 0x5B4550, 'w': 0xBDB6C2, 'n': 0x9A7584, 'k': 0x17131F, 's': 0xA98C93, 'm': 0x6B4658, 'h': 0x3B2C38}
-MEALS = ['none', 'none', 'cow', 'none', 'ender', 'none', 'villager', 'cow', 'none', 'villager', 'none', 'ender', 'player']
+# head (box, its corner in the texture), more on the head, torso, limbs (box, corner, how many), eyes (rows, columns), one of the game's textures
+BODIES = {'cow': (((8, 8, 6), (0, 0)), (), ((12, 18, 10), (18, 4)), ((4, 12, 4), (0, 16), 4), ((3,), (0, 1, 6, 7)), 'cow/cow_temperate'),
+          'pig': (((8, 8, 8), (0, 0)), ((-2, 4, -1, 4, 3, 1, 16, 16),), ((10, 16, 8), (28, 8)), ((4, 6, 4), (0, 16), 4), ((3,), (0, 1, 6, 7)), 'pig/pig_temperate'),
+          'sheep': (((6, 6, 8), (0, 0)), (), ((8, 16, 6), (28, 8)), ((4, 12, 4), (0, 16), 4), ((2,), (0, 1, 4, 5)), 'sheep/sheep'),
+          'villager': (((8, 10, 8), (0, 0)), ((-1, 7, -2, 2, 4, 2, 24, 0),), ((8, 12, 6), (16, 20)), ((4, 8, 4), (44, 22), 2), ((6,), (1, 2, 5, 6)), 'villager/villager'),
+          'enderman': (((8, 8, 8), (0, 0)), (), ((8, 12, 4), (32, 16)), ((2, 30, 2), (56, 0), 2), ((4,), (0, 1, 2, 5, 6, 7)), 'enderman/enderman'),
+          'player': (((8, 8, 8), (0, 0)), (), ((8, 12, 4), (16, 16)), ((4, 12, 4), (40, 16), 2), ((4,), (1, 2, 5, 6)), 'player/wide/steve')}
+FELL = ('enderman', 'villager', 'cow', 'sheep', 'villager', 'pig', 'cow', 'enderman', 'villager', 'player')
 
 
 def tally():
-    """A siphonophore: a chain of bodies, one longer for everything it has eaten. The newest hangs at the end."""
+    """What fell, grown into each other: one body longer for each. The newest hangs at the end."""
     m = Mob('tally', 15)
 
-    def bead(kind):
-        rows = [[ramp(TONES[c])[0] for c in row] for row in FACES[kind]]
+    def copied(kind):
+        """The game's own texture, washed out, and Unstable Matter where the copy is not finished."""
+        rows, lit = game('entity/' + BODIES[kind][-1]), []
+        grain = Mob(kind, 40 + len(kind))
+        grain.shelf = [0, 0, 0]
+        s = grain.bake().sheet
+        for y, row in enumerate(rows):
+            lit.append([CLEAR] * len(row))
+            for x, px in enumerate(row):
+                if s.mottle(x // 2, y // 2 + 70) > 0.52:
+                    colour = unstable(s, 'front', x, y, 64, 64)
+                    row[x] = colour[0] if len(colour) == 2 else colour
+                    if len(colour) == 2:
+                        lit[y][x] = colour[0]
+                    continue
+                grey = sum(px[:3]) / 3 if px[3] else 14
+                row[x] = tuple(round((c * 0.4 + grey * 0.6 if px[3] else 14) * 0.78 + v * 0.14) for c, v in zip(px[:3], (150, 120, 210))) + (255,)
+        return rows, lit
+    made = {kind: copied(kind) for kind in BODIES}
 
+    def stare(rows, columns):
         def paint(s, side, x, y, w, h):
-            px = rows[y][x] if side == 'front' else rows[min(y, 2)][x] if kind != 'player' or y < 5 else ramp(TONES['s'])[0]
-            grey = 1 + s.mottle(x, y) * 0.1
-            return tuple(max(0, min(255, round(c * grey))) for c in px[:3]) + (255,)
+            if side == 'front' and y in rows and x in columns:
+                return PINK[5 if x in (columns[1], columns[-2]) else 3], True
+            return CLEAR
         return paint
 
-    def stare(s, side, x, y, w, h):
-        return (PINK[5], True) if y in (3, 4) and x in (1, 2, 5, 6) and side == 'front' else (6, 4, 12, 255) if y in (6, 7) and 1 < x < 6 and side == 'front' else CLEAR
-    core = lambda s, side, x, y, w, h: (PINK[3 if y % 4 else 5], True)
-    m.part('float', None, boxes=[(-9, -12, -9, 18, 12, 18, jelly(3, 120)), (-6, -19, -6, 12, 7, 12, jelly(4, 130)), (-2, -15, -2, 4, 15, 4, glow(PINK, 3))])
-    above = 'float'
-    for i, kind in enumerate(MEALS):
-        m.part(f's{i}', above, (0, 0 if i == 0 else 20, 0), boxes=[(-1, 0, -1, 2, 20, 2, core, 'core')])
-        m.part(f'h{i}', f's{i}', (0, 9, 0), boxes=[(-4, -4, -4, 8, 8, 8, bead(kind), kind), (-6, -6, -6, 12, 11, 12, jelly(3, 52), 'coat')])
-        m.part(f'e{i}', f'h{i}', (0, 0, -4.15), boxes=[(-4, -4, 0, 8, 8, 0, stare, 'stare')])
-        for side in (-1, 1):
-            m.part(f'c{i}{side}', f's{i}', (side * 5, 13, 0), (0, 24 * side + 13 * i, -26 * side), [(0 if side > 0 else -22, 0, 0, 22, 44, 0, strands(FLESH, 3, UMBRITE, 0.45), 'curtain')])
-        above = f's{i}'
+    def links(s, side, x, y, w, h):
+        return shade(DARK, 3.6 + (y % 12 in (0, 1)) * 1.4 - (y % 12 > 9) * 1.6 + s.mottle(x, y)) if y > 5 or (x * 5 + y) % 4 else CLEAR
+    m.part('chain', None, boxes=[(-4, -52, -4, 8, 54, 8, links)])
+    above, at, turned = 'chain', (0, 0, 0), {}
+    for i, kind in enumerate(FELL):
+        (size, uv), more, (torso, body_uv), (limb, limb_uv, count), (rows, columns), _ = BODIES[kind]
+        tex, (w, h, d) = made[kind], torso
+        m.part(f's{i}', above, at, (0, (0, 24, -18, 30, -26, 12, -34, 20, -12, 6)[i], 0), [(-w / 2, 0, -d / 2, w, h, d, (*tex, *body_uv)), (-3.5, -4, -3, 7, 7, 6, unstable, 'knot')])
+        hw, hh, hd = size
+        m.part(f'h{i}', f's{i}', (0, h * 0.42, 0), boxes=[(-hw / 2, -hh / 2, -d / 2 - hd + 2, hw, hh, hd, (*tex, *uv))]
+               + [(x, y - hh / 2, z - d / 2 - hd + 2, bw, bh, bd, (*tex, u, v)) for x, y, z, bw, bh, bd, u, v in more])
+        m.part(f'e{i}', f'h{i}', (0, -hh / 2, -d / 2 - hd + 1.9), boxes=[(-hw / 2, 0, 0, hw, hh, 0, stare(rows, columns), kind)])
+        turned[i] = (150, -128, 172, -146, 120, -165, 138, -115, 158, -140)[i]
+        for k in range(count):
+            side, lw, ll, ld = -1 if k % 2 else 1, *limb
+            m.part(f'l{i}{k}', f's{i}', (side * (w / 2 - 0.5), 3 if k < 2 else h - 4, 0), boxes=[(-lw / 2, 0, -ld / 2, lw, ll, ld, (*tex, *limb_uv))])
+        above, at = f's{i}', (0, h + 1, 0)
 
     def pose(t):
         out = {}
-        for i in range(len(MEALS)):
-            out[f's{i}'] = {'rz': 5.5 * wave(t, 1, i * 0.085), 'rx': 4 * wave(t, 1, i * 0.085 + 0.25)}
-            turn = key(t, (0.14 + i * 0.032, 0), (0.2 + i * 0.032, 1), (0.9, 1), (0.99, 0))
-            out[f'h{i}'] = {'ry': (70 + 47 * i % 200 - 60) * (1 - turn) * (1 if i % 2 else -1) + 6 * wave(t, 1, i * 0.1)}
+        for i, kind in enumerate(FELL):
+            out[f's{i}'] = {'rz': 3.4 * wave(t, 1, i * 0.085), 'rx': 2.4 * wave(t, 1, i * 0.085 + 0.25)}
+            turn = key(t, (0.16 + i * 0.036, 0), (0.2 + i * 0.036, 1), (0.9, 1), (0.99, 0))
+            out[f'h{i}'] = {'ry': turned[i] * (1 - turn) - (0, 24, 6, 36, 10, 22, -12, 8, -4, 2)[i] * turn, 'rz': (0, 12, -9, 16, -14, 8, -11, 5, -17, 21)[i]}
             out[f'e{i}'] = {'s': 1 if turn > 0.6 else 0}
-            for side in (-1, 1):
-                out[f'c{i}{side}'] = {'rz': 9 * wave(t, 1, i * 0.09 + side * 0.1), 'rx': 6 * wave(t, 1, i * 0.09)}
+            for k in range(BODIES[kind][3][2]):
+                side, low = -1 if k % 2 else 1, k > 1
+                if kind == 'enderman':  # the first holds on to the chain, the other holds the next body
+                    lift = 171 if i == 0 else 14
+                else:
+                    lift = (96 if low else 52) + (i * 29 + k * 17) % 34
+                out[f'l{i}{k}'] = {'rz': -side * (lift + 8 * turn + 4 * wave(t, 2, i * 0.13 + k * 0.3)), 'rx': ((i * 37 + k * 53) % 60 - 30) * (0.3 if kind == 'enderman' else 1)}
         return out
     return m.bake(), pose
 
 
 def landing():
-    """A gulper eel that hangs mouth up. Its mouth looks like the one thing the void does not have: a floor."""
+    """A hand as big as a house, held out flat. There are no floors in the void."""
     m = Mob('landing', 16, 1024)
-    stone, bricks = art('block/dark_driftstone')[:16], art('block/dark_driftstone_bricks')[:16]
+    stone, bricks, lamp = art('block/dark_driftstone')[:16], art('block/dark_driftstone_bricks')[:16], art('block/umbrite_lamp')[:16]
+    flesh = skin(SKIN, 2.6, 0.9)
 
-    def floor(s, side, x, y, w, h):
-        if side == 'top':
-            return bricks[y % 16][x % 16]
-        return shade(DARK, 1 + s.mottle(x, y))
+    def palm(s, side, x, y, w, h):
+        if side != 'top':
+            return flesh(s, side, x, y, w, h) if side == 'bottom' or y > 3 + s.mottle(x // 3, 1) * 2 else stone[y % 16][x % 16]
+        for at, bend in ((0.30, 0.10), (0.46, -0.08), (0.62, 0.22)):  # the lines of a hand
+            if abs(y / h - at - bend * math.sin(x / w * 2.6) + 0.05) < 0.011:
+                return DARK[0]
+        return (bricks if s.mottle(x // 10, y // 10) > -0.25 else stone)[y % 16][x % 16]
 
-    def lip(s, side, x, y, w, h):
-        if side == 'top':
-            if (x * 7 + y * 3 + int(s.mottle(x // 3, y // 3) * 6)) % 61 == 0:
-                return PINK[1], True
-            return (stone if s.mottle(x // 8, y // 8) > -0.2 else bricks)[y % 16][x % 16]
-        if side == 'bottom':
-            return shade(PINK, 0.1 + s.mottle(x, y) * 0.5) if (x // 5) % 3 == 0 else shade(DARK, 1.4 + s.mottle(x, y))
-        return shade(DARK, 1.2 + s.mottle(x, y))
+    def finger(nail):
+        def paint(s, side, x, y, w, h):
+            if side == 'top':
+                return DARK[0] if y in (0, h - 1) else (stone if s.mottle(x // 8, y // 8) > 0 else bricks)[y % 16][x % 16]
+            if nail and side == 'bottom' and y > h * 0.5 and 2 < x < w - 3 or nail and side == 'front' and 2 < x < w - 3 and y > h * 0.35:
+                return shade(BONE, 1.4 + (x % 5 == 0) * 0.5 + s.mottle(x, y) * 0.4)
+            return shade(SKIN, 1) if side in ('left', 'right') and x in (0, 1, w - 1) else flesh(s, side, x, y, w, h)
+        return paint
+    m.part('palm', None, boxes=[(-52, 0, -56, 104, 22, 112, palm)])
+    m.part('lamp', 'palm', (-34, 0, 34), boxes=[(-2, -18, -2, 4, 18, 4, tiled('block/mooring_iron')), (-8, -34, -8, 16, 16, 16, lambda s, side, x, y, w, h: (lamp[y][x], True))])
+    m.part('wrist', 'palm', (0, 11, 52), boxes=[(-35, -11, 0, 70, 24, 40, flesh)])
+    m.part('arm', 'wrist', (0, 0, 36), boxes=[(-29, -12, 0, 58, 26, 120, lambda s, side, x, y, w, h: arm(s, side, x, y, w, h))])
+    m.part('ends', 'arm', (0, 0, 118), (90, 0, 0), [(-28, 0, 0, 56, 70, 0, threads(APRICOT, 5)), (0, 0, -12, 0, 60, 24, threads(APRICOT, 5))])
 
-    def sac(s, side, x, y, w, h):
-        if side not in ('top', 'bottom') and (x + round(3 * math.sin(y * 0.2))) % 19 == 0:
-            return PINK[1 if y % 5 else 2], True
-        return shade(DARK, 2 - 1.3 * y / h + s.mottle(x + w, y) * 0.7)
-
-    def post(s, side, x, y, w, h):
-        return shade(BONE, 0.8 + 2 * (1 - y / h) + s.mottle(x, y) * 0.6)
-    lamp = art('block/umbrite_lamp')[:16]
-    m.part('all')
-    for i in range(4):
-        m.part(f'floor{i}', 'all', (0, i * 0.05, 0), (0, i * 45, 0), [(-88, 0, -36, 176, 8, 73, floor, 'floor')])
-    m.part('lamp', 'all', (-52, 0, -34), boxes=[(-2, -20, -2, 4, 20, 4, post), (-8, -36, -8, 16, 16, 16, lambda s, side, x, y, w, h: (lamp[y][x], True))])
-    m.part('sac', 'all', (0, 8, 0), boxes=[(-62, 0, -62, 124, 46, 124, sac), (-40, 46, -40, 80, 40, 80, sac), (-20, 86, -20, 40, 44, 40, sac)])
-    m.part('tail', 'sac', (0, 130, 0), boxes=[(-9, 0, -9, 18, 60, 18, sac)])
-    m.part('tip', 'tail', (0, 60, 0), boxes=[(-4, 0, -4, 8, 56, 8, sac), (-5, 56, -5, 10, 10, 10, glow(PINK, 4))])
-    for i in range(8):
-        a = i * 45
-        m.part(f'p{i}', 'all', (-math.sin(a * RAD) * 88, 0.2 + i % 2 * 0.1, -math.cos(a * RAD) * 88), (0, a, 0), [(-36, 0, -60, 72, 7, 60, lip, 'lip')])
-        m.part(f'q{i}', f'p{i}', (0, 0, -60), boxes=[(-27, 0, -56, 54, 6, 56, lip, 'lip2')]
-               + [(-26 + 12 * k, -22 + (k * 5 % 3) * 4, -55, 4, 22 - (k * 5 % 3) * 4, 4, post, f'post{k * 5 % 3}') for k in range(5)])
+    def arm(s, side, x, y, w, h):
+        far = {'top': 1 - y / h, 'bottom': 1 - y / h, 'left': x / w, 'right': 1 - x / w, 'front': 0, 'back': 1}[side]
+        return (unstable if far + s.mottle(x // 2, y // 2) * 0.16 > 0.55 else flesh)(s, side, x, y, w, h)
+    for i, (x, bones) in enumerate(((-39, (38, 28, 24)), (-13, (48, 38, 30)), (13, (52, 40, 30)), (39, (46, 34, 28)))):
+        above, at = 'palm', (x, 1, -56 + (6 if i in (0, 3) else 0))
+        for k, long in enumerate(bones):
+            w, h = 24 - 2 * k, 18 - 2 * k
+            above = m.part(f'f{i}{k}', above, at, (0, (5, 1.5, -1.5, -6)[i] if k == 0 else 0, 0), [(-w / 2, -1 + 0.02 * k, -long, w, h, long, finger(k == 2))])
+            at = (0, 0, -long)
+    m.part('thumb0', 'palm', (44, 3, 26), (0, -52, 0), [(-13, -1, -46, 26, 19, 46, finger(False))])
+    m.part('thumb1', 'thumb0', (0, 0, -46), boxes=[(-12, -0.9, -40, 24, 17, 40, finger(True))])
 
     def pose(t):
         shut = key(t, (0.34, 0), (0.62, 1), (0.88, 1), (0.99, 0))
-        out = {'sac': {'s': (1 + 0.05 * shut, 1 + 0.03 * wave(t), 1 + 0.05 * shut)}, 'tail': {'rx': 10 * wave(t), 'rz': 8 * wave(t, 1, 0.25)}, 'tip': {'rx': 16 * wave(t, 1, 0.2)}}
-        for i in range(8):
-            late = min(1, max(0, shut * 1.12 - (i * 3 % 8) * 0.015))
-            out[f'p{i}'] = {'rx': -86 * late}
-            out[f'q{i}'] = {'rx': -70 * late}
-        return out
+        out = {'palm': {'y': 1.5 * wave(t)}, 'wrist': {'rx': -28 - 4 * shut}, 'arm': {'rx': -46 + 3 * wave(t)}, 'ends': {'rx': 12 * wave(t, 1, 0.2)}}
+        for i in range(4):
+            late = min(1, max(0, shut * 1.15 - (3 - i) * 0.05))
+            for k, bend in enumerate((-84, -72, -34)):
+                out[f'f{i}{k}'] = {'rx': bend * late}
+        return {**out, 'thumb0': {'rx': -74 * shut, 'ry': 12 * shut}, 'thumb1': {'rx': -62 * shut}}
     return m.bake(), pose
 
 
@@ -420,59 +480,59 @@ def gondola():
     return m.bake()
 
 
-# ---- the Event Horizon ----
+# ---- the Event Horizon: those it was all copied from ----
+
+SHAPE = (((12, 0),), ((16, 0),), ((16, 0),), ((12, 0),), ((6, 0),), ((38, 0),), ((30, 0), (7, -21.5), (7, 21.5)), ((28, 0), (6, -22), (6, 22)), ((24, 0), (6, -23), (6, 23)),
+         ((20, 0), (6, -23), (6, 23)), ((22, 0), (6, -24), (6, 24)), ((10, -7), (10, 7), (6, -24), (6, 24)), ((9, -7), (9, 7), (6, -25), (6, 25)), ((9, -7), (9, 7), (9, -25), (9, 25)),
+         ((8, -7), (8, 7), (2, -28), (2, -24.5), (2, -21), (2, 28), (2, 24.5), (2, 21)), ((8, -7), (8, 7), (2, -28), (2, -24.5), (2, 28), (2, 24.5)), ((7, -7), (7, 7)), ((7, -7), (7, 7)),
+         ((6, -7), (6, 7)), ((6, -7), (6, 7)), ((9, -8), (9, 8)))
+
 
 def vacancy():
-    """A sea angel that is not there: the shape of one, cut out of the sky."""
+    """What is missing since somebody was copied: a hole in the sky. In pieces it looks like a crack, until they slide into place."""
     m = Mob('vacancy', 17)
 
-    def hole(edge, every=0):
+    def hole(first=False, last=False, small=False):
         def paint(s, side, x, y, w, h):
-            if (x in (0, w - 1) or y in (0, h - 1)) and (x + y * 3 + w) % 9 > 1:
-                return (*edge[(x + y) // 5 % len(edge)][:3], 255), True
-            n = (x * 73 + y * 151 + w * 31 + h * 17) % 97
-            return (MINT[5] if n == 0 else BLUE[4] if n == 40 else HOLE), True
+            edge = x in (0, w - 1) and side in SIDES or first and (y == 0 or side == 'top') or last and (y == h - 1 or side == 'bottom') or small and (y in (0, h - 1))
+            if edge and (x * 5 + y * 3 + w) % 11 > 0:
+                west = (x == 0) == (side != 'back')
+                return (BLUE[4] if west else PINK[3] if y % 5 else MINT[4]), True
+            n = (x * 73 + y * 151 + w * 31 + h * 17) % 113
+            return (MINT[5] if n == 0 else BLUE[4] if n == 40 else PINK[4] if n == 77 else HOLE), True
         return paint
-
-    def wing(s, side, x, y, w, h):
-        far = x / w if side == 'front' else 1 - x / w
-        top, low = h * 0.5 * far ** 1.6 * 0.7, h - h * 0.42 * far ** 1.4
-        if not top <= y <= low:
-            return CLEAR
-        if y < top + 1 or y > low - 1 or far > 1 - 1.5 / w:
-            return (PINK[3] if int(far * 12) % 3 == 0 else BLUE[4] if int(far * 12) % 3 == 1 else MINT[4]), True
-        return (MINT[5] if (x * 73 + y * 151) % 131 == 0 else HOLE), True
-    rim = (BLUE[4], BLUE[4], PINK[3], MINT[4])
-    m.part('body', None, boxes=[(-7, -10, -6, 14, 28, 12, hole(rim)), (-5, 18, -4, 10, 24, 8, hole(rim)), (-3, 42, -2, 6, 18, 4, hole(rim)), (-1, 60, -1, 2, 14, 2, hole(rim))])
-    m.part('neck', 'body', (0, -10, 0), boxes=[(-5, -5, -4, 10, 5, 8, hole(rim)), (-6, -17, -6, 12, 12, 12, hole(rim))])
-    for i in range(6):
-        a = i * 60 + 30
-        m.part(f'c{i}', 'neck', (-math.sin(a * RAD) * 4, -17, -math.cos(a * RAD) * 4), (0, a, 0), [(-2, -13, -2, 4, 13, 4, hole((PINK[3], PINK[4])), 'cone')])
-        m.part(f'd{i}', f'c{i}', (0, -13, 0), boxes=[(-1, -15, -1, 2, 15, 2, hole((PINK[4], PINK[5])), 'tip')])
-    for side in (0, 1):
-        m.part(f'w{side}', 'body', (7 if side == 0 else -7, -4, 0), (0, 180 * side, 0), [(0, -14, 0, 44, 32, 0, wing, 'wing')])
-    for k, what in enumerate(('tidestone', 'plumbwood_planks', 'driftstone_bricks', 'mooring_iron', 'tidestone', 'dark_driftstone_bricks', 'plumbwood_planks', 'tidestone')):
-        size = (9, 6, 7, 5, 4, 5, 4, 6)[k]
-        m.part(f'o{k}', 'body', (0, -30 + 13 * k, 0), (0, k * 137, 0), [])
-        m.part(f'r{k}', f'o{k}', (0, 0, -(26 + k * 11 % 17)), (20 * k, 31 * k, 0), [(-size / 2, -size / 2, -size / 2, size, size, size, tiled('block/' + what), f'{what}{size}')])
+    m.part('all')
+    for i, slab in enumerate(SHAPE):
+        ends = i == len(SHAPE) - 1 or i == 15
+        m.part(f's{i}', 'all', (0, -62 + 6 * i, 0), boxes=[(x - w / 2, 0, -3, w, 6, 6, hole(i == 0 or w == 38, ends and (w == 2 or w == 9))) for w, x in slab])
+    for k in range(9):
+        size = 3 + k * 5 % 4
+        m.part(f'o{k}', 'all', ((1 if k % 2 else -1) * (10 + k * 7 % 14), -50 + 13 * k, 0), (15 * k, 40 * k, 25 * k), [(-size / 2, -size / 2, -size / 2, size, size, size, hole(small=True), f'bit{size}')])
+    for k, what in enumerate(('plumbwood_planks', 'mooring_iron', 'plumbwood_log', 'plumbwood_planks', 'plumbwood_planks', 'driftstone_bricks')):
+        size = (9, 5, 7, 6, 8, 5)[k]
+        m.part(f'r{k}', 'all', (0, 0, 0), (20 * k, 31 * k, 0), [(-size / 2, -size / 2, -size / 2, size, size, size, tiled('block/' + what), f'{what}{size}')])
 
     def pose(t):
-        flap = wave(t, 2)
-        wide = key(t, (0.4, 0), (0.52, 1), (0.8, 1), (0.94, 0))
-        out = {'body': {'y': 4 * wave(t, 2, 0.2), 'ry': 9 * wave(t)}, 'w0': {'rz': -10 - 26 * flap, 'ry': 12 * wave(t, 2, 0.25)}, 'w1': {'rz': 10 + 26 * flap, 'ry': -12 * wave(t, 2, 0.25)},
-               'neck': {'rx': 14 * wide}}
-        for i in range(6):
-            out[f'c{i}'] = {'rx': 3 + 62 * wide + 6 * wide * wave(t, 3, i / 6), 's': (1, 0.35 + 0.95 * wide, 1)}
-            out[f'd{i}'] = {'rx': -8 - 40 * wide, 's': (1, 0.1 + 0.9 * wide, 1)}
-        for k in range(8):
-            out[f'o{k}'] = {'ry': 360 * t * (1 if k % 3 else -1), 'y': 3 * wave(t, 1, k * 0.2)}
-            out[f'r{k}'] = {'rx': 360 * t, 's': 1}
+        out = {'all': {'y': 2.5 * wave(t), 'ry': 4 * wave(t, 1, 0.3)}}
+        for i in range(len(SHAPE)):
+            late = (i * 8 % 21) * 0.008
+            k = key(t, (0.26 + late, 0), (0.36 + late, 1), (0.84, 1), (0.98, 0))
+            thin_ = 0.12 + 0.3 * math.sin(math.pi * (i + 0.7) / len(SHAPE))
+            jag = 13 * math.sin(i * 1.15) + 7 * ((i * 5 % 7) / 3 - 1)
+            slip = (6 if i % 2 else -6) if k > 0.98 and (int(t * 40) * 7 + i * 3) % 23 == 0 else 0
+            out[f's{i}'] = {'x': jag * (1 - k) + slip, 'z': 5 * math.sin(i * 2.3) * (1 - k), 'ry': 26 * math.sin(i * 1.9) * (1 - k), 's': (thin_ + (1 - thin_) * k, 1, 1)}
+        for k in range(9):
+            far = (t + k / 9) % 1
+            out[f'o{k}'] = {'x': (1 if k % 2 else -1) * 42 * far, 'y': -16 * far + 4 * math.sin(k), 'z': 14 * math.sin(k * 2) * far, 'rx': 360 * t, 's': 1 - far}
+        for k in range(6):  # what it touched, on the way in
+            near = 1 - (t + k / 6) % 1
+            out[f'r{k}'] = {'x': 12 + 66 * near, 'y': -34 + 26 * k * near + 10 * k * (1 - near), 'z': -8 - 22 * near, 'ry': 360 * t, 's': min(1, 0.15 + 1.6 * near) if near < 0.96 else 0.5}
         return out
     return m.bake(), pose
 
 
 def drawn():
-    """One of the people of the void, pulled long by the hole. A bone worm's plume grows where the face was."""
+    """One of the people of the void, pulled long by the hole they look at. The only ones here who are nobody's copy."""
     m = Mob('drawn', 18)
     cloth = ramp(0x120A14, 0x1E1220, 0x301D30, 0x46304A, 0x5F4763)
 
@@ -480,9 +540,20 @@ def drawn():
         return shade(cloth, 2.4 - 1.2 * y / h + (x % 3 == 0) * 0.7 + s.mottle(x, y) * 0.6)
 
     def head(s, side, x, y, w, h):
-        if side == 'front' and 2 < y < h - 3 and 0 < x < w - 1:
-            return (4, 2, 6, 255) if 1 < x < w - 2 else PINK[0]
-        return shade(BONE, 1.7 - y / h + (y % 3 == 0) * 0.5 + s.mottle(x, y) * 0.7)
+        if side == 'front' and x in (1, 2, w - 3, w - 2) and 3 < y < h:
+            return (4, 2, 6, 255) if y < 8 else shade(BONE, 0.3)
+        return shade(BONE, 1.8 - 0.7 * y / h + (y % 3 == 0) * 0.4 + s.mottle(x, y) * 0.6)
+
+    def chin(s, side, x, y, w, h):
+        return shade(BONE, (0.2 if side == 'front' and y == 0 and 0 < x < w - 1 else 1.4) + s.mottle(x, y) * 0.6)
+
+    def maw(s, side, x, y, w, h):
+        """Skin pulled into strings, and something lit far down."""
+        if x in (0, w - 1) and side in SIDES:
+            return shade(BONE, 1.2 - y / h + s.mottle(x, y) * 0.5) if (y + x) % 5 else (4, 2, 6, 255)
+        if side == 'front' and abs(x - (w - 1) / 2) < 1.6 and y > h * 0.4:
+            return PINK[min(4, 1 + round(4 * (y / h - 0.4)) + (abs(x - (w - 1) / 2) < 1))], True
+        return (4, 2, 6, 255)
 
     def collar(s, side, x, y, w, h):
         return shade(COPPER, 1.6 + (y == 0) + s.mottle(x, y) * 0.8)
@@ -499,18 +570,10 @@ def drawn():
 
     def bony(s, side, x, y, w, h):
         return shade(BONE, 1.8 - 1.1 * y / h + s.mottle(x, y) * 0.5)
-
-    def feather(s, side, x, y, w, h):
-        if side not in ('front', 'back'):
-            return CLEAR
-        middle = abs(x - (w - 1) / 2)
-        if middle > 1 and (y % 2 or middle > 1 + (h - y) * 0.5 and y > h - 4):
-            return CLEAR
-        return PINK[5 if middle < 1 else 4 if y < h / 2 else 3], True
     m.part('body', None, boxes=[(-5, 0, -3, 10, 22, 6, robe), (-6, -1, -4, 12, 4, 8, collar), (-2, 8, -5, 4, 5, 2, glow(UMBRITE, 5))])
-    m.part('head', 'body', (0, -1, 0), boxes=[(-4, -14, -4, 8, 14, 8, head), (-1, -3, -1, 2, 3, 2, bony)])
-    for k in range(6):
-        m.part(f'f{k}', 'head', (0, -7.5, -4), (0, 0, k * 60), [(-2, -13, 0, 5, 13, 0, feather, 'feather')])
+    m.part('head', 'body', (0, -1, 0), boxes=[(-4, -16, -4, 8, 11, 8, head), (-1, -5, 0, 2, 5, 2, bony)])
+    m.part('maw', 'head', (0, -5, -4.2), boxes=[(-3, 0, 0, 6, 20, 4, maw)])
+    m.part('chin', 'head', (0, -5, -0.4), boxes=[(-4, 0, -4, 8, 4, 5, chin)])
     for side in (-1, 1):
         m.part(f'arm{side}', 'body', (side * 6.5, 2, 0), boxes=[(-1.5, 0, -1.5, 3, 24, 3, robe, 'sleeve')])
         m.part(f'fore{side}', f'arm{side}', (0, 24, 0), boxes=[(-1, 0, -1, 2, 30, 2, bony, 'bone')])
@@ -521,10 +584,8 @@ def drawn():
 
     def pose(t, late=0.0, look=None, wide=None):
         look = key(t, (0.12 + late, 0), (0.15 + late, 1), (0.93, 1), (0.99, 0)) if look is None else look
-        wide = key(t, (0.72, 0), (0.78, 1), (0.93, 1), (0.98, 0)) if wide is None else wide
-        out = {'body': {'y': 1.5 * wave(t, 1, late)}, 'head': {'ry': 180 * look, 'rx': 12 * (1 - look)}}
-        for k in range(6):
-            out[f'f{k}'] = {'rx': 82 - 62 * wide + 5 * wide * wave(t, 4, k / 6), 's': 0.62 + 0.4 * wide}
+        wide = key(t, (0.7, 0), (0.8, 1), (0.91, 1), (0.97, 0)) if wide is None else wide
+        out = {'body': {'y': 1.5 * wave(t, 1, late)}, 'head': {'ry': 180 * look, 'rx': 12 * (1 - look)}, 'maw': {'s': (1, wide, 1)}, 'chin': {'y': 19 * wide, 'rx': -6 * wide}}
         for side in (-1, 1):
             out[f'arm{side}'] = {'rz': -side * (3 + 2 * wave(t, 1, late)), 'rx': -3 * wave(t, 1, late)}
             out[f'fore{side}'] = {'rx': -4 + 2 * wave(t, 1, late + 0.2)}
@@ -535,19 +596,21 @@ def drawn():
 
 
 def wake():
-    """A dead leviathan that goes round the hole, and the things that live on it. It is not quite dead."""
+    """The first that fell, and too big to be pulled apart. It lies curled up round its heart, with four arms and no mouth."""
     m = Mob('wake', 19)
     cluster = art('block/hadalite_cluster')[:16]
 
     def bone(s, side, x, y, w, h):
-        return shade(BONE, 1.7 + {'top': 0.9, 'bottom': -0.9}.get(side, 0.4 - y / max(h, 1)) + s.mottle(x + w, y + h) * 0.8)
+        return shade(BONE, 1.5 + {'top': 0.9, 'bottom': -0.7}.get(side, 0.4 - y / max(h, 1)) + s.mottle(x + w, y + h) * 0.8)
 
-    def skull(s, side, x, y, w, h):
-        if side in ('left', 'right') and y < h * 0.62 and s.mottle(x // 4, y // 4 + w) > -0.35:
-            return shade(TIDE, 2.4 + s.mottle(x, y) * 1.1)
-        if side == 'top' and s.mottle(x // 5, y // 5 + h) > 0:
-            return shade(TIDE, 2.9 + s.mottle(x, y))
+    def husk(s, side, x, y, w, h):
+        """Bone with stone grown over it."""
+        if s.mottle(x // 4 + w, y // 4 + h) > 0.12:
+            return shade(TIDE, 3 + {'top': 0.8, 'bottom': -0.8}.get(side, 0.3) + s.mottle(x, y))
         return bone(s, side, x, y, w, h)
+
+    def limb(s, side, x, y, w, h):
+        return husk(s, side, x, y, w, h) if y < h * 0.4 else shade(BONE, 1.7 - 0.5 * y / h + (y % 9 == 0) * 0.4 + s.mottle(x, y) * 0.7)
 
     def lid(s, side, x, y, w, h):
         return shade(TIDE, 3 + s.mottle(x, y) * 0.8 - (y % 3 == 0))
@@ -555,65 +618,65 @@ def wake():
     def eyeball(s, side, x, y, w, h):
         if side not in ('left', 'right'):
             return CLEAR
-        far = math.hypot(x - (w - 1) / 2, y - (h - 1) / 2)
-        if abs(x - (w - 1) / 2) < 1.6 and abs(y - (h - 1) / 2) < h / 2 - 1:
-            return (4, 2, 6, 255), True
-        return MINT[5 if far < 3 else 4 if far < 5 else 3], True
-
-    def worms(s, side, x, y, w, h):
-        if side not in ('front', 'back', 'left', 'right'):
-            return CLEAR
-        stalk = x % 5 == 2 and y > 3
-        plume = abs(x % 5 - 2) + abs(y - 2) < 3 and (x // 5 * 3 + 1) % 4 != 0
-        return (PINK[4 if y < 2 else 3], True) if plume else PINK[0] if stalk else CLEAR
-
-    def shroud(s, side, x, y, w, h):
-        if side not in ('left', 'right') or y > h * (0.55 + 0.4 * abs(math.sin(x * 0.37))) or s.mottle(x // 3, y // 3) < -0.45:
-            return CLEAR
-        return thin(shade(TIDE, 2.6 + s.mottle(x, y) - y / h), 235)
+        far = math.hypot(x - (w - 1) / 2, y - (h - 1) / 2) / (h / 2)
+        return (4, 2, 6, 255) if far < 0.34 else MINT[5 if far < 0.55 else 4 if far < 0.8 else 3], True
     crystal = lambda s, side, x, y, w, h: (cluster[y % 16][x % 16], True) if cluster[y % 16][x % 16][3] else CLEAR
     m.part('all')
-    m.part('skull', 'all', boxes=[(-15, -14, -44, 30, 22, 44, skull), (-11, -8, -72, 22, 13, 28, skull), (-10.5, 5, -71, 21, 9, 0, teeth(True, 0.5, 5)), (-10.5, 5, -71, 0, 9, 27, teeth(True, 0.5, 5), 'g'), (10.5, 5, -71, 0, 9, 27, teeth(True, 0.5, 5), 'g')])
-    m.part('jaw', 'skull', (0, 9, -4), (13, 0, 0), [(-14, 0, -66, 5, 6, 66, bone, 'j'), (9, 0, -66, 5, 6, 66, bone, 'j'), (-14, 0, -70, 28, 6, 5, bone), (-10.5, -9, -68, 21, 9, 0, teeth(False, 0.5, 5))])
-    for side in (-1, 1):
-        m.part(f'eye{side}', 'skull', (side * 15.3, -3, -24), boxes=[(0, -7, -7, 0, 14, 14, eyeball, 'ball')])
-        m.part(f'up{side}', f'eye{side}', (0, -8, 0), boxes=[(-0.5, 0, -8, 1, 8, 16, lid, 'lid')])
-        m.part(f'low{side}', f'eye{side}', (0, 8, 0), boxes=[(-0.5, -8, -8, 1, 8, 16, lid, 'lid')])
-        m.part(f'flip{side}', 'all', (side * 12, 12, 14), (0, 0, side * 34), [(0 if side > 0 else -40, -1, 0, 40, 3, 12, skull, 'flip')])
+    m.part('heart', 'all', (0, -2, -2), boxes=[(-9, -9, -9, 18, 18, 18, lambda s, side, x, y, w, h: (PINK[3 if s.mottle(x // 2, y // 2) > 0.35 else 2 if s.mottle(x // 2, y // 2) > -0.2 else 1], True))])
+    for k, (x, z) in enumerate(((0, 6), (5, 2), (-5, 3))):
+        m.part(f'cord{k}', 'all', (x, -8, z), (28 - 12 * k, 0, 6 * x), [(-1.5, -34, -1.5, 3, 34, 3, glow(PINK, 1), 'cord')])
+    # the back: an arc round the heart, from the neck over behind it to the hips
     above = 'all'
-    for i in range(16):
-        size = 11 - i // 3
-        m.part(f'v{i}', above, (0, -2 if i == 0 else 0, 2 if i == 0 else 11), boxes=[(-size // 2, -size // 2, 0, size, size, 9, bone, f'v{size}'), (-1, -size // 2 - 12 + i // 2, 2, 2, 12 - i // 2, 5, bone, f'n{i // 2}')])
+    for i in range(14):
+        size = 13 - abs(i - 4) // 2
+        m.part(f'v{i}', above, (0, -48, -4) if i == 0 else (0, 0, 11), (0, 0, 0) if i == 0 else (-13, 0, 0),
+               [(-size // 2, -size // 2, 0, size, size, 9, husk, f'v{size}'), (-1.5, -size // 2 - 13 + i // 2, 2, 3, 14 - i // 2, 5, bone, f'n{i // 2}')])
         above = f'v{i}'
-        if i < 9:
-            long = 34 - abs(i - 3) * 3
+        if 1 < i < 10:
+            long = 24 - abs(i - 5) * 2
             for side in (-1, 1):
-                m.part(f'r{i}{side}', f'v{i}', (side * 4, 0, 4), (0, 0, side * 16), [(0 if side > 0 else -20, -1, -1, 20, 3, 3, bone, 'rib')])
-                m.part(f't{i}{side}', f'r{i}{side}', (side * 20, 0, 0), (0, 0, -side * 4), [(-1.5, 0, -1, 3, long, 3, bone, f'side{long}')])
-                m.part(f'u{i}{side}', f't{i}{side}', (0, long, 0), (0, 0, side * 52), [(-1.5, 0, -1, 3, 14, 3, bone, 'end')])
-                if (i + (side > 0)) % 2 == 0:
-                    m.part(f'w{i}{side}', f't{i}{side}', (side * 1.6, 4, 0), boxes=[(0, 0, -7, 0, 9, 15, worms, 'worms')])
-                if i in (0, 1, 2):
-                    m.part(f'h{i}{side}', f't{i}{side}', (side * 1.7, -2, 0), boxes=[(0, 0, -1, 0, long, 12, shroud, f'shroud{i}')])
-        if i in (1, 4, 6, 9, 12):
+                m.part(f'r{i}{side}', f'v{i}', (side * 5, 0, 4), (0, 0, side * 14), [(0 if side > 0 else -18, -1, -1, 18, 3, 3, bone, 'rib')])
+                m.part(f't{i}{side}', f'r{i}{side}', (side * 18, 0, 0), (0, 0, side * 6), [(-1.5, 0, -1, 3, long, 3, bone, f'side{long}')])
+        if i in (1, 3, 4, 6, 8, 11):
             for k in range(2):
-                m.part(f'x{i}{k}', f'v{i}', (0, -size // 2 - 10, 5), (0, 45 + 90 * k, 0), [(-8, -6, 0, 16, 16, 0, crystal, 'x')])
-    m.part('heart', 'v3', (0, 20, 4), boxes=[(-7, -7, -7, 14, 14, 14, lambda s, side, x, y, w, h: (PINK[2 if s.mottle(x // 2, y // 2) > 0 else 1], True)), (-2, -20, -2, 4, 13, 4, glow(PINK, 1))])
-    for side in (0, 1):
-        m.part(f'fluke{side}', above, (0, 0, 8), (0, 180 * side + (28 if side == 0 else -28), 0), [(0, 0, -7, 38, 2, 16, skull, 'fluke')])
+                m.part(f'x{i}{k}', f'v{i}', (4 * (i % 3 - 1), -size // 2 - 8, 6), (0, 45 + 90 * k, 14 * (i % 3 - 1)), [(-8, -7, 0, 16, 16, 0, crystal, 'x')])
+    # the skull, bowed down in front of the heart: long, smooth, three eyes on each side
+    m.part('neck', 'all', (0, -48, -2), (24, 0, 0), [(-6, -6, -18, 12, 12, 20, husk)])
+    m.part('skull', 'neck', (0, 0, -16), (46, 0, 0), [(-15, -13, -26, 30, 27, 32, husk), (-11, -10, -50, 22, 20, 24, bone), (-7, -7, -68, 14, 13, 18, bone), (-3, -3, -80, 6, 6, 12, bone),
+                                                     (-13, -15, -8, 26, 4, 34, husk), (-9, -16, 22, 18, 3, 22, bone)])
+    for side in (-1, 1):
+        for k, (y, z, size, x) in enumerate(((-2, -14, 14, 15.3), (-1, -36, 10, 11.3), (0, -56, 7, 7.3))):
+            lid_ = size // 2 + 1
+            m.part(f'eye{side}{k}', 'skull', (side * x, y, z), boxes=[(0, -size / 2, -size / 2, 0, size, size, eyeball, f'ball{k}')])
+            m.part(f'up{side}{k}', f'eye{side}{k}', (0, -size / 2 - 1, 0), boxes=[(-0.5, 0, -size / 2 - 1, 1, lid_, size + 2, lid, f'lid{k}')])
+            m.part(f'low{side}{k}', f'eye{side}{k}', (0, size / 2 + 1, 0), boxes=[(-0.5, -lid_, -size / 2 - 1, 1, lid_, size + 2, lid, f'lid{k}')])
+    fold = {}
+    for side in (-1, 1):
+        for n, at, upper, fore, bend, end in (('high', (18, -34, 10), 50, 34, (40, 4, -16), (12, -8, -8)), ('mid', (18, 12, 34), 42, 38, (38, 34, 4), (12, 6, -6)), ('leg', (12, 38, 6), 64, 58, (24, -4, -42), (15, 50, -50))):
+            thick = 9 if n == 'leg' else 6
+            m.part(f'{n}{side}', 'all', (side * at[0], *at[1:]), boxes=[(-thick / 2, -2, -thick / 2, thick, upper + 2, thick, limb, n)])
+            m.part(f'{n}low{side}', f'{n}{side}', (0, upper, 0), boxes=[(-2.5, 0, -2.5, 5, fore, 5, limb, n + 'low'), (-thick / 2, -thick / 2, -thick / 2, thick, thick, thick, husk, n + 'knob')])
+            fold.update(m.reach([(f'{n}{side}', 'rx', -20 if n != 'leg' else -110), (f'{n}{side}', 'rz', -30 * side)], [(f'{n}{side}', (0, upper, 0), (side * bend[0], *bend[1:]), 1)], fold))
+            fold.update(m.reach([(f'{n}low{side}', 'rx', 0), (f'{n}low{side}', 'rz', 90 * side if n != 'leg' else 0)], [(f'{n}low{side}', (0, fore, 0), (side * end[0], *end[1:]), 1)], fold))
+            if n == 'leg':
+                m.part(f'foot{side}', f'{n}low{side}', (0, fore, 0), boxes=[(-4, -2, -18, 8, 4, 22, limb, 'foot')])
+    hands = {(n, side): hand(m, f'{n[0]}and{side}', f'{n}low{side}', (0, fore, 0), 2.4, bone) for n, fore in (('high', 34), ('mid', 38)) for side in (-1, 1)}
 
     def pose(t):
         awake = key(t, (0.34, 0), (0.5, 1), (0.84, 1), (0.96, 0))
         beat = max(0, wave(t, 3)) ** 3
-        out = {'all': {'y': 2 * wave(t)}, 'jaw': {'rx': 10 * awake + 1.5 * wave(t)}, 'heart': {'s': 0.85 + 0.3 * beat}, 'skull': {'ry': 7 * awake}}
-        for i in range(16):
-            out[f'v{i}'] = {'ry': 1.6 * wave(t, 1, i * 0.05), 'rx': (1.2 + 1.2 * awake) * wave(t, 1, i * 0.05)}
-        for i in range(9):
+        out = joined(fold, {'all': {'y': 1.5 * wave(t)}, 'heart': {'s': 0.86 + 0.26 * beat}, 'neck': {'rx': -10 * awake + 1.2 * wave(t)}, 'skull': {'rx': -16 * awake, 'ry': 5 * awake}})
+        for i in range(1, 14):
+            out[f'v{i}'] = {'rx': 0.9 * awake + 0.4 * wave(t, 1, i * 0.05)}
+        for i in range(2, 10):
             for side in (-1, 1):
-                out[f'r{i}{side}'] = {'rz': side * -5 * awake * (0.6 + 0.4 * wave(t, 3))}
+                out[f'r{i}{side}'] = {'rz': side * -(2 + 5 * awake) * (0.6 + 0.4 * wave(t, 3))}
+        for (n, side), pose_ in hands.items():
+            out = joined(out, pose_(0.5 + 0.3 * awake, 26 - 10 * awake - 5 * beat))
         for side in (-1, 1):
-            out[f'up{side}'] = {'s': (1, 1 - 0.86 * awake, 1)}
-            out[f'low{side}'] = {'s': (1, 1 - 0.8 * awake, 1)}
-            out[f'flip{side}'] = {'rz': side * 6 * wave(t)}
+            for k in range(3):
+                open_ = min(1, max(0, awake * 1.5 - 0.25 * k))
+                out[f'up{side}{k}'] = {'s': (1, 1 - 0.86 * open_, 1)}
+                out[f'low{side}{k}'] = {'s': (1, 1 - 0.82 * open_, 1)}
         return out
     return m.bake(), pose

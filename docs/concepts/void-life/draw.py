@@ -1,6 +1,6 @@
 """Draws the pictures of the void's creatures next to this file: python3 -I draw.py [NAME ...] [--stills]
 
-For each one a still (calm, and what it does) and a looping clip, and sizes.png with all nine beside a player."""
+For each one a still (calm, and what it does) and a looping clip, and sizes.png with all of them beside a player."""
 import math
 import os
 import random
@@ -46,47 +46,40 @@ def you(at, yaw=0):
 
 def plumbline():
     mob, pose = c.plumbline()
-    roof = c.block('block/driftstone', 150, 26, 150)
-    vines = [(c.crossed('block/plumbvine_plant', high), at) for high, at in ((120, (52, 40)), (150, (-50, 34)), (96, (-34, -52)), (136, (40, -46)), (70, (4, 62)), (110, (-62, -8)))]
+    roof = c.block('block/driftstone', 170, 26, 120)
+    vines = [(c.crossed('block/plumbvine_plant', high), at) for high, at in ((110, (62, 34)), (140, (-66, 26)), (96, (-34, -44)), (126, (44, -40)), (70, (4, 46)), (100, (-10, -50)))]
 
     def scene(t):
-        return mob.faces(pose(t)) + roof.faces(at=(0, 60, 0)) + [f for v, (x, z) in vines for f in v.faces(at=(x, 34, z))] + you((26, -88, 44), 200)
-    return scene, lambda: mob.faces(pose(0)) + mob.faces(pose(0.5)) + roof.faces(at=(0, 48, 0))
-
-
-def upgazer():
-    mob, pose = c.upgazer()
-    school = [((0, 0, 0), 12, 0.0), ((-46, 18, -26), -14, 0.05), ((44, 24, -34), 30, 0.09), ((-30, -26, 26), 4, 0.13), ((40, -20, 22), -20, 0.17)]
-
-    def scene(t):
-        return [f for at, yaw, late in school for f in mob.faces(pose(t, late), at=at, yaw=yaw)] + you((2, 18, -62))
-    return scene, lambda: scene(0)
+        up = c.key(t, (0.3, 0), (0.62, 1), (0.84, 1), (0.98, 0))
+        yours = tuple(a + (b - a) * up for a, b in zip((44, -70, 40), (8, -20, 24)))
+        return mob.faces(pose(t)) + roof.faces(at=(0, 60, 0)) + [f for v, (x, z) in vines for f in v.faces(at=(x, 34, z))] + you(yours, 150)
+    return scene, lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + roof.faces(at=(0, 48, 0))
 
 
 def tenant():
     mob, pose = c.tenant()
-    return (lambda t: mob.faces(pose(t)) + you((50, 14, -20), 20)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((50, 14, -20)))
+    return (lambda t: mob.faces(pose(t)) + you((66, 4, -10), 20)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((66, 4, -10)))
 
 
-def afterglow():
-    mob, pose = c.afterglow()
-    return (lambda t: mob.faces(pose(t)) + you((-4, 6, 112), 170)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((0, 6, 112)))
+def false_light():
+    mob, pose = c.false_light()
+    return (lambda t: mob.faces(pose(t)) + you((78, -14, 58), 230)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((78, -14, 58)))
 
 
 def tally():
     mob, pose = c.tally()
-    return (lambda t: mob.faces(pose(t)) + you((62, -232, 20), 20)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.5)) + you((62, -232, 20)))
+    return (lambda t: mob.faces(pose(t)) + you((50, -108, 14), 20)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((50, -108, 14)))
 
 
 def landing():
     mob, pose = c.landing()
     lift = c.gondola()
-    return (lambda t: mob.faces(pose(t)) + lift.faces(at=(0, 6, 0)) + you((4, 25, 6), 150)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.7)))
+    return (lambda t: mob.faces(pose(t)) + lift.faces(at=(0, 5, 14)) + you((4, 24 + 5, 20), 150)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.7)))
 
 
 def vacancy():
     mob, pose = c.vacancy()
-    return (lambda t: mob.faces(pose(t))), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)))
+    return (lambda t: mob.faces(pose(t)) + you((-64, -36, 30), 120)), (lambda: mob.faces(pose(0)) + mob.faces(pose(0.6)) + you((-64, -36, 30)))
 
 
 def drawn():
@@ -105,20 +98,19 @@ def drawn_near(t):
 
 def wake():
     mob, pose = c.wake()
-    return (lambda t: mob.faces(pose(t), scale=4) + you((150, 30, 130), 60)), (lambda: mob.faces(pose(0), scale=4) + mob.faces(pose(0.6), scale=4))
+    return (lambda t: mob.faces(pose(t), scale=4) + you((190, -60, 210), 60)), (lambda: mob.faces(pose(0), scale=4) + mob.faces(pose(0.6), scale=4))
 
 
 # layer, scene, view, clip size, still panel size, calm and awake moments with their captions
 SHEET = {
-    'plumbline': ('shallows', plumbline, (152, -6), (320, 480), (420, 600), (0.05, 'vines'), (0.6, 'not vines')),
-    'upgazer': ('shallows', upgazer, (152, 14), (420, 340), (520, 420), (0.05, 'nothing below you'), (0.7, 'something below you')),
-    'tenant': ('shallows', tenant, (150, 2), (400, 360), (500, 440), (0.02, 'a driftbell'), (0.6, 'the tenant')),
-    'afterglow': ('lightless', afterglow, (112, 12), (480, 300), (640, 400), (0.05, 'what you see'), (0.6, 'what it does')),
-    'tally': ('lightless', tally, (160, 4), (280, 600), (330, 760), (0.05, 'asleep'), (0.75, 'counting')),
-    'landing': ('lightless', landing, (150, 24), (440, 420), (560, 520), (0.1, 'a place to land'), (0.72, 'closed')),
-    'vacancy': ('horizon', vacancy, (162, 6), (380, 400), (480, 500), (0.1, 'a hole in the stars'), (0.66, 'it has found you')),
-    'drawn': ('horizon', drawn, (180, 5), (460, 320), (560, 420), (0.05, 'they look at the hole'), (0.85, 'they look at you')),
-    'wake': ('horizon', wake, (118, 12), (560, 280), (760, 380), (0.1, 'dead'), (0.7, 'awake')),
+    'plumbline': ('shallows', plumbline, (156, -4), (340, 400), (460, 540), (0.05, 'vines'), (0.7, 'not vines')),
+    'tenant': ('shallows', tenant, (152, 4), (400, 340), (500, 420), (0.02, 'a driftbell'), (0.6, 'the tenant')),
+    'false_light': ('lightless', false_light, (146, 4), (380, 440), (480, 560), (0.05, 'a lamp'), (0.62, 'who holds it')),
+    'tally': ('lightless', tally, (164, 2), (260, 560), (330, 720), (0.05, 'asleep'), (0.75, 'counted')),
+    'landing': ('lightless', landing, (146, 26), (440, 440), (560, 560), (0.1, 'a place to land'), (0.74, 'closed')),
+    'vacancy': ('horizon', vacancy, (168, 3), (360, 400), (460, 520), (0.1, 'a crack'), (0.66, 'somebody')),
+    'drawn': ('horizon', drawn, (180, 5), (460, 320), (560, 420), (0.05, 'they look at the hole'), (0.86, 'they look at you')),
+    'wake': ('horizon', wake, (112, 8), (460, 420), (580, 520), (0.1, 'dead'), (0.7, 'awake')),
 }
 
 
@@ -142,10 +134,10 @@ def shot(job):
 
 
 def sizes(w=1500, h=760):
-    """All nine at one scale, seen level from the front or the side."""
+    """All of them at one scale, seen level from the front or the side."""
     at, faces, labels = 0, [], []
-    rows = [[('plumbline', c.plumbline, 0.6, 1, 0), ('upgazer', c.upgazer, 0, 1, 40), ('tenant', c.tenant, 0.6, 1, 0), ('afterglow', c.afterglow, 0.1, 1, 80), ('tally', c.tally, 0.5, 2.4, 0),
-             ('landing', c.landing, 0.1, 1, 0), ('vacancy', c.vacancy, 0.6, 1, 0), ('drawn', c.drawn, 0.4, 1, 0)], [('wake', c.wake, 0.7, 4, 82)]]
+    rows = [[('plumbline', c.plumbline, 0.05, 1, 0), ('tenant', c.tenant, 0.6, 1, 0), ('false_light', c.false_light, 0.62, 1, 0), ('tally', c.tally, 0.7, 1, 0), ('vacancy', c.vacancy, 0.7, 1, 0),
+             ('drawn', c.drawn, 0.4, 1, 0)], [('landing', c.landing, 0.05, 1, 30), ('wake', c.wake, 0.7, 4, 78)]]
     down = 0
     for row in rows:
         at, lowest = 0, 0
@@ -155,7 +147,7 @@ def sizes(w=1500, h=760):
             pts = [p for f in these for p in f[0]]
             x0, x1, y0, y1 = min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
             faces += [([[p[0] - x0 + at, p[1] - y1 + down, p[2]] for p in f[0]], *f[1:]) for f in these]
-            faces += you((at + 8 if name == 'wake' else at - 14, down - 20, 60))
+            faces += you((at - 24 if name in ('landing', 'wake') else at - 14, down - 40, 60))
             labels.append((name, at, down))
             at += x1 - x0 + 56
             lowest = max(lowest, y1 - y0)
@@ -171,7 +163,7 @@ def sizes(w=1500, h=760):
         px, py = int((sx - ox) * scale + w / 2), int((sy - oy) * scale + h / 2)
         window = [row[max(0, px - 4):] for row in img[max(0, py - 20):]]
         layer = SHEET[name][0]
-        bp.write_label(window, name, LAYERS[layer][2], 2)
+        bp.write_label(window, name.replace('_', ' '), LAYERS[layer][2], 2)
         for dy, row in enumerate(window):
             img[max(0, py - 20) + dy][max(0, px - 4):] = row
     return img
