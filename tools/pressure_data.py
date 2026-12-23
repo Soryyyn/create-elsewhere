@@ -107,6 +107,13 @@ def shaped(name, pattern, key, count=1):
         'result': {'id': f'{ID}:{name}', 'count': count}})
 
 
+def crafted(name, pattern, key):
+    """In Mechanical Crafters."""
+    write(f'data/{ID}/recipe/mechanical_crafting/{name}.json', {
+        'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'key': key, 'pattern': pattern,
+        'result': {'count': 1, 'id': f'{ID}:{name}'}})
+
+
 def recipes():
     sheet, tank = 'create:iron_sheet', 'create:fluid_tank'
     write(f'data/{ID}/recipe/vacuum_line.json', {
@@ -119,10 +126,11 @@ def recipes():
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
-    shaped('foot_valve', [' V ', 'DHD', ' D '], {
-        'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard'})
+    crafted('foot_valve', [' DVD ', 'DHHHD', 'UHLHU', 'DHHHD', ' DID '], {
+        'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard', 'U': f'{ID}:unstable_matter_block',
+        'L': f'{ID}:void_lung', 'I': 'create:industrial_iron_block'})
     for name in COLLARS:
-        shaped(f'{name}_collar', [' C ', 'CSC', ' C '], {'C': f'{ID}:{name}_shard', 'S': sheet})
+        shaped(f'{name}_collar', [' C ', 'CSC', ' C '], {'C': f'{ID}:{name}_shard', 'S': f'{ID}:driftsilver_ingot'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})

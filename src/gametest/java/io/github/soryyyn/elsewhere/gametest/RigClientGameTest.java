@@ -36,7 +36,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -64,6 +66,7 @@ public class RigClientGameTest implements FabricClientGameTest {
     private static final BlockPos SHALLOW = new BlockPos(510, -100, 0), HOME = new BlockPos(506, 60, 6);
     private static final BlockPos BARE = new BlockPos(500, -40, 6), COLLARED = new BlockPos(504, -40, 6), SHORT = new BlockPos(508, -40, 6);
     private static final BlockPos STRUCK = new BlockPos(516, -200, 0), PULLEY = new BlockPos(520, 14, 0), COLUMN = PULLEY.east(2);
+    private static final BlockPos DEEP = new BlockPos(516, 10, 16);
     private static final int CAVES_IN = ElsewhereConfig.LINE_CREAK_TICKS + 60;
 
     private final List<String> failures = new ArrayList<>();
@@ -84,6 +87,8 @@ public class RigClientGameTest implements FabricClientGameTest {
             cavesIn(context, server);
             struck(context, server);
             builds(context, server);
+            bottom(context, server);
+            recipes(server);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Rig test failed: " + failures);
@@ -261,7 +266,7 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(valve != null && valve.getY() < -120, "the gondola sets the Foot Valve down at the bottom of its rope: " + valve);
         if (valve == null)
             return;
-        check(swung < 0.01, "the line it lays guides it, so it doesn't swing: " + swung);
+        check(swung < 0.01, "it hangs straight all the way: " + swung);
         BlockPos top = COLUMN.above(2);
         int length = top.getY() - valve.getY();
         check(missing(server, top, length).isEmpty(), "Deployers on it lay the line on the way, " + length + " pieces, missing: " + missing(server, top, length));
@@ -269,20 +274,57 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(collars.size() >= length / 16 && collars.size() <= length / 16 + 1, "and put a collar on it every 16 blocks: " + collars);
 
         // Act
-        server.runOnServer(s -> {
-            end(s).setBlockAndUpdate(top.above(), block("create_elsewhere:vacuum_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-            end(s).setBlockAndUpdate(top.above(2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-            end(s).setBlockAndUpdate(top.above().west(), block("create:cogwheel").defaultBlockState());
-            end(s).setBlockAndUpdate(top.above().west().below(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        });
-        context.waitTicks(10);
-        server.runOnServer(s -> ((CreativeMotorBlockEntity) end(s).getBlockEntity(top.above().west().below())).generatedSpeed.setValue(256));
+        pump(server, top);
         context.waitTicks(CAVES_IN + 200);
 
         // Assert
         double brought = server.computeOnServer(s -> ((PressureHolder) end(s).getBlockEntity(top.above(2))).held().total());
         check(missing(server, top, length).isEmpty(), "it holds: missing " + missing(server, top, length));
         check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
+    }
+
+    /** A string from home to the bottom, with the collars each depth needs. */
+    private void bottom(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos valve = DEEP.atY(-510);
+        int length = DEEP.getY() - valve.getY();
+        server.runOnServer(s -> {
+            string(end(s), DEEP, length);
+            for (int y = -8; y > valve.getY(); y -= ElsewhereConfig.COLLARS_APART) {
+                BlockPos at = DEEP.atY(y);
+                Collar collar = Stream.of(Collar.LITTORITE, Collar.PELAGITE, Collar.UMBRITE).filter(one -> one.holds(end(s), at.getY())).findFirst().orElseThrow();
+                end(s).setBlockAndUpdate(at, end(s).getBlockState(at).setValue(VacuumLineBlock.COLLAR, collar));
+            }
+            end(s).setBlockAndUpdate(valve, PressureBlocks.FOOT_VALVE.defaultBlockState());
+        });
+
+        // Act
+        pump(server, DEEP);
+        context.waitTicks(CAVES_IN + 200);
+
+        // Assert
+        PressureHolder home = server.computeOnServer(s -> (PressureHolder) end(s).getBlockEntity(DEEP.above(2)));
+        LOGGER.info("RIG {} pieces brought {} atm of a lung, the receiver at {}", length, home.held().total(), home.atm());
+        check(missing(server, DEEP, length).isEmpty(), "a string to the bottom holds: " + missing(server, DEEP, length));
+        check(home.held().total() > 9, "and brings what its valve pulls up to a pump at home: " + home.held().total() + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
+    }
+
+    private void recipes(TestServerContext server) {
+        for (String recipe : List.of("mechanical_crafting/foot_valve", "littorite_collar", "pelagite_collar", "umbrite_collar"))
+            check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+                Identifier.parse("create_elsewhere:" + recipe))).isPresent()), "a recipe makes it: " + recipe);
+    }
+
+    /** A pump on that line at 256 RPM, with a receiver over it. */
+    private static void pump(TestServerContext server, BlockPos top) {
+        BlockPos pump = top.above(), motor = pump.west().below();
+        server.runOnServer(s -> {
+            end(s).setBlockAndUpdate(pump, block("create_elsewhere:vacuum_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+            end(s).setBlockAndUpdate(pump.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            end(s).setBlockAndUpdate(pump.west(), block("create:cogwheel").defaultBlockState());
+            end(s).setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+            ((CreativeMotorBlockEntity) end(s).getBlockEntity(motor)).generatedSpeed.setValue(256);
+        });
     }
 
     /** A Rope Pulley with a motor that stands still, and under it a gondola that builds a rig 2 blocks to the east. */

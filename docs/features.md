@@ -168,9 +168,6 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   the bearing always stays, and so do blocks that come from the void and its machines (`#create_elsewhere:withstands_pressure`).
 - **Abyssal Glue** holds the rest. It glues like Super Glue and shows in violet. A Spout makes it from Super Glue and 250 mB of
   Unstable Matter. It is Create's glue with a mark on it (`AbyssalGlue`), and a contraption remembers which blocks were in it.
-- **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
-  Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down, and
-  next to a vacuum line (up to 2 blocks away), which guides it.
 - **Nothing lives there** for now. The jellyfish, rays, shoals and the False Light are archived on the branch `archive/creatures`.
 
 ## The weather of the End
@@ -195,8 +192,8 @@ something of its own in the open air, on the islands and down in the void alike.
   ground, and about once a minute one is meant for a player (`Comet`): it whistles, deeper and louder the closer it is, and
   for the last 3 seconds it no longer follows them. Who stays loses about half the hearts and is thrown. It
   breaks no blocks, and every roof holds, but the view shakes and dust falls from the ceiling (`Impacts`).
-  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment and make what hangs there
-  swing. Some hit it: that hurts who is on it and breaks nothing. One that hits a vacuum line there knocks a collar off it.
+  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment. Some hit what hangs
+  there: that hurts who is on it and breaks nothing. One that hits a vacuum line there knocks a collar off it.
 - **Pressure Wind.** One can walk in it, until a gust comes, 11 to 21 seconds after the one before, at no steady beat, and now
   and then one stays away for half a minute. Gusts move over the land at 12 blocks a second
   (`EndWeather.front`), and a low line of dust comes closer with them. Over 5 seconds a dark haze closes in, to 55 blocks
@@ -208,7 +205,7 @@ something of its own in the open air, on the islands and down in the void alike.
   thrown the same way, all but bosses, and one that walks into the wind is carried back; those that fly
   are carried along. It does nothing to
   items and builds on the islands. Gusts tilt and shake the view (as much as the Damage Tilt setting
-  allows). Gondolas swing far, and contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
+  allows). Contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
   past with the wind, a few in the calm and many in a gust (`ChipParticle`). Down in the void grit flies past instead,
   and the mist flows along with the wind, a block a tick in a gust (`VoidMist.blow`).
 - **Black Frost.** The stars go dim, and curtains of northern lights in cyan and white hang over the sky and wave slowly
@@ -299,8 +296,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **Reach.** A line carries pressure through 64 pieces, and each collar on it lets it go on for 64 more, at home too. A
     line that hangs straight down is in one chunk, and nothing about it loads chunks.
   - **Building it.** Deployers on a Rope Pulley's gondola lay the line and put the collars on as it goes down, and a Foot Valve
-    that rides below the line ends up under its last piece. The line guides the gondola, so it doesn't swing and the Deployers
-    don't miss. All of it withstands the void's pressure.
+    that rides below the line ends up under its last piece. All of it withstands the void's
+    pressure.
   - **Comets** that hit a line in the void knock off the nearest collar within 16 pieces, which drops.
   - A collar is a steel band with four shards that stand out like a crown, and glows; the Foot Valve a steel strainer with a Hadalite Shard in it.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
@@ -343,8 +340,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   End a rope changes nothing. Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Charge: a Pelagite Shard used on a
   Void Lung. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. Foot Valve: a Hadalite Shard with a Vacuum Line over it
-  and 3 Driftsilver Ingots round it. Collar: 4 shards of its crystal round an Iron Sheet.
+  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. Collar: 4 shards of its
+  crystal round a Driftsilver Ingot. The Foot Valve is the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in
+  the middle, 8 Hadalite Shards round it, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works

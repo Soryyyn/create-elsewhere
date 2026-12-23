@@ -8,7 +8,7 @@
   ],
   "key": {
     "C": "create_elsewhere:umbrite_shard",
-    "S": "create:iron_sheet"
+    "S": "create_elsewhere:driftsilver_ingot"
   },
   "result": {
     "id": "create_elsewhere:umbrite_collar",

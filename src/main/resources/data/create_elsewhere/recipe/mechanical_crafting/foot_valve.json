@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "D": "create_elsewhere:driftsilver_ingot",
+    "H": "create_elsewhere:hadalite_shard",
+    "U": "create_elsewhere:unstable_matter_block",
+    "L": "create_elsewhere:void_lung",
+    "I": "create:industrial_iron_block"
+  },
+  "pattern": [
+    " DVD ",
+    "DHHHD",
+    "UHLHU",
+    "DHHHD",
+    " DID "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_elsewhere:foot_valve"
+  }
+}
