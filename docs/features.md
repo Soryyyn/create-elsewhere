@@ -330,8 +330,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
-  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 4 Stabilized Matter and 4 Hadalite Shards
-  round it, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
+  round it, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works

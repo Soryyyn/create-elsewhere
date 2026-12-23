@@ -118,9 +118,8 @@ def recipes():
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
-    crafted('foot_valve', [' DVD ', 'DHSHD', 'USLSU', 'DHSHD', ' DID '], {
+    crafted('foot_valve', [' DVD ', 'DHSHD', 'SSLSS', 'DHSHD', ' DID '], {
         'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard', 'S': f'{ID}:stabilized_matter',
-        'U': f'{ID}:unstable_matter_block',
         'L': f'{ID}:void_lung', 'I': 'create:industrial_iron_block'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],

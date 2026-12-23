@@ -40,7 +40,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
 - **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
   the line, and an Umbrite Rope along it holds it down to the bottom. One valve at the bottom keeps ten engines at full strength. The
-  valve carries the price: 21 Mechanical Crafters, 4 Stabilized Matter, 4 Hadalite Shards, 2 Blocks of Unstable Matter, 8 Driftsilver Ingots and a
+  valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Hadalite Shards, 8 Driftsilver Ingots and a
   Void Lung. The rope is 4 shards and a Lead, and the line to the bottom about 510 pieces.
 
 ## The Decompressor
