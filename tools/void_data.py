@@ -312,36 +312,54 @@ def plumbwood_leaves():
 
 
 def plumbvine():
+    fruit = crossed('#berries', light_emission=15)
+    # just off the leaves' planes on both sides, or the two fight for the same pixels
+    for element, axis in zip(fruit, (2, 0)):
+        element['from'][axis] -= 0.05
+        element['to'][axis] += 0.05
     variants = {}
     for tip, part in ((True, 'plumbvine'), (False, 'plumbvine_plant')):
         for berries in (False, True):
             name = part + ('_lit' if berries else '')
             model(name, {'ambientocclusion': False,
                          'textures': {'vine': BLOCK + part, 'berries': BLOCK + part + '_berries', 'particle': BLOCK + part},
-                         'elements': crossed('#vine') + (crossed('#berries', light_emission=15) if berries else [])})
+                         'elements': crossed('#vine') + (fruit if berries else [])})
             variants['berries=%s,tip=%s' % (str(berries).lower(), str(tip).lower())] = {'model': BLOCK + name}
     state('plumbvine', {'variants': variants})
     flat_item('plumbvine', BLOCK + 'plumbvine')
 
 
 def plumbglobe():
-    def part(low, high, faces, glows=True):
-        return {'from': low, 'to': high, **({'shade': False, 'light_emission': 13} if glows else {}),
+    def part(low, high, faces, glows=True, **more):
+        return {'from': low, 'to': high, **({'shade': False, 'light_emission': 13} if glows else {}), **more,
                 'faces': {side: {'uv': uv, 'texture': texture} for sides, texture, uv in faces for side in sides.split()}}
-    sides = 'north south east west'
+
+    def tier(x, z, bottom, top):
+        return part([x, bottom, z], [16 - x, top, 16 - z],
+                    (('north south', '#skin', [x, 16 - top, 16 - x, 16 - bottom]),
+                     ('east west', '#skin', [z, 16 - top, 16 - z, 16 - bottom]),
+                     ('up', '#skin', [x, z, 16 - x, 16 - z]), ('down', '#under', [x, z, 16 - x, 16 - z])))
+
+    def leaf(low, high, side, origin, axis, angle):
+        return part(low, high, ((side, '#calyx', [0, 0, 10, 6]),), glows=False,
+                    rotation={'origin': origin, 'axis': axis, 'angle': angle})
     model('plumbglobe', {
         'parent': 'minecraft:block/block', 'ambientocclusion': False,
         'textures': {'skin': BLOCK + 'plumbglobe', 'under': BLOCK + 'plumbglobe_bottom', 'calyx': BLOCK + 'plumbglobe_calyx',
                      'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
+            tier(5, 5, 9.5, 12),
             # two boxes crossed, so that the corners of the fruit are cut
-            part([3, 2, 2], [13, 11, 14], (('north south', '#skin', [3, 5, 13, 14]), ('east west', '#skin', [2, 5, 14, 14]),
-                                          ('up', '#skin', [3, 2, 13, 14]), ('down', '#under', [3, 2, 13, 14]))),
-            part([2, 2, 3], [14, 11, 13], (('north south', '#skin', [2, 5, 14, 14]), ('east west', '#skin', [3, 5, 13, 14]),
-                                          ('up', '#skin', [2, 3, 14, 13]), ('down', '#under', [2, 3, 14, 13]))),
-            part([4, 0.5, 4], [12, 2, 12], (('north south east west', '#skin', [4, 14, 12, 15.5]), ('down', '#under', [4, 4, 12, 12]))),
-            part([1.5, 6.5, 1.5], [14.5, 11.5, 14.5], ((sides, '#calyx', [0, 0, 13, 5]), ('up', '#crown', [0, 0, 16, 16])), glows=False),
-            part([7, 11.5, 7], [9, 16, 9], ((sides, '#stalk', [7, 0, 9, 4.5]),), glows=False)]})
+            tier(4, 3, 7, 9.5), tier(3, 4, 7, 9.5),
+            tier(3, 2, 2.5, 7), tier(2, 3, 2.5, 7),
+            tier(4, 4, 1, 2.5),
+            tier(6, 6, 0, 1),
+            leaf([3, 6, 5], [13, 12, 5], 'north south', [8, 12, 5], 'x', 45),
+            leaf([3, 6, 11], [13, 12, 11], 'north south', [8, 12, 11], 'x', -45),
+            leaf([5, 6, 3], [5, 12, 13], 'east west', [5, 12, 8], 'z', -45),
+            leaf([11, 6, 3], [11, 12, 13], 'east west', [11, 12, 8], 'z', 45),
+            part([1, 12.05, 1], [15, 12.05, 15], (('up down', '#crown', [0, 0, 16, 16]),), glows=False),
+            part([7, 12, 7], [9, 16, 9], (('north south east west', '#stalk', [7, 0, 9, 4]),), glows=False)]})
     state('plumbglobe', {'variants': {'': {'model': BLOCK + 'plumbglobe'}}})
     item('plumbglobe', BLOCK + 'plumbglobe')
 
