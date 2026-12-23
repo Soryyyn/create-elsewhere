@@ -28,8 +28,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. It has a sound of its own, at three pitches, and so has emptying the syringe (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
   samples), its atm too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
-  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), Stabilized Matter
-  included.
+  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), but
+  leaves no Stabilized Matter.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
@@ -63,7 +63,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Unstable Matter. They are marked with a
   synced data attachment (`create_elsewhere:unstable_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Stabilized Matter.** A copy a Cloning Chamber grew, or a sampled mob, has a 50% chance to leave one with its loot when it dies: 70%,
+- **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
