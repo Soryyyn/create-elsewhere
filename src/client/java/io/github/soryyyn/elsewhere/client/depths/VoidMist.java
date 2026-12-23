@@ -44,8 +44,11 @@ import org.jspecify.annotations.Nullable;
 public final class VoidMist {
     /** Blocks a cell is wide, cells until the hills start over, blocks a step of a hill is high, and how many steps there are. */
     private static final int CELL = 8, TILE = 256, STEP = 4, STEPS = 3;
-    /** How far the lowest hills stand over the middle of their bank, and the wisps. */
-    private static final float FLOOR = 2, WISPS = 13;
+    /**
+     * How far the lowest hills stand over the middle of their bank, and the wisps. Not whole blocks, like Minecraft's clouds at 192.33: at the
+     * height of a block's top the two flicker through each other.
+     */
+    private static final float FLOOR = 2.4f, WISPS = 13.4f;
     /** From how far over the hills the mist closes in. */
     private static final float CLOSES = 13;
     /** How far from the highest hills on what is past them is drawn: so far that it is loaded before one is through. */
