@@ -246,6 +246,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 chains(level);
                 engines(level);
                 shared(level);
+                meshed(level);
             });
 
             // Act
@@ -431,6 +432,36 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 });
             }
         big(level);
+    }
+
+    /**
+     * Four condensers side by side, a pump at each, the pumps' cogs meshed so that every second one turns the other way, and
+     * one line from all of them to a receiver: a build of the user's, where every second condenser kept its pressure.
+     */
+    private void meshed(ServerLevel level) {
+        for (int rpm : new int[] {128, -128}) {
+            Rig rig = rig("four condensers with meshed pumps at " + rpm);
+            List<String> condensers = new ArrayList<>();
+            for (int x = 0; x < 4; x++) {
+                condensers.add("condenser " + (x + 1));
+                rig.holder(level, condensers.get(x), Kind.CONDENSER, rig.at.east(x), 1);
+                BlockPos pump = rig.at.offset(x, 0, 1);
+                level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.SOUTH));
+                rig.watched.add(pump);
+                rig.lines(level, pump.south());
+            }
+            rig.lines(level, rig.at.offset(2, 0, 3), rig.at.offset(2, 0, 4)).holder(level, "to", Kind.RECEIVER, rig.at.offset(2, 0, 5), 0);
+            BlockPos cog = rig.at.offset(4, 0, 1), motor = cog.south();
+            level.setBlockAndUpdate(cog, block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            level.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+            ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(0);
+            rig.starts.add(l -> ((CreativeMotorBlockEntity) l.getBlockEntity(motor)).generatedSpeed.setValue(rpm));
+            rig.checks.add(l -> {
+                List<Float> early = condensers.stream().map(rig.early::get).toList(), late = condensers.stream().map(label -> rig.holds(l, label)).toList();
+                check(early.stream().allMatch(left -> left < 0.5F) && late.stream().allMatch(left -> left < 0.01F), rig.name
+                    + ", all four are pumped out: " + early + " after 5 seconds, then " + late + ", the receiver has " + rig.holds(l, "to"));
+            });
+        }
     }
 
     /** Pumps in a row bring as much as the slowest of them moves. */
