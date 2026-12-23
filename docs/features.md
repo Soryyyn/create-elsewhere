@@ -397,9 +397,11 @@ of the tab.
 - Cloning Chamber: `models/block/cloning_chamber/frame.json` and `cloning_chamber_glass/panes.json`, each with one
   texture, from `cloning` in `tools/pressure_models.py` (keeps repainted ones). A full block in the pressure machines' iron:
   a plate below, one above with the copper opening for a pipe, four posts, and glass between them. The game draws the
-  Unstable Matter in it, 13.5 px wide, from y 13 down to 3. Unstable Matter copies: `textures/entity/unstable_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an Unstable Matter
-  pixel is a pixel of the mob (dark, nearly opaque). A placeholder from
-  `tools/cloning_textures.py`, which keeps a repainted one. Unstable Matter: `textures/block/unstable_matter_still.png`
+  Unstable Matter in it, 13.5 px wide, from y 13 down to 3.
+- Unstable Matter copies: `textures/entity/unstable_copy.png`, a 6x6 tile repeated over a texture the size of each mob's
+  own, so an Unstable Matter pixel is a pixel of the mob (dark, nearly opaque). A placeholder from
+  `tools/cloning_textures.py`, which keeps a repainted one.
+- Unstable Matter: `textures/block/unstable_matter_still.png`
   (38 frames of 16x16) and `unstable_matter_flow.png` (32 frames of 32x32), 6 ticks a frame and interpolated, each with variants
   `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
   (`UnstableMatterFluidRenderHandler`), tanks and machines only the first. They are
