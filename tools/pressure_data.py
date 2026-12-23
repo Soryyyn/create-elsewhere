@@ -30,7 +30,7 @@ TEXTS = {
         ('While a pump pumps through it', 'Frosts over.'),
         ('Next to a Create pipe', 'Does not join it.')]),
     'vacuum_pump': ('Moves _negative pressure_ through vacuum lines, from its back to its front.', [
-        ('When turned', 'Empties _a lung at -10 atm_ in a minute at 64 RPM, faster the faster it turns. Turned the other way, it moves it back.'),
+        ('When turned', 'Empties _a lung at -10 atm_ in a minute at 64 RPM, faster the faster it turns. It pumps to its front whichever way it turns.'),
         ('Squeezing', 'It pushes on until its front pulls _-10 atm_, so many weak lungs make one strong holder.')]),
     'vacuum_receiver': ('Holds _negative pressure_ that pumps bring it, like a tank.', [
         ('Holds', 'As much as _8 lungs_: full of 8 lungs from the bottom of the void, it pulls _-10 atm_. It never fills by itself.'),

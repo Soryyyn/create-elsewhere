@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Each tick while it turns, moves pressure from the holders its back reaches to those its front reaches: a lung's -10 atm a minute at
- * 64 RPM, in proportion to its speed. Turned the other way, it moves it the other way. What a side reaches it looks up
+ * Each tick while it turns, moves pressure from the holders its back reaches to those its front reaches, whichever way it
+ * turns, as Create's pump does: a lung's -10 atm a minute at 64 RPM, in proportion to its speed. What a side reaches it looks up
  * through up to {@link LineRun#PIPES} pipes, again once a second or when something next to it changes. While it moves
  * pressure, it and the pipes on the way frost over, the more the more it moves ({@link Frost}).
  */
@@ -52,8 +52,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
             back = LineRun.reach(level, worldPosition, facing.getOpposite());
             front = LineRun.reach(level, worldPosition, facing);
         }
-        boolean forward = getSpeed() > 0;
-        moved += move(holders(forward ? back : front), holders(forward ? front : back), Math.abs(getSpeed()) * PER_RPM);
+        moved += move(holders(back), holders(front), Math.abs(getSpeed()) * PER_RPM);
     }
 
     private void frost() {
@@ -62,8 +61,8 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         moved = 0;
         int frost = getBlockState().getValue(Frost.LEVEL), next = Frost.next(frost, perMinute);
         if (perMinute > 0 || frost > 0) {
-            tell(back, getSpeed() < 0);
-            tell(front, getSpeed() > 0);
+            tell(back, false);
+            tell(front, true);
         }
         if (next != frost)
             level.setBlock(worldPosition, getBlockState().setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);
@@ -83,7 +82,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         return holders;
     }
 
-    /** Moves up to most from one side's holders to the other's, never more than both can, and says how much. */
+    /** Moves up to most from its back's holders to its front's, never more than both can, and says how much. */
     private static float move(List<PressureHolder> from, List<PressureHolder> to, float most) {
         to.removeAll(from);
         float there = 0, room = 0;

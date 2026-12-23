@@ -274,7 +274,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
-  strong holder. Turned the other way it moves it back; a wrench turns it round. 4 stress units per RPM. It looks the pipes up
+  strong holder. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes. A slim barrel, its cog's teeth reaching the block's edge to mesh with
   cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
 - **Vacuum Receiver.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
