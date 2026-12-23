@@ -165,14 +165,18 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(origin.offset(2, 15, 1), alongX(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(3, 15, 1), AllBlocks.ROPE_PULLEY.defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-        level.setBlockAndUpdate(origin.offset(3, 14, 1), PressureBlocks.VOID_LUNG.defaultBlockState());
+        lung(level, origin.offset(3, 14, 1), Direction.SOUTH);
+    }
+
+    private static void lung(ServerLevel level, BlockPos at, Direction output) {
+        level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
     }
 
     private static void vacuumPump(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
         for (int y = 1; y <= 3; y++)
-            level.setBlockAndUpdate(origin.offset(6, y, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(1, 1, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
+            lung(level, origin.offset(6, y, 3), Direction.WEST);
+        lung(level, origin.offset(1, 1, 3), Direction.EAST);
         vacuumPumpWest(level, origin.offset(4, 1, 3));
         pipes(level, origin.offset(5, 1, 3), origin.offset(5, 2, 3), origin.offset(5, 3, 3), origin.offset(3, 1, 3),
             origin.offset(2, 1, 3));
@@ -180,9 +184,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static void vacuumReceiver(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        for (int y = 1; y <= 2; y++)
-            for (BlockPos lung : List.of(origin.offset(5, y, 2), origin.offset(6, y, 3)))
-                level.setBlockAndUpdate(lung, PressureBlocks.VOID_LUNG.defaultBlockState());
+        for (int y = 1; y <= 2; y++) {
+            lung(level, origin.offset(5, y, 2), Direction.SOUTH);
+            lung(level, origin.offset(6, y, 3), Direction.WEST);
+        }
         level.setBlockAndUpdate(origin.offset(2, 1, 3), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
         engine(level, origin.offset(1, 1, 3), Direction.WEST);
         level.setBlockAndUpdate(origin.offset(0, 1, 3), alongX(AllBlocks.SHAFT));
@@ -192,7 +197,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static void atmosphericEngine(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        level.setBlockAndUpdate(origin.offset(3, 1, 3), PressureBlocks.VOID_LUNG.defaultBlockState());
+        lung(level, origin.offset(3, 1, 3), Direction.EAST);
         engine(level, origin.offset(2, 1, 3), Direction.WEST);
         engine(level, origin.offset(4, 1, 3), Direction.EAST);
         for (int x : new int[] {0, 1, 5, 6})

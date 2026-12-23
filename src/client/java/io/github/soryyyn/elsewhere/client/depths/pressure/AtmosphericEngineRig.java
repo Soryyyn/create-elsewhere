@@ -57,7 +57,7 @@ final class AtmosphericEngineRig {
     }
 
     /** Turns the model, whose shaft points up, the way the blockstate turns the body to face {@code facing}. */
-    private static void face(PoseStack stack, Direction facing) {
+    static void face(PoseStack stack, Direction facing) {
         stack.translate(0.5F, 0.5F, 0.5F);
         switch (facing) {
             case EAST -> stack.rotate(Axis.YN, Mth.HALF_PI);

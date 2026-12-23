@@ -1,10 +1,13 @@
 package io.github.soryyyn.elsewhere.depths.pressure;
 
 import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.WrenchableDirectionalBlock;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -14,8 +17,11 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.Nullable;
 
-/** Fills with the void's negative pressure where it is, and gives it to an Atmospheric Engine. */
-public class VoidLungBlock extends Block implements IBE<VoidLungBlockEntity> {
+/**
+ * Fills with the void's negative pressure where it is. The end it faces is its output, the only side that lines, pumps and
+ * engines join; its gauge is on the other end.
+ */
+public class VoidLungBlock extends WrenchableDirectionalBlock implements IBE<VoidLungBlockEntity> {
     /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
     public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
     /** Whether it creaks, and its gauge shows the strain. */
@@ -23,12 +29,29 @@ public class VoidLungBlock extends Block implements IBE<VoidLungBlockEntity> {
 
     public VoidLungBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(ATM, 0).setValue(STRAINED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(ATM, 0).setValue(STRAINED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ATM, STRAINED);
+        super.createBlockStateDefinition(builder.add(ATM, STRAINED));
+    }
+
+    /** Its output on the line, pump or engine it was put on, else to the player; the other way round when sneaking. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction on = context.getClickedFace().getOpposite();
+        Direction output = joins(context.getLevel().getBlockState(context.getClickedPos().relative(on)), on) ? on
+            : context.getNearestLookingDirection().getOpposite();
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        return defaultBlockState().setValue(FACING, sneaking ? output.getOpposite() : output);
+    }
+
+    /** Whether what is on that side of a lung would take its output there. */
+    private static boolean joins(BlockState beside, Direction side) {
+        return beside.getBlock() instanceof VacuumLineBlock
+            || beside.getBlock() instanceof VacuumPumpBlock && beside.getValue(VacuumPumpBlock.FACING).getAxis() == side.getAxis()
+            || beside.getBlock() instanceof AtmosphericEngineBlock && beside.getValue(AtmosphericEngineBlock.FACING) == side;
     }
 
     @Override

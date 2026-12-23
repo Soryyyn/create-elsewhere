@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.depths.pressure;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
@@ -82,6 +83,11 @@ public interface PressureHolder {
         return true;
     }
 
+    /** Whether lines, pumps and engines join this block on that side. Asked of the block itself, not of its vessel. */
+    default boolean opensAt(Direction side) {
+        return true;
+    }
+
     /** What really holds it: the whole tank for a block of a receiver tank, else itself. */
     default PressureHolder vessel() {
         return this;
@@ -114,5 +120,10 @@ public interface PressureHolder {
     /** The vessel of the holder at that place, so every block of a tank is the same holder. None where nothing is loaded. */
     static @Nullable PressureHolder at(Level level, BlockPos pos) {
         return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PressureHolder holder ? holder.vessel() : null;
+    }
+
+    /** The same, but only a holder that lines, pumps and engines join on that side of it. */
+    static @Nullable PressureHolder at(Level level, BlockPos pos, Direction side) {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PressureHolder holder && holder.opensAt(side) ? holder.vessel() : null;
     }
 }

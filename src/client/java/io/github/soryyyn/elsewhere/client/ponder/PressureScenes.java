@@ -218,7 +218,7 @@ final class PressureScenes {
 
         scene.overlay().showText(90)
             .text("It never makes pressure _stronger_ than where it came from")
-            .pointAt(util.vector().blockSurface(front, Direction.NORTH)).placeNearTarget().attachKeyFrame();
+            .pointAt(util.vector().topOf(front)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
         scene.overlay().showControls(util.vector().topOf(pump), Pointing.DOWN, 40).rightClick()
@@ -330,8 +330,9 @@ final class PressureScenes {
     }
 
     /**
-     * atmospheric_engine: a Void Lung at (3, 1, 3). An Atmospheric Engine on its west side at (2, 1, 3) faces west, its shaft
-     * running to (0, 1, 3); a second one on its east side at (4, 1, 3) faces east, its shaft running to (6, 1, 3).
+     * atmospheric_engine: a Void Lung at (3, 1, 3), its output to the east and its gauge to the west. An Atmospheric Engine at
+     * its output at (4, 1, 3) faces east, its shaft running to (6, 1, 3); a second one, for the receiver that takes the lung's
+     * place, on the west side at (2, 1, 3) faces west, its shaft running to (0, 1, 3).
      */
     static void engine(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
@@ -339,33 +340,34 @@ final class PressureScenes {
         scene.configureBasePlate(0, 0, 7);
         scene.showBasePlate();
         scene.idle(10);
-        BlockPos holder = util.grid().at(3, 1, 3), engine = util.grid().at(2, 1, 3);
-        Selection first = util.select().fromTo(0, 1, 3, 2, 1, 3), second = util.select().fromTo(4, 1, 3, 6, 1, 3);
-        Vec3 gauge = util.vector().blockSurface(holder, Direction.NORTH);
+        BlockPos holder = util.grid().at(3, 1, 3), engine = util.grid().at(4, 1, 3);
+        Selection first = util.select().fromTo(4, 1, 3, 6, 1, 3), second = util.select().fromTo(0, 1, 3, 2, 1, 3);
+        Vec3 gauge = util.vector().blockSurface(holder, Direction.WEST);
         needle(scene, holder, 1);
 
         scene.world().showSection(util.select().position(holder), Direction.DOWN);
         scene.idle(10);
-        scene.world().showSection(util.select().position(engine), Direction.EAST);
+        scene.world().showSection(util.select().position(engine), Direction.WEST);
         scene.idle(20);
         scene.overlay().showText(100)
             .text("An *Atmospheric Engine* runs on the lung, receiver or condenser _at its back_. !No lines!")
-            .pointAt(util.vector().topOf(engine)).placeNearTarget().attachKeyFrame();
+            .pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
-        scene.world().showSection(util.select().fromTo(0, 1, 3, 1, 1, 3), Direction.EAST);
+        scene.world().showSection(util.select().fromTo(5, 1, 3, 6, 1, 3), Direction.WEST);
         scene.idle(15);
         scene.world().setKineticSpeed(first, SPEED);
         scene.overlay().showText(90)
             .text("Air rushing into the vacuum drives its piston. Its shaft turns at _64 RPM_")
-            .colored(PonderPalette.OUTPUT).pointAt(util.vector().blockSurface(engine, Direction.WEST)).placeNearTarget().attachKeyFrame();
+            .colored(PonderPalette.OUTPUT).pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(90)
             .text("It is as strong as the gauge shows: _1024 SU_ an atm. It starts at _-1 atm_")
             .pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
-        scene.world().setBlock(holder, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(VoidLungBlock.ATM, 10), true);
+        scene.world().setBlock(holder, PressureBlocks.VOID_LUNG.defaultBlockState()
+            .setValue(VoidLungBlock.FACING, Direction.EAST).setValue(VoidLungBlock.ATM, 10), true);
         scene.idle(15);
         scene.overlay().showText(90)
             .text("A lung from the bottom of the void, at _-10 atm_, gives _10240 SU_")
@@ -383,7 +385,7 @@ final class PressureScenes {
         scene.world().setBlock(holder, PressureBlocks.VACUUM_RECEIVER.defaultBlockState()
             .setValue(VacuumReceiverBlock.ATM, 10), true);
         scene.idle(10);
-        scene.world().showSection(second, Direction.WEST);
+        scene.world().showSection(second, Direction.EAST);
         scene.idle(15);
         scene.world().setKineticSpeed(second, SPEED);
         scene.overlay().showText(100)

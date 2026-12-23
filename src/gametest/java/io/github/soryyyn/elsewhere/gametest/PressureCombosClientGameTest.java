@@ -11,6 +11,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -147,8 +148,22 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             holders.put(label, pos);
             watched.add(pos);
             supplies.add(l -> potions += kind.supply(l, pos) ? 1 : 0);
-            starts.add(l -> force(l, pos, atm));
+            starts.add(l -> {
+                if (kind == Kind.LUNG)
+                    aim(l, pos);
+                force(l, pos, atm);
+            });
             return this;
+        }
+
+        /** Turns a lung's output to the line or pump beside it, or else to the engine. */
+        private static void aim(ServerLevel level, BlockPos lung) {
+            for (List<Block> joined : List.<List<Block>>of(List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP), List.of(PressureBlocks.ATMOSPHERIC_ENGINE)))
+                for (Direction side : Direction.values())
+                    if (joined.contains(level.getBlockState(lung.relative(side)).getBlock())) {
+                        level.setBlockAndUpdate(lung, level.getBlockState(lung).setValue(VoidLungBlock.FACING, side));
+                        return;
+                    }
         }
 
         Rig lines(ServerLevel level, BlockPos... at) {
@@ -363,7 +378,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         for (Kind from : List.of(Kind.TANK, Kind.CONDENSER))
             for (Kind to : Kind.values())
                 for (int rpm : new int[] {1, 4, 16, 256})
-                    for (boolean engine : new boolean[] {false, true}) {
+                    for (boolean engine : to == Kind.LUNG ? new boolean[] {false} : new boolean[] {false, true}) {
                         Rig rig = rig("chain " + from + ">" + to + (engine ? ">ENGINE" : "") + " at " + rpm);
                         rig.holder(level, "from", from, rig.at, full(from)).lines(level, rig.at.east(), rig.at.east(3))
                             .pump(level, rig.at.east(2), Direction.EAST, rpm).holder(level, "to", to, rig.at.east(4), to == Kind.CONDENSER || from == Kind.CONDENSER && !engine ? 0 : 1);
@@ -505,7 +520,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Set down by hand on each side of a machine, looking every way. */
+    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, an engine takes only that side. */
     private void placed(ServerLevel level, ServerPlayer player) {
         // Arrange
         BlockPos at = BASE.offset(20, 40, 20);
@@ -531,7 +546,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                             String look = side + (shaft ? " with a shaft" : "") + " " + yaw + "/" + pitch;
                             if (kind == Kind.CONDENSER && pump == side.getOpposite() || kind == Kind.CHAMBER && pump == side)
                                 pumps.add(look);
-                            if (engine != side)
+                            if (engine != side && (kind != Kind.LUNG || side == Direction.UP))
                                 engines.add(look);
                         }
                     level.setBlockAndUpdate(beside, Blocks.AIR.defaultBlockState());
