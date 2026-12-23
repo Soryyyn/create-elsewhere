@@ -10,9 +10,10 @@ NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
-STORED = [ID + ':stored_pressure']
+FROM = ID + ':pressure_from'
+STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
-    'void_lung': [ID + ':lung_pressure', ID + ':lung_strain', ID + ':lung_from_bottom'],
+    'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
     'vacuum_receiver': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
@@ -31,7 +32,7 @@ TEXTS = {
         ('Next to a Create pipe', 'Does not join it.')]),
     'vacuum_pump': ('Moves _negative pressure_ through vacuum lines, from its back to its front.', [
         ('When turned', 'Empties _a lung at -10 atm_ in a minute at 64 RPM, faster the faster it turns. It pumps to its front whichever way it turns.'),
-        ('Squeezing', 'It pushes on until its front pulls _-10 atm_, so many weak lungs make one strong holder.')]),
+        ('Never stronger', 'It fills its front until that pulls as hard as what the pressure _came from_: _-1 atm_ from condensers, _-10 atm_ only from lungs at the bottom of the void.')]),
     'vacuum_receiver': ('Holds _negative pressure_ that pumps bring it, like a tank.', [
         ('Holds', 'As much as _8 lungs_: full of 8 lungs from the bottom of the void, it pulls _-10 atm_. It never fills by itself.'),
         ('Side by side', 'Receivers join into one tank, up to _3x3_ wide and as tall as a Fluid Tank. Each block adds room for _8 lungs_.'),
@@ -48,7 +49,7 @@ TEXTS = {
         ('When R-Clicked', 'Takes water and dust. With an empty hand, gives the shards.')]),
     'decompressor': ('Pulls what lies in a Basin apart, at _-10 atm_: _ender pearls_ come apart into _Unstable Matter_.', [
         ('Two blocks above a Basin', 'Its hood slams down on the Basin, pulls, and lets go. It needs no shaft.'),
-        ('Joined by a Vacuum Line', 'A pump keeps it at _-10 atm_. It never pulls by itself.'),
+        ('Joined by a Vacuum Line', 'A pump keeps it at _-10 atm_, from lungs that hung at the _bottom of the void_. It never pulls by itself.'),
         ('Each pearl', 'Becomes _100 mB_ of Unstable Matter in _5 seconds_, using up a lung\'s _1 atm_.')]),
 }
 LANG = {

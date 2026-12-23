@@ -8,7 +8,7 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 - **Ponder.** The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure blocks have one each (`PressureScenes`): filling a
-  Void Lung on a rope pulley, a pump squeezing lungs through pipes (on the pipe and the pump), storing in a receiver (and two stacked into one tank),
+  Void Lung on a rope pulley, a pump filling a lung through pipes (on the pipe and the pump), storing in a receiver (and two stacked into one tank),
   the engine and its strength, the condenser, and growing crystals in a Crystallization Chamber; the engine scene shows on the lung
   and the receiver too. The engine is in Create's Kinetic Sources tag, the pump in Kinetic Appliances, the pipe, pump
   and receiver in Fluids. The Cloning Chamber is in its Fluids tag. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
@@ -275,8 +275,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   pressure.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
-  proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
-  strong holder. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
+  proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
+  source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
+  from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
+  there, the weakest first. So Condensers fill anything to -1 atm, lungs from y -320 to -6.6, and only lungs from the bottom
+  reach -10. Strong pressure tops up a holder that has weak pressure in it, and engines, chambers and Decompressors use up the
+  weakest first. Pressure saved before this counts as from the bottom, but in a Condenser. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
   Several holders on one side share alike (`share`): two Decompressors on a line fill side by side. A pump whose back its lines
   reach takes on what it brings (`takeOn`), so pumps in a row carry pressure further than 64 pipes, as much as the slowest of them
   moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization

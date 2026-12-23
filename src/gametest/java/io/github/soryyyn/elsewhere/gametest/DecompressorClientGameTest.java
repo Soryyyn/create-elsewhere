@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
@@ -110,7 +111,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), SLOW, 5, -64));
         context.waitTicks(5);
-        server.runOnServer(s -> at(s, SLOW).drain(0.3F, false));
+        server.runOnServer(s -> at(s, SLOW).drain(0.3F));
 
         // Act
         int changes = 0, low = 0;
@@ -157,7 +158,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> matter(s, WAITS)) == 0, "and nothing comes out yet");
 
         // Act
-        server.runOnServer(s -> at(s, WAITS).fill(10, false));
+        server.runOnServer(s -> at(s, WAITS).fill(Held.BOTTOM, 10, false));
         context.waitTicks(60);
 
         // Assert
@@ -174,9 +175,9 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
 
         // Act
         for (int stroke = 0; stroke < 11; stroke++) {
-            server.runOnServer(s -> at(s, FULL).fill(10, false));
+            server.runOnServer(s -> at(s, FULL).fill(Held.BOTTOM, 10, false));
             context.waitTicks(STROKE / 2);
-            server.runOnServer(s -> at(s, FULL).fill(10, false));
+            server.runOnServer(s -> at(s, FULL).fill(Held.BOTTOM, 10, false));
             context.waitTicks(STROKE / 2 + 5);
         }
 
@@ -212,11 +213,11 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             ServerLevel level = s.overworld();
             CompoundTag tag = at(s, SAVED).saveWithFullMetadata(s.registryAccess());
             level.setBlockEntity(BlockEntity.loadStatic(SAVED, level.getBlockState(SAVED), tag, s.registryAccess()));
-            at(s, SAVED).fill(10, false);
+            at(s, SAVED).fill(Held.BOTTOM, 10, false);
             return at(s, SAVED).progress();
         });
         context.waitTicks(30);
-        server.runOnServer(s -> at(s, SAVED).fill(10, false));
+        server.runOnServer(s -> at(s, SAVED).fill(Held.BOTTOM, 10, false));
         context.waitTicks(40);
 
         // Assert
@@ -250,7 +251,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
     private static void line(ServerLevel level, BlockPos at, int pearls, int rpm) {
         BlockPos receiver = at.west(4), pump = at.west(2);
         level.setBlockAndUpdate(receiver, PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-        ((VacuumReceiverBlockEntity) level.getBlockEntity(receiver)).fill(VacuumReceiverBlockEntity.SIZE * 10, false);
+        ((VacuumReceiverBlockEntity) level.getBlockEntity(receiver)).fill(Held.BOTTOM, VacuumReceiverBlockEntity.SIZE * 10, false);
         place(level, at, 10, new ItemStack(Items.ENDER_PEARL, pearls));
         for (BlockPos pipe : List.of(receiver.east(), pump.east()))
             level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
@@ -264,7 +265,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at.below(2), block("create:basin").defaultBlockState());
         level.setBlockAndUpdate(at, PressureMachines.DECOMPRESSOR.defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(at.below(2))).itemCapability.setItem(0, items);
-        ((DecompressorBlockEntity) level.getBlockEntity(at)).fill(pressure, false);
+        ((DecompressorBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, pressure, false);
     }
 
     private static DecompressorBlockEntity at(MinecraftServer server, BlockPos at) {

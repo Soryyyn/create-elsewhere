@@ -32,7 +32,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Undermoss        | Moss on the undersides of islands. Undermoss Strands hang from it, a block of their own.                                                                                               |
 | Vacuum Receiver  | A tank for negative pressure. Receivers side by side join into one tank, up to 3 by 3 wide; each block holds as much as 8 lungs.                                                       |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |
-| atm              | How hard pressure pulls: 0 the air, -1 just under the islands, -10 the bottom of the void. Deeper is stronger.                                                                         |
+| atm              | How hard pressure pulls: 0 the air, -1 just under the islands, -10 the bottom of the void. Pumps never make it stronger than its source.                                                                        |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |
 | crystal rope     | Put into a Rope Pulley, it lets the rope down in the End to the bottom of the next layer. Without one the rope stops at y 0.                                                           |
 | digging          | A deck and a crane at a split rock in the Lightless, where somebody dug Umbrite.                                                                                                       |
