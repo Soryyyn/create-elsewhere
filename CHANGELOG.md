@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.21.0 - 2026-12-23
+
+**Pressure machines that slam, and an emptier void**
+
+**Before you update.** This release removes the Bell Jar, Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein. Every one you placed or stored disappears, and so do Driftrays and False Lights. End chunks you already generated keep their old terrain, so look for the new trees and rocks in new ones.
+
+- **The six old machines are out.** The pressure machines replace the Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein. The Void Dome stays.
+  - The Void Dome beside the hanging huts now sits on a cogwheel. Turn it and the bubble opens again.
+  - The diggings have a Mechanical Drill where the Resonator stood.
+- **Nothing lives in the void for now.** This release removes the Driftray, the False Light and the Lights Out advancement. New creatures may come later.
+- **The void looks different.**
+  - Plumbwoods grow straight down and open like bells, and old ones stand in groves. The Lightless has groups of tall rock columns.
+  - The Event Horizon has its own stone, **Tidestone**, in rocks that come apart downwards. The dust in its air streams down to the black hole.
+  - **Undermoss Strands** are a block of their own.
+- **The mist between the layers** is made of blocky hills, like Minecraft's clouds, and takes far less time to draw. The game doesn't draw what the mist hides, so the End runs faster. With Sodium the gain is small.
+- The **Decompressor** replaces the Bell Jar. It hangs two blocks above a Basin and needs no shaft. At -10 atm its hood slams down and turns an ender pearl into 100 mB of Unstable Matter in 5 seconds. You craft it from a Vacuum Line, 2 Iron Sheets, a Hadalite Shard and a Block of Industrial Iron.
+- **All pressure machines look new, and most of them move.**
+  - The Atmospheric Engine is one big piston that slams in once a turn and blows out steam.
+  - Gauge needles swing with the pressure and tremble near -10 atm.
+  - Frost on Vacuum Lines and Vacuum Pumps grows with the pressure they move, in four levels. Icicles hang from the thicker ones.
+- The Void Dome is a gyroscope whose rings rise and turn when its bubble opens.
+- The void's stones, moss, trees and crystals have their own textures instead of recoloured vanilla ones.
+- Most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.20.0 - 2026-12-22
 
 **The void under the End, its weather, and machines that run on negative pressure**
