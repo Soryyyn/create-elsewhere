@@ -36,6 +36,8 @@ CRYSTALS = {'littorite': ramp(0x5D4E86, 0x7E6FAE, 0xA597D0, 0xC6BCE8, 0xDED8F6, 
             'pelagite': ramp(0x1B3F86, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
             'umbrite': ramp(0x6A1F24, 0x9E3526, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF),
             'hadalite': ramp(0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886, 0x78EFA4, 0xBDFDC4, 0xF4FFE4)}
+# the pale lilac loses its edge on the grey of a slot, so Littorite's items have deeper darks than its clusters
+CRYSTAL_ITEMS = {**CRYSTALS, 'littorite': ramp(0x514279, 0x7263A6, 0x9F90CC) + CRYSTALS['littorite'][3:]}
 # a wall of them is seen by the hundred, so the blocks keep closer shades than the single crystals
 CRYSTAL_WALLS = {'littorite': ramp(0x74659E, 0x8A7CB9, 0xA597D0, 0xBBB0E0, 0xCCC3EA),
                  'pelagite': ramp(0x2559A0, 0x2C71BF, 0x3A8FD6, 0x56ADE2, 0x79C4EC, 0x9BD4F0),
@@ -139,8 +141,8 @@ def crystals():
         for part in ('cluster', 'cluster_2'):
             save('block/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
         for part in ('shard', 'dust'):
-            save('item/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), shades))
-    save('item/littorite_cluster', shaded(void_drawings.ITEM_LITTORITE_CLUSTER, CRYSTALS['littorite']))
+            save('item/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), CRYSTAL_ITEMS[name]))
+    save('item/littorite_cluster', shaded(void_drawings.ITEM_LITTORITE_CLUSTER, CRYSTAL_ITEMS['littorite']))
     for name, shades in ROPES.items():
         reel = dict(zip('0123', (HULL[0], HULL[3], HULL[6], HULL[7])))
         save('item/%s_rope' % name, drawn(getattr(void_drawings, name.upper() + '_ROPE'), {**dict(zip('abcdefg', shades)), **reel}))
