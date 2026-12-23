@@ -15,7 +15,8 @@
             "type": "minecraft:copy_components",
             "source": "block_entity",
             "include": [
-              "create_elsewhere:stored_pressure"
+              "create_elsewhere:stored_pressure",
+              "create_elsewhere:pressure_from"
             ]
           }
         }

@@ -64,7 +64,7 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
             now = 0;
         else if (strength == 0)
             now = holder.reaches(1) && holder.gives() ? strength(holder.atm()) : 0;
-        else if (holder.drain(USES, false) <= 0)
+        else if (holder.drain(USES) <= 0)
             now = 0;
         else if (level.getGameTime() % LOOKS == 0)
             now = strength(holder.atm());

@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.depths.pressure.machine;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -46,7 +47,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     private static final int[] SLOTS = {DUST, SHARDS};
     private final Hold hold = new Hold();
     private final ChamberWater water = new ChamberWater(WATER * UnstableMatterTank.MB, this::setChanged);
-    private float pressure;
+    private final Held held = new Held();
     private int progress;
     /** The crystal growing and in how many layers, or null between cycles. */
     private @Nullable Seed growing;
@@ -184,9 +185,9 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
         }
         if (progress < CYCLE) {
             float draw = DRAWS * layers / CYCLE;
-            if (!pulls(growing) || pressure < draw)
+            if (!pulls(growing) || pressure() < draw)
                 return;
-            pressure -= draw;
+            held.take(draw);
             progress++;
             if (progress % 200 == 0)
                 level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5F, 0.5F + progress / (float) CYCLE);
@@ -218,7 +219,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
 
     /** A layer that was a bottom one and had a chamber put under it hands what it held to its new bottom layer. */
     private void handDown() {
-        if (hold.isEmpty() && water.isEmpty() && pressure <= 0 && growing == null)
+        if (hold.isEmpty() && water.isEmpty() && held.strengths().isEmpty() && growing == null)
             return;
         CrystallizationChamberBlockEntity bottom = controller();
         if (bottom == this)
@@ -234,8 +235,9 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
         }
         bottom.water.insert(water.getFluid().copy());
         water.setFluid(FluidStack.EMPTY);
-        bottom.fill(pressure, false);
-        pressure = 0;
+        for (int strength : held.strengths())
+            bottom.fill(strength, (float) held.of(strength), false);
+        held.clear();
         dropGrowingDust();
         progress = 0;
         setChanged();
@@ -266,8 +268,8 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     }
 
     @Override
-    public float pressure() {
-        return controller().pressure;
+    public Held held() {
+        return held;
     }
 
     @Override
@@ -281,24 +283,8 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     }
 
     @Override
-    public float fill(float most, boolean simulate) {
-        CrystallizationChamberBlockEntity bottom = controller();
-        float taken = Math.max(0, Math.min(most, capacity() - bottom.pressure));
-        if (!simulate && taken > 0) {
-            bottom.pressure += taken;
-            bottom.setChanged();
-        }
-        return taken;
-    }
-
-    @Override
     public boolean gives() {
         return false;
-    }
-
-    @Override
-    public float drain(float most, boolean simulate) {
-        return 0;
     }
 
     @Override
@@ -313,7 +299,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     @Override
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
-        view.putFloat(PRESSURE, pressure);
+        held.write(view, PRESSURE);
         view.putInt("Progress", progress);
         view.putInt("Layers", layers);
         view.putInt("Height", height);
@@ -326,7 +312,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        pressure = view.getFloatOr(PRESSURE, 0);
+        held.read(view, PRESSURE, Held.BOTTOM);
         progress = view.getIntOr("Progress", 0);
         layers = view.getIntOr("Layers", 0);
         height = view.getIntOr("Height", 1);
@@ -340,20 +326,19 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        pressure = components.getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (pressure > 0)
-            components.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
+        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
     }
 
     @Override
     public void removeComponentsFromTag(ValueOutput output) {
         super.removeComponentsFromTag(output);
-        output.discard(PRESSURE);
+        Held.discard(output, PRESSURE);
     }
 
     /** Dust goes in, the shards come out. */
