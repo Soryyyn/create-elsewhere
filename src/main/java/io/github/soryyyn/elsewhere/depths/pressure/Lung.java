@@ -130,25 +130,25 @@ public final class Lung {
             drawIn(level, at, random, 4);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 40, 0.4, 0.4, 0.4, 0.1);
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        freeze(level, at);
+        freeze(level, at, FROSTS);
     }
 
     /** In the near vacuum it leaves, water boils and freezes at once, and so does whoever stands close. */
-    private static void freeze(ServerLevel level, Vec3 at) {
+    static void freeze(ServerLevel level, Vec3 at, int reach) {
         BlockPos middle = BlockPos.containing(at);
-        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-FROSTS, -FROSTS, -FROSTS), middle.offset(FROSTS, FROSTS, FROSTS)))
-            if (pos.distSqr(middle) <= FROSTS * FROSTS && level.getFluidState(pos).isSourceOfType(Fluids.WATER)
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-reach, -reach, -reach), middle.offset(reach, reach, reach)))
+            if (pos.distSqr(middle) <= reach * reach && level.getFluidState(pos).isSourceOfType(Fluids.WATER)
                 && level.getBlockState(pos).is(Blocks.WATER)) {
                 level.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
                 level.scheduleTick(pos, Blocks.FROSTED_ICE, Mth.nextInt(level.getRandom(), 60, 120));
             }
-        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(middle).inflate(FROSTS)))
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(middle).inflate(reach)))
             near.setTicksFrozen(near.getTicksRequiredToFreeze() + 100);
         level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 60, 1.5, 1.5, 1.5, 0.05);
     }
 
     /** A portal speck that starts so far off and is drawn into the middle. */
-    private static void drawIn(ServerLevel level, Vec3 at, RandomSource random, double far) {
+    static void drawIn(ServerLevel level, Vec3 at, RandomSource random, double far) {
         Vec3 from = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(far);
         // a portal speck also starts a block higher, so it comes from below as often as from above
         level.sendParticles(ParticleTypes.PORTAL, at.x, at.y, at.z, 0, from.x, from.y - 0.5, from.z, 1);

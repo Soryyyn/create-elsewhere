@@ -32,6 +32,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -51,7 +54,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
-    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), CHARGE = station(10);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -72,6 +75,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("receiver", PressureFilmsClientGameTest::receiver);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
+        films.put("charge", PressureFilmsClientGameTest::charge);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -172,6 +176,30 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 put(s.overworld(), part, PressureBlocks.VACUUM_RECEIVER);
         });
         fills(context, server, "receiver", TANK);
+    }
+
+    /** In the foot of a hill, at -7 atm, with a cow that stands too close. */
+    private static void charge(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, CHARGE, new Vec3(-3, 6, 8), new Vec3(0.8, 0.2, -0.5));
+        server.runOnServer(s -> {
+            Block[] rock = {Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.COAL_ORE, Blocks.STONE, Blocks.IRON_ORE};
+            for (BlockPos pos : BlockPos.betweenClosed(CHARGE.offset(-9, 0, -10), CHARGE.offset(9, 7, -1))) {
+                double height = 7.5 - pos.distToCenterSqr(CHARGE.getX() + 0.5, pos.getY() + 0.5, CHARGE.getZ() - 4.5) / 11;
+                int up = pos.getY() - CHARGE.getY();
+                if (up <= height)
+                    s.overworld().setBlock(pos, (up + 1 > height ? Blocks.GRASS_BLOCK : up + 3 > height ? Blocks.DIRT
+                        : rock[Math.floorMod(pos.hashCode() * 31 >> 4, rock.length)]).defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            put(s.overworld(), CHARGE, PressureBlocks.CHARGE);
+            holder(s.overworld(), CHARGE).fill(Held.BOTTOM, 7, false);
+            Cow cow = EntityTypes.COW.create(s.overworld(), EntitySpawnReason.COMMAND);
+            cow.setPos(Vec3.atBottomCenterOf(CHARGE.offset(3, 0, 3)));
+            s.overworld().addFreshEntity(cow);
+        });
+        film(context, server, "charge", 100, (level, tick) -> {
+            if (tick == 15)
+                level.setBlockAndUpdate(CHARGE.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        });
     }
 
     /** Two high, its crystal growing 20 times as fast as it does. */

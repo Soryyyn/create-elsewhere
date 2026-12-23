@@ -4,12 +4,13 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
+import io.github.soryyyn.elsewhere.depths.pressure.ChargeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
-/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump and receiver. */
+/** The client side of the Void Lung, the Charge, the Atmospheric Engine and the vacuum pump and receiver. */
 public final class PressureClient {
     private PressureClient() {
     }
@@ -21,6 +22,10 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, EngineStroke::new);
         Gauge.init();
         BlockEntityRendererRegistry.register(PressureBlocks.VOID_LUNG_ENTITY, context -> new GaugeRenderer<>(7, 1.5F));
+        ChargeRenderer.init();
+        BlockEntityBehaviour.addClient(PressureBlocks.CHARGE_ENTITY, ChargeGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.CHARGE_ENTITY, charge -> new Gauge(charge, ChargeBlock.ATM, true));
+        BlockEntityRendererRegistry.register(PressureBlocks.CHARGE_ENTITY, context -> new ChargeRenderer());
         AtmosphericEngineRig.init();
         VacuumLineModel.init();
         BlockEntityRendererRegistry.register(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, AtmosphericEngineRenderer::new);

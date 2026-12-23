@@ -6,6 +6,8 @@ import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.pressure.ChargeBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.ChargeBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
@@ -39,6 +41,7 @@ public final class PressureBlocks {
 
     public static final VoidLungBlock VOID_LUNG = block("void_lung", VoidLungBlock::new,
         metal().noOcclusion());
+    public static final ChargeBlock CHARGE = block("charge", ChargeBlock::new, metal().noOcclusion().lightLevel(state -> 5));
     public static final AtmosphericEngineBlock ATMOSPHERIC_ENGINE = block("atmospheric_engine", AtmosphericEngineBlock::new,
         metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
@@ -49,6 +52,8 @@ public final class PressureBlocks {
 
     public static final BlockEntityType<VoidLungBlockEntity> VOID_LUNG_ENTITY =
         entity("void_lung", VoidLungBlockEntity::new, VOID_LUNG);
+    public static final BlockEntityType<ChargeBlockEntity> CHARGE_ENTITY =
+        entity("charge", ChargeBlockEntity::new, CHARGE);
     public static final BlockEntityType<AtmosphericEngineBlockEntity> ATMOSPHERIC_ENGINE_ENTITY =
         entity("atmospheric_engine", AtmosphericEngineBlockEntity::new, ATMOSPHERIC_ENGINE);
     public static final BlockEntityType<VacuumPumpBlockEntity> VACUUM_PUMP_ENTITY =

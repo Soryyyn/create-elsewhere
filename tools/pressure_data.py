@@ -7,21 +7,27 @@ import os
 ID = 'create_elsewhere'
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources')
 NAMES = {
-    'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
+    'void_lung': 'Void Lung', 'charge': 'Charge', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_receiver': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
+    'charge': STORED, 'vacuum_receiver': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Hung in the void, it is emptied until it _pulls as hard as the void_ where it hangs: _-1 atm_ just under the islands, _-10 atm_ at the bottom. It keeps that pull when brought home.', [
         ('In the void', 'Takes _5 minutes_ divided by the pull, _30 seconds_ at the bottom. It may stay _10 minutes_ '
                         'divided by the pull, added up. Then it _implodes_ and is gone.'),
         ('When it creaks and hisses', 'It is about to implode. Out of the void it eases off within a minute.'),
-        ('Mined', 'Keeps its pull, so it can be carried home.')]),
+        ('Mined', 'Keeps its pull, so it can be carried home.'),
+        ('When R-Clicked with a Pelagite Shard', 'Becomes a _Charge_ with the same pull.')]),
+    'charge': ('A Void Lung that _caves in on purpose_, and pulls the blocks around it into _one heap_.', [
+        ('When Powered', 'Trembles for _2 seconds_, then tears loose every block in reach that can be mined, _obsidian_ too. '
+                         'Whoever stands near is pulled in and _hurt_.'),
+        ('Reach', '_2 blocks_ at _-1 atm_, _6 blocks_ at _-10 atm_. Below -1 atm it only fizzles, and stays.'),
+        ('Next to other Charges', 'Sets off those in reach, one after another.')]),
     'atmospheric_engine': ('Air rushing into a vacuum slams its piston in, which turns the _shaft at its front_.', [
         ('With a holder at its back', 'A lung, a receiver or a condenser. Starts once it pulls _-1 atm_, then turns at '
                                       '_64 RPM_, as strong as the holder\'s gauge shows: _1024 SU_ an atm, _10240 SU_ at -10.'),
@@ -55,6 +61,7 @@ TEXTS = {
 LANG = {
     'goggles.pressure': 'Pressure: %s atm',
     'goggles.void_lung.strain': 'Strained: %s%%',
+    'goggles.charge.reach': 'Reach: %s blocks',
     'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
     'goggles.condenser.cooking': 'Cooking: %s%%',
     'goggles.condenser.no_heat': 'Needs heat below it',
@@ -130,6 +137,9 @@ def lang():
         for i, (condition, behaviour) in enumerate(rest, 1):
             words[f'{key}condition{i}'], words[f'{key}behaviour{i}'] = condition, behaviour
     words.update({f'{ID}.{key}': text for key, text in LANG.items()})
+    words.update({
+        f'entity.{ID}.rubble': 'Rubble', f'death.attack.{ID}.charge': '%1$s was pulled into a Charge',
+        f'death.attack.{ID}.charge.player': '%1$s was pulled into a Charge while fighting %2$s'})
     write(path, words)
 
 
