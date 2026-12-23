@@ -234,18 +234,18 @@ bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
-bbbbccccccccbbbb
-bbbccddcccccbbbb
-bbcdddcddcccccbb
-bbcdecdddccccbbb
-bccedcdeedccbcbb
-bcdecdeeeedccbcb
-cdeedeefeedcdcbb
-cdeecefffedcdccb
-cdeecefffedcdccb
-bcdedceefedcccbb
-bbcdecdeedccbcbb
-bbbccbccccbbbbbb
+bbbbbccccccbbbbb
+bbbbbccddccbbbbb
+bbbbcdccddbccbbb
+bbbccdcdddbccbbb
+bbcdbdddedcbccbb
+bbcdbdeeedcbccbb
+bcdebdeeeddbdccb
+bcdebefffedbdccb
+bcddbeefeedbdccb
+bbcdbdeeeddbccbb
+bbccbcddddcbcbbb
+bbbbbbccccbbbbbb
 '''
 
 PLUMBGLOBE_BOTTOM = '''
