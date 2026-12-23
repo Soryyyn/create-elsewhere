@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_elsewhere:umbrite_shard",
+          "name": "create_elsewhere:umbrite_dust",
           "weight": 12,
           "modifier": [
             {

@@ -106,7 +106,7 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
   glow read as a purple liquid, and the user did not want that (2026-12-21). It shows as a gauge on each side and frosted
   pipes while a pump pumps. Frost rising up the lungs and receivers read as dirt, and the lungs and receivers looked
   alike: now the lung is a round vessel with a lifting lug, the receiver a tank between flanges, and the gauge one
-  clean dial from 0 to -10 atm.
+  clean dial from 0 to -10 atm. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
 - **Units:** players see pressure in atm, like Create's SU. Replaced the same day, see below.
 
 ## Made clear (the user's answers, 2026-12-21)
@@ -125,7 +125,7 @@ it was), so deeper was only faster, never worth more. Decided:
 - **Its power grows with atm**, like a boiler's level: 16 SU an RPM for each atm its holder's gauge shows. It starts at
   a whole atm and stops when the gauge falls to 0. It lets in a lung's 1 atm in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
-- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10; the condenser makes at most -1, as
+- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10 (since changed: never harder than what the pressure came from); the condenser makes at most -1, as
   hard as it gets at home. Strain stays as agreed: 10 minutes divided by the pull.
 - **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the receiver a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.

@@ -97,7 +97,7 @@ public class SamplingSyringeItem extends Item {
         }
         if (!(level instanceof ServerLevel server))
             return InteractionResult.SUCCESS;
-        Cloning.markGrown(mob);
+        Cloning.markCopy(mob);
         int count = held == null ? 1 : held.count() + 1;
         stack.set(ElsewhereDataComponents.CLONE_SAMPLES, new CloneSamples(mob.getType(), count));
         player.sendOverlayMessage(Component.translatable("create_elsewhere.sampling.sampled", name, count,

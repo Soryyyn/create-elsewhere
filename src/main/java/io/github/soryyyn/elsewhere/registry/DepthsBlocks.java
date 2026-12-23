@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 /** The blocks of the void under the End, with their items. */
 public final class DepthsBlocks {
@@ -33,11 +36,12 @@ public final class DepthsBlocks {
         .sound(SoundType.MOSS).strength(0.6F).lightLevel(state -> 3));
     public static final Block UNDERMOSS_STRANDS = item("undermoss_strands", HangingRootsBlock::new,
         plant(MapColor.COLOR_LIGHT_BLUE).replaceable().sound(SoundType.HANGING_ROOTS).offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block PLUMBWOOD_LOG = item("plumbwood_log", RotatedPillarBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.CHERRY_WOOD).strength(2));
-    public static final Block PLUMBWOOD_PLANKS = item("plumbwood_planks", Block::new, wood());
-    public static final Block PLUMBWOOD_SLAB = item("plumbwood_slab", SlabBlock::new, wood());
-    public static final Block PLUMBWOOD_FENCE = item("plumbwood_fence", FenceBlock::new, wood().forceSolidOn());
+    public static final Block PLUMBWOOD_LOG = burns("plumbwood_log", RotatedPillarBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).sound(SoundType.CHERRY_WOOD).strength(2), ContextIntProviders.COOKING_TIME_WOOD_BLOCKS);
+    public static final Block PLUMBWOOD_PLANKS = burns("plumbwood_planks", Block::new, wood(), ContextIntProviders.COOKING_TIME_WOOD_BLOCKS);
+    public static final Block PLUMBWOOD_SLAB = burns("plumbwood_slab", SlabBlock::new, wood(), ContextIntProviders.COOKING_TIME_WOOD_SLABS);
+    public static final Block PLUMBWOOD_FENCE = burns("plumbwood_fence", FenceBlock::new, wood().forceSolidOn(),
+        ContextIntProviders.COOKING_TIME_WOOD_BLOCKS);
     public static final Block PLUMBWOOD_LEAVES = item("plumbwood_leaves", own -> new UntintedParticleLeavesBlock(0.02F,
         ColorParticleOption.create(DepthsParticles.VOID_MOTE, 0xFF8BDCF7), AmbientLeavesBlockSoundPlayer.noAmbientSound(), own),
         BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES).mapColor(MapColor.COLOR_LIGHT_BLUE));
@@ -98,6 +102,13 @@ public final class DepthsBlocks {
     private static Block item(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
         Block block = ElsewhereBlocks.register(name, factory, properties);
         ITEMS.add(ElsewhereItems.registerBlock(name, block));
+        return block;
+    }
+
+    private static Block burns(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties,
+        ResourceKey<ContextIntProvider> time) {
+        Block block = ElsewhereBlocks.register(name, factory, properties);
+        ITEMS.add(ElsewhereItems.registerBlock(name, block, item -> item.cookingFuel(time)));
         return block;
     }
 }

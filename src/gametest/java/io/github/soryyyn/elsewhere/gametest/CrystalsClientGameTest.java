@@ -1,9 +1,12 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllRecipeTypes;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.kinetics.saw.CuttingRecipe;
+import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -16,9 +19,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -28,6 +33,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -36,6 +45,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +70,8 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamemode creative @a"))
                 server.runCommand(command);
             dust(server);
+            wood(server);
+            chests(server);
             ropes(context, server);
             shore(server);
         }
@@ -93,6 +108,65 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
                 check(kept.size() == 1 && kept.getFirst().is(block.block.asItem()), "and itself with Silk Touch: " + kept);
             }
         });
+    }
+
+    private void wood(TestServerContext server) {
+        // Arrange
+        ItemStack log = new ItemStack(DepthsBlocks.PLUMBWOOD_LOG), planks = new ItemStack(DepthsBlocks.PLUMBWOOD_PLANKS), stick = new ItemStack(Items.STICK);
+
+        // Act
+        ItemStack fromLog = crafted(server, 1, log), slabs = crafted(server, 3, planks, planks, planks),
+            fences = crafted(server, 3, planks, stick, planks, planks, stick, planks), sticks = crafted(server, 1, planks, planks);
+        ItemStack sawn = sawn(server, log);
+        List<String> sawnPlanks = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream().map(RecipeHolder::value)
+            .filter(recipe -> recipe instanceof CuttingRecipe cutting && cutting.ingredient().test(planks))
+            .map(recipe -> ((CuttingRecipe) recipe).results().getFirst().create().toString()).sorted().toList());
+
+        // Assert
+        check(fromLog.is(DepthsBlocks.PLUMBWOOD_PLANKS.asItem()) && fromLog.getCount() == 4, "a log makes 4 planks: " + fromLog);
+        check(sawn.is(DepthsBlocks.PLUMBWOOD_PLANKS.asItem()) && sawn.getCount() == 6, "and 6 in a Mechanical Saw: " + sawn);
+        check(slabs.is(DepthsBlocks.PLUMBWOOD_SLAB.asItem()) && slabs.getCount() == 6, "planks make slabs: " + slabs);
+        check(fences.is(DepthsBlocks.PLUMBWOOD_FENCE.asItem()) && fences.getCount() == 3, "and fences: " + fences);
+        check(sawnPlanks.size() == 2, "a Mechanical Saw makes both too: " + sawnPlanks);
+        check(sticks.is(Items.STICK), "planks work where any planks do: " + sticks);
+        for (ItemStack wood : List.of(log, planks, slabs, fences))
+            check(wood.has(DataComponents.COOKING_FUEL), wood + " burns");
+    }
+
+    private static ItemStack crafted(TestServerContext server, int width, ItemStack... items) {
+        CraftingInput grid = CraftingInput.of(width, items.length / width, List.of(items));
+        return server.computeOnServer(s -> s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, s.overworld())
+            .map(recipe -> recipe.value().assemble(grid)).orElse(ItemStack.EMPTY));
+    }
+
+    private static ItemStack sawn(TestServerContext server, ItemStack stack) {
+        return server.computeOnServer(s -> s.getRecipeManager().getRecipeFor(AllRecipeTypes.CUTTING, new SingleRecipeInput(stack), s.overworld())
+            .map(recipe -> recipe.value().results().getFirst().create()).orElse(ItemStack.EMPTY));
+    }
+
+    private void chests(TestServerContext server) {
+        // Arrange
+        record Chest(String table, Item dust) {
+        }
+        List<Item> shards = List.of(DepthsItems.LITTORITE_SHARD, DepthsItems.PELAGITE_SHARD, DepthsItems.UMBRITE_SHARD, DepthsItems.HADALITE_SHARD);
+
+        for (Chest chest : List.of(new Chest("hut", null), new Chest("lost_rig", DepthsItems.UMBRITE_DUST), new Chest("digging", DepthsItems.UMBRITE_DUST),
+            new Chest("ruins", DepthsItems.HADALITE_DUST))) {
+            // Act
+            List<ItemStack> found = server.computeOnServer(s -> {
+                LootTable table = s.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, CreateElsewhere.asResource("chests/" + chest.table)));
+                LootParams params = new LootParams.Builder(s.overworld()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+                List<ItemStack> items = new ArrayList<>();
+                for (int i = 0; i < 200; i++)
+                    items.addAll(table.getRandomItems(params));
+                return items;
+            });
+
+            // Assert
+            check(!found.isEmpty() && found.stream().noneMatch(stack -> shards.contains(stack.getItem())), "200 chests of kind " + chest.table + " hold no shard");
+            if (chest.dust != null)
+                check(found.stream().anyMatch(stack -> stack.is(chest.dust)), "but " + chest.dust);
+        }
     }
 
     private void ropes(ClientGameTestContext context, TestServerContext server) {

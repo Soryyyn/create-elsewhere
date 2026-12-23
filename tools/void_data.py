@@ -63,13 +63,13 @@ CHESTS = {
     'lost_rig': [
         pool(4, 7, some('create:andesite_alloy', 3, 8, 10), some('create:shaft', 2, 6, 8), some('create:cogwheel', 1, 4, 8),
              some('create:large_cogwheel', 1, 2, 5), some('copper_ingot', 3, 9, 8), some('iron_ingot', 2, 6, 8), some('iron_chain', 2, 6, 6),
-             ours('umbrite_shard', 2, 5, 6), ours('driftsilver_ingot', 1, 3, 4)),
+             ours('umbrite_dust', 2, 5, 6), ours('driftsilver_ingot', 1, 3, 4)),
         pool(1, 1, nothing(5), some('diamond', 1, 2, 2), some('create:goggles', 1, 1, 1))],
     'digging': [
-        pool(3, 6, ours('umbrite_shard', 3, 8, 12), ours('raw_driftsilver', 2, 6, 6), some('rail', 4, 12, 6), some('iron_ingot', 1, 4, 5),
+        pool(3, 6, ours('umbrite_dust', 3, 8, 12), ours('raw_driftsilver', 2, 6, 6), some('rail', 4, 12, 6), some('iron_ingot', 1, 4, 5),
              some('iron_pickaxe', 1, 1, 4, WORN), some('tnt', 1, 3, 3), some('glow_berries', 1, 4, 5))],
     'ruins': [
-        pool(3, 5, ours('hadalite_shard', 2, 6, 12), ours('driftsilver_ingot', 3, 7, 10), some('diamond', 1, 4, 6),
+        pool(3, 5, ours('hadalite_dust', 2, 6, 12), ours('driftsilver_ingot', 3, 7, 10), some('diamond', 1, 4, 6),
              some('ender_pearl', 2, 4, 5), ours('stabilized_matter', 1, 3, 5), some('book', 1, 1, 6, ENCHANTED)),
         pool(1, 1, nothing(5), some('shulker_shell', 1, 2, 2), some('netherite_scrap', 1, 1, 1),
              some('diamond_helmet', 1, 1, 1, ENCHANTED), some('diamond_boots', 1, 1, 1, ENCHANTED))]}
@@ -252,6 +252,18 @@ def bricks():
             'type': 'minecraft:stonecutting', 'ingredient': '%s:%s' % (ID, stone), 'result': {'id': '%s:%s_bricks' % (ID, stone)}})
 
 
+def wood():
+    """Plumbwood is worked like oak. Create makes the Mechanical Saw's recipes itself, for any wood named like this."""
+    own = {'oak_planks': 'plumbwood_planks', 'oak_slab': 'plumbwood_slab', 'oak_fence': 'plumbwood_fence'}
+    planks = like('recipe', 'oak_planks', own)
+    planks['ingredients'] = [ID + ':plumbwood_log']
+    write('data/%s/recipe/plumbwood_planks.json' % ID, planks)
+    for part in ('slab', 'fence'):
+        write('data/%s/recipe/plumbwood_%s.json' % (ID, part), like('recipe', 'oak_' + part, own))
+    for tag, part in (('logs_that_burn', 'log'), ('planks', 'planks'), ('wooden_slabs', 'slab'), ('wooden_fences', 'fence'), ('leaves', 'leaves')):
+        merged_tag('minecraft:' + tag, ['plumbwood_' + part], 'item')
+
+
 def crystals():
     """The ropes, and what the first crystal makes."""
     for name in ROPES:
@@ -332,9 +344,10 @@ def tag(kind, names):
     write('data/%s/tags/block/%s.json' % tuple(kind.split(':')), {'values': sorted(ID + ':' + name for name in names)})
 
 
-def merged_tag(kind, names):
+def merged_tag(kind, names, of='block'):
     """Adds to a tag file that the mod already has."""
-    path = os.path.join(ROOT, 'data/%s/tags/block/%s.json' % tuple(kind.split(':')))
+    space, name = kind.split(':')
+    path = os.path.join(ROOT, 'data/%s/tags/%s/%s.json' % (space, of, name))
     kept = [v for v in json.load(open(path))['values'] if v.split(':')[-1] not in NAMES] if os.path.exists(path) else []
     write(os.path.relpath(path, ROOT), {'values': kept + [ID + ':' + name for name in names]})
 
@@ -389,6 +402,7 @@ def main():
         drops(name)
     materials()
     bricks()
+    wood()
     crystals()
     unstable_matter()
     chests()

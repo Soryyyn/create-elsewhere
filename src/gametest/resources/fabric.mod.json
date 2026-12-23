@@ -21,6 +21,7 @@
       "io.github.soryyyn.elsewhere.gametest.PressureCombosClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumReceiverClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CrystalsClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.RopeReachClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PressureMachinesClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DecompressorClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.AdvancementsClientGameTest",

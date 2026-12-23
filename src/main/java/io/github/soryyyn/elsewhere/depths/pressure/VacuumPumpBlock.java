@@ -72,8 +72,8 @@ public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWhee
         if (best != null && best.getAxis() != target.getAxis())
             placed = placed.setValue(FACING, best);
         Direction facing = placed.getValue(FACING);
-        PressureHolder front = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing));
-        PressureHolder back = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing.getOpposite()));
+        PressureHolder front = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing), facing.getOpposite());
+        PressureHolder back = PressureHolder.at(context.getLevel(), context.getClickedPos().relative(facing.getOpposite()), facing);
         return front != null && !front.takes() || back != null && !back.gives() ? placed.setValue(FACING, facing.getOpposite()) : placed;
     }
 

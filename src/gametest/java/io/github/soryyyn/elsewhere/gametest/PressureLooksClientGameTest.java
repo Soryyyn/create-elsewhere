@@ -9,6 +9,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
@@ -63,7 +64,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             TestServerContext server = singleplayer.getServer();
             server.runOnServer(s -> build(s.overworld(), s.getPlayerList().getPlayers().getFirst()));
             context.waitTicks(20);
-            server.runOnServer(s -> ((VacuumReceiverBlockEntity) s.overworld().getBlockEntity(TANK)).fill(8 * 10 * VacuumReceiverBlockEntity.SIZE,
+            server.runOnServer(s -> ((VacuumReceiverBlockEntity) s.overworld().getBlockEntity(TANK)).fill(Held.BOTTOM, 8 * 10 * VacuumReceiverBlockEntity.SIZE,
                 false));
             context.waitTicks(60);
             atWork(context, server);
@@ -90,7 +91,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(DECOMPRESSOR.below(2), block("create:basin").defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(DECOMPRESSOR.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
         level.setBlockAndUpdate(DECOMPRESSOR, PressureMachines.DECOMPRESSOR.defaultBlockState());
-        ((DecompressorBlockEntity) level.getBlockEntity(DECOMPRESSOR)).fill(10, false);
+        ((DecompressorBlockEntity) level.getBlockEntity(DECOMPRESSOR)).fill(Held.BOTTOM, 10, false);
 
         level.setBlockAndUpdate(CONDENSER.below(), block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
             HeatLevel.KINDLED));
@@ -101,7 +102,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         float[] pressures = {0, 5, 8, 10};
         for (int i = 0; i < pressures.length; i++) {
             BlockPos lung = LUNGS.offset(i % 2, i / 2, 0);
-            level.setBlockAndUpdate(lung, PressureBlocks.VOID_LUNG.defaultBlockState());
+            put(level, lung, PressureBlocks.VOID_LUNG, Direction.NORTH);
             ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
             carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressures[i]);
             level.getBlockEntity(lung).applyComponentsFromItemStack(carried);

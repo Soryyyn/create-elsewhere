@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -16,7 +17,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Each tick while it turns, moves pressure from the holders its back reaches to those its front reaches, whichever way it
- * turns, as Create's pump does: a lung's -10 atm a minute at 64 RPM, in proportion to its speed. Holders on one side share
+ * turns, as Create's pump does: a lung's -10 atm a minute at 64 RPM, in proportion to its speed. It never makes pressure
+ * stronger: each part goes only where it still pulls harder than what is there, the weakest first. Holders on one side share
  * alike, and a pump whose back its front reaches takes on its part, so pumps in a row pass it on. What a side reaches it
  * looks up through up to {@link LineRun#PIPES} pipes, again once a second or when something next to it changes. While it
  * moves pressure, it and the pipes on the way frost over, the more the more it moves ({@link Frost}).
@@ -29,7 +31,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     private long looked, told;
     private boolean stale = true;
     /** What a pump before it put in at its back and it has not passed on yet, a tick's worth at most. */
-    private float held;
+    private final Held held = new Held();
     /** Pressure moved since it last told its lines, and in each of the last steps before that: a stroke of a Decompressor takes 5. */
     private float moved;
     private final float[] steps = new float[5];
@@ -71,11 +73,14 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         return Math.abs(getSpeed()) * PER_RPM;
     }
 
-    /** Takes on up to so much from a pump before it, and says how much: while it turns, what it can pass on in a tick. */
-    private float takeOn(float most, boolean simulate) {
-        float taken = Mth.clamp(rate() - held, 0, most);
+    /**
+     * Takes on up to so much from a pump before it, and says how much: while it turns, what it can pass on in a tick. What is too weak
+     * for its front stays in it, so that has no part in how much it takes on of the rest.
+     */
+    private float takeOn(int strength, float most, boolean simulate) {
+        float taken = Mth.clamp(rate() - (float) held.of(strength), 0, most);
         if (!simulate && taken > 0) {
-            held += taken;
+            held.add(strength, taken);
             setChanged();
         }
         return taken;
@@ -123,38 +128,49 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         List<PressureHolder> from = holders(back), to = holders(front);
         to.removeAll(from);
         List<Side> gives = new ArrayList<>(), takes = new ArrayList<>();
-        for (PressureHolder holder : from)
+        TreeSet<Integer> strengths = new TreeSet<>(held.strengths());
+        for (PressureHolder holder : from) {
             gives.add(holder::drain);
+            strengths.addAll(holder.held().strengths());
+        }
         for (PressureHolder holder : to)
             takes.add(holder::fill);
         for (BlockPos place : front.pumps())
             if (level.isLoaded(place) && level.getBlockEntity(place) instanceof VacuumPumpBlockEntity next)
                 takes.add(next::takeOn);
-        float there = held, room = 0;
+        float left = most;
+        for (int strength : strengths)
+            if (left > 0)
+                left -= move(strength, left, gives, takes);
+        return most - left;
+    }
+
+    private float move(int strength, float most, List<Side> gives, List<Side> takes) {
+        float held = (float) this.held.of(strength), there = held, room = 0;
         for (Side side : gives)
-            there += side.move(most, true);
+            there += side.move(strength, most, true);
         for (Side side : takes)
-            room += side.move(most, true);
+            room += side.move(strength, most, true);
         float moving = Math.min(most, Math.min(there, room));
         if (moving <= 0)
             return 0;
         float passed = Math.min(held, moving);
-        held -= passed;
-        float taken = passed + share(gives, moving - passed), given = share(takes, taken);
-        held += taken - given;
+        this.held.take(strength, passed);
+        float taken = passed + share(gives, strength, moving - passed), given = share(takes, strength, taken);
+        this.held.add(strength, taken - given);
         if (passed > 0 || taken != given)
             setChanged();
         return given;
     }
 
     /** Moves so much, the same through each side that can, and what one cannot through the others. Says how much it moved. */
-    private static float share(List<Side> sides, float amount) {
+    private static float share(List<Side> sides, int strength, float amount) {
         List<Side> open = new ArrayList<>(sides);
         float left = amount;
         while (left > 0 && !open.isEmpty()) {
             float each = left / open.size(), before = left;
             for (Iterator<Side> next = open.iterator(); next.hasNext();) {
-                float part = next.next().move(Math.min(each, left), false);
+                float part = next.next().move(strength, Math.min(each, left), false);
                 left -= part;
                 if (part < each)
                     next.remove();
@@ -169,17 +185,17 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         if (!clientPacket)
-            view.putFloat("Held", held);
+            held.write(view, "Held");
     }
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held = view.getFloatOr("Held", 0);
+        held.read(view, "Held", Held.BOTTOM);
     }
 
-    /** Fills or drains something by up to so much, and says how much. */
+    /** Fills or drains something by up to so much of that strength, and says how much. */
     private interface Side {
-        float move(float most, boolean simulate);
+        float move(int strength, float most, boolean simulate);
     }
 }

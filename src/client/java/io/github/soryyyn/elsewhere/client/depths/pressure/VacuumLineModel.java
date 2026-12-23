@@ -53,7 +53,8 @@ public final class VacuumLineModel extends WrapperBlockStateModel {
         super.addPartsWithInfo(level, pos, state, random, parts);
         Map<Direction, PartialModel> rims = RIMS.get(state.getValue(Frost.LEVEL));
         for (Direction side : Direction.values())
-            if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)) && level.getBlockEntity(pos.relative(side)) instanceof PressureHolder)
+            if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)) && level.getBlockEntity(pos.relative(side)) instanceof PressureHolder holder
+                && holder.opensAt(side.getOpposite()))
                 rims.get(side).get().collectParts(random, parts);
     }
 }

@@ -12,6 +12,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.Depth;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -179,7 +180,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
             CrystallizationChamberBlockEntity chamber = chamber(s);
             chamber.water().fill(CrystallizationChamberBlockEntity.WATER);
             chamber.add(new ItemStack(DepthsItems.LITTORITE_DUST));
-            chamber.fill(4, false);
+            chamber.fill(Held.BOTTOM, 4, false);
         });
         context.waitTicks(20);
         boolean growing = server.computeOnServer(s -> chamber(s).growing() != null);
@@ -311,7 +312,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
             end.setBlockAndUpdate(DECOMPRESSOR.below(2), block("create:basin").defaultBlockState());
             ((BasinBlockEntity) end.getBlockEntity(DECOMPRESSOR.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL));
             end.setBlockAndUpdate(DECOMPRESSOR, PressureMachines.DECOMPRESSOR.defaultBlockState());
-            decompressor(s).fill(10, false);
+            decompressor(s).fill(Held.BOTTOM, 10, false);
         });
         context.waitTicks(40);
         boolean working = server.computeOnServer(s -> decompressor(s).working());
@@ -319,7 +320,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
 
         // Act
         for (int topped = 0; topped < 2; topped++) {
-            server.runOnServer(s -> decompressor(s).fill(10, false));
+            server.runOnServer(s -> decompressor(s).fill(Held.BOTTOM, 10, false));
             context.waitTicks(35);
         }
 

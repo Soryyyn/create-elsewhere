@@ -1,15 +1,6 @@
 {
   "model": {
-    "type": "minecraft:composite",
-    "models": [
-      {
-        "type": "minecraft:model",
-        "model": "create_elsewhere:block/void_lung/body"
-      },
-      {
-        "type": "minecraft:model",
-        "model": "create_elsewhere:block/pressure_gauge/rest_void_lung"
-      }
-    ]
+    "type": "minecraft:model",
+    "model": "create_elsewhere:block/void_lung/item"
   }
 }

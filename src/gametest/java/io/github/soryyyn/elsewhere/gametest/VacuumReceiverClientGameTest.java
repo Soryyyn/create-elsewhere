@@ -8,6 +8,7 @@ import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.ReceiverGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -326,10 +327,10 @@ public class VacuumReceiverClientGameTest implements FabricClientGameTest {
                 PressureHolder holder = PressureHolder.at(end(s), at);
                 LevelChunk chunk = end(s).getChunkAt(at);
                 chunk.tryMarkSaved();
-                holder.fill(1, false);
+                holder.fill(Held.BOTTOM, 1, false);
                 boolean filled = chunk.isUnsaved();
                 chunk.tryMarkSaved();
-                holder.drain(1, false);
+                holder.drain(1);
                 return new boolean[] {filled, chunk.isUnsaved()};
             });
             check(unsaved[0] && unsaved[1], "what goes in and out is saved, at " + at.toShortString() + ": " + unsaved[0] + ", " + unsaved[1]);
@@ -351,7 +352,7 @@ public class VacuumReceiverClientGameTest implements FabricClientGameTest {
 
         // Assert
         float size = server.computeOnServer(s -> receiver(s, ORPHAN.above()).size());
-        float taken = server.computeOnServer(s -> receiver(s, ORPHAN.above()).fill(1, false));
+        float taken = server.computeOnServer(s -> receiver(s, ORPHAN.above()).fill(Held.BOTTOM, 1, false));
         check(size == 8 && taken == 1, "a block whose tank lost its lowest block without notice is a tank of its own again: size " + size + ", takes " + taken);
         BlockState alone = server.computeOnServer(s -> end(s).getBlockState(ORPHAN.above()));
         check(alone.getValue(VacuumReceiverBlock.SHAPE) == VacuumReceiverBlock.Shape.SINGLE && alone.getValue(VacuumReceiverBlock.BOTTOM), "and looks like one: " + alone);

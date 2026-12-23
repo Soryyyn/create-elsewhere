@@ -8,7 +8,7 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 - **Ponder.** The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure blocks have one each (`PressureScenes`): filling a
-  Void Lung on a rope pulley, a pump squeezing lungs through pipes (on the pipe and the pump), storing in a receiver (and two stacked into one tank),
+  Void Lung on a rope pulley, a pump filling a lung through pipes (on the pipe and the pump), storing in a receiver (and two stacked into one tank),
   the engine and its strength, the condenser, and growing crystals in a Crystallization Chamber; the engine scene shows on the lung
   and the receiver too. The engine is in Create's Kinetic Sources tag, the pump in Kinetic Appliances, the pipe, pump
   and receiver in Fluids. The Cloning Chamber is in its Fluids tag. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
@@ -28,8 +28,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. It has a sound of its own, at three pitches, and so has emptying the syringe (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
   samples), its atm too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
-  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), Stabilized Matter
-  included.
+  A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), but
+  leaves no Stabilized Matter.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
@@ -63,7 +63,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Unstable Matter. They are marked with a
   synced data attachment (`create_elsewhere:unstable_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
-- **Stabilized Matter.** A copy a Cloning Chamber grew, or a sampled mob, has a 50% chance to leave one with its loot when it dies: 70%,
+- **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
@@ -116,7 +116,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   of stone, and the light of the ruined tower was a lamp before a mirror that a shaft turned.
 - **Loot** lies in a barrel in every hut, Lost Rig and digging, and in two chests in the ruins, one beside the tower's lamp
   (`Loot`, `loot_table/chests`, from `CHESTS` in `tools/void_data.py`): food and household things in the huts, Create's parts on
-  the rigs, Umbrite and tools at the diggings, Driftsilver, diamonds, enchanted things and Stabilized Matter in the ruins.
+  the rigs, Umbrite Dust and tools at the diggings, Hadalite Dust, Driftsilver, diamonds, enchanted things and Stabilized Matter in
+  the ruins. No chest holds a shard: those are grown.
 - **Materials.** Driftsilver Ore gives Raw Driftsilver, which smelts into ingots. Every layer has an ore of its own crystal,
   named after the zones of the deep sea: **Littorite** (pale lilac) hangs in clusters under the edges of the islands, pointing
   down into the void, so mining it means leaning out over the drop; **Pelagite** (icy blue) grows on the Driftstone of the
@@ -134,7 +135,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
 - **Plumbwoods** (`Plumbwoods`) grow down from the stone, straight as a plumb line, and their crowns open below like
   bells, some with a Plumbglobe for a clapper. Small ones grow all over the undersides, one in four of them bare. The old
-  ones stand in groves and reach far down.
+  ones stand in groves and reach far down. Their wood makes planks, slabs and fences like any other (by hand or in a
+  Mechanical Saw), works wherever a recipe takes any log or any planks, and burns in a furnace.
 - **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
   (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
   ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
@@ -240,7 +242,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   at -10 holds 10 and a full receiver 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
   of one receiver tank counts the tank once (`PressureHolder.vessel`).
-- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side: a round
+- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side, but a lung has a single big one at one end: a round
   cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
   0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A receiver tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
@@ -251,8 +253,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   hisses and gives off frost, and then it implodes and is gone. In the near vacuum it leaves,
   water within 3 blocks freezes and whoever stands there freezes too. On a contraption `Strain` takes it off, with what no
   longer touches the rest; on the rope it leaves air. Out of the void its strain eases off within a minute. Specks of
-  the void are drawn into it while it fills. It is an industrial iron diving bell with a handle on top and a
-  gauge on each side; once it creaks its iron and the glass of its gauges crack, on a contraption too.
+  the void are drawn into it while it fills. It is a leather bellows between two iron plates: the harder it pulls, the narrower the
+  bellows are sucked in (`VoidLungRenderer`). Once it creaks the bellows, the plates and the glass of its gauge crack. All of it
+  shows on a contraption too.
+  One plate is its output, the only side that lines, pumps and engines join (`PressureHolder.opensAt`), to fill it as well as to
+  empty it; the other has its gauge. The void fills it whichever way it points. Put on a line, on an end of a pump or on the back
+  of an engine, it has its output there, else to the player, and the other way round when they sneak. A wrench turns it.
   Mined, it keeps its pressure and its strain. Goggles show its pressure in atm and its strain. The void's pressure never breaks it off a contraption.
 - **Atmospheric Engine.** Newcomen's atmospheric engine: it runs on the holder at its back, like Create's steam engine on
   its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole atm, and is as strong as
@@ -260,7 +266,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
   so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
-  join it. Put on a holder, it has it at its back, however the player looks, unless they sneak. It does not start on a
+  join it. Put on a holder, or on the output of a lung, it has it at its back, however the player looks, unless they sneak. It does not start on a
   Crystallization Chamber, which gives nothing back. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
   blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).
@@ -276,8 +282,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   pressure.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
-  proportion to the speed. It pushes on until the front is full at -10 atm, so it squeezes many weak lungs into one
-  strong holder. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
+  proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
+  source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
+  from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
+  there, the weakest first. So Condensers fill anything to -1 atm, lungs from y -320 to -6.6, and only lungs from the bottom
+  reach -10. Strong pressure tops up a holder that has weak pressure in it, and engines, chambers and Decompressors use up the
+  weakest first. Pressure saved before this counts as from the bottom, but in a Condenser. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
   Several holders on one side share alike (`share`): two Decompressors on a line fill side by side. A pump whose back its lines
   reach takes on what it brings (`takeOn`), so pumps in a row carry pressure further than 64 pipes, as much as the slowest of them
   moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization
@@ -304,8 +314,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
-  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512). A
-  shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
+  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
+  from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a rope changes nothing. Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard

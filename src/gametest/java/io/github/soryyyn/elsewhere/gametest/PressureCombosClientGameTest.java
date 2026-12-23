@@ -7,9 +7,11 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -35,6 +37,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +49,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -62,6 +66,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(0, 120, 0);
     private static final int COLUMNS = 14;
+    /** What a condenser makes. */
+    private static final int WEAK = Held.strength(CondenserBlockEntity.MOST);
 
     private enum Kind {
         LUNG, RECEIVER, TANK, CONDENSER, CHAMBER, DECOMPRESSOR;
@@ -142,8 +148,22 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             holders.put(label, pos);
             watched.add(pos);
             supplies.add(l -> potions += kind.supply(l, pos) ? 1 : 0);
-            starts.add(l -> force(l, pos, atm));
+            starts.add(l -> {
+                if (kind == Kind.LUNG)
+                    aim(l, pos);
+                force(l, pos, atm);
+            });
             return this;
+        }
+
+        /** Turns a lung's output to the line or pump beside it, or else to the engine. */
+        private static void aim(ServerLevel level, BlockPos lung) {
+            for (List<Block> joined : List.<List<Block>>of(List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP), List.of(PressureBlocks.ATMOSPHERIC_ENGINE)))
+                for (Direction side : Direction.values())
+                    if (joined.contains(level.getBlockState(lung.relative(side)).getBlock())) {
+                        level.setBlockAndUpdate(lung, level.getBlockState(lung).setValue(VoidLungBlock.FACING, side));
+                        return;
+                    }
         }
 
         Rig lines(ServerLevel level, BlockPos... at) {
@@ -271,6 +291,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 placed(s.overworld(), s.getPlayerList().getPlayers().getFirst());
                 shortened(s.overworld());
                 cut(s.overworld());
+                mixed(s.overworld());
+                kept(s.overworld());
                 unloaded(s.overworld());
             });
         }
@@ -343,6 +365,10 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 check(to5 > 0.75F && to5 < 0.9F, rig.name + ", the pump fills the target: " + to5 + " in 5 seconds");
             else if (still || to != Kind.CONDENSER)
                 check(from == Kind.CHAMBER ? to5 == 0 : from5 == rig.began.get("from"), rig.name + ", nothing moves: " + from5 + " to " + to5);
+            if (from == Kind.CONDENSER && moves) {
+                float atm = -PressureHolder.at(level, rig.holders.get("to")).atm();
+                check(atm < 1.01F && (atm > 0.9F || to == Kind.RECEIVER || to == Kind.TANK), rig.name + ", what a condenser made never pulls harder than -1 atm: " + atm);
+            }
             if (still && to.ordinal() <= Kind.TANK.ordinal())
                 check(Math.abs(rig.sum(level) - rig.began.get("from")) < 0.01F, rig.name + ", nothing is lost: " + rig.sum(level));
         });
@@ -352,10 +378,10 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         for (Kind from : List.of(Kind.TANK, Kind.CONDENSER))
             for (Kind to : Kind.values())
                 for (int rpm : new int[] {1, 4, 16, 256})
-                    for (boolean engine : new boolean[] {false, true}) {
+                    for (boolean engine : to == Kind.LUNG ? new boolean[] {false} : new boolean[] {false, true}) {
                         Rig rig = rig("chain " + from + ">" + to + (engine ? ">ENGINE" : "") + " at " + rpm);
                         rig.holder(level, "from", from, rig.at, full(from)).lines(level, rig.at.east(), rig.at.east(3))
-                            .pump(level, rig.at.east(2), Direction.EAST, rpm).holder(level, "to", to, rig.at.east(4), to == Kind.CONDENSER ? 0 : 1);
+                            .pump(level, rig.at.east(2), Direction.EAST, rpm).holder(level, "to", to, rig.at.east(4), to == Kind.CONDENSER || from == Kind.CONDENSER && !engine ? 0 : 1);
                         if (engine)
                             rig.engine(level, rig.at.east(5), Direction.EAST);
                         else if (from == Kind.CONDENSER && to.ordinal() <= Kind.TANK.ordinal())
@@ -450,7 +476,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 rig.watched.add(pump);
                 rig.lines(level, pump.south());
             }
-            rig.lines(level, rig.at.offset(2, 0, 3), rig.at.offset(2, 0, 4)).holder(level, "to", Kind.RECEIVER, rig.at.offset(2, 0, 5), 0);
+            rig.lines(level, rig.at.offset(2, 0, 3), rig.at.offset(2, 0, 4)).holder(level, "to", Kind.TANK, rig.at.offset(2, 0, 5), 0);
+            level.setBlockAndUpdate(rig.at.offset(2, 2, 5), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
             BlockPos cog = rig.at.offset(4, 0, 1), motor = cog.south();
             level.setBlockAndUpdate(cog, block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
             level.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
@@ -493,7 +520,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Set down by hand on each side of a machine, looking every way. */
+    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, an engine takes only that side. */
     private void placed(ServerLevel level, ServerPlayer player) {
         // Arrange
         BlockPos at = BASE.offset(20, 40, 20);
@@ -519,7 +546,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                             String look = side + (shaft ? " with a shaft" : "") + " " + yaw + "/" + pitch;
                             if (kind == Kind.CONDENSER && pump == side.getOpposite() || kind == Kind.CHAMBER && pump == side)
                                 pumps.add(look);
-                            if (engine != side)
+                            if (engine != side && (kind != Kind.LUNG || side == Direction.UP))
                                 engines.add(look);
                         }
                     level.setBlockAndUpdate(beside, Blocks.AIR.defaultBlockState());
@@ -584,6 +611,91 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             + cut + ", " + after + ", " + rig.holds(level, "to"));
     }
 
+    /** Pressure of two strengths, from a condenser and from the bottom of the void, through one pump and through two in a row. */
+    private void mixed(ServerLevel level) {
+        for (boolean two : new boolean[] {false, true})
+            for (float there : new float[] {0, 5}) {
+                // Arrange
+                BlockPos at = BASE.offset(80 + (two ? 16 : 0), 40, 20 + (int) there * 2);
+                Rig rig = new Rig("mixed", at);
+                rig.holder(level, "from", Kind.RECEIVER, at, 0).pump(level, at.east(), Direction.EAST, 256)
+                    .holder(level, "to", Kind.LUNG, at.east(two ? 5 : 2), there);
+                if (two)
+                    rig.lines(level, at.east(2), at.east(3)).pump(level, at.east(4), Direction.EAST, 256);
+                run(level, 5);
+                rig.starts.forEach(start -> start.accept(level));
+                PressureHolder from = PressureHolder.at(level, at), to = PressureHolder.at(level, rig.holders.get("to"));
+                float weak = from.fill(WEAK, 100, false), strong = from.fill(Held.BOTTOM, 32, false), more = from.fill(WEAK, 100, true);
+
+                // Act
+                run(level, 600);
+
+                // Assert
+                String name = (two ? "two pumps" : "a pump") + " to a lung at -" + there + " atm: ";
+                check(weak == 8 && strong == 32 && more == 0, name + "a receiver takes a condenser's pressure to -1 atm, then only stronger: " + weak + ", " + strong + ", " + more);
+                check(Math.abs(to.pressure() - 10) < 0.01F, name + "the strong part tops it up to -10 atm: " + to.pressure());
+                float passed = there == 0 ? 1 : 0;
+                check(Math.abs(to.held().of(WEAK) - passed) < 0.01F, name + "the weak part goes first, but not where it pulls harder already: " + to.held().of(WEAK));
+                float left = (float) from.held().of(WEAK);
+                check(left <= 8 - passed && left > 7.8F - passed, name + "and the rest of it stays: " + left);
+            }
+
+        // Arrange
+        BlockPos at = BASE.offset(80, 40, 50);
+        Rig rig = new Rig("from -320", at);
+        rig.holder(level, "from", Kind.RECEIVER, at, 0).pump(level, at.east(), Direction.EAST, 256).holder(level, "to", Kind.DECOMPRESSOR, at.east(2), 0);
+        run(level, 5);
+        rig.starts.forEach(start -> start.accept(level));
+        PressureHolder from = PressureHolder.at(level, at);
+        from.fill(Held.strength(6.625F), 40, false);
+
+        // Act
+        run(level, 600);
+
+        // Assert
+        check(Math.abs(rig.holds(level, "to") - 6.6F) < 0.01F, "a lung from y -320 brings a Decompressor to -6.6 atm: " + rig.holds(level, "to"));
+        from.fill(Held.BOTTOM, 10, false);
+        from.fill(WEAK, 100, false);
+        float before = from.pressure();
+        from.drain(2);
+        check(from.held().strengths().equals(List.of(66, Held.BOTTOM)) && Math.abs(before - from.pressure() - 2) < 0.001F,
+            "what is used up is the weakest first: " + from.held().strengths());
+    }
+
+    /** What remembers how strong its source was, through mining, saving, joining and splitting. */
+    private void kept(ServerLevel level) {
+        // Arrange
+        BlockPos at = BASE.offset(100, 40, 50);
+        Kind.TANK.place(level, at);
+        run(level, 5);
+        PressureHolder tank = PressureHolder.at(level, at);
+        tank.fill(WEAK, 16, false);
+        tank.fill(Held.BOTTOM, 64, false);
+        BlockEntity top = level.getBlockEntity(at.above());
+
+        // Act
+        ItemStack mined = Block.getDrops(top.getBlockState(), level, at.above(), top).getFirst();
+        ItemStack old = new ItemStack(PressureBlocks.VACUUM_RECEIVER);
+        old.set(ElsewhereDataComponents.STORED_PRESSURE, 40F);
+        level.destroyBlock(at.above(), false);
+        run(level, 2);
+        List<PressureHolder> placed = new ArrayList<>();
+        for (ItemStack stack : List.of(mined, old)) {
+            BlockPos there = at.east(3 + placed.size() * 3);
+            Kind.RECEIVER.place(level, there);
+            level.getBlockEntity(there).applyComponentsFromItemStack(stack);
+            placed.add(PressureHolder.at(level, there));
+        }
+        CompoundTag saved = level.getBlockEntity(at).saveWithFullMetadata(level.registryAccess());
+        PressureHolder loaded = (PressureHolder) BlockEntity.loadStatic(at, level.getBlockState(at), saved, level.registryAccess());
+
+        // Assert
+        Map<String, PressureHolder> all = new TreeMap<>(Map.of("the block left", PressureHolder.at(level, at), "the mined one", placed.getFirst(), "a saved one", loaded));
+        all.forEach((name, holder) -> check(Math.abs(holder.held().of(WEAK) - 8) < 0.001F && Math.abs(holder.held().of(Held.BOTTOM) - 32) < 0.001F,
+            name + " keeps its half of the weak and of the strong part: " + holder.held().of(WEAK) + ", " + holder.held().of(Held.BOTTOM)));
+        check(placed.getLast().held().of(Held.BOTTOM) == 40, "one mined before the pressure remembered its source counts as from the bottom of the void");
+    }
+
     /** A line of 60 out into chunks nobody loads. */
     private void unloaded(ServerLevel level) {
         // Arrange
@@ -625,8 +737,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
             return;
         }
-        holder.drain(1000, false);
-        holder.fill(wanted, false);
+        holder.drain(1000);
+        holder.fill(Held.BOTTOM, wanted, false);
     }
 
     private void check(boolean ok, String what) {

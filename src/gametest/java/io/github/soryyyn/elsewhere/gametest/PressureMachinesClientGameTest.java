@@ -5,6 +5,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -118,8 +119,8 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> !condenser(s, SEETHING).hasPotion()), "and the potion is used up");
         kindled = server.computeOnServer(s -> condenser(s, KINDLED).pressure());
         check(kindled > 0.49F && kindled < 0.54F, "kindled, it is half done after 30 seconds: " + kindled);
-        float filled = server.computeOnServer(s -> condenser(s, SEETHING).fill(1, false));
-        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(5, false));
+        float filled = server.computeOnServer(s -> condenser(s, SEETHING).fill(Held.BOTTOM, 1, false));
+        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(5));
         check(filled == 0, "pressure cannot be put into a condenser: " + filled);
         check(Math.abs(drained - 1) < 0.01F, "and what it holds can be taken out: " + drained);
 
@@ -165,7 +166,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             chamber(s, PILLAR.above(2)).water().fill(3 * CrystallizationChamberBlockEntity.WATER);
             chamber(s, PILLAR.above()).add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-            chamber(s, PILLAR).fill(14, false);
+            chamber(s, PILLAR).fill(Held.BOTTOM, 14, false);
         });
 
         // Act
@@ -210,7 +211,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             place(s.overworld(), BARE);
             chamber(s, BARE).water().fill(CrystallizationChamberBlockEntity.WATER);
             chamber(s, BARE).add(new ItemStack(DepthsItems.UMBRITE_DUST));
-            chamber(s, BARE).fill(6, false);
+            chamber(s, BARE).fill(Held.BOTTOM, 6, false);
         });
 
         // Act
@@ -264,7 +265,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             place(s.overworld(), GROWS);
             chamber(s, GROWS).water().fill(CrystallizationChamberBlockEntity.WATER);
             chamber(s, GROWS).add(new ItemStack(DepthsItems.LITTORITE_DUST, 3));
-            chamber(s, GROWS).fill(5, false);
+            chamber(s, GROWS).fill(Held.BOTTOM, 5, false);
         });
         context.waitTicks(10);
         boolean growing = server.computeOnServer(s -> chamber(s, GROWS).growing() != null);
