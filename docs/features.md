@@ -135,7 +135,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
 - **Plumbwoods** (`Plumbwoods`) grow down from the stone, straight as a plumb line, and their crowns open below like
   bells, some with a Plumbglobe for a clapper. Small ones grow all over the undersides, one in four of them bare. The old
-  ones stand in groves and reach far down.
+  ones stand in groves and reach far down. Their wood makes planks, slabs and fences like any other (by hand or in a
+  Mechanical Saw), works wherever a recipe takes any log or any planks, and burns in a furnace.
 - **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
   (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
   ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
