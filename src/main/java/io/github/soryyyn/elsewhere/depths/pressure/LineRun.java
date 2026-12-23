@@ -29,7 +29,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         if (isBack(beside, side))
             return new LineRun(List.of(), List.of(), List.of(start));
         if (!VacuumLineBlock.isOpenAt(beside, side.getOpposite()))
-            return PressureHolder.at(level, start) != null ? new LineRun(List.of(start), List.of(), List.of()) : NONE;
+            return PressureHolder.at(level, start, side.getOpposite()) != null ? new LineRun(List.of(start), List.of(), List.of()) : NONE;
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
@@ -72,15 +72,18 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
                 counted++;
             for (Direction out : Direction.values()) {
                 BlockPos there = pipe.relative(out);
-                if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || !seen.add(there))
+                if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || seen.contains(there))
                     continue;
                 BlockState beside = level.getBlockState(there);
+                List<BlockPos> joined = isBack(beside, out) ? pumps : PressureHolder.at(level, there, out.getOpposite()) != null ? holders : null;
                 if (VacuumLineBlock.isOpenAt(beside, out.getOpposite()))
                     next.add(there);
-                else if (isBack(beside, out))
-                    pumps.add(there);
-                else if (PressureHolder.at(level, there) != null)
-                    holders.add(there);
+                else if (joined != null)
+                    joined.add(there);
+                else
+                    // Another pipe of the run may still meet it on a side that is open.
+                    continue;
+                seen.add(there);
             }
         }
         return new LineRun(holders, pipes, pumps);

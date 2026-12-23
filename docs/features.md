@@ -135,7 +135,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   **huts** (`Huts`) hang on iron chains among the trees, with copper roofs and sagging walkways between them.
 - **Plumbwoods** (`Plumbwoods`) grow down from the stone, straight as a plumb line, and their crowns open below like
   bells, some with a Plumbglobe for a clapper. Small ones grow all over the undersides, one in four of them bare. The old
-  ones stand in groves and reach far down.
+  ones stand in groves and reach far down. Their wood makes planks, slabs and fences like any other (by hand or in a
+  Mechanical Saw), works wherever a recipe takes any log or any planks, and burns in a furnace.
 - **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
   (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
   ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
@@ -238,7 +239,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   at -10 holds 10 and a full receiver 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
   of one receiver tank counts the tank once (`PressureHolder.vessel`).
-- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side: a round
+- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side, but a lung has a single big one at one end: a round
   cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
   0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A receiver tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
@@ -249,8 +250,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   hisses and gives off frost, and then it implodes and is gone. In the near vacuum it leaves,
   water within 3 blocks freezes and whoever stands there freezes too. On a contraption `Strain` takes it off, with what no
   longer touches the rest; on the rope it leaves air. Out of the void its strain eases off within a minute. Specks of
-  the void are drawn into it while it fills. It is an industrial iron diving bell with a handle on top and a
-  gauge on each side; once it creaks its iron and the glass of its gauges crack, on a contraption too.
+  the void are drawn into it while it fills. It is a leather bellows between two iron plates: the harder it pulls, the narrower the
+  bellows are sucked in (`VoidLungRenderer`). Once it creaks the bellows, the plates and the glass of its gauge crack. All of it
+  shows on a contraption too.
+  One plate is its output, the only side that lines, pumps and engines join (`PressureHolder.opensAt`), to fill it as well as to
+  empty it; the other has its gauge. The void fills it whichever way it points. Put on a line, on an end of a pump or on the back
+  of an engine, it has its output there, else to the player, and the other way round when they sneak. A wrench turns it.
   Mined, it keeps its pressure and its strain. Goggles show its pressure in atm and its strain. The void's pressure never breaks it off a contraption.
 - **Atmospheric Engine.** Newcomen's atmospheric engine: it runs on the holder at its back, like Create's steam engine on
   its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole atm, and is as strong as
@@ -258,7 +263,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
   so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
-  join it. Put on a holder, it has it at its back, however the player looks, unless they sneak. It does not start on a
+  join it. Put on a holder, or on the output of a lung, it has it at its back, however the player looks, unless they sneak. It does not start on a
   Crystallization Chamber, which gives nothing back. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
   blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).

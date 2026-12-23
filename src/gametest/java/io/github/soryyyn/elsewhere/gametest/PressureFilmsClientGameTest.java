@@ -168,8 +168,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void lung(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, LUNG, new Vec3(-0.1, 1.3, 1.95), new Vec3(0.5, 0.6, 0.5));
-        server.runOnServer(s -> put(s.overworld(), LUNG, PressureBlocks.VOID_LUNG));
+        look(context, server, LUNG, new Vec3(-1.35, 1.45, 1.75), new Vec3(0.5, 0.45, 0.45));
+        server.runOnServer(s -> put(s.overworld(), LUNG, PressureBlocks.VOID_LUNG, Direction.NORTH));
         fills(context, server, "lung", LUNG);
     }
 

@@ -1,10 +1,56 @@
 {
   "variants": {
-    "strained=false": {
+    "facing=up,strained=false": {
       "model": "create_elsewhere:block/void_lung/body"
     },
-    "strained=true": {
+    "facing=up,strained=true": {
       "model": "create_elsewhere:block/void_lung/body_cracked"
+    },
+    "facing=down,strained=false": {
+      "model": "create_elsewhere:block/void_lung/body",
+      "x": 180
+    },
+    "facing=down,strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked",
+      "x": 180
+    },
+    "facing=north,strained=false": {
+      "model": "create_elsewhere:block/void_lung/body",
+      "x": 90
+    },
+    "facing=north,strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked",
+      "x": 90
+    },
+    "facing=east,strained=false": {
+      "model": "create_elsewhere:block/void_lung/body",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,strained=false": {
+      "model": "create_elsewhere:block/void_lung/body",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,strained=false": {
+      "model": "create_elsewhere:block/void_lung/body",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,strained=true": {
+      "model": "create_elsewhere:block/void_lung/body_cracked",
+      "x": 90,
+      "y": 270
     }
   }
 }

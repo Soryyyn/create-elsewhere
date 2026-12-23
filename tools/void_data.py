@@ -243,6 +243,18 @@ def shaped(name, pattern, key, category='misc', count=1):
         'key': {k: v if ':' in v else ID + ':' + v for k, v in key.items()}, 'result': {'id': ID + ':' + name, 'count': count}})
 
 
+def wood():
+    """Plumbwood is worked like oak. Create makes the Mechanical Saw's recipes itself, for any wood named like this."""
+    own = {'oak_planks': 'plumbwood_planks', 'oak_slab': 'plumbwood_slab', 'oak_fence': 'plumbwood_fence'}
+    planks = like('recipe', 'oak_planks', own)
+    planks['ingredients'] = [ID + ':plumbwood_log']
+    write('data/%s/recipe/plumbwood_planks.json' % ID, planks)
+    for part in ('slab', 'fence'):
+        write('data/%s/recipe/plumbwood_%s.json' % (ID, part), like('recipe', 'oak_' + part, own))
+    for tag, part in (('logs_that_burn', 'log'), ('planks', 'planks'), ('wooden_slabs', 'slab'), ('wooden_fences', 'fence'), ('leaves', 'leaves')):
+        merged_tag('minecraft:' + tag, ['plumbwood_' + part], 'item')
+
+
 def crystals():
     """The ropes, and what the first crystal makes."""
     for name in ROPES:
@@ -323,9 +335,10 @@ def tag(kind, names):
     write('data/%s/tags/block/%s.json' % tuple(kind.split(':')), {'values': sorted(ID + ':' + name for name in names)})
 
 
-def merged_tag(kind, names):
+def merged_tag(kind, names, of='block'):
     """Adds to a tag file that the mod already has."""
-    path = os.path.join(ROOT, 'data/%s/tags/block/%s.json' % tuple(kind.split(':')))
+    space, name = kind.split(':')
+    path = os.path.join(ROOT, 'data/%s/tags/%s/%s.json' % (space, of, name))
     kept = [v for v in json.load(open(path))['values'] if v.split(':')[-1] not in NAMES] if os.path.exists(path) else []
     write(os.path.relpath(path, ROOT), {'values': kept + [ID + ':' + name for name in names]})
 
@@ -382,6 +395,7 @@ def main():
     for name in NAMES:
         drops(name)
     materials()
+    wood()
     crystals()
     unstable_matter()
     chests()
