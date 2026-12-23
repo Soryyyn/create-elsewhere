@@ -32,7 +32,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the shaft behind a Void Dome and the gyroscope in it. Its two rings lie flat in the dish until the bubble opens. Then they
+ * Draws the shaft behind a Void Dome and the gyroscope in it. Its two rings lie flat between its posts until the bubble opens. Then they
  * rise with the star between them, and each leans over its own way.
  */
 public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity, VoidDomeRenderer.State> {

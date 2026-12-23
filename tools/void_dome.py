@@ -134,7 +134,7 @@ TEXTS = {
 FACING = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90}, 'west': {'x': 90, 'y': 270}}
 LIFTED = 3.5
 LEANING = {'outer': ('x', 24), 'inner': ('z', 58), 'star': ('x', 45)}
-"""How many pixels the parts float over the dish in the item, where it runs, and how many degrees each leans about its own middle."""
+"""How many pixels the parts float over the plate in the item, where it runs, and how many degrees each leans about its own middle."""
 
 
 def plain(value):
