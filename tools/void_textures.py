@@ -47,8 +47,8 @@ STORED = SILVER[:2] + ramp(0x86AECF, 0x9CC5DC, 0xAFD5E6, 0xC0E1ED, 0xD8F1F6, 0xF
 ROPES = {'littorite': ramp(0x3E3266, 0x6E5FA0, 0x9282C0, 0xB3A5DA, 0xD0C6EE, 0xE8E3FC, 0xFFFFFF),
          'pelagite': ramp(0x1B2F66, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC, 0xFFFFFF),
          'umbrite': ramp(0x551620, 0xA53A24, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A, 0xFFF6CF)}
-GLUE = dict(zip('abcdefghijklp', ramp(0x0B0812, 0x1B1433, 0x2B195B, 0x3D2482, 0x5A34AE, 0x8A68E0, 0xE4DCFF,
-                                      0x232327, 0x494848, 0x757171, 0xA6ACB2, 0xDCE2E6, 0xF773DB)))
+GLUE = dict(zip('abcdefghijkl', ramp(0x0B0812, 0x1B1433, 0x2B195B, 0x3D2482, 0x5A34AE, 0x8A68E0, 0xE4DCFF,
+                                     0x232327, 0x494848, 0x757171, 0xA6ACB2, 0xDCE2E6)))
 CLEAR = (0, 0, 0, 0)
 
 args = None
@@ -174,7 +174,7 @@ def crystals():
     save('item/littorite_cluster', shaded(void_drawings.LITTORITE_CLUSTER, CRYSTALS['littorite'])[::-1])
     save('item/littorite_dust', mapped(vanilla('glowstone_dust', 'item'), LITTORITE))
     for name, shades in ROPES.items():
-        save('item/%s_rope' % name, shaded(getattr(void_drawings, name.upper() + '_ROPE'), shades))
+        save('item/%s_rope' % name, shaded(void_drawings.ROPE, shades))
 
 
 def main():

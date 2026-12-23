@@ -54,26 +54,42 @@ def plate():
     return out
 
 
-def post():
-    """A side of a post, two pixels wide: lit on its left, with a collar of steel under the light and at its foot."""
-    out = Pic(2, 11)
-    for y in range(11):
-        out.put(0, y, IRON[8]).put(1, y, IRON[4])
-    for y in (0, 8):
-        out.rect(0, y, 1, y + 2, STEEL[5]).rect(1, y, 2, y + 2, STEEL[2])
+def strut(height, light, body):
+    """A side of a corner's upright, two pixels wide, with a steel band at its head and its foot."""
+    out = Pic(2, height)
+    out.rect(0, 0, 1, height, IRON[light]).rect(1, 0, 2, height, IRON[body])
+    for y in (0, height - 2):
+        out.put(0, y, STEEL[6]).put(1, y, STEEL[4]).put(0, y + 1, STEEL[2]).put(1, y + 1, STEEL[1])
     return out
 
 
+def underside():
+    """The bottom of the base, with the collar the shaft goes into."""
+    out = lid(16, IRON, panel=2)
+    out.rect(5, 5, 11, 11, STEEL[2]).rect(5, 5, 11, 6, STEEL[4]).rect(5, 5, 6, 11, STEEL[4])
+    return out.rect(6, 6, 10, 10, HOLE)
+
+
 def cradle(model):
-    """The posts stand further than the outer ring's eight pixels from the middle, so it never touches them."""
-    model.square(0, 0, 3, trim(16, 3, IRON, bolts=5), plate(), lid(16, IRON, panel=0))
-    side, lamp = post(), Pic(2, 2).rect(0, 0, 2, 2, GLOW[3]).put(0, 0, GLOW[5]).put(1, 0, GLOW[4]).put(0, 1, GLOW[4])
+    """Each corner is an L of uprights with a lamp on it. All of it stays further from the middle than the outer ring's eight
+    pixels, so the ring turns past it."""
+    model.square(0, 0, 3, trim(16, 3, IRON, bolts=5), plate(), underside())
+    post, wing, end = strut(10, 8, 5), strut(13, 5, 4), strut(13, 4, 3)
     cap = Pic(2, 2).rect(0, 0, 2, 2, STEEL[3]).put(0, 0, STEEL[6]).put(1, 1, STEEL[1])
+    top = Pic(2, 1).put(0, 0, STEEL[5]).put(1, 0, STEEL[3])
+    lamp = Pic(2, 3).rect(0, 0, 2, 3, GLOW[3]).put(0, 0, GLOW[5]).put(0, 1, GLOW[4]).put(1, 0, GLOW[4]).put(1, 2, GLOW[2])
+    head = Pic(2, 2).rect(0, 0, 2, 2, GLOW[4]).put(0, 0, GLOW[5]).put(1, 1, GLOW[3])
     for x in (0, 14):
         for z in (0, 14):
-            model.box((x, 3, z), (x + 2, 14, z + 2), side)
-            model.box((x, 14, z), (x + 2, 16, z + 2), lamp, cap, lamp)
+            model.box((x, 3, z), (x + 2, 13, z + 2), post)
+            model.box((x, 13, z), (x + 2, 16, z + 2), lamp, head)
             lit(model)
+            inward_x, inward_z = 2 if x == 0 else 12, 2 if z == 0 else 12
+            edge_x, edge_z = 0 if x == 0 else 15, 0 if z == 0 else 15
+            model.box((inward_x, 3, edge_z), (inward_x + 2, 16, edge_z + 1), None, cap,
+                      north=wing, south=wing, east=end, west=end)
+            model.box((edge_x, 3, inward_z), (edge_x + 1, 16, inward_z + 2), None, top,
+                      north=end, south=end, east=wing, west=wing)
 
 
 def ring(model, r, wide, high, ramp, base, glows):
