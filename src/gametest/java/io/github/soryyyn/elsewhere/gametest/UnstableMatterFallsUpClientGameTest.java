@@ -383,8 +383,8 @@ public class UnstableMatterFallsUpClientGameTest implements FabricClientGameTest
                 check(Math.abs(waterBottom - 0.3125f) < 0.05f && waterTop < 1.6f,
                     "the water sits on the tank's floor, in its lower half: " + waterBottom + " to " + waterTop);
                 CloningChamberRenderer.State chamber = extract(mc, mc.level.getBlockEntity(CHAMBER));
-                check(chamber != null && chamber.unstableMatter != null && Math.abs(chamber.unstableMatter.yMax() - 15 / 16f) < 0.02f
-                        && Math.abs(chamber.unstableMatter.yMin() - 0.5f) < 0.05f,
+                check(chamber != null && chamber.unstableMatter != null && Math.abs(chamber.unstableMatter.yMax() - CloningChamberBlockEntity.UNSTABLE_MATTER_TOP) < 0.02f
+                        && Math.abs(chamber.unstableMatter.yMin() - CloningChamberBlockEntity.UNSTABLE_MATTER_TOP + CloningChamberBlockEntity.UNSTABLE_MATTER_DEPTH / 2) < 0.05f,
                     "a half-full Cloning Chamber's Unstable Matter hangs from its top: " + (chamber == null || chamber.unstableMatter == null
                         ? "-" : chamber.unstableMatter.yMin() + " to " + chamber.unstableMatter.yMax()));
                 SpoutRenderer.SpoutRenderState unstableMatterSpout = spoutState(mc, UNSTABLE_MATTER_SPOUT);

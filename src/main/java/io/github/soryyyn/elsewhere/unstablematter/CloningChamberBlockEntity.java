@@ -51,10 +51,10 @@ public class CloningChamberBlockEntity extends SmartBlockEntity {
     public static final int RANGE = 4;
     /**
      * Where the Unstable Matter inside sits, in blocks: it falls upward, so it hangs from its top ({@code UNSTABLE_MATTER_TOP}) and its
-     * surface goes down to {@code UNSTABLE_MATTER_TOP - UNSTABLE_MATTER_DEPTH} when full, just above the glass floor at 1/16.
+     * surface goes down to {@code UNSTABLE_MATTER_TOP - UNSTABLE_MATTER_DEPTH} when full, just above the plate it stands on.
      */
-    public static final float UNSTABLE_MATTER_TOP = 15 / 16f;
-    public static final float UNSTABLE_MATTER_DEPTH = 13.9f / 16f;
+    public static final float UNSTABLE_MATTER_TOP = 13 / 16f;
+    public static final float UNSTABLE_MATTER_DEPTH = 9.9f / 16f;
     public static final int BUBBLE_TICKS = 40;
     /** The burst sound starts this long before the copies come out, so that its hit lands with them. */
     private static final int BURST_SOUND_LEAD = 10;
