@@ -12,6 +12,8 @@ import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -49,6 +51,8 @@ public final class PressureBlocks {
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumReceiverBlock VACUUM_RECEIVER = block("vacuum_receiver", VacuumReceiverBlock::new,
         metal().noOcclusion());
+    public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
+        metal().noOcclusion());
 
     public static final BlockEntityType<VoidLungBlockEntity> VOID_LUNG_ENTITY =
         entity("void_lung", VoidLungBlockEntity::new, VOID_LUNG);
@@ -62,6 +66,8 @@ public final class PressureBlocks {
         entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
     public static final BlockEntityType<VacuumReceiverBlockEntity> VACUUM_RECEIVER_ENTITY =
         entity("vacuum_receiver", VacuumReceiverBlockEntity::new, VACUUM_RECEIVER);
+    public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
+        entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
     private PressureBlocks() {
     }

@@ -165,6 +165,8 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
             return true;
         if (neighbour.getBlock() instanceof VacuumPumpBlock)
             return neighbour.getValue(VacuumPumpBlock.FACING).getAxis() == side.getAxis();
+        if (neighbour.getBlock() instanceof VacuumRegulatorBlock)
+            return neighbour.getValue(VacuumRegulatorBlock.FACING).getAxis() == side.getAxis();
         return level.getBlockEntity(neighbourPos) instanceof PressureHolder holder && holder.opensAt(side.getOpposite());
     }
 

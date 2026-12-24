@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "facing=north,frost=0": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying"
+    },
+    "facing=up,frost=0,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising"
+    },
+    "facing=down,frost=0,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking"
+    },
+    "facing=east,frost=0": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying",
+      "y": 90
+    },
+    "facing=up,frost=0,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising",
+      "y": 90
+    },
+    "facing=down,frost=0,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking",
+      "y": 90
+    },
+    "facing=south,frost=0": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying",
+      "y": 180
+    },
+    "facing=up,frost=0,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising",
+      "y": 180
+    },
+    "facing=down,frost=0,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking",
+      "y": 180
+    },
+    "facing=west,frost=0": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying",
+      "y": 270
+    },
+    "facing=up,frost=0,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising",
+      "y": 270
+    },
+    "facing=down,frost=0,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking",
+      "y": 270
+    },
+    "facing=north,frost=1": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_1"
+    },
+    "facing=up,frost=1,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_1"
+    },
+    "facing=down,frost=1,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_1"
+    },
+    "facing=east,frost=1": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_1",
+      "y": 90
+    },
+    "facing=up,frost=1,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_1",
+      "y": 90
+    },
+    "facing=down,frost=1,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_1",
+      "y": 90
+    },
+    "facing=south,frost=1": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_1",
+      "y": 180
+    },
+    "facing=up,frost=1,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_1",
+      "y": 180
+    },
+    "facing=down,frost=1,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_1",
+      "y": 180
+    },
+    "facing=west,frost=1": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_1",
+      "y": 270
+    },
+    "facing=up,frost=1,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_1",
+      "y": 270
+    },
+    "facing=down,frost=1,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_1",
+      "y": 270
+    },
+    "facing=north,frost=2": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_2"
+    },
+    "facing=up,frost=2,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_2"
+    },
+    "facing=down,frost=2,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_2"
+    },
+    "facing=east,frost=2": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_2",
+      "y": 90
+    },
+    "facing=up,frost=2,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_2",
+      "y": 90
+    },
+    "facing=down,frost=2,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_2",
+      "y": 90
+    },
+    "facing=south,frost=2": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_2",
+      "y": 180
+    },
+    "facing=up,frost=2,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_2",
+      "y": 180
+    },
+    "facing=down,frost=2,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_2",
+      "y": 180
+    },
+    "facing=west,frost=2": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_2",
+      "y": 270
+    },
+    "facing=up,frost=2,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_2",
+      "y": 270
+    },
+    "facing=down,frost=2,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_2",
+      "y": 270
+    },
+    "facing=north,frost=3": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_3"
+    },
+    "facing=up,frost=3,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_3"
+    },
+    "facing=down,frost=3,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_3"
+    },
+    "facing=east,frost=3": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_3",
+      "y": 90
+    },
+    "facing=up,frost=3,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_3",
+      "y": 90
+    },
+    "facing=down,frost=3,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_3",
+      "y": 90
+    },
+    "facing=south,frost=3": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_3",
+      "y": 180
+    },
+    "facing=up,frost=3,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_3",
+      "y": 180
+    },
+    "facing=down,frost=3,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_3",
+      "y": 180
+    },
+    "facing=west,frost=3": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_3",
+      "y": 270
+    },
+    "facing=up,frost=3,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_3",
+      "y": 270
+    },
+    "facing=down,frost=3,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_3",
+      "y": 270
+    },
+    "facing=north,frost=4": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_4"
+    },
+    "facing=up,frost=4,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_4"
+    },
+    "facing=down,frost=4,wheel=north": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_4"
+    },
+    "facing=east,frost=4": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_4",
+      "y": 90
+    },
+    "facing=up,frost=4,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_4",
+      "y": 90
+    },
+    "facing=down,frost=4,wheel=east": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_4",
+      "y": 90
+    },
+    "facing=south,frost=4": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_4",
+      "y": 180
+    },
+    "facing=up,frost=4,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_4",
+      "y": 180
+    },
+    "facing=down,frost=4,wheel=south": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_4",
+      "y": 180
+    },
+    "facing=west,frost=4": {
+      "model": "create_elsewhere:block/vacuum_regulator/lying_frost_4",
+      "y": 270
+    },
+    "facing=up,frost=4,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/rising_frost_4",
+      "y": 270
+    },
+    "facing=down,frost=4,wheel=west": {
+      "model": "create_elsewhere:block/vacuum_regulator/sinking_frost_4",
+      "y": 270
+    }
+  }
+}
