@@ -2,8 +2,8 @@
 (painted.py). Run: python3 -I tools/pressure_models.py [--force]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: lines and pumps with four levels of frost, a cracked lung, a glowing coil. A sheet that is there is kept (it may have been
-repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
+states: lines, pumps and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
+there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
@@ -295,7 +295,7 @@ def gauges():
     sheet.write()
 
 
-GAUGES = {'condenser': (4, 0.5), 'vacuum_receiver': (8, 0), 'decompressor': (8.5, 0.5)}
+GAUGES = {'vacuum_receiver': (8, 0)}
 """Where each machine's gauges are: their middle's height and how deep in from the block's side, as GaugeNeedles has it."""
 
 
@@ -358,7 +358,6 @@ def condenser():
     sheet = Sheet('condenser')
     body = sheet.model('body')
     body.square(1, 0, 8, Pic(14, 8, IRON, 6).hoop(0).hoop(6), lid(14, bolts=False, panel=0), lid(14))
-    gauge(body, 8, *GAUGES['condenser'])
     body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
     winding = sheet.model('coil')
     winding.square(2, 8, 14, coil(12, 2), rings(12))
@@ -391,7 +390,7 @@ def condenser():
     parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
     parts += [{'when': {'cooking': state}, 'apply': {'model': f'{ID}:block/condenser/{name}'}} for state, name in (('false', 'coil'), ('true', 'coil_cooking'))]
     write('blockstates/condenser.json', {'multipart': parts})
-    item('condenser', 'condenser/body', 'condenser/coil', 'pressure_gauge/rest_condenser')
+    item('condenser', 'condenser/body', 'condenser/coil')
 
 
 def chamber():
@@ -637,10 +636,10 @@ def decompressor():
     sheet = Sheet('decompressor')
     body = sheet.model('body')
     body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
-    body.square(1, 4, 13, Pic(14, 9, IRON, 6), None, lid(14, bolts=False, panel=0))
+    body.square(1, 4, 13, Pic(14, 9, IRON, 6).hoop(0).hoop(7), None, lid(14, bolts=False, panel=0))
     body.square(2, 2, 4, trim(12, 2, STEEL), None, mouth(12, 4, STEEL))
-    gauge(body, 8, *GAUGES['decompressor'])
-    window = Pic(14, 6, IRON, 6).hoop(4, STEEL).paste(Pic(8, 2, VOID, 1, round=False), 3, 1)
+    pane = Pic(8, 2, VOID, 1, round=False)
+    window = Pic(14, 6, IRON, 6).hoop(4, STEEL).paste(pane, 3, 1)
     for x in range(3, 11):
         window.tone(x, 0, -4).tone(x, 3, 3)
     under = lid(14, STEEL, bolts=False, panel=0).rect(1, 1, 13, 13, HOLE)
@@ -649,9 +648,14 @@ def decompressor():
     hood.square(4, 1, 2.5, trim(8, 2, STEEL), lid(8, STEEL, bolts=False, panel=0))
     hood.square(6, 2, 14, Pic(4, 12, STEEL, 5))
     seen = window.copy()
-    sheet.write(pulling=(lambda pic, frame: pic.paste(matter(8, 2, frame), 3, 1) if pic.rows == seen.rows else pic, 8, ['hood']))
+
+    def iced(level, behind):
+        """Frost on all but the window, which must stay clear."""
+        return lambda pic, frame: rime(level)(pic, frame).paste(behind(frame), 3, 1) if pic.rows == seen.rows else rime(level)(pic, frame)
+    sheet.write(pulling=(iced(4, lambda frame: matter(8, 2, frame)), 8, ['hood']),
+                **{f'frost_{level}': (iced(level, lambda _: pane), 1, ['hood']) for level in FROST})
     variants('decompressor', {'': ('body', {})})
-    item('decompressor', 'decompressor/body', 'decompressor/hood', 'pressure_gauge/rest_decompressor')
+    item('decompressor', 'decompressor/body', 'decompressor/hood')
 
 
 if __name__ == '__main__':

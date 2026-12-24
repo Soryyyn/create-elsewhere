@@ -406,7 +406,7 @@ final class PressureScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos burner = util.grid().at(2, 1, 2), condenser = util.grid().at(2, 2, 2), engine = util.grid().at(1, 2, 2);
-        Vec3 gauge = util.vector().blockSurface(condenser, Direction.NORTH);
+        Vec3 front = util.vector().blockSurface(condenser, Direction.NORTH);
         ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING);
 
         scene.world().showSection(util.select().position(burner), Direction.DOWN);
@@ -415,7 +415,7 @@ final class PressureScenes {
         scene.idle(20);
         scene.overlay().showText(90)
             .text("A *Condenser* makes pressure _without diving_, from *Potions of Slow Falling*")
-            .pointAt(gauge).placeNearTarget().attachKeyFrame();
+            .pointAt(front).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
         scene.overlay().showControls(util.vector().blockSurface(burner, Direction.NORTH), Pointing.RIGHT, 40).rightClick()
@@ -438,10 +438,8 @@ final class PressureScenes {
         scene.idle(90);
         scene.overlay().showText(110)
             .text("A potion cooks in _60 seconds_. Two pull _-1 atm_, the most outside the void")
-            .pointAt(gauge).placeNearTarget().attachKeyFrame();
-        scene.idle(50);
-        needle(scene, condenser, 1);
-        scene.idle(60);
+            .pointAt(front).placeNearTarget().attachKeyFrame();
+        scene.idle(110);
         scene.world().modifyBlockEntityNBT(util.select().position(condenser), CondenserBlockEntity.class,
             nbt -> nbt.putBoolean("Cooking", false));
         scene.idle(10);
@@ -463,9 +461,7 @@ final class PressureScenes {
         scene.overlay().showText(100)
             .text("An *Atmospheric Engine* or a *pump* takes the pressure out again")
             .colored(PonderPalette.OUTPUT).pointAt(util.vector().topOf(engine)).placeNearTarget().attachKeyFrame();
-        scene.idle(60);
-        needle(scene, condenser, 0);
-        scene.idle(50);
+        scene.idle(110);
         scene.world().setKineticSpeed(drive, 0);
         scene.idle(20);
         scene.markAsFinished();

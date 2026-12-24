@@ -4,16 +4,13 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import java.util.List;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -94,18 +91,5 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     /** Points a needle, already on its side, where it stands. */
     static SuperByteBuffer point(SuperByteBuffer needle, float turned) {
         return needle.translate(0.5F, 0.5F, 0).rotateZ(turned).translate(-0.5F, -0.5F, 0);
-    }
-
-    /**
-     * The needles on all four sides of a block.
-     *
-     * @param height pixels from the ground to the middle of its dials
-     * @param front  pixels its dials are set back from the block's sides
-     */
-    static void needles(List<SuperByteBufferRenderState> into, BlockState block, float turned, float height, float front,
-        @Nullable CardinalLighting lighting, int light) {
-        for (int quarter = 0; quarter < 4; quarter++)
-            into.add(point(on(NEEDLE, block, quarter, 0.5F, front / 16).translate(0, (height - 8) / 16, 0), turned)
-                .cardinalLighting(lighting).light(light).extractRenderState());
     }
 }

@@ -241,7 +241,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   at -10 holds 10 and a full receiver 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
   of one receiver tank counts the tank once (`PressureHolder.vessel`).
-- **How pressure shows.** Never as a fluid. Every holder has a gauge on each side, but a lung has a single big one at one end: a round
+- **How pressure shows.** Never as a fluid. A lung has a gauge at one end and a receiver one on each side: a round
   cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
   0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A receiver tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
@@ -308,7 +308,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
 - The three are Create's industrial iron and withstand the void's pressure.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets.
-- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver, the condenser and the Decompressor swing
+- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung and the receiver swing
   after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, receivers and Decompressors creak now
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
@@ -325,9 +325,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
   it stops cooking when full, and cooks on once 0.04 atm are drawn, so a potion makes a lung's 1 atm however slowly it is drawn. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a gauge on each side and a copper coil on it,
+  taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a copper coil on it,
   which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
-  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture and the needles.
+  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture. It has no gauge, as it never
+  gets past -1 atm; goggles show the atm.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
@@ -345,10 +346,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   size is 1, like a lung, and it never fills by itself. At a full -10 atm its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 atm and turns one ender pearl in the Basin into
   100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
-  When its gauge falls below -10 (`PressureHolder.needle`, so at -9.5 atm), it waits with its hood down, keeping its
+  When it falls to -9.5 atm (`PressureHolder.needle`), it waits with its hood down, keeping its
   progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at -10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
-  full Basin alone. While it pulls, the hood frosts over and shakes harder and harder, and air rushes in at its rim
+  full Basin alone. It has no gauge: frost grows on the hood as it fills, a level every 3 atm, and the thickest
+  only at a full -10, so one that is iced over and does nothing lacks a pearl. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
   (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.

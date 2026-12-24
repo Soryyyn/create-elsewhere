@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/decompressor/hood",
+  "textures": {
+    "all": "create_elsewhere:block/decompressor_frost_4"
+  }
+}
