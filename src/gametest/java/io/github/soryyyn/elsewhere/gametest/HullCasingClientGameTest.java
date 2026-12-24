@@ -5,12 +5,14 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -25,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
@@ -123,17 +126,22 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
     private void recipes(TestServerContext server) {
         for (String name : MADE_OF_IT) {
             // Act
-            long casings = server.computeOnServer(s -> s.getRecipeManager().byKey(key(name)).map(recipe -> {
-                PlacementInfo grid = recipe.value().placementInfo();
-                return grid.slotsToIngredientIndex().intStream()
-                    .filter(i -> i >= 0 && grid.ingredients().get(i).test(new ItemStack(DepthsBlocks.HULL_CASING))).count();
-            }).orElse(-1L));
+            long casings = server.computeOnServer(s -> s.getRecipeManager().byKey(key(name)).map(recipe -> slots(recipe.value()).stream()
+                .filter(slot -> slot.test(new ItemStack(DepthsBlocks.HULL_CASING))).count()).orElse(-1L));
 
             // Assert
             check(casings == 1, "one Hull Casing is part of " + name + ": " + casings);
         }
         check(server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream()
             .noneMatch(recipe -> recipe.id().identifier().getPath().equals("hull_casing"))), "it is not crafted on a table");
+    }
+
+    /** What goes into each filled slot of the grid. Create's Mechanical Crafter recipes leave the placement info empty. */
+    private static List<Ingredient> slots(Recipe<?> recipe) {
+        if (recipe instanceof MechanicalCraftingRecipe crafted)
+            return crafted.raw().ingredients().stream().flatMap(Optional::stream).toList();
+        PlacementInfo grid = recipe.placementInfo();
+        return grid.slotsToIngredientIndex().intStream().filter(i -> i >= 0).mapToObj(grid.ingredients()::get).toList();
     }
 
     private static ResourceKey<Recipe<?>> key(String name) {
