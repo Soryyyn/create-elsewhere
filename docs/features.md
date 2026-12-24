@@ -104,7 +104,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Shallows, on the spikes and the islets (`Crystals`); **Umbrite** in the split rocks of the Lightless, **Hadalite** on the
   rocks of the Event Horizon. Mined, a cluster gives only its dust, 1 or 2 and more with Fortune, even with Silk Touch. A block
   of crystal gives 2 to 4 dust, or itself with Silk Touch. Whole crystals, the shards, grow from the dust in a Crystallization Chamber;
-  4 make a block. What falls in the void below -64 is gone, also what a broken block
+  4 make a block. Crushing Wheels turn them back: a shard gives 1 dust and half the time a second, a block as much as its 4 shards.
+  As a chamber grows a shard from each dust, chambers and wheels together farm a crystal for its VU. What falls in the void below -64 is gone, also what a broken block
   drops.
 - **Everything hangs.** One feature, `create_elsewhere:depths`, draws a whole chunk (`depths/world`). What is wider than a
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).

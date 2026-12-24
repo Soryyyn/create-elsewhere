@@ -54,7 +54,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** Crystal ores give only dust, a Rope Pulley in the End reaches as deep as its cable, and Littorite hangs under the islands. */
+/** Crystal ores give only dust, Crushing Wheels turn crystals back into it, a Rope Pulley in the End reaches as deep as its cable, and Littorite hangs under the islands. */
 public class CrystalsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Over the void between the main island and the others. */
@@ -70,6 +70,7 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamemode creative @a"))
                 server.runCommand(command);
             dust(server);
+            crushed(context, server);
             wood(server);
             chests(server);
             pulleys(context, server);
@@ -108,6 +109,56 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
                 check(kept.size() == 1 && kept.getFirst().is(block.block.asItem()), "and itself with Silk Touch: " + kept);
             }
         });
+    }
+
+    private void crushed(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        record Crystal(Item shard, Block block, Item dust) {
+        }
+        List<Crystal> crystals = List.of(new Crystal(DepthsItems.LITTORITE_SHARD, DepthsBlocks.LITTORITE_BLOCK, DepthsItems.LITTORITE_DUST),
+            new Crystal(DepthsItems.PELAGITE_SHARD, DepthsBlocks.PELAGITE_BLOCK, DepthsItems.PELAGITE_DUST),
+            new Crystal(DepthsItems.UMBRITE_SHARD, DepthsBlocks.UMBRITE_BLOCK, DepthsItems.UMBRITE_DUST),
+            new Crystal(DepthsItems.HADALITE_SHARD, DepthsBlocks.HADALITE_BLOCK, DepthsItems.HADALITE_DUST));
+        BlockPos first = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition().above(20));
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int i = 0; i < crystals.size(); i++) {
+                BlockPos between = first.south(i * 6);
+                for (BlockPos floor : BlockPos.betweenClosed(between.offset(-2, -3, -2), between.offset(2, -3, 2)))
+                    level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+                for (int side : new int[] {-1, 1}) {
+                    BlockPos wheel = between.east(side), motor = wheel.north();
+                    level.setBlockAndUpdate(wheel, block("create:crushing_wheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+                    level.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
+                    ((CreativeMotorBlockEntity) level.getBlockEntity(motor)).generatedSpeed.setValue(256 * side);
+                }
+            }
+        });
+        context.waitTicks(20);
+
+        for (boolean whole : new boolean[] {false, true}) {
+            // Act
+            server.runOnServer(s -> {
+                for (int i = 0; i < crystals.size(); i++) {
+                    Vec3 over = Vec3.atCenterOf(first.south(i * 6)).add(0, 1, 0);
+                    ItemStack stack = whole ? new ItemStack(crystals.get(i).block, 16) : new ItemStack(crystals.get(i).shard, 64);
+                    s.overworld().addFreshEntity(new ItemEntity(s.overworld(), over.x, over.y, over.z, stack, 0, 0, 0));
+                }
+            });
+            context.waitTicks(160);
+
+            // Assert
+            server.runOnServer(s -> {
+                for (int i = 0; i < crystals.size(); i++) {
+                    Crystal crystal = crystals.get(i);
+                    List<ItemEntity> out = s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(first.south(i * 6)).inflate(2.5, 3.5, 2.5));
+                    int dusts = out.stream().map(ItemEntity::getItem).filter(stack -> stack.is(crystal.dust)).mapToInt(ItemStack::getCount).sum();
+                    check(out.stream().allMatch(item -> item.getItem().is(crystal.dust)) && dusts > 72 && dusts < 120,
+                        "Crushing Wheels make about 96 dust of " + (whole ? "16 " + crystal.block : "64 " + crystal.shard) + ": " + dusts);
+                    out.forEach(ItemEntity::discard);
+                }
+            });
+        }
     }
 
     private void wood(TestServerContext server) {

@@ -39,6 +39,8 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
   dust comes from the Lightless, so the first trip there takes a dome. The potion runs out as many times faster as VU pull,
   so it lasts minutes in the Lightless and less than one at the bottom.
+- **Crystals can be farmed at home.** Crushing Wheels turn a shard into 1 dust, half the time 2, and a Crystallization Chamber
+  grows each into a shard again. The first dust still comes from its layer, and so does the VU to grow it.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
