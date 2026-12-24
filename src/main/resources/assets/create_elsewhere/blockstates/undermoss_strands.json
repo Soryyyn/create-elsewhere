@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "create_elsewhere:block/undermoss_strands"
-    }
+    "": [
+      {
+        "model": "create_elsewhere:block/undermoss_strands"
+      },
+      {
+        "model": "create_elsewhere:block/undermoss_strands_mirrored"
+      }
+    ]
   }
 }

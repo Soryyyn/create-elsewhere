@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "create_elsewhere:dark_driftstone"
+  },
+  "result": {
+    "id": "create_elsewhere:dark_driftstone_bricks",
+    "count": 4
+  }
+}

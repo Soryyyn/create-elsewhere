@@ -308,6 +308,7 @@
   "item.create_elsewhere.pelagite_rope.tooltip.behaviour3": "Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ along it. A _Wrench_ takes it off.",
   "item.create_elsewhere.umbrite_rope.tooltip.condition3": "Used on a Vacuum Line",
   "item.create_elsewhere.umbrite_rope.tooltip.behaviour3": "Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ along it. A _Wrench_ takes it off.",
+  "block.create_elsewhere.tidestone_bricks": "Tidestone Bricks",
   "block.create_elsewhere.void_lung.tooltip.condition4": "At its output",
   "block.create_elsewhere.void_lung.tooltip.behaviour4": "The only side that joins _lines, pumps and engines_, across from its gauge. A _Wrench_ turns it."
 }

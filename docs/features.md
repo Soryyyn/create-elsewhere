@@ -118,7 +118,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   once turned, bucket by bucket.
 - **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
   Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
-  the Event Horizon.
+  the Event Horizon. Each makes bricks as stone does: 4 give 4, or one at a time in a stonecutter. Tidestone Bricks stand
+  upright, as the pores of their stone run.
 - **The Event Horizon.** Rocks of Tidestone that come apart downwards, all bent the same way, and Hadalite grows out of
   some of them. In about two of three cells of 176 blocks float **ruins** (`Ruins`): a tower, the bridge that led to its
   door, a gate at the bridge's other end and a hall beside them. They broke apart and drifted, but all still face the
@@ -352,8 +353,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 
 ## Void Dome
 
-A block with a gyroscope in it, driven by a shaft at its back, that keeps the void out of a bubble of whole blocks. In there
-nothing comes to harm from the void, and nothing dropped is lost.
+A waist-high casing of the pressure machines' iron and steel with a well in its top, and a gyroscope that sleeps on it and rises
+while a shaft at its back drives it. It keeps the void out of a bubble of whole blocks. In there nothing comes to harm from the
+void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
@@ -413,10 +415,11 @@ of the tab.
   banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
   drawn over it by `CreativeBanner`, in Unstable Matter's violet, lit pink from above (`create_elsewhere.creative_banner.unstable_matter` in
   `en_us.json`).
-- The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
-  by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
-  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`. The texture
-  tools keep repainted ones.
+- The void: its blocks and items come from `tools/void_textures.py`, drawn by hand as letters in `tools/void_drawings.py`, in
+  the colours of `palettes/void.gpl`. `*_glow` and `*_berries` are the parts that shine on their own, and `<crystal>_cluster_2`
+  is the second of a cluster's two crossed planes. Blocks of crystal have closer shades than the clusters, because a wall of them
+  gets loud. The metal follows the pressure machines. Models and other JSON come from `tools/void_data.py`. The texture tools
+  keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 
 ## Development

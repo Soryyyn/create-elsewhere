@@ -1,8 +1,21 @@
 {
   "variants": {
-    "axis=y": {
-      "model": "create_elsewhere:block/dark_driftstone"
-    },
+    "axis=y": [
+      {
+        "model": "create_elsewhere:block/dark_driftstone"
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_mirrored"
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone",
+        "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_mirrored",
+        "y": 180
+      }
+    ],
     "axis=x": {
       "model": "create_elsewhere:block/dark_driftstone_horizontal",
       "x": 90,

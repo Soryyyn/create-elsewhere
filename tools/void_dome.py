@@ -1,5 +1,5 @@
-"""Draws the Void Dome's block: a dish of Mooring Iron with a gyroscope in it, two rings round a star. The rings lie flat in the dish
-until it turns (VoidDomeRenderer). Writes its blockstate, item, recipe, loot table, texts and tag too.
+"""Draws the Void Dome: a casing of the pressure machines' iron and steel, and the gyroscope the shaft at its back drives, two
+rings round a star, which VoidDomeRenderer lifts and leans. Writes its blockstate, item, recipe, loot table, texts and tag too.
 
 Run: python3 -I tools/void_dome.py (keeps a texture that is there; --force draws it anew)"""
 import json
@@ -10,59 +10,127 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pressure_models
-from painted import MIDDLE, Pic, noise
+from painted import HOLE, IRON, MIDDLE, STEEL, Pic
 from pressure_models import Sheet, lid, trim
 from void_data import BLOCK, ID, ROOT, drops, shaped, write
 
-MOORING = [0x10121C, 0x171A27, 0x1E2231, 0x272C3E, 0x2F364A, 0x3A4358, 0x465066, 0x556277, 0x657288, 0x7B899D, 0x92A0B2]
 SILVER = [0x233A5C, 0x34557C, 0x4A769B, 0x6796B4, 0x8AB6CA, 0xAFD2DD, 0xD2EAEE, 0xF2FCFC]
 GLOW = [0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF, 0xFFFFFF]
-MIDDLE.update({id(MOORING): 4, id(SILVER): 4, id(GLOW): 4})
-SHAFT = 0x0A0B12
+MIDDLE.update({id(SILVER): 4, id(GLOW): 4})
 pressure_models.PARTICLE = 'create_elsewhere:block/mooring_iron'
+SHADES = {**dict(zip('abcdefghijk', IRON)), **dict(zip('pqrstuvw', STEEL)), **dict(zip('0123456', GLOW)),
+          **dict(zip('ABCDEFGH', SILVER)), 'o': HOLE, 'O': 0x08080A}
+"""The letters the pictures below are drawn in: a to k iron, p to w steel, 0 to 6 the star's light, A to H the inner ring's
+silver, each from dark to light, o and O the dark of an opening, a dot nothing."""
+RISEN = 5
+"""How many pixels over the middle of the block the gyroscope turns. Lower, and the inner ring would dip into the socket
+that hides the shaft's end."""
+LEANS = {'outer': ('x', 24), 'inner': ('z', 58), 'star': ('x', 45)}
 
 
-def lit(model):
-    model.elements[-1].update(shade=False, light_emission=15)
+def drawn(text):
+    rows = text.split()
+    out = Pic(len(rows[0]), len(rows))
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row):
+            if letter != '.':
+                out.put(x, y, SHADES[letter])
+    return out
 
 
-def dish(model):
-    top = lid(14, MOORING, panel=0)
-    for i in range(5, 9):
-        for x, y in ((i, 5), (i, 8), (5, i), (8, i)):
-            top.put(x, y, GLOW[3 if (x + y) % 3 else 5])
-    top.rect(6, 6, 8, 8, SHAFT)
-    model.square(1, 0, 3, trim(14, 3, MOORING, bolts=4), top, lid(14, MOORING, panel=0).rect(4, 4, 10, 10, SHAFT))
+def lit(model, since=-1):
+    for element in model.elements[since:]:
+        element.update(shade=False, light_emission=15)
 
 
-def ring(model, r, wide, high, ramp, base, glows):
+def underside():
+    """The bottom of the casing, with the collar the shaft goes into."""
+    out = lid(16, panel=2).rect(5, 5, 11, 11, STEEL[2]).rect(5, 5, 11, 6, STEEL[4]).rect(5, 5, 6, 11, STEEL[4])
+    return out.rect(6, 6, 10, 10, HOLE)
+
+
+SOCKET = '''
+uvvvvt
+vsOOrs
+vOOOOr
+vOOOOr
+usoooq
+trrrqq
+'''
+"""The seat of the star, seen from above."""
+HEAD = '''
+................
+................
+..dccccccccccg..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..c..........g..
+..dggggggggggg..
+................
+................
+'''
+FLOOR = '''
+cccccccccccccc
+cccccccccccccc
+ccdbOOOOOObdcc
+ccbOOOOOOOObcc
+ccOOoooooooocc
+ccOOoooooooocc
+ccOOoooooooocc
+ccOOoooooooocc
+ccOOoooooooocc
+ccOOoooooooocc
+ccbOooooooobcc
+ccdboooooobdcc
+cccccccccccccc
+cccccccccccccc
+'''
+
+
+def casing(sheet):
+    """A foot and a head of steel, a waist of iron between them, and in the head the well: its floor is the top of the
+    waist. The outer ring sleeps on the head, round the well."""
+    model = sheet.model('block')
+    band = trim(16, 2, STEEL)
+    model.box((0, 0.02, 0), (16, 2, 16), band, lid(16, panel=0), underside())
+    waist = Pic(14, 4, IRON, 5, round=False, seed=6).ribs(4, start=0)
+    for x in range(14):
+        waist.tone(x, 0, -3)
+    model.square(1, 2, 6, waist, drawn(FLOOR))
+    top, under = lid(16, panel=0).paste(drawn(HEAD), 0, 0), lid(16, panel=0)
+    shade, far = drawn('cccccccccccccccc bbbbbbbbbbbbbbbb'), drawn('dddddddddd cccccccccc')
+    model.box((0, 6, 0), (16, 8, 3), None, top.copy(0, 0, 16, 3), under.copy(0, 0, 16, 3), north=band, south=shade,
+              west=band.copy(0, 0, 3, 2), east=band.copy(13, 0, 3, 2))
+    model.box((0, 6, 13), (16, 8, 16), None, top.copy(0, 13, 16, 3), under.copy(0, 13, 16, 3), south=band, north=shade,
+              west=band.copy(13, 0, 3, 2), east=band.copy(0, 0, 3, 2))
+    model.box((0, 6, 3), (3, 8, 13), None, top.copy(0, 3, 3, 10), under.copy(0, 3, 3, 10), west=band.copy(3, 0, 10, 2), east=far)
+    model.box((13, 6, 3), (16, 8, 13), None, top.copy(13, 3, 3, 10), under.copy(13, 3, 3, 10), east=band.copy(3, 0, 10, 2), west=shade.copy(0, 0, 10, 2))
+    model.box((5, 6, 5), (11, 8.1, 11), trim(6, 2, STEEL), drawn(SOCKET))
+
+
+def ring(model, r, wide, high, top, side, inside=None, glows=False):
     """Eight-sided, flat round the middle of the block."""
-    long = round(r * 0.83)
-    top = Pic(long, wide, ramp, base, round=False, seed=int(r)).edge(ramp, 1, -2)
-    side = Pic(long, high, ramp, base, round=False, seed=int(r) + 1)
-    for x in range(long):
-        side.tone(x, 0, 1).tone(x, high - 1, -2)
-        if glows:
-            top.put(x, wide // 2, GLOW[4 if x % 3 else 3])
-    if not glows:
-        top.bolt(long // 2, wide // 2, SILVER)
     half = r * 0.4142 + 0.04
     for eighth in range(8):
         slip = eighth % 2 * 0.02
         model.box((8 - half, 8 - high / 2 + slip, 8 - r), (8 + half, 8 + high / 2 - slip, 8 - r + wide), None, top, top,
-                  turn=eighth * 45, north=side, south=side)
+                  turn=eighth * 45, north=side, south=inside or side)
         if glows:
             lit(model)
 
 
-def star(model):
-    light = Pic(4, 4)
-    for y in range(4):
-        for x in range(4):
-            far = max(abs(x - 1.5), abs(y - 1.5)) / 2
-            light.put(x, y, GLOW[max(2, min(6, round(5.5 - far * 3.4 + noise(x, y, 5))))])
-    model.square(6, 6, 10, light, light, light)
-    lit(model)
+def gyroscope(sheet):
+    ring(sheet.model('outer'), 7.4, 2, 2, drawn('ghgvgf eefqed'), drawn('ggfwgf dddqdc'), drawn('CCCCCB BBBBBA'))
+    ring(sheet.model('inner'), 4.9, 1, 1, drawn('5445'), drawn('EDDC'), glows=True)
+    light = drawn('5554 5664 5654 4543')
+    lit(sheet.model('star').square(6, 6, 10, light, light, light))
 
 
 TEXTS = {
@@ -75,9 +143,6 @@ TEXTS = {
     'block.{}.void_dome.tooltip.behaviour2': 'Keeps the bubble it _left with_.',
     '{}.goggles.void_dome.radius': 'Bubble: %s blocks'}
 FACING = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90}, 'west': {'x': 90, 'y': 270}}
-LIFTED = 3.5
-LEANING = {'outer': ('x', 24), 'inner': ('z', 58), 'star': ('x', 45)}
-"""How many pixels the parts float over the dish in the item, where it runs, and how many degrees each leans about its own middle."""
 
 
 def plain(value):
@@ -85,26 +150,26 @@ def plain(value):
     return int(value) if value == int(value) else value
 
 
-def posed(axis, angle):
+def posed(axis, angle, lifted):
+    """A part of the item as the renderer shows it while the dome runs: leant about its own middle and lifted."""
     half, middle = math.radians(angle) / 2, [0.5, 0.5, 0.5]
     a, b = {'x': (1, 2), 'z': (0, 1)}[axis]
     turned = list(middle)
     turned[a] = 0.5 * math.cos(2 * half) - 0.5 * math.sin(2 * half)
     turned[b] = 0.5 * math.sin(2 * half) + 0.5 * math.cos(2 * half)
     moved = [m - t for m, t in zip(middle, turned)]
-    moved[1] += LIFTED / 16
+    moved[1] += lifted / 16
     return {'transformation': {'translation': [plain(v) for v in moved],
                                'left_rotation': [plain(math.sin(half)) if axis == side else 0 for side in 'xyz'] + [plain(math.cos(half))],
                                'right_rotation': [0, 0, 0, 1], 'scale': [1, 1, 1]}}
 
 
 def data():
-    here = BLOCK + 'void_dome/'
     write(f'assets/{ID}/blockstates/void_dome.json', {'variants': {
-        'facing=' + side: {'model': here + 'block', **turn} for side, turn in FACING.items()}})
+        'facing=' + side: {'model': BLOCK + 'void_dome/block', **turn} for side, turn in FACING.items()}})
     write(f'assets/{ID}/items/void_dome.json', {'model': {'type': 'minecraft:composite', 'models': [
-        {'type': 'minecraft:model', 'model': here + 'block'},
-        *({'type': 'minecraft:model', 'model': here + part, **posed(*lean)} for part, lean in LEANING.items())]}})
+        {'type': 'minecraft:model', 'model': BLOCK + 'void_dome/block'},
+        *({'type': 'minecraft:model', 'model': BLOCK + 'void_dome/' + part, **posed(*lean, RISEN)} for part, lean in LEANS.items())]}})
     shaped('void_dome', ['DPD', 'DGD', 'ISI'], {
         'I': 'mooring_iron', 'S': 'create:shaft', 'D': 'driftsilver_ingot', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
     drops('void_dome')
@@ -123,8 +188,6 @@ def data():
 if __name__ == '__main__':
     data()
     sheet = Sheet('void_dome')
-    dish(sheet.model('block'))
-    ring(sheet.model('outer'), 7.4, 2, 2, MOORING, 5, False)
-    ring(sheet.model('inner'), 4.9, 1, 1, SILVER, 4, True)
-    star(sheet.model('star'))
+    casing(sheet)
+    gyroscope(sheet)
     sheet.write()

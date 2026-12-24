@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "create_elsewhere:tidestone",
+  "result": {
+    "id": "create_elsewhere:tidestone_bricks"
+  }
+}
