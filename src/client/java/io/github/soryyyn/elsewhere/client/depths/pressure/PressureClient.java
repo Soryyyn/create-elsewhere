@@ -9,7 +9,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
-/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump and receiver. */
+/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, receiver and regulator. */
 public final class PressureClient {
     private PressureClient() {
     }
@@ -34,6 +34,11 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_RECEIVER_ENTITY, ReceiverGoggles::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_RECEIVER_ENTITY, receiver -> new Gauge(receiver, VacuumReceiverBlock.ATM, true));
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_RECEIVER_ENTITY, VacuumReceiverRenderer::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGauge::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorValue::new);
+        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_REGULATOR_ENTITY, context -> new VacuumRegulatorRenderer());
+        VacuumRegulatorRenderer.init();
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_LINE_ENTITY, LineGoggles::new);
     }
 }

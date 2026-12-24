@@ -9,7 +9,8 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
+    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor',
+    'vacuum_regulator': 'Vacuum Regulator'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
@@ -38,6 +39,9 @@ TEXTS = {
         ('Holds', 'As much as _8 lungs_: full of 8 lungs from the bottom of the void, it pulls _-10 atm_. It never fills by itself.'),
         ('Side by side', 'Receivers join into one tank, up to _3x3_ wide and as tall as a Fluid Tank. Each block adds room for _8 lungs_.'),
         ('Mined', 'Keeps its share of what the tank holds.')]),
+    'vacuum_regulator': ('Sits in a Vacuum Line and lets only as many atm on as you set, from its back to the _steel plate_ at its front. Needs no rotation.', [
+        ('When its front pulls less', 'What is at its back _pulls on it_, never harder than it pulls itself.'),
+        ('When its front pulls more', '_Lets air in_ until it is down to what you set. That suction is _lost_.')]),
     'condenser': ('Cooks a _Potion of Slow Falling_ down to nothing but _negative pressure_.', [
         ('On a heated Blaze Burner', 'Cooks a potion in _60 seconds_, in _30_ seething. Two potions pull _-1 atm_, as hard '
                                      'as it gets outside the void, for pumps and Atmospheric Engines to take out.'),
@@ -57,6 +61,8 @@ LANG = {
     'goggles.pressure': 'Pressure: %s atm',
     'goggles.void_lung.strain': 'Strained: %s%%',
     'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
+    'goggles.vacuum_regulator.weak': 'Only %s atm comes in',
+    'gui.vacuum_regulator.set': 'Lets through',
     'goggles.condenser.cooking': 'Cooking: %s%%',
     'goggles.condenser.no_heat': 'Needs heat below it',
     'goggles.condenser.bottles': 'Full of empty bottles',
@@ -101,6 +107,8 @@ def recipes():
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
     shaped('vacuum_pump', ['S', 'P', 'S'], {'S': sheet, 'P': 'create:mechanical_pump'})
     shaped('vacuum_receiver', [' S ', 'STS', ' S '], {'S': sheet, 'T': tank})
+    shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
+        'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', ['SPS', 'SBS', 'S S'], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin'})
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {

@@ -306,9 +306,22 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
-- The three are Create's industrial iron and withstand the void's pressure.
-  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets.
-- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver, the condenser and the Decompressor swing
+- **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
+  its front, the end with the steel plate. The player sets it from 0 to -10 with Create's value box, on the wheel or on a gauge, as on the
+  Rotation Speed Controller, in whole atm, since everything that runs on pressure goes by whole atm. New, it is at -10 and lets all through.
+  Set stronger, it lets its back pull on its front until that is there; never harder than what comes in, and nothing runs back when that gets
+  weaker. Set weaker, **it lets air into its front: that suction is lost**, also a tank's, so tanks belong at its back. Both go at 40 atm a
+  minute, as much as a pump at 256 RPM moves. It holds a fifth of a lung at its front, so a line with no holder on it has an atm too, and
+  goes from 0 to -10 in 3 seconds. Without a pump it only evens out, so what is at its back gives until both pull alike; a pump at
+  its front takes the rest. A pump can also pump straight into its back. A tank that runs empty at its back changes nothing at its front until it pulls
+  less than is set. Redstone does nothing, as with the Speed Controller. On a line that goes up or down its wheel is on a side; a wrench
+  turns it round. Goggles show the atm that go out, and in gold what comes in when that is too weak for what it is set to. It is a
+  full block of industrial iron with a red handwheel on top, which turns once round from 0 to -10, and on both sides a gauge of what goes out, with a black
+  mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
+- The four are Create's industrial iron and withstand the void's pressure.
+  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
+  compass and iron sheets.
+- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver, the regulator, the condenser and the Decompressor swing
   after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, receivers and Decompressors creak now
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
@@ -355,7 +368,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - Goggles show the condenser's and the chamber's atm, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
   not -10 atm.
-- The looks of all eight come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
+- The looks of all nine come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
 ## Void Dome
 

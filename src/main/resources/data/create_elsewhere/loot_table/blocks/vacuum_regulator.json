@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_elsewhere:vacuum_regulator"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_elsewhere:blocks/vacuum_regulator"
+}

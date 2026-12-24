@@ -6,6 +6,7 @@ import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -21,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A vacuum line as its blockstate draws it, with the pump's flange on each open side that meets a holder (a lung,
- * receiver, condenser or Crystallization Chamber), as Create's pipe wears a rim where it meets a tank. Not at a pump, which has
- * flanges of its own, nor at an open end.
+ * receiver, condenser or Crystallization Chamber), as Create's pipe wears a rim where it meets a tank. Not at a pump or a
+ * regulator, which have flanges of their own, nor at an open end.
  */
 public final class VacuumLineModel extends WrapperBlockStateModel {
     private static final List<Map<Direction, PartialModel>> RIMS = rims();
@@ -54,7 +55,7 @@ public final class VacuumLineModel extends WrapperBlockStateModel {
         Map<Direction, PartialModel> rims = RIMS.get(state.getValue(Frost.LEVEL));
         for (Direction side : Direction.values())
             if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)) && level.getBlockEntity(pos.relative(side)) instanceof PressureHolder holder
-                && holder.opensAt(side.getOpposite()))
+                && holder.opensAt(side.getOpposite()) && !(holder instanceof VacuumRegulatorBlockEntity))
                 rims.get(side).get().collectParts(random, parts);
     }
 }

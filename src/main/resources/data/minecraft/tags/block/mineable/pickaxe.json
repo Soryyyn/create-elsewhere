@@ -26,6 +26,7 @@
     "create_elsewhere:pelagite_block",
     "create_elsewhere:pelagite_cluster",
     "create_elsewhere:littorite_block",
-    "create_elsewhere:littorite_cluster"
+    "create_elsewhere:littorite_cluster",
+    "create_elsewhere:vacuum_regulator"
   ]
 }

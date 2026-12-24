@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "SVS",
+    " C "
+  ],
+  "key": {
+    "W": "create:hand_crank",
+    "S": "create:iron_sheet",
+    "V": "create_elsewhere:vacuum_line",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "create_elsewhere:vacuum_regulator",
+    "count": 1
+  }
+}

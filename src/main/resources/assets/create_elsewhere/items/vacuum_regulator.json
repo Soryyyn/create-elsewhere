@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_regulator/lying"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_regulator/wheel"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_regulator/rest"
+      }
+    ]
+  }
+}
