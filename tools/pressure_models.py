@@ -2,8 +2,8 @@
 (painted.py). Run: python3 -I tools/pressure_models.py [--force]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: lines, pumps and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
-there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
+states: lines, pumps, receivers and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet
+that is there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
@@ -430,14 +430,17 @@ LAYERS = {'whole': (True, True), 'top': (True, False), 'middle': (False, False),
 
 
 def receiver():
-    """A receiver on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
+    """A receiver on its own has its gauges in its model; those of a bigger tank its block entity renderer draws. Frost climbs
+    its lowest blocks from the ground, a level every 3 atm."""
     sheet = Sheet('vacuum_receiver')
     wall = Pic(16, 16, IRON, 5, round=False, seed=6)
     for y in range(16):
         wall.tone(0, y, 1).tone(15, y, -2)
     wall.ribs(4, start=1)
     band = trim(16, 2, STEEL)
-    states = {}
+    # One pixel off the band above, as a sheet keeps equal pictures once and only the foot frosts over
+    foot = band.copy().tone(5, 1, -1)
+    states, walls, frosted = {}, [], []
     for shape, sides in SHAPES.items():
         whole = Pic(48, 48, IRON, round=False, seed=9).edge().inset(3).corners(1)
         n, e, s, w = (side in sides for side in 'nesw')
@@ -458,13 +461,35 @@ def receiver():
             if outer:
                 faces = {side: wall.copy(int(a[0 if side in ('north', 'south') else 2]), 16 - high, int(b[0 if side in ('north', 'south') else 2] - a[0 if side in ('north', 'south') else 2]), high - low) for side in outer}
                 out.box(a, b, **faces)
-            for on, y in ((bottom, 0), (top, 14)):
+                walls += [face.rows for face in faces.values()]
+            for on, y, edge in ((bottom, 0, foot), (top, 14, band)):
                 if on:
-                    out.box((0, y, 0), (16, y + 2, 16), None, cap, cap, **{side: band for side in outer})
+                    out.box((0, y, 0), (16, y + 2, 16), None, cap, cap, **{side: edge for side in outer})
             if shape == 'single' and layer == 'whole':
                 gauge(out, 8, *GAUGES['vacuum_receiver'])
-            states[f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}'] = (f'{shape}_{layer}', {})
-    sheet.write()
+            key, name = f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}', f'{shape}_{layer}'
+            if bottom and outer:
+                frosted.append(name)
+                states.update({f'atm={atm},{key}': (f'{name}_frost_{(atm + 2) // 3}' if atm else name, {}) for atm in range(11)})
+            else:
+                states[key] = (name, {})
+
+    def climbs(level):
+        """Frost on the foot, and tongues of it up the walls, the higher the level the longer."""
+        def grown(pic, frame):
+            if pic.rows == foot.rows:
+                return rime(level)(pic, frame)
+            out = pic.copy()
+            if pic.rows in walls:
+                iced = rime(4)(pic, frame)
+                for x in range(pic.w):
+                    tall = (3 + 6 * noise(x // 2, 3, 11) + 2 * noise(x, 5, 12)) * level / 4
+                    for y in range(pic.h):
+                        if pic.h - 1 - y < tall:
+                            out.rows[y][x] = iced.rows[y][x]
+            return out
+        return grown
+    sheet.write(**{f'frost_{level}': (climbs(level), 1, frosted) for level in FROST})
     variants('vacuum_receiver', states)
     item('vacuum_receiver', 'vacuum_receiver/single_whole', 'pressure_gauge/rest_vacuum_receiver')
 

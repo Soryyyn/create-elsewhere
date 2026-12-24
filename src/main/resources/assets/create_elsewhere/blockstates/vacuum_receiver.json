@@ -1,7 +1,37 @@
 {
   "variants": {
-    "bottom=true,shape=single,top=true": {
+    "atm=0,bottom=true,shape=single,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/single_whole"
+    },
+    "atm=1,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_whole_frost_4"
     },
     "bottom=false,shape=single,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/single_top"
@@ -9,11 +39,71 @@
     "bottom=false,shape=single,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/single_middle"
     },
-    "bottom=true,shape=single,top=false": {
+    "atm=0,bottom=true,shape=single,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/single_bottom"
     },
-    "bottom=true,shape=north_west,top=true": {
+    "atm=1,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/single_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=north_west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_west_whole"
+    },
+    "atm=1,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_whole_frost_4"
     },
     "bottom=false,shape=north_west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_west_top"
@@ -21,11 +111,71 @@
     "bottom=false,shape=north_west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_west_middle"
     },
-    "bottom=true,shape=north_west,top=false": {
+    "atm=0,bottom=true,shape=north_west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom"
     },
-    "bottom=true,shape=north,top=true": {
+    "atm=1,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_west_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=north,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_whole"
+    },
+    "atm=1,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_whole_frost_4"
     },
     "bottom=false,shape=north,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_top"
@@ -33,11 +183,71 @@
     "bottom=false,shape=north,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_middle"
     },
-    "bottom=true,shape=north,top=false": {
+    "atm=0,bottom=true,shape=north,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_bottom"
     },
-    "bottom=true,shape=north_east,top=true": {
+    "atm=1,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=north_east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_east_whole"
+    },
+    "atm=1,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_whole_frost_4"
     },
     "bottom=false,shape=north_east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/north_east_top"
@@ -45,11 +255,71 @@
     "bottom=false,shape=north_east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_east_middle"
     },
-    "bottom=true,shape=north_east,top=false": {
+    "atm=0,bottom=true,shape=north_east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom"
     },
-    "bottom=true,shape=east,top=true": {
+    "atm=1,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/north_east_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/east_whole"
+    },
+    "atm=1,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_whole_frost_4"
     },
     "bottom=false,shape=east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/east_top"
@@ -57,11 +327,71 @@
     "bottom=false,shape=east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/east_middle"
     },
-    "bottom=true,shape=east,top=false": {
+    "atm=0,bottom=true,shape=east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/east_bottom"
     },
-    "bottom=true,shape=south_east,top=true": {
+    "atm=1,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/east_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=south_east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_east_whole"
+    },
+    "atm=1,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_whole_frost_4"
     },
     "bottom=false,shape=south_east,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_east_top"
@@ -69,11 +399,71 @@
     "bottom=false,shape=south_east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_east_middle"
     },
-    "bottom=true,shape=south_east,top=false": {
+    "atm=0,bottom=true,shape=south_east,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom"
     },
-    "bottom=true,shape=south,top=true": {
+    "atm=1,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_east_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=south,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_whole"
+    },
+    "atm=1,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_whole_frost_4"
     },
     "bottom=false,shape=south,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_top"
@@ -81,11 +471,71 @@
     "bottom=false,shape=south,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_middle"
     },
-    "bottom=true,shape=south,top=false": {
+    "atm=0,bottom=true,shape=south,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_bottom"
     },
-    "bottom=true,shape=south_west,top=true": {
+    "atm=1,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=south_west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_west_whole"
+    },
+    "atm=1,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_whole_frost_4"
     },
     "bottom=false,shape=south_west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/south_west_top"
@@ -93,11 +543,71 @@
     "bottom=false,shape=south_west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_west_middle"
     },
-    "bottom=true,shape=south_west,top=false": {
+    "atm=0,bottom=true,shape=south_west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom"
     },
-    "bottom=true,shape=west,top=true": {
+    "atm=1,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/south_west_bottom_frost_4"
+    },
+    "atm=0,bottom=true,shape=west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/west_whole"
+    },
+    "atm=1,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_1"
+    },
+    "atm=2,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_1"
+    },
+    "atm=3,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_1"
+    },
+    "atm=4,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_2"
+    },
+    "atm=5,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_2"
+    },
+    "atm=6,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_2"
+    },
+    "atm=7,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_3"
+    },
+    "atm=8,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_3"
+    },
+    "atm=9,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_3"
+    },
+    "atm=10,bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_whole_frost_4"
     },
     "bottom=false,shape=west,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/west_top"
@@ -105,8 +615,38 @@
     "bottom=false,shape=west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/west_middle"
     },
-    "bottom=true,shape=west,top=false": {
+    "atm=0,bottom=true,shape=west,top=false": {
       "model": "create_elsewhere:block/vacuum_receiver/west_bottom"
+    },
+    "atm=1,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_1"
+    },
+    "atm=2,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_1"
+    },
+    "atm=3,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_1"
+    },
+    "atm=4,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_2"
+    },
+    "atm=5,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_2"
+    },
+    "atm=6,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_2"
+    },
+    "atm=7,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_3"
+    },
+    "atm=8,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_3"
+    },
+    "atm=9,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_3"
+    },
+    "atm=10,bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_receiver/west_bottom_frost_4"
     },
     "bottom=true,shape=middle,top=true": {
       "model": "create_elsewhere:block/vacuum_receiver/middle_whole"
