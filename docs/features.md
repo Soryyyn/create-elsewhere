@@ -11,7 +11,10 @@ All Rights Reserved. The models and textures in here are placeholders.
   each: filling a Void Lung on a rope pulley, storing in a Vacuum Tank (and two joined into one), the engine and its strength, the
   condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Decompressor
   (`DecompressorScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
-  its bubble growing, shrinking and going down with it (`DomeScenes`). Vacuum Line and Vacuum Pump have none, their tooltips are enough.
+  its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
+  engine and gets a crystal rope (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
+  (`RegulatorScenes`), and the Intake's sends items on a belt, tears leaves loose and holds a zombie at its mouth (`IntakeScenes`).
+  Vacuum Line and Vacuum Pump have none, their tooltips are enough.
   The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the tank and the Decompressor in
   Fluids. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):

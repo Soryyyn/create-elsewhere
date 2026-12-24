@@ -53,7 +53,7 @@ TEXTS = {
         ('At the bottom', 'Fills _2 lungs_ a minute, enough for _10_ Atmospheric Engines.')]),
     'intake': ('Sucks in what is loose in front of it, and passes it to the block _behind it_.', [
         ('The stronger, the heavier', 'Items from _1 VU_, leaves and small animals _4_, monsters _6_, players and sand _8_.'),
-        ('Side by side', 'Join into _one wide mouth_.'),
+        ('Side by side', 'Join into _one wide mouth_ that _one line_ feeds.'),
         ('When powered', 'Slams shut.')]),
 }
 LANG = {
