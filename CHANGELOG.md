@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.23.0 - 2026-12-24
+
+**A casing for the machines, and a potion against the void**
+
+**Before you update.** Mooring Iron is now Hull Casing and the crystal ropes are now cables, under new ids. All Mooring Iron and every crystal rope you placed or stored disappears, also the ropes in Rope Pulleys and on Vacuum Lines. Pull your gondolas up first. A Vacuum Line with more than 16 blocks in the void loses its ropes and caves in, so take it down as well.
+
+- The **Potion of Void Resistance** keeps the void from hurting you. You brew it from an Awkward Potion and Umbrite Dust, in a Brewing Stand or in Create's Mixer.
+  - It lasts 8 minutes, or 16 with redstone. There are splash and lingering potions and tipped arrows too.
+  - The deeper you are in the void, the faster it runs out: 8 minutes last 3:46 at y -64 and 48 seconds at the bottom. In a Void Dome's bubble it runs at normal speed.
+  - It creaks in the last 10 seconds. After that the void kills you as before.
+- **Hull Casing** is the casing of the vacuum machines, as Andesite Casing is for Create's. Use an Iron Sheet on End Stone or Driftstone to make it, by hand or with a Deployer over a Depot or belt.
+  - Nine machines need one now: Condenser, Crystallization Chamber, Void Lung, Vacuum Pump, Vacuum Tank, Atmospheric Engine, Decompressor, Foot Valve and Void Dome.
+  - It withstands the void's pressure and breaks as fast as an iron block.
+- **Littorite, Pelagite and Umbrite Cables** replace the crystal ropes. One cable holds 16 blocks of Vacuum Line, so a long line needs several. Use the next one on the line and it goes on where the last one ends. 4 shards round a Lead make 4. A Rope Pulley still needs only one.
+- **Crushing Wheels turn crystals back into dust.** A Littorite, Pelagite, Umbrite or Hadalite Shard gives 1 dust and half the time a second. A block gives as much as its 4 shards. With a Crystallization Chamber, which grows a shard from one dust, that makes a slow crystal farm.
+- **Display Links** read the VU of everything that pulls. On a Vacuum Line they also show how deep it and its Foot Valve go, and on a Rope Pulley where the gondola is.
+- The **Intake** pulls only what is straight in front of it, one block far for each VU, up to the first wall. Frost covers only its front and flaps, and there is less of it.
+- **Shafts** on the Atmospheric Engine and the Void Dome match Create's in colour and direction, and turn red when the network is overstressed. The engine's piston has a leather seal in place of the black rim.
+- Most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.22.0 - 2026-12-24
 
 **A line into the void, and a mouth that sucks things in**
