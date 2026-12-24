@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** A regulator's wheel, which turns once round from 0 to -10 atm, and on both gauges the needle and a black mark at what it is set to. */
+/** A regulator's wheel, which turns once round from 0 to 10 VU, and on both gauges the needle and a black mark at what it is set to. */
 public class VacuumRegulatorRenderer implements BlockEntityRenderer<VacuumRegulatorBlockEntity, GaugeRenderer.State> {
     private static final PartialModel WHEEL = model("wheel"), MARK = model("mark");
     /** From the block's middle to the middle of its gauges, away from the wheel, as tools/pressure_models.py has it. */

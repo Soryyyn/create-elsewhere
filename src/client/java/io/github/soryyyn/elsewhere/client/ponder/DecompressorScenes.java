@@ -72,11 +72,11 @@ final class DecompressorScenes {
         turn(scene, util, SPEED);
         PressureScenes.frost(scene, util, true, 100, line, pump);
         scene.overlay().showText(110)
-            .text("It needs no rotation, but a full _-10 atm_: pumped in, from the _bottom of the void_")
+            .text("It needs no rotation, but a full _10 VU_: pumped in, from the _bottom of the void_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        for (int atm = 1; atm <= 9; atm++) {
+        for (int vu = 1; vu <= 9; vu++) {
             scene.idle(12);
-            fill(scene, decompressor, atm);
+            fill(scene, decompressor, vu);
         }
         scene.idle(12);
         fill(scene, decompressor, 10);
@@ -102,7 +102,7 @@ final class DecompressorScenes {
             .pointAt(basinSide).placeNearTarget();
         stroke(scene, util, decompressor, basin, 1);
         scene.overlay().showText(90)
-            .text("It takes _5 seconds_ and uses up _1 atm_ each time, so keep the pump turning")
+            .text("It takes _5 seconds_ and uses up a _tenth of a lung_ each time, so keep the pump turning")
             .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         stroke(scene, util, decompressor, basin, 2);
         // the rest at once, unseen under the hood: a Basin with less in it looks empty from here
@@ -124,10 +124,10 @@ final class DecompressorScenes {
         scene.world().setKineticSpeed(util.select().position(3, 0, 5), -speed / 2);
     }
 
-    private static void fill(CreateSceneBuilder scene, BlockPos decompressor, int atm) {
+    private static void fill(CreateSceneBuilder scene, BlockPos decompressor, int vu) {
         scene.world().modifyBlockEntity(decompressor, DecompressorBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, atm * DecompressorBlockEntity.SIZE);
+            be.held().add(Held.BOTTOM, vu * DecompressorBlockEntity.SIZE);
         });
     }
 

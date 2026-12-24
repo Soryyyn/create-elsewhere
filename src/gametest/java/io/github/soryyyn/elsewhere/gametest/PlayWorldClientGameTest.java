@@ -50,7 +50,7 @@ import org.slf4j.Logger;
  * dead. Runs only with {@code -PplayWorld=<name>}; the world is saved under that name with the other test worlds.
  * <p>
  * On a platform out over the void: lungs from empty to full and one strained, tanks from empty to full, a pump
- * filling a lung from a tank, an engine on a full tank and one on a lung at -3 atm (weaker, and a step weaker
+ * filling a lung from a tank, an engine on a full tank and one on a lung at 3 VU (weaker, and a step weaker
  * every 30 seconds until it stops), condensers on a kindled and a seething burner, a Crystallization Chamber
  * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite rope and a lung on each (their
  * motors at 0 RPM), and chests with everything the mod has and Create's tools.
@@ -171,7 +171,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         drive(end, at.east());
     }
 
-    /** An engine on a lung at -3 atm: strength 3 of 10, for a minute and a half. */
+    /** An engine on a lung at 3 VU: strength 3 of 10, for a minute and a half. */
     private static void weakEngine(ServerLevel end, BlockPos at) {
         lung(end, at, Direction.EAST, 3, 0);
         drive(end, at.east());

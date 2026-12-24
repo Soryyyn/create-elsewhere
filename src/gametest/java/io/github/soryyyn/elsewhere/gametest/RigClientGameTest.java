@@ -195,9 +195,9 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Assert
         float pull = 1 + 9 * 500 / 512F, high = 1 + 9 * 100 / 512F;
-        check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 atm a minute: " + deep * 10);
+        check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 VU a minute: " + deep * 10);
         check(Math.abs(shallow * 10 - high * high / 5) < 0.4F, "at y -100 only " + high * high / 5 + ": " + shallow * 10);
-        check(Math.abs(server.computeOnServer(s -> valve(end(s), VALVE).atm()) + pull) < 0.05F, "it pulls as hard as the void there");
+        check(Math.abs(server.computeOnServer(s -> valve(end(s), VALVE).vu()) - pull) < 0.05F, "it pulls as hard as the void there");
         check(early > 360 && Math.abs(turned(context) - late) < 0.5F, "the cube in it turns while it pulls, and stands still when it is full: " + early + ", " + late);
         check(server.computeOnServer(s -> valve(end(s), HOME).pressure()) == 0, "above the void it holds nothing");
         check(server.computeOnServer(s -> !valve(end(s), VALVE).takes()), "nothing can be pumped into it");
@@ -286,7 +286,7 @@ public class RigClientGameTest implements FabricClientGameTest {
         // Assert
         double brought = server.computeOnServer(s -> ((PressureHolder) end(s).getBlockEntity(top.above(2))).held().total());
         check(missing(server, top, length).isEmpty(), "it holds: missing " + missing(server, top, length));
-        check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
+        check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " VU of a lung in " + (CAVES_IN + 200) + " ticks");
     }
 
     /** A string from home to the bottom, with an Umbrite Rope along it. */
@@ -307,9 +307,9 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Assert
         PressureHolder home = server.computeOnServer(s -> (PressureHolder) end(s).getBlockEntity(DEEP.above(2)));
-        LOGGER.info("RIG {} pieces brought {} atm of a lung, the tank at {}", length, home.held().total(), home.atm());
+        LOGGER.info("RIG {} pieces brought {} VU of a lung, the tank at {}", length, home.held().total(), home.vu());
         check(missing(server, DEEP, length).isEmpty(), "a string to the bottom holds: " + missing(server, DEEP, length));
-        check(home.held().total() > 9, "and brings what its valve pulls up to a pump at home: " + home.held().total() + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
+        check(home.held().total() > 9, "and brings what its valve pulls up to a pump at home: " + home.held().total() + " VU of a lung in " + (CAVES_IN + 200) + " ticks");
     }
 
     private void recipes(TestServerContext server) {

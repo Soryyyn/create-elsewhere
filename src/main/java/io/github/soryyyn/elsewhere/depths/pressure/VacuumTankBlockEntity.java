@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * tall as a fluid tank may be. Each block adds {@link #SIZE}, so a bigger tank holds more, it does not pull harder. The
  * tank's controller, its lowest north-west block, holds the whole tank's pressure, and every block of it passes what
  * lines, pumps and engines ask of it on to the controller. Tanks that join add up what they hold; a block that leaves
- * the tank, split off or mined, takes its share, so the atm stays. Mined, its item keeps that share.
+ * the tank, split off or mined, takes its share, so the VU stays. Mined, its item keeps that share.
  */
 public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureHolder, IMultiBlockEntityContainer {
     public static final int SIZE = 8;
@@ -117,9 +117,9 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
                 ConnectivityHandler.formMulti(this);
         }
         BlockState state = getBlockState();
-        int needle = PressureHolder.needle(atm());
-        if (state.getValue(VacuumTankBlock.ATM) != needle)
-            level.setBlock(worldPosition, state.setValue(VacuumTankBlock.ATM, needle), Block.UPDATE_CLIENTS);
+        int needle = PressureHolder.needle(vu());
+        if (state.getValue(VacuumTankBlock.VU) != needle)
+            level.setBlock(worldPosition, state.setValue(VacuumTankBlock.VU, needle), Block.UPDATE_CLIENTS);
         if (level.getGameTime() % 10 == 0 && held.total() != told) {
             told = held.total();
             sendData();

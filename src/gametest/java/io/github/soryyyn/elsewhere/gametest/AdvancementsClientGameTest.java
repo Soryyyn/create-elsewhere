@@ -64,7 +64,7 @@ import org.slf4j.Logger;
 /**
  * The advancement tab leads down the void, and each advancement comes with doing what it is for, through the game's own
  * workings, and not before: the End, mining Littorite, a chamber growing a shard, going under y 0, into the Lightless, a
- * Void Dome's bubble below -64, the Event Horizon, a lung from the bottom at -10 atm set down above the void, a
+ * Void Dome's bubble below -64, the Event Horizon, a lung from the bottom at 10 VU set down above the void, a
  * Decompressor pulling a pearl apart, and a contraption in Abyssal Glue at the bottom.
  */
 public class AdvancementsClientGameTest implements FabricClientGameTest {
@@ -240,7 +240,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         creative(server);
     }
 
-    /** A lung mined at the bottom that a player places at -10 atm, and one that a rope pulley sets down. Not one at -9, nor one pumped to -10. */
+    /** A lung mined at the bottom that a player places at 10 VU, and one that a rope pulley sets down. Not one at 9, nor one pumped to 10. */
     private void rockBottom(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         teleport(server, BASE.getX() + 0.5, BASE.getY(), BASE.getZ() + 0.5);
@@ -256,10 +256,10 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
 
         // Assert
         boolean weak = has(server, "rock_bottom");
-        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(WEAK_LUNG).is(PressureBlocks.VOID_LUNG)), "the player places a lung at -9 atm");
-        int pumped = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(PUMPED_LUNG).getValue(VoidLungBlock.ATM));
-        check(pumped == 10, "and one a pump filled to -10: " + pumped);
-        check(!before && !weak, "a lung from the bottom at -9 atm is too weak, and one pumped to -10 was never down there");
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(WEAK_LUNG).is(PressureBlocks.VOID_LUNG)), "the player places a lung at 9 VU");
+        int pumped = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(PUMPED_LUNG).getValue(VoidLungBlock.VU));
+        check(pumped == 10, "and one a pump filled to 10: " + pumped);
+        check(!before && !weak, "a lung from the bottom at 9 VU is too weak, and one pumped to 10 was never down there");
 
         // Arrange
         server.runOnServer(s -> {
@@ -276,8 +276,8 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
 
         // Assert
-        int needle = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(DEEP_LUNG).getValue(VoidLungBlock.ATM));
-        check(needle == 10 && has(server, "rock_bottom"), "Rock Bottom comes with placing a lung mined at y -500 whose gauge shows -10 atm: " + needle);
+        int needle = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(DEEP_LUNG).getValue(VoidLungBlock.VU));
+        check(needle == 10 && has(server, "rock_bottom"), "Rock Bottom comes with placing a lung mined at y -500 whose gauge shows 10 VU: " + needle);
 
         // Arrange
         server.runOnServer(s -> {
@@ -300,8 +300,8 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
 
         // Assert
         needle = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LUNG_PULLEY.below()).is(PressureBlocks.VOID_LUNG)
-            ? s.getLevel(Level.END).getBlockState(LUNG_PULLEY.below()).getValue(VoidLungBlock.ATM) : -1);
-        check(hung && revoked, "a lung at -10 atm hangs on a rope pulley, and Rock Bottom is not there while it hangs");
+            ? s.getLevel(Level.END).getBlockState(LUNG_PULLEY.below()).getValue(VoidLungBlock.VU) : -1);
+        check(hung && revoked, "a lung at 10 VU hangs on a rope pulley, and Rock Bottom is not there while it hangs");
         check(needle == 10 && has(server, "rock_bottom"), "Rock Bottom comes when the pulley sets the lung down: " + needle);
     }
 

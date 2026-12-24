@@ -20,15 +20,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The two flaps of an Intake: they click open a step for each atm it pulls, tremble under it, flinch at each thing that goes down, and
+ * The two flaps of an Intake: they click open a step for each VU it pulls, tremble under it, flinch at each thing that goes down, and
  * slam shut when it lets go, with steam out of the slit. Dust in the air shows where that goes.
  */
 public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
-    /** Degrees the flaps are open for each whole atm: the slit grows by 2 pixels for the first and by about one for each more. */
+    /** Degrees the flaps are open for each whole VU: the slit grows by 2 pixels for the first and by about one for each more. */
     private static final float[] ANGLES = new float[(int) Pressure.DEEPEST + 1];
     /** The way to the next step, and how far they bounce back open after a slam from all the way, each for a tick. */
     private static final float[] STEPS = {0.6F, 1.25F, 0.95F, 1}, SLAMS = {0.55F, 0, 0.07F, 0.035F, 0};
-    /** What goggles show as that atm already, and what it has to fall short of a step by to go back one: else it would rattle. */
+    /** What goggles show as that VU already, and what it has to fall short of a step by to go back one: else it would rattle. */
     private static final float SHORT = 0.05F, BACK = 0.3F;
     private static final float TREMBLES = 1.2F, FLINCHES = 18;
     private static final int PUFFS = 9;
@@ -36,8 +36,8 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
     private static final int MOST = 12;
 
     static {
-        for (int atm = 1; atm < ANGLES.length; atm++)
-            ANGLES[atm] = (float) Math.toDegrees(Math.acos(1 - (2.2 + 0.95 * (atm - 1)) / 12));
+        for (int vu = 1; vu < ANGLES.length; vu++)
+            ANGLES[vu] = (float) Math.toDegrees(Math.acos(1 - (2.2 + 0.95 * (vu - 1)) / 12));
     }
 
     private int step, since, gulps = -1;
@@ -55,7 +55,7 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
         return Math.max(0, open + trembles - FLINCHES * much * Mth.lerp(partialTick, flinched, flinch));
     }
 
-    /** Whole atm they stand open for. */
+    /** Whole VU they stand open for. */
     public int step() {
         return step;
     }

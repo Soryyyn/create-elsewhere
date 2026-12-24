@@ -8,7 +8,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on an Atmospheric Engine: the atm of the holder it runs on, then what it gives, as Create shows it for generators. */
+/** Goggles on an Atmospheric Engine: the VU of the holder it runs on, then what it gives, as Create shows it for generators. */
 public class EngineGoggles extends GeneratingKineticTooltipBehaviour<AtmosphericEngineBlockEntity> {
     public EngineGoggles(AtmosphericEngineBlockEntity engine) {
         super(engine);
@@ -19,7 +19,7 @@ public class EngineGoggles extends GeneratingKineticTooltipBehaviour<Atmospheric
         PressureHolder holder = blockEntity.holder();
         LangBuilder lang = new LangBuilder(CreateElsewhere.ID);
         lang.add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        new LangBuilder(CreateElsewhere.ID).translate("goggles.pressure", PressureHolder.shown(holder == null ? 0 : holder.atm()))
+        new LangBuilder(CreateElsewhere.ID).translate("goggles.pressure", PressureHolder.shown(holder == null ? 0 : holder.vu()))
             .forGoggles(tooltip, 1);
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         return true;

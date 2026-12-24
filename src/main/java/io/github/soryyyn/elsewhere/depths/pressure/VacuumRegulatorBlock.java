@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /**
- * Sits in a vacuum line and lets only so many atm on, as set on it with Create's value box: from its back to its front. Its wheel is on top,
+ * Sits in a vacuum line and lets only so many VU on, as set on it with Create's value box: from its back to its front. Its wheel is on top,
  * or, where the line runs up and down, on the side the player stood on. While pressure goes through, it frosts over ({@link Frost}).
  */
 public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements IBE<VacuumRegulatorBlockEntity> {

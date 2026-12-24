@@ -17,7 +17,7 @@ public class DecompressorGoggles extends TooltipBehaviour<DecompressorBlockEntit
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         CondenserGoggles.lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.atm())).forGoggles(tooltip, 1);
+        CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         String missing = blockEntity.basin() == null ? "no_basin" : blockEntity.pulls() ? null : "no_pressure";
         if (missing != null)
             CondenserGoggles.lang().translate("goggles.decompressor." + missing).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);

@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Each tick while it turns, moves pressure from the holders its back reaches to those its front reaches, whichever way it
- * turns, as Create's pump does: a lung's -10 atm a minute at 64 RPM, in proportion to its speed. It never makes pressure
+ * turns, as Create's pump does: a lung's 10 VU a minute at 64 RPM, in proportion to its speed. It never makes pressure
  * stronger: each part goes only where it still pulls harder than what is there, the weakest first. Holders on one side share
  * alike, and a pump whose back its front reaches takes on its part, so pumps in a row pass it on. What a side reaches it
  * looks up through up to {@link LineRun#PIPES} pipes, again once a second or when something next to it changes. While it
@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class VacuumPumpBlockEntity extends KineticBlockEntity {
     private static final int MINUTE = 1200;
-    /** Pressure moved a tick for each RPM: at 64 RPM, a lung's -10 atm a minute. */
+    /** Pressure moved a tick for each RPM: at 64 RPM, a lung's 10 VU a minute. */
     public static final float PER_RPM = Pressure.DEEPEST / 64 / MINUTE;
     private LineRun back = LineRun.NONE, front = LineRun.NONE;
     private long looked, told;
@@ -36,7 +36,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     /** Pressure moved since it last told its lines, and in each of the last steps before that: a stroke of a Decompressor takes 5. */
     private float moved;
     private final float[] steps = new float[5];
-    /** What that comes to in atm a minute, evened out, and what its frost goes by: quick to grow, slow to melt. */
+    /** What that comes to in VU a minute, evened out, and what its frost goes by: quick to grow, slow to melt. */
     private float evened, perMinute;
 
     public VacuumPumpBlockEntity(BlockPos pos, BlockState state) {

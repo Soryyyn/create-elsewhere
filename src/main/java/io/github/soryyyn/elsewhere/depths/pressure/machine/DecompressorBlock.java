@@ -5,7 +5,7 @@ import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/** Pulls what lies in the Basin two blocks below it apart, at -10 atm, under a hood that slams down on the Basin. */
+/** Pulls what lies in the Basin two blocks below it apart, at 10 VU, under a hood that slams down on the Basin. */
 public class DecompressorBlock extends Block implements IBE<DecompressorBlockEntity> {
     public DecompressorBlock(Properties properties) {
         super(properties);

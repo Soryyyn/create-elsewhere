@@ -269,7 +269,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
     }
 
-    /** Films a holder's needle from 0 to -10 atm, and a while there. */
+    /** Films a holder's needle from 0 to 10 VU, and a while there. */
     private static void fills(ClientGameTestContext context, TestServerContext server, String name, BlockPos at) {
         film(context, server, name, FILLS + 40, (level, tick) -> {
             PressureHolder holder = holder(level, at);

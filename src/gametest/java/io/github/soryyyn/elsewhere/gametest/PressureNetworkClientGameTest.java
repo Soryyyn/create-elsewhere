@@ -97,17 +97,17 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         float speed = server.computeOnServer(s -> ((VacuumPumpBlockEntity) s.getLevel(Level.END).getBlockEntity(LINE.east(3))).getSpeed());
         check(speed == 64, "a pump turned by a cog the motor turns the other way runs at 64 RPM: " + speed);
         float moved = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure()) - before;
-        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves a lung's -10 atm a minute from the tank to the lung, -0.8 in 5 seconds: " + moved);
+        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves a lung's 10 VU a minute from the tank to the lung, -0.8 in 5 seconds: " + moved);
         float left = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE).pressure());
         float there = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
         check(Math.abs(left + there - 40) < 0.01F, "and nothing is lost on the way: " + left + " + " + there);
-        int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.ATM));
-        check(shown == 5, "a tank at -4.9 atm shows 5 on its gauge: " + shown);
+        int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.VU));
+        check(shown == 5, "a tank at 4.9 VU shows 5 on its gauge: " + shown);
         int[] frost = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
         check(Arrays.equals(frost, new int[] {2, 2, 2}), "the pipes it pumps through and the pump have the second level of frost: "
             + Arrays.toString(frost));
-        float atm = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).atm(s.getLevel(Level.END)));
-        check(Math.abs(atm + left / VacuumTankBlockEntity.SIZE) < 0.001F, "a pipe reads the atm of what its run joins: " + atm);
+        float vu = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).vu(s.getLevel(Level.END)));
+        check(Math.abs(vu - left / VacuumTankBlockEntity.SIZE) < 0.001F, "a pipe reads the VU of what its run joins: " + vu);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 64));
@@ -125,7 +125,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
         // Assert
         float back = turned - server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
-        check(back > 0.28F && back < 0.35F, "turned round, it moves it back, a third of an atm in 2 seconds: " + back);
+        check(back > 0.28F && back < 0.35F, "turned round, it moves it back, a third of a VU in 2 seconds: " + back);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 0));
@@ -230,13 +230,13 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         // Assert
         AtmosphericEngineBlockEntity on = server.computeOnServer(s -> (AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(ENGINE.east()));
         check(on.getSpeed() == AtmosphericEngineBlockEntity.SPEED && on.strength() == 10,
-            "an engine on a tank at -10 atm turns at full strength: " + on.getSpeed() + " RPM, " + on.strength());
+            "an engine on a tank at 10 VU turns at full strength: " + on.getSpeed() + " RPM, " + on.strength());
         float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(piped.east(2))).getSpeed());
         check(speed == 0, "an engine with only a pipe at its back stands still: " + speed);
         float side = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(beside.south())).getSpeed());
         check(side == 0, "and so does one with a tank at its side, not its back: " + side);
         int weak = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(hair.east())).strength());
-        check(weak == 1, "an engine on a tank a hair short of -1 atm, as a condenser or a pump leaves it, runs at strength 1: " + weak);
+        check(weak == 1, "an engine on a tank a hair short of 1 VU, as a condenser or a pump leaves it, runs at strength 1: " + weak);
     }
 
     private static void engine(ServerLevel end, BlockPos at) {

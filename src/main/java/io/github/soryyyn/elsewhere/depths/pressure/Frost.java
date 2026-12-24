@@ -16,7 +16,7 @@ public final class Frost {
     public static final IntegerProperty LEVEL = IntegerProperty.create("frost", 0, THICKEST);
     /** Ticks a level takes to grow or melt. */
     public static final int STEP = 20;
-    /** The atm a minute each level needs: a pump alone reaches them at up to 51, at 64, at 128 and at 256 RPM. */
+    /** The VU a minute each level needs: a pump alone reaches them at up to 51, at 64, at 128 and at 256 RPM. */
     private static final float[] NEEDS = {0, 0.1F, 8, 16, 32};
     /** A level only melts below this part of what it needs, so a flow that wavers leaves the frost alone. */
     private static final float KEEPS = 0.7F;
@@ -24,7 +24,7 @@ public final class Frost {
     private Frost() {
     }
 
-    /** The level a step later, while so many atm a minute go through. */
+    /** The level a step later, while so many VU a minute go through. */
     public static int next(int level, float perMinute) {
         if (level < THICKEST && perMinute >= NEEDS[level + 1])
             return level + 1;

@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * Keeps what its front reaches at the atm it is set to, by itself: where that pulls less, what its back reaches pulls on it, but never
+ * Keeps what its front reaches at the VU it is set to, by itself: where that pulls less, what its back reaches pulls on it, but never
  * harder than that pulls itself; where it pulls more, air gets in, and what that takes away is gone. No line holds anything, so it
  * holds a little itself, at its front: that is what a line with nothing else on it feels. At its back it holds as much, for a pump
  * to pump into.
@@ -25,9 +25,9 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     private static final int MINUTE = 1200;
     /** What it passes on or lets go a tick: as much as a pump at 256 RPM, so no pump before it has to wait for it. */
     public static final float RATE = VacuumPumpBlockEntity.PER_RPM * 256;
-    /** So small that a line with nothing on it goes from 0 to -10 atm in 3 seconds, while the hand is still on the wheel. */
+    /** So small that a line with nothing on it goes from 0 to 10 VU in 3 seconds, while the hand is still on the wheel. */
     public static final float SIZE = RATE * 60 / Pressure.DEEPEST;
-    /** The atm by which what it holds may be off before it lets air in, or it would hiss at every rounding. */
+    /** The VU by which what it holds may be off before it lets air in, or it would hiss at every rounding. */
     private static final float SLACK = 0.01F;
     /** Ticks between two times it tells players what it does, while that changes. */
     private static final int TELLS = 4;
@@ -37,9 +37,9 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     private LineRun back = LineRun.NONE, front = LineRun.NONE;
     private long looked;
     private boolean stale = true, changed;
-    /** How hard what is at its back and at its front pulls, in atm without the minus, and what it lets go a tick. */
+    /** How hard what is at its back and at its front pulls, in VU, and what it lets go a tick. */
     private float in, out, lost;
-    /** Passed on since it last told its lines, and what that comes to in atm a minute, evened out. */
+    /** Passed on since it last told its lines, and what that comes to in VU a minute, evened out. */
     private float moved, perMinute;
 
     public VacuumRegulatorBlockEntity(BlockPos pos, BlockState state) {
@@ -75,23 +75,23 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         return inlet;
     }
 
-    /** The atm it is set to, without the minus. */
+    /** The VU it is set to. */
     public int set() {
         return set.getValue();
     }
 
-    public void set(int atm) {
-        set.setValue(atm);
+    public void set(int vu) {
+        set.setValue(vu);
     }
 
-    /** How hard what is at its back pulls, in atm. */
+    /** How hard what is at its back pulls, in VU. */
     public float comesIn() {
-        return -in;
+        return in;
     }
 
-    /** How hard what is at its front pulls, in atm. */
+    /** How hard what is at its front pulls, in VU. */
     public float goesOut() {
-        return -out;
+        return out;
     }
 
     /** Whether it is letting air in. */
@@ -135,14 +135,14 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         }
     }
 
-    /** How hard they pull together, as if they were one vessel, in atm without the minus. */
+    /** How hard they pull together, as if they were one vessel, in VU. */
     private static float pull(List<PressureHolder> holders) {
         float pressure = 0, size = 0;
         for (PressureHolder holder : holders) {
             pressure += holder.pressure();
             size += holder.size();
         }
-        return -PressureHolder.atm(pressure, size);
+        return PressureHolder.vu(pressure, size);
     }
 
     /**
@@ -152,7 +152,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     private float pass(List<PressureHolder> from, List<PressureHolder> to, float most) {
         float pulls = Math.min(set(), pull(from));
         List<PressureHolder> weaker = new ArrayList<>(to);
-        weaker.removeIf(holder -> !holder.takes() || -holder.atm() >= pulls);
+        weaker.removeIf(holder -> !holder.takes() || holder.vu() >= pulls);
         if (weaker.isEmpty() || most <= 0)
             return 0;
         List<PressureHolder> both = new ArrayList<>(from);
@@ -182,15 +182,15 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         return passed;
     }
 
-    private static float wants(PressureHolder holder, float atm) {
-        return Math.max(0, atm * holder.size() - holder.pressure());
+    private static float wants(PressureHolder holder, float vu) {
+        return Math.max(0, vu * holder.size() - holder.pressure());
     }
 
     /** Lets go of what pulls harder than is set, and says how much. */
     private float letAirIn(List<PressureHolder> holders) {
         float over = 0;
         List<PressureHolder> stronger = new ArrayList<>(holders);
-        stronger.removeIf(holder -> !holder.gives() || -holder.atm() <= set() + SLACK);
+        stronger.removeIf(holder -> !holder.gives() || holder.vu() <= set() + SLACK);
         for (PressureHolder holder : stronger)
             over += holder.pressure() - set() * holder.size();
         float part = Math.min(1, RATE / over), gone = 0;

@@ -31,13 +31,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Pulls what lies in the Basin two blocks below it apart, only at -10 atm. Each stroke its hood slams down on the Basin,
- * pulls, which draws a lung's 1 atm, and lets go. Once its gauge shows less than -10 it waits, hood down, until it is back
- * at a full -10. It never fills by itself; pumps keep it at -10. Mined, its item keeps its pressure.
+ * Pulls what lies in the Basin two blocks below it apart, only at 10 VU. Each stroke its hood slams down on the Basin,
+ * pulls, which draws a lung's 1 VU, and lets go. Once its gauge shows less than -10 it waits, hood down, until it is back
+ * at a full 10. It never fills by itself; pumps keep it at 10. Mined, its item keeps its pressure.
  */
 public class DecompressorBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
-    /** Pressure a stroke draws: what a lung at -1 atm holds. */
+    /** Pressure a stroke draws: what a lung at 1 VU holds. */
     public static final float DRAWS = 1;
     /** Ticks the hood takes down to the Basin and back up. A stroke pulls for the rest of its recipe's time. */
     public static final int FALLS = 6, RISES = 20;
@@ -68,7 +68,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     }
 
     /**
-     * Whether it pulls hard enough: from a full -10 atm until its gauge falls below -10, then not before it is full again. A
+     * Whether it pulls hard enough: from a full 10 VU until its gauge falls below 10, then not before it is full again. A
      * pump slower than a stroke draws would otherwise hold it on the edge, stopping and starting every tick.
      */
     public boolean pulls() {
@@ -105,7 +105,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
         else if (!lowered && moving == 0 && pulls && (arrives || level.getGameTime() % LOOKS == 0))
             lower();
         boolean pulled = pulls;
-        pulls = pulls ? PressureHolder.needle(atm()) == (int) Pressure.DEEPEST : reaches(Pressure.DEEPEST);
+        pulls = pulls ? PressureHolder.needle(vu()) == (int) Pressure.DEEPEST : reaches(Pressure.DEEPEST);
         setChanged();
         if (pulls != pulled || level.getGameTime() % 10 == 0)
             sendData();

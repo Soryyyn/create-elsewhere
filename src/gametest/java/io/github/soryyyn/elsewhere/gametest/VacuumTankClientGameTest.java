@@ -48,10 +48,10 @@ import org.slf4j.Logger;
 
 /**
  * Vacuum Tanks side by side join into one: 2x2x2 makes one of size 64, a pump fills it through any of its
- * blocks, a full and an empty one settle in between, a mined block takes its share and leaves the atm, a tank that
- * splits keeps its atm in each part, and the tank is still there after the world is saved and opened again. A line or pump
+ * blocks, a full and an empty one settle in between, a mined block takes its share and leaves the VU, a tank that
+ * splits keeps its VU in each part, and the tank is still there after the world is saved and opened again. A line or pump
  * that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a contraption turned on its side
- * keeps its atm in every block, what lines change in a tank or lung is saved, and a tank that lost its lowest block
+ * keeps its VU in every block, what lines change in a tank or lung is saved, and a tank that lost its lowest block
  * without notice comes together again. A creative one never runs empty and joins only its own kind. Takes a screenshot of a
  * 2x2x3 tank, a lone tank with two creative ones on it and a 3x3x3 tank (vacuum_tanks).
  */
@@ -144,8 +144,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         float left = server.computeOnServer(s -> tank(s, source).pressure());
         check(moved > 1.8F && moved < 2.2F, "a pump at 256 RPM fills the tank through a line on a block that is not its controller, 2 in 3 seconds: " + moved);
         check(Math.abs(left + moved + before - 80) < 0.01F, "and nothing is lost on the way: " + left + " + " + (before + moved));
-        Set<Float> atms = server.computeOnServer(s -> each(s, TANK, 2, 2, block -> block.atm()));
-        check(atms.size() == 1 && atms.iterator().next() < -0.02F, "every block of the tank shows the same atm: " + atms);
+        Set<Float> vus = server.computeOnServer(s -> each(s, TANK, 2, 2, block -> block.vu()));
+        check(vus.size() == 1 && vus.iterator().next() > 0.02F, "every block of the tank shows the same VU: " + vus);
 
         // Act
         server.runOnServer(s -> turn(end(s), pump, 0));
@@ -162,13 +162,13 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         context.waitTicks(25);
 
         // Assert
-        Set<Float> atms = server.computeOnServer(s -> each(s, JOIN, 1, 2, block -> block.atm()));
-        check(atms.equals(Set.of(-5F)), "a full and an empty tank joined settle in between, at -5 atm: " + atms);
-        Set<Integer> needles = server.computeOnServer(s -> each(s, JOIN, 1, 2, block -> block.getBlockState().getValue(VacuumTankBlock.ATM)));
+        Set<Float> vus = server.computeOnServer(s -> each(s, JOIN, 1, 2, block -> block.vu()));
+        check(vus.equals(Set.of(5F)), "a full and an empty tank joined settle in between, at 5 VU: " + vus);
+        Set<Integer> needles = server.computeOnServer(s -> each(s, JOIN, 1, 2, block -> block.getBlockState().getValue(VacuumTankBlock.VU)));
         check(needles.equals(Set.of(5)), "and their needles show 5: " + needles);
     }
 
-    /** A 2x2x2 tank at -6 atm loses its top south-east block, then its controller. */
+    /** A 2x2x2 tank at 6 VU loses its top south-east block, then its controller. */
     private void mined(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> box(end(s), MINED, 2, 2, 48));
@@ -179,9 +179,9 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
 
         // Assert
-        check(part == 48, "a block mined from a 2x2x2 tank at -6 atm takes an eighth of what it holds: " + part);
-        Set<Float> atms = server.computeOnServer(s -> each(s, MINED, 2, 2, block -> block.atm()));
-        check(atms.equals(Set.of(-6F)), "and the rest stays at -6 atm: " + atms);
+        check(part == 48, "a block mined from a 2x2x2 tank at 6 VU takes an eighth of what it holds: " + part);
+        Set<Float> vus = server.computeOnServer(s -> each(s, MINED, 2, 2, block -> block.vu()));
+        check(vus.equals(Set.of(6F)), "and the rest stays at 6 VU: " + vus);
 
         // Act
         float controller = server.computeOnServer(s -> stored(mine(end(s), MINED)));
@@ -189,11 +189,11 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(controller == 48, "so does its controller, mined: " + controller);
-        atms = server.computeOnServer(s -> each(s, MINED, 2, 2, block -> block.atm()));
-        check(atms.equals(Set.of(-6F)), "and the rest still pulls -6 atm: " + atms);
+        vus = server.computeOnServer(s -> each(s, MINED, 2, 2, block -> block.vu()));
+        check(vus.equals(Set.of(6F)), "and the rest still pulls 6 VU: " + vus);
     }
 
-    /** A 1x1x3 tank at -6 atm loses its middle block. */
+    /** A 1x1x3 tank at 6 VU loses its middle block. */
     private void split(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> box(end(s), SPLIT, 1, 3, 48));
@@ -206,8 +206,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(height == 3, "three stacked blocks make one tank: " + height);
-        float top = server.computeOnServer(s -> tank(s, SPLIT.above(2)).atm()), bottom = server.computeOnServer(s -> tank(s, SPLIT).atm());
-        check(top == -6 && bottom == -6, "split in two, each part keeps -6 atm: " + top + ", " + bottom);
+        float top = server.computeOnServer(s -> tank(s, SPLIT.above(2)).vu()), bottom = server.computeOnServer(s -> tank(s, SPLIT).vu());
+        check(top == 6 && bottom == 6, "split in two, each part keeps 6 VU: " + top + ", " + bottom);
     }
 
     /** A line that reaches both blocks of a full 1x1x2 tank, and an empty tank. */
@@ -222,11 +222,11 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
 
         // Act
         LineRun run = server.computeOnServer(s -> LineRun.of(end(s), TWICE.east()));
-        float atm = server.computeOnServer(s -> run.atm(end(s)));
+        float vu = server.computeOnServer(s -> run.vu(end(s)));
 
         // Assert
         check(run.holders().size() == 3, "a line reaches both blocks of a tank and a lone tank: " + run.holders());
-        check(Math.abs(atm + 160F / 24) < 0.01F, "it counts the tank once: 160 in size 24 is -6.7 atm: " + atm);
+        check(Math.abs(vu - 160F / 24) < 0.01F, "it counts the tank once: 160 in size 24 is 6.7 VU: " + vu);
     }
 
     /** A pump beside the middle of a 1x1x3 tank, with a line from its top and bottom to the tank's top and bottom blocks. */
@@ -289,7 +289,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(back.equals("2 high, 160.0 in 16.0"), "set down again it is one tank with all it held: " + back);
     }
 
-    /** A 2x2x3 tank at -6 atm that a bearing picks up, turns a quarter and sets down on its side. */
+    /** A 2x2x3 tank at 6 VU that a bearing picks up, turns a quarter and sets down on its side. */
     private void turned(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -314,8 +314,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             .map(end(s)::getBlockEntity).filter(VacuumTankBlockEntity.class::isInstance).map(VacuumTankBlockEntity.class::cast).toList());
         boolean lies = server.computeOnServer(s -> parts.stream().map(part -> part.getBlockPos().getY()).distinct().count() == 2);
         check(taken == 12 && parts.size() == 12 && lies, "a contraption sets a 2x2x3 tank down on its side: " + taken + " taken, " + parts.size() + " set down");
-        List<Float> atms = server.computeOnServer(s -> parts.stream().map(VacuumTankBlockEntity::atm).distinct().toList());
-        check(atms.equals(List.of(-6F)), "and every block of it still pulls -6 atm: " + atms);
+        List<Float> vus = server.computeOnServer(s -> parts.stream().map(VacuumTankBlockEntity::vu).distinct().toList());
+        check(vus.equals(List.of(6F)), "and every block of it still pulls 6 VU: " + vus);
     }
 
     /** A tank and a lung whose chunk was just saved. */
@@ -379,14 +379,14 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         context.waitTicks(100);
 
         // Assert
-        float[] full = server.computeOnServer(s -> new float[] {tank(s, CREATIVE).atm(), tank(s, CREATIVE.above()).atm(), tank(s, CREATIVE).size()});
-        check(full[0] == -10 && full[1] == -10 && full[2] == 16, "two creative tanks are one tank that stays at -10 atm while a pump and an engine draw from it: "
+        float[] full = server.computeOnServer(s -> new float[] {tank(s, CREATIVE).vu(), tank(s, CREATIVE.above()).vu(), tank(s, CREATIVE).size()});
+        check(full[0] == 10 && full[1] == 10 && full[2] == 16, "two creative tanks are one tank that stays at 10 VU while a pump and an engine draw from it: "
             + full[0] + ", " + full[1] + " in " + full[2]);
         float moved = server.computeOnServer(s -> tank(s, into).pressure());
         check(moved > 2.5F && moved < 3.5F, "a pump at 256 RPM takes as much from it as from any tank, about 3.3 in 5 seconds: " + moved);
         float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) end(s).getBlockEntity(engine)).getSpeed());
         check(speed != 0, "an engine runs on it: " + speed + " RPM");
-        float[] normal = server.computeOnServer(s -> new float[] {tank(s, above).atm(), tank(s, above).size()});
+        float[] normal = server.computeOnServer(s -> new float[] {tank(s, above).vu(), tank(s, above).size()});
         check(normal[0] == 0 && normal[1] == 8, "a normal tank on it stays one of its own: " + normal[0] + " in " + normal[1]);
 
         // Act
@@ -397,11 +397,11 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         // Assert
         boolean plain = drops.size() == 1 && drops.getFirst().is(PressureBlocks.CREATIVE_VACUUM_TANK.asItem())
             && !drops.getFirst().has(ElsewhereDataComponents.STORED_PRESSURE);
-        float left = server.computeOnServer(s -> tank(s, CREATIVE).atm());
-        check(plain && left == -10, "mined, it drops itself and holds nothing, and the rest still pulls -10 atm: " + drops + ", " + left);
+        float left = server.computeOnServer(s -> tank(s, CREATIVE).vu());
+        check(plain && left == 10, "mined, it drops itself and holds nothing, and the rest still pulls 10 VU: " + drops + ", " + left);
     }
 
-    /** A 2x2x3 tank at -4 atm, a lone tank at -6 and a 3x3x3 tank at -8, lit from the front. */
+    /** A 2x2x3 tank at 4 VU, a lone tank at 6 and a 3x3x3 tank at 8, lit from the front. */
     private void looks(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -425,15 +425,15 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
                 new TankGoggles(block).addToGoggleTooltip(lines, false);
             return lines.stream().map(line -> line.getString().strip()).toList();
         });
-        check(goggles.contains("Pressure: -4.0 atm") && goggles.contains("Tank: 2x2x3"),
-            "goggles on a tank's top block show the tank's atm and its size: " + goggles);
+        check(goggles.contains("Vacuum: 4.0 VU") && goggles.contains("Tank: 2x2x3"),
+            "goggles on a tank's top block show the tank's VU and its size: " + goggles);
         List<String> lone = context.computeOnClient(client -> {
             List<Component> lines = new ArrayList<>();
             if (client.level.getBlockEntity(SHOT.east(3)) instanceof VacuumTankBlockEntity block)
                 new TankGoggles(block).addToGoggleTooltip(lines, false);
             return lines.stream().map(line -> line.getString().strip()).toList();
         });
-        check(lone.size() == 2, "and on a lone tank only its atm: " + lone);
+        check(lone.size() == 2, "and on a lone tank only its VU: " + lone);
     }
 
     private void reloaded(ClientGameTestContext context, TestServerContext server, float saved) {
@@ -450,8 +450,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         Set<Float> sizes = server.computeOnServer(s -> each(s, TANK, 2, 2, block -> block.size()));
         check(sizes.equals(Set.of(64F)), "every block of it still passes on to the whole tank: " + sizes);
         List<String> across = server.computeOnServer(s -> BlockPos.betweenClosedStream(ACROSS, ACROSS.offset(1, 1, 1)).map(at -> end(s).getBlockEntity(at)
-            instanceof VacuumTankBlockEntity block ? block.atm() + " in " + block.size() : "nothing").distinct().toList());
-        check(across.equals(List.of("-4.0 in 64.0")), "and so does every block of a tank across two chunks, still at -4 atm: " + across);
+            instanceof VacuumTankBlockEntity block ? block.vu() + " in " + block.size() : "nothing").distinct().toList());
+        check(across.equals(List.of("4.0 in 64.0")), "and so does every block of a tank across two chunks, still at 4 VU: " + across);
     }
 
     /** A tank so wide and so high, from its north-west corner up, each brought with so much pressure. */

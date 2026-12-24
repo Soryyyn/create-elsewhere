@@ -23,13 +23,13 @@ public class ChamberGoggles extends TooltipBehaviour<CrystallizationChamberBlock
         CondenserGoggles.lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
         CondenserGoggles.lang().translate("goggles.crystallization_chamber.water", blockEntity.water().millibuckets(),
             CrystallizationChamberBlockEntity.WATER * height).forGoggles(tooltip, 1);
-        CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.atm())).forGoggles(tooltip, 1);
+        CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         Seed growing = blockEntity.growing();
         if (growing != null) {
             CondenserGoggles.lang().translate("goggles.crystallization_chamber.growing", growing.shard().map(item -> item.getName(item.getDefaultInstance())).orElse(Component.empty()),
                 Math.round(blockEntity.progress() * 100)).forGoggles(tooltip, 1);
             if (!blockEntity.pulls(growing))
-                needsAtm(tooltip, growing);
+                needsVu(tooltip, growing);
             return true;
         }
         String missing = missing(height);
@@ -37,12 +37,12 @@ public class ChamberGoggles extends TooltipBehaviour<CrystallizationChamberBlock
         if (missing != null)
             CondenserGoggles.lang().translate("goggles.crystallization_chamber." + missing, height).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
         else if (seed != null && !blockEntity.pulls(seed))
-            needsAtm(tooltip, seed);
+            needsVu(tooltip, seed);
         return true;
     }
 
-    private static void needsAtm(List<Component> tooltip, Seed seed) {
-        CondenserGoggles.lang().translate("goggles.crystallization_chamber.no_pressure", -seed.atm).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+    private static void needsVu(List<Component> tooltip, Seed seed) {
+        CondenserGoggles.lang().translate("goggles.crystallization_chamber.no_pressure", seed.vu).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
     }
 
     /** What the pillar needs before it starts a cycle, if anything. */

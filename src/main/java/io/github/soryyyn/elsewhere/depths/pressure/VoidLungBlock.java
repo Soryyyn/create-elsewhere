@@ -22,19 +22,19 @@ import org.jspecify.annotations.Nullable;
  * engines join; its gauge is on the other end.
  */
 public class VoidLungBlock extends WrenchableDirectionalBlock implements IBE<VoidLungBlockEntity> {
-    /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
-    public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
+    /** Where its gauge's needle stands: how hard it pulls, in whole VU. */
+    public static final IntegerProperty VU = IntegerProperty.create("vu", 0, (int) Pressure.DEEPEST);
     /** Whether it creaks, and its gauge shows the strain. */
     public static final BooleanProperty STRAINED = BooleanProperty.create("strained");
 
     public VoidLungBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(ATM, 0).setValue(STRAINED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(VU, 0).setValue(STRAINED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(ATM, STRAINED));
+        super.createBlockStateDefinition(builder.add(VU, STRAINED));
     }
 
     /** Its output on the line, pump or engine it was put on, else to the player; the other way round when sneaking. */

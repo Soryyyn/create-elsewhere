@@ -77,10 +77,10 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
         broughtUp();
     }
 
-    /** Set down or placed here: whether it was brought back up from the bottom, still pulling -10 atm, to y 0 or higher in the End. */
+    /** Set down or placed here: whether it was brought back up from the bottom, still pulling 10 VU, to y 0 or higher in the End. */
     void broughtUp() {
         if (level instanceof ServerLevel server && lung.fromBottom && server.dimension() == Level.END && !Pressure.inVoid(server, worldPosition.getY())
-            && PressureHolder.needle(atm()) == (int) Pressure.DEEPEST)
+            && PressureHolder.needle(vu()) == (int) Pressure.DEEPEST)
             ElsewhereTriggers.LUNG_BROUGHT_UP.triggerNear(server, Vec3.atCenterOf(worldPosition), 32);
     }
 

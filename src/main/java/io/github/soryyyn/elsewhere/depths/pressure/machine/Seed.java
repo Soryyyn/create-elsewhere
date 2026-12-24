@@ -17,13 +17,13 @@ public enum Seed {
     LITTORITE(0xC4AEE6, 1), PELAGITE(0x6FB8FF, 3), UMBRITE(0xF3AF7B, 6), HADALITE(0x81F7B0, 10);
 
     public final int colour;
-    /** How hard the chamber must pull for it to grow, in atm: what a lung brings from the deepest place the crystal grows. */
-    public final int atm;
+    /** How hard the chamber must pull for it to grow, in VU: what a lung brings from the deepest place the crystal grows. */
+    public final int vu;
     private final String name = name().toLowerCase(Locale.ROOT);
 
-    Seed(int colour, int atm) {
+    Seed(int colour, int vu) {
         this.colour = colour;
-        this.atm = atm;
+        this.vu = vu;
     }
 
     public String id() {

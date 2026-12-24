@@ -9,7 +9,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Foot Valve: the atm it pulls. */
+/** Goggles on a Foot Valve: the VU it pulls. */
 public class FootValveGoggles extends TooltipBehaviour<FootValveBlockEntity> implements IHaveGoggleInformation {
     public FootValveGoggles(FootValveBlockEntity valve) {
         super(valve);
@@ -18,7 +18,7 @@ public class FootValveGoggles extends TooltipBehaviour<FootValveBlockEntity> imp
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         new LangBuilder(CreateElsewhere.ID).add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        new LangBuilder(CreateElsewhere.ID).translate("goggles.pressure", PressureHolder.shown(blockEntity.atm())).forGoggles(tooltip, 1);
+        new LangBuilder(CreateElsewhere.ID).translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         return true;
     }
 }

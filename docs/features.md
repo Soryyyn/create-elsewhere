@@ -29,14 +29,14 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Sampling Syringe.** Use it on a mob to take a sample: once per mob, one kind of mob per syringe, 30 at most. The
   poke deals 0.5 damage (its own damage type, `create_elsewhere:sampling_syringe`, no knockback: "was poked to death
   by"), so neutral mobs take offence. It has a sound of its own, at three pitches, and so has emptying the syringe (`ElsewhereSounds`). The liquid in it rises as it fills (its texture changes at 8, 15, 23 and 30
-  samples), its atm too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
+  samples), its VU too, a full one glints, and it says why it refuses (a copy, so also a mob sampled before, another kind, full).
   A sampled mob turns into an unstable copy on the spot, the same as a grown one (see unstable copies), but
   leaves no Stabilized Matter.
   Bosses (the Ender Dragon, the Wither and the Warden, tag `create_elsewhere:unclonable`) give no samples. Villagers
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  A Decompressor makes it, from ender pearls at -10 atm (see Negative pressure); a mixer turns Stabilized Matter back into some of
+  A Decompressor makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
   it (see Stabilized Matter). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
@@ -210,15 +210,15 @@ something of its own in the open air, on the islands and down in the void alike.
 
 A first try, with placeholder art (`docs/negative-pressure.md` has the whole plan).
 
-- **One number: atm**, how hard something pulls, from 0 (the air) to -10. The void pulls -1 atm just under the islands,
-  then evenly harder down to -10 at the bottom (`Pressure`); outside the End there is none. Every block that holds some
-  is a `PressureHolder` with a size (a Void Lung is 1, a tank 8 a block); what it holds is its atm times its size, so a lung
-  at -10 holds 10 and a full tank 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
+- **One number: VU**, how hard something pulls, from 0 (the air) to 10. The void pulls 1 VU just under the islands,
+  then evenly harder down to 10 at the bottom (`Pressure`); outside the End there is none. Every block that holds some
+  is a `PressureHolder` with a size (a Void Lung is 1, a tank 8 a block); what it holds is its VU times its size, so a lung
+  at 10 holds 10 and a full tank 80. Goggles show the VU with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
   of one tank counts it once (`PressureHolder.vessel`).
 - **How pressure shows.** Never as a fluid. A lung has a gauge at one end and a tank one on each side: a round
-  cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
-  0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A tank bigger than one block
+  cream dial in an industrial iron case, its red needle from 0 VU at the lower left to 10 at the lower right (`VU`,
+  0 to 10). Past 10 is a red wedge: a lung's needle goes there when it strains. A tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
 - **Void Lung.** In the void the void empties it until it pulls as hard as the void where it hangs, wherever it is:
   placed, or hanging on a contraption (`LungMovement`). That takes 5 minutes divided by the pull: 30 seconds at the
@@ -233,15 +233,15 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   One plate is its output, the only side that lines, pumps and engines join (`PressureHolder.opensAt`), to fill it as well as to
   empty it; the other has its gauge. The void fills it whichever way it points. Put on a line, on an end of a pump or on the back
   of an engine, it has its output there, else to the player, and the other way round when they sneak. A wrench turns it.
-  Mined, it keeps its pressure and its strain. Goggles show its pressure in atm and its strain. The void's pressure never breaks it off a contraption.
+  Mined, it keeps its pressure and its strain. Goggles show its pressure in VU and its strain. The void's pressure never breaks it off a contraption.
 - **Atmospheric Engine.** Newcomen's atmospheric engine: it runs on the holder at its back, like Create's steam engine on
-  its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole atm, and is as strong as
+  its tank, and turns the shaft at its front at 64 RPM. It starts once the holder pulls a whole VU, and is as strong as
   the holder's gauge shows (`strength`, looked at once a second), until the gauge falls to 0: 16 stress units per RPM a
-  step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
-  so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
+  step, so 1024 SU at 1 VU and 10240 at 10. It lets in the same a tick at any strength, a lung's 1 VU in 30 seconds,
+  so a lung at 10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one tank. Pipes do not
   join it. Put on a holder, or on the output of a lung, it has it at its back, however the player looks, unless they sneak. It does not start on a
-  Crystallization Chamber, which gives nothing back. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
+  Crystallization Chamber, which gives nothing back. Goggles show the holder's VU and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
   blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
@@ -249,14 +249,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
   wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The more pressure goes through
   it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
-  32 atm a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
+  32 VU a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
   pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a crystal rope.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
   - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
-    of it the void empties again, as fast as it does a lung there: 20 atm a minute at the bottom, which is what ten Atmospheric
+    of it the void empties again, as fast as it does a lung there: 20 VU a minute at the bottom, which is what ten Atmospheric
     Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
     holds nothing. Mined or moved to another depth, it starts from nothing.
   - **Crystal rope along the line** (`LineRope`). Used on a line, by hand or by a Deployer, a crystal rope is tied to that piece and runs along the
@@ -274,11 +274,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - The rope winds round the hose and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
     turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's -10 atm a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's 10 VU a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
-  source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
-  from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
-  there, the weakest first. So Condensers fill anything to -1 atm, lungs from y -320 to -6.6, and only lungs from the bottom
+  source of each part of its pressure pulled, in tenths of a VU (`Held`): 1 from a Condenser, the void's pull where it hung
+  from a lung, and 10 from 9.5 VU on, where the gauge shows 10. A part only goes where it still pulls harder than what is
+  there, the weakest first. So Condensers fill anything to 1 VU, lungs from y -320 to 6.6, and only lungs from the bottom
   reach -10. Strong pressure tops up a holder that has weak pressure in it, and engines, chambers and Decompressors use up the
   weakest first. Pressure saved before this counts as from the bottom, but in a Condenser. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
   Several holders on one side share alike (`share`): two Decompressors on a line fill side by side. A pump whose back its lines
@@ -287,38 +287,38 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
   cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
-- **Vacuum Tank.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
+- **Vacuum Tank.** Size 8, so 8 lungs at 10 VU fill it to 10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Tanks side by side join into one, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's
   limit, 32). Every block adds size 8, so a bigger tank holds more; it does not pull harder. The tank's controller, its
   lowest north-west block, holds the whole tank's pressure, and every block passes fill, drain, pressure and size on to
-  it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold, so the atm settles in
+  it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold, so the VU settles in
   between; a placed tank brings what its item held. A block that leaves the tank, mined or split off, takes its
-  share (the tank's pressure divided by its blocks), so every part keeps the atm. Mined, it keeps that share
+  share (the tank's pressure divided by its blocks), so every part keeps the VU. Mined, it keeps that share
   (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
-  (`PressureBlocks.register`), and one that sets it down on its side keeps the atm in every block (`Share`). Goggles
+  (`PressureBlocks.register`), and one that sets it down on its side keeps the VU in every block (`Share`). Goggles
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
-- **Creative Vacuum Tank.** A Vacuum Tank that is always full at -10 atm, however much is drawn from it. Creative only, no
+- **Creative Vacuum Tank.** A Vacuum Tank that is always full at 10 VU, however much is drawn from it. Creative only, no
   recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
-  its front, the end with the steel plate. The player sets it from 0 to -10 with Create's value box, on the wheel or on a gauge, as on the
-  Rotation Speed Controller, in whole atm, since everything that runs on pressure goes by whole atm. New, it is at -10 and lets all through.
+  its front, the end with the steel plate. The player sets it from 0 to 10 with Create's value box, on the wheel or on a gauge, as on the
+  Rotation Speed Controller, in whole VU, since everything that runs on pressure goes by whole VU. New, it is at 10 and lets all through.
   Set stronger, it lets its back pull on its front until that is there; never harder than what comes in, and nothing runs back when that gets
-  weaker. Set weaker, **it lets air into its front: that suction is lost**, also a tank's, so tanks belong at its back. Both go at 40 atm a
-  minute, as much as a pump at 256 RPM moves. It holds a fifth of a lung at its front, so a line with no holder on it has an atm too, and
-  goes from 0 to -10 in 3 seconds. Without a pump it only evens out, so what is at its back gives until both pull alike; a pump at
+  weaker. Set weaker, **it lets air into its front: that suction is lost**, also a tank's, so tanks belong at its back. Both go at 40 VU a
+  minute, as much as a pump at 256 RPM moves. It holds a fifth of a lung at its front, so a line with no holder on it has a VU too, and
+  goes from 0 to 10 in 3 seconds. Without a pump it only evens out, so what is at its back gives until both pull alike; a pump at
   its front takes the rest. A pump can also pump straight into its back. A tank that runs empty at its back changes nothing at its front until it pulls
   less than is set. Redstone does nothing, as with the Speed Controller. On a line that goes up or down its wheel is on a side; a wrench
-  turns it round. Goggles show the atm that go out, and in gold what comes in when that is too weak for what it is set to. It is a
-  full block of industrial iron with a red handwheel on top, which turns once round from 0 to -10, and on both sides a gauge of what goes out, with a black
+  turns it round. Goggles show the VU that go out, and in gold what comes in when that is too weak for what it is set to. It is a
+  full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
 - The four are Create's industrial iron and withstand the void's pressure.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
 - **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
-  after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, tanks and Decompressors creak now
+  after the pressure and tremble more the harder it pulls. From 8 VU on, lungs, tanks and Decompressors creak now
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
@@ -333,19 +333,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
-  anywhere. Its size is 2 and it pulls at most -1 atm, as hard as it gets outside the void: two potions fill it, and
-  it stops cooking when full, and cooks on once 0.04 atm are drawn, so a potion makes a lung's 1 atm however slowly it is drawn. The potion goes in by hand or from a hopper
+  anywhere. Its size is 2 and it pulls at most 1 VU, as hard as it gets outside the void: two potions fill it, and
+  it stops cooking when full, and cooks on once 0.04 VU are drawn, so a potion makes a lung's 1 VU however slowly it is drawn. The potion goes in by hand or from a hopper
   or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
   taken out of it, by an engine or a pump. Mined, it keeps its pressure (`stored_pressure`) and drops what is in the pot. An iron pot with a copper coil on it,
   which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
   and a thin wisp of steam leaves the lid. Nothing on it moves but the texture. It has no gauge, as it never
-  gets past -1 atm; goggles show the atm.
+  gets past 1 VU; goggles show the VU.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
   bucket or pipe, not used up), a dust a layer of one crystal, and the pull of the crystal's
-  layer: Littorite -1 atm, Pelagite -3, Umbrite -6, Hadalite -10, what a lung brings from the deepest place it grows
-  (`Seed.atm`). It takes the dust when it starts, draws half of a lung's 1 atm a layer over its 2
+  layer: Littorite 1 VU, Pelagite 3, Umbrite 6, Hadalite 10, what a lung brings from the deepest place it grows
+  (`Seed.VU`). It takes the dust when it starts, draws half of a lung's 1 VU a layer over its 2
   minutes (and waits while it pulls too weakly), and grows a shard a layer. Dusts go by id (`Seed`): Littorite, Pelagite, Umbrite and Hadalite, each if its dust and
   shard exist. Shards come out to an empty hand or to a hopper or funnel. Through the glass the water rises as it
   fills, thin enough to see through, and the crystal (a column of its block with its cluster on top) grows up the
@@ -353,40 +353,40 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
   industrial iron cage, with a cap under the pillar and one over it.
 - **Decompressor** (`DecompressorBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
-  of air between them, like Create's Mechanical Press, and needs no shaft: pumps keep it at -10 atm through vacuum lines. Its
-  size is 1, like a lung, and it never fills by itself. At a full -10 atm its hood slams down on the Basin, pulls, and lets
-  go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 atm and turns one ender pearl in the Basin into
+  of air between them, like Create's Mechanical Press, and needs no shaft: pumps keep it at 10 VU through vacuum lines. Its
+  size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
+  go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
   100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
-  When it falls to -9.5 atm (`PressureHolder.needle`), it waits with its hood down, keeping its
-  progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at -10 it
+  When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its
+  progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at 10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
-  full Basin alone. It has no gauge: frost grows on the hood as it fills, a level every 3 atm, and the thickest
-  only at a full -10, so one that is iced over and does nothing lacks a pearl. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
+  full Basin alone. It has no gauge: frost grows on the hood as it fills, a level every 3 VU, and the thickest
+  only at a full 10, so one that is iced over and does nothing lacks a pearl. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
   (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
   an inventory, or the air when nothing is there. It runs on suction alone, from a line or a tank at its sides, and works anywhere.
-  - **How hard it pulls decides what moves** (`Weight`): from -1 atm items and experience (which comes out as Nuggets of Experience, 3 points
-    each), from -4 leaves that grew, packages and small animals, from -6 monsters and big animals, from -8 players, golems, minecarts, boats,
+  - **How hard it pulls decides what moves** (`Weight`): from 1 VU items and experience (which comes out as Nuggets of Experience, 3 points
+    each), from 4 leaves that grew, packages and small animals, from 6 monsters and big animals, from 8 players, golems, minecarts, boats,
     sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest. Placed leaves, armor stands, bosses, sitting pets,
     and what is on a lead or on a contraption stay.
   - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
   - **It pulls round corners and up shafts** (`Draught`). The search goes from the mouth through all open blocks and spends the pull on the way: a
-    step in a passage as wide as the mouth costs little, one in the open a lot. At -10 atm it reaches 100 blocks down a passage and 12 in the
+    step in a passage as wide as the mouth costs little, one in the open a lot. At 10 VU it reaches 100 blocks down a passage and 12 in the
     open. Crushing Wheels let the air through. It looks again every 1.5 seconds, 500 blocks a tick, 6000 at most, and never loads a chunk.
   - **Side by side they are one mouth** when they face the same way, up to 81 blocks. The first (its lowest north-west block) holds the pressure for all and does
     the work, each passes on what comes in at it. A mined one takes its share with it, which is lost.
-  - Size 0.25 a block. While something moves, each block uses up a lung's 1 atm a minute, at every strength; with nothing to draw, nothing.
+  - Size 0.25 a block. While something moves, each block uses up a lung's 1 VU a minute, at every strength; with nothing to draw, nothing.
   - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
     falls, sand and leaves as blocks again.
-  - Two flaps click open a step for each atm, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
+  - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. It frosts over a layer for each weight. Specks of
     dust drift the way the air goes, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
   - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
-- Goggles show the condenser's and the chamber's atm, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
-  what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
-  not -10 atm.
+- Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
+  what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
+  not 10 VU.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
 ## Void Dome
@@ -420,7 +420,7 @@ others are vanilla's.
 | Air Pocket       | standing in a Void Dome's bubble in the End below y -64, where the void would kill: not in creative or spectator mode | `in_bubble` (`Depths.deadlyBottom`) |
 | Lightless        | being in the Lightless                                                                  | `minecraft:location`                            |
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
-| Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows -10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to -10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
+| Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows 10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to 10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
 | Unstable         | a Decompressor pulling a pearl apart, within 16 blocks. A goal.                         | `decompressed` (`DecompressorBlockEntity`)      |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 

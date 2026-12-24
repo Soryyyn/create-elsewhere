@@ -60,7 +60,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     private static final String STAYS = "PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
 
     /** Something in a lane, and how hard the mouth has to pull to move it. 11 for never. */
-    private record Lane(String entity, String data, int atm, boolean goesIn) {
+    private record Lane(String entity, String data, int vu, boolean goesIn) {
     }
 
     private static final List<Lane> WEIGHTS = List.of(
@@ -126,7 +126,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         for (boolean enough : new boolean[] {false, true}) {
             server.runOnServer(s -> {
                 for (int i = 0; i < mouths.size(); i++)
-                    pull(s.overworld(), mouths.get(i), Math.min(10, WEIGHTS.get(i).atm - (enough ? 0 : 1.2F)));
+                    pull(s.overworld(), mouths.get(i), Math.min(10, WEIGHTS.get(i).vu - (enough ? 0 : 1.2F)));
             });
             context.waitTicks(enough ? 160 : 60);
             // Assert
@@ -135,13 +135,13 @@ public class IntakeClientGameTest implements FabricClientGameTest {
                 BlockPos mouth = mouths.get(i);
                 List<Double> at = server.computeOnServer(s -> loose(s.overworld(), new AABB(mouth).expandTowards(9, 1, 0)).stream()
                     .map(entity -> entity.getX() - mouth.getX()).toList());
-                boolean moves = enough && lane.atm <= 10, stayed = at.size() == 1 && Math.abs(at.getFirst() - 6.5) < 0.1;
+                boolean moves = enough && lane.vu <= 10, stayed = at.size() == 1 && Math.abs(at.getFirst() - 6.5) < 0.1;
                 if (!moves)
                     check(stayed, lane.entity + " stays where it is: " + at);
                 else if (lane.goesIn)
-                    check(at.isEmpty() && !stored(server, mouth.west()).isEmpty(), lane.entity + " goes in at " + lane.atm + ": " + at + stored(server, mouth.west()));
+                    check(at.isEmpty() && !stored(server, mouth.west()).isEmpty(), lane.entity + " goes in at " + lane.vu + ": " + at + stored(server, mouth.west()));
                 else
-                    check(at.size() == 1 && at.getFirst() < 2.2 && stored(server, mouth.west()).isEmpty(), lane.entity + " is held at the bars at " + lane.atm + ": " + at);
+                    check(at.size() == 1 && at.getFirst() < 2.2 && stored(server, mouth.west()).isEmpty(), lane.entity + " is held at the bars at " + lane.vu + ": " + at);
             }
         }
         context.takeScreenshot(TestScreenshotOptions.of("intake_weights").withSize(1280, 720).disableCounterPrefix());
@@ -211,7 +211,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             draught.search(Integer.MAX_VALUE);
             return draught.cells().getLast().way();
         });
-        check(reach > 10 && reach < 14, "at -10 atm it reaches about 12 blocks in the open: " + reach);
+        check(reach > 10 && reach < 14, "at 10 VU it reaches about 12 blocks in the open: " + reach);
         check(passage > 95 && passage < 105, "and 100 in a passage: " + passage);
         long[] took = server.computeOnServer(s -> {
             long start = System.nanoTime();
@@ -255,8 +255,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         int eight = server.computeOnServer(s -> intake(s.overworld(), corner).mouths().size());
 
         // Assert
-        check(corners > 7 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one tank feeds: " + corners + " atm, " + size);
-        check(step == (int) (corners + 0.05F), "its flaps stand open a step for each atm: " + step + " at " + corners);
+        check(corners > 7 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one tank feeds: " + corners + " VU, " + size);
+        check(step == (int) (corners + 0.05F), "its flaps stand open a step for each VU: " + step + " at " + corners);
         check(frost == (corners >= 7.95F ? 4 : 3), "it frosts over a layer for each weight it moves: " + frost + " at " + corners);
         check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
         check(eight == 8 && walls, "with one mined, the others go on as a mouth of eight with walls round the hole: " + eight);
@@ -313,7 +313,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(count(again, Items.EMERALD) == 1, "and without it goes on: " + again);
     }
 
-    /** A grown tree beside a placed hedge, at -5 atm. */
+    /** A grown tree beside a placed hedge, at 5 VU. */
     private void leaves(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, TORN.offset(5, 5, 9), 25);
@@ -336,11 +336,11 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         long[] left = server.computeOnServer(s -> new long[] {blocks(s.overworld(), TORN, state -> state == grown || state.is(Blocks.OAK_LEAVES)
             && !state.getValue(LeavesBlock.PERSISTENT)), blocks(s.overworld(), TORN, state -> state.is(Blocks.OAK_LEAVES) && state.getValue(LeavesBlock.PERSISTENT)),
             blocks(s.overworld(), TORN, state -> state.is(Blocks.SAND)), flying(s.overworld(), TORN)});
-        check(left[0] == 0 && left[3] == 0, "at -5 atm it tears off all leaves that grew: " + left[0] + ", " + left[3] + " still fly");
+        check(left[0] == 0 && left[3] == 0, "at 5 VU it tears off all leaves that grew: " + left[0] + ", " + left[3] + " still fly");
         check(left[1] == 1 && left[2] == 1, "but no placed ones, and no sand: " + left[1] + ", " + left[2]);
     }
 
-    /** Sand at -10 atm. It is shut while some of it flies, then goes on. One that was saved in the air comes down. */
+    /** Sand at 10 VU. It is shut while some of it flies, then goes on. One that was saved in the air comes down. */
     private void dune(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, DUNE.offset(5, 6, 9), 25);
@@ -372,13 +372,13 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         boolean landed = server.computeOnServer(s -> s.overworld().getBlockState(saved).is(Blocks.GRAVEL));
 
         // Assert
-        check(flew >= 2, "at -10 atm sand flies: " + flew);
+        check(flew >= 2, "at 10 VU sand flies: " + flew);
         check(still == 0 && shut == 15, "shut in between, what flew comes down and none is lost: " + still + " fly, " + shut + " of 15");
         check(in == 15 && all == 15, "in the end all of it is in the barrel: " + in + ", " + all);
         check(landed, "one that was saved in the air falls when it is loaded");
     }
 
-    /** The player in a passage: at -7, at -10, and crouching at -10. */
+    /** The player in a passage: at 7, at 10, and crouching at 10. */
     private void player(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -408,13 +408,13 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         server.runCommand("gamemode spectator @a");
 
         // Assert
-        check(Math.abs(at[0] - 8.5) < 0.05, "at -6.8 atm a player stands: " + at[0]);
-        check(at[1] < 1.6, "at -10 they are drawn up to the bars: " + at[1]);
+        check(Math.abs(at[0] - 8.5) < 0.05, "at 6.8 VU a player stands: " + at[0]);
+        check(at[1] < 1.6, "at 10 they are drawn up to the bars: " + at[1]);
         check(at[2] > 6, "crouching they hold on: " + at[2]);
         check(Math.abs(behind - at[2]) < 0.5, "and the server knows where they are: " + behind);
     }
 
-    /** Tank, pump, line, Regulator, line, Intake: turned down to -3, it lets go of a husk but still takes an apple. */
+    /** Tank, pump, line, Regulator, line, Intake: turned down to 3, it lets go of a husk but still takes an apple. */
     private void line(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, LINE.offset(5, 6, 10), 25);
@@ -453,7 +453,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         // Assert
         check(strong > 9, "a pump and a line feed it: " + strong);
         check(held < 1.6, "it holds a husk at its bars: " + held);
-        check(near(weak, 3, 0.2F), "turned down to -3, it pulls that: " + weak);
+        check(near(weak, 3, 0.2F), "turned down to 3, it pulls that: " + weak);
         check(Math.abs(freed - 6.5) < 0.1, "and lets go of the husk: " + freed);
         check(count(stored(server, LINE.west()), Items.APPLE) == 1, "but still takes an apple");
     }
@@ -482,7 +482,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(idle == 0, "with nothing to move it uses up nothing: " + idle);
-        check(Math.abs(used - ticks / 1200D) < 0.02, "with something it uses up 1 atm of a lung a minute: " + used + " in " + ticks + " ticks");
+        check(Math.abs(used - ticks / 1200D) < 0.02, "with something it uses up 1 VU of a lung a minute: " + used + " in " + ticks + " ticks");
         check(drops.size() == 1 && drops.getFirst().is(PressureMachines.INTAKE.asItem()), "a mined one drops itself: " + drops);
     }
 
@@ -493,23 +493,23 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     }
 
     /** A mouth that faces east with a barrel behind it and a tank on top. */
-    private static void mouth(ServerLevel level, BlockPos at, float atm) {
+    private static void mouth(ServerLevel level, BlockPos at, float vu) {
         level.setBlockAndUpdate(at.west(), Blocks.BARREL.defaultBlockState());
         level.setBlockAndUpdate(at, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
         level.setBlockAndUpdate(at.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
-        pull(level, at, atm);
+        pull(level, at, vu);
     }
 
-    private static void pull(ServerLevel level, BlockPos mouth, float atm) {
-        pull(level, mouth.above(), mouth, atm);
+    private static void pull(ServerLevel level, BlockPos mouth, float vu) {
+        pull(level, mouth.above(), mouth, vu);
     }
 
     /** Both pull so hard from now on. */
-    private static void pull(ServerLevel level, BlockPos tank, BlockPos mouth, float atm) {
+    private static void pull(ServerLevel level, BlockPos tank, BlockPos mouth, float vu) {
         for (BlockPos pos : List.of(tank, mouth)) {
             PressureHolder holder = PressureHolder.at(level, pos).vessel();
             holder.held().clear();
-            holder.fill(Held.BOTTOM, holder.size() * atm, false);
+            holder.fill(Held.BOTTOM, holder.size() * vu, false);
         }
     }
 

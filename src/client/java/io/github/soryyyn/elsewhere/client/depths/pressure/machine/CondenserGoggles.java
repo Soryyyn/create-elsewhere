@@ -23,7 +23,7 @@ public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> imp
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.atm())).forGoggles(tooltip, 1);
+        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         if (!blockEntity.hasPotion())
             return true;
         if (blockEntity.heat() == 0)

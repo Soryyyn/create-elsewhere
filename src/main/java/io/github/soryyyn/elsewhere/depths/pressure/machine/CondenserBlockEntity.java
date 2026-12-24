@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Cooks a Potion of Slow Falling over heat until nothing is left in the pot but thin air, a minute a potion, twice as
- * fast seething. Two potions pull -1 atm, as hard as it gets at home; pumps and engines take it out.
+ * fast seething. Two potions pull 1 VU, as hard as it gets at home; pumps and engines take it out.
  */
 public class CondenserBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 2;

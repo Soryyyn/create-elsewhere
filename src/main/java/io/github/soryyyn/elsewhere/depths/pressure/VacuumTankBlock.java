@@ -25,20 +25,20 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * join into one, as Create's Fluid Tanks do ({@link VacuumTankBlockEntity}).
  */
 public class VacuumTankBlock extends Block implements IBE<VacuumTankBlockEntity> {
-    /** Where its gauge's needle stands: how hard its tank pulls, in whole atm. */
-    public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
+    /** Where its gauge's needle stands: how hard its tank pulls, in whole VU. */
+    public static final IntegerProperty VU = IntegerProperty.create("vu", 0, (int) Pressure.DEEPEST);
     /** Whether it is the top or the bottom layer of its tank, which have the flanges. A block on its own is both. */
     public static final BooleanProperty TOP = BooleanProperty.create("top"), BOTTOM = BooleanProperty.create("bottom");
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
 
     public VacuumTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(ATM, 0).setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.SINGLE));
+        registerDefaultState(defaultBlockState().setValue(VU, 0).setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ATM, TOP, BOTTOM, SHAPE);
+        builder.add(VU, TOP, BOTTOM, SHAPE);
     }
 
     /** It joins the tanks beside it on its first tick, after a placed item has given it what it held. */

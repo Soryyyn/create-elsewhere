@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A block entity that holds negative pressure: a Void Lung, a Vacuum Tank, the condenser, the
- * Crystallization Chamber, a Decompressor. Players see it in atm, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
- * is its atm times its size, so a lung (size 1) at -10 atm holds 10 and a tank (size 8) at -10 holds 80. Pumps move
+ * Crystallization Chamber, a Decompressor. Players see it in VU, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
+ * is its VU times its size, so a lung (size 1) at 10 VU holds 10 and a tank (size 8) at 10 holds 80. Pumps move
  * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization
  * chambers use it up.
  */
@@ -19,7 +19,7 @@ public interface PressureHolder {
     /** What it holds, and how strong the sources of it were. */
     Held held();
 
-    /** How much it holds now: its atm times its size. */
+    /** How much it holds now: its VU times its size. */
     default float pressure() {
         return (float) vessel().held().total();
     }
@@ -93,28 +93,28 @@ public interface PressureHolder {
         return this;
     }
 
-    /** How hard it pulls, in atm. */
-    default float atm() {
-        return atm(pressure(), size());
+    /** How hard it pulls, in VU. */
+    default float vu() {
+        return vu(pressure(), size());
     }
 
-    static float atm(float pressure, float size) {
-        return size > 0 ? -pressure / size : 0;
+    static float vu(float pressure, float size) {
+        return size > 0 ? pressure / size : 0;
     }
 
-    /** Whether it pulls as hard as so many atm, as goggles show it: what adds up tick by tick ends a hair short. */
-    default boolean reaches(float atm) {
-        return -atm() >= atm - 0.05F;
+    /** Whether it pulls as hard as so many VU, as goggles show it: what adds up tick by tick ends a hair short. */
+    default boolean reaches(float vu) {
+        return vu() >= vu - 0.05F;
     }
 
-    /** An atm as goggles show it, with one decimal. */
-    static String shown(float atm) {
-        return String.format(Locale.ROOT, "%.1f", atm > -0.05F ? 0F : atm);
+    /** A VU as goggles show it, with one decimal. */
+    static String shown(float vu) {
+        return String.format(Locale.ROOT, "%.1f", vu);
     }
 
-    /** Where a gauge's needle stands for an atm: 0 to 10, a step for each whole atm. */
-    static int needle(float atm) {
-        return Mth.clamp(Math.round(-atm), 0, (int) Pressure.DEEPEST);
+    /** Where a gauge's needle stands for a VU: 0 to 10, a step for each whole VU. */
+    static int needle(float vu) {
+        return Mth.clamp(Math.round(vu), 0, (int) Pressure.DEEPEST);
     }
 
     /** The vessel of the holder at that place, so every block of a tank is the same holder. None where nothing is loaded. */
