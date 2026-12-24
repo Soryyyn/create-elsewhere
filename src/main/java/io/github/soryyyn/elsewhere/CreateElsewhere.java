@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere;
 
 import io.github.soryyyn.elsewhere.depths.Depths;
+import io.github.soryyyn.elsewhere.depths.VoidResistance;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
 import io.github.soryyyn.elsewhere.depths.weather.Weathers;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
@@ -53,6 +54,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereTriggers.register();
         ElsewhereRecipes.register();
         Depths.register();
+        VoidResistance.register();
         AbyssalGlue.register();
         Weathers.register();
         io.github.soryyyn.elsewhere.unstablematter.Cloning.register();

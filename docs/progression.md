@@ -6,7 +6,7 @@ The Decompressor and the advancements are built. What is still open is at the en
 ## The idea
 
 Lungs go down first, on a Rope Pulley, and bring pressure back up. The pressure from each depth grows the crystal that makes the
-cable to the next depth. The player follows in a Void Dome. Only lungs from the bottom pull 10 VU, and only 10 VU turns
+cable to the next depth. The player follows in a Void Dome, or for a short time with a Potion of Void Resistance. Only lungs from the bottom pull 10 VU, and only 10 VU turns
 ender pearls into Unstable Matter, which makes the otherworldly things.
 
 ## The ladder
@@ -17,6 +17,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
                             -> Void Dome, the ticket down
  -64      the void is lethal from here, except inside a dome
+          or with a Potion of Void Resistance
  -128     3 Lightless       Umbrite, diggings
                             -> Umbrite shards, Umbrite Cable
  -320     4 Event Horizon   Hadalite, ruins
@@ -35,6 +36,8 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
+- **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and a Plumbglobe. It
+  runs out as many times faster as VU pull, so it lasts minutes in the Lightless and less than one at the bottom.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
