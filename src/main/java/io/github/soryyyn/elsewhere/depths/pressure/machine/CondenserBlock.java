@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths.pressure.machine;
 
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +23,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -33,9 +31,6 @@ import org.jspecify.annotations.Nullable;
 
 /** A heavy pot that cooks a Potion of Slow Falling into negative pressure over Create's heat. */
 public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, ItemInventoryProvider<CondenserBlockEntity> {
-    /** Where its gauge's needle stands: how hard it pulls, in whole atm. */
-    public static final IntegerProperty ATM = IntegerProperty.create("atm", 0, (int) Pressure.DEEPEST);
-
     /** Whether it cooks: its coil glows and steam leaves its lid. */
     public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
     private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 14, 14),
@@ -43,12 +38,12 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
 
     public CondenserBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(ATM, 0).setValue(COOKING, false));
+        registerDefaultState(defaultBlockState().setValue(COOKING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ATM, COOKING);
+        builder.add(COOKING);
     }
 
     @Override

@@ -7,19 +7,25 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.Anim
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.depths.pressure.GaugeRenderer;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The needles of a Decompressor and its hood, frosted over while it pulls. */
+/** The hood of a Decompressor, with as much frost on it as the block has filled. */
 public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity> {
-    private static final PartialModel HOOD = model("hood"), PULLING = model("hood_pulling");
+    private static final PartialModel PULLING = model("hood_pulling");
+    /** The hood for each level of frost. */
+    private static final PartialModel[] HOODS = new PartialModel[Frost.THICKEST + 1];
     /** Pixels from under the block down to the Basin's rim. */
     private static final float TRAVELS = 11;
 
-    public DecompressorRenderer() {
-        super(8.5F, 0.5F);
+    static {
+        for (int level = 0; level <= Frost.THICKEST; level++)
+            HOODS[level] = model(level == 0 ? "hood" : "hood_frost_" + level);
     }
 
     /** Loads the class, so the hood is known before the models load. */
@@ -31,15 +37,20 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
     }
 
     @Override
-    protected void addParts(DecompressorBlockEntity decompressor, State state, float partialTick, @Nullable CardinalLighting lighting) {
+    public void extractRenderState(DecompressorBlockEntity decompressor, State state, float partialTick, Vec3 camera,
+        @Nullable CrumblingOverlay crumbling) {
+        CardinalLighting lighting = SmartBlockEntityRenderer.getCardinalLighting(SmartBlockEntityRenderer.extractBase(decompressor, state, crumbling));
+        state.parts.clear();
         float down = 0, shake = 0;
+        int frost = 0;
         if (decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood) {
             down = hood.down(partialTick);
             shake = hood.shake() / 16;
+            frost = hood.frost();
         }
         float time = AnimationTickHolder.getRenderTime(decompressor.getLevel());
         int light = SmartBlockEntityRenderer.getLightCoords(decompressor.getLevel(), state.blockPos.below());
-        state.parts.add(CachedBuffers.partial(shake > 0 ? PULLING : HOOD, decompressor.getBlockState())
+        state.parts.add(CachedBuffers.partial(shake > 0 ? PULLING : HOODS[frost], decompressor.getBlockState())
             .translate(shake * Mth.sin(time * 2.3F), -down * TRAVELS / 16, shake * Mth.sin(time * 2.9F + 1))
             .cardinalLighting(lighting).light(light).extractRenderState());
     }

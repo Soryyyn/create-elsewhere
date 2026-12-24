@@ -150,7 +150,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
 
     private void showState() {
         BlockState state = getBlockState();
-        BlockState shows = state.setValue(CondenserBlock.ATM, PressureHolder.needle(atm())).setValue(CondenserBlock.COOKING, cooking);
+        BlockState shows = state.setValue(CondenserBlock.COOKING, cooking);
         if (state != shows)
             level.setBlockAndUpdate(worldPosition, shows);
     }
