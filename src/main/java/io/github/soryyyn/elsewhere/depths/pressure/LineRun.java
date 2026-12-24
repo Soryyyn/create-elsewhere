@@ -33,14 +33,24 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
-    /** Whether that is a pump whose back one meets going that way. */
+    /** Whether that is a pump whose back one meets going that way, or a regulator, which takes on what is pumped into it as a pump does. */
     private static boolean isBack(BlockState state, Direction going) {
-        return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going;
+        return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going
+            || state.getBlock() instanceof VacuumRegulatorBlock && state.getValue(VacuumRegulatorBlock.FACING) == going;
     }
 
     /** The run a pipe is part of. */
     public static LineRun of(Level level, BlockPos pipe) {
         return walk(level, pipe, new HashSet<>(List.of(pipe)));
+    }
+
+    /** The holders it joins, each once however many blocks of it the run meets. */
+    List<PressureHolder> vessels(Level level) {
+        List<PressureHolder> vessels = new ArrayList<>();
+        for (BlockPos place : holders)
+            if (PressureHolder.at(level, place) instanceof PressureHolder holder && !vessels.contains(holder))
+                vessels.add(holder);
+        return vessels;
     }
 
     /** How hard what it joins pulls, in atm, as if it were one vessel. */

@@ -32,6 +32,7 @@
     "create_elsewhere:vacuum_line",
     "create_elsewhere:vacuum_pump",
     "create_elsewhere:vacuum_receiver",
+    "create_elsewhere:vacuum_regulator",
     "create_elsewhere:void_dome",
     "create_elsewhere:void_lung"
   ]

@@ -310,5 +310,13 @@
   "item.create_elsewhere.umbrite_rope.tooltip.behaviour3": "Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ along it. A _Wrench_ takes it off.",
   "block.create_elsewhere.tidestone_bricks": "Tidestone Bricks",
   "block.create_elsewhere.void_lung.tooltip.condition4": "At its output",
-  "block.create_elsewhere.void_lung.tooltip.behaviour4": "The only side that joins _lines, pumps and engines_, across from its gauge. A _Wrench_ turns it."
+  "block.create_elsewhere.void_lung.tooltip.behaviour4": "The only side that joins _lines, pumps and engines_, across from its gauge. A _Wrench_ turns it.",
+  "block.create_elsewhere.vacuum_regulator": "Vacuum Regulator",
+  "block.create_elsewhere.vacuum_regulator.tooltip.summary": "Sits in a Vacuum Line and lets only as many atm on as you set, from its back to the _steel plate_ at its front. Needs no rotation.",
+  "block.create_elsewhere.vacuum_regulator.tooltip.condition1": "When its front pulls less",
+  "block.create_elsewhere.vacuum_regulator.tooltip.behaviour1": "What is at its back _pulls on it_, never harder than it pulls itself.",
+  "block.create_elsewhere.vacuum_regulator.tooltip.condition2": "When its front pulls more",
+  "block.create_elsewhere.vacuum_regulator.tooltip.behaviour2": "_Lets air in_ until it is down to what you set. That suction is _lost_.",
+  "create_elsewhere.goggles.vacuum_regulator.weak": "Only %s atm comes in",
+  "create_elsewhere.gui.vacuum_regulator.set": "Lets through"
 }

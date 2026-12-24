@@ -7,7 +7,7 @@ repainted) unless --force. Changing a box or a picture moves the sheet's picture
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the lung's bellows, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -27,11 +27,12 @@ FORCE = '--force' in sys.argv
 VOID = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
 STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
+LACQUER = [0x35121F, 0x541A29, 0x752530, 0x953439, 0xB34A45, 0xCB6653, 0xDC8568]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
 FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
-MIDDLE[id(VOID)], MIDDLE[id(LEATHER)] = 2, 3
+MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
 SIDES = ('north', 'east', 'south', 'west')
 
@@ -162,7 +163,8 @@ def matter(w, h, frame=0, frames=8, streaks=2):
 
 def rime(level, *bare):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
-    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
+    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges. None on a dial, which must stay
+    readable."""
     shows, on_bare, lies = FROST[level]
 
     def patch(x, y):
@@ -172,6 +174,8 @@ def rime(level, *bare):
         return low * (1 - v) + (noise(i, j + 1, 31) * (1 - u) + noise(i + 1, j + 1, 31) * u) * v
 
     def frosted(pic, _frame):
+        if pic.rows == dial(12).rows:
+            return pic
         out, dusted = pic.copy(), any(pic.rows == other.rows for other in bare)
         shades = [sum(px[:3]) for row in pic.rows for px in row if px[3]]
         low, high = min(shades, default=0), max(shades, default=1)
@@ -767,6 +771,89 @@ def decompressor():
     item('decompressor', 'decompressor/body', 'decompressor/hood', 'pressure_gauge/rest_decompressor')
 
 
+def upside_down(pic):
+    out = pic.copy()
+    out.rows = out.rows[::-1]
+    return out
+
+
+def laid(model, way, low, high, out=None, into=None, wheel=None, base=None, side=None, dials=None):
+    """A box of the regulator, given as it lies: its output to the north and its wheel on top. Also as it stands, output up
+    ("rising") or down ("sinking") and its wheel to the north. Dials stay upright however it is turned."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    if way == 'lying':
+        return model.box(low, high, None, wheel, base, north=out, south=into, east=dials or side, west=dials or side)
+    ends = (into, out) if way == 'rising' else (out, into)
+    a, b = (16 - z1, 16 - z0) if way == 'rising' else (z0, z1)
+    side = dials or side and side.turned()
+    return model.box((x0, a, 16 - y1), (x1, b, 16 - y0), None, ends[1], ends[0] and upside_down(ends[0]), north=wheel, south=base, east=side, west=side)
+
+
+def handwheel(out):
+    """A lacquered wheel on a steel hub, two pixels thick, on top of the block."""
+    rim, edge = Pic(7, 2, LACQUER, 4, round=False), Pic(7, 2, LACQUER, 3, round=False)
+    for x in range(7):
+        rim.tone(x, 1, -1)
+        edge.tone(x, 0, 1).tone(x, 1, -2)
+    for i in range(8):
+        hair = 0.01 * (i % 2)
+        out.box((4.7, 14 + hair, 0), (11.3, 16 - hair, 2), edge, rim, rim, turn=45 * i if i < 5 else 45 * i - 360)
+    spoke, flank = Pic(12, 2, LACQUER, 4, round=False), Pic(12, 1, LACQUER, 2, round=False)
+    for x in range(12):
+        spoke.tone(x, 1, -2)
+    for turn in (0, 90):
+        out.box((2, 14.5 + turn / 9000, 7), (14, 15.5 - turn / 9000, 9), flank, spoke, spoke, turn=turn)
+    nut = lid(4, STEEL, bolts=False).rect(1, 1, 3, 3, STEEL[2])
+    return out.square(6, 14.02, 15.98, trim(4, 2, STEEL), nut, nut)
+
+
+DIAL_AT = 6.5
+"""How high the middle of the regulator's gauges is as it lies, as VacuumRegulatorRenderer has it."""
+
+
+def regulator():
+    """An iron housing in the line with a steel plate at its output, a big gauge on both sides and a handwheel on top."""
+    sheet = Sheet('vacuum_regulator')
+    side = Pic(14, 13, IRON, 5, round=False, seed=4).edge()
+    for x in (1, 12):
+        for y in (2, 6, 10):
+            side.bolt(x, y, STEEL)
+    top, base = Pic(14, 14, IRON, 5, round=False, seed=7).edge(), Pic(14, 14, IRON, 4, round=False, seed=8).edge().inset(2).corners(1)
+    end = Pic(14, 13, IRON, 5, round=False, seed=9).edge().corners(1).paste(mouth(8, 4, STEEL), 3, 1)
+    plate = Pic(16, 14, STEEL, 4, round=False, seed=10).edge(STEEL).corners(1, STEEL).paste(mouth(8, 4, IRON), 4, 2)
+    behind = Pic(16, 14, STEEL, 3, round=False, seed=10).edge(STEEL)
+    face, over, rim = dial(12), Pic(16, 12, STEEL, 3, round=False), Pic(16, 12, STEEL, 5, round=False)
+    low, high = DIAL_AT - 6 + 0.02, DIAL_AT + 6 - 0.02
+    for way in ('lying', 'rising', 'sinking'):
+        out = sheet.model(way)
+        laid(out, way, (1, 0, 2), (15, 13, 16), None, end, top, base, side)
+        laid(out, way, (0, 0, 0), (16, 14, 2), plate, behind, trim(16, 2, STEEL), trim(16, 2, STEEL), trim(2, 14, STEEL))
+        laid(out, way, (0, low, 2 + 0.02), (16, high, 14 - 0.02), over, over, rim, rim, None, face)
+        laid(out, way, (6.5, 13, 6.5), (9.5, 14, 9.5), *[Pic(3, 1, STEEL, 3, round=False)] * 2, None, None, Pic(3, 1, STEEL, 3, round=False))
+    handwheel(sheet.model('wheel'))
+    mark = Pic(2, 2).rect(0, 0, 2, 2, SOOT)
+    sheet.model('mark').box((7, 12, -0.03), (9, 14, -0.03), north=mark)
+    rest = sheet.model('rest')
+    pic, at, to = hand(12)
+    for quarter in (1, 3):
+        one = Model()
+        one.pictures = sheet.pictures
+        one.box((at[0], at[1] + DIAL_AT - 8, -0.06), (to[0], to[1] + DIAL_AT - 8, -0.06), turn=-120, axis='z', middle=(8, DIAL_AT, 0), north=pic)
+        one.box((7, DIAL_AT + 4, -0.03), (9, DIAL_AT + 6, -0.03), turn=120, axis='z', middle=(8, DIAL_AT, 0), north=mark)
+        rest.elements += [turned(element, quarter) for element in one.elements]
+    sheet.write(**frosts(['lying', 'rising', 'sinking'], mouth(8, 4, STEEL)))
+    states = {}
+    for level in (0, *FROST):
+        name = f'_frost_{level}' if level else ''
+        for i, looks in enumerate(SIDES):
+            turn = {'y': 90 * i} if i else {}
+            states[f'facing={looks},frost={level}'] = ('lying' + name, turn)
+            states[f'facing=up,frost={level},wheel={looks}'] = ('rising' + name, turn)
+            states[f'facing=down,frost={level},wheel={looks}'] = ('sinking' + name, turn)
+    variants('vacuum_regulator', states)
+    item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
+
+
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator):
         make()
