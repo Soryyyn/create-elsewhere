@@ -1,5 +1,5 @@
-"""Writes the models, textures, blockstates and item models of the pressure machines: few boxes, their detail painted
-(painted.py). Run: python3 -I tools/pressure_models.py [--force]
+"""Writes the models, textures, blockstates and item models of the pressure machines and the Cloning Chamber: few boxes,
+their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
 states: lines and pumps with four levels of frost, a cracked lung, a glowing coil. A sheet that is there is kept (it may have been
@@ -424,6 +424,34 @@ def chamber():
     item('crystallization_chamber', 'crystallization_chamber/single', 'crystallization_chamber_glass/single')
 
 
+OPENING = ('5677887765 6322222236 720....027 72......28 82......28 82......28 72......28 720....027 6322222236 5677887765')
+"""The copper opening for a pipe on top of a Cloning Chamber: shades of COPPER round a dark hole."""
+
+
+def cloning():
+    """A full block: an iron plate below and one above with the opening for a pipe, four posts, and glass between them."""
+    frame, panes = Sheet('cloning_chamber'), Sheet('cloning_chamber_glass')
+    top = lid(16, panel=0)
+    for y, row in enumerate(OPENING.split()):
+        for x, key in enumerate(row):
+            top.put(3 + x, 3 + y, 0x3D161E if key == '.' else COPPER[int(key)])
+    iron = frame.model('frame')
+    iron.culled = True
+    iron.square(0, 0, 3, trim(16, 3), lid(16, panel=0), lid(16)).square(0, 13, 16, trim(16, 3), top, lid(16, panel=0))
+    post = Pic(2, 10, IRON, 6, round=False)
+    for y in range(10):
+        post.tone(0, y, 2).tone(1, y, -2)
+    for x in (0, 14):
+        for z in (0, 14):
+            iron.box((x, 3, z), (x + 2, 13, z + 2), post)
+    panes.model('panes').planes(1, 3, 13, glass(14, 10))
+    frame.write()
+    panes.write()
+    names = ('cloning_chamber/frame', 'cloning_chamber_glass/panes')
+    write('blockstates/cloning_chamber.json', {'multipart': [{'apply': {'model': f'{ID}:block/{name}'}} for name in names]})
+    item('cloning_chamber', *names)
+
+
 SHAPES = {'single': 'nesw', 'north_west': 'nw', 'north': 'n', 'north_east': 'ne', 'east': 'e', 'south_east': 'se',
           'south': 's', 'south_west': 'sw', 'west': 'w', 'middle': ''}
 """Which sides of its tank a block of a receiver is on, by VacuumReceiverBlock.Shape's names."""
@@ -655,5 +683,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, receiver, icicles, pump, line, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, engine, decompressor):
         make()
