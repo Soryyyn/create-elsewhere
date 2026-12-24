@@ -84,7 +84,7 @@ SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet b
           'weather.pressure_wind.nears': 'Pressure drops', 'weather.black_frost.nears': 'Ice cracks far off', 'weather.pressure_wind.breath': 'Wind draws in',
           'weather.pressure_wind.gust': 'Gust blows'}
 # the void's own blocks hold by themselves, and its machines have to
-WITHSTANDS = ('void_dome', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver')
+WITHSTANDS = ('void_dome', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver', 'foot_valve')
 
 
 def write(path, data):
@@ -363,7 +363,10 @@ def names():
             'condition1': 'Used on a Rope Pulley',
             'behaviour1': 'Goes in, and gives back the rope that was in it. Out of the End it changes nothing.',
             'condition2': 'Without one',
-            'behaviour2': 'A Rope Pulley in the End stops at _y 0_.'}.items()})
+            'behaviour2': 'A Rope Pulley in the End stops at _y 0_.',
+            'condition3': 'Used on a Vacuum Line',
+            'behaviour3': 'Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ '
+                          'along it. A _Wrench_ takes it off.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
     lang['%s.goggles.crystal_rope' % ID] = '%s: down to y %s'

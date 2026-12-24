@@ -15,8 +15,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+from void_textures import CRYSTALS  # noqa: E402
 
 ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
@@ -329,6 +331,9 @@ def lung():
     item('void_lung', 'void_lung/item')
 
 
+ROPES = ('littorite', 'pelagite', 'umbrite')
+
+
 def blend(ramp, value):
     """A shade between two of a ramp, so that heat swells and never jumps."""
     value = max(0, min(len(ramp) - 1.001, value))
@@ -611,8 +616,88 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
+    for name in ROPES:
+        for half, sides in (('upper', ('up', 'north', 'east')), ('lower', ('down', 'south', 'west'))):
+            for side, along in zip(sides, ('up', 'north', 'east')):
+                parts.append({'when': {'AND': [{side: 'true'}, {'rope': name}]},
+                              'apply': {'model': f'{ID}:block/{name}_rope/{half}', **UPRIGHT[along]}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
+
+
+def ropes():
+    """A crystal rope that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
+    for name in ROPES:
+        sheet = Sheet(f'{name}_rope')
+        for half, bottom in (('upper', 8), ('lower', 0)):
+            sides = {}
+            for quarter, side in enumerate(('north', 'west', 'south', 'east')):
+                sides[side] = Pic(7, 8)
+                for x in range(7):
+                    for i, shade in enumerate((5, 3, 1)):
+                        y = ((quarter * 7 + x) * 16 // 28 + i) % 16 - 8 + bottom
+                        if 0 <= y < 8:
+                            sides[side].put(x, y, tuple(CRYSTALS[name][shade]))
+            sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
+        sheet.write()
+        for half in ('upper', 'lower'):
+            path = f'models/block/{name}_rope/{half}.json'
+            drawn = json.load(open(os.path.join(ASSETS, path)))
+            for element in drawn['elements']:
+                element['light_emission'] = 8
+            write(path, drawn)
+
+
+MATTER = (
+    '87776665 73332232 7p322123 6pp32222 623p2132 62222332 52123b22 42322211',
+    '87766655 72233222 72322g32 6322gg22 62123222 63222312 52332122 42221321',
+    '77766665 72322332 6221232o 63232oo2 6222o132 62312222 5b233212 42122221',
+    '88887776 83333232 83p32333 7333pp32 73232332 7g333233 73323332 62333332')
+"""The sides and the top of a cube of Stabilized Matter: a shade of violet each, or one of the four streaks of colour."""
+
+
+def drawn(rows):
+    out = Pic(8, 8)
+    for y, row in enumerate(rows.split()):
+        for x, key in enumerate(row):
+            out.put(x, y, STREAK['pgbo'.index(key)] if key in 'pgbo' else VOID[int(key)])
+    return out
+
+
+def foot_valve():
+    """A cube of Stabilized Matter in a steel cage as big as the block, open all round and below, under the plate that the
+    line ends in."""
+    sheet = Sheet('foot_valve')
+    out = sheet.model('body')
+    out.culled = True
+    head = lid(16, STEEL, panel=0).paste(mouth(10, 4, STEEL), 3, 3)
+    out.square(0, 13, 16, trim(16, 3, STEEL, bolts=5), head, lid(16, STEEL, panel=2))
+    post, rail = Pic(2, 11, STEEL, 4, round=False), trim(16, 2, STEEL)
+    for y in range(11):
+        post.tone(0, y, 2).tone(1, y, -1)
+    for x in (0, 14):
+        out.box((x, 0, 0), (x + 2, 2, 16), rail, rail.turned(), rail.turned(), north=rail.copy(0, 0, 2, 2), south=rail.copy(0, 0, 2, 2))
+        out.box((2, 0, x), (14, 2, x + 2), None, rail.copy(2, 0, 12, 2), rail.copy(2, 0, 12, 2), north=rail.copy(2, 0, 12, 2), south=rail.copy(2, 0, 12, 2))
+        for z in (0, 14):
+            out.box((x, 2, z), (x + 2, 13, z + 2), post)
+    bars, grate = Pic(12, 11), Pic(12, 12)
+    for x in (2, 3, 8, 9):
+        for y in range(11):
+            bars.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+        for y in range(12):
+            grate.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4).tone(y, x, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+    for x in range(12):
+        bars.tone(x, 5, 2, STEEL, 4).tone(x, 6, -1, STEEL, 4)
+    cage = Model()
+    cage.pictures = out.pictures
+    cage.box((2, 2, 1), (14, 13, 1), north=bars, south=bars.mirrored())
+    out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
+    out.box((2, 1, 2), (14, 1, 14), None, grate, grate)
+    one, two, three, top = (drawn(rows) for rows in MATTER)
+    sheet.model('core').box((4, 3.5, 4), (12, 11.5, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
+    sheet.write()
+    variants('foot_valve', {'': ('body', {})})
+    item('foot_valve', 'foot_valve/body', 'foot_valve/core')
 
 
 def engine():
@@ -683,5 +768,5 @@ def decompressor():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor):
         make()

@@ -9,7 +9,7 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
+    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
@@ -30,6 +30,7 @@ TEXTS = {
                            'its pull goes.')]),
     'vacuum_line': ('Carries _negative pressure_ between lungs, receivers, condensers, pumps, Crystallization Chambers and Decompressors. Nothing else: no fluid, no items.', [
         ('While a pump pumps through it', 'Frosts over.'),
+        ('In the void', 'Longer than _16 blocks_ it needs a _crystal rope_. Without one it shakes, creaks and _caves in_ in its middle.'),
         ('Next to a Create pipe', 'Does not join it.')]),
     'vacuum_pump': ('Moves _negative pressure_ through vacuum lines, from its back to its front.', [
         ('When turned', 'Empties _a lung at -10 atm_ in a minute at 64 RPM, faster the faster it turns. It pumps to its front whichever way it turns.'),
@@ -52,10 +53,16 @@ TEXTS = {
         ('Two blocks above a Basin', 'Its hood slams down on the Basin, pulls, and lets go. It needs no shaft.'),
         ('Joined by a Vacuum Line', 'A pump keeps it at _-10 atm_, from lungs that hung at the _bottom of the void_. It never pulls by itself.'),
         ('Each pearl', 'Becomes _100 mB_ of Unstable Matter in _5 seconds_, using up a lung\'s _1 atm_.')]),
+    'foot_valve': ('The lower end of a Vacuum Line in the void. It _pulls as hard as the void_ where it hangs, and _never wears out_.', [
+        ('In the void', 'Gives _20 atm_ a minute at the bottom, enough for _ten_ Atmospheric Engines at full strength. '
+                        'Less further up.'),
+        ('Out of the void', 'Holds nothing.')]),
 }
 LANG = {
     'goggles.pressure': 'Pressure: %s atm',
     'goggles.void_lung.strain': 'Strained: %s%%',
+    'goggles.vacuum_line.depth': 'Down to y %s',
+    'goggles.vacuum_line.weak': 'Needs a crystal rope at y %s',
     'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
     'goggles.condenser.cooking': 'Cooking: %s%%',
     'goggles.condenser.no_heat': 'Needs heat below it',
@@ -93,6 +100,13 @@ def shaped(name, pattern, key, count=1):
         'result': {'id': f'{ID}:{name}', 'count': count}})
 
 
+def crafted(name, pattern, key):
+    """In Mechanical Crafters."""
+    write(f'data/{ID}/recipe/mechanical_crafting/{name}.json', {
+        'type': 'create:mechanical_crafting', 'accept_mirrored': True, 'key': key, 'pattern': pattern,
+        'result': {'count': 1, 'id': f'{ID}:{name}'}})
+
+
 def recipes():
     sheet, tank = 'create:iron_sheet', 'create:fluid_tank'
     write(f'data/{ID}/recipe/vacuum_line.json', {
@@ -105,6 +119,9 @@ def recipes():
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
+    crafted('foot_valve', [' DVD ', 'DHSHD', 'SSLSS', 'DHSHD', ' DID '], {
+        'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard', 'S': f'{ID}:stabilized_matter',
+        'L': f'{ID}:void_lung', 'I': 'create:industrial_iron_block'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
@@ -114,9 +131,10 @@ def loot(name):
     entry = {'type': 'minecraft:item', 'name': f'{ID}:{name}'}
     if name in KEEPS:
         entry['modifier'] = {'type': 'minecraft:copy_components', 'source': 'block_entity', 'include': KEEPS[name]}
+    pools = [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry]}]
     write(f'data/{ID}/loot_table/blocks/{name}.json', {
         'type': 'minecraft:block',
-        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry]}],
+        'pools': pools,
         'random_sequence': f'{ID}:blocks/{name}'})
 
 

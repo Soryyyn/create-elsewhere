@@ -10,7 +10,6 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
 import io.github.soryyyn.elsewhere.depths.Crystal;
 import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
-import io.github.soryyyn.elsewhere.depths.Swing;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -41,12 +40,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** A gondola on its way down: it swings, and the pressure takes what isn't in Abyssal Glue. */
+/** A gondola on its way down: it hangs straight, and the pressure takes what isn't in Abyssal Glue. */
 public class GondolaClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos PLAIN = new BlockPos(500, 40, 0), ABYSSAL = new BlockPos(500, 40, 24);
     private static final int BLOCKS = 25 + 16;
-    /** Where the player stood on it while it swung. */
+    /** Where the player stood on it after a comet hit. */
     private double highest, lowest, furthest;
 
     private final List<String> failures = new ArrayList<>();
@@ -93,7 +92,7 @@ public class GondolaClientGameTest implements FabricClientGameTest {
             turn(s.getLevel(Level.END), PLAIN, -256);
             turn(s.getLevel(Level.END), ABYSSAL, -256);
         });
-        double most = 0, apart = 0, near = 0;
+        double most = 0, apart = 0;
         int whole = 0;
         for (int i = 0; i < 400; i++) {
             context.waitTicks(1);
@@ -104,8 +103,6 @@ public class GondolaClientGameTest implements FabricClientGameTest {
             most = Math.max(most, off);
             apart = Math.max(apart, Math.hypot(there.x - here.x, there.z - here.z));
             whole = there.blocks;
-            if (there.y > 20)
-                near = Math.max(near, off);
             if (i == 160)
                 context.takeScreenshot(TestScreenshotOptions.of("gondola_down").disableCounterPrefix());
             if (there.y < -100)
@@ -119,15 +116,14 @@ public class GondolaClientGameTest implements FabricClientGameTest {
 
         // Assert
         Hangs plain = server.computeOnServer(s -> hangs(s.getLevel(Level.END), PLAIN)), abyssal = server.computeOnServer(s -> hangs(s.getLevel(Level.END), ABYSSAL));
-        LOGGER.info("GONDOLA plain {}, abyssal {}, swings up to {}, client off by {}", plain, abyssal, most, apart);
+        LOGGER.info("GONDOLA plain {}, abyssal {}, off the middle by up to {}, client off by {}", plain, abyssal, most, apart);
         check(plain != null && abyssal != null, "both still hang there");
         if (plain == null || abyssal == null)
             return;
-        check(near < 0.1, "it doesn't swing near the pulley: " + near);
         check(whole == BLOCKS && abyssal.blocks == BLOCKS, "all of it holds in Abyssal Glue: " + abyssal);
         check(plain.blocks <= BLOCKS - 2 && plain.blocks > 0, "the pressure takes blocks in Super Glue: " + plain);
         check(context.computeOnClient(mc -> hangs(mc.level, PLAIN)).blocks == plain.blocks, "the client sees them gone");
-        check(most > 0.4 && most < 2, "it swings by some blocks: " + most);
+        check(most < 0.01, "it hangs straight all the way down: " + most);
         check(apart < 0.3, "server and client agree where it hangs: " + apart);
         double beside = context.computeOnClient(mc -> {
             Hangs here = hangs(mc.level, ABYSSAL);
@@ -165,33 +161,31 @@ public class GondolaClientGameTest implements FabricClientGameTest {
             s.getPlayerList().getPlayers().getFirst().setHealth(20);
         });
         context.waitTicks(20);
-        double calm = swings(context, server, 60);
 
         // Act
         server.runOnServer(s -> {
             ServerPlayer stands = s.getPlayerList().getPlayers().getFirst();
             Comet.fall(s.getLevel(Level.END), Crystal.PELAGITE, Comet.LARGEST, stands.position(), 150, stands, true);
         });
-        server.runOnServer(s -> Swing.shake(s.getLevel(Level.END), hangs(s.getLevel(Level.END), ABYSSAL).y, 0.45f));
         int waited = 0;
         while (waited++ < 300 && server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth()) == 20)
             context.waitTicks(1);
         highest = furthest = 0;
         lowest = 9;
-        double knocked = swings(context, server, 120);
+        double moved = moves(context, server, 120);
 
         // Assert
         float health = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth());
-        LOGGER.info("GONDOLA hit after {} ticks, {} health left, swings by up to {} a tick before and {} after", waited, health, calm, knocked);
+        LOGGER.info("GONDOLA hit after {} ticks, {} health left, moved {} to the side", waited, health, moved);
         check(health < 20 && health > 2, "a comet hurts who stands on it: " + health);
-        check(knocked > calm * 3, "and makes it swing: " + calm + ", " + knocked);
-        check(server.computeOnServer(s -> hangs(s.getLevel(Level.END), ABYSSAL)).blocks == BLOCKS, "but takes none of its blocks");
+        check(moved < 0.01, "but leaves it hanging straight: " + moved);
+        check(server.computeOnServer(s -> hangs(s.getLevel(Level.END), ABYSSAL)).blocks == BLOCKS, "and takes none of its blocks");
         check(highest < 1.3 && lowest > 0.7 && furthest < 2, "and throws nobody off: " + lowest + " to " + highest + " over it, " + furthest + " beside it");
         server.runCommand("gamemode creative @a");
     }
 
     /** The furthest it moves to the side within one tick, out of so many. */
-    private double swings(ClientGameTestContext context, TestServerContext server, int ticks) {
+    private double moves(ClientGameTestContext context, TestServerContext server, int ticks) {
         double before = Double.NaN, most = 0;
         for (int i = 0; i < ticks; i++) {
             context.waitTicks(1);

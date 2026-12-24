@@ -6,6 +6,8 @@ import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
@@ -43,6 +45,7 @@ public final class PressureBlocks {
         metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
         metal().strength(1.5F, 6).noOcclusion().forceSolidOn());
+    public static final FootValveBlock FOOT_VALVE = block("foot_valve", FootValveBlock::new, metal().noOcclusion().lightLevel(state -> 6));
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumReceiverBlock VACUUM_RECEIVER = block("vacuum_receiver", VacuumReceiverBlock::new,
         metal().noOcclusion());
@@ -55,6 +58,8 @@ public final class PressureBlocks {
         entity("vacuum_pump", VacuumPumpBlockEntity::new, VACUUM_PUMP);
     public static final BlockEntityType<VacuumLineBlockEntity> VACUUM_LINE_ENTITY =
         entity("vacuum_line", VacuumLineBlockEntity::new, VACUUM_LINE);
+    public static final BlockEntityType<FootValveBlockEntity> FOOT_VALVE_ENTITY =
+        entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
     public static final BlockEntityType<VacuumReceiverBlockEntity> VACUUM_RECEIVER_ENTITY =
         entity("vacuum_receiver", VacuumReceiverBlockEntity::new, VACUUM_RECEIVER);
 
