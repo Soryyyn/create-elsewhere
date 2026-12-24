@@ -104,7 +104,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Shallows, on the spikes and the islets (`Crystals`); **Umbrite** in the split rocks of the Lightless, **Hadalite** on the
   rocks of the Event Horizon. Mined, a cluster gives only its dust, 1 or 2 and more with Fortune, even with Silk Touch. A block
   of crystal gives 2 to 4 dust, or itself with Silk Touch. Whole crystals, the shards, grow from the dust in a Crystallization Chamber;
-  4 make a block. What falls in the void below -64 is gone, also what a broken block
+  4 make a block. Crushing Wheels turn them back: a shard gives 1 dust and half the time a second, a block as much as its 4 shards.
+  As a chamber grows a shard from each dust, chambers and wheels together farm a crystal for its VU. What falls in the void below -64 is gone, also what a broken block
   drops.
 - **Everything hangs.** One feature, `create_elsewhere:depths`, draws a whole chunk (`depths/world`). What is wider than a
   chunk is drawn by each chunk it is in, from the same numbers (`Pen`).
@@ -418,7 +419,7 @@ void, and nothing dropped is lost.
 The void does no harm to who has the effect Void Resistance (`VoidResistance`), but the harder it pulls where they are, the
 faster the effect runs out. A potion is for a look around or a way back up. To stay and work down there takes a Void Dome.
 
-- **Brewed** from an Awkward Potion and a Plumbglobe, in a Brewing Stand or in Create's Mixer. Redstone makes it last 16 minutes
+- **Brewed** from an Awkward Potion and Umbrite Dust, in a Brewing Stand or in Create's Mixer. Redstone makes it last 16 minutes
   in place of 8. Splash and lingering potions and tipped arrows are made as with any potion. The recipes come from
   `potions()` in `tools/void_data.py`, and Create makes the Mixer's from them.
 - **It runs out faster in the void**, as many times as VU pull there. 8 minutes last 3:46 at y -64, 2:28 at y -128, 1:12 at

@@ -227,6 +227,8 @@ def materials():
         dust(name + '_block', name, 2, 4, silk=True)
         write('data/%s/recipe/%s_block.json' % (ID, name), like('recipe', 'amethyst_block', {
             'amethyst_shard': name + '_shard', 'amethyst_block': name + '_block'}))
+        crushed(name + '_shard', name, 1)
+        crushed(name + '_block', name, 4)
     iron = {'raw_iron': 'raw_driftsilver', 'iron_ingot': 'driftsilver_ingot', 'iron_block': 'driftsilver_block'}
     for of, name in (('iron_ingot_from_smelting_raw_iron', 'driftsilver_ingot_from_smelting'),
                      ('iron_ingot_from_blasting_raw_iron', 'driftsilver_ingot_from_blasting'),
@@ -252,6 +254,16 @@ def dust(name, crystal, least, most, silk=False):
             {'type': 'minecraft:item', 'condition': 'minecraft:tool/can_silk_touch', 'name': ID + ':' + name}, entry]}
     write('data/%s/loot_table/blocks/%s.json' % (ID, name), {
         'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [entry]}], 'random_sequence': '%s:blocks/%s' % (ID, name)})
+
+
+def crushed(name, crystal, shards):
+    """Crushing Wheels give a dust a shard and half the time a second, as Create's do for amethyst. A Crystallization Chamber grows a shard
+    from a dust, so with both a crystal is farmed for its VU."""
+    dusts = {'id': '%s:%s_dust' % (ID, crystal)}
+    if shards > 1:
+        dusts['count'] = shards
+    write('data/%s/recipe/crushing/%s.json' % (ID, name), {
+        'type': 'create:crushing', 'ingredient': '%s:%s' % (ID, name), 'processing_time': 150, 'results': [dusts, {'chance': 0.5, **dusts}]})
 
 
 def shaped(name, pattern, key, category='misc', count=1):
@@ -296,14 +308,14 @@ def unstable_matter():
 
 
 def potions():
-    """Void Resistance is brewed like vanilla's Slow Falling, from a Plumbglobe. Create makes the Mixer's recipes from these."""
-    names = {'slow_falling': 'void_resistance', 'long_slow_falling': 'long_void_resistance', 'phantom_membrane': 'plumbglobe'}
+    """Void Resistance is brewed like vanilla's Slow Falling, from Umbrite Dust. Create makes the Mixer's recipes from these."""
+    names = {'slow_falling': 'void_resistance', 'long_slow_falling': 'long_void_resistance', 'phantom_membrane': 'umbrite_dust'}
     steps = ['%s_awkward_phantom_membrane' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
     steps += ['%s_slow_falling_redstone' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
     steps += [start + potion + end for potion in ('slow_falling', 'long_slow_falling')
               for start, end in (('potion_', '_gunpowder'), ('splash_potion_', '_dragon_breath'))]
     for step in steps:
-        own = step.replace('slow_falling', 'void_resistance').replace('phantom_membrane', 'plumbglobe')
+        own = step.replace('slow_falling', 'void_resistance').replace('phantom_membrane', 'umbrite_dust')
         write('data/%s/recipe/brewing/%s.json' % (ID, own), like('recipe', 'brewing/' + step, names))
 
 

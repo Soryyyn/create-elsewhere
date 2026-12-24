@@ -1,0 +1,16 @@
+{
+  "type": "create:crushing",
+  "ingredient": "create_elsewhere:pelagite_block",
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "create_elsewhere:pelagite_dust",
+      "count": 4
+    },
+    {
+      "chance": 0.5,
+      "id": "create_elsewhere:pelagite_dust",
+      "count": 4
+    }
+  ]
+}

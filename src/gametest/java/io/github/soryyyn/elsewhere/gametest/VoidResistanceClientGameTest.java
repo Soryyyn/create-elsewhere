@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.kinetics.mixer.PotionRecipe;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.VoidResistance;
-import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * A Potion of Void Resistance is brewed from a Plumbglobe, longer with redstone, as a splash and a lingering one, and in
+ * A Potion of Void Resistance is brewed from Umbrite Dust, longer with redstone, as a splash and a lingering one, and in
  * Create's Mixer. With it the void does a survival player no harm, and it runs out as many times faster as the void pulls
  * where they are, on the screen too, but at normal speed over the islands, in the Overworld and in a Void Dome. It creaks
  * in the last seconds, and then the void kills again. Screenshots: void_resistance_hud, void_resistance_inventory.
@@ -79,15 +79,15 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
 
     private void brewed(TestServerContext server) {
         // Arrange
-        ItemStack globe = new ItemStack(DepthsBlocks.PLUMBGLOBE), redstone = new ItemStack(Items.REDSTONE);
+        ItemStack dust = new ItemStack(DepthsItems.UMBRITE_DUST), redstone = new ItemStack(Items.REDSTONE);
 
         for (Item bottle : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
             // Act
-            ItemStack made = brew(server, PotionContents.createItemStack(bottle, Potions.AWKWARD), globe);
+            ItemStack made = brew(server, PotionContents.createItemStack(bottle, Potions.AWKWARD), dust);
             ItemStack longer = brew(server, made, redstone);
 
             // Assert
-            check(is(made, bottle, VoidResistance.POTION), "an Awkward " + bottle + " and a Plumbglobe make " + made);
+            check(is(made, bottle, VoidResistance.POTION), "an Awkward " + bottle + " and Umbrite Dust make " + made);
             check(is(longer, bottle, VoidResistance.LONG_POTION), "redstone makes it longer: " + longer);
         }
         for (Holder<Potion> potion : List.of(VoidResistance.POTION, VoidResistance.LONG_POTION)) {
@@ -100,10 +100,10 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
                 "gunpowder and Dragon's Breath make " + splash + " and " + lingering);
         }
         List<String> mixed = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream().map(RecipeHolder::value)
-            .filter(recipe -> recipe instanceof PotionRecipe mixing && mixing.ingredient().test(globe))
+            .filter(recipe -> recipe instanceof PotionRecipe mixing && mixing.ingredient().test(dust))
             .map(recipe -> String.valueOf(((PotionRecipe) recipe).result().get(DataComponents.POTION_CONTENTS))).toList());
         check(mixed.size() == 3 && mixed.stream().allMatch(result -> result.contains("void_resistance")),
-            "Create's Mixer makes it from a Plumbglobe too, one recipe a bottle: " + mixed);
+            "Create's Mixer makes it from Umbrite Dust too, one recipe a bottle: " + mixed);
     }
 
     private static ItemStack brew(TestServerContext server, ItemStack bottle, ItemStack reagent) {
