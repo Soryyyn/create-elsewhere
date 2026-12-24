@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "SCS",
+    " V "
+  ],
+  "key": {
+    "S": "create:iron_sheet",
+    "T": "minecraft:iron_trapdoor",
+    "C": "create:chute",
+    "V": "create_elsewhere:vacuum_line"
+  },
+  "result": {
+    "id": "create_elsewhere:intake",
+    "count": 1
+  }
+}

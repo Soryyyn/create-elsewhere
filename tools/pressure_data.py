@@ -10,7 +10,7 @@ NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
+    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'intake': 'Intake'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
@@ -56,6 +56,13 @@ TEXTS = {
         ('Two blocks above a Basin', 'Its hood slams down on the Basin, pulls, and lets go. It needs no shaft.'),
         ('Joined by a Vacuum Line', 'A pump keeps it at _-10 atm_, from lungs that hung at the _bottom of the void_. It never pulls by itself.'),
         ('Each pearl', 'Becomes _100 mB_ of Unstable Matter in _5 seconds_, using up a lung\'s _1 atm_.')]),
+    'intake': ('Draws in what is loose in front of it, round corners and up shafts, and passes it on to what stands _behind it_.', [
+        ('The harder it pulls', 'The heavier what it moves: items from _-1 atm_, leaves, packages and small animals from _-4_, '
+                                'monsters and big animals from _-6_, players, sand and gravel from _-8_.'),
+        ('In a passage', 'Reaches _far_. In the open it only reaches a few blocks.'),
+        ('Mobs and players', 'Are held at its bars. It never swallows them.'),
+        ('Side by side', 'Intakes that face the same way join into _one wide mouth_. Each uses up a lung\'s _1 atm_ a minute while something flies.'),
+        ('When powered', 'Slams shut.')]),
 }
 LANG = {
     'goggles.pressure': 'Pressure: %s atm',
@@ -73,10 +80,19 @@ LANG = {
     'goggles.crystallization_chamber.no_pressure': 'Needs %s atm',
     'goggles.decompressor.no_basin': 'Needs a Basin two blocks below it',
     'goggles.decompressor.no_pressure': 'Needs -10 atm',
+    'goggles.intake.draws.items': 'Draws in items',
+    'goggles.intake.draws.small': 'Draws in leaves and small animals',
+    'goggles.intake.draws.big': 'Draws in monsters and big animals',
+    'goggles.intake.draws.heavy': 'Draws in players, sand and gravel',
+    'goggles.intake.full': 'No room behind it',
     'recipe.decompressing': 'Decompressing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
     'subtitles.block.void_lung.implode': 'Void Lung implodes',
+    'subtitles.block.intake.draw': 'Air rushes in',
+    'subtitles.block.intake.click': 'Intake opens',
+    'subtitles.block.intake.slam': 'Intake slams shut',
+    'subtitles.block.intake.swallow': 'Intake swallows',
 }
 
 
@@ -113,6 +129,8 @@ def recipes():
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
     shaped('decompressor', [' V ', 'SHS', ' B '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
+    shaped('intake', ['STS', 'SCS', ' V '], {
+        'S': sheet, 'T': 'minecraft:iron_trapdoor', 'C': 'create:chute', 'V': f'{ID}:vacuum_line'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})

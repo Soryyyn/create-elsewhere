@@ -365,10 +365,29 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
+- **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
+  an inventory, or the air when nothing is there. It runs on suction alone, from a line or a receiver at its sides, and works anywhere.
+  - **How hard it pulls decides what moves** (`Weight`): from -1 atm items and experience (which comes out as Nuggets of Experience, 3 points
+    each), from -4 leaves that grew, packages and small animals, from -6 monsters and big animals, from -8 players, golems, minecarts, boats,
+    sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest. Placed leaves, armor stands, bosses, sitting pets,
+    and what is on a lead or on a contraption stay.
+  - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
+  - **It pulls round corners and up shafts** (`Draught`). The search goes from the mouth through all open blocks and spends the pull on the way: a
+    step in a passage as wide as the mouth costs little, one in the open a lot. At -10 atm it reaches 100 blocks down a passage and 12 in the
+    open. Crushing Wheels let the air through. It looks again every 1.5 seconds, 500 blocks a tick, 6000 at most, and never loads a chunk.
+  - **Side by side they are one mouth** when they face the same way, up to 81 blocks. The first (its lowest north-west block) holds the pressure for all and does
+    the work, each passes on what comes in at it. A mined one takes its share with it, which is lost.
+  - Size 0.25 a block. While something moves, each block uses up a lung's 1 atm a minute, at every strength; with nothing to draw, nothing.
+  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
+    falls, sand and leaves as blocks again.
+  - Two flaps click open a step for each atm, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
+    gauge: the flaps show it, goggles give the number and the heaviest it draws in. It frosts over a layer for each weight. Specks of
+    dust drift the way the air goes, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
+  - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
 - Goggles show the condenser's and the chamber's atm, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
   not -10 atm.
-- The looks of all nine come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
+- The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
 ## Void Dome
 

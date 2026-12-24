@@ -469,5 +469,70 @@
         "type": "event"
       }
     ]
+  },
+  "block.intake.draw": {
+    "subtitle": "create_elsewhere.subtitles.block.intake.draw",
+    "sounds": [
+      "create_elsewhere:block/intake/draw"
+    ]
+  },
+  "block.intake.click": {
+    "subtitle": "create_elsewhere.subtitles.block.intake.click",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_trapdoor/open1",
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open2",
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open3",
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/iron_trapdoor/open4",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "block.intake.slam": {
+    "subtitle": "create_elsewhere.subtitles.block.intake.slam",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_door/close1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_door/close2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_door/close3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/iron_door/close4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "block.intake.swallow": {
+    "subtitle": "create_elsewhere.subtitles.block.intake.swallow",
+    "sounds": [
+      {
+        "name": "minecraft:item/bundle/insert1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/insert2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/bundle/insert3",
+        "pitch": 0.8
+      }
+    ]
   }
 }

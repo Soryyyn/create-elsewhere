@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/intake"
+  },
+  "elements": [
+    {
+      "from": [
+        14,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.0,
+            15.0,
+            14.5,
+            15.5
+          ],
+          "texture": "#all",
+          "rotation": 180,
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            15.0,
+            15.0,
+            15.5
+          ],
+          "texture": "#all",
+          "cullface": "down"
+        },
+        "south": {
+          "uv": [
+            9.0,
+            4.0,
+            9.5,
+            8.0
+          ],
+          "texture": "#all",
+          "cullface": "south"
+        },
+        "north": {
+          "uv": [
+            9.5,
+            4.0,
+            10.0,
+            8.0
+          ],
+          "texture": "#all",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            0.0,
+            14.5,
+            4.0,
+            15.0
+          ],
+          "texture": "#all",
+          "rotation": 270,
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            14.5,
+            8.0,
+            15.0
+          ],
+          "texture": "#all",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}
