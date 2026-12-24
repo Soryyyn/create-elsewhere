@@ -5,7 +5,7 @@ import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
@@ -273,7 +273,7 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             end.setBlockAndUpdate(PULLEY, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-            ((CrystalRopeItem.Holder) end.getBlockEntity(PULLEY)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+            ((CableItem.Holder) end.getBlockEntity(PULLEY)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
             lung(end, PULLEY.below(), Direction.SOUTH, 0.7F, 0);
             turn(end, -64);
         });

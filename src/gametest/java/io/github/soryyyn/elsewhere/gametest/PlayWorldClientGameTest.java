@@ -5,7 +5,7 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
@@ -52,7 +52,7 @@ import org.slf4j.Logger;
  * On a platform out over the void: lungs from empty to full and one strained, tanks from empty to full, a pump
  * filling a lung from a tank, an engine on a full tank and one on a lung at 3 VU (weaker, and a step weaker
  * every 30 seconds until it stops), condensers on a kindled and a seething burner, a Crystallization Chamber
- * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite rope and a lung on each (their
+ * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite Cable and a lung on each (their
  * motors at 0 RPM), and chests with everything the mod has and Create's tools.
  */
 public class PlayWorldClientGameTest implements FabricClientGameTest {
@@ -200,17 +200,17 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         chamber(end, top.offset(7, 0, 11));
     }
 
-    /** A Rope Pulley over the void for each crystal rope, a lung hanging from each, its motor standing still. */
+    /** A Rope Pulley over the void for each cable, a lung hanging from each, its motor standing still. */
     private static void pulleys(ServerLevel end, BlockPos first) {
         int i = 0;
-        for (Item rope : DepthsItems.ROPES) {
+        for (Item cable : DepthsItems.CABLES) {
             BlockPos pulley = first.offset(0, 0, -6 + 6 * i++);
             end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z));
             end.setBlockAndUpdate(pulley.north(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
             ((CreativeMotorBlockEntity) end.getBlockEntity(pulley.north())).generatedSpeed.setValue(0);
             lung(end, pulley.below(), Direction.EAST, 0, 0);
-            if (end.getBlockEntity(pulley) instanceof CrystalRopeItem.Holder holder)
-                holder.create_elsewhere$rope(new ItemStack(rope));
+            if (end.getBlockEntity(pulley) instanceof CableItem.Holder holder)
+                holder.create_elsewhere$cable(new ItemStack(cable));
         }
     }
 

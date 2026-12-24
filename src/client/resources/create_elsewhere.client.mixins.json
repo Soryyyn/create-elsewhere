@@ -3,10 +3,10 @@
   "package": "io.github.soryyyn.elsewhere.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AbstractPulleyRendererRopeMixin",
+    "AbstractPulleyRendererCableMixin",
     "AllHandleBrokenBlockMixin",
     "GoggleOverlayPaletteWordsMixin",
-    "KineticTooltipBehaviourRopeMixin",
+    "KineticTooltipBehaviourCableMixin",
     "PonderTextPaletteWordsMixin",
     "LevelRendererMistMixin",
     "FrustumMistMixin",

@@ -1,11 +1,7 @@
 package io.github.soryyyn.elsewhere.depths.pressure;
 
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -38,17 +34,17 @@ import org.jspecify.annotations.Nullable;
 /**
  * Carries negative pressure between pressure holders and pumps, and nothing else, engines neither: it never joins Create's fluid
  * pipes or anything that holds fluid or items. Like Create's pipe it is always open at two ends at least, so a lone one
- * runs straight. While pumps move pressure through it, it frosts over ({@link Frost}). A crystal rope along it holds it in the void and
- * lets pressure go further ({@link LineRope}).
+ * runs straight. While pumps move pressure through it, it frosts over ({@link Frost}). A cable along it holds it in the void and
+ * lets pressure go further ({@link LineCable}).
  */
 public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchable {
-    public static final EnumProperty<LineRope> ROPE = EnumProperty.create("rope", LineRope.class);
+    public static final EnumProperty<LineCable> CABLE = EnumProperty.create("cable", LineCable.class);
     /** The most pieces that count as one line. */
     static final int MOST = 4096;
 
     public VacuumLineBlock(Properties properties) {
         super(6, properties);
-        BlockState closed = defaultBlockState().setValue(Frost.LEVEL, 0).setValue(ROPE, LineRope.NONE);
+        BlockState closed = defaultBlockState().setValue(Frost.LEVEL, 0).setValue(CABLE, LineCable.NONE);
         for (Direction side : Direction.values())
             closed = closed.setValue(PROPERTY_BY_DIRECTION.get(side), false);
         registerDefaultState(closed);
@@ -56,55 +52,45 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, Frost.LEVEL, ROPE);
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, Frost.LEVEL, CABLE);
     }
 
-    /** A crystal rope goes on where it reaches, unless one that is as long is there. */
+    /** A cable is tied to the next piece from there on that has none, if it reaches that. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        LineRope rope = LineRope.of(stack);
-        if (rope == LineRope.NONE)
+        LineCable cable = LineCable.of(stack);
+        if (cable == LineCable.NONE)
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
-        if (!rope.holds(level, pos.getY()) || rope.compareTo(rope(state)) <= 0)
+        BlockPos next = cable.next(level, pos);
+        if (next == null || !(level.getBlockEntity(next) instanceof VacuumLineBlockEntity line))
             return InteractionResult.FAIL;
-        if (!(level instanceof ServerLevel server))
+        if (level.isClientSide())
             return InteractionResult.SUCCESS;
-        ItemStack old = LineRope.tie(server, pos, stack.copyWithCount(1));
+        line.tie(stack.copyWithCount(1));
         stack.consume(1, player);
-        CrystalRopeItem.giveBack(level, pos, player, old);
         level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 1.2F, 0.8F);
         return InteractionResult.SUCCESS;
     }
 
+    /** Takes off the cable that is round it. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        if (rope(state) == LineRope.NONE)
+        if (cable(state) == LineCable.NONE)
             return InteractionResult.PASS;
         if (!(context.getLevel() instanceof ServerLevel level))
             return InteractionResult.SUCCESS;
-        ItemStack rope = LineRope.untie(level, context.getClickedPos());
-        if (rope.isEmpty())
+        ItemStack cable = LineCable.untie(level, context.getClickedPos());
+        if (cable.isEmpty())
             return InteractionResult.FAIL;
         if (context.getPlayer() == null || !context.getPlayer().isCreative())
-            CrystalRopeItem.giveBack(level, context.getClickedPos(), context.getPlayer(), rope);
+            CableItem.giveBack(level, context.getClickedPos(), context.getPlayer(), cable);
         IWrenchable.playRemoveSound(level, context.getClickedPos());
         return InteractionResult.SUCCESS;
     }
 
-    /** The rope round what may be a vacuum line. */
-    static LineRope rope(BlockState state) {
-        return state.getBlock() instanceof VacuumLineBlock ? state.getValue(ROPE) : LineRope.NONE;
-    }
-
-    /** Every piece of the line that this one is part of, itself first, then the nearest. */
-    static List<BlockPos> line(Level level, BlockPos from) {
-        List<BlockPos> pieces = new ArrayList<>(List.of(from));
-        Set<BlockPos> seen = new HashSet<>(pieces);
-        for (int i = 0; i < pieces.size() && pieces.size() < MOST; i++)
-            for (Direction side : Direction.values())
-                if (joins(level, pieces.get(i), side) && seen.add(pieces.get(i).relative(side)))
-                    pieces.add(pieces.get(i).relative(side));
-        return pieces;
+    /** The cable round what may be a vacuum line. */
+    static LineCable cable(BlockState state) {
+        return state.getBlock() instanceof VacuumLineBlock ? state.getValue(CABLE) : LineCable.NONE;
     }
 
     /** Whether the line at that place goes on into another piece on that side. */
@@ -113,10 +99,10 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
         return level.isLoaded(there) && isOpenAt(level.getBlockState(pos), side) && isOpenAt(level.getBlockState(there), side.getOpposite());
     }
 
-    /** Only the void strains it, and only a rope has to be followed. */
+    /** Only the void strains it, and only a cable has to be followed. */
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level instanceof ServerLevel server && (level.dimension() == Level.END || rope(state) != LineRope.NONE) ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).hang(server) : null;
+        return level instanceof ServerLevel server && (level.dimension() == Level.END || cable(state) != LineCable.NONE) ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).hang(server) : null;
     }
 
     @Override

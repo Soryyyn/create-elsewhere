@@ -7,6 +7,7 @@ import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /** A vacuum line. Goggles on it show what the run it is part of holds; the pumps on that run tell it what they move. */
 public class VacuumLineBlockEntity extends SmartBlockEntity {
@@ -24,6 +26,7 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
     private float strain;
     private long looked, followed, strained;
     private ItemStack tied = ItemStack.EMPTY;
+    private @Nullable BlockPos knot;
 
     public VacuumLineBlockEntity(BlockPos pos, BlockState state) {
         super(PressureBlocks.VACUUM_LINE_ENTITY, pos, state);
@@ -33,40 +36,65 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
     }
 
-    /** Each tick, in the End or with a rope round it. */
+    /** Each tick, in the End or with a cable round it. */
     void hang(ServerLevel in) {
-        if (VacuumLineBlock.rope(getBlockState()) != LineRope.NONE || !tied.isEmpty()) {
-            if (in.getGameTime() - followed >= LineRope.LOOKS)
-                LineRope.follow(in, worldPosition);
-        } else if (Pressure.inVoid(in, worldPosition.getY()) && in.getGameTime() - looked >= Stretch.LOOKS)
+        long now = in.getGameTime();
+        if (!tied.isEmpty()) {
+            if (now - followed >= LineCable.LOOKS) {
+                followed = now;
+                LineCable.follow(in, this);
+            }
+        } else if (VacuumLineBlock.cable(getBlockState()) != LineCable.NONE) {
+            if (followed == 0)
+                followed = now;
+            if (now - followed > LineCable.LOOKS * 5 / 4 && (knot == null || in.shouldTickBlocksAt(knot)))
+                wind(LineCable.NONE, null);
+        } else if (Pressure.inVoid(in, worldPosition.getY()) && now - looked >= Stretch.LOOKS)
             Stretch.look(in, this);
     }
 
-    /** The crystal rope that is tied to this piece, and runs along the line from here. */
+    /** The cable that is tied to this piece, and runs along the line from here. */
     ItemStack tied() {
         return tied;
     }
 
-    /** Ties that one to it, and gives back the one that was. */
-    ItemStack tie(ItemStack rope) {
-        ItemStack old = tied;
-        tied = rope;
+    /** Ties that one to it in place of the one that was. */
+    void tie(ItemStack cable) {
+        tied = cable;
         setChanged();
-        return old;
+        if (level instanceof ServerLevel server) {
+            LineCable.leave(server, worldPosition);
+            if (!cable.isEmpty())
+                LineCable.follow(server, this);
+        }
     }
 
-    /** The rope of its line was just followed to here. */
-    void followed() {
+    /** Where the cable that is round it is tied. */
+    @Nullable BlockPos knot() {
+        return knot;
+    }
+
+    /** The cable that is tied there was just followed to here, or is gone. */
+    void wind(LineCable cable, @Nullable BlockPos knot) {
         followed = level.getGameTime();
-        if (VacuumLineBlock.rope(level.getBlockState(worldPosition)) != LineRope.NONE)
+        if (!Objects.equals(this.knot, knot)) {
+            this.knot = knot;
+            setChanged();
+        }
+        if (cable != LineCable.NONE)
             looked(0);
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof VacuumLineBlock && VacuumLineBlock.cable(state) != cable)
+            level.setBlock(worldPosition, state.setValue(VacuumLineBlock.CABLE, cable), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null && !level.isClientSide() && !tied.isEmpty())
-            Block.popResource(level, pos, tie(ItemStack.EMPTY));
+        if (level != null && !level.isClientSide() && !tied.isEmpty()) {
+            Block.popResource(level, pos, tied);
+            tie(ItemStack.EMPTY);
+        }
     }
 
     /** How strained the look at its stretch found it. */
@@ -90,7 +118,9 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
         super.write(view, clientPacket);
         view.putFloat("Strain", strain);
         if (!tied.isEmpty())
-            view.store("Rope", ItemStack.CODEC, tied);
+            view.store("Cable", ItemStack.CODEC, tied);
+        if (knot != null)
+            view.store("Knot", BlockPos.CODEC, knot.subtract(worldPosition));
     }
 
     @Override
@@ -98,7 +128,8 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
         super.read(view, clientPacket);
         boolean shook = strain > 0;
         strain = view.getFloatOr("Strain", 0);
-        tied = view.read("Rope", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        tied = view.read("Cable", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        knot = view.read("Knot", BlockPos.CODEC).map(worldPosition::offset).orElse(null);
         strained = clientPacket && level != null ? level.getGameTime() : 0;
         if (clientPacket && level != null && shook != strain > 0) {
             // the renderer draws it while it shakes, so its chunk has to leave it out, or take it back

@@ -3,7 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.world.Ruins;
@@ -261,7 +261,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
             end.setBlockAndUpdate(dome, PressureMachines.VOID_DOME.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
             motor(end, dome.east(), Direction.WEST, 32);
             end.setBlockAndUpdate(pulley, AllBlocks.ROPE_PULLEY.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-            ((CrystalRopeItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+            ((CableItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
         });
         context.waitTicks(60);
 

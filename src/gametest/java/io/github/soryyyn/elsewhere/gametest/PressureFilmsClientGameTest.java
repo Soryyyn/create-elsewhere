@@ -206,7 +206,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             RigClientGameTest.string(end, top, 6);
-            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), top, new ItemStack(DepthsItems.UMBRITE_ROPE));
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), top, new ItemStack(DepthsItems.UMBRITE_CABLE));
             put(end, VALVE, PressureBlocks.FOOT_VALVE);
             RigClientGameTest.pump(end, top);
         });
@@ -216,7 +216,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** The last seconds of a line without a crystal rope, and beside it one that has one. */
+    /** The last seconds of a line without a cable, and beside it one that has one. */
     private static void shakes(ClientGameTestContext context, TestServerContext server) {
         BlockPos middle = WEAK.below(12);
         lit(context, server, middle, new Vec3(1.1, 0.8, 3), new Vec3(1.3, 0.5, 0.5));
@@ -224,7 +224,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             ServerLevel end = s.getLevel(Level.END);
             for (BlockPos top : List.of(WEAK, WEAK.east(2)))
                 RigClientGameTest.string(end, top, 25);
-            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), WEAK.east(2), new ItemStack(DepthsItems.LITTORITE_ROPE));
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), WEAK.east(2), new ItemStack(DepthsItems.LITTORITE_CABLE));
         });
         context.waitTicks(210);
         film(context, server, "shakes", 180, (level, tick) -> {

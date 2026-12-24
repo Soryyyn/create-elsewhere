@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
  * is pumped into it. It never goes through a pump, nor into chunks that are not loaded. It ends after {@link #PIPES} pipes, but those
- * with a crystal rope round them ({@link LineRope}) don't count.
+ * with a cable round them ({@link LineCable}) don't count.
  */
 public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
     public static final int PIPES = 64;
@@ -78,7 +78,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
             BlockPos pipe = next.poll();
             pipes.add(pipe);
             BlockState state = level.getBlockState(pipe);
-            if (VacuumLineBlock.rope(state) == LineRope.NONE)
+            if (VacuumLineBlock.cable(state) == LineCable.NONE)
                 counted++;
             for (Direction out : Direction.values()) {
                 BlockPos there = pipe.relative(out);

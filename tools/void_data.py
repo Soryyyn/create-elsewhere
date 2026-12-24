@@ -24,9 +24,9 @@ ITEMS = {'raw_driftsilver': 'Raw Driftsilver', 'driftsilver_ingot': 'Driftsilver
          'hadalite_shard': 'Hadalite Shard', 'abyssal_glue': 'Abyssal Glue',
          'pelagite_dust': 'Pelagite Dust', 'umbrite_dust': 'Umbrite Dust', 'hadalite_dust': 'Hadalite Dust',
          'littorite_shard': 'Littorite Shard', 'pelagite_shard': 'Pelagite Shard', 'littorite_dust': 'Littorite Dust',
-         'littorite_rope': 'Littorite Rope', 'pelagite_rope': 'Pelagite Rope', 'umbrite_rope': 'Umbrite Rope'}
+         'littorite_cable': 'Littorite Cable', 'pelagite_cable': 'Pelagite Cable', 'umbrite_cable': 'Umbrite Cable'}
 CRYSTALS = ('littorite', 'pelagite', 'umbrite', 'hadalite')
-ROPES = {'littorite': ('the Shallows', -128), 'pelagite': ('the Lightless', -320), 'umbrite': ('the bottom', -512)}
+CABLES = {'littorite': ('the Shallows', -128), 'pelagite': ('the Lightless', -320), 'umbrite': ('the bottom', -512)}
 
 
 def between(least, most):
@@ -278,9 +278,9 @@ def wood():
 
 
 def crystals():
-    """The ropes, and what the first crystal makes."""
-    for name in ROPES:
-        shaped(name + '_rope', [' S ', 'SLS', ' S '], {'S': name + '_shard', 'L': 'minecraft:lead'}, 'equipment')
+    """The cables, and what the first crystal makes."""
+    for name in CABLES:
+        shaped(name + '_cable', [' S ', 'SLS', ' S '], {'S': name + '_shard', 'L': 'minecraft:lead'}, 'equipment', 4)
     shaped('void_lung', [' I ', 'STS', ' I '], {'I': 'create:iron_sheet', 'S': 'littorite_shard', 'T': 'create:fluid_tank'})
     shaped('atmospheric_engine', [' S ', 'IAI', ' B '], {
         'S': 'littorite_shard', 'I': 'create:iron_sheet', 'A': 'create:andesite_alloy', 'B': 'create:industrial_iron_block'})
@@ -416,18 +416,16 @@ def names():
         'summary': 'Glues like _Super Glue_, and holds against the _pull_ of the void.',
         'condition1': 'On a contraption under the End',
         'behaviour1': 'Blocks in it _stay on_. The others _break off_ one by one.'}.items()})
-    for name, (layer, floor) in ROPES.items():
-        lang.update({'item.%s.%s_rope.tooltip.%s' % (ID, name, part): text for part, text in {
-            'summary': 'Lets a _Rope Pulley_ in the End down to _%s_, y %d.' % (layer, floor),
-            'condition1': 'Used on a Rope Pulley',
-            'behaviour1': 'Swaps with the rope in it. Only matters in the _End_.',
-            'condition2': 'Without one',
-            'behaviour2': 'A Rope Pulley in the End stops at _y 0_.',
-            'condition3': 'Used on a Vacuum Line',
-            'behaviour3': 'Vacuum goes _any distance_ along it, and it holds in the void _just as deep_. A _Wrench_ takes it off.'}.items()})
+    for name, (layer, floor) in CABLES.items():
+        lang.update({'item.%s.%s_cable.tooltip.%s' % (ID, name, part): text for part, text in {
+            'summary': 'Holds _Vacuum Lines_ and _Rope Pulleys_ in the void, down to _%s_, y %d.' % (layer, floor),
+            'condition1': 'Used on a Vacuum Line',
+            'behaviour1': 'Winds round _16 blocks_ of it. The next cable goes on _where it ends_.',
+            'condition2': 'Used on a Rope Pulley in the End',
+            'behaviour2': 'One cable lets it down _all the way_. Without one it stops at _y 0_.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
-    lang['%s.goggles.crystal_rope' % ID] = '%s: down to y %s'
+    lang['%s.goggles.cable' % ID] = '%s: down to y %s'
     with open(path, 'w') as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write('\n')

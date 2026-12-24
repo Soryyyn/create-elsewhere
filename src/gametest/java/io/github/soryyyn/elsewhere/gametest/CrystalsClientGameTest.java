@@ -7,7 +7,7 @@ import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.kinetics.saw.CuttingRecipe;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import java.util.ArrayList;
@@ -54,11 +54,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** Crystal ores give only dust, a Rope Pulley in the End reaches as deep as its crystal rope, and Littorite hangs under the islands. */
+/** Crystal ores give only dust, a Rope Pulley in the End reaches as deep as its cable, and Littorite hangs under the islands. */
 public class CrystalsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Over the void between the main island and the others. */
-    private static final BlockPos BARE = new BlockPos(600, 40, 40), ROPED = new BlockPos(600, 40, 80), BROKEN = new BlockPos(600, 40, 120);
+    private static final BlockPos BARE = new BlockPos(600, 40, 40), CABLED = new BlockPos(600, 40, 80), BROKEN = new BlockPos(600, 40, 120);
     private final List<String> failures = new ArrayList<>();
 
     @Override
@@ -72,7 +72,7 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
             dust(server);
             wood(server);
             chests(server);
-            ropes(context, server);
+            pulleys(context, server);
             shore(server);
         }
         if (!failures.isEmpty())
@@ -169,17 +169,17 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private void ropes(ClientGameTestContext context, TestServerContext server) {
+    private void pulleys(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-            for (BlockPos pulley : List.of(BARE, ROPED, BROKEN)) {
+            for (BlockPos pulley : List.of(BARE, CABLED, BROKEN)) {
                 end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
                 end.setBlockAndUpdate(pulley.below(), DepthsBlocks.DRIFTSTONE.defaultBlockState());
             }
-            end.setBlockAndUpdate(ROPED.offset(3, 1, 0), Blocks.END_STONE.defaultBlockState());
-            player.teleportTo(end, ROPED.getX() + 3.5, ROPED.getY() + 2, ROPED.getZ() + 0.5, Set.of(), 90, 10, true);
+            end.setBlockAndUpdate(CABLED.offset(3, 1, 0), Blocks.END_STONE.defaultBlockState());
+            player.teleportTo(end, CABLED.getX() + 3.5, CABLED.getY() + 2, CABLED.getZ() + 0.5, Set.of(), 90, 10, true);
         });
         context.waitTicks(20);
 
@@ -187,48 +187,48 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-            use(player, ROPED, DepthsItems.LITTORITE_ROPE);
-            use(player, BROKEN, DepthsItems.LITTORITE_ROPE);
-            use(player, BROKEN, DepthsItems.PELAGITE_ROPE);
+            use(player, CABLED, DepthsItems.LITTORITE_CABLE);
+            use(player, BROKEN, DepthsItems.LITTORITE_CABLE);
+            use(player, BROKEN, DepthsItems.PELAGITE_CABLE);
             turn(end, BARE, -256);
-            turn(end, ROPED, -256);
+            turn(end, CABLED, -256);
         });
 
         // Assert
-        check(server.computeOnServer(s -> rope(s.getLevel(Level.END), ROPED).is(DepthsItems.LITTORITE_ROPE)), "a Littorite rope goes into a Rope Pulley");
-        check(server.computeOnServer(s -> rope(s.getLevel(Level.END), BROKEN).is(DepthsItems.PELAGITE_ROPE)), "another rope takes its place");
-        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().contains(stack -> stack.is(DepthsItems.LITTORITE_ROPE))),
+        check(server.computeOnServer(s -> cable(s.getLevel(Level.END), CABLED).is(DepthsItems.LITTORITE_CABLE)), "a Littorite Cable goes into a Rope Pulley");
+        check(server.computeOnServer(s -> cable(s.getLevel(Level.END), BROKEN).is(DepthsItems.PELAGITE_CABLE)), "another cable takes its place");
+        check(server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().contains(stack -> stack.is(DepthsItems.LITTORITE_CABLE))),
             "and the player gets the first one back");
 
         // Act
-        double bare = Double.NaN, roped = Double.NaN;
-        for (int i = 0; i < 600 && !(roped < -120); i += 20) {
+        double bare = Double.NaN, cabled = Double.NaN;
+        for (int i = 0; i < 600 && !(cabled < -120); i += 20) {
             context.waitTicks(20);
             bare = server.computeOnServer(s -> hanging(s.getLevel(Level.END), BARE));
-            roped = server.computeOnServer(s -> hanging(s.getLevel(Level.END), ROPED));
+            cabled = server.computeOnServer(s -> hanging(s.getLevel(Level.END), CABLED));
         }
         context.waitTicks(60);
         bare = server.computeOnServer(s -> hanging(s.getLevel(Level.END), BARE));
-        LOGGER.info("CRYSTALS bare pulley hangs at {}, roped at {}", bare, roped);
+        LOGGER.info("CRYSTALS bare pulley hangs at {}, cabled at {}", bare, cabled);
 
         // Assert
-        check(bare >= -0.5 && bare < 1.5, "without a rope a Rope Pulley in the End stops at y 0: " + bare);
-        check(roped < -100, "with a Littorite rope it reaches below -100: " + roped);
-        check(server.computeOnServer(s -> CrystalRopeItem.reach(s.overworld(), BARE, ItemStack.EMPTY, 384)) == 384,
+        check(bare >= -0.5 && bare < 1.5, "without a cable a Rope Pulley in the End stops at y 0: " + bare);
+        check(cabled < -100, "with a Littorite Cable it reaches below -100: " + cabled);
+        check(server.computeOnServer(s -> CableItem.reach(s.overworld(), BARE, ItemStack.EMPTY, 384)) == 384,
             "out of the End a Rope Pulley reaches as far as ever");
 
         // Act
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             turn(end, BARE, 0);
-            turn(end, ROPED, 0);
+            turn(end, CABLED, 0);
             end.destroyBlock(BROKEN, true);
         });
         context.waitTicks(5);
 
         // Assert
         check(server.computeOnServer(s -> !s.getLevel(Level.END).getEntitiesOfClass(ItemEntity.class, new AABB(BROKEN).inflate(3),
-            item -> item.getItem().is(DepthsItems.PELAGITE_ROPE)).isEmpty()), "a broken pulley drops its rope");
+            item -> item.getItem().is(DepthsItems.PELAGITE_CABLE)).isEmpty()), "a broken pulley drops its cable");
     }
 
     private void shore(TestServerContext server) {
@@ -261,13 +261,13 @@ public class CrystalsClientGameTest implements FabricClientGameTest {
         check(!found.isEmpty(), "Littorite hangs under the edge of the main island, pointing down");
     }
 
-    private static void use(ServerPlayer player, BlockPos pulley, Item rope) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(rope));
-        rope.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pulley), Direction.UP, pulley, false)));
+    private static void use(ServerPlayer player, BlockPos pulley, Item cable) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(cable));
+        cable.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pulley), Direction.UP, pulley, false)));
     }
 
-    private static ItemStack rope(Level level, BlockPos pulley) {
-        return level.getBlockEntity(pulley) instanceof CrystalRopeItem.Holder holder ? holder.create_elsewhere$rope() : ItemStack.EMPTY;
+    private static ItemStack cable(Level level, BlockPos pulley) {
+        return level.getBlockEntity(pulley) instanceof CableItem.Holder holder ? holder.create_elsewhere$cable() : ItemStack.EMPTY;
     }
 
     private static void turn(ServerLevel end, BlockPos pulley, int rpm) {

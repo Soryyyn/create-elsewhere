@@ -9,7 +9,7 @@ import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
 import io.github.soryyyn.elsewhere.depths.Crystal;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
 import io.github.soryyyn.elsewhere.depths.weather.Comet;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -213,7 +213,7 @@ public class GondolaClientGameTest implements FabricClientGameTest {
                     end.setBlockAndUpdate(pulley.offset(u, -3, v), Block.updateFromNeighbourShapes(fence.defaultBlockState(), end, pulley.offset(u, -3, v)));
             }
         end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-        ((CrystalRopeItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$rope(new ItemStack(DepthsItems.PELAGITE_ROPE));
+        ((CableItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$cable(new ItemStack(DepthsItems.PELAGITE_CABLE));
     }
 
     private static void glue(ServerPlayer player, BlockPos pulley, Item glue) {

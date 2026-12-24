@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create:block/industrial_iron_block",
-    "all": "create_elsewhere:block/littorite_rope"
+    "all": "create_elsewhere:block/littorite_cable"
   },
   "elements": [
     {
