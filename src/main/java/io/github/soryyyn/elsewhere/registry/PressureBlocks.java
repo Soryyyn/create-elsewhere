@@ -6,6 +6,8 @@ import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
@@ -25,9 +27,12 @@ import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -51,6 +56,8 @@ public final class PressureBlocks {
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumTankBlock VACUUM_TANK = block("vacuum_tank", VacuumTankBlock::new,
         metal().noOcclusion());
+    public static final CreativeVacuumTankBlock CREATIVE_VACUUM_TANK = block("creative_vacuum_tank", CreativeVacuumTankBlock::new,
+        metal().noOcclusion(), item -> item.rarity(Rarity.EPIC));
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
 
@@ -66,6 +73,8 @@ public final class PressureBlocks {
         entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
     public static final BlockEntityType<VacuumTankBlockEntity> VACUUM_TANK_ENTITY =
         entity("vacuum_tank", VacuumTankBlockEntity::new, VACUUM_TANK);
+    public static final BlockEntityType<CreativeVacuumTankBlockEntity> CREATIVE_VACUUM_TANK_ENTITY =
+        entity("creative_vacuum_tank", CreativeVacuumTankBlockEntity::new, CREATIVE_VACUUM_TANK);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
@@ -87,8 +96,13 @@ public final class PressureBlocks {
     }
 
     private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties) {
+        return block(name, factory, properties, UnaryOperator.identity());
+    }
+
+    private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties,
+        UnaryOperator<Item.Properties> item) {
         T block = ElsewhereBlocks.register(name, factory, properties);
-        ITEMS.add(ElsewhereItems.registerBlock(name, block));
+        ITEMS.add(ElsewhereItems.registerBlock(name, block, item));
         return block;
     }
 

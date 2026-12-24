@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/pressure_gauge"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7.5,
+        -0.05
+      ],
+      "to": [
+        8.5,
+        10.5,
+        -0.05
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 120,
+        "origin": [
+          8,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "from": [
+        16.05,
+        7.5,
+        7.5
+      ],
+      "to": [
+        16.05,
+        10.5,
+        8.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -120,
+        "origin": [
+          16,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7.5,
+        16.05
+      ],
+      "to": [
+        8.5,
+        10.5,
+        16.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -120,
+        "origin": [
+          8,
+          8,
+          16
+        ]
+      }
+    },
+    {
+      "from": [
+        -0.05,
+        7.5,
+        7.5
+      ],
+      "to": [
+        -0.05,
+        10.5,
+        8.5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            14.0,
+            0.0,
+            15.0,
+            3.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 120,
+        "origin": [
+          0,
+          8,
+          8
+        ]
+      }
+    }
+  ]
+}
