@@ -72,7 +72,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
             new Schematic("foot_valve", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::footValve),
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
-            new Schematic("intake", new Vec3i(9, 5, 10), PonderSchematicsClientGameTest::intake));
+            new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -204,7 +204,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         pipes(level, origin.offset(1, 1, 3), origin.offset(2, 1, 3), origin.offset(4, 1, 3), origin.offset(5, 1, 3));
     }
 
-    /** An Intake with a belt behind it and a lever on it, a regulator and a tank on a line at its side, and an oak in its field. */
+    /** An Intake with a belt behind it and a lever on it, a regulator and a tank on a line at its side, and a bush in front of it. */
     private static void intake(ServerLevel level, BlockPos origin) {
         plate(level, origin, 9, null);
         level.setBlockAndUpdate(origin.offset(5, 1, 7), PressureBlocks.VACUUM_TANK.defaultBlockState());
@@ -223,12 +223,9 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         BeltConnectorItem.createBelts(level, origin.offset(6, 1, 4), origin.offset(8, 1, 4));
         level.setBlockAndUpdate(origin.offset(8, 1, 9), alongZ(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(7, 0, 9), alongZ(AllBlocks.LARGE_COGWHEEL));
-        for (int y = 1; y <= 3; y++)
-            level.setBlockAndUpdate(origin.offset(1, y, 6), Blocks.OAK_LOG.defaultBlockState());
-        for (int y = 3; y <= 4; y++)
-            for (BlockPos leaf : BlockPos.betweenClosed(origin.offset(0, y, 5), origin.offset(2, y, 7)))
-                if (leaf.distManhattan(origin.offset(1, y, 6)) <= 1 && level.getBlockState(leaf).isAir())
-                    level.setBlockAndUpdate(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true));
+        for (BlockPos leaf : BlockPos.betweenClosed(origin.offset(1, 1, 3), origin.offset(2, 2, 5)))
+            if (leaf.getY() == origin.getY() + 1 || leaf.getZ() != origin.getZ() + 4)
+                level.setBlockAndUpdate(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true));
     }
 
     private static void lung(ServerLevel level, BlockPos at, Direction output) {

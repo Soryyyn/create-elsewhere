@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -19,12 +18,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Carries what stands in a draught to the mouth, each as its weight allows. A player, and what they ride, is moved by their own client,
+ * Carries what stands before a mouth to it, each as its weight allows. A player, and what they ride, is moved by their own client,
  * everything else by the server.
  */
 final class Wind {
     private static final int MOST = 128;
-    /** Blocks a tick at the mouth of a passage, for what is light and for creatures. */
+    /** Blocks a tick at the mouth, for what is light and for creatures. */
     private static final double LIGHT = 0.95, HEAVY = 0.32;
     /** Below this it stands still, and costs nothing. */
     private static final double STILL = 0.03;
@@ -52,7 +51,7 @@ final class Wind {
     boolean blow(Level level, Draught draught, float pulls, Predicate<Entity> spared, Consumer<Entity> swallow) {
         boolean moved = false;
         Set<Entity> still = new HashSet<>();
-        for (Entity entity : level.getEntities((Entity) null, draught.bounds().inflate(1), spared.negate())) {
+        for (Entity entity : level.getEntities((Entity) null, draught.bounds(), spared.negate())) {
             Weight weight = Weight.of(entity);
             if (weight == null || pulls < weight.vu - 1 || still.size() >= MOST)
                 continue;
@@ -68,7 +67,7 @@ final class Wind {
             Grip grip = caught.computeIfAbsent(entity, any -> new Grip());
             moved |= carry(level, draught, cell, entity, weight, pulls, grip);
             boolean swallowed = weight == Weight.ITEMS || entity instanceof PackageEntity;
-            grip.atBars = swallowed && draught.arrived(cell, entity.getBoundingBox()) ? grip.atBars + 1 : 0;
+            grip.atBars = swallowed && draught.arrived(entity.getBoundingBox()) ? grip.atBars + 1 : 0;
             if (grip.atBars > AT_BARS && !level.isClientSide())
                 swallow.accept(entity);
         }
@@ -88,8 +87,8 @@ final class Wind {
 
     private static boolean carry(Level level, Draught draught, Cell cell, Entity entity, Weight weight, float pulls, Grip grip) {
         boolean light = weight.vu <= Weight.SMALL.vu, ground = entity.onGround();
-        Vec3 middle = entity.getBoundingBox().getCenter(), way = draught.way(cell, middle), motion = entity.getDeltaMovement();
-        double togo = draught.togo(cell, middle), force = draught.pull(togo);
+        Vec3 held = draught.hold(cell, entity.getBoundingBox()), way = draught.way(cell, held), motion = entity.getDeltaMovement();
+        double togo = draught.togo(held), force = draught.pull(togo);
         grip.hold = Math.min(1, grip.hold + (light ? 0.06F : 0.02F));
         force *= weight == Weight.ITEMS ? 0.45 + 0.055 * pulls : Mth.clamp((pulls - weight.vu + 1) / 3, 0, 1);
         double speed = Math.min(LIGHT * force, light ? LIGHT : HEAVY);
@@ -100,7 +99,7 @@ final class Wind {
         if (speed <= 0)
             return false;
         double ease = ground ? 0.3 : 0.12;
-        entity.setDeltaMovement(Mth.lerp(ease, motion.x, way.x * speed), climb(level, entity, light, way, togo, force, speed), Mth.lerp(ease, motion.z, way.z * speed));
+        entity.setDeltaMovement(Mth.lerp(ease, motion.x, way.x * speed), climb(level, entity, light, way, togo, speed), Mth.lerp(ease, motion.z, way.z * speed));
         entity.fallDistance = 0;
         if (!level.isClientSide()) {
             entity.needsSync = true;
@@ -115,17 +114,14 @@ final class Wind {
         return Mth.clamp(hold * 2.2 - 0.75 - 0.55 * Math.sin(level.getGameTime() * 0.42 + entity.getId() * 2.1), 0, 1);
     }
 
-    /** How fast it goes up or down now. */
-    private static double climb(Level level, Entity entity, boolean light, Vec3 way, double togo, double force, double speed) {
+    /** How fast it goes up or down now. What is light rides in the air and does not fall out of it. */
+    private static double climb(Level level, Entity entity, boolean light, Vec3 way, double togo, double speed) {
         double y = entity.getDeltaMovement().y;
-        RandomSource random = level.getRandom();
-        if (way.y > 0.45 || light && togo < 2.2)
-            return Mth.lerp(0.25, y, way.y * speed) + entity.getGravity();
         if (way.y < -0.3)
             return Math.min(y, Mth.lerp(0.1, y, way.y * speed));
-        if (entity.horizontalCollision && togo > 1.4 && speed > 0.05 && isAtStep(level, entity, way))
-            return light ? 0.25 : 0.42;
-        return entity.onGround() && light && random.nextFloat() < 0.12 * force ? 0.1 + random.nextFloat() * 0.14 : y;
+        if (light || way.y > 0.45)
+            return Mth.lerp(0.25, y, way.y * speed) + entity.getGravity();
+        return entity.horizontalCollision && togo > 1.4 && speed > 0.05 && isAtStep(level, entity, way) ? 0.42 : y;
     }
 
     /** Whether a step it could be drawn over is all that holds it, and not a wall. */

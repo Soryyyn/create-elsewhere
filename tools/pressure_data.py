@@ -51,8 +51,8 @@ TEXTS = {
     'foot_valve': ('Goes on the _lower end_ of a Vacuum Line in the void. It _never runs empty_.', [
         ('In the void', 'As strong as the void around it: _10 VU_ at the bottom.'),
         ('At the bottom', 'Fills _2 lungs_ a minute, enough for _10_ Atmospheric Engines.')]),
-    'intake': ('Sucks in what is loose in front of it, and passes it to the block _behind it_.', [
-        ('The stronger, the heavier', 'Items from _1 VU_, leaves and small animals _4_, monsters _6_, players and sand _8_.'),
+    'intake': ('Sucks in what is loose _straight in front_ of it, and passes it to the block _behind it_.', [
+        ('With each VU', 'Reaches _one block_ farther. _1_ moves items, _4_ leaves and small animals, _6_ monsters, _8_ players and sand.'),
         ('Side by side', 'Join into _one wide mouth_ that _one line_ feeds.'),
         ('When powered', 'Slams shut.')]),
 }
