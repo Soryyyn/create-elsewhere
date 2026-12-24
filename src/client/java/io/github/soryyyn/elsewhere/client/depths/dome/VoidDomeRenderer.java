@@ -9,6 +9,7 @@ import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderTypes;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
@@ -40,12 +41,15 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
     /** How far the rings lie under the middle of the block, and float over it once the bubble is open. */
     private static final float LYING = 3.5f / 16;
     private static final int LIGHT = 0x8BDCF7;
+    private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
 
     public static class State extends BlockEntityRenderState {
         private final List<SuperByteBufferRenderState> parts = new ArrayList<>();
         private final Vector3f middle = new Vector3f();
         private float glow;
         private int colour;
+        /** Of the bubble, only in Ponder: {@link DomeBubbleRenderer} draws those of a real world. */
+        private float radius, time;
     }
 
     /** Loads the class, so the parts are known before the models load. */
@@ -81,6 +85,8 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + high, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
             .rotateX(Mth.PI / 4).scale(size, size, size).translate(-0.5f, -0.5f, -0.5f).extractRenderState());
 
+        state.radius = dome.getLevel() instanceof PonderLevel ? dome.radius(partialTick) : 0;
+        state.time = time;
         state.glow = open > 0 ? 0.8f + wave * 0.08f : 0;
         state.colour = ARGB.color(0.4f * open, LIGHT);
         state.middle.set(0.5f).add(facing.step().mul(high));
@@ -96,6 +102,11 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
     public void submit(State state, PoseStack poses, SubmitNodeCollector queue, CameraRenderState camera) {
         for (SuperByteBufferRenderState part : state.parts)
             part.submit(poses, queue);
+        if (state.radius > 0.01f) {
+            float radius = state.radius, time = state.time * 0.05f;
+            queue.submitCustomGeometry(poses, UnstableMatterRenderTypes.BLOCKS_OF_LIGHT, (pose, buffer) ->
+                DomeBubbleRenderer.shell(pose, buffer, MIDDLE, radius, time, pose.pose().positiveZ(new Vector3f())));
+        }
         if (state.glow == 0)
             return;
         float size = state.glow;

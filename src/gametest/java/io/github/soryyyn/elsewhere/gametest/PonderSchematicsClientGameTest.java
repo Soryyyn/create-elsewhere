@@ -67,7 +67,9 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("vacuum_receiver", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumReceiver),
             new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
-            new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber));
+            new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
+            new Schematic("decompressor", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::decompressor),
+            new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -227,6 +229,37 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         for (BlockPos cog : List.of(origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
             level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
+    }
+
+    private static void decompressor(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 5, null);
+        level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.BASIN.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(1, 3, 2), PressureMachines.DECOMPRESSOR.defaultBlockState());
+        for (int y = 1; y <= 3; y++)
+            level.setBlockAndUpdate(origin.offset(4, y, 2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 3, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        pipes(level, origin.offset(2, 3, 2));
+        for (BlockPos cog : List.of(origin.offset(3, 3, 3), origin.offset(3, 2, 3), origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
+            level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
+    }
+
+    /** A raft of planks on a rope, with a Void Dome on it that a cogwheel turns from below. */
+    private static void voidDome(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 5, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        for (int x = 0; x < 5; x++)
+            for (int z = 0; z < 5; z++)
+                if (x % 4 == 0 || z % 4 == 0)
+                    level.setBlock(origin.offset(x, 0, z), AllBlocks.ANDESITE_CASING.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(origin.offset(4, 1, 4), AllBlocks.PULLEY_MAGNET.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (int y = 2; y <= 12; y++)
+            level.setBlock(origin.offset(4, y, 4), AllBlocks.ROPE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (int z = 2; z <= 4; z++)
+            level.setBlockAndUpdate(origin.offset(2, 1, z), AllBlocks.COGWHEEL.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 1, 5), AllBlocks.LARGE_COGWHEEL.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(2, 2, 2), PressureMachines.VOID_DOME.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.UP));
     }
 
     /** A vacuum pump facing west, its cog turned through two cogwheels behind it by a large one sunk in the ground. */

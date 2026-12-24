@@ -322,10 +322,10 @@ final class PressureScenes {
         scene.world().modifyBlock(receiver, state -> state.setValue(VacuumReceiverBlock.TOP, false), false);
         scene.world().modifyBlock(stacked, state -> state.setValue(VacuumReceiverBlock.BOTTOM, false), false);
         scene.world().modifyBlockEntityNBT(util.select().position(receiver), VacuumReceiverBlockEntity.class, nbt -> nbt.putInt("Height", 2));
-        scene.overlay().showText(80)
-            .text("Stacked, they make one bigger receiver")
+        scene.overlay().showText(100)
+            .text("Put together, they make _one bigger tank_. It lasts longer, but pulls _no harder_")
             .pointAt(util.vector().blockSurface(stacked, Direction.NORTH)).placeNearTarget().attachKeyFrame();
-        scene.idle(90);
+        scene.idle(110);
         scene.markAsFinished();
     }
 
@@ -578,7 +578,7 @@ final class PressureScenes {
     }
 
     /** Where a holder's gauge needle stands, 0 to 10, whichever holder it is. */
-    private static void needle(CreateSceneBuilder scene, BlockPos holder, int atm) {
+    static void needle(CreateSceneBuilder scene, BlockPos holder, int atm) {
         scene.world().modifyBlock(holder, state -> withAtm(state, atm), false);
     }
 
@@ -588,7 +588,7 @@ final class PressureScenes {
     }
 
     /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */
-    private static void frost(CreateSceneBuilder scene, SceneBuildingUtil util, boolean frosted, int ticks, BlockPos... cold) {
+    static void frost(CreateSceneBuilder scene, SceneBuildingUtil util, boolean frosted, int ticks, BlockPos... cold) {
         for (BlockPos at : cold) {
             scene.world().modifyBlock(at, state -> state.setValue(Frost.LEVEL, frosted ? 2 : 0), false);
             if (frosted)

@@ -25,9 +25,13 @@ public class VoidDomeBlockEntity extends KineticBlockEntity {
         return radius;
     }
 
+    public float radius(float partialTicks) {
+        return Mth.lerp(partialTicks, radiusBefore, radius);
+    }
+
     /** How far it has opened, from 0 to 1: it is once the smallest bubble stands. */
     public float open(float partialTicks) {
-        return Mth.clamp(Mth.lerp(partialTicks, radiusBefore, radius) / SMALLEST, 0, 1);
+        return Mth.clamp(radius(partialTicks) / SMALLEST, 0, 1);
     }
 
     public float fullRadius() {

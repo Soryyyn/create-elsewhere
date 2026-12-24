@@ -64,6 +64,8 @@ public class PonderClientGameTest implements FabricClientGameTest {
         SCREENS.put(PressureBlocks.ATMOSPHERIC_ENGINE, 1);
         SCREENS.put(PressureMachines.CONDENSER, 1);
         SCREENS.put(PressureMachines.CRYSTALLIZATION_CHAMBER, 1);
+        SCREENS.put(PressureMachines.DECOMPRESSOR, 1);
+        SCREENS.put(PressureMachines.VOID_DOME, 1);
     }
 
     private final List<String> failures = new ArrayList<>();

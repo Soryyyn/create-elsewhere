@@ -46,15 +46,19 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("condenser", PressureScenes::condenser);
         items.forComponents(PressureMachines.CRYSTALLIZATION_CHAMBER)
             .addStoryBoard("crystallization_chamber", PressureScenes::chamber);
+        items.forComponents(PressureMachines.DECOMPRESSOR)
+            .addStoryBoard("decompressor", DecompressorScenes::pulling);
+        items.forComponents(PressureMachines.VOID_DOME)
+            .addStoryBoard("void_dome", DomeScenes::bubble);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.CLONING_CHAMBER).add(PressureBlocks.VACUUM_LINE).add(PressureBlocks.VACUUM_PUMP)
-            .add(PressureBlocks.VACUUM_RECEIVER);
+            .add(PressureBlocks.VACUUM_RECEIVER).add(PressureMachines.DECOMPRESSOR);
         items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
-        items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureBlocks.VACUUM_PUMP);
+        items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureBlocks.VACUUM_PUMP).add(PressureMachines.VOID_DOME);
     }
 
     private static Identifier id(ItemLike item) {
