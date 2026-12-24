@@ -14,15 +14,23 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-/** The mod's creative tab, its items under a banner (CreativeBanner). */
+/** The mod's creative tab, in sections, each under a banner of its own (CreativeBanner). */
 public final class ElsewhereCreativeTab {
     public static final ResourceKey<CreativeModeTab> MAIN =
         ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreateElsewhere.asResource("create_elsewhere"));
 
-    public static final List<ItemLike> UNSTABLE_MATTER = List.of(
-        ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER,
-        ElsewhereItems.CLONING_CHAMBER,
-        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER, ElsewhereItems.ABYSSAL_GLUE);
+    /** The sections from top to bottom. */
+    public static final List<Section> SECTIONS = List.of(
+        new Section("vacuum", Stream.of(PressureBlocks.ITEMS, PressureMachines.ITEMS).<ItemLike>flatMap(List::stream)
+            .filter(item -> item.asItem() != PressureMachines.VOID_DOME.asItem()).toList()),
+        new Section("matter", List.of(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER, ElsewhereItems.CLONING_CHAMBER,
+            ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER)),
+        new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, List.of(PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
+            .<ItemLike>flatMap(List::stream).toList()));
+
+    /** Items under one banner, whose texture and title go by the name. */
+    public record Section(String name, List<ItemLike> items) {
+    }
 
     private ElsewhereCreativeTab() {
     }
@@ -37,7 +45,6 @@ public final class ElsewhereCreativeTab {
 
     /** Everything the tab shows, in order. */
     public static List<ItemLike> shown() {
-        return Stream.of(UNSTABLE_MATTER, DepthsBlocks.ITEMS, DepthsItems.ITEMS, PressureBlocks.ITEMS, PressureMachines.ITEMS)
-            .<ItemLike>flatMap(List::stream).toList();
+        return SECTIONS.stream().flatMap(section -> section.items().stream()).toList();
     }
 }
