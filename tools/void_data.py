@@ -296,14 +296,14 @@ def unstable_matter():
 
 
 def potions():
-    """Void Resistance is brewed like vanilla's Slow Falling, from a Plumbglobe. Create makes the Mixer's recipes from these."""
-    names = {'slow_falling': 'void_resistance', 'long_slow_falling': 'long_void_resistance', 'phantom_membrane': 'plumbglobe'}
+    """Void Resistance is brewed like vanilla's Slow Falling, from Umbrite Dust. Create makes the Mixer's recipes from these."""
+    names = {'slow_falling': 'void_resistance', 'long_slow_falling': 'long_void_resistance', 'phantom_membrane': 'umbrite_dust'}
     steps = ['%s_awkward_phantom_membrane' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
     steps += ['%s_slow_falling_redstone' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
     steps += [start + potion + end for potion in ('slow_falling', 'long_slow_falling')
               for start, end in (('potion_', '_gunpowder'), ('splash_potion_', '_dragon_breath'))]
     for step in steps:
-        own = step.replace('slow_falling', 'void_resistance').replace('phantom_membrane', 'plumbglobe')
+        own = step.replace('slow_falling', 'void_resistance').replace('phantom_membrane', 'umbrite_dust')
         write('data/%s/recipe/brewing/%s.json' % (ID, own), like('recipe', 'brewing/' + step, names))
 
 

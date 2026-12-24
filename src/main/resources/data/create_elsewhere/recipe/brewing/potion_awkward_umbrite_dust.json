@@ -15,6 +15,6 @@
     "id": "minecraft:potion"
   },
   "reagent": {
-    "item": "create_elsewhere:plumbglobe"
+    "item": "create_elsewhere:umbrite_dust"
   }
 }

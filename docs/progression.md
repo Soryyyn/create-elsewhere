@@ -36,8 +36,9 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
-- **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and a Plumbglobe. It
-  runs out as many times faster as VU pull, so it lasts minutes in the Lightless and less than one at the bottom.
+- **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
+  dust comes from the Lightless, so the first trip there takes a dome. The potion runs out as many times faster as VU pull,
+  so it lasts minutes in the Lightless and less than one at the bottom.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.

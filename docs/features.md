@@ -418,7 +418,7 @@ void, and nothing dropped is lost.
 The void does no harm to who has the effect Void Resistance (`VoidResistance`), but the harder it pulls where they are, the
 faster the effect runs out. A potion is for a look around or a way back up. To stay and work down there takes a Void Dome.
 
-- **Brewed** from an Awkward Potion and a Plumbglobe, in a Brewing Stand or in Create's Mixer. Redstone makes it last 16 minutes
+- **Brewed** from an Awkward Potion and Umbrite Dust, in a Brewing Stand or in Create's Mixer. Redstone makes it last 16 minutes
   in place of 8. Splash and lingering potions and tipped arrows are made as with any potion. The recipes come from
   `potions()` in `tools/void_data.py`, and Create makes the Mixer's from them.
 - **It runs out faster in the void**, as many times as VU pull there. 8 minutes last 3:46 at y -64, 2:28 at y -128, 1:12 at
