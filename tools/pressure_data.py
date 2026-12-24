@@ -59,6 +59,9 @@ TEXTS = {
 }
 LANG = {
     'goggles.pressure': 'Vacuum: %s VU',
+    'display_source.vacuum': 'Vacuum (VU)',
+    'display_source.vacuum.vu': '%s VU',
+    'display_source.depth': 'Depth (y level)',
     'goggles.void_lung.strain': 'Strained: %s%%',
     'goggles.vacuum_line.depth': 'Down to y %s',
     'goggles.vacuum_line.weak': 'Needs a cable at y %s',

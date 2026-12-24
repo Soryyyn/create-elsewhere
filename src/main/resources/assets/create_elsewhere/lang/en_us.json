@@ -367,5 +367,8 @@
   "item.minecraft.splash_potion.effect.create_elsewhere.void_resistance": "Splash Potion of Void Resistance",
   "item.minecraft.lingering_potion.effect.create_elsewhere.void_resistance": "Lingering Potion of Void Resistance",
   "item.minecraft.tipped_arrow.effect.create_elsewhere.void_resistance": "Arrow of Void Resistance",
-  "create_elsewhere.tooltip.void_resistance": "Runs out faster deeper in the void"
+  "create_elsewhere.tooltip.void_resistance": "Runs out faster deeper in the void",
+  "create_elsewhere.display_source.vacuum": "Vacuum (VU)",
+  "create_elsewhere.display_source.vacuum.vu": "%s VU",
+  "create_elsewhere.display_source.depth": "Depth (y level)"
 }

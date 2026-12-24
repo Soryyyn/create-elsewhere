@@ -2,11 +2,13 @@ package io.github.soryyyn.elsewhere.client.depths.pressure;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.content.redstone.displayLink.source.SingleLineDisplaySourceRender;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -41,6 +43,8 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorValue::new);
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_REGULATOR_ENTITY, context -> new VacuumRegulatorRenderer());
         VacuumRegulatorRenderer.init();
+        ElsewhereDisplaySources.VACUUM.attachRender = new SingleLineDisplaySourceRender();
+        ElsewhereDisplaySources.DEPTH.attachRender = new SingleLineDisplaySourceRender();
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_LINE_ENTITY, LineGoggles::new);
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_LINE_ENTITY, context -> new VacuumLineRenderer());
         FootValveRenderer.init();

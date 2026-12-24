@@ -333,6 +333,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its cable (`PulleyBlockEntityCableMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a cable changes nothing. A pulley needs only one, however deep it goes. On a vacuum line each holds 16 pieces (see the rig). 4 shards round a Lead make 4.
+- **Display Links** (`ElsewhereDisplaySources`). On anything that pulls, a Display Link reads its VU as goggles show it
+  (`VacuumDisplaySource`): a line what it joins, a pump what it pumps from, a Vacuum Regulator what goes out at its front.
+  On a Vacuum Line it can also read how deep the line goes with the Foot Valves at its end, and on a Rope Pulley where what
+  hangs on it is, both as a y level (`DepthDisplaySource`). Both work on everything Create can write to and take a label.
 - **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on End Stone or
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
