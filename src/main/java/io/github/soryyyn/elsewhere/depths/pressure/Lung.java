@@ -148,7 +148,7 @@ public final class Lung {
     }
 
     /** A portal speck that starts so far off and is drawn into the middle. */
-    private static void drawIn(ServerLevel level, Vec3 at, RandomSource random, double far) {
+    static void drawIn(ServerLevel level, Vec3 at, RandomSource random, double far) {
         Vec3 from = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(far);
         // a portal speck also starts a block higher, so it comes from below as often as from above
         level.sendParticles(ParticleTypes.PORTAL, at.x, at.y, at.z, 0, from.x, from.y - 0.5, from.z, 1);

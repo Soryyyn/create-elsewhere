@@ -6,6 +6,7 @@ import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A vacuum line as its blockstate draws it, with the pump's flange on each open side that meets a holder (a lung,
  * receiver, condenser or Crystallization Chamber), as Create's pipe wears a rim where it meets a tank. Not at a pump, which has
- * flanges of its own, nor at an open end.
+ * flanges of its own, nor at an open end. A piece that is about to cave in is left to {@link VacuumLineRenderer}.
  */
 public final class VacuumLineModel extends WrapperBlockStateModel {
     private static final List<Map<Direction, PartialModel>> RIMS = rims();
@@ -50,6 +51,8 @@ public final class VacuumLineModel extends WrapperBlockStateModel {
 
     @Override
     public void addPartsWithInfo(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+        if (level.getBlockEntity(pos) instanceof VacuumLineBlockEntity line && line.strain() > 0)
+            return;
         super.addPartsWithInfo(level, pos, state, random, parts);
         Map<Direction, PartialModel> rims = RIMS.get(state.getValue(Frost.LEVEL));
         for (Direction side : Direction.values())

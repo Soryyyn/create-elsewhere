@@ -144,8 +144,6 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   the bearing always stays, and so do blocks that come from the void and its machines (`#create_elsewhere:withstands_pressure`).
 - **Abyssal Glue** holds the rest. It glues like Super Glue and shows in violet. A Spout makes it from Super Glue and 250 mB of
   Unstable Matter. It is Create's glue with a mark on it (`AbyssalGlue`), and a contraption remembers which blocks were in it.
-- **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
-  Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
 - **Nothing lives there** for now. The jellyfish, rays, shoals and the False Light are archived on the branch `archive/creatures`.
 
 ## The weather of the End
@@ -170,8 +168,8 @@ something of its own in the open air, on the islands and down in the void alike.
   ground, and about once a minute one is meant for a player (`Comet`): it whistles, deeper and louder the closer it is, and
   for the last 3 seconds it no longer follows them. Who stays loses about half the hearts and is thrown. It
   breaks no blocks, and every roof holds, but the view shakes and dust falls from the ceiling (`Impacts`).
-  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment and make what hangs there
-  swing. Some hit it: that hurts who is on it and breaks nothing.
+  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment. Some hit what hangs
+  there: that hurts who is on it and breaks nothing.
 - **Pressure Wind.** One can walk in it, until a gust comes, 11 to 21 seconds after the one before, at no steady beat, and now
   and then one stays away for half a minute. Gusts move over the land at 12 blocks a second
   (`EndWeather.front`), and a low line of dust comes closer with them. Over 5 seconds a dark haze closes in, to 55 blocks
@@ -183,7 +181,7 @@ something of its own in the open air, on the islands and down in the void alike.
   thrown the same way, all but bosses, and one that walks into the wind is carried back; those that fly
   are carried along. It does nothing to
   items and builds on the islands. Gusts tilt and shake the view (as much as the Damage Tilt setting
-  allows). Gondolas swing far, and contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
+  allows). Contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
   past with the wind, a few in the calm and many in a gust (`ChipParticle`). Down in the void grit flies past instead,
   and the mist flows along with the wind, a block a tick in a gust (`VoidMist.blow`).
 - **Black Frost.** The stars go dim, and curtains of northern lights in cyan and white hang over the sky and wave slowly
@@ -252,9 +250,28 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
-  pressure.
+  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a crystal rope.
+- **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
+  - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
+    of it the void empties again, as fast as it does a lung there: 20 atm a minute at the bottom, which is what ten Atmospheric
+    Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
+    holds nothing. Mined or moved to another depth, it starts from nothing.
+  - **Crystal rope along the line** (`LineRope`). Used on a line, by hand or by a Deployer, a crystal rope is tied to that piece and runs along the
+    whole line, also along what is added to it later, as deep as it lets a Rope Pulley down: Littorite to y -128, Pelagite to -320,
+    Umbrite to -512. The ropes look down the line once a second. A longer one takes the place of a shorter one, which
+    comes back. A wrench anywhere on the line takes it off. Mined where it is tied, it drops, and a line that is cut keeps it on that side.
+  - **Without a rope** (`Stretch`). A rope holds every piece it reaches. A machine or an open end holds the piece at it, and so does the edge
+    of the void at y 0. Where two held pieces are more than 16 apart, the one furthest from them creaks and shakes for 20 seconds, harder and
+    harder (`VacuumLineRenderer`), and then caves in and is gone. What is left hangs on, and caves in further only where it is still too long.
+    So a line up to 16 long needs no rope.
+  - **Reach.** A line carries pressure through 64 pieces. Those with a rope round them don't count, at home too, so a string to the bottom works.
+    A line that hangs straight down is in one chunk, and nothing about it loads chunks.
+  - **Building it.** Tie the rope to the top of the line. A Deployer on a Rope Pulley's gondola lays the line as it goes down and the rope follows. A
+    Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
+  - The rope winds round the hose and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
+    turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
   source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
@@ -290,9 +307,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
   from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
-  End a rope changes nothing. Made of 4 shards round a Lead.
+  End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron.
+  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
+  round it, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
