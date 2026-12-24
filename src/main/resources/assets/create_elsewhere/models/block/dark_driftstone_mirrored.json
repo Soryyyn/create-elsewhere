@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_mirrored",
+  "textures": {
+    "end": "create_elsewhere:block/dark_driftstone_top",
+    "side": "create_elsewhere:block/dark_driftstone"
+  }
+}

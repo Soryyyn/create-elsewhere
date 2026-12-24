@@ -657,13 +657,20 @@ def project(p, cam, middle=(8, 8, 8)):
             sum(c[i] * fwd[i] for i in range(3)))
 
 
-def render(assets, faces, angles, size, scale, tick=0, middle=(8, 8, 8), label=None):
+def faces_away(pts, fwd):
+    n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))
+    return sum(a * b for a, b in zip(n, fwd)) < -1e-9
+
+
+def render(assets, faces, angles, size, scale, tick=0, middle=(8, 8, 8), label=None, one_sided=False):
     """The faces seen from {@code angles} (yaw, pitch), {@code size} pixels square, {@code label} in the corner."""
     cam = camera(*angles)
     img = [[BACKGROUND] * size for _ in range(size)]
     depth = [[1e9] * size for _ in range(size)]
     translucent = []
     for pts, uvs, tex_ref, shade in faces:
+        if one_sided and faces_away(pts, cam[0]):
+            continue
         tex = assets.texture(tex_ref, tick)
         th, tw = len(tex), len(tex[0])
         glow = [[(0, 0, 0, 0)] * tw for _ in range(th)]
@@ -867,7 +874,7 @@ def main():
             faces = at_time(pieces, t)
             spin = 360 * turns * t
             drawn.append([render(assets, faces, (yaw + spin, pitch), size, scale, tick,
-                                 label=name if named else None) for name, (yaw, pitch) in views])
+                                 label=name if named else None, one_sided=True) for name, (yaw, pitch) in views])
         pictures.append(png_bytes(layout(drawn, columns)))
     if not animated:
         with open(out, 'wb') as f:

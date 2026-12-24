@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 
 /**
  * The banner over the mod's creative tab: the first row is left empty for it and the items start on the second, with no
- * gap between them. Other tabs are left as they are. Screenshot: creative_banner.
+ * gap between them. Other tabs are left as they are. Screenshots: creative_banner, creative_end.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -41,6 +41,9 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
                     && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
                 "all items are there, with no gap: " + items);
             context.takeScreenshot("creative_banner");
+            context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(1));
+            context.waitTicks(2);
+            context.takeScreenshot("creative_end");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);
             check(failures, again.size() == items.size() && again.get(9).is(first),
