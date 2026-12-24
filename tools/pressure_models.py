@@ -736,9 +736,13 @@ def engine():
     sheet = Sheet('atmospheric_engine')
     out = sheet.model('body')
     out.square(0, 0, 2, trim(16, 2, STEEL, 0), lid(16), lid(16))
-    bore = Pic(14, 14, STEEL, 5, round=False, seed=2).edge(STEEL).rect(1, 1, 13, 13, HOLE).rect(1, 1, 13, 2, 0x08080A)
-    for x, y in ((1, 1), (12, 1), (1, 12), (12, 12)):
-        bore.tone(x, y, 1, STEEL, 4)
+    rim = Pic(14, 14, STEEL, 5, round=False, seed=2).edge(STEEL)
+    seal = Pic(12, 12, LEATHER, 2, round=False, seed=4).edge(lit=1, dark=-1)
+    for x, y in ((1, 1), (10, 1), (1, 10), (10, 10)):
+        seal.tone(x, y, 1 if x + y < 12 else 0)
+    bore = rim.copy().paste(seal, 1, 1)
+    for x, y in ((2, 1), (1, 2), (11, 1), (12, 2), (1, 11), (2, 12), (12, 11), (11, 12)):
+        bore.put(x, y, rim.rows[0 if y < 7 else 13][x] if y in (1, 12) else rim.rows[y][0 if x < 7 else 13])
     drum = Pic(10, 9, IRON, 6).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
     cut = Pic(2, 9, IRON, 4, round=False).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
     for x in (1, 5, 8):
