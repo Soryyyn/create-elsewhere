@@ -31,13 +31,17 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Rope              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Mooring Iron, Void Dome; lungs at -128 bring -3 atm: Pelagite shards | going below -64, Pelagite Rope                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring -6 atm: Umbrite shards                         | Umbrite Rope                                                           |
 | 4 Event Horizon  | -320 to -512              | the Umbrite Rope                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring -10 atm: Hadalite shards                 | the Decompressor, 10240 SU engines |
-| 5 Unstable       | anywhere                  | -10 atm brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning, Block of Unstable Matter |
+| 5 Unstable       | anywhere                  | -10 atm brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Mooring Iron,
   a shaft) comes from above -64, where the void is not lethal yet.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
+- **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
+  the line, and an Umbrite Rope along it holds it down to the bottom. One valve at the bottom keeps ten engines at full strength. The
+  valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Hadalite Shards, 8 Driftsilver Ingots and a
+  Void Lung. The rope is 4 shards and a Lead, and the line to the bottom about 510 pieces.
 
 ## The Decompressor
 

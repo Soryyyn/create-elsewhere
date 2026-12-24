@@ -1,7 +1,14 @@
 {
-  "variants": {
-    "": {
-      "model": "create_elsewhere:block/cloning_chamber"
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_elsewhere:block/cloning_chamber/frame"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_elsewhere:block/cloning_chamber_glass/panes"
+      }
     }
-  }
+  ]
 }

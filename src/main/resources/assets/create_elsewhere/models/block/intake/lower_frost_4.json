@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/intake/lower",
+  "textures": {
+    "all": "create_elsewhere:block/intake_frost_4"
+  }
+}

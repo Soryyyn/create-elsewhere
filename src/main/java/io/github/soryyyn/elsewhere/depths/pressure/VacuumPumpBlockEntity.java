@@ -10,6 +10,7 @@ import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -102,30 +103,23 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         perMinute = Math.max(evened, all / steps.length);
         int frost = getBlockState().getValue(Frost.LEVEL), next = Frost.next(frost, perMinute);
         if (perMinute > 0 || frost > 0) {
-            tell(back, false);
-            tell(front, true);
+            tell(level, back, worldPosition, perMinute, false);
+            tell(level, front, worldPosition, perMinute, true);
         }
         if (next != frost)
             level.setBlock(worldPosition, getBlockState().setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);
     }
 
-    private void tell(LineRun run, boolean into) {
+    /** Tells the lines of a run what the pump or regulator there moves. */
+    static void tell(Level level, LineRun run, BlockPos pump, float perMinute, boolean into) {
         for (BlockPos pipe : run.pipes())
             if (level.getBlockEntity(pipe) instanceof VacuumLineBlockEntity line)
-                line.flow(worldPosition, perMinute, into);
-    }
-
-    private List<PressureHolder> holders(LineRun run) {
-        List<PressureHolder> holders = new ArrayList<>();
-        for (BlockPos place : run.holders())
-            if (PressureHolder.at(level, place) instanceof PressureHolder holder && !holders.contains(holder))
-                holders.add(holder);
-        return holders;
+                line.flow(pump, perMinute, into);
     }
 
     /** Moves up to most from its back to its front, never more than both can, and says how much. */
     private float move(float most) {
-        List<PressureHolder> from = holders(back), to = holders(front);
+        List<PressureHolder> from = back.vessels(level), to = front.vessels(level);
         to.removeAll(from);
         List<Side> gives = new ArrayList<>(), takes = new ArrayList<>();
         TreeSet<Integer> strengths = new TreeSet<>(held.strengths());
@@ -138,6 +132,8 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         for (BlockPos place : front.pumps())
             if (level.isLoaded(place) && level.getBlockEntity(place) instanceof VacuumPumpBlockEntity next)
                 takes.add(next::takeOn);
+            else if (level.isLoaded(place) && level.getBlockEntity(place) instanceof VacuumRegulatorBlockEntity next)
+                takes.add(next.inlet()::fill);
         float left = most;
         for (int strength : strengths)
             if (left > 0)
@@ -164,7 +160,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     }
 
     /** Moves so much, the same through each side that can, and what one cannot through the others. Says how much it moved. */
-    private static float share(List<Side> sides, int strength, float amount) {
+    static float share(List<Side> sides, int strength, float amount) {
         List<Side> open = new ArrayList<>(sides);
         float left = amount;
         while (left > 0 && !open.isEmpty()) {
@@ -195,7 +191,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     }
 
     /** Fills or drains something by up to so much of that strength, and says how much. */
-    private interface Side {
+    interface Side {
         float move(int strength, float most, boolean simulate);
     }
 }

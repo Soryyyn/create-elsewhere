@@ -33,13 +33,15 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the shaft behind a Void Dome and the gyroscope in it. Its two rings lie flat in the dish until the bubble opens. Then they
- * rise with the star between them, and each leans over its own way.
+ * Draws the shaft behind a Void Dome and the gyroscope on it. Its two rings and its star lie low in the casing until the bubble opens.
+ * Then they rise, and each ring leans over its own way.
  */
 public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity, VoidDomeRenderer.State> {
     private static final PartialModel STAR = model("star"), OUTER = model("outer"), INNER = model("inner");
-    /** How far the rings lie under the middle of the block, and float over it once the bubble is open. */
-    private static final float LYING = 3.5f / 16;
+    /** How far over the middle of the block the outer ring lies while the dome stands still, and the inner ring and the star. */
+    private static final float OUTER_LYING = 1f / 16, INNER_LYING = 1.5f / 16;
+    /** How far over the middle of the block the gyroscope turns once the bubble is open. */
+    private static final float RISEN = 5f / 16;
     private static final int LIGHT = 0x8BDCF7;
     private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
 
@@ -70,7 +72,8 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
         float time = AnimationTickHolder.getRenderTime(SmartBlockEntityRenderer.extractBase(dome, state, crumbling));
         float turned = time * dome.getSpeed() * 0.3f % 360 * Mth.DEG_TO_RAD, wave = Mth.sin(time * Mth.TWO_PI / 50);
-        float open = Mth.smoothstep(dome.open(partialTick)), high = Mth.lerp(open, -LYING, LYING);
+        float open = Mth.smoothstep(dome.open(partialTick));
+        float outer = Mth.lerp(open, OUTER_LYING, RISEN), inner = Mth.lerp(open, INNER_LYING, RISEN);
         float size = Mth.lerp(open, 0.7f, 1) + open * wave * 0.06f;
         BlockState block = dome.getBlockState();
         Direction facing = block.getValue(VoidDomeBlock.FACING);
@@ -78,18 +81,18 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         state.parts.clear();
         state.parts.add(CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, block, facing.getOpposite()).light(state.lightCoords)
             .rotateCentered(turned, facing.getAxis()).extractRenderState());
-        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, high, 0).rotateCentered(turned * 0.5f, Axis.Y)
+        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, outer, 0).rotateCentered(turned * 0.5f, Axis.Y)
             .rotateCentered(open * 0.42f, Axis.X).extractRenderState());
-        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, high, 0).rotateCentered(-turned * 0.5f, Axis.Y)
+        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, inner, 0).rotateCentered(-turned * 0.5f, Axis.Y)
             .rotateCentered(open * 1.01f, Axis.Z).extractRenderState());
-        state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + high, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
+        state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + inner, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
             .rotateX(Mth.PI / 4).scale(size, size, size).translate(-0.5f, -0.5f, -0.5f).extractRenderState());
 
         state.radius = dome.getLevel() instanceof PonderLevel ? dome.radius(partialTick) : 0;
         state.time = time;
         state.glow = open > 0 ? 0.8f + wave * 0.08f : 0;
         state.colour = ARGB.color(0.4f * open, LIGHT);
-        state.middle.set(0.5f).add(facing.step().mul(high));
+        state.middle.set(0.5f).add(facing.step().mul(inner));
     }
 
     /** A part as if the dome stood up, turned to where it faces. */

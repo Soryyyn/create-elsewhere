@@ -69,33 +69,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Blocks of
-  Unstable Matter are crafted with it. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
-
-## Block of Unstable Matter
-
-A block that looks solid, and everything flies through it and keeps its speed: for lanes, launch columns and trampolines.
-
-- **Inside.** No gravity, no drag, no steering: what enters keeps its speed and direction until it is out again, and
-  what is slower than a walk (0.2 blocks a tick, `ElsewhereConfig.UNSTABLE_MATTER_BLOCK_MIN_SPEED`) is brought up to that. What
-  stands still, like a player the block is placed on, is pushed out the shortest way that nothing solid is in. Off a
-  solid block it bounces and loses no speed, so between two walls it goes to and fro for good. A sneaking player is
-  pushed out the shortest way, or holds still when walled in, to mine their way out.
-- **Reach.** Whoever's eyes are inside looks and reaches through all Unstable Matter: they break, use and hit what is behind it,
-  but can't break Unstable Matter itself. They place blocks where there is room; Unstable Matter isn't replaced. From outside it breaks as
-  any block.
-- **What changes the speed.** Whatever acts from outside, for good: fans, hits, explosions.
-- **Falls** start anew: through any Unstable Matter no fall hurts, and a pit of it on the ground throws you back up.
-- **Who.** Players, mobs, items, packages, projectiles, TNT, falling blocks, boats, and minecarts off their rails. What a
-  Weighted Ejector throws is let go of its arc there. Not contraptions, minecarts on rails, fishing hooks, players who
-  fly in creative, spectators, or riders: they go with what they ride.
-- **Looks.** Opaque, but light goes through and it darkens no corners; touching blocks have no faces between them. From
-  inside one sees out, in the dark, up to 48 blocks far and no sky (`UnstableMatterView`), and specks hang still (`unstable_matter_mote`).
-- **Handling.** Breaks fast with anything. Mobs walk neither through nor over it, liquids don't flow into it, nothing
-  can be attached to it, pistons and contraptions move it. On a moving contraption it does nothing.
-- **How.** `UnstableMatterDrift` wraps the tick of every entity where it is simulated, for players on their own client. Their
-  moves are replaced by the speed they hold, and what changes it between two ticks counts.
-- Pressed in a basin, without heat: 4 Stabilized Matter and a magma cream give 4.
+  200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
 
 ## The void
 
@@ -146,7 +120,8 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   once turned, bucket by bucket.
 - **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
   Shallows, Dark Driftstone with its pores squashed flat in the Lightless, and **Tidestone** with its pores pulled long in
-  the Event Horizon.
+  the Event Horizon. Each makes bricks as stone does: 4 give 4, or one at a time in a stonecutter. Tidestone Bricks stand
+  upright, as the pores of their stone run.
 - **The Event Horizon.** Rocks of Tidestone that come apart downwards, all bent the same way, and Hadalite grows out of
   some of them. In about two of three cells of 176 blocks float **ruins** (`Ruins`): a tower, the bridge that led to its
   door, a gate at the bridge's other end and a hall beside them. They broke apart and drifted, but all still face the
@@ -172,8 +147,6 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   the bearing always stays, and so do blocks that come from the void and its machines (`#create_elsewhere:withstands_pressure`).
 - **Abyssal Glue** holds the rest. It glues like Super Glue and shows in violet. A Spout makes it from Super Glue and 250 mB of
   Unstable Matter. It is Create's glue with a mark on it (`AbyssalGlue`), and a contraption remembers which blocks were in it.
-- **Swing** (`Swing`). What hangs on a Rope Pulley under the End swings and tips, further on a longer rope and much further in a
-  Pressure Wind, up to about 4 blocks. It carries along who stands on it. It hangs straight near the pulley and wherever it is put down.
 - **Nothing lives there** for now. The jellyfish, rays, shoals and the False Light are archived on the branch `archive/creatures`.
 
 ## The weather of the End
@@ -198,8 +171,8 @@ something of its own in the open air, on the islands and down in the void alike.
   ground, and about once a minute one is meant for a player (`Comet`): it whistles, deeper and louder the closer it is, and
   for the last 3 seconds it no longer follows them. Who stays loses about half the hearts and is thrown. It
   breaks no blocks, and every roof holds, but the view shakes and dust falls from the ceiling (`Impacts`).
-  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment and make what hangs there
-  swing. Some hit it: that hurts who is on it and breaks nothing.
+  Nothing of it stays. Down in the void comets tear past close by, light up the dark for a moment. Some hit what hangs
+  there: that hurts who is on it and breaks nothing.
 - **Pressure Wind.** One can walk in it, until a gust comes, 11 to 21 seconds after the one before, at no steady beat, and now
   and then one stays away for half a minute. Gusts move over the land at 12 blocks a second
   (`EndWeather.front`), and a low line of dust comes closer with them. Over 5 seconds a dark haze closes in, to 55 blocks
@@ -211,7 +184,7 @@ something of its own in the open air, on the islands and down in the void alike.
   thrown the same way, all but bosses, and one that walks into the wind is carried back; those that fly
   are carried along. It does nothing to
   items and builds on the islands. Gusts tilt and shake the view (as much as the Damage Tilt setting
-  allows). Gondolas swing far, and contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
+  allows). Contraptions in the void break sooner. Chips of end stone and petals of chorus tumble
   past with the wind, a few in the calm and many in a gust (`ChipParticle`). Down in the void grit flies past instead,
   and the mist flows along with the wind, a block a tick in a gust (`VoidMist.blow`).
 - **Black Frost.** The stars go dim, and curtains of northern lights in cyan and white hang over the sky and wave slowly
@@ -280,9 +253,28 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
-  pressure.
+  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a crystal rope.
+- **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
+  - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
+    of it the void empties again, as fast as it does a lung there: 20 atm a minute at the bottom, which is what ten Atmospheric
+    Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
+    holds nothing. Mined or moved to another depth, it starts from nothing.
+  - **Crystal rope along the line** (`LineRope`). Used on a line, by hand or by a Deployer, a crystal rope is tied to that piece and runs along the
+    whole line, also along what is added to it later, as deep as it lets a Rope Pulley down: Littorite to y -128, Pelagite to -320,
+    Umbrite to -512. The ropes look down the line once a second. A longer one takes the place of a shorter one, which
+    comes back. A wrench anywhere on the line takes it off. Mined where it is tied, it drops, and a line that is cut keeps it on that side.
+  - **Without a rope** (`Stretch`). A rope holds every piece it reaches. A machine or an open end holds the piece at it, and so does the edge
+    of the void at y 0. Where two held pieces are more than 16 apart, the one furthest from them creaks and shakes for 20 seconds, harder and
+    harder (`VacuumLineRenderer`), and then caves in and is gone. What is left hangs on, and caves in further only where it is still too long.
+    So a line up to 16 long needs no rope.
+  - **Reach.** A line carries pressure through 64 pieces. Those with a rope round them don't count, at home too, so a string to the bottom works.
+    A line that hangs straight down is in one chunk, and nothing about it loads chunks.
+  - **Building it.** Tie the rope to the top of the line. A Deployer on a Rope Pulley's gondola lays the line as it goes down and the rope follows. A
+    Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
+  - The rope winds round the hose and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
+    turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes: a lung's -10 atm a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's -10 atm a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
   source of each part of its pressure pulled, in tenths of an atm (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from -9.5 atm on, where the gauge shows -10. A part only goes where it still pulls harder than what is
@@ -308,9 +300,22 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
-- The three are Create's industrial iron and withstand the void's pressure.
-  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets.
-- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung and the receiver swing
+- **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
+  its front, the end with the steel plate. The player sets it from 0 to -10 with Create's value box, on the wheel or on a gauge, as on the
+  Rotation Speed Controller, in whole atm, since everything that runs on pressure goes by whole atm. New, it is at -10 and lets all through.
+  Set stronger, it lets its back pull on its front until that is there; never harder than what comes in, and nothing runs back when that gets
+  weaker. Set weaker, **it lets air into its front: that suction is lost**, also a tank's, so tanks belong at its back. Both go at 40 atm a
+  minute, as much as a pump at 256 RPM moves. It holds a fifth of a lung at its front, so a line with no holder on it has an atm too, and
+  goes from 0 to -10 in 3 seconds. Without a pump it only evens out, so what is at its back gives until both pull alike; a pump at
+  its front takes the rest. A pump can also pump straight into its back. A tank that runs empty at its back changes nothing at its front until it pulls
+  less than is set. Redstone does nothing, as with the Speed Controller. On a line that goes up or down its wheel is on a side; a wrench
+  turns it round. Goggles show the atm that go out, and in gold what comes in when that is too weak for what it is set to. It is a
+  full block of industrial iron with a red handwheel on top, which turns once round from 0 to -10, and on both sides a gauge of what goes out, with a black
+  mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
+- The four are Create's industrial iron and withstand the void's pressure.
+  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
+  compass and iron sheets.
+- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver and the regulator swing
   after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, receivers and Decompressors creak now
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
@@ -318,9 +323,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
   from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
-  End a rope changes nothing. Made of 4 shards round a Lead.
+  End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron.
+  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
+  round it, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
@@ -356,15 +363,35 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
+- **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
+  an inventory, or the air when nothing is there. It runs on suction alone, from a line or a receiver at its sides, and works anywhere.
+  - **How hard it pulls decides what moves** (`Weight`): from -1 atm items and experience (which comes out as Nuggets of Experience, 3 points
+    each), from -4 leaves that grew, packages and small animals, from -6 monsters and big animals, from -8 players, golems, minecarts, boats,
+    sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest. Placed leaves, armor stands, bosses, sitting pets,
+    and what is on a lead or on a contraption stay.
+  - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
+  - **It pulls round corners and up shafts** (`Draught`). The search goes from the mouth through all open blocks and spends the pull on the way: a
+    step in a passage as wide as the mouth costs little, one in the open a lot. At -10 atm it reaches 100 blocks down a passage and 12 in the
+    open. Crushing Wheels let the air through. It looks again every 1.5 seconds, 500 blocks a tick, 6000 at most, and never loads a chunk.
+  - **Side by side they are one mouth** when they face the same way, up to 81 blocks. The first (its lowest north-west block) holds the pressure for all and does
+    the work, each passes on what comes in at it. A mined one takes its share with it, which is lost.
+  - Size 0.25 a block. While something moves, each block uses up a lung's 1 atm a minute, at every strength; with nothing to draw, nothing.
+  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
+    falls, sand and leaves as blocks again.
+  - Two flaps click open a step for each atm, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
+    gauge: the flaps show it, goggles give the number and the heaviest it draws in. It frosts over a layer for each weight. Specks of
+    dust drift the way the air goes, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
+  - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
 - Goggles show the condenser's and the chamber's atm, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the atm its crystal needs too. Goggles on the Decompressor show its atm, and in gold what stops it: no Basin, or
   not -10 atm.
-- The looks of all eight come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
+- The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 
 ## Void Dome
 
-A block with a gyroscope in it, driven by a shaft at its back, that keeps the void out of a bubble of whole blocks. In there
-nothing comes to harm from the void, and nothing dropped is lost.
+A waist-high casing of the pressure machines' iron and steel with a well in its top, and a gyroscope that sleeps on it and rises
+while a shaft at its back drives it. It keeps the void out of a bubble of whole blocks. In there nothing comes to harm from the
+void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
@@ -403,21 +430,20 @@ of the tab.
 - Blockbench projects of the blocks, with their textures, are in `models/` (see its README).
 - Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders
   drained from it by `tools/syringe_textures.py`, which keeps repainted ones. `SyringeFill` picks one by its samples.
-- Cloning Chamber: `models/block/cloning_chamber.json` and its one texture, `textures/block/cloning_chamber.png`
-  (64x64), from `models/blocks/cloning_chamber/`. A dark frame with glass on the sides and underneath, and the opening of
-  a pipe on top. The game draws the Unstable Matter in it, 12 px wide, from y 15 down to 1. Unstable Matter
-  copies: `textures/entity/unstable_copy.png`, a 6x6 tile repeated over a texture the size of each mob's own, so an Unstable Matter
-  pixel is a pixel of the mob (dark, nearly opaque). A placeholder from
-  `tools/cloning_textures.py`, which keeps a repainted one. Unstable Matter: `textures/block/unstable_matter_still.png`
+- Cloning Chamber: `models/block/cloning_chamber/frame.json` and `cloning_chamber_glass/panes.json`, each with one
+  texture, from `cloning` in `tools/pressure_models.py` (keeps repainted ones). A full block in the pressure machines' iron:
+  a plate below, one above with the copper opening for a pipe, four posts, and glass between them. The game draws the
+  Unstable Matter in it, 13.5 px wide, from y 13 down to 3.
+- Unstable Matter copies: `textures/entity/unstable_copy.png`, a 6x6 tile repeated over a texture the size of each mob's
+  own, so an Unstable Matter pixel is a pixel of the mob (dark, nearly opaque). A placeholder from
+  `tools/cloning_textures.py`, which keeps a repainted one.
+- Unstable Matter: `textures/block/unstable_matter_still.png`
   (38 frames of 16x16) and `unstable_matter_flow.png` (32 frames of 32x32), 6 ticks a frame and interpolated, each with variants
   `_1.png` to `_7.png` that differ only in their specks. Neighbouring blocks in the world show different ones
   (`UnstableMatterFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/unstable_matter.gpl`, written by `tools/unstable_matter_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_unstable_matter.png`, vanilla's lava bucket with Unstable Matter in it, by the same tool. Stabilized Matter:
   `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool.
-- Block of Unstable Matter: `textures/block/unstable_matter_block.png`, 40 frames of 16x16, 6 ticks a frame and interpolated. A placeholder
-  from `tools/unstable_matter_textures.py` (keeps a repainted one): a still frame of the fluid, darker, with specks that come and go
-  like stars. The blockstate turns it 8 ways at random. The specks inside use the `unstable_matter_pull` sprites.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banner: `textures/gui/creative_banner_unstable_matter.png`, in the Unstable Matter palette, 162x18 (the width of the 9 item
@@ -425,10 +451,11 @@ of the tab.
   banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
   drawn over it by `CreativeBanner`, in Unstable Matter's violet, lit pink from above (`create_elsewhere.creative_banner.unstable_matter` in
   `en_us.json`).
-- The void: the blocks in `textures/block/` from `tools/void_textures.py` (stones, moss, tree, lamp and crystals drawn
-  by hand as letters in `tools/void_drawings.py`, the rest vanilla's textures in `palettes/void.gpl`; `*_glow` and
-  `*_berries` are the parts that shine on their own), their models and other JSON from `tools/void_data.py`. The texture
-  tools keep repainted ones.
+- The void: its blocks and items come from `tools/void_textures.py`, drawn by hand as letters in `tools/void_drawings.py`, in
+  the colours of `palettes/void.gpl`. `*_glow` and `*_berries` are the parts that shine on their own, and `<crystal>_cluster_2`
+  is the second of a cluster's two crossed planes. Blocks of crystal have closer shades than the clusters, because a wall of them
+  gets loud. The metal follows the pressure machines. Models and other JSON come from `tools/void_data.py`. The texture tools
+  keep repainted ones.
 - `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
 
 ## Development

@@ -13,7 +13,8 @@ import java.util.Set;
 
 /**
  * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
- * is pumped into it. It never goes through a pump, nor into chunks that are not loaded.
+ * is pumped into it. It never goes through a pump, nor into chunks that are not loaded. It ends after {@link #PIPES} pipes, but those
+ * with a crystal rope round them ({@link LineRope}) don't count.
  */
 public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
     public static final int PIPES = 64;
@@ -32,14 +33,24 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
-    /** Whether that is a pump whose back one meets going that way. */
+    /** Whether that is a pump whose back one meets going that way, or a regulator, which takes on what is pumped into it as a pump does. */
     private static boolean isBack(BlockState state, Direction going) {
-        return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going;
+        return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going
+            || state.getBlock() instanceof VacuumRegulatorBlock && state.getValue(VacuumRegulatorBlock.FACING) == going;
     }
 
     /** The run a pipe is part of. */
     public static LineRun of(Level level, BlockPos pipe) {
         return walk(level, pipe, new HashSet<>(List.of(pipe)));
+    }
+
+    /** The holders it joins, each once however many blocks of it the run meets. */
+    List<PressureHolder> vessels(Level level) {
+        List<PressureHolder> vessels = new ArrayList<>();
+        for (BlockPos place : holders)
+            if (PressureHolder.at(level, place) instanceof PressureHolder holder && !vessels.contains(holder))
+                vessels.add(holder);
+        return vessels;
     }
 
     /** How hard what it joins pulls, in atm, as if it were one vessel. */
@@ -54,13 +65,21 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return PressureHolder.atm(pressure, size);
     }
 
+    /** How far down it goes. */
+    public int lowest() {
+        return pipes.stream().mapToInt(BlockPos::getY).min().orElse(0);
+    }
+
     private static LineRun walk(Level level, BlockPos first, Set<BlockPos> seen) {
         List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>(), pumps = new ArrayList<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(first));
-        while (!next.isEmpty() && pipes.size() < PIPES) {
+        int counted = 0;
+        while (!next.isEmpty() && counted < PIPES && pipes.size() < VacuumLineBlock.MOST) {
             BlockPos pipe = next.poll();
             pipes.add(pipe);
             BlockState state = level.getBlockState(pipe);
+            if (VacuumLineBlock.rope(state) == LineRope.NONE)
+                counted++;
             for (Direction out : Direction.values()) {
                 BlockPos there = pipe.relative(out);
                 if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || seen.contains(there))

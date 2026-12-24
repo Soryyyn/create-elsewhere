@@ -329,8 +329,9 @@ public class CloningClientGameTest implements FabricClientGameTest {
                     new AABB(9.5, Y1, 2.5, 9.5, Y1, 2.5).inflate(3));
                 return small.size() >= 2 && small.stream().allMatch(Cloning::isCopy);
             }), "a copied slime splits into copies");
-            server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class,
-                new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5)).forEach(CloningClientGameTest::killWithLooting));
+            // not the chamber's cows, which wander: one that came this far would leave matter here too
+            server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class, new AABB(9.5, Y1, 0, 9.5, Y1, 0).inflate(5),
+                mob -> mob instanceof Slime || mob.is(EntityTypes.DROWNED)).forEach(CloningClientGameTest::killWithLooting));
             context.waitTicks(30);
             check(server.computeOnServer(s -> stabilized(s, new Vec3(9.5, Y1, 2.5))) == 1,
                 "a slime and all it splits into leave 1 Stabilized Matter: "

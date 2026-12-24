@@ -32,6 +32,9 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -63,6 +66,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamerule advance_time false", "gamerule spawn_mobs false", "gamemode spectator @a"))
                 server.runCommand(command);
+            bricks(server);
             look(context, server);
         } finally {
             context.runOnClient(mc -> {
@@ -73,6 +77,26 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         }
         if (!failures.isEmpty())
             throw new AssertionError("Depths test failed: " + failures);
+    }
+
+    private void bricks(TestServerContext server) {
+        for (Block[] pair : new Block[][] {{DepthsBlocks.DRIFTSTONE, DepthsBlocks.DRIFTSTONE_BRICKS},
+            {DepthsBlocks.DARK_DRIFTSTONE, DepthsBlocks.DARK_DRIFTSTONE_BRICKS}, {DepthsBlocks.TIDESTONE, DepthsBlocks.TIDESTONE_BRICKS}}) {
+            // Arrange
+            ItemStack stone = new ItemStack(pair[0]);
+            CraftingInput square = CraftingInput.of(2, 2, List.of(stone, stone, stone, stone));
+
+            // Act
+            ItemStack crafted = server.computeOnServer(s -> s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, square, s.overworld())
+                .map(recipe -> recipe.value().assemble(square)).orElse(ItemStack.EMPTY));
+            ItemStack cut = server.computeOnServer(s -> s.getRecipeManager()
+                .getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(stone), s.overworld())
+                .map(recipe -> recipe.value().assemble(new SingleRecipeInput(stone))).orElse(ItemStack.EMPTY));
+
+            // Assert
+            check(crafted.is(pair[1].asItem()) && crafted.getCount() == 4, "4 " + stone + " make 4 bricks: " + crafted);
+            check(cut.is(pair[1].asItem()) && cut.getCount() == 1, "a stonecutter makes bricks of " + stone + ": " + cut);
+        }
     }
 
     private void look(ClientGameTestContext context, TestServerContext server) {

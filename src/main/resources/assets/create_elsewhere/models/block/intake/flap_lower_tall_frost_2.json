@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/intake/flap_lower_tall",
+  "textures": {
+    "all": "create_elsewhere:block/intake_frost_2"
+  }
+}

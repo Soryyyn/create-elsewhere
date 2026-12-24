@@ -110,7 +110,7 @@ public final class Held {
         parts.clear();
     }
 
-    Held times(double factor) {
+    public Held times(double factor) {
         Held some = new Held();
         parts.forEach((strength, amount) -> some.add(strength, amount * factor));
         return some;

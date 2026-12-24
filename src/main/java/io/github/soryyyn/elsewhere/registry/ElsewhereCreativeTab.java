@@ -22,7 +22,7 @@ public final class ElsewhereCreativeTab {
     public static final List<ItemLike> UNSTABLE_MATTER = List.of(
         ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER,
         ElsewhereItems.CLONING_CHAMBER,
-        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER, ElsewhereItems.BLOCK_OF_UNSTABLE_MATTER, ElsewhereItems.ABYSSAL_GLUE);
+        ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER, ElsewhereItems.ABYSSAL_GLUE);
 
     private ElsewhereCreativeTab() {
     }

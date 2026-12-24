@@ -13,7 +13,8 @@ NAMES = {
     'driftstone': 'Driftstone', 'driftstone_bricks': 'Driftstone Bricks', 'undermoss': 'Undermoss', 'undermoss_strands': 'Undermoss Strands',
     'plumbwood_log': 'Plumbwood Log', 'plumbwood_planks': 'Plumbwood Planks', 'plumbwood_slab': 'Plumbwood Slab', 'plumbwood_fence': 'Plumbwood Fence',
     'plumbwood_leaves': 'Plumbwood Leaves', 'plumbvine': 'Plumbvine', 'plumbglobe': 'Plumbglobe',
-    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'mooring_iron': 'Mooring Iron',
+    'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'tidestone_bricks': 'Tidestone Bricks',
+    'mooring_iron': 'Mooring Iron',
     'driftsilver_ore': 'Driftsilver Ore', 'driftsilver_block': 'Block of Driftsilver', 'umbrite_block': 'Block of Umbrite',
     'umbrite_cluster': 'Umbrite Cluster', 'umbrite_lamp': 'Umbrite Lamp', 'hadalite_block': 'Block of Hadalite',
     'hadalite_cluster': 'Hadalite Cluster', 'pelagite_block': 'Block of Pelagite', 'pelagite_cluster': 'Pelagite Cluster',
@@ -84,7 +85,8 @@ SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet b
           'weather.pressure_wind.nears': 'Pressure drops', 'weather.black_frost.nears': 'Ice cracks far off', 'weather.pressure_wind.breath': 'Wind draws in',
           'weather.pressure_wind.gust': 'Gust blows'}
 # the void's own blocks hold by themselves, and its machines have to
-WITHSTANDS = ('void_dome', 'unstable_matter_block', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver')
+WITHSTANDS = ('void_dome', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_receiver', 'foot_valve',
+              'vacuum_regulator', 'intake')
 
 
 def write(path, data):
@@ -167,9 +169,21 @@ def pillar(name):
     item(name, BLOCK + name)
 
 
+def turned(name, twin, parent, textures, first, **others):
+    """A second look and half turns, as vanilla does with its stone and deepslate, so that a wall does not repeat."""
+    model(name + twin, {'parent': 'minecraft:block/' + parent, 'textures': textures})
+    mixed = [{'model': BLOCK + name + suffix, **({'y': y} if y else {})} for y in (0, 180) for suffix in ('', twin)]
+    state(name, {'variants': {first: mixed, **others}})
+
+
 def cluster(name):
-    model(name, {'ambientocclusion': False, 'textures': {'cross': BLOCK + name, 'particle': BLOCK + name},
-                 'elements': crossed('#cross', light_emission=15)})
+    # full light (15) flattens the pale crystals to white in the dark, 11 still glows and keeps their two sides apart
+    planes = crossed('#cross', light_emission=11)
+    for face in planes[1]['faces'].values():
+        face['texture'] = '#cross_2'
+    model(name, {'ambientocclusion': False,
+                 'textures': {'cross': BLOCK + name, 'cross_2': BLOCK + name + '_2', 'particle': BLOCK + name},
+                 'elements': planes})
     turned = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90},
               'west': {'x': 90, 'y': 270}}
     state(name, {'variants': {'facing=' + side: {'model': BLOCK + name, **turn} for side, turn in turned.items()}})
@@ -243,6 +257,14 @@ def shaped(name, pattern, key, category='misc', count=1):
         'key': {k: v if ':' in v else ID + ':' + v for k, v in key.items()}, 'result': {'id': ID + ':' + name, 'count': count}})
 
 
+def bricks():
+    """Made like vanilla's stone bricks, by hand or in a stonecutter."""
+    for stone in ('driftstone', 'dark_driftstone', 'tidestone'):
+        shaped(stone + '_bricks', ['##', '##'], {'#': stone}, 'building', 4)
+        write('data/%s/recipe/%s_bricks_from_%s_stonecutting.json' % (ID, stone, stone), {
+            'type': 'minecraft:stonecutting', 'ingredient': '%s:%s' % (ID, stone), 'result': {'id': '%s:%s_bricks' % (ID, stone)}})
+
+
 def wood():
     """Plumbwood is worked like oak. Create makes the Mechanical Saw's recipes itself, for any wood named like this."""
     own = {'oak_planks': 'plumbwood_planks', 'oak_slab': 'plumbwood_slab', 'oak_fence': 'plumbwood_fence'}
@@ -286,47 +308,84 @@ def chests():
 
 
 def undermoss():
-    model('undermoss', {'parent': 'minecraft:block/block', 'textures': {
-        'top': BLOCK + 'driftstone', 'side': BLOCK + 'undermoss_side', 'bottom': BLOCK + 'undermoss', 'glow': BLOCK + 'undermoss_glow',
-        'particle': BLOCK + 'undermoss'},
-        'elements': [box('#top', ('up',)), box('#side', SIDES[2:]), box('#bottom', ('down',), shade=False),
-                     box('#glow', ('down',), shade=False, light_emission=15)]})
-    state('undermoss', {'variants': {'': [{'model': BLOCK + 'undermoss', **({'y': y} if y else {})} for y in (0, 90, 180, 270)]}})
+    textures = {'top': BLOCK + 'driftstone', 'side': BLOCK + 'undermoss_side', 'bottom': BLOCK + 'undermoss', 'particle': BLOCK + 'undermoss'}
+    plain = [box('#top', ('up',)), box('#side', SIDES[2:]), box('#bottom', ('down',), shade=False)]
+    model('undermoss', {'parent': 'minecraft:block/block', 'textures': {**textures, 'glow': BLOCK + 'undermoss_glow'},
+                        'elements': plain + [box('#glow', ('down',), shade=False, light_emission=15)]})
+    model('undermoss_plain', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': plain})
+    state('undermoss', {'variants': {'': [{'model': BLOCK + name, **({'y': y} if y else {}), 'weight': weight}
+                                          for name, weight in (('undermoss', 1), ('undermoss_plain', 2)) for y in (0, 90, 180, 270)]}})
     item('undermoss', BLOCK + 'undermoss')
-    model('undermoss_strands', {'ambientocclusion': False, 'textures': {'cross': BLOCK + 'undermoss_strands', 'particle': BLOCK + 'undermoss_strands'},
-                                'elements': crossed('#cross', light_emission=8)})
-    state('undermoss_strands', {'variants': {'': {'model': BLOCK + 'undermoss_strands'}}})
+    mirrored = crossed('#cross', light_emission=8)
+    for element in mirrored:
+        for face in element['faces'].values():
+            face['uv'] = [16, 0, 0, 16]
+    for name, elements in (('undermoss_strands', crossed('#cross', light_emission=8)), ('undermoss_strands_mirrored', mirrored)):
+        model(name, {'ambientocclusion': False, 'textures': {'cross': BLOCK + 'undermoss_strands', 'particle': BLOCK + 'undermoss_strands'},
+                     'elements': elements})
+    state('undermoss_strands', {'variants': {'': [{'model': BLOCK + 'undermoss_strands'}, {'model': BLOCK + 'undermoss_strands_mirrored'}]}})
     flat_item('undermoss_strands', BLOCK + 'undermoss_strands')
 
 
+def plumbwood_leaves():
+    """One in a few has tips that shine."""
+    model('plumbwood_leaves_lit', {'parent': 'minecraft:block/block', 'textures': {
+        'all': BLOCK + 'plumbwood_leaves', 'glow': BLOCK + 'plumbwood_leaves_glow', 'particle': BLOCK + 'plumbwood_leaves'},
+        'elements': [box('#all'), box('#glow', light_emission=15)]})
+    state('plumbwood_leaves', {'variants': {'': [{'model': BLOCK + 'plumbwood_leaves', 'weight': 6},
+                                                 {'model': BLOCK + 'plumbwood_leaves_lit', 'weight': 1}]}})
+
+
 def plumbvine():
+    fruit = crossed('#berries', light_emission=15)
+    # just off the leaves' planes on both sides, or the two fight for the same pixels
+    for element, axis in zip(fruit, (2, 0)):
+        element['from'][axis] -= 0.05
+        element['to'][axis] += 0.05
     variants = {}
     for tip, part in ((True, 'plumbvine'), (False, 'plumbvine_plant')):
         for berries in (False, True):
             name = part + ('_lit' if berries else '')
             model(name, {'ambientocclusion': False,
                          'textures': {'vine': BLOCK + part, 'berries': BLOCK + part + '_berries', 'particle': BLOCK + part},
-                         'elements': crossed('#vine') + (crossed('#berries', light_emission=15) if berries else [])})
+                         'elements': crossed('#vine') + (fruit if berries else [])})
             variants['berries=%s,tip=%s' % (str(berries).lower(), str(tip).lower())] = {'model': BLOCK + name}
     state('plumbvine', {'variants': variants})
     flat_item('plumbvine', BLOCK + 'plumbvine')
 
 
 def plumbglobe():
-    def faces(size, uv, names='north south east west up down'):
-        return {side: {'uv': uv, 'texture': '#globe'} for side in names.split()}
-    round_ = [0, 0, 8, 8]
+    def part(low, high, faces, glows=True, **more):
+        return {'from': low, 'to': high, **({'shade': False, 'light_emission': 13} if glows else {}), **more,
+                'faces': {side: {'uv': uv, 'texture': texture} for sides, texture, uv in faces for side in sides.split()}}
+
+    def tier(x, z, bottom, top):
+        return part([x, bottom, z], [16 - x, top, 16 - z],
+                    (('north south', '#skin', [x, 16 - top, 16 - x, 16 - bottom]),
+                     ('east west', '#skin', [z, 16 - top, 16 - z, 16 - bottom]),
+                     ('up', '#skin', [x, z, 16 - x, 16 - z]), ('down', '#under', [x, z, 16 - x, 16 - z])))
+
+    def leaf(low, high, side, origin, axis, angle):
+        return part(low, high, ((side, '#calyx', [0, 0, 10, 6]),), glows=False,
+                    rotation={'origin': origin, 'axis': axis, 'angle': angle})
     model('plumbglobe', {
-        'ambientocclusion': False, 'textures': {'globe': BLOCK + 'plumbglobe', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
+        'parent': 'minecraft:block/block', 'ambientocclusion': False,
+        'textures': {'skin': BLOCK + 'plumbglobe', 'under': BLOCK + 'plumbglobe_bottom', 'calyx': BLOCK + 'plumbglobe_calyx',
+                     'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
-            {'from': [4, 4, 4], 'to': [12, 12, 12], 'shade': False, 'light_emission': 15, 'faces': faces(8, round_)},
-            {'from': [5, 2, 5], 'to': [11, 4, 11], 'shade': False, 'light_emission': 15, 'faces': {
-                **faces(6, [1, 6, 7, 8], 'north south east west'), **faces(6, [1, 1, 7, 7], 'down')}},
-            {'from': [5, 12, 5], 'to': [11, 13, 11], 'shade': False, 'light_emission': 15, 'faces': {
-                **faces(6, [1, 0, 7, 1], 'north south east west'), **faces(6, [1, 1, 7, 7], 'up')}},
-            *({'from': a, 'to': b, 'shade': False, 'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45},
-               'faces': {side: {'uv': [0, 0, 16, 4], 'texture': '#stalk'} for side in sides}}
-              for a, b, sides in (([0, 12, 8], [16, 16, 8], ('north', 'south')), ([8, 12, 0], [8, 16, 16], ('east', 'west'))))]})
+            # two boxes crossed, so that the corners of the fruit are cut
+            tier(5.5, 5.5, 10, 12),
+            tier(5, 4, 8, 10), tier(4, 5, 8, 10),
+            tier(4, 3, 6, 8), tier(3, 4, 6, 8),
+            tier(3, 2, 2.5, 6), tier(2, 3, 2.5, 6),
+            tier(4.5, 3, 1, 2.5), tier(3, 4.5, 1, 2.5),
+            tier(5.5, 5.5, 0, 1),
+            leaf([3, 6, 5], [13, 12, 5], 'north south', [8, 12, 5], 'x', 45),
+            leaf([3, 6, 11], [13, 12, 11], 'north south', [8, 12, 11], 'x', -45),
+            leaf([5, 6, 3], [5, 12, 13], 'east west', [5, 12, 8], 'z', -45),
+            leaf([11, 6, 3], [11, 12, 13], 'east west', [11, 12, 8], 'z', 45),
+            part([1, 12.05, 1], [15, 12.05, 15], (('up down', '#crown', [0, 0, 16, 16]),), glows=False),
+            part([7, 12, 7], [9, 16, 9], (('north south east west', '#stalk', [7, 0, 9, 4]),), glows=False)]})
     state('plumbglobe', {'variants': {'': {'model': BLOCK + 'plumbglobe'}}})
     item('plumbglobe', BLOCK + 'plumbglobe')
 
@@ -363,7 +422,10 @@ def names():
             'condition1': 'Used on a Rope Pulley',
             'behaviour1': 'Goes in, and gives back the rope that was in it. Out of the End it changes nothing.',
             'condition2': 'Without one',
-            'behaviour2': 'A Rope Pulley in the End stops at _y 0_.'}.items()})
+            'behaviour2': 'A Rope Pulley in the End stops at _y 0_.',
+            'condition3': 'Used on a Vacuum Line',
+            'behaviour3': 'Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ '
+                          'along it. A _Wrench_ takes it off.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
     lang['%s.goggles.crystal_rope' % ID] = '%s: down to y %s'
@@ -373,7 +435,7 @@ def names():
 
 
 def main():
-    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'mooring_iron', 'driftsilver_ore', 'driftsilver_block',
+    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'tidestone_bricks', 'mooring_iron', 'driftsilver_ore', 'driftsilver_block',
                  'umbrite_block', 'umbrite_lamp', 'hadalite_block', 'plumbwood_leaves', 'plumbwood_planks', 'pelagite_block',
                  'littorite_block'):
         cube(name)
@@ -381,17 +443,26 @@ def main():
                         ('littorite_block', 12)):
         glowing(name, light)
     ore('driftsilver_ore')
+    turned('driftstone', '_mirrored', 'cube_mirrored_all', {'all': BLOCK + 'driftstone'}, '')
     for name in ('dark_driftstone', 'tidestone', 'plumbwood_log'):
         pillar(name)
+    # mirrored strands meet in diamonds, so Tidestone has a second drawing instead
+    for name, twin, parent, side in (('dark_driftstone', '_mirrored', 'cube_column_mirrored', 'dark_driftstone'),
+                                     ('tidestone', '_other', 'cube_column', 'tidestone_other')):
+        lying = BLOCK + name + '_horizontal'
+        turned(name, twin, parent, {'end': BLOCK + name + '_top', 'side': BLOCK + side}, 'axis=y',
+               **{'axis=x': {'model': lying, 'x': 90, 'y': 90}, 'axis=z': {'model': lying, 'x': 90}})
     for name in ('umbrite_cluster', 'hadalite_cluster', 'pelagite_cluster', 'littorite_cluster'):
         cluster(name)
     flat_item('littorite_cluster', ID + ':item/littorite_cluster')
     undermoss()
+    plumbwood_leaves()
     plumbvine()
     plumbglobe()
     for name in NAMES:
         drops(name)
     materials()
+    bricks()
     wood()
     crystals()
     unstable_matter()

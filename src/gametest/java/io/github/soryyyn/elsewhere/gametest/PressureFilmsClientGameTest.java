@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
@@ -13,6 +14,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.LinkedHashMap;
@@ -31,11 +33,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,6 +56,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -72,6 +77,9 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("receiver", PressureFilmsClientGameTest::receiver);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
+        films.put("rig", PressureFilmsClientGameTest::rig);
+        films.put("valve", PressureFilmsClientGameTest::valve);
+        films.put("shakes", PressureFilmsClientGameTest::shakes);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -174,6 +182,75 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         fills(context, server, "receiver", TANK);
     }
 
+    /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */
+    private static void rig(ClientGameTestContext context, TestServerContext server) {
+        for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900"))
+            server.runCommand(command);
+        server.runOnServer(s -> beside(s.getLevel(Level.END), RIG.getY() - 2));
+        context.waitTicks(100);
+        server.runOnServer(s -> RigClientGameTest.gondola(s.getLevel(Level.END), RIG));
+        context.waitTicks(20);
+        server.runOnServer(s -> ((CreativeMotorBlockEntity) s.getLevel(Level.END).getBlockEntity(RIG.west())).generatedSpeed.setValue(64));
+        while (server.computeOnServer(s -> hangs(s.getLevel(Level.END))) > -38)
+            context.waitTicks(1);
+        film(context, server, "rig", 240, (level, tick) -> {
+            ServerLevel end = level.getServer().getLevel(Level.END);
+            beside(end, hangs(end) + 1);
+        });
+    }
+
+    /** A Foot Valve at the bottom of the void while the pump over it starts, runs and stops. */
+    private static void valve(ClientGameTestContext context, TestServerContext server) {
+        lit(context, server, VALVE, new Vec3(-0.9, 1.5, 3.9), new Vec3(0.5, 0.3, 0.5));
+        BlockPos top = VALVE.above(6);
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            RigClientGameTest.string(end, top, 6);
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), top, new ItemStack(DepthsItems.UMBRITE_ROPE));
+            put(end, VALVE, PressureBlocks.FOOT_VALVE);
+            RigClientGameTest.pump(end, top);
+        });
+        film(context, server, "valve", 260, (level, tick) -> {
+            if (tick == 40 || tick == 200)
+                ((CreativeMotorBlockEntity) level.getServer().getLevel(Level.END).getBlockEntity(top.west())).generatedSpeed.setValue(tick == 40 ? 256 : 0);
+        });
+    }
+
+    /** The last seconds of a line without a crystal rope, and beside it one that has one. */
+    private static void shakes(ClientGameTestContext context, TestServerContext server) {
+        BlockPos middle = WEAK.below(12);
+        lit(context, server, middle, new Vec3(1.1, 0.8, 3), new Vec3(1.3, 0.5, 0.5));
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (BlockPos top : List.of(WEAK, WEAK.east(2)))
+                RigClientGameTest.string(end, top, 25);
+            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), WEAK.east(2), new ItemStack(DepthsItems.LITTORITE_ROPE));
+        });
+        context.waitTicks(210);
+        film(context, server, "shakes", 180, (level, tick) -> {
+        });
+    }
+
+    /** Looks at a place in the void, with light on it. */
+    private static void lit(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
+        for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900", "effect give @a night_vision infinite 0 true"))
+            server.runCommand(command);
+        look(context, server, Level.END, at, eye, target);
+        context.waitTicks(80);
+        server.runOnServer(s -> {
+            for (BlockPos light : List.of(at.offset(-2, 1, 2), at.offset(3, 1, 2), at.offset(0, 3, 2)))
+                put(s.getLevel(Level.END), light, Blocks.LIGHT);
+        });
+    }
+
+    private static double hangs(ServerLevel end) {
+        return RIG.getY() - ((PulleyBlockEntity) end.getBlockEntity(RIG)).offset;
+    }
+
+    private static void beside(ServerLevel end, double y) {
+        end.getServer().getPlayerList().getPlayers().getFirst().teleportTo(end, RIG.getX() + 5.5, y, RIG.getZ() + 9.5, Set.of(), 158, 14, true);
+    }
+
     /** Two high, its crystal growing 20 times as fast as it does. */
     private static void chamber(ClientGameTestContext context, TestServerContext server) {
         look(context, server, CHAMBER, new Vec3(-0.4, 1.8, 2.5), new Vec3(0.5, 1, 0.5));
@@ -219,9 +296,13 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void look(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
+        look(context, server, Level.OVERWORLD, at, eye, target);
+    }
+
+    private static void look(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, BlockPos at, Vec3 eye, Vec3 target) {
         Vec3 to = target.subtract(eye), feet = Vec3.atLowerCornerOf(at).add(eye).subtract(0, 1.62, 0);
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
-        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(dimension), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
             true));
         context.waitTicks(20);
     }

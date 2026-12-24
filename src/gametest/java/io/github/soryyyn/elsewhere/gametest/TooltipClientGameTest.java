@@ -40,8 +40,7 @@ public class TooltipClientGameTest implements FabricClientGameTest {
             return;
         List<String> failures = new ArrayList<>();
         List<Item> pressure = Stream.concat(PressureBlocks.ITEMS.stream(), PressureMachines.ITEMS.stream()).map(ItemLike::asItem).toList();
-        List<Item> items = Stream.concat(Stream.of(ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER,
-            ElsewhereItems.BLOCK_OF_UNSTABLE_MATTER), pressure.stream()).toList();
+        List<Item> items = Stream.concat(Stream.of(ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER), pressure.stream()).toList();
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             context.waitTicks(20);
             context.runOnClient(mc -> {

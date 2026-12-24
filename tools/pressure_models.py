@@ -1,5 +1,5 @@
-"""Writes the models, textures, blockstates and item models of the pressure machines: few boxes, their detail painted
-(painted.py). Run: python3 -I tools/pressure_models.py [--force]
+"""Writes the models, textures, blockstates and item models of the pressure machines and the Cloning Chamber: few boxes,
+their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
 states: lines, pumps and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
@@ -7,7 +7,7 @@ there is kept (it may have been repainted) unless --force. Changing a box or a p
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the lung's bellows, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -15,8 +15,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+from void_textures import CRYSTALS  # noqa: E402
 
 ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
@@ -25,11 +27,12 @@ FORCE = '--force' in sys.argv
 VOID = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
 STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
+LACQUER = [0x35121F, 0x541A29, 0x752530, 0x953439, 0xB34A45, 0xCB6653, 0xDC8568]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
 FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
-MIDDLE[id(VOID)], MIDDLE[id(LEATHER)] = 2, 3
+MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
 SIDES = ('north', 'east', 'south', 'west')
 
@@ -75,6 +78,8 @@ class Sheet:
             for side, face in element['faces'].items():
                 (x, y), (w, h) = self.spots[face['pic']], face['size']
                 faces[side] = {'uv': [round(v, 4) for v in (x * k, y * k, (x + w) * k, (y + h) * k)], 'texture': '#all'}
+                if face.get('turned'):
+                    faces[side]['rotation'] = face['turned']
                 low, high = element['from'], element['to']
                 flush = {'down': low[1] == 0, 'up': high[1] == 16, 'north': low[2] == 0, 'south': high[2] == 16, 'west': low[0] == 0, 'east': high[0] == 16}
                 if model.culled and flush[side] and 'rotation' not in element:
@@ -160,7 +165,8 @@ def matter(w, h, frame=0, frames=8, streaks=2):
 
 def rime(level, *bare):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
-    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
+    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges. None on a dial, which must stay
+    readable."""
     shows, on_bare, lies = FROST[level]
 
     def patch(x, y):
@@ -170,6 +176,8 @@ def rime(level, *bare):
         return low * (1 - v) + (noise(i, j + 1, 31) * (1 - u) + noise(i + 1, j + 1, 31) * u) * v
 
     def frosted(pic, _frame):
+        if pic.rows == dial(12).rows:
+            return pic
         out, dusted = pic.copy(), any(pic.rows == other.rows for other in bare)
         shades = [sum(px[:3]) for row in pic.rows for px in row if px[3]]
         low, high = min(shades, default=0), max(shades, default=1)
@@ -329,6 +337,9 @@ def lung():
     item('void_lung', 'void_lung/item')
 
 
+ROPES = ('littorite', 'pelagite', 'umbrite')
+
+
 def blend(ramp, value):
     """A shade between two of a ramp, so that heat swells and never jumps."""
     value = max(0, min(len(ramp) - 1.001, value))
@@ -421,6 +432,34 @@ def chamber():
             parts.append({'when': when, 'apply': {'model': f'{ID}:block/crystallization_chamber/{name}'}})
     write('blockstates/crystallization_chamber.json', {'multipart': parts})
     item('crystallization_chamber', 'crystallization_chamber/single', 'crystallization_chamber_glass/single')
+
+
+OPENING = ('5677887765 6322222236 720....027 72......28 82......28 82......28 72......28 720....027 6322222236 5677887765')
+"""The copper opening for a pipe on top of a Cloning Chamber: shades of COPPER round a dark hole."""
+
+
+def cloning():
+    """A full block: an iron plate below and one above with the opening for a pipe, four posts, and glass between them."""
+    frame, panes = Sheet('cloning_chamber'), Sheet('cloning_chamber_glass')
+    top = lid(16, panel=0)
+    for y, row in enumerate(OPENING.split()):
+        for x, key in enumerate(row):
+            top.put(3 + x, 3 + y, 0x3D161E if key == '.' else COPPER[int(key)])
+    iron = frame.model('frame')
+    iron.culled = True
+    iron.square(0, 0, 3, trim(16, 3), lid(16, panel=0), lid(16)).square(0, 13, 16, trim(16, 3), top, lid(16, panel=0))
+    post = Pic(2, 10, IRON, 6, round=False)
+    for y in range(10):
+        post.tone(0, y, 2).tone(1, y, -2)
+    for x in (0, 14):
+        for z in (0, 14):
+            iron.box((x, 3, z), (x + 2, 13, z + 2), post)
+    panes.model('panes').planes(1, 3, 13, glass(14, 10))
+    frame.write()
+    panes.write()
+    names = ('cloning_chamber/frame', 'cloning_chamber_glass/panes')
+    write('blockstates/cloning_chamber.json', {'multipart': [{'apply': {'model': f'{ID}:block/{name}'}} for name in names]})
+    item('cloning_chamber', *names)
 
 
 SHAPES = {'single': 'nesw', 'north_west': 'nw', 'north': 'n', 'north_east': 'ne', 'east': 'e', 'south_east': 'se',
@@ -582,8 +621,88 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
+    for name in ROPES:
+        for half, sides in (('upper', ('up', 'north', 'east')), ('lower', ('down', 'south', 'west'))):
+            for side, along in zip(sides, ('up', 'north', 'east')):
+                parts.append({'when': {'AND': [{side: 'true'}, {'rope': name}]},
+                              'apply': {'model': f'{ID}:block/{name}_rope/{half}', **UPRIGHT[along]}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
+
+
+def ropes():
+    """A crystal rope that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
+    for name in ROPES:
+        sheet = Sheet(f'{name}_rope')
+        for half, bottom in (('upper', 8), ('lower', 0)):
+            sides = {}
+            for quarter, side in enumerate(('north', 'west', 'south', 'east')):
+                sides[side] = Pic(7, 8)
+                for x in range(7):
+                    for i, shade in enumerate((5, 3, 1)):
+                        y = ((quarter * 7 + x) * 16 // 28 + i) % 16 - 8 + bottom
+                        if 0 <= y < 8:
+                            sides[side].put(x, y, tuple(CRYSTALS[name][shade]))
+            sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
+        sheet.write()
+        for half in ('upper', 'lower'):
+            path = f'models/block/{name}_rope/{half}.json'
+            drawn = json.load(open(os.path.join(ASSETS, path)))
+            for element in drawn['elements']:
+                element['light_emission'] = 8
+            write(path, drawn)
+
+
+MATTER = (
+    '87776665 73332232 7p322123 6pp32222 623p2132 62222332 52123b22 42322211',
+    '87766655 72233222 72322g32 6322gg22 62123222 63222312 52332122 42221321',
+    '77766665 72322332 6221232o 63232oo2 6222o132 62312222 5b233212 42122221',
+    '88887776 83333232 83p32333 7333pp32 73232332 7g333233 73323332 62333332')
+"""The sides and the top of a cube of Stabilized Matter: a shade of violet each, or one of the four streaks of colour."""
+
+
+def drawn(rows):
+    out = Pic(8, 8)
+    for y, row in enumerate(rows.split()):
+        for x, key in enumerate(row):
+            out.put(x, y, STREAK['pgbo'.index(key)] if key in 'pgbo' else VOID[int(key)])
+    return out
+
+
+def foot_valve():
+    """A cube of Stabilized Matter in a steel cage as big as the block, open all round and below, under the plate that the
+    line ends in."""
+    sheet = Sheet('foot_valve')
+    out = sheet.model('body')
+    out.culled = True
+    head = lid(16, STEEL, panel=0).paste(mouth(10, 4, STEEL), 3, 3)
+    out.square(0, 13, 16, trim(16, 3, STEEL, bolts=5), head, lid(16, STEEL, panel=2))
+    post, rail = Pic(2, 11, STEEL, 4, round=False), trim(16, 2, STEEL)
+    for y in range(11):
+        post.tone(0, y, 2).tone(1, y, -1)
+    for x in (0, 14):
+        out.box((x, 0, 0), (x + 2, 2, 16), rail, rail.turned(), rail.turned(), north=rail.copy(0, 0, 2, 2), south=rail.copy(0, 0, 2, 2))
+        out.box((2, 0, x), (14, 2, x + 2), None, rail.copy(2, 0, 12, 2), rail.copy(2, 0, 12, 2), north=rail.copy(2, 0, 12, 2), south=rail.copy(2, 0, 12, 2))
+        for z in (0, 14):
+            out.box((x, 2, z), (x + 2, 13, z + 2), post)
+    bars, grate = Pic(12, 11), Pic(12, 12)
+    for x in (2, 3, 8, 9):
+        for y in range(11):
+            bars.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+        for y in range(12):
+            grate.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4).tone(y, x, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+    for x in range(12):
+        bars.tone(x, 5, 2, STEEL, 4).tone(x, 6, -1, STEEL, 4)
+    cage = Model()
+    cage.pictures = out.pictures
+    cage.box((2, 2, 1), (14, 13, 1), north=bars, south=bars.mirrored())
+    out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
+    out.box((2, 1, 2), (14, 1, 14), None, grate, grate)
+    one, two, three, top = (drawn(rows) for rows in MATTER)
+    sheet.model('core').box((4, 3.5, 4), (12, 11.5, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
+    sheet.write()
+    variants('foot_valve', {'': ('body', {})})
+    item('foot_valve', 'foot_valve/body', 'foot_valve/core')
 
 
 def engine():
@@ -658,6 +777,240 @@ def decompressor():
     item('decompressor', 'decompressor/body', 'decompressor/hood')
 
 
+def upside_down(pic):
+    out = pic.copy()
+    out.rows = out.rows[::-1]
+    return out
+
+
+def laid(model, way, low, high, out=None, into=None, wheel=None, base=None, side=None, dials=None):
+    """A box of the regulator, given as it lies: its output to the north and its wheel on top. Also as it stands, output up
+    ("rising") or down ("sinking") and its wheel to the north. Dials stay upright however it is turned."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    if way == 'lying':
+        return model.box(low, high, None, wheel, base, north=out, south=into, east=dials or side, west=dials or side)
+    ends = (into, out) if way == 'rising' else (out, into)
+    a, b = (16 - z1, 16 - z0) if way == 'rising' else (z0, z1)
+    side = dials or side and side.turned()
+    return model.box((x0, a, 16 - y1), (x1, b, 16 - y0), None, ends[1], ends[0] and upside_down(ends[0]), north=wheel, south=base, east=side, west=side)
+
+
+def handwheel(out):
+    """A lacquered wheel on a steel hub, two pixels thick, on top of the block."""
+    rim, edge = Pic(7, 2, LACQUER, 4, round=False), Pic(7, 2, LACQUER, 3, round=False)
+    for x in range(7):
+        rim.tone(x, 1, -1)
+        edge.tone(x, 0, 1).tone(x, 1, -2)
+    for i in range(8):
+        hair = 0.01 * (i % 2)
+        out.box((4.7, 14 + hair, 0), (11.3, 16 - hair, 2), edge, rim, rim, turn=45 * i if i < 5 else 45 * i - 360)
+    spoke, flank = Pic(12, 2, LACQUER, 4, round=False), Pic(12, 1, LACQUER, 2, round=False)
+    for x in range(12):
+        spoke.tone(x, 1, -2)
+    for turn in (0, 90):
+        out.box((2, 14.5 + turn / 9000, 7), (14, 15.5 - turn / 9000, 9), flank, spoke, spoke, turn=turn)
+    nut = lid(4, STEEL, bolts=False).rect(1, 1, 3, 3, STEEL[2])
+    return out.square(6, 14.02, 15.98, trim(4, 2, STEEL), nut, nut)
+
+
+DIAL_AT = 6.5
+"""How high the middle of the regulator's gauges is as it lies, as VacuumRegulatorRenderer has it."""
+
+
+def regulator():
+    """An iron housing in the line with a steel plate at its output, a big gauge on both sides and a handwheel on top."""
+    sheet = Sheet('vacuum_regulator')
+    side = Pic(14, 13, IRON, 5, round=False, seed=4).edge()
+    for x in (1, 12):
+        for y in (2, 6, 10):
+            side.bolt(x, y, STEEL)
+    top, base = Pic(14, 14, IRON, 5, round=False, seed=7).edge(), Pic(14, 14, IRON, 4, round=False, seed=8).edge().inset(2).corners(1)
+    end = Pic(14, 13, IRON, 5, round=False, seed=9).edge().corners(1).paste(mouth(8, 4, STEEL), 3, 1)
+    plate = Pic(16, 14, STEEL, 4, round=False, seed=10).edge(STEEL).corners(1, STEEL).paste(mouth(8, 4, IRON), 4, 2)
+    behind = Pic(16, 14, STEEL, 3, round=False, seed=10).edge(STEEL)
+    face, over, rim = dial(12), Pic(16, 12, STEEL, 3, round=False), Pic(16, 12, STEEL, 5, round=False)
+    low, high = DIAL_AT - 6 + 0.02, DIAL_AT + 6 - 0.02
+    for way in ('lying', 'rising', 'sinking'):
+        out = sheet.model(way)
+        laid(out, way, (1, 0, 2), (15, 13, 16), None, end, top, base, side)
+        laid(out, way, (0, 0, 0), (16, 14, 2), plate, behind, trim(16, 2, STEEL), trim(16, 2, STEEL), trim(2, 14, STEEL))
+        laid(out, way, (0, low, 2 + 0.02), (16, high, 14 - 0.02), over, over, rim, rim, None, face)
+        laid(out, way, (6.5, 13, 6.5), (9.5, 14, 9.5), *[Pic(3, 1, STEEL, 3, round=False)] * 2, None, None, Pic(3, 1, STEEL, 3, round=False))
+    handwheel(sheet.model('wheel'))
+    mark = Pic(2, 2).rect(0, 0, 2, 2, SOOT)
+    sheet.model('mark').box((7, 12, -0.03), (9, 14, -0.03), north=mark)
+    rest = sheet.model('rest')
+    pic, at, to = hand(12)
+    for quarter in (1, 3):
+        one = Model()
+        one.pictures = sheet.pictures
+        one.box((at[0], at[1] + DIAL_AT - 8, -0.06), (to[0], to[1] + DIAL_AT - 8, -0.06), turn=-120, axis='z', middle=(8, DIAL_AT, 0), north=pic)
+        one.box((7, DIAL_AT + 4, -0.03), (9, DIAL_AT + 6, -0.03), turn=120, axis='z', middle=(8, DIAL_AT, 0), north=mark)
+        rest.elements += [turned(element, quarter) for element in one.elements]
+    sheet.write(**frosts(['lying', 'rising', 'sinking'], mouth(8, 4, STEEL)))
+    states = {}
+    for level in (0, *FROST):
+        name = f'_frost_{level}' if level else ''
+        for i, looks in enumerate(SIDES):
+            turn = {'y': 90 * i} if i else {}
+            states[f'facing={looks},frost={level}'] = ('lying' + name, turn)
+            states[f'facing=up,frost={level},wheel={looks}'] = ('rising' + name, turn)
+            states[f'facing=down,frost={level},wheel={looks}'] = ('sinking' + name, turn)
+    variants('vacuum_regulator', states)
+    item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
+
+
+def relief(rows, wear=(), rivets=()):
+    """A picture 16 wide from how high each spot stands: a digit is iron that high, a letter steel, "#" a hole and "." nothing. Lit
+    from the top left. wear: where it is worn lighter or darker (x, y, wide, tones); rivets: (x, y)."""
+    high = [[None if mark in '#.' else int(mark) if mark.isdigit() else 'abc'.index(mark) for mark in row] for row in rows]
+    around = min(h for row in high for h in row if h is not None) - 1
+    out = Pic(16, 16)
+
+    def at(x, y):
+        spot = high[y][x] if 0 <= x < 16 and 0 <= y < 16 else None
+        return around if spot is None else spot
+
+    for y, row in enumerate(rows):
+        for x, mark in enumerate(row):
+            if mark == '#':
+                out.put(x, y, 0x08080A if rows[y - 1][x] != '#' else HOLE)
+            if mark in '#.':
+                continue
+            h, up, left, down, right = high[y][x], at(x, y - 1), at(x - 1, y), at(x, y + 1), at(x + 1, y)
+            tone = (h - 1) * 0.5 if mark.isdigit() else 0
+            tone += 3 if up < h else -2 if up > h else 0
+            tone += -1 if left > h else 1 if left < h <= up else 0
+            tone -= (2 if down < h else 1 if right < h else 0) if up >= h else 0
+            tone += sum(by for wx, wy, wide, by in wear if wy == y and wx <= x < wx + wide)
+            ramp = IRON if mark.isdigit() else STEEL
+            out.put(x, y, ramp[max(0, min(len(ramp) - 1, int(MIDDLE[id(ramp)] + tone)))])
+    for x, y in rivets:
+        out.put(x, y, STEEL[7]).put(x, y + 1, IRON[1])
+    return out
+
+
+LYING = {'north': ('up', 180), 'up': ('south', 0), 'south': ('down', 0), 'down': ('north', 180), 'east': ('east', 270), 'west': ('west', 90)}
+"""Where each side of what lies with its front to the north goes when that points up, and how far its picture turns with it."""
+ACROSS = {'up': lambda a, back: (a, back), 'down': lambda a, back: (a, 15 - back), 'west': lambda a, back: (back, a), 'east': lambda a, back: (15 - back, a)}
+"""Where on the picture of a side of the lying Intake a spot is, so far across and so far back from the mouth."""
+
+
+def lying(model, low, high, stands, **faces):
+    """A box of the Intake as it lies, its mouth to the north, cut out of a picture 16 wide for each face; stands: turned so that the
+    mouth is up, as the blockstates need it."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    spots = {'north': (16 - x1, 16 - y1, x1 - x0, y1 - y0), 'south': (x0, 16 - y1, x1 - x0, y1 - y0), 'west': (z0, 16 - y1, z1 - z0, y1 - y0),
+             'east': (16 - z1, 16 - y1, z1 - z0, y1 - y0), 'up': (x0, z0, x1 - x0, z1 - z0), 'down': (x0, 16 - z1, x1 - x0, z1 - z0)}
+    cut = {}
+    for side, pic in faces.items():
+        x, y, w, h = spots[side]
+        cut[side] = model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h)
+    if stands:
+        low, high = (x0, 16 - z1, y0), (x1, 16 - z0, y1)
+        cut = {LYING[side][0]: dict(face, turned=LYING[side][1]) for side, face in cut.items()}
+    model.elements.append({'from': list(low), 'to': list(high), 'faces': cut})
+
+
+def intake():
+    """The Shutter: a black iron box whose mouth two steel flaps shut. It has no wall where another Intake joins it."""
+    sheet = Sheet('intake')
+    side = ['2' * 16] * 2 + ['1' * 16] * 2 + ['1111cccccccc1111'] + ['1111c######c1111'] * 6 + ['1111cccccccc1111'] + ['1' * 16] * 2 + ['2' * 16] * 2
+    worn = {'up': [(2, 3, 4, 1), (9, 12, 5, 1), (6, 13, 3, -1), (1, 9, 2, -1), (13, 6, 3, 1), (12, 3, 2, -1)],
+            'west': [(2, 2, 3, 1), (11, 3, 3, -1), (2, 13, 3, -1), (11, 13, 2, 1)]}
+    outside, inside = {}, {}
+    for way, across in ACROSS.items():
+        rows, deep = [[None] * 16 for _ in range(16)], Pic(16, 16)
+        for back in range(16):
+            for a in range(16):
+                x, y = across(a, back)
+                rows[y][x] = side[back][a]
+                deep.put(x, y, IRON[max(0, 5 - back) if back < 4 else 2 if back == 4 else 1 if back < 8 else 0])
+        outside[way] = relief(rows, worn['up' if way in ('up', 'down') else 'west'], [across(a, back) for a in (3, 4, 11, 12) for back in (0, 14)])
+        inside[way] = deep
+    rim = relief(['1' * 16] * 2 + ['11' + '.' * 12 + '11'] * 12 + ['1' * 16] * 2)
+    for a in (3, 11):
+        for b in (0, 14):
+            for i, tone in enumerate((7, 6, 3, 2)):
+                rim.put(a + i % 2, b + i // 2, STEEL[tone])
+            for i, tone in enumerate((7, 5, 4, 2)):
+                rim.put(b + i % 2, a + i // 2, STEEL[tone])
+    bars, black = Pic(16, 16), Pic(16, 16).rect(0, 0, 16, 16, 0x08080A)
+    for x in range(-1, 16, 4):
+        bars.rect(x, 0, x + 1, 16, IRON[4]).rect(x + 1, 0, x + 2, 16, IRON[2])
+    grate = relief(['2' * 16] * 2 + ['22' + '1' * 12 + '22', '221' + '3' * 10 + '122'] + ['2213' + '#' * 8 + '3122'] * 8 + ['221' + '3' * 10 + '122', '22' + '1' * 12 + '22']
+                   + ['2' * 16] * 2, [(4, 2, 5, 1), (7, 13, 4, -1)], [(x, y) for x in (1, 14) for y in (1, 13)])
+
+    def band(tones):
+        out = Pic(16, len(tones))
+        for y, tone in enumerate(tones):
+            out.rect(0, y, 16, y + 1, STEEL[tone])
+        return out
+    front, behind, lip = band((2, 5, 2, 6, 5, 4, 4, 2, 7, 5, 4, 4, 3, 2, 5, 2)), band((2, 2, 3, 2, 2, 3, 2, 1, 3, 2, 3, 2, 2, 3, 2, 2)), band((7, 6, 4, 3) * 4)
+    for x in (3, 11):
+        for y, light, dark in ((4, 7, 2), (5, 6, 2), (6, 6, 1), (9, 7, 3), (10, 7, 2), (11, 6, 2), (12, 6, 1)):
+            front.put(x, y, STEEL[light]).put(x + 1, y, STEEL[dark])
+    for x, y, wide, tone in ((5, 5, 2, 5), (9, 6, 2, 3), (14, 6, 2, 3), (5, 10, 1, 5), (9, 11, 2, 3), (0, 10, 2, 5)):
+        front.rect(x, y, x + wide, y + 1, STEEL[tone])
+
+    walls = {'upper': ('up', 'down', (2, 14, 0), (14, 16, 16)), 'lower': ('down', 'up', (2, 0, 0), (14, 2, 16)),
+             'left': ('east', 'west', (14, 2, 0), (16, 14, 16)), 'right': ('west', 'east', (0, 2, 0), (2, 14, 16))}
+
+    def core(model, stands):
+        lying(model, (0, 0, 13), (16, 16, 16), stands, north=black, south=grate)
+        lying(model, (0, 0, 11), (16, 16, 11), stands, north=bars)
+
+    def wall(model, name, stands):
+        out, back, low, high = walls[name]
+        lying(model, low, high, stands, north=rim, south=grate, **{out: outside[out], back: inside[back]})
+
+    def corner(model, high, wide, stands):
+        (one, one_in, (_, y0, _), (_, y1, _)), (other, other_in, (x0, _, _), (x1, _, _)) = walls[high], walls[wide]
+        lying(model, (x0, y0, 0), (x1, y1, 16), stands, north=rim, south=grate,
+              **{one: outside[one], one_in: inside[one_in], other: outside[other], other_in: inside[other_in]})
+
+    def flap(model, upper, reach, stands):
+        lying(model, (0, 8 if upper else 8 - reach, 2), (16, 8 + reach if upper else 8, 3.5), stands, north=front, south=behind, up=lip, down=lip)
+
+    corners = [(high, wide) for high in ('upper', 'lower') for wide in ('left', 'right')]
+    core(sheet.model('core'), True)
+    for name in walls:
+        wall(sheet.model(name), name, True)
+    for high, wide in corners:
+        corner(sheet.model(f'{high}_{wide}'), high, wide, True)
+    still = list(sheet.models)
+    for name in still:
+        sheet.models[name].culled = True
+    for tall, reach in (('', 6), ('_tall', 8)):
+        for upper in (True, False):
+            flap(sheet.model(f'flap_{"upper" if upper else "lower"}{tall}'), upper, reach, True)
+    moving = [name for name in sheet.models if name not in still]
+    whole = sheet.model('item')
+    core(whole, False)
+    for name in walls:
+        wall(whole, name, False)
+    for high, wide in corners:
+        corner(whole, high, wide, False)
+    for upper in (True, False):
+        flap(whole, upper, 6, False)
+    sheet.write(**frosts(still + moving))
+
+    parts = []
+    for level in (0, *FROST):
+        for facing, turn in UPRIGHT.items():
+            when = {'facing': facing, 'frost': str(level)}
+
+            def part(name, asks):
+                parts.append({'when': asks, 'apply': {'model': f'{ID}:block/intake/{name}' + (f'_frost_{level}' if level else ''), **turn}})
+            part('core', when)
+            for name in walls:
+                part(name, {**when, name: 'false'})
+            for high, wide in corners:
+                part(f'{high}_{wide}', {'OR': [{**when, high: 'false'}, {**when, wide: 'false'}]})
+    write('blockstates/intake.json', {'multipart': parts})
+    item('intake', 'intake/item')
+
+
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, receiver, icicles, pump, line, engine, decompressor):
+    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator, intake):
         make()

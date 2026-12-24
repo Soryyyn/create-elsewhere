@@ -43,6 +43,11 @@ public final class ElsewhereSounds {
     public static final SoundEvent VOID_LUNG_FULL = register("block.void_lung.full");
     public static final SoundEvent VOID_LUNG_HISS = register("block.void_lung.hiss");
     public static final SoundEvent VOID_LUNG_IMPLODE = register("block.void_lung.implode");
+    /** An Intake: the air it draws, a click for each atm its flaps open, as they slam shut, and something going down. */
+    public static final SoundEvent INTAKE_DRAW = register("block.intake.draw");
+    public static final SoundEvent INTAKE_CLICK = register("block.intake.click");
+    public static final SoundEvent INTAKE_SLAM = register("block.intake.slam");
+    public static final SoundEvent INTAKE_SWALLOW = register("block.intake.swallow");
 
     static {
         for (Depth depth : Depth.values())

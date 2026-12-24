@@ -4,8 +4,8 @@
     "top": "create_elsewhere:block/driftstone",
     "side": "create_elsewhere:block/undermoss_side",
     "bottom": "create_elsewhere:block/undermoss",
-    "glow": "create_elsewhere:block/undermoss_glow",
-    "particle": "create_elsewhere:block/undermoss"
+    "particle": "create_elsewhere:block/undermoss",
+    "glow": "create_elsewhere:block/undermoss_glow"
   },
   "elements": [
     {

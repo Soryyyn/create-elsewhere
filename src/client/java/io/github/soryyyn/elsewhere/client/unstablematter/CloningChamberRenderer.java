@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * surface while a copy comes out.
  */
 public class CloningChamberRenderer implements BlockEntityRenderer<CloningChamberBlockEntity, CloningChamberRenderer.State> {
-    private static final float INSET = 2 / 16f;
+    private static final float INSET = 1.25f / 16f;
     private static final float FULL = CloningChamberBlockEntity.UNSTABLE_MATTER_TOP - CloningChamberBlockEntity.UNSTABLE_MATTER_DEPTH;
 
     public CloningChamberRenderer(BlockEntityRendererProvider.Context context) {

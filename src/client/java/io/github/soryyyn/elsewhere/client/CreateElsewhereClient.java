@@ -10,10 +10,12 @@ import io.github.soryyyn.elsewhere.client.depths.weather.CometRenderer;
 import io.github.soryyyn.elsewhere.client.depths.weather.WeatherView;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderTypes;
 import io.github.soryyyn.elsewhere.client.depths.pressure.PressureClient;
+import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeClient;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.MachinesClient;
 import io.github.soryyyn.elsewhere.client.particle.CometShardParticle;
 import io.github.soryyyn.elsewhere.client.particle.CometTrailParticle;
 import io.github.soryyyn.elsewhere.client.particle.ChipParticle;
+import io.github.soryyyn.elsewhere.client.particle.DrawnInParticle;
 import io.github.soryyyn.elsewhere.client.particle.FrostGlintParticle;
 import io.github.soryyyn.elsewhere.client.particle.VoidMoteParticle;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
@@ -68,19 +70,17 @@ public class CreateElsewhereClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("unstable_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.elsewhere.client.unstablematter.UnstableCopyTextures.clear());
-        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.UNSTABLE_MATTER_MOTE,
-            io.github.soryyyn.elsewhere.client.particle.UnstableMatterMoteParticle.Provider::new);
-        io.github.soryyyn.elsewhere.client.drift.UnstableMatterView.register();
         VoidSky.init();
         WeatherSky.init();
         PressureClient.register();
         MachinesClient.register();
+        IntakeClient.register();
         VoidMist.init();
         WeatherView.register();
         EntityRenderers.register(ElsewhereEntityTypes.COMET, CometRenderer::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.VOID_MOTE, VoidMoteParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.FROST_GLINT, FrostGlintParticle.Provider::new);
+        ParticleProviderRegistry.getInstance().register(DepthsParticles.DRAWN_IN, DrawnInParticle.Provider::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.WIND_CHIP, ChipParticle.Wind::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.COMET_DUST, ChipParticle.CometDust::new);
         ParticleProviderRegistry.getInstance().register(DepthsParticles.COMET_TRAIL, CometTrailParticle.Provider::new);

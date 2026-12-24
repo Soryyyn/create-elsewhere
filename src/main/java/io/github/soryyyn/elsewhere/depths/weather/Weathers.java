@@ -4,7 +4,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
-import io.github.soryyyn.elsewhere.depths.Swing;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.weather.EndWeather.Kind;
 import io.github.soryyyn.elsewhere.mixin.EnderDragonFightAccessor;
@@ -71,7 +70,6 @@ public final class Weathers {
     public static void register() {
         EndWeather.init();
         FrozenMobs.init();
-        Swing.init();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             if (level.dimension() == Level.END)
                 tick(level);

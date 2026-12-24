@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/vacuum_regulator/lying",
+  "textures": {
+    "all": "create_elsewhere:block/vacuum_regulator_frost_2"
+  }
+}
