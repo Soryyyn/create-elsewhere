@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.22.0 - 2026-12-24
+
+**A line into the void, and a mouth that sucks things in**
+
+**Before you update.** The Vacuum Receiver is now the Vacuum Tank, under a new id. Every Vacuum Receiver you placed or stored disappears with what it held, and so does every Block of Unstable Matter. Use up what is in them first.
+
+- **Vacuum is measured in VU now, from 0 to 10.** More is stronger, and -10 atm became 10 VU. All tooltips are shorter and say what a part does in one sentence.
+- The **Intake** sucks in what is loose in front of it and passes it to the block behind it: a belt, a chest or the open air.
+  - 1 VU moves items and experience, which comes out as Nuggets of Experience. 4 VU tear off leaves and move small animals, 6 move monsters, and 8 move players and sand.
+  - Mobs and players are held at the mouth and never go through.
+  - Intakes side by side join into one wide mouth, up to 9x9, and one line feeds them all.
+  - At 10 VU it reaches 12 blocks in the open and 100 down a passage. Redstone shuts it.
+  - You craft it from 4 Iron Sheets, an Iron Trapdoor, a Chute and a Vacuum Line.
+- The **Foot Valve** goes on the lower end of a Vacuum Line in the void, so you no longer have to carry lungs up and down.
+  - It is as strong as the void around it and never runs empty. At the bottom it fills 2 lungs a minute, enough for 10 Atmospheric Engines.
+  - A line with more than 16 blocks in the void caves in. Tie a crystal rope to it and it holds: Littorite down to y -128, Pelagite to -320, Umbrite to -512.
+  - It is expensive: 8 Driftsilver Ingots, 6 Stabilized Matter, 4 Hadalite Shards, a Void Lung, a Vacuum Line and a Block of Industrial Iron, in Mechanical Crafters.
+- The **Vacuum Regulator** sets how strong the vacuum in a line is, from 0 to 10 VU. It only makes it weaker. You craft it from a Hand Crank, 2 Iron Sheets, a Vacuum Line and a Compass.
+- The **Vacuum Tank** takes 4 Iron Sheets round a Fluid Tank. In creative there is also a **Creative Vacuum Tank**, which is always at 10 VU.
+- The **Void Lung** is a bellows with one output, across from its gauge. A Wrench turns it. You craft it from 2 Iron Sheets, 2 Littorite Shards and a Fluid Tank.
+- **Vacuum Pumps** never make vacuum stronger than where it comes from, and a **Condenser** fills to 1 VU at most. For 10 VU you have to go to the bottom of the void.
+- **Crystal ropes** reach their depth from any height in the End. Gondolas no longer swing.
+- Chests in the void hold crystal dust instead of shards. Mobs you took a sample from no longer drop Stabilized Matter.
+- You can craft planks, slabs and fences from Plumbwood.
+- **New looks.** The Cloning Chamber is a full block in the metal of the other machines. The void's crystals, ground, plants and metal are redrawn, and the Void Dome has a new casing. The Decompressor's hood frosts over as it fills, and fewer machines have a gauge.
+- **New Ponder scenes** for the Intake, Foot Valve, Vacuum Regulator, Decompressor and Void Dome.
+- The creative tab has three sections: Vacuum, Matter and Below Void.
+- Most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.21.1 - 2026-12-23
 
 **Vacuum Pumps that always pump the way they point**
