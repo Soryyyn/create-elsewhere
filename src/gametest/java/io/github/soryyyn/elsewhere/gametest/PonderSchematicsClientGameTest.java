@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
@@ -68,7 +69,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
             new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
             new Schematic("decompressor", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::decompressor),
-            new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome));
+            new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
+            new Schematic("foot_valve", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::footValve),
+            new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
+            new Schematic("intake", new Vec3i(9, 5, 10), PonderSchematicsClientGameTest::intake));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -151,22 +155,80 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     /** The thin north edge of an End island, its top at y 14, a Rope Pulley over it with a Void Lung hanging under it. */
     private static void voidLung(ServerLevel level, BlockPos origin) {
-        BlockState stone = Blocks.END_STONE.defaultBlockState();
-        for (int x = 0; x <= 6; x++)
-            for (int z = 2; z <= 4; z++) {
-                level.setBlock(origin.offset(x, 14, z), stone, Block.UPDATE_CLIENTS);
-                if (x >= 1 && x <= 5 && z <= 3)
-                    level.setBlock(origin.offset(x, 13, z), stone, Block.UPDATE_CLIENTS);
-            }
-        for (BlockPos pos : List.of(origin.offset(5, 14, 1), origin.offset(6, 14, 1), origin.offset(5, 13, 1),
-            origin.offset(3, 12, 2), origin.offset(4, 12, 2)))
-            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
-
+        islandEdge(level, origin, 4);
         level.setBlockAndUpdate(origin.offset(2, 14, 2), alongX(AllBlocks.LARGE_COGWHEEL));
         level.setBlockAndUpdate(origin.offset(2, 15, 1), alongX(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(3, 15, 1), AllBlocks.ROPE_PULLEY.defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
         lung(level, origin.offset(3, 14, 1), Direction.SOUTH);
+    }
+
+    private static void islandEdge(ServerLevel level, BlockPos origin, int south) {
+        BlockState stone = Blocks.END_STONE.defaultBlockState();
+        for (int x = 0; x <= 6; x++)
+            for (int z = 2; z <= south; z++) {
+                level.setBlock(origin.offset(x, 14, z), stone, Block.UPDATE_CLIENTS);
+                if (x >= 1 && x <= 5 && z < south)
+                    level.setBlock(origin.offset(x, 13, z), stone, Block.UPDATE_CLIENTS);
+            }
+        for (BlockPos pos : List.of(origin.offset(5, 14, 1), origin.offset(6, 14, 1), origin.offset(5, 13, 1),
+            origin.offset(3, 12, 2), origin.offset(4, 12, 2)))
+            level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
+    }
+
+    /** The same edge with a line hanging over it, a Foot Valve at its end, and a pump that fills a tank with an engine on it. */
+    private static void footValve(ServerLevel level, BlockPos origin) {
+        islandEdge(level, origin, 5);
+        level.setBlockAndUpdate(origin.offset(3, 8, 1), PressureBlocks.FOOT_VALVE.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 15, 4), PressureBlocks.VACUUM_TANK.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 15, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(origin.offset(4, 15, 2), alongZ(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(5, 14, 2), alongZ(AllBlocks.LARGE_COGWHEEL));
+        engine(level, origin.offset(2, 15, 4), Direction.WEST);
+        level.setBlockAndUpdate(origin.offset(1, 15, 4), alongX(AllBlocks.SHAFT));
+        BlockPos[] line = new BlockPos[8];
+        for (int i = 0; i < 7; i++)
+            line[i] = origin.offset(3, 9 + i, 1);
+        line[7] = origin.offset(3, 15, 3);
+        pipes(level, line);
+    }
+
+    private static void vacuumRegulator(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 7, null);
+        level.setBlockAndUpdate(origin.offset(6, 1, 3), PressureBlocks.VACUUM_TANK.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 1, 3), PressureBlocks.VACUUM_REGULATOR.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        level.setBlockAndUpdate(origin.offset(0, 1, 3), PressureMachines.INTAKE.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.NORTH));
+        pipes(level, origin.offset(1, 1, 3), origin.offset(2, 1, 3), origin.offset(4, 1, 3), origin.offset(5, 1, 3));
+    }
+
+    /** An Intake with a belt behind it and a lever on it, a regulator and a tank on a line at its side, and an oak in its field. */
+    private static void intake(ServerLevel level, BlockPos origin) {
+        plate(level, origin, 9, null);
+        level.setBlockAndUpdate(origin.offset(5, 1, 7), PressureBlocks.VACUUM_TANK.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(5, 1, 6), PressureBlocks.VACUUM_REGULATOR.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.NORTH));
+        level.setBlockAndUpdate(origin.offset(5, 1, 4), PressureMachines.INTAKE.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.WEST));
+        pipes(level, origin.offset(5, 1, 5));
+        level.setBlockAndUpdate(origin.offset(5, 2, 4), Blocks.LEVER.defaultBlockState()
+            .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        for (int z = 5; z <= 8; z++)
+            level.setBlockAndUpdate(origin.offset(8, 1, z), alongZ(AllBlocks.SHAFT));
+        level.setBlockAndUpdate(origin.offset(6, 1, 4), alongZ(AllBlocks.SHAFT));
+        level.setBlockAndUpdate(origin.offset(8, 1, 4), alongZ(AllBlocks.SHAFT));
+        BeltConnectorItem.createBelts(level, origin.offset(6, 1, 4), origin.offset(8, 1, 4));
+        level.setBlockAndUpdate(origin.offset(8, 1, 9), alongZ(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(origin.offset(7, 0, 9), alongZ(AllBlocks.LARGE_COGWHEEL));
+        for (int y = 1; y <= 3; y++)
+            level.setBlockAndUpdate(origin.offset(1, y, 6), Blocks.OAK_LOG.defaultBlockState());
+        for (int y = 3; y <= 4; y++)
+            for (BlockPos leaf : BlockPos.betweenClosed(origin.offset(0, y, 5), origin.offset(2, y, 7)))
+                if (leaf.distManhattan(origin.offset(1, y, 6)) <= 1 && level.getBlockState(leaf).isAir())
+                    level.setBlockAndUpdate(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true));
     }
 
     private static void lung(ServerLevel level, BlockPos at, Direction output) {
@@ -275,6 +337,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static BlockState alongX(Block block) {
         return block.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+    }
+
+    private static BlockState alongZ(Block block) {
+        return block.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
     }
 
     private static Block block(String id) {

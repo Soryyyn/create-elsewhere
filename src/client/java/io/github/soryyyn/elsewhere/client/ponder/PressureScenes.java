@@ -11,6 +11,7 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -22,9 +23,13 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +37,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -477,6 +483,16 @@ final class PressureScenes {
     private static BlockState withVu(BlockState state, int vu) {
         return state.getBlock().getStateDefinition().getProperty("vu") instanceof IntegerProperty property
             ? state.setValue(property, vu) : state;
+    }
+
+    /** Changes what the server would tell players about a block: a scene's own way loads only what is saved with the world. */
+    static void tell(CreateSceneBuilder scene, BlockPos pos, Consumer<CompoundTag> change) {
+        scene.world().modifyBlockEntity(pos, SmartBlockEntity.class, block -> {
+            RegistryAccess registries = block.getLevel().registryAccess();
+            CompoundTag told = block.getUpdateTag(registries);
+            change.accept(told);
+            block.readClient(TagValueInput.create(ProblemReporter.DISCARDING, registries, told));
+        });
     }
 
     /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */

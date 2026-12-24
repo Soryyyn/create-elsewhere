@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.client.depths.pressure.intake;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +64,9 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
 
     @Override
     public void tickAnimation() {
-        if (!(getLevel() instanceof ClientLevel level))
+        Level level = getLevel();
+        // A contraption has a level of its own, where an Intake draws nothing
+        if (!(level instanceof ClientLevel || level instanceof PonderLevel))
             return;
         before = angle;
         since++;
@@ -78,18 +82,18 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
         flinched = flinch;
         flinch = gulps >= 0 && gulps != blockEntity.gulps() ? 1 : flinch * 0.6F;
         gulps = blockEntity.gulps();
-        if (blockEntity.leads() == blockEntity)
-            draw(level);
+        if (level instanceof ClientLevel world && blockEntity.leads() == blockEntity)
+            draw(world);
     }
 
-    private void step(ClientLevel level, int to) {
+    private void step(Level level, int to) {
         from = ANGLES[step];
         step = to;
         since = 0;
         play(level, ElsewhereSounds.INTAKE_CLICK, 0.35F, 0.8F + 0.04F * to);
     }
 
-    private void slam(ClientLevel level) {
+    private void slam(Level level) {
         float hard = angle / ANGLES[ANGLES.length - 1];
         from = angle;
         step = since = 0;
@@ -110,7 +114,7 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
     }
 
     /** One of a mouth is heard for all of it. */
-    private void play(ClientLevel level, SoundEvent event, float volume, float pitch) {
+    private void play(Level level, SoundEvent event, float volume, float pitch) {
         if (blockEntity.leads() == blockEntity)
             level.playLocalSound(getPos(), event, SoundSource.BLOCKS, volume, pitch + level.getRandom().nextFloat() * 0.08F, false);
     }
