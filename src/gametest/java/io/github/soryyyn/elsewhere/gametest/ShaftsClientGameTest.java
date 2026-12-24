@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeRenderer;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Our machines on Create's shafts, one for every direction and for even and odd places, where Create turns shafts an eighth of
- * their sides apart. Screenshots (shaft_*) of each where the two meet.
+ * their sides apart. Screenshots (shaft_*) of each where the two meet, some as an overstressed network tints them.
  */
 public class ShaftsClientGameTest implements FabricClientGameTest {
     private static final BlockPos FIRST = new BlockPos(0, -54, 0);
@@ -50,7 +51,10 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.gui.hud.toggle());
             context.waitTicks(40);
             for (Joint joint : joints)
-                shot(context, server, joint);
+                shot(context, server, joint, false);
+            for (Joint joint : joints)
+                if (joint.shaft == Direction.UP)
+                    shot(context, server, joint, true);
             film(context, server);
         }
     }
@@ -92,7 +96,7 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
             block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, joint.shaft.getOpposite()));
     }
 
-    private static void shot(ClientGameTestContext context, TestServerContext server, Joint joint) {
+    private static void shot(ClientGameTestContext context, TestServerContext server, Joint joint, boolean overstressed) {
         Vec3 out = Vec3.atLowerCornerOf(joint.shaft.getUnitVec3i());
         Vec3 beside = joint.shaft.getAxis() == Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
         Vec3 over = joint.shaft.getAxis().isVertical() ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
@@ -102,7 +106,16 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), feet.x, feet.y, feet.z, Set.of(), yaw, pitch,
             true));
         context.waitTicks(10);
-        context.takeScreenshot(TestScreenshotOptions.of("shaft_" + joint.name).withSize(480, 360).disableCounterPrefix());
+        if (overstressed) {
+            context.runOnClient(mc -> {
+                for (int i = 0; i <= 2; i++)
+                    if (mc.level.getBlockEntity(joint.at.relative(joint.shaft, i)) instanceof KineticBlockEntity turning)
+                        turning.effects.overStressedEffect = 1;
+            });
+            context.waitTicks(2);
+        }
+        context.takeScreenshot(TestScreenshotOptions.of("shaft_" + joint.name + (overstressed ? "_overstressed" : "")).withSize(480, 360)
+            .disableCounterPrefix());
     }
 
     /** The rings of a running dome, a tick a picture, for a little longer than the shaft takes for a turn. */
