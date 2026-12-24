@@ -4,11 +4,12 @@
   "pattern": [
     "S",
     "P",
-    "S"
+    "H"
   ],
   "key": {
     "S": "create:iron_sheet",
-    "P": "create:mechanical_pump"
+    "P": "create:mechanical_pump",
+    "H": "create_elsewhere:hull_casing"
   },
   "result": {
     "id": "create_elsewhere:vacuum_pump",

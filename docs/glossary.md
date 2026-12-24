@@ -23,7 +23,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
-| Mooring Iron     | What the great chains are made of that hang from the islands.                                                                                                                          |
+| Hull Casing      | The casing of the pressure machines: an Iron Sheet used on End Stone or Driftstone. The great chains under the islands are made of it too.                                             |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
 | Pressure Wind    | A weather of the End: gusts that throw who does not crouch.                                                                                                                            |

@@ -119,7 +119,7 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Mechanical Saw), works wherever a recipe takes any log or any planks, and burns in a furnace.
 - **The Lightless.** Groups of rock columns as tall as towers stand in the dark, Umbrite in the cracks of some
   (`Stacks`). Between them rocks of Dark Driftstone, some split open with Umbrite inside. At a third of the big split
-  ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Mooring Iron hang
+  ones is a **digging** (`Digging`): a deck with rails, and a crane with a bucket. **Great chains** of Hull Casing hang
   from the islands, most of them broken. On many sits a **Lost Rig**: a platform, lamps, and a wheel that falling stone
   once turned, bucket by bucket.
 - **The stone** is one rock in three states, and the state shows how deep you are: Driftstone with open pores in the
@@ -333,10 +333,15 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
   keeps its cable (`PulleyBlockEntityCableMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a cable changes nothing. A pulley needs only one, however deep it goes. On a vacuum line each holds 16 pieces (see the rig). 4 shards round a Lead make 4.
-- **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
+- **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on End Stone or
+  Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
+  Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
+- **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
+  Vacuum Tank, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. Void Lung: a Fluid Tank between 2 Littorite Shards,
+  an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
+  over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
-  round it, 8 Driftsilver Ingots, a Vacuum Line and a Block of Industrial Iron.
+  round it, 8 Driftsilver Ingots, a Vacuum Line and a Hull Casing.
 - **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
@@ -404,7 +409,7 @@ void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
-- It is made of Mooring Iron (iron and Driftstone), Driftsilver, ender pearls and a Plumbglobe, so it comes from the Shallows.
+- It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
 - Its model, texture, recipe and texts come from `tools/void_dome.py`.
 

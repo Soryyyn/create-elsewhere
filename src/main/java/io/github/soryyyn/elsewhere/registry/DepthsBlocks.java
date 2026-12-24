@@ -56,8 +56,8 @@ public final class DepthsBlocks {
     public static final Block TIDESTONE = item("tidestone", RotatedPillarBlock::new, stone(MapColor.TERRACOTTA_BLACK, SoundType.DEEPSLATE));
     public static final Block TIDESTONE_BRICKS =
         item("tidestone_bricks", Block::new, stone(MapColor.TERRACOTTA_BLACK, SoundType.DEEPSLATE_BRICKS));
-    public static final Block MOORING_IRON = item("mooring_iron", Block::new,
-        stone(MapColor.COLOR_GRAY, SoundType.NETHERITE_BLOCK).strength(30, 1200));
+    public static final Block HULL_CASING = item("hull_casing", Block::new,
+        stone(MapColor.COLOR_GRAY, SoundType.NETHERITE_BLOCK).strength(5, 1200));
 
     public static final Block DRIFTSILVER_ORE = item("driftsilver_ore", Block::new, stone(MapColor.TERRACOTTA_PURPLE, SoundType.STONE));
     public static final Block DRIFTSILVER_BLOCK = item("driftsilver_block", Block::new, stone(MapColor.ICE, SoundType.METAL));

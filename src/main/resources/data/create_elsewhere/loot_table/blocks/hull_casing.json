@@ -9,10 +9,10 @@
           "condition": {
             "type": "minecraft:survives_explosion"
           },
-          "name": "create_elsewhere:mooring_iron"
+          "name": "create_elsewhere:hull_casing"
         }
       ]
     }
   ],
-  "random_sequence": "create_elsewhere:blocks/mooring_iron"
+  "random_sequence": "create_elsewhere:blocks/hull_casing"
 }

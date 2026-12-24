@@ -56,7 +56,7 @@ final class Moorings {
     }
 
     private static void link(Pen pen, int midX, int top, int midZ, boolean across, boolean open) {
-        BlockState iron = DepthsBlocks.MOORING_IRON.defaultBlockState();
+        BlockState iron = DepthsBlocks.HULL_CASING.defaultBlockState();
         for (int down = 0; down < LONG; down++)
             for (int u = -HALF; u <= HALF; u++) {
                 double round = Math.hypot(Math.max(0, Math.abs(down - (LONG - 1) / 2.0) - 2.6), u);

@@ -94,7 +94,7 @@ final class Digging {
             for (int v = -1; v <= 1; v++)
                 for (int high = 0; high < 3; high++) {
                     boolean inside = u == 0 && v == 0 && high > 0;
-                    put(out + u, up + high, v, inside ? DepthsBlocks.UMBRITE_BLOCK.defaultBlockState() : high == 2 ? DepthsBlocks.MOORING_IRON.defaultBlockState()
+                    put(out + u, up + high, v, inside ? DepthsBlocks.UMBRITE_BLOCK.defaultBlockState() : high == 2 ? DepthsBlocks.HULL_CASING.defaultBlockState()
                         : Blocks.CUT_COPPER.weathering().exposed().defaultBlockState());
                 }
     }

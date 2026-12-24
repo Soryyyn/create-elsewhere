@@ -17,7 +17,7 @@ from void_data import BLOCK, ID, ROOT, drops, shaped, write
 SILVER = [0x233A5C, 0x34557C, 0x4A769B, 0x6796B4, 0x8AB6CA, 0xAFD2DD, 0xD2EAEE, 0xF2FCFC]
 GLOW = [0x163464, 0x225B8F, 0x408FBF, 0x63BBE0, 0x8BDCF7, 0xD6F6FF, 0xFFFFFF]
 MIDDLE.update({id(SILVER): 4, id(GLOW): 4})
-pressure_models.PARTICLE = 'create_elsewhere:block/mooring_iron'
+pressure_models.PARTICLE = 'create_elsewhere:block/hull_casing'
 SHADES = {**dict(zip('abcdefghijk', IRON)), **dict(zip('pqrstuvw', STEEL)), **dict(zip('0123456', GLOW)),
           **dict(zip('ABCDEFGH', SILVER)), 'o': HOLE, 'O': 0x08080A}
 """The letters the pictures below are drawn in: a to k iron, p to w steel, 0 to 6 the star's light, A to H the inner ring's
@@ -170,8 +170,8 @@ def data():
     write(f'assets/{ID}/items/void_dome.json', {'model': {'type': 'minecraft:composite', 'models': [
         {'type': 'minecraft:model', 'model': BLOCK + 'void_dome/block'},
         *({'type': 'minecraft:model', 'model': BLOCK + 'void_dome/' + part, **posed(*lean, RISEN)} for part, lean in LEANS.items())]}})
-    shaped('void_dome', ['DPD', 'DGD', 'ISI'], {
-        'I': 'mooring_iron', 'S': 'create:shaft', 'D': 'driftsilver_ingot', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
+    shaped('void_dome', ['DPD', 'DGD', 'SIS'], {
+        'I': 'hull_casing', 'S': 'create:shaft', 'D': 'driftsilver_ingot', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
     drops('void_dome')
     path = os.path.join(ROOT, f'assets/{ID}/lang/en_us.json')
     with open(path) as f:

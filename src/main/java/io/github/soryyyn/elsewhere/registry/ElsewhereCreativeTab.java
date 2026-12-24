@@ -21,12 +21,12 @@ public final class ElsewhereCreativeTab {
 
     /** The sections from top to bottom. */
     public static final List<Section> SECTIONS = List.of(
-        new Section("vacuum", Stream.of(PressureBlocks.ITEMS, PressureMachines.ITEMS).<ItemLike>flatMap(List::stream)
+        new Section("vacuum", Stream.of(List.of(DepthsBlocks.HULL_CASING), PressureBlocks.ITEMS, PressureMachines.ITEMS).<ItemLike>flatMap(List::stream)
             .filter(item -> item.asItem() != PressureMachines.VOID_DOME.asItem()).toList()),
         new Section("matter", List.of(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER, ElsewhereItems.CLONING_CHAMBER,
             ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER)),
         new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, List.of(PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
-            .<ItemLike>flatMap(List::stream).toList()));
+            .<ItemLike>flatMap(List::stream).filter(item -> item.asItem() != DepthsBlocks.HULL_CASING.asItem()).toList()));
 
     /** Items under one banner, whose texture and title go by the name. */
     public record Section(String name, List<ItemLike> items) {
