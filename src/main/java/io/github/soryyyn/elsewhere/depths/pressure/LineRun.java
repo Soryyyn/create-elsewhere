@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps and regulators whose backs it ends at,
- * which take on what is pumped into it. It never goes through a pump, nor into chunks that are not loaded.
+ * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
+ * is pumped into it. It never goes through a pump, nor into chunks that are not loaded.
  */
 public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
     public static final int PIPES = 64;
@@ -32,7 +32,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
-    /** Whether that is a pump or regulator whose back one meets going that way. */
+    /** Whether that is a pump whose back one meets going that way, or a regulator, which takes on what is pumped into it as a pump does. */
     private static boolean isBack(BlockState state, Direction going) {
         return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going
             || state.getBlock() instanceof VacuumRegulatorBlock && state.getValue(VacuumRegulatorBlock.FACING) == going;

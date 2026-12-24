@@ -8,9 +8,9 @@ ID = 'create_elsewhere'
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources')
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
+    'vacuum_regulator': 'Vacuum Regulator',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor',
-    'vacuum_regulator': 'Vacuum Regulator'}
+    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
