@@ -154,7 +154,7 @@ def main():
         save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
 
     for name, shades in (('block/driftsilver_block', STORED), ('item/raw_driftsilver', SILVER), ('item/driftsilver_ingot', SILVER),
-                         ('block/mooring_iron', HULL)):
+                         ('block/hull_casing', HULL)):
         save(name, shaded(getattr(void_drawings, name.split('/')[1].upper()), shades))
     in_the_air()
     save('item/abyssal_glue', drawn(void_drawings.ABYSSAL_GLUE, GLUE))

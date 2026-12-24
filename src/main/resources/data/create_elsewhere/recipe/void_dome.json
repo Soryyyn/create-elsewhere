@@ -4,10 +4,10 @@
   "pattern": [
     "DPD",
     "DGD",
-    "ISI"
+    "SIS"
   ],
   "key": {
-    "I": "create_elsewhere:mooring_iron",
+    "I": "create_elsewhere:hull_casing",
     "S": "create:shaft",
     "D": "create_elsewhere:driftsilver_ingot",
     "P": "minecraft:ender_pearl",

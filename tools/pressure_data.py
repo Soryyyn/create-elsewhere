@@ -118,22 +118,22 @@ def crafted(name, pattern, key):
 
 
 def recipes():
-    sheet, tank = 'create:iron_sheet', 'create:fluid_tank'
+    sheet, tank, casing = 'create:iron_sheet', 'create:fluid_tank', f'{ID}:hull_casing'
     write(f'data/{ID}/recipe/vacuum_line.json', {
         'type': 'minecraft:crafting_shapeless', 'category': 'misc',
         'ingredients': ['create:fluid_pipe', 'create:fluid_pipe', sheet],
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
-    shaped('vacuum_pump', ['S', 'P', 'S'], {'S': sheet, 'P': 'create:mechanical_pump'})
-    shaped('vacuum_tank', [' S ', 'STS', ' S '], {'S': sheet, 'T': tank})
+    shaped('vacuum_pump', ['S', 'P', 'H'], {'S': sheet, 'P': 'create:mechanical_pump', 'H': casing})
+    shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
-    shaped('condenser', ['SPS', 'SBS', 'S S'], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin'})
-    shaped('crystallization_chamber', ['SGS', 'GTG', 'SGS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank}, 2)
-    shaped('decompressor', [' V ', 'SHS', ' B '], {
-        'V': f'{ID}:vacuum_line', 'S': sheet, 'H': f'{ID}:hadalite_shard', 'B': 'create:industrial_iron_block'})
+    shaped('condenser', [' P ', 'SBS', ' H '], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
+    shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
+    shaped('decompressor', [' V ', 'SCS', ' H '], {
+        'V': f'{ID}:vacuum_line', 'S': sheet, 'C': f'{ID}:hadalite_shard', 'H': casing})
     crafted('foot_valve', [' DVD ', 'DHSHD', 'SSLSS', 'DHSHD', ' DID '], {
         'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard', 'S': f'{ID}:stabilized_matter',
-        'L': f'{ID}:void_lung', 'I': 'create:industrial_iron_block'})
+        'L': f'{ID}:void_lung', 'I': casing})
     shaped('intake', ['STS', 'SCS', ' V '], {
         'S': sheet, 'T': 'minecraft:iron_trapdoor', 'C': 'create:chute', 'V': f'{ID}:vacuum_line'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {

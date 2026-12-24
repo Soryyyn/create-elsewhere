@@ -4,12 +4,13 @@
   "pattern": [
     " I ",
     "STS",
-    " I "
+    " H "
   ],
   "key": {
     "I": "create:iron_sheet",
     "S": "create_elsewhere:littorite_shard",
-    "T": "create:fluid_tank"
+    "T": "create:fluid_tank",
+    "H": "create_elsewhere:hull_casing"
   },
   "result": {
     "id": "create_elsewhere:void_lung",

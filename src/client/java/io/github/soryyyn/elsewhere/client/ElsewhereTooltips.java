@@ -4,6 +4,7 @@ import com.zurrtum.create.client.catnip.lang.FontHelper;
 import com.zurrtum.create.client.foundation.item.ItemDescription;
 import com.zurrtum.create.client.foundation.item.KineticStats;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
+import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
@@ -23,7 +24,7 @@ public final class ElsewhereTooltips {
 
     public static void register() {
         for (Item item : Stream.of(Stream.of(ElsewhereItems.SAMPLING_SYRINGE,
-            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER), PressureBlocks.ITEMS.stream().map(ItemLike::asItem), DepthsItems.DUSTS.stream(),
+            ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER, DepthsBlocks.HULL_CASING.asItem()), PressureBlocks.ITEMS.stream().map(ItemLike::asItem), DepthsItems.DUSTS.stream(),
             DepthsItems.CABLES.stream(), PressureMachines.ITEMS.stream().map(ItemLike::asItem)).flatMap(items -> items).toList())
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));

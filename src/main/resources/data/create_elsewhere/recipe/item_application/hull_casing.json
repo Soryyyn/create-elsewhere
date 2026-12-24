@@ -1,0 +1,13 @@
+{
+  "type": "create:item_application",
+  "target": [
+    "minecraft:end_stone",
+    "create_elsewhere:driftstone"
+  ],
+  "ingredient": "create:iron_sheet",
+  "results": [
+    {
+      "id": "create_elsewhere:hull_casing"
+    }
+  ]
+}

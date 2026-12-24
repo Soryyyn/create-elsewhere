@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "create_elsewhere:block/mooring_iron",
+    "particle": "create_elsewhere:block/hull_casing",
     "all": "create_elsewhere:block/void_dome"
   },
   "elements": [

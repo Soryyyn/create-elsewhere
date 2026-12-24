@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_elsewhere:block/mooring_iron"
+    "model": "create_elsewhere:block/hull_casing"
   }
 }

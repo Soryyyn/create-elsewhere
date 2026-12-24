@@ -152,7 +152,7 @@ public final class Ruins {
 
     /** The top of the tower, that broke off and drifts above it. Its light was a lamp before a mirror, on a shaft that turned it. */
     private void light() {
-        BlockState iron = DepthsBlocks.MOORING_IRON.defaultBlockState(), copper = Blocks.CUT_COPPER.weathering().exposed().defaultBlockState();
+        BlockState iron = DepthsBlocks.HULL_CASING.defaultBlockState(), copper = Blocks.CUT_COPPER.weathering().exposed().defaultBlockState();
         for (int u = -5; u <= 5; u++)
             for (int v = -5; v <= 5; v++) {
                 int edge = Math.max(Math.abs(u), Math.abs(v)), across = Math.min(Math.abs(u), Math.abs(v));

@@ -163,7 +163,7 @@ final class Huts {
      * turns the cogwheel again.
      */
     private void dome(int out, int up, int side) {
-        BlockState iron = DepthsBlocks.MOORING_IRON.defaultBlockState();
+        BlockState iron = DepthsBlocks.HULL_CASING.defaultBlockState();
         for (int u = -WALL; u <= WALL; u++)
             for (int v = -WALL; v <= WALL; v++) {
                 boolean frame = Math.max(Math.abs(u), Math.abs(v)) == WALL || u == 0 || v == 0;

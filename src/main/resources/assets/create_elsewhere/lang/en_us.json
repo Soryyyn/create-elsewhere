@@ -154,7 +154,7 @@
   "block.create_elsewhere.dark_driftstone": "Dark Driftstone",
   "block.create_elsewhere.dark_driftstone_bricks": "Dark Driftstone Bricks",
   "block.create_elsewhere.tidestone": "Tidestone",
-  "block.create_elsewhere.mooring_iron": "Mooring Iron",
+  "block.create_elsewhere.hull_casing": "Hull Casing",
   "block.create_elsewhere.driftsilver_ore": "Driftsilver Ore",
   "block.create_elsewhere.driftsilver_block": "Block of Driftsilver",
   "block.create_elsewhere.umbrite_block": "Block of Umbrite",
@@ -359,5 +359,6 @@
   "block.create_elsewhere.creative_vacuum_tank.tooltip.condition1": "Side by side",
   "block.create_elsewhere.creative_vacuum_tank.tooltip.behaviour1": "Joins only other _Creative Vacuum Tanks_.",
   "block.create_elsewhere.vacuum_line.tooltip.condition2": "Longer than 64 blocks",
-  "block.create_elsewhere.vacuum_line.tooltip.behaviour2": "Only carries vacuum with _cables_ round it."
+  "block.create_elsewhere.vacuum_line.tooltip.behaviour2": "Only carries vacuum with _cables_ round it.",
+  "block.create_elsewhere.hull_casing.tooltip.summary": "The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it."
 }

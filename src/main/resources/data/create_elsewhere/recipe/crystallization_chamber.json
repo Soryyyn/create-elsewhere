@@ -4,12 +4,13 @@
   "pattern": [
     "SGS",
     "GTG",
-    "SGS"
+    "SHS"
   ],
   "key": {
     "S": "create:iron_sheet",
     "G": "minecraft:glass",
-    "T": "create:fluid_tank"
+    "T": "create:fluid_tank",
+    "H": "create_elsewhere:hull_casing"
   },
   "result": {
     "id": "create_elsewhere:crystallization_chamber",

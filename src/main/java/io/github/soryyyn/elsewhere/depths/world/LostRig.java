@@ -19,7 +19,7 @@ final class LostRig {
     private static final BlockState BRICKS = DepthsBlocks.DRIFTSTONE_BRICKS.defaultBlockState();
     private static final BlockState COPPER = Blocks.CUT_COPPER.weathering().exposed().defaultBlockState();
     private static final BlockState POST = DepthsBlocks.PLUMBWOOD_LOG.defaultBlockState();
-    private static final BlockState IRON = DepthsBlocks.MOORING_IRON.defaultBlockState();
+    private static final BlockState IRON = DepthsBlocks.HULL_CASING.defaultBlockState();
     private static final BlockState LAMP = DepthsBlocks.UMBRITE_LAMP.defaultBlockState();
     private static final BlockState LINE = Blocks.IRON_CHAIN.defaultBlockState();
 

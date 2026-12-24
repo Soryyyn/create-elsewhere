@@ -7,7 +7,7 @@
     "H": "create_elsewhere:hadalite_shard",
     "S": "create_elsewhere:stabilized_matter",
     "L": "create_elsewhere:void_lung",
-    "I": "create:industrial_iron_block"
+    "I": "create_elsewhere:hull_casing"
   },
   "pattern": [
     " DVD ",

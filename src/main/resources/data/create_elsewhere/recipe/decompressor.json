@@ -3,14 +3,14 @@
   "category": "misc",
   "pattern": [
     " V ",
-    "SHS",
-    " B "
+    "SCS",
+    " H "
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
     "S": "create:iron_sheet",
-    "H": "create_elsewhere:hadalite_shard",
-    "B": "create:industrial_iron_block"
+    "C": "create_elsewhere:hadalite_shard",
+    "H": "create_elsewhere:hull_casing"
   },
   "result": {
     "id": "create_elsewhere:decompressor",

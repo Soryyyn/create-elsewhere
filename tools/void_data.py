@@ -14,7 +14,7 @@ NAMES = {
     'plumbwood_log': 'Plumbwood Log', 'plumbwood_planks': 'Plumbwood Planks', 'plumbwood_slab': 'Plumbwood Slab', 'plumbwood_fence': 'Plumbwood Fence',
     'plumbwood_leaves': 'Plumbwood Leaves', 'plumbvine': 'Plumbvine', 'plumbglobe': 'Plumbglobe',
     'dark_driftstone': 'Dark Driftstone', 'dark_driftstone_bricks': 'Dark Driftstone Bricks', 'tidestone': 'Tidestone', 'tidestone_bricks': 'Tidestone Bricks',
-    'mooring_iron': 'Mooring Iron',
+    'hull_casing': 'Hull Casing',
     'driftsilver_ore': 'Driftsilver Ore', 'driftsilver_block': 'Block of Driftsilver', 'umbrite_block': 'Block of Umbrite',
     'umbrite_cluster': 'Umbrite Cluster', 'umbrite_lamp': 'Umbrite Lamp', 'hadalite_block': 'Block of Hadalite',
     'hadalite_cluster': 'Hadalite Cluster', 'pelagite_block': 'Block of Pelagite', 'pelagite_cluster': 'Pelagite Cluster',
@@ -234,7 +234,9 @@ def materials():
         if 'group' in data:
             data['group'] = 'driftsilver_ingot'
         write('data/%s/recipe/%s.json' % (ID, name), data)
-    shaped('mooring_iron', ['ISI', 'SIS', 'ISI'], {'I': 'minecraft:iron_ingot', 'S': 'driftstone'}, count=4)
+    write('data/%s/recipe/item_application/hull_casing.json' % ID, {
+        'type': 'create:item_application', 'target': ['minecraft:end_stone', ID + ':driftstone'], 'ingredient': 'create:iron_sheet',
+        'results': [{'id': ID + ':hull_casing'}]})
 
 
 def dust(name, crystal, least, most, silk=False):
@@ -281,9 +283,9 @@ def crystals():
     """The cables, and what the first crystal makes."""
     for name in CABLES:
         shaped(name + '_cable', [' S ', 'SLS', ' S '], {'S': name + '_shard', 'L': 'minecraft:lead'}, 'equipment', 4)
-    shaped('void_lung', [' I ', 'STS', ' I '], {'I': 'create:iron_sheet', 'S': 'littorite_shard', 'T': 'create:fluid_tank'})
-    shaped('atmospheric_engine', [' S ', 'IAI', ' B '], {
-        'S': 'littorite_shard', 'I': 'create:iron_sheet', 'A': 'create:andesite_alloy', 'B': 'create:industrial_iron_block'})
+    shaped('void_lung', [' I ', 'STS', ' H '], {'I': 'create:iron_sheet', 'S': 'littorite_shard', 'T': 'create:fluid_tank', 'H': 'hull_casing'})
+    shaped('atmospheric_engine', [' S ', 'IAI', ' H '], {
+        'S': 'littorite_shard', 'I': 'create:iron_sheet', 'A': 'create:andesite_alloy', 'H': 'hull_casing'})
 
 
 def unstable_matter():
@@ -425,6 +427,7 @@ def names():
             'behaviour2': 'One cable lets it down _all the way_. Without one it stops at _y 0_.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
+    lang['block.%s.hull_casing.tooltip.summary' % ID] = 'The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it.'
     lang['%s.goggles.cable' % ID] = '%s: down to y %s'
     with open(path, 'w') as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
@@ -432,7 +435,7 @@ def names():
 
 
 def main():
-    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'tidestone_bricks', 'mooring_iron', 'driftsilver_ore', 'driftsilver_block',
+    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'tidestone_bricks', 'hull_casing', 'driftsilver_ore', 'driftsilver_block',
                  'umbrite_block', 'umbrite_lamp', 'hadalite_block', 'plumbwood_leaves', 'plumbwood_planks', 'pelagite_block',
                  'littorite_block'):
         cube(name)

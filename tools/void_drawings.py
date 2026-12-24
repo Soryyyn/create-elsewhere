@@ -932,7 +932,7 @@ ba...bfecca.....
 ................
 '''
 
-MOORING_IRON = '''
+HULL_CASING = '''
 gggggggggggggggf
 gfffffffffffffec
 gfhgfbbbbbbfhgec

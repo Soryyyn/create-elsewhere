@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SPS",
+    " P ",
     "SBS",
-    "S S"
+    " H "
   ],
   "key": {
     "S": "create:iron_sheet",
     "P": "create:fluid_pipe",
-    "B": "create:basin"
+    "B": "create:basin",
+    "H": "create_elsewhere:hull_casing"
   },
   "result": {
     "id": "create_elsewhere:condenser",
