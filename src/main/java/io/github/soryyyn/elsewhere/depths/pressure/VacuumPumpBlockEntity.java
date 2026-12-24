@@ -69,6 +69,11 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         moved += move(rate());
     }
 
+    /** What it pumps from. */
+    LineRun back() {
+        return LineRun.reach(level, worldPosition, getBlockState().getValue(VacuumPumpBlock.FACING).getOpposite());
+    }
+
     /** The most it moves a tick. */
     private float rate() {
         return Math.abs(getSpeed()) * PER_RPM;

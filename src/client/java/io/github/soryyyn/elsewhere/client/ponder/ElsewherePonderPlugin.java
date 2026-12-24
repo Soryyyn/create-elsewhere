@@ -5,6 +5,7 @@ import com.zurrtum.create.client.ponder.api.registration.PonderPlugin;
 import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistrationHelper;
 import com.zurrtum.create.client.ponder.api.registration.PonderTagRegistrationHelper;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -63,6 +64,7 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .add(PressureBlocks.VACUUM_TANK).add(PressureMachines.DECOMPRESSOR);
         items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
         items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureMachines.VOID_DOME);
+        ElsewhereDisplaySources.PULLING.forEach(items.addToTag(AllCreatePonderTags.DISPLAY_SOURCES)::add);
     }
 
     private static Identifier id(ItemLike item) {

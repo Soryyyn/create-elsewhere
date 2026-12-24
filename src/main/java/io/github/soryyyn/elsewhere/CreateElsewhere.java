@@ -12,6 +12,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDisplaySources;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
@@ -44,6 +45,7 @@ public class CreateElsewhere implements ModInitializer {
         DepthsItems.register();
         PressureBlocks.register();
         PressureMachines.register();
+        ElsewhereDisplaySources.register();
         ElsewhereBlockEntityTypes.register();
         ElsewhereItems.register();
         ElsewhereEntityTypes.register();
