@@ -34,7 +34,7 @@ public final class Gusts {
     }
 
     /** Now and then a creak of what stands there, more often the harder it pulls, and lower the bigger it is. */
-    static void creak(Level level, BlockPos pos, float atm, float size) {
+    public static void creak(Level level, BlockPos pos, float atm, float size) {
         RandomSource random = level.getRandom();
         float strained = (-atm - CREAKS) / (Pressure.DEEPEST - CREAKS);
         if (strained <= 0 || random.nextFloat() >= strained * OFTEN)

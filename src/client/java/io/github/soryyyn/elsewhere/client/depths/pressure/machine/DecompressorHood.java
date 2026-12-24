@@ -2,6 +2,8 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.machine;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,8 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The hood of a Decompressor: it slams down on the Basin, shakes harder the longer it pulls while the air rushes in at its
- * rim, and lets go with steam all round.
+ * The hood of a Decompressor: it frosts over as the block fills, slams down on the Basin, shakes harder the longer it pulls
+ * while the air rushes in at its rim, and lets go with steam all round.
  */
 public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity> {
     /** Pixels it shakes as it starts to pull, and how many more at the end. */
@@ -34,6 +36,11 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         return down >= 1 && blockEntity.working() ? SHAKES + MORE * blockEntity.progress() : 0;
     }
 
+    /** The frost on it: a level every 3 atm, the thickest only once it pulls hard enough for a stroke. */
+    public int frost() {
+        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.needle(blockEntity.atm()) + 2) / 3);
+    }
+
     @Override
     public void tickAnimation() {
         before = down;
@@ -46,6 +53,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             rise(level);
         if (shake() > 0)
             drawIn(level);
+        Gusts.creak(level, getPos(), blockEntity.atm(), blockEntity.size());
     }
 
     private void fall(Level level) {

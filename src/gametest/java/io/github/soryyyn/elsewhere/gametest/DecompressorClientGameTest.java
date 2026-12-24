@@ -1,8 +1,10 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DecompressorHood;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -40,10 +42,10 @@ import org.slf4j.Logger;
 
 /**
  * A Decompressor a pump keeps at -10 atm turns three pearls in the Basin two blocks below it into 300 mB of Unstable
- * Matter, a stroke and a lung's 1 atm each; a pump half as fast keeps it at work in long stretches; at a gauge of 9 it
+ * Matter, a stroke and a lung's 1 atm each; a pump half as fast keeps it at work in long stretches; at -9 atm it
  * does not start, it waits with its hood down when its pressure drops and goes on when topped up; it leaves a full Basin
  * and what has no recipe alone, and lets go when its Basin is taken away; saved in the middle of a stroke, it goes on
- * there; mined, it keeps its pressure.
+ * there; mined, it keeps its pressure. Frost grows on its hood as it fills, the thickest only at a full -10 atm.
  */
 public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,7 +53,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final BlockPos RECEIVER = BASE, WORKS = BASE.east(4);
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
     private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
-    private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7);
+    private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
     private static final int STROKE = 100;
 
     private final List<String> failures = new ArrayList<>();
@@ -76,6 +78,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             taken(context, server);
             saved(context, server);
             mined(server);
+            frosts(context, server);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Decompressor test failed: " + failures);
@@ -127,7 +130,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(changes <= 4, "at 64 RPM it does not stop and start every tick: " + changes + " changes in 12 seconds");
-        check(low == 0, "its gauge shows 10 whenever it pulls: " + low + " ticks lower");
+        check(low == 0, "it is at -9.5 atm or more whenever it pulls: " + low + " ticks lower");
         check(server.computeOnServer(s -> matter(s, SLOW)) >= 100, "and Unstable Matter comes out");
     }
 
@@ -143,7 +146,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             "at -9.4 atm its hood stays up: its pearls and pressure stay");
     }
 
-    /** A Decompressor on its own at -10 atm: half a stroke uses enough to drop its gauge to 9. */
+    /** A Decompressor on its own at -10 atm: half a stroke uses enough to drop it below -9.5. */
     private void waits(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> place(s.overworld(), WAITS, 10, new ItemStack(Items.ENDER_PEARL)));
@@ -154,7 +157,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         // Assert
         float progress = server.computeOnServer(s -> at(s, WAITS).progress());
         check(server.computeOnServer(s -> at(s, WAITS).lowered() && !at(s, WAITS).pulls()) && progress > 0.45F && progress < 0.56F,
-            "alone, it pulls half a stroke and waits with its hood down once its gauge drops below 10: " + progress);
+            "alone, it pulls half a stroke and waits with its hood down once it drops below -9.5: " + progress);
         check(server.computeOnServer(s -> matter(s, WAITS)) == 0, "and nothing comes out yet");
 
         // Act
@@ -245,6 +248,27 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DECOMPRESSOR.asItem()) && kept == 7.5F,
             "mined, it keeps its pressure on its item: " + drops);
         check(placed == 7.5F, "and has it again when placed: " + placed);
+    }
+
+    private void frosts(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        float[] fills = {0, 2, 5, 8, 9.7F, 10};
+        int[] levels = {0, 1, 2, 3, 3, 4};
+        server.runOnServer(s -> {
+            for (int i = 0; i < fills.length; i++)
+                place(s.overworld(), FROST.east(2 * i), fills[i], ItemStack.EMPTY);
+        });
+
+        // Act
+        context.waitTicks(20);
+
+        // Assert
+        for (int i = 0; i < fills.length; i++) {
+            BlockPos at = FROST.east(2 * i);
+            int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DecompressorBlockEntity decompressor
+                && decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood ? hood.frost() : -1);
+            check(frost == levels[i], "at -" + fills[i] + " atm the frost on its hood is at level " + levels[i] + ": " + frost);
+        }
     }
 
     /** A full receiver, a line, a pump turned so fast, a line and the Decompressor, west to east, with the Decompressor there. */
