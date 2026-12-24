@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/vacuum_tank/single_whole"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/pressure_gauge/rest_vacuum_tank"
+      }
+    ]
+  }
+}

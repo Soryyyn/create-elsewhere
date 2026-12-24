@@ -9,9 +9,9 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A block entity that holds negative pressure: a Void Lung, a vacuum receiver, the condenser, the
+ * A block entity that holds negative pressure: a Void Lung, a Vacuum Tank, the condenser, the
  * Crystallization Chamber, a Decompressor. Players see it in atm, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
- * is its atm times its size, so a lung (size 1) at -10 atm holds 10 and a receiver (size 8) at -10 holds 80. Pumps move
+ * is its atm times its size, so a lung (size 1) at -10 atm holds 10 and a tank (size 8) at -10 holds 80. Pumps move
  * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization
  * chambers use it up.
  */
@@ -88,7 +88,7 @@ public interface PressureHolder {
         return true;
     }
 
-    /** What really holds it: the whole tank for a block of a receiver tank, else itself. */
+    /** What really holds it: the whole tank for a block of a Vacuum Tank, else itself. */
     default PressureHolder vessel() {
         return this;
     }

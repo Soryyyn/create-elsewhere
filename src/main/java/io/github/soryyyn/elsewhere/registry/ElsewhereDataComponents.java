@@ -42,7 +42,7 @@ public final class ElsewhereDataComponents {
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("pressure_from"),
         DataComponentType.<List<Held.Part>>builder().persistent(Held.Part.CODEC.listOf())
             .networkSynchronized(Held.Part.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
-    /** What a vacuum receiver holds, kept on its item when it is mined. */
+    /** What a Vacuum Tank holds, kept on its item when it is mined. */
     public static final DataComponentType<Float> STORED_PRESSURE = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_pressure"),
         DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());

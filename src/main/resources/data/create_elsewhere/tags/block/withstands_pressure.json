@@ -32,8 +32,8 @@
     "create_elsewhere:undermoss_strands",
     "create_elsewhere:vacuum_line",
     "create_elsewhere:vacuum_pump",
-    "create_elsewhere:vacuum_receiver",
     "create_elsewhere:vacuum_regulator",
+    "create_elsewhere:vacuum_tank",
     "create_elsewhere:void_dome",
     "create_elsewhere:void_lung"
   ]

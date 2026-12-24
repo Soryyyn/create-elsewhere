@@ -9,14 +9,14 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
-    'vacuum_pump': 'Vacuum Pump', 'vacuum_receiver': 'Vacuum Receiver', 'condenser': 'Condenser',
+    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
     'intake': 'Intake'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_receiver': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
+    'vacuum_tank': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Gathers _negative pressure_ in the void, to bring home. The deeper it hangs, the _harder it pulls_.', [
@@ -25,8 +25,8 @@ TEXTS = {
         ('Mined', 'Keeps its pull, so you can _carry it home_.'),
         ('At its output', 'The only side that joins _lines, pumps and engines_, across from its gauge. A _Wrench_ turns it.')]),
     'atmospheric_engine': ('Turns _negative pressure_ into _rotation_, at _64 RPM_.', [
-        ('At its back', 'Needs a _Void Lung_, _Vacuum Receiver_ or _Condenser_ that pulls at least _-1 atm_. Vacuum Lines don\'t join it.'),
-        ('The harder that pulls', 'The stronger it is: _1024 SU_ for every atm, up to _10240 SU_. It gets weaker as it uses the pull up. A lung at -10 atm lasts _5 minutes_, a receiver _40_.')]),
+        ('At its back', 'Needs a _Void Lung_, _Vacuum Tank_ or _Condenser_ that pulls at least _-1 atm_. Vacuum Lines don\'t join it.'),
+        ('The harder that pulls', 'The stronger it is: _1024 SU_ for every atm, up to _10240 SU_. It gets weaker as it uses the pull up. A lung at -10 atm lasts _5 minutes_, a Vacuum Tank _40_.')]),
     'vacuum_line': ('Joins pumps to whatever holds or uses _negative pressure_. No fluids, no items.', [
         ('While a pump pumps through it', 'Frosts over, _thicker_ the more goes through.'),
         ('In the void', 'Longer than _16 blocks_ it needs a _crystal rope_. Without one it shakes, creaks and _caves in_ in its middle.'),
@@ -37,9 +37,9 @@ TEXTS = {
     'vacuum_pump': ('Moves _negative pressure_ through Vacuum Lines, from its _back_ to its _front_.', [
         ('When turned', 'Empties _a full lung_ in a minute at 64 RPM. Faster moves more. Which way it turns doesn\'t matter.'),
         ('However long it pumps', 'What it fills never pulls _harder than the source_. Condensers give _-1 atm_, only the bottom of the void gives _-10_.')]),
-    'vacuum_receiver': ('A _battery_ for negative pressure. Pumps fill it, and engines and pumps draw from it.', [
+    'vacuum_tank': ('A _battery_ for negative pressure. Pumps fill it, and engines and pumps draw from it.', [
         ('Holds', 'As much as _8 lungs_. It never fills by itself.'),
-        ('Side by side', 'Receivers join into one tank, up to _3x3_ wide. A bigger tank _lasts longer_, but never pulls _harder_ than what filled it.'),
+        ('Side by side', 'They join into one tank, up to _3x3_ wide. A bigger tank _lasts longer_, but never pulls _harder_ than what filled it.'),
         ('Mined', 'Keeps its share, so you can _carry it home_.')]),
     'condenser': ('Makes _negative pressure_ at home, out of _Potions of Slow Falling_. It never gets past _-1 atm_.', [
         ('On a heated Blaze Burner', 'Cooks a potion in _60 seconds_, in _30_ seething. _Two_ potions fill it.'),
@@ -68,7 +68,7 @@ LANG = {
     'goggles.void_lung.strain': 'Strained: %s%%',
     'goggles.vacuum_line.depth': 'Down to y %s',
     'goggles.vacuum_line.weak': 'Needs a crystal rope at y %s',
-    'goggles.vacuum_receiver.size': 'Tank: %sx%sx%s',
+    'goggles.vacuum_tank.size': 'Tank: %sx%sx%s',
     'goggles.vacuum_regulator.weak': 'Only %s atm comes in',
     'gui.vacuum_regulator.set': 'Lets through',
     'goggles.condenser.cooking': 'Cooking: %s%%',
@@ -130,7 +130,7 @@ def recipes():
         'ingredients': ['create:fluid_pipe', 'create:fluid_pipe', sheet],
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
     shaped('vacuum_pump', ['S', 'P', 'S'], {'S': sheet, 'P': 'create:mechanical_pump'})
-    shaped('vacuum_receiver', [' S ', 'STS', ' S '], {'S': sheet, 'T': tank})
+    shaped('vacuum_tank', [' S ', 'STS', ' S '], {'S': sheet, 'T': tank})
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', ['SPS', 'SBS', 'S S'], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin'})

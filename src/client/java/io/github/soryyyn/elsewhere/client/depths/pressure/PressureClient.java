@@ -4,12 +4,12 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
-/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, receiver and regulator. */
+/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator. */
 public final class PressureClient {
     private PressureClient() {
     }
@@ -31,9 +31,9 @@ public final class PressureClient {
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_PUMP_ENTITY, VacuumPumpRenderer::new);
         SimpleBlockEntityVisualizer.builder(PressureBlocks.VACUUM_PUMP_ENTITY)
             .factory(SingleAxisRotatingVisual.ofZ(VacuumPumpRenderer.COG)).skipVanillaRender(pump -> true).apply();
-        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_RECEIVER_ENTITY, ReceiverGoggles::new);
-        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_RECEIVER_ENTITY, receiver -> new Gauge(receiver, VacuumReceiverBlock.ATM, true));
-        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_RECEIVER_ENTITY, VacuumReceiverRenderer::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_TANK_ENTITY, TankGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_TANK_ENTITY, tank -> new Gauge(tank, VacuumTankBlock.ATM, true));
+        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_TANK_ENTITY, VacuumTankRenderer::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGoggles::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGauge::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorValue::new);

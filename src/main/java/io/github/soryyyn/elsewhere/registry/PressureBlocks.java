@@ -10,8 +10,8 @@ import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
@@ -49,7 +49,7 @@ public final class PressureBlocks {
         metal().strength(1.5F, 6).noOcclusion().forceSolidOn());
     public static final FootValveBlock FOOT_VALVE = block("foot_valve", FootValveBlock::new, metal().noOcclusion().lightLevel(state -> 6));
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
-    public static final VacuumReceiverBlock VACUUM_RECEIVER = block("vacuum_receiver", VacuumReceiverBlock::new,
+    public static final VacuumTankBlock VACUUM_TANK = block("vacuum_tank", VacuumTankBlock::new,
         metal().noOcclusion());
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
@@ -64,8 +64,8 @@ public final class PressureBlocks {
         entity("vacuum_line", VacuumLineBlockEntity::new, VACUUM_LINE);
     public static final BlockEntityType<FootValveBlockEntity> FOOT_VALVE_ENTITY =
         entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
-    public static final BlockEntityType<VacuumReceiverBlockEntity> VACUUM_RECEIVER_ENTITY =
-        entity("vacuum_receiver", VacuumReceiverBlockEntity::new, VACUUM_RECEIVER);
+    public static final BlockEntityType<VacuumTankBlockEntity> VACUUM_TANK_ENTITY =
+        entity("vacuum_tank", VacuumTankBlockEntity::new, VACUUM_TANK);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
@@ -74,7 +74,7 @@ public final class PressureBlocks {
 
     public static void register() {
         MovementBehaviour.REGISTRY.register(VOID_LUNG, new LungMovement());
-        BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof VacuumReceiverBlock
+        BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof VacuumTankBlock
             ? CheckResult.of(ConnectivityHandler.isConnected(level, pos, pos.relative(side))) : CheckResult.PASS);
         BlockStressValues.CAPACITIES.register(ATMOSPHERIC_ENGINE, () -> AtmosphericEngineBlockEntity.STRESS * Pressure.DEEPEST);
         BlockStressValues.setGeneratorSpeed(ATMOSPHERIC_ENGINE, AtmosphericEngineBlockEntity.SPEED, true);

@@ -19,7 +19,7 @@
       "io.github.soryyyn.elsewhere.gametest.PressureFilmsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PressureNetworkClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PressureCombosClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.VacuumReceiverClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.VacuumTankClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumRegulatorClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.IntakeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CrystalsClientGameTest",

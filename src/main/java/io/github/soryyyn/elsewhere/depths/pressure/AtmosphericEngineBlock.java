@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/** Turns the pressure of the holder at its back (a lung, receiver or condenser) into rotation, out of its front. */
+/** Turns the pressure of the holder at its back (a lung, tank or condenser) into rotation, out of its front. */
 public class AtmosphericEngineBlock extends DirectionalKineticBlock implements IBE<AtmosphericEngineBlockEntity> {
     public AtmosphericEngineBlock(Properties properties) {
         super(properties);
