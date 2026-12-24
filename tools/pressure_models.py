@@ -736,9 +736,13 @@ def engine():
     sheet = Sheet('atmospheric_engine')
     out = sheet.model('body')
     out.square(0, 0, 2, trim(16, 2, STEEL, 0), lid(16), lid(16))
-    bore = Pic(14, 14, STEEL, 5, round=False, seed=2).edge(STEEL).rect(1, 1, 13, 13, HOLE).rect(1, 1, 13, 2, 0x08080A)
-    for x, y in ((1, 1), (12, 1), (1, 12), (12, 12)):
-        bore.tone(x, y, 1, STEEL, 4)
+    rim = Pic(14, 14, STEEL, 5, round=False, seed=2).edge(STEEL)
+    seal = Pic(12, 12, LEATHER, 2, round=False, seed=4).edge(lit=1, dark=-1)
+    for x, y in ((1, 1), (10, 1), (1, 10), (10, 10)):
+        seal.tone(x, y, 1 if x + y < 12 else 0)
+    bore = rim.copy().paste(seal, 1, 1)
+    for x, y in ((2, 1), (1, 2), (11, 1), (12, 2), (1, 11), (2, 12), (12, 11), (11, 12)):
+        bore.put(x, y, rim.rows[0 if y < 7 else 13][x] if y in (1, 12) else rim.rows[y][0 if x < 7 else 13])
     drum = Pic(10, 9, IRON, 6).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
     cut = Pic(2, 9, IRON, 4, round=False).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
     for x in (1, 5, 8):
@@ -753,8 +757,6 @@ def engine():
             for x in range(pic.w):
                 pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, 3)
     sheet.model('head').rounded(3, 2, 8, 15, skirt, side, crown)
-    sheet.model('shaft').square(6, 8, 16, Pic(4, 8, STEEL, 4), lid(4, STEEL, bolts=False))
-
     trail, thin = Pic(10, 5), Pic(2, 5)
     runs = sheet.model('streaks')
     runs.rounded(0.94, 2, 4, 9, trail.put(0, 0, RIME[0], 1), thin.put(0, 0, RIME[1], 1))
@@ -772,6 +774,10 @@ def engine():
                     out.put(i, y, RIME[shade], 255 - 45 * k)
         return out
     sheet.write(running=(rushing, 8, ['streaks']))
+    side, end = {'uv': [6, 0, 10, 8], 'texture': '#side'}, {'uv': [6, 6, 10, 10], 'texture': '#end'}
+    write('models/block/atmospheric_engine/shaft.json', {
+        'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'side': 'create:block/axis', 'end': 'create:block/axis_top'},
+        'elements': [{'from': [6, 8, 6], 'to': [10, 16, 10], 'faces': {**dict.fromkeys(SIDES, side), 'up': end}}]})
     variants('atmospheric_engine', {f'facing={facing}': ('body', turn) for facing, turn in UPRIGHT.items()})
     item('atmospheric_engine', 'atmospheric_engine/body', 'atmospheric_engine/head', 'atmospheric_engine/shaft')
 

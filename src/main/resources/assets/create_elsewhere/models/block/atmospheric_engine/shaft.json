@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create:block/industrial_iron_block",
-    "all": "create_elsewhere:block/atmospheric_engine"
+    "side": "create:block/axis",
+    "end": "create:block/axis_top"
   },
   "elements": [
     {
@@ -19,48 +20,48 @@
       "faces": {
         "north": {
           "uv": [
-            14.5,
-            0.0,
-            15.5,
-            2.0
+            6,
+            0,
+            10,
+            8
           ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "east": {
           "uv": [
-            14.5,
-            0.0,
-            15.5,
-            2.0
+            6,
+            0,
+            10,
+            8
           ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "south": {
           "uv": [
-            14.5,
-            0.0,
-            15.5,
-            2.0
+            6,
+            0,
+            10,
+            8
           ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "west": {
           "uv": [
-            14.5,
-            0.0,
-            15.5,
-            2.0
+            6,
+            0,
+            10,
+            8
           ],
-          "texture": "#all"
+          "texture": "#side"
         },
         "up": {
           "uv": [
-            7.5,
-            4.0,
-            8.5,
-            5.0
+            6,
+            6,
+            10,
+            10
           ],
-          "texture": "#all"
+          "texture": "#end"
         }
       }
     }
