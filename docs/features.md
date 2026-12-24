@@ -425,7 +425,7 @@ faster the effect runs out. A potion is for a look around or a way back up. To s
   y -320 and 48 seconds at the bottom. The timer on the screen runs as fast. Over the islands, in other dimensions and in a
   Void Dome's bubble it runs at normal speed.
 - **It creaks** in the last 10 seconds in the void, more and more often. Then the void kills as ever.
-- Its times are in `ElsewhereConfig`. Its icon is a placeholder.
+- Its times are in `ElsewhereConfig`. Its icon is an hourglass that runs up, because Unstable Matter falls upward.
 
 The lost machines (Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein) are gone since the pressure machines took
 their place. The branch `archive/creatures` still has them.
