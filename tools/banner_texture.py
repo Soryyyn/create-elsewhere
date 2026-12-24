@@ -1,9 +1,11 @@
-"""Placeholder art for the banner over the mod's creative tab, in the manner of Create Aeronautics' banners: a calm
-left side for the title, the scene on the right, in the Unstable Matter palette (palettes/unstable_matter.gpl): Unstable Matter with specks rising and
-slime cubes bouncing, squashing as they land. CreativeBanner draws the title over the left side, so the art has no text.
+"""Placeholder art for the banners in the mod's creative tab, in the manner of Create Aeronautics' banners: a calm
+left side for the title, the scene on the right. CreativeBanner draws the title over the left side, so the art has no text.
+- vacuum: a line of the pressure machines' metal with a gauge on it, frosting over to the right (palettes/void.gpl).
+- matter: Unstable Matter with specks rising and slime cubes bouncing, squashing as they land (palettes/unstable_matter.gpl).
+- below_void: an island from below, with strands and the four crystals hanging off it into the dark (palettes/void.gpl).
 
-Writes textures/gui/creative_banner_unstable_matter.png, 162x18 (the width of the 9 item slots, a row high): the scene's first
-frame. The banner doesn't move for now; frame(f) still draws the others (cubes bouncing) for when it does. Round it a
+Writes textures/gui/creative_banner_<name>.png, 162x18 (the width of the 9 item slots, a row high). The matter one is its scene's
+first frame: the banner doesn't move for now; frame(f) still draws the others (cubes bouncing) for when it does. Round it a
 pixel wide bevel sunk in like a slot's (dark grey top and left, white bottom and right), as Aeronautics' banners have.
 It skips a banner that is already there (it may have been repainted); --force writes it anyway.
 Run: python3 -I tools/banner_texture.py [--force]"""
@@ -90,6 +92,83 @@ def frame(f):
     return img
 
 
+HULL = [hexc(c) for c in (0x2A2930, 0x35343A, 0x403F43, 0x494848, 0x535253, 0x636163, 0x78777F, 0x999CA3)]
+FROST = [hexc(c) for c in (0x90BCD7, 0xAFD5E6, 0xC6E5EF, 0xE4F6F8, 0xFFFFFF)]
+CREAM, RED = hexc(0xE8DFC0), hexc(0xC23B2E)
+PIPE_SHADES = [HULL[2], HULL[6], HULL[7], HULL[6], HULL[5], HULL[4], HULL[3], HULL[1]]
+FLANGES, GAUGE = (90, 144), 117
+
+
+def vacuum():
+    img = [[HULL[0] if y > 3 else HULL[1] for _ in range(W)] for y in range(H)]
+    for x in range(CALM_END + 26, W):
+        for i, shade in enumerate(PIPE_SHADES):
+            img[5 + i][x] = shade
+        rime = max(0, (x - 84) / (W - 84))
+        for i in range(8):
+            if rime * 15 > BAYER[(i + 1) % 4][x % 4] + abs(i - 1) * 1.2:
+                img[5 + i][x] = FROST[max(0, 3 - i // 2)]
+    for x0 in FLANGES:
+        for x in range(x0, x0 + 4):
+            for y in range(3, 15):
+                img[y][x] = HULL[7] if y == 3 or x == x0 else HULL[1] if y == 14 or x == x0 + 3 else HULL[5]
+    for x0, length in ((92, 1), (131, 2), (138, 3), (146, 2), (150, 4), (155, 2), (158, 3)):
+        for i in range(length):
+            img[13 + i][x0] = FROST[3 - i // 2]
+    for y in range(H):
+        for x in range(GAUGE - 8, GAUGE + 9):
+            far = (x - GAUGE) ** 2 + (y - 8.5) ** 2
+            if far < 60:
+                img[y][x] = HULL[6] if y < 8 else HULL[4]
+            if far < 42:
+                img[y][x] = HULL[0]
+            if far < 31:
+                img[y][x] = CREAM
+    for i in range(5):
+        img[9 - i][GAUGE + i] = RED
+    img[9][GAUGE - 1] = img[10][GAUGE - 1] = img[10][GAUGE] = HULL[0]
+    return img
+
+
+DRIFTSTONE = [hexc(c) for c in (0x4C4169, 0x5E5279, 0x746890, 0x877A9F, 0x968AAA)]
+DARK = [hexc(c) for c in (0x0B0914, 0x16112A, 0x231D3D, 0x342B53)]
+MOSS = [hexc(c) for c in (0x163C66, 0x206C88, 0x2F8D96, 0x55B8AE)]
+CRYSTALS = [[hexc(c) for c in ramp] for ramp in ((0x7E6FAE, 0xA597D0, 0xDED8F6), (0x2563B4, 0x3A8FD6, 0x96DDF6),
+                                                 (0x9E3526, 0xE8874A, 0xFFD9A0), (0x1F6B4A, 0x3FB37A, 0xB5F2CF))]
+ISLAND_DEPTHS = (0, 2, 3, 5, 6, 5, 7, 8, 7, 6, 8, 7, 5, 6, 4, 3)
+HANGING = ((94, 5), (110, 6), (128, 5), (146, 6))
+STRANDS = ((86, 4), (102, 5), (104, 3), (119, 4), (121, 6), (137, 5), (139, 3), (154, 5))
+MOTES = ((62, 11), (71, 5), (78, 14), (90, 14), (100, 15), (115, 15), (134, 14), (142, 15), (157, 13))
+
+
+def below_void():
+    img = [[DARK[1] if y < 5 else DARK[0] for _ in range(W)] for y in range(H)]
+    start = FADE_END - 14
+
+    def depth(x):
+        at = (x - start) / 6
+        if at < 0:
+            return 0
+        i = min(int(at), len(ISLAND_DEPTHS) - 2)
+        return 1 + round(ISLAND_DEPTHS[i] + (ISLAND_DEPTHS[i + 1] - ISLAND_DEPTHS[i]) * min(1, at - i))
+    for x in range(start, W):
+        for y in range(1, 1 + depth(x)):
+            low = depth(x) - y
+            img[y][x] = MOSS[1 + (x % 3 == 0)] if low == 0 else DRIFTSTONE[min(4, low - 1 + (x * 5 + y * 3) % 7 // 5)]
+    for x, length in STRANDS:
+        for i in range(length):
+            if 1 + depth(x) + i < H - 1:
+                img[1 + depth(x) + i][x] = MOSS[3 - i * 3 // length]
+    for (x0, length), (dark, mid, light) in zip(HANGING, CRYSTALS):
+        for dx, less in ((-3, 3), (-2, 2), (-1, 1), (0, 0), (1, 1), (2, 2), (3, 4)):
+            top = 1 + depth(x0 + dx)
+            for y in range(top, min(H - 1, top + length + 2 - less)):
+                img[y][x0 + dx] = light if dx == -1 else mid if dx in (0, -3) else dark
+    for i, (x, y) in enumerate(MOTES):
+        img[y][x] = CRYSTALS[i % 4][2 if i % 2 else 1]
+    return img
+
+
 def border(img):
     """The bevel of a slot, as the creative inventory's own: shade from the top left, light from the bottom right."""
     dark, light, corner = hexc(0x373737), hexc(0xFFFFFF), hexc(0x8B8B8B)
@@ -113,7 +192,8 @@ def write(path, rows):
 
 
 def main():
-    write(os.path.join(GUI, 'creative_banner_unstable_matter.png'), border(frame(0)))
+    for name, img in (('vacuum', vacuum()), ('matter', frame(0)), ('below_void', below_void())):
+        write(os.path.join(GUI, 'creative_banner_%s.png' % name), border(img))
 
 
 if __name__ == '__main__':

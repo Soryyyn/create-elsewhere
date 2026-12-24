@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.client;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -14,14 +15,16 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The banner over the mod's creative tab, "Elsewhere" in Unstable Matter's violet, lit pink. The first row is kept empty for it
- * (CreativeBannerPickerMixin) and it is drawn over that row (CreativeBannerScreenMixin), scrolling with it. Art:
- * {@code textures/gui/creative_banner_unstable_matter.png}, 162x18, its slot-like border painted in.
+ * The banners in the mod's creative tab, one over each of its sections (ElsewhereCreativeTab), their titles lit from above. The row over a
+ * section is kept empty for its banner (CreativeBannerPickerMixin) and the banner is drawn over it (CreativeBannerScreenMixin), scrolling
+ * with it. Art: {@code textures/gui/creative_banner_<section>.png}, 162x18, its slot-like border painted in.
  */
 public final class CreativeBanner {
-    private static final Identifier TEXTURE = CreateElsewhere.asResource("textures/gui/creative_banner_unstable_matter.png");
-    private static final int DARK = 0xFF000000 | PaletteWords.UNSTABLE_MATTER, LIGHT = 0xFFF773DB;
-    private static final int ROW = 9, WIDTH = 9 * 18, HEIGHT = 18;
+    private static final List<Banner> BANNERS = List.of(new Banner("vacuum", 0xFF6C95BE, 0xFFE4F6F8),
+        new Banner("matter", 0xFF000000 | PaletteWords.UNSTABLE_MATTER, 0xFFF773DB), new Banner("below_void", 0xFF2F8D96, 0xFFA8EDD6));
+    private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18;
+    /** The row of each banner. */
+    private static final List<Integer> ROWS = new ArrayList<>();
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
     public static int scrolledRow;
 
@@ -32,26 +35,44 @@ public final class CreativeBanner {
         return tab == BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
     }
 
-    /** Puts an empty row first, for the banner; once, as the first item then is empty. */
+    /** Fills up the last row of each section and puts an empty one over the next, for its banner; once, as the first item then is empty. */
     public static void makeRoom(List<ItemStack> items) {
         if (items.isEmpty() || items.getFirst().isEmpty())
             return;
-        for (int i = 0; i < ROW; i++)
-            items.addFirst(ItemStack.EMPTY);
+        ROWS.clear();
+        int at = 0;
+        for (ElsewhereCreativeTab.Section section : ElsewhereCreativeTab.SECTIONS) {
+            int empty = Math.floorMod(-at, ROW) + ROW;
+            for (int i = 0; i < empty; i++)
+                items.add(at, ItemStack.EMPTY);
+            at += empty;
+            ROWS.add(at / ROW - 1);
+            at += section.items().size();
+        }
     }
 
-    /** Draws the banner over the first row while that is in view, its title on the left. */
+    /** Draws each banner over its row while that is in view, its title on the left. */
     public static void draw(GuiGraphicsExtractor graphics, int left, int top) {
-        if (scrolledRow != 0)
-            return;
-        int x = left + 8;
-        int y = top + 17;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
-        Font font = Minecraft.getInstance().font;
-        Component title = Component.translatable("create_elsewhere.creative_banner.unstable_matter");
-        int textX = x + 5;
-        graphics.fill(x + 2, y + 2, textX + font.width(title) + 3, y + HEIGHT - 2, 0xAA000000);
-        twoTone(graphics, font, title, textX, y + 5, DARK, LIGHT);
+        for (int i = 0; i < ROWS.size(); i++) {
+            int row = ROWS.get(i) - scrolledRow;
+            if (row >= 0 && row < VISIBLE_ROWS)
+                BANNERS.get(i).draw(graphics, left + 8, top + 17 + row * HEIGHT);
+        }
+    }
+
+    private record Banner(Identifier texture, Component title, int dark, int light) {
+        Banner(String section, int dark, int light) {
+            this(CreateElsewhere.asResource("textures/gui/creative_banner_" + section + ".png"),
+                Component.translatable("create_elsewhere.creative_banner." + section), dark, light);
+        }
+
+        void draw(GuiGraphicsExtractor graphics, int x, int y) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+            Font font = Minecraft.getInstance().font;
+            int textX = x + 5;
+            graphics.fill(x + 2, y + 2, textX + font.width(title) + 3, y + HEIGHT - 2, 0xAA000000);
+            twoTone(graphics, font, title, textX, y + 5, dark, light);
+        }
     }
 
     /** The text in its dark shade with a shadow, its top half in the light one: lit from above. */

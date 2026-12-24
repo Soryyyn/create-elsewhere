@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The creative screen fills its slots from the item list each time it scrolls (also right after it fills the list):
- * in the mod's tab the list starts with an empty row first, for the banner, and the banner learns the row in view.
+ * in the mod's tab the list first gets an empty row over each section, for the banners, and they learn the row in view.
  */
 @Mixin(CreativeModeInventoryScreen.ItemPickerMenu.class)
 public abstract class CreativeBannerPickerMixin {

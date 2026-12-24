@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the banner over the first row of the mod's creative tab ({@link CreativeBanner}). */
+/** Draws the banners in the mod's creative tab ({@link CreativeBanner}). */
 @Mixin(CreativeModeInventoryScreen.class)
 public class CreativeBannerScreenMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))

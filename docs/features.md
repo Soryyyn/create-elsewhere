@@ -19,8 +19,9 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Only the mod's own items, in the order you use them, under the Elsewhere banner. The row under the
-  banner is left empty, and the items start on the row after it. The tab's icon is the Bucket of Unstable Matter.
+- **Creative tab.** Only the mod's own items, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
+  Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
+  under the End, the crystal ropes, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
 
@@ -448,11 +449,11 @@ of the tab.
   `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
-- Creative tab banner: `textures/gui/creative_banner_unstable_matter.png`, in the Unstable Matter palette, 162x18 (the width of the 9 item
-  slots, a row high). Keep the left third calm, the title goes there. Its border, a slot-like bevel as Aeronautics'
-  banners have, is painted in. A placeholder from `tools/banner_texture.py` (which keeps a repainted one). The title is
-  drawn over it by `CreativeBanner`, in Unstable Matter's violet, lit pink from above (`create_elsewhere.creative_banner.unstable_matter` in
-  `en_us.json`).
+- Creative tab banners: `textures/gui/creative_banner_{vacuum,matter,below_void}.png`, matter in the Unstable Matter palette, the others
+  in the void's, 162x18 (the width of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a
+  slot-like bevel as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps repainted
+  ones). The titles are drawn over them by `CreativeBanner`, each in two colours, lit from above
+  (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - The void: its blocks and items come from `tools/void_textures.py`, drawn by hand as letters in `tools/void_drawings.py`, in
   the colours of `palettes/void.gpl`. `*_glow` and `*_berries` are the parts that shine on their own, and `<crystal>_cluster_2`
   is the second of a cluster's two crossed planes. Blocks of crystal have closer shades than the clusters, because a wall of them

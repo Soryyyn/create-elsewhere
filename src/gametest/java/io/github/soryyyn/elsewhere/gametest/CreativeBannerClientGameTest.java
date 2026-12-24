@@ -1,10 +1,14 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -17,8 +21,9 @@ import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 /**
- * The banner over the mod's creative tab: the first row is left empty for it and the items start on the second, with no
- * gap between them. Other tabs are left as they are. Screenshots: creative_banner, creative_end.
+ * The banners in the mod's creative tab: the row over each section is left empty for its banner and the items start on the next, with
+ * no gap between them. Every item of the mod is there once. Other tabs are left as they are. Screenshots: creative_banner,
+ * creative_middle, creative_end.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,14 +38,26 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
-            Item first = ElsewhereCreativeTab.UNSTABLE_MATTER.getFirst().asItem();
-            check(failures, items.size() > 9 && items.subList(0, 9).stream().allMatch(ItemStack::isEmpty),
-                "the first row is empty for the banner");
-            check(failures, items.size() > 9 && items.get(9).is(first), "the items start on the row after it");
-            check(failures, items.size() == 9 + ElsewhereCreativeTab.shown().size()
-                    && items.subList(9, items.size()).stream().noneMatch(ItemStack::isEmpty),
-                "all items are there, with no gap: " + items);
+            Item first = ElsewhereCreativeTab.shown().getFirst().asItem();
+            int at = 0;
+            for (ElsewhereCreativeTab.Section section : ElsewhereCreativeTab.SECTIONS) {
+                int start = at + 9, end = start + section.items().size();
+                check(failures, items.size() >= end && items.subList(at, start).stream().allMatch(ItemStack::isEmpty),
+                    "the row over " + section.name() + " is empty for its banner");
+                check(failures, items.size() >= end && IntStream.range(0, section.items().size())
+                    .allMatch(i -> items.get(start + i).is(section.items().get(i).asItem())), "its items start on the row after it, with no gap");
+                at = Math.ceilDiv(end, 9) * 9;
+            }
+            List<Item> shown = items.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
+            Set<Item> missing = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateElsewhere.ID))
+                .collect(Collectors.toSet());
+            missing.removeAll(shown);
+            check(failures, Set.copyOf(shown).size() == shown.size(), "no item is there twice: " + shown);
+            check(failures, missing.isEmpty(), "no item of the mod is missing: " + missing);
             context.takeScreenshot("creative_banner");
+            context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(0.35F));
+            context.waitTicks(2);
+            context.takeScreenshot("creative_middle");
             context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(1));
             context.waitTicks(2);
             context.takeScreenshot("creative_end");

@@ -1,6 +1,8 @@
 {
   "itemGroup.create_elsewhere": "Create: Elsewhere",
-  "create_elsewhere.creative_banner.unstable_matter": "Elsewhere",
+  "create_elsewhere.creative_banner.vacuum": "Vacuum",
+  "create_elsewhere.creative_banner.matter": "Matter",
+  "create_elsewhere.creative_banner.below_void": "Below Void",
   "item.create_elsewhere.sampling_syringe": "Sampling Syringe",
   "item.create_elsewhere.sampling_syringe.empty": "No samples yet",
   "item.create_elsewhere.sampling_syringe.samples": "%2$s/%3$s Samples collected (%1$s)",

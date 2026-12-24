@@ -45,7 +45,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | rig              | A Vacuum Line that hangs in the void, with a crystal rope along it and a Foot Valve at its end. A gondola can build it. Not a Lost Rig.                                                |
 | ruins            | A tower, a bridge, a gate and a hall in the Event Horizon that broke apart and float beside each other.                                                                                |
 | sample           | One poke of a mob with the Sampling Syringe. Each mob gives one, and turns into an unstable copy.                                                                                          |
-| section          | A group of features around one theme, with its own creative tab banner. One for now: Elsewhere.                                                                                        |
+| section          | A group of features around one theme, with its own creative tab banner: Vacuum, Matter and Below Void.                                                                                 |
 | void             | What lies under the islands of the End, down to -512.                                                                                                                                  |
 
 ## Working on it
