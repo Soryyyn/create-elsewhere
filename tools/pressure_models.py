@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
-from void_textures import CRYSTALS  # noqa: E402
+from void_textures import CABLES  # noqa: E402
 
 ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
@@ -339,9 +339,6 @@ def lung():
     item('void_lung', 'void_lung/item')
 
 
-ROPES = ('littorite', 'pelagite', 'umbrite')
-
-
 def blend(ramp, value):
     """A shade between two of a ramp, so that heat swells and never jumps."""
     value = max(0, min(len(ramp) - 1.001, value))
@@ -649,32 +646,32 @@ def line():
             parts.append({'when': {'AND': [{side: 'true'}, {'frost': str(level)}]}, 'apply': [
                 {'model': f'{ID}:block/icicles/line_{level}_{which}', **({'y': 90 * i} if i else {})} for which in 'ab']})
         apply({'OR': [{a: 'true', b: 'true'} for i, one in enumerate(pairs) for other in pairs[i + 1:] for a in one for b in other]}, 'joint', {})
-    for name in ROPES:
+    for name in CABLES:
         for half, sides in (('upper', ('up', 'north', 'east')), ('lower', ('down', 'south', 'west'))):
             for side, along in zip(sides, ('up', 'north', 'east')):
-                parts.append({'when': {'AND': [{side: 'true'}, {'rope': name}]},
-                              'apply': {'model': f'{ID}:block/{name}_rope/{half}', **UPRIGHT[along]}})
+                parts.append({'when': {'AND': [{side: 'true'}, {'cable': name}]},
+                              'apply': {'model': f'{ID}:block/{name}_cable/{half}', **UPRIGHT[along]}})
     write('blockstates/vacuum_line.json', {'multipart': parts})
     item('vacuum_line', 'vacuum_line/item')
 
 
-def ropes():
-    """A crystal rope that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
-    for name in ROPES:
-        sheet = Sheet(f'{name}_rope')
+def cables():
+    """A cable that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
+    for name in CABLES:
+        sheet = Sheet(f'{name}_cable')
         for half, bottom in (('upper', 8), ('lower', 0)):
             sides = {}
             for quarter, side in enumerate(('north', 'west', 'south', 'east')):
                 sides[side] = Pic(7, 8)
                 for x in range(7):
-                    for i, shade in enumerate((5, 3, 1)):
+                    for i, shade in enumerate((1, 4, 3, 0)):
                         y = ((quarter * 7 + x) * 16 // 28 + i) % 16 - 8 + bottom
                         if 0 <= y < 8:
-                            sides[side].put(x, y, tuple(CRYSTALS[name][shade]))
+                            sides[side].put(x, y, tuple(CABLES[name][shade]))
             sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
         sheet.write()
         for half in ('upper', 'lower'):
-            path = f'models/block/{name}_rope/{half}.json'
+            path = f'models/block/{name}_cable/{half}.json'
             drawn = json.load(open(os.path.join(ASSETS, path)))
             for element in drawn['elements']:
                 element['light_emission'] = 8
@@ -1049,5 +1046,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, regulator, intake):
         make()

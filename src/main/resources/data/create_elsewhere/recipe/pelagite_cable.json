@@ -7,11 +7,11 @@
     " S "
   ],
   "key": {
-    "S": "create_elsewhere:umbrite_shard",
+    "S": "create_elsewhere:pelagite_shard",
     "L": "minecraft:lead"
   },
   "result": {
-    "id": "create_elsewhere:umbrite_rope",
-    "count": 1
+    "id": "create_elsewhere:pelagite_cable",
+    "count": 4
   }
 }

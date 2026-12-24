@@ -24,7 +24,7 @@ public final class ElsewhereTooltips {
     public static void register() {
         for (Item item : Stream.of(Stream.of(ElsewhereItems.SAMPLING_SYRINGE,
             ElsewhereItems.CLONING_CHAMBER, ElsewhereItems.STABILIZED_MATTER), PressureBlocks.ITEMS.stream().map(ItemLike::asItem), DepthsItems.DUSTS.stream(),
-            DepthsItems.ROPES.stream(), PressureMachines.ITEMS.stream().map(ItemLike::asItem)).flatMap(items -> items).toList())
+            DepthsItems.CABLES.stream(), PressureMachines.ITEMS.stream().map(ItemLike::asItem)).flatMap(items -> items).toList())
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                 .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
     }

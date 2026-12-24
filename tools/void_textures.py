@@ -47,7 +47,7 @@ HULL = ramp(0x2A2930, 0x35343A, 0x403F43, 0x494848, 0x535253, 0x636163, 0x78777F
 SILVER = ramp(0x2F3F6B, 0x4A689A, 0x6C95BE, 0x90BCD7, 0xAFD5E6, 0xC6E5EF, 0xE4F6F8, 0xFFFFFF)
 # seen as a wall, the items' contrast is too loud
 STORED = SILVER[:2] + ramp(0x86AECF, 0x9CC5DC, 0xAFD5E6, 0xC0E1ED, 0xD8F1F6, 0xF4FDFD)
-ROPES = {'littorite': ramp(0x3E3266, 0x6A58A6, 0x8E7CC6, 0xAC9BDE, 0xC9BCEF, 0xE3DBFB),
+CABLES = {'littorite': ramp(0x3E3266, 0x6A58A6, 0x8E7CC6, 0xAC9BDE, 0xC9BCEF, 0xE3DBFB),
          'pelagite': ramp(0x1B2F66, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC),
          'umbrite': ramp(0x551620, 0xA53A24, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A)}
 GLUE = dict(zip('abcdefghi12345PC', ramp(0x0F0C18, 0x1B1433, 0x2B195B, 0x3D2482, 0x52309E, 0x6A48C4, 0x8E6FE0, 0xB9A4F4, 0xE2D8FF,
@@ -135,7 +135,7 @@ def blocks():
 
 
 def crystals():
-    """The clusters, blocks and shards of crystal, what Littorite and Pelagite are mined as, and the ropes made of crystal."""
+    """The clusters, blocks and shards of crystal, what Littorite and Pelagite are mined as, and the cables."""
     for name, shades in CRYSTALS.items():
         save('block/%s_block' % name, shaded(getattr(void_drawings, name.upper() + '_BLOCK'), CRYSTAL_WALLS[name]))
         for part in ('cluster', 'cluster_2'):
@@ -143,8 +143,8 @@ def crystals():
         for part in ('shard', 'dust'):
             save('item/%s_%s' % (name, part), shaded(getattr(void_drawings, '%s_%s' % (name.upper(), part.upper())), CRYSTAL_ITEMS[name]))
     save('item/littorite_cluster', shaded(void_drawings.ITEM_LITTORITE_CLUSTER, CRYSTAL_ITEMS['littorite']))
-    for name, shades in ROPES.items():
-        save('item/%s_rope' % name, shaded(void_drawings.CRYSTAL_ROPE, shades))
+    for name, shades in CABLES.items():
+        save('item/%s_cable' % name, shaded(void_drawings.CABLE, shades))
 
 
 def main():

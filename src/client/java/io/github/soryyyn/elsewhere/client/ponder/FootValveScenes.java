@@ -6,7 +6,7 @@ import com.zurrtum.create.client.ponder.api.PonderPalette;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
-import io.github.soryyyn.elsewhere.depths.pressure.LineRope;
+import io.github.soryyyn.elsewhere.depths.pressure.LineCable;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import net.minecraft.core.BlockPos;
@@ -92,13 +92,13 @@ final class FootValveScenes {
             .text("With more than _16 blocks_ of it in the void, a line !caves in!")
             .colored(PonderPalette.RED).pointAt(util.vector().blockSurface(middle, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
-        scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(DepthsItems.LITTORITE_ROPE));
+        scene.overlay().showControls(util.vector().topOf(top), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(DepthsItems.LITTORITE_CABLE));
         scene.idle(7);
         scene.overlay().showText(90)
-            .text("Tie a *crystal rope* to its top. It winds down the line and _holds it_")
+            .text("A *cable* winds round _16 blocks_ of it and _holds them_. The next one goes on below")
             .colored(PonderPalette.GREEN).pointAt(util.vector().blockSurface(top, Direction.WEST)).placeNearTarget().attachKeyFrame();
         for (int i = 0; i < 7; i++) {
-            scene.world().modifyBlock(top.below(i), state -> state.setValue(VacuumLineBlock.ROPE, LineRope.LITTORITE), false);
+            scene.world().modifyBlock(top.below(i), state -> state.setValue(VacuumLineBlock.CABLE, LineCable.LITTORITE), false);
             scene.idle(3);
         }
         scene.idle(80);

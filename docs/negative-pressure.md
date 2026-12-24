@@ -25,16 +25,16 @@ It grows smoothly with depth, so deeper in a layer is worth more than its top (a
   islands, pointing down into the void, so mining it means leaning out over the drop. Suggested: pale chorus lilac.
 - Dust grows into whole crystals in a crystallization chamber. The chamber needs negative pressure and water.
   It is one block, and can be stacked into a pillar up to 5 high, in which the crystal grows taller.
-- Crystals make a rope that reaches the next layer: the islands' crystal one to the Shallows, Pelagite one to the
+- Crystals make a cable that reaches the next layer: the islands' crystal one to the Shallows, Pelagite one to the
   Lightless, and so on. So each trip down brings back what the next one needs.
 - The crystals should also go into other recipes. Open: which.
 - Already built: comets are blocks of these crystals, and one in 20 leaves their dust.
 
 The first negative pressure comes from home: a condenser in the Overworld makes it from heat and a potion. Which
-potion is open. Without it the first rope would need a crystal that needs negative pressure that needs a rope.
+potion is open. Without it the first cable would need a crystal that needs negative pressure that needs a cable.
 
 Suggested:
-- Create's rope ends at 384 blocks, so from an island at y 60 it only reaches -324. Our ropes can be as long as their
+- Create's rope ends at 384 blocks, so from an island at y 60 it only reaches -324. With our cables it can be as long as their
   layer needs.
 
 ## The lung (the user's)
@@ -92,8 +92,8 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
      even with Silk Touch. So do the comets' crystal blocks.
   3. A **Crystallization Chamber** grows dust into whole crystals (the shards): water, dust and pressure. It
      stacks into a pillar of up to 5, and a taller one grows a taller crystal, a shard for each block.
-  4. **Crystal ropes.** In the End a Rope Pulley stops at y 0 unless it holds a crystal rope: Littorite rope reaches the
-     bottom of the Shallows (-128), Pelagite rope the Lightless (-320), Umbrite rope the bottom (-512).
+  4. **Cables.** In the End a Rope Pulley stops at y 0 unless it holds a cable: Littorite Cable reaches the
+     bottom of the Shallows (-128), Pelagite Cable the Lightless (-320), Umbrite Cable the bottom (-512).
   5. **Void Lungs** (Littorite) are lowered on that rope and fill as they do now; down there is the next layer's ore.
 - **Moving pressure:** vacuum lines connect holders; a vacuum pump, turned by a shaft, moves pressure from
   its back to its front, a lung a minute at 64 RPM, faster when faster; a Vacuum Tank holds 8 lungs. None of

@@ -1075,12 +1075,12 @@
             "up": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/upper"
+        "model": "create_elsewhere:block/littorite_cable/upper"
       }
     },
     {
@@ -1090,12 +1090,12 @@
             "north": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/upper",
+        "model": "create_elsewhere:block/littorite_cable/upper",
         "x": 90
       }
     },
@@ -1106,12 +1106,12 @@
             "east": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/upper",
+        "model": "create_elsewhere:block/littorite_cable/upper",
         "x": 90,
         "y": 90
       }
@@ -1123,12 +1123,12 @@
             "down": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/lower"
+        "model": "create_elsewhere:block/littorite_cable/lower"
       }
     },
     {
@@ -1138,12 +1138,12 @@
             "south": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/lower",
+        "model": "create_elsewhere:block/littorite_cable/lower",
         "x": 90
       }
     },
@@ -1154,12 +1154,12 @@
             "west": "true"
           },
           {
-            "rope": "littorite"
+            "cable": "littorite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/littorite_rope/lower",
+        "model": "create_elsewhere:block/littorite_cable/lower",
         "x": 90,
         "y": 90
       }
@@ -1171,12 +1171,12 @@
             "up": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/upper"
+        "model": "create_elsewhere:block/pelagite_cable/upper"
       }
     },
     {
@@ -1186,12 +1186,12 @@
             "north": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/upper",
+        "model": "create_elsewhere:block/pelagite_cable/upper",
         "x": 90
       }
     },
@@ -1202,12 +1202,12 @@
             "east": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/upper",
+        "model": "create_elsewhere:block/pelagite_cable/upper",
         "x": 90,
         "y": 90
       }
@@ -1219,12 +1219,12 @@
             "down": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/lower"
+        "model": "create_elsewhere:block/pelagite_cable/lower"
       }
     },
     {
@@ -1234,12 +1234,12 @@
             "south": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/lower",
+        "model": "create_elsewhere:block/pelagite_cable/lower",
         "x": 90
       }
     },
@@ -1250,12 +1250,12 @@
             "west": "true"
           },
           {
-            "rope": "pelagite"
+            "cable": "pelagite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/pelagite_rope/lower",
+        "model": "create_elsewhere:block/pelagite_cable/lower",
         "x": 90,
         "y": 90
       }
@@ -1267,12 +1267,12 @@
             "up": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/upper"
+        "model": "create_elsewhere:block/umbrite_cable/upper"
       }
     },
     {
@@ -1282,12 +1282,12 @@
             "north": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/upper",
+        "model": "create_elsewhere:block/umbrite_cable/upper",
         "x": 90
       }
     },
@@ -1298,12 +1298,12 @@
             "east": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/upper",
+        "model": "create_elsewhere:block/umbrite_cable/upper",
         "x": 90,
         "y": 90
       }
@@ -1315,12 +1315,12 @@
             "down": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/lower"
+        "model": "create_elsewhere:block/umbrite_cable/lower"
       }
     },
     {
@@ -1330,12 +1330,12 @@
             "south": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/lower",
+        "model": "create_elsewhere:block/umbrite_cable/lower",
         "x": 90
       }
     },
@@ -1346,12 +1346,12 @@
             "west": "true"
           },
           {
-            "rope": "umbrite"
+            "cable": "umbrite"
           }
         ]
       },
       "apply": {
-        "model": "create_elsewhere:block/umbrite_rope/lower",
+        "model": "create_elsewhere:block/umbrite_cable/lower",
         "x": 90,
         "y": 90
       }

@@ -27,7 +27,8 @@ TEXTS = {
         ('At its back', 'Needs a _Void Lung_, _Vacuum Tank_ or _Condenser_. Vacuum Lines don\'t work.'),
         ('For every VU', 'Gives _1024 SU_. A full lung runs it for _5 minutes_.')]),
     'vacuum_line': ('Carries _vacuum_ between pumps, tanks and machines.', [
-        ('In the void', 'Longer than _16 blocks_ it needs a _crystal rope_, or it _caves in_.')]),
+        ('In the void', 'Longer than _16 blocks_ it needs _cables_, or it _caves in_.'),
+        ('Longer than 64 blocks', 'Only carries vacuum with _cables_ round it.')]),
     'vacuum_regulator': ('Sets _how strong_ the vacuum is at its front, the _steel plate_.', [
         ('On its wheel or a gauge', 'Set it from _0 to 10 VU_. It only makes vacuum _weaker_, never stronger.'),
         ('Set weaker than its front', 'Lets air in. That vacuum is _lost_.')]),
@@ -60,7 +61,7 @@ LANG = {
     'goggles.pressure': 'Vacuum: %s VU',
     'goggles.void_lung.strain': 'Strained: %s%%',
     'goggles.vacuum_line.depth': 'Down to y %s',
-    'goggles.vacuum_line.weak': 'Needs a crystal rope at y %s',
+    'goggles.vacuum_line.weak': 'Needs a cable at y %s',
     'goggles.vacuum_tank.size': 'Tank: %sx%sx%s',
     'goggles.vacuum_regulator.weak': 'Only %s VU comes in',
     'gui.vacuum_regulator.set': 'Lets through',

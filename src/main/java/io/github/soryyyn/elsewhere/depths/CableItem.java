@@ -16,38 +16,38 @@ import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A rope of crystal, put into a Rope Pulley (or an Elevator Pulley). In the End a pulley lets its rope down only to y 0, and with
- * one of these to the bottom of the next layer of the void. Anywhere else it changes nothing. Round a vacuum line it holds the line as deep
- * ({@link io.github.soryyyn.elsewhere.depths.pressure.LineRope}).
+ * A cable of crystal, put into a Rope Pulley (or an Elevator Pulley). In the End a pulley lets its rope down only to y 0, and with
+ * one of these to the bottom of the next layer of the void. Anywhere else it changes nothing. Round a vacuum line it holds a part of it as deep
+ * ({@link io.github.soryyyn.elsewhere.depths.pressure.LineCable}).
  */
-public class CrystalRopeItem extends Item {
+public class CableItem extends Item {
     /** Where a Rope Pulley's rope stops in the End when it holds none. */
     public static final int BARE = Depth.SHALLOWS.top;
 
     public final int floor;
 
-    public CrystalRopeItem(Properties properties, int floor) {
+    public CableItem(Properties properties, int floor) {
         super(properties);
         this.floor = floor;
     }
 
-    /** A Rope Pulley, which keeps one of these ({@code PulleyBlockEntityRopeMixin}). */
+    /** A Rope Pulley, which keeps one of these ({@code PulleyBlockEntityCableMixin}). */
     public interface Holder {
-        ItemStack create_elsewhere$rope();
+        ItemStack create_elsewhere$cable();
 
-        void create_elsewhere$rope(ItemStack rope);
+        void create_elsewhere$cable(ItemStack cable);
     }
 
-    /** Where the rope of a Rope Pulley holding {@code rope} stops in the End. */
-    public static int floor(ItemStack rope) {
-        return rope.getItem() instanceof CrystalRopeItem crystal ? crystal.floor : BARE;
+    /** Where the rope of a Rope Pulley holding {@code cable} stops in the End. */
+    public static int floor(ItemStack cable) {
+        return cable.getItem() instanceof CableItem item ? item.floor : BARE;
     }
 
     /** How far a Rope Pulley at {@code pulley} lets its rope down, where Create would let it down {@code reach}. */
-    public static int reach(Level level, BlockPos pulley, ItemStack rope, int reach) {
+    public static int reach(Level level, BlockPos pulley, ItemStack cable, int reach) {
         if (level == null || level.dimension() != Level.END)
             return reach;
-        return Math.max(0, pulley.getY() - 1 - Math.max(floor(rope), level.getMinY()));
+        return Math.max(0, pulley.getY() - 1 - Math.max(floor(cable), level.getMinY()));
     }
 
     /** How long a rope can hang in {@code level}, where Create stops counting at {@code limit}. */
@@ -55,14 +55,14 @@ public class CrystalRopeItem extends Item {
         return level != null && level.dimension() == Level.END ? Math.max(limit, level.getHeight()) : limit;
     }
 
-    /** Gives them the rope that was taken off, or drops it there if nobody did. */
-    public static void giveBack(Level level, BlockPos pos, @Nullable Player player, ItemStack rope) {
-        if (rope.isEmpty())
+    /** Gives them the cable that was taken off, or drops it there if nobody did. */
+    public static void giveBack(Level level, BlockPos pos, @Nullable Player player, ItemStack cable) {
+        if (cable.isEmpty())
             return;
         if (player != null)
-            player.getInventory().placeItemBackInInventory(rope, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(cable, Prediction.SERVER_ONLY);
         else
-            Block.popResource(level, pos, rope);
+            Block.popResource(level, pos, cable);
     }
 
     @Override
@@ -71,13 +71,13 @@ public class CrystalRopeItem extends Item {
         BlockPos pos = context.getClickedPos();
         if (!(level.getBlockEntity(pos) instanceof PulleyBlockEntity pulley) || !(pulley instanceof Holder holder))
             return super.useOn(context);
-        ItemStack held = context.getItemInHand(), old = holder.create_elsewhere$rope();
-        // a shorter rope would pull what hangs deeper than it reaches straight up to its end
+        ItemStack held = context.getItemInHand(), old = holder.create_elsewhere$cable();
+        // a shorter one would pull what hangs deeper than it reaches straight up to its end
         if (old.is(this) || reach(level, pos, held, Integer.MAX_VALUE) < Mth.ceil(pulley.offset))
             return InteractionResult.FAIL;
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
-        holder.create_elsewhere$rope(held.copyWithCount(1));
+        holder.create_elsewhere$cable(held.copyWithCount(1));
         held.consume(1, context.getPlayer());
         giveBack(level, pos.above(), context.getPlayer(), old);
         pulley.notifyUpdate();

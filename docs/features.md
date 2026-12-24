@@ -12,7 +12,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Decompressor
   (`DecompressorScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
   its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
-  engine and gets a crystal rope (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
+  engine and gets a cable (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   Vacuum Line and Vacuum Pump have none, their tooltips are enough.
   The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the tank and the Decompressor in
@@ -24,7 +24,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
   Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
-  under the End, the crystal ropes, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
+  under the End, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
 
@@ -257,28 +257,31 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
   Decompressor, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
-  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a crystal rope.
+  pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a cable.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
   - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 that pulls as hard as the void where it hangs. What is taken out
     of it the void empties again, as fast as it does a lung there: 20 VU a minute at the bottom, which is what ten Atmospheric
     Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
     holds nothing. Mined or moved to another depth, it starts from nothing.
-  - **Crystal rope along the line** (`LineRope`). Used on a line, by hand or by a Deployer, a crystal rope is tied to that piece and runs along the
-    whole line, also along what is added to it later, as deep as it lets a Rope Pulley down: Littorite to y -128, Pelagite to -320,
-    Umbrite to -512. The ropes look down the line once a second. A longer one takes the place of a shorter one, which
-    comes back. A wrench anywhere on the line takes it off. Mined where it is tied, it drops, and a line that is cut keeps it on that side.
-  - **Without a rope** (`Stretch`). A rope holds every piece it reaches. A machine or an open end holds the piece at it, and so does the edge
+  - **Cables along the line** (`LineCable`). Used on a line, by hand or by a Deployer, a cable is tied to that piece and winds round 16 pieces
+    (`ElsewhereConfig.CABLE_SPANS`), along the line and down it, never up. Used on a piece that has one, the next cable is tied where the cables
+    end, so a whole string can be wound from its top. A line with cables all along takes no more. Each goes as deep as it lets a Rope Pulley down:
+    Littorite to y -128, Pelagite to -320, Umbrite to -512, so one string can have all three. A cable that is not used up goes on along pieces that are added later:
+    the piece it is tied to looks down the line once a second, and every piece remembers where its cable is tied. A wrench on any piece takes off the
+    cable round it. Mined where one is tied, that one drops. Cut in between, the line loses it below the cut until it is whole again.
+    A string from y 0 to the bottom takes 32.
+  - **Without a cable** (`Stretch`). A cable holds every piece it winds round. A machine or an open end holds the piece at it, and so does the edge
     of the void at y 0. Where two held pieces are more than 16 apart, the one furthest from them creaks and shakes for 20 seconds, harder and
     harder (`VacuumLineRenderer`), and then caves in and is gone. What is left hangs on, and caves in further only where it is still too long.
-    So a line up to 16 long needs no rope.
-  - **Reach.** A line carries pressure through 64 pieces. Those with a rope round them don't count, at home too, so a string to the bottom works.
+    So a line up to 16 long needs no cable.
+  - **Reach.** A line carries pressure through 64 pieces. Those with a cable round them don't count, at home too, so a string to the bottom works.
     A line that hangs straight down is in one chunk, and nothing about it loads chunks.
-  - **Building it.** Tie the rope to the top of the line. A Deployer on a Rope Pulley's gondola lays the line as it goes down and the rope follows. A
+  - **Building it.** On a Rope Pulley's gondola one Deployer lays the line as it goes down, and another one above it uses cables on the line. It only uses one up where the line has none yet. A
     Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
-  - The rope winds round the hose and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
+  - The cable on the hose has the colours of its item and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
     turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
-  back reaches to the ones its front reaches, through up to 64 pipes, any number with a crystal rope: a lung's 10 VU a minute at 64 RPM, in
+  back reaches to the ones its front reaches, through up to 64 pipes, any number with a cable: a lung's 10 VU a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
   source of each part of its pressure pulled, in tenths of a VU (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from 9.5 VU on, where the gauge shows 10. A part only goes where it still pulls harder than what is
@@ -324,12 +327,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
   after the pressure and tremble more the harder it pulls. From 8 VU on, lungs, tanks and Decompressors creak now
   and then.
-- **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
-  Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
-  the Shallows (-128), a **Pelagite Rope** to the bottom of the Lightless (-320), an **Umbrite Rope** to the bottom (-512),
+- **Cables** (`CableItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
+  Used on one, a cable goes in, and the one that was in comes back: a **Littorite Cable** lets it down to the bottom of
+  the Shallows (-128), a **Pelagite Cable** to the bottom of the Lightless (-320), an **Umbrite Cable** to the bottom (-512),
   from any height: in the End Create's limit of 384 blocks doesn't count. A shorter one goes in only while what hangs is no deeper than it reaches, as Create would pull it straight up. The pulley
-  keeps its rope (`PulleyBlockEntityRopeMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
-  End a rope changes nothing. On a vacuum line it holds the line in the void (see the rig). Made of 4 shards round a Lead.
+  keeps its cable (`PulleyBlockEntityCableMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
+  End a cable changes nothing. A pulley needs only one, however deep it goes. On a vacuum line each holds 16 pieces (see the rig). 4 shards round a Lead make 4.
 - **Recipes.** Void Lung: a Fluid Tank between 2 Littorite Shards and 2 Iron Sheets. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Block of Industrial Iron. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
@@ -503,7 +506,7 @@ The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `as
 
 `PlayWorldClientGameTest` builds a creative world to play-test negative pressure in (only with `-PplayWorld=<name>`): the
 dragon dead, a platform at the main island's east edge with every pressure block in a few states, working lines,
-condensers, Crystallization Chambers, a Rope Pulley over the void for each crystal rope and chests of everything. The world lands
+condensers, Crystallization Chambers, a Rope Pulley over the void for each cable and chests of everything. The world lands
 in `build/run/clientGameTest/saves`; copy it to `run/saves` to play it. `PonderClientGameTest` plays every scene, checks that
 its texts are in `en_us.json` (if not, it writes the expected entries to `build/run/clientGameTest/ponder_lang.json`
 and fails) and takes screenshots every 5 seconds.

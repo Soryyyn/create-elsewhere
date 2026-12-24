@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A stretch of vacuum line in the void, from one piece that is held to the next. A crystal rope holds every piece it reaches, and a machine, an
+ * A stretch of vacuum line in the void, from one piece that is held to the next. A cable holds every piece it reaches, and a machine, an
  * open end and the edge of the void hold the one they are at. Where two of those are more than {@link ElsewhereConfig#LINE_HOLDS} pieces apart, the
  * piece furthest from them creaks for a while and then caves in.
  */
@@ -98,7 +98,7 @@ final class Stretch {
 
     private static boolean isHeld(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!Pressure.inVoid(level, pos.getY()) || VacuumLineBlock.rope(state) != LineRope.NONE)
+        if (!Pressure.inVoid(level, pos.getY()) || VacuumLineBlock.cable(state) != LineCable.NONE)
             return true;
         for (Direction side : Direction.values())
             if (VacuumLineBlock.isOpenAt(state, side) && !VacuumLineBlock.joins(level, pos, side))

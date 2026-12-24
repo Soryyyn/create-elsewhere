@@ -12,7 +12,7 @@ import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyContraption;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
@@ -41,8 +41,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** From an island, an Umbrite Rope reaches the bottom of the void and comes back up, past the 384 blocks at which Create's ropes end. */
-public class RopeReachClientGameTest implements FabricClientGameTest {
+/** From an island, an Umbrite Cable reaches the bottom of the void and comes back up, past the 384 blocks at which Create's ropes end. */
+public class CableReachClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int BOTTOM = -512, FLOOR = -500, LONG = 450;
     private static final BlockPos PULLEY = new BlockPos(600, 60, 40), LIFT = new BlockPos(600, 60, 48), CARRIED = new BlockPos(600, 60, 56);
@@ -70,7 +70,7 @@ public class RopeReachClientGameTest implements FabricClientGameTest {
             up(context, reopened.getServer());
         }
         if (!failures.isEmpty())
-            throw new AssertionError("Rope reach test failed: " + failures);
+            throw new AssertionError("Cable reach test failed: " + failures);
     }
 
     /** What a contraption takes along when a pulley with its rope out is part of it. */
@@ -107,7 +107,7 @@ public class RopeReachClientGameTest implements FabricClientGameTest {
             pulley(end, PULLEY);
             end.setBlockAndUpdate(PULLEY.below(), DepthsBlocks.DRIFTSTONE.defaultBlockState());
             end.setBlockAndUpdate(LIFT, AllBlocks.ELEVATOR_PULLEY.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-            ((CrystalRopeItem.Holder) end.getBlockEntity(LIFT)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+            ((CableItem.Holder) end.getBlockEntity(LIFT)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
             end.setBlockAndUpdate(LIFT.below(2), DepthsBlocks.DRIFTSTONE.defaultBlockState());
             BlockState contact = AllBlocks.REDSTONE_CONTACT.defaultBlockState();
             end.setBlockAndUpdate(LIFT.below(3), contact.setValue(BlockStateProperties.FACING, Direction.WEST));
@@ -136,10 +136,10 @@ public class RopeReachClientGameTest implements FabricClientGameTest {
 
         // Assert
         LOGGER.info("ROPE hangs at {}, the cabin at {}", deepest, cabin);
-        check(deepest == BOTTOM, "from y " + PULLEY.getY() + " an Umbrite Rope reaches the bottom: " + deepest);
+        check(deepest == BOTTOM, "from y " + PULLEY.getY() + " an Umbrite Cable reaches the bottom: " + deepest);
         check(served, "an Elevator Pulley with one serves a floor at y " + FLOOR);
         check(Math.abs(cabin - FLOOR - 1) < 0.1, "and its cabin gets there: " + cabin);
-        check(server.computeOnServer(s -> CrystalRopeItem.longest(s.overworld(), 384)) == 384, "out of the End Create's limit stays");
+        check(server.computeOnServer(s -> CableItem.longest(s.overworld(), 384)) == 384, "out of the End Create's limit stays");
         int seen = context.computeOnClient(mc -> mc.getBlockEntityRenderDispatcher().getRenderer(mc.level.getBlockEntity(PULLEY)).getViewDistance());
         check(seen >= PULLEY.getY() - BOTTOM, "the rope is drawn all the way without Flywheel too: " + seen);
 
@@ -188,7 +188,7 @@ public class RopeReachClientGameTest implements FabricClientGameTest {
 
     private static void pulley(ServerLevel end, BlockPos pos) {
         end.setBlockAndUpdate(pos, AllBlocks.ROPE_PULLEY.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-        ((CrystalRopeItem.Holder) end.getBlockEntity(pos)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+        ((CableItem.Holder) end.getBlockEntity(pos)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
     }
 
     private static void turn(ServerLevel end, BlockPos pulley, int rpm) {

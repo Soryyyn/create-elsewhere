@@ -5,20 +5,20 @@ The Decompressor and the advancements are built. What is still open is at the en
 
 ## The idea
 
-Lungs go down first, on ropes, and bring pressure back up. The pressure from each depth grows the crystal that makes the
-rope to the next depth. The player follows in a Void Dome. Only lungs from the bottom pull 10 VU, and only 10 VU turns
+Lungs go down first, on a Rope Pulley, and bring pressure back up. The pressure from each depth grows the crystal that makes the
+cable to the next depth. The player follows in a Void Dome. Only lungs from the bottom pull 10 VU, and only 10 VU turns
 ender pearls into Unstable Matter, which makes the otherworldly things.
 
 ## The ladder
 
 ```
  y > 0    1 Edge            Littorite, Condenser, first shards
-                            -> Void Lung, Atmospheric Engine, Littorite Rope
+                            -> Void Lung, Atmospheric Engine, Littorite Cable
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
                             -> Void Dome, the ticket down
  -64      the void is lethal from here, except inside a dome
  -128     3 Lightless       Umbrite, diggings
-                            -> Umbrite shards, Umbrite Rope
+                            -> Umbrite shards, Umbrite Cable
  -320     4 Event Horizon   Hadalite, ruins
                             -> lungs come back at 10 VU
  home     5 Unstable        Decompressor: pearls + 10 VU
@@ -27,10 +27,10 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
-| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Rope      |
-| 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Rope              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Mooring Iron, Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Rope                                         |
-| 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Rope                                                           |
-| 4 Event Horizon  | -320 to -512              | the Umbrite Rope                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Decompressor, 10240 SU engines |
+| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
+| 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Mooring Iron, Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
+| 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
+| 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Decompressor, 10240 SU engines |
 | 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Mooring Iron,
@@ -39,9 +39,9 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
 - **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
-  the line, and an Umbrite Rope along it holds it down to the bottom. One valve at the bottom keeps ten engines at full strength. The
+  the line, and cables along it hold it down to the bottom, one for every 16 blocks. One valve at the bottom keeps ten engines at full strength. The
   valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Hadalite Shards, 8 Driftsilver Ingots and a
-  Void Lung. The rope is 4 shards and a Lead, and the line to the bottom about 510 pieces.
+  Void Lung. The line to the bottom is about 510 pieces, and 32 cables, of which 4 shards and a Lead make 4.
 
 ## The Decompressor
 

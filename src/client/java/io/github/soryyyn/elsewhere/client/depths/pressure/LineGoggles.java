@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Goggles on a vacuum line: how hard what its run joins pulls, in VU. In the void also how far down it goes, which tells where a piece is
- * gone, and where it is about to cave in for want of a crystal rope. Nothing while there is nothing to tell.
+ * gone, and where it is about to cave in for want of a cable. Nothing while there is nothing to tell.
  */
 public class LineGoggles extends TooltipBehaviour<VacuumLineBlockEntity> implements IHaveGoggleInformation {
     private static final int WALKS = 10;

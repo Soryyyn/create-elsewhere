@@ -9,7 +9,7 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.packet.c2s.SuperGlueSelectionPacket;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.CrystalRopeItem;
+import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
@@ -329,7 +329,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         check(!before && has(server, "unstable"), "Unstable comes when it is done");
     }
 
-    /** Two gondolas on Umbrite Rope go down to the bottom one after the other: first one in Super Glue, then one in Abyssal Glue. */
+    /** Two gondolas on Umbrite Cable go down to the bottom one after the other: first one in Super Glue, then one in Abyssal Glue. */
     private void bringEverything(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -432,12 +432,12 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
-    /** A rope pulley with Umbrite Rope, and under it 3x3x2 planks. */
+    /** A rope pulley with Umbrite Cable, and under it 3x3x2 planks. */
     private static void build(ServerLevel end, BlockPos pulley) {
         for (BlockPos pos : BlockPos.betweenClosed(pulley.offset(-1, -2, -1), pulley.offset(1, -1, 1)))
             end.setBlockAndUpdate(pos, Blocks.SPRUCE_PLANKS.defaultBlockState());
         end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-        ((CrystalRopeItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$rope(new ItemStack(DepthsItems.UMBRITE_ROPE));
+        ((CableItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
     }
 
     private static void glue(ServerPlayer player, BlockPos pulley, Item glue) {

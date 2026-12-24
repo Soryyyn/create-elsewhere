@@ -99,10 +99,10 @@ final class PressureScenes {
         scene.idle(70);
 
         scene.overlay().showControls(util.vector().blockSurface(pulley, Direction.DOWN), Pointing.UP, 50).rightClick()
-            .withItem(new ItemStack(DepthsItems.LITTORITE_ROPE));
+            .withItem(new ItemStack(DepthsItems.LITTORITE_CABLE));
         scene.idle(7);
         scene.overlay().showText(90)
-            .text("A Rope Pulley reaches no deeper. With a *crystal rope* it goes further down")
+            .text("A Rope Pulley reaches no deeper. With a *cable* it goes further down")
             .pointAt(util.vector().blockSurface(pulley, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         lower(scene, util, hanging, pulley, 2, 30);

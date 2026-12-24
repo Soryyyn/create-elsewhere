@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_elsewhere:item/umbrite_rope"
+    "layer0": "create_elsewhere:item/pelagite_cable"
   }
 }
