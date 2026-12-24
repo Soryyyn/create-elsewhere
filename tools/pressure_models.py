@@ -165,10 +165,10 @@ def matter(w, h, frame=0, frames=8, streaks=2):
     return out
 
 
-def rime(level, *bare, levels=FROST):
+def rime(level, *bare, levels=FROST, clean=()):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
     the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges. None on a dial, which must stay
-    readable."""
+    readable, nor on the clean ones."""
     shows, on_bare, lies = levels[level]
 
     def patch(x, y):
@@ -178,7 +178,7 @@ def rime(level, *bare, levels=FROST):
         return low * (1 - v) + (noise(i, j + 1, 31) * (1 - u) + noise(i + 1, j + 1, 31) * u) * v
 
     def frosted(pic, _frame):
-        if pic.rows == dial(12).rows:
+        if pic.rows == dial(12).rows or any(pic.rows == other.rows for other in clean):
             return pic
         out, dusted = pic.copy(), any(pic.rows == other.rows for other in bare)
         shades = [sum(px[:3]) for row in pic.rows for px in row if px[3]]
@@ -198,9 +198,9 @@ def rime(level, *bare, levels=FROST):
     return frosted
 
 
-def frosts(models, *bare, levels=FROST):
+def frosts(models, *bare, levels=FROST, clean=()):
     """The twins of a sheet for every level of frost, worn by those models."""
-    return {f'frost_{level}': (rime(level, *bare, levels=levels), 1, models) for level in levels}
+    return {f'frost_{level}': (rime(level, *bare, levels=levels, clean=clean), 1, models) for level in levels}
 
 
 def drips(w, *each):
@@ -933,7 +933,7 @@ def lying(model, low, high, stands, **faces):
     cut = {}
     for side, pic in faces.items():
         x, y, w, h = spots[side]
-        cut[side] = model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h)
+        cut[side] = {**model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h), 'of': pic}
     if stands:
         low, high = (x0, 16 - z1, y0), (x1, 16 - z0, y1)
         cut = {LYING[side][0]: dict(face, turned=LYING[side][1]) for side, face in cut.items()}
@@ -1021,7 +1021,10 @@ def intake():
         corner(whole, high, wide, False)
     for upper in (True, False):
         flap(whole, upper, 6, False)
-    sheet.write(**frosts(still + moving, levels=DUSTED))
+    faces = [face for model in sheet.models.values() for element in model.elements for face in element['faces'].values()]
+    icy, dry = ({face['pic'] for face in faces if any(face['of'] is pic for pic in (*outside.values(), grate)) is out} for out in (False, True))
+    assert not icy & dry
+    sheet.write(**frosts(still + moving, levels=DUSTED, clean=[as_pic(sheet.pictures[i]) for i in dry]))
 
     parts = []
     for level in (0, *FROST):

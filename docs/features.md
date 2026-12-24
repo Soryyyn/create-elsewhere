@@ -385,8 +385,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
     falls, sand and leaves as blocks again.
   - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
-    gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts it a layer for each weight, lighter
-    than on lines and pumps, so its flaps stay readable. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
+    gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
+    than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
   - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
