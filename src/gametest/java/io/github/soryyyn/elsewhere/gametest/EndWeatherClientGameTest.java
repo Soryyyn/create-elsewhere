@@ -201,7 +201,12 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         Vec3 there = Vec3.atBottomCenterOf(meadow), upwind = there.subtract(wind.scale(12));
         context.waitFor(mc -> EndWeather.gust(mc.level, there, 0) == 0 && EndWeather.howl(mc.level, there, 0) < 0.3f, 1200);
         context.waitFor(mc -> EndWeather.howl(mc.level, there, 0) > 0.3f, 1200);
-        int cow = server.computeOnServer(s -> EntityTypes.COW.spawn(s.getLevel(Level.END), meadow, EntitySpawnReason.COMMAND).getId());
+        int cow = server.computeOnServer(s -> {
+            Mob walker = EntityTypes.COW.spawn(s.getLevel(Level.END), meadow, EntitySpawnReason.COMMAND);
+            // now and then it would rather stroll somewhere else
+            walker.removeAllGoals(goal -> true);
+            return walker.getId();
+        });
         context.waitTicks(5);
         boolean walks = server.computeOnServer(s -> ((Mob) s.getLevel(Level.END).getEntity(cow)).getNavigation().moveTo(upwind.x, upwind.y, upwind.z, 1));
         context.waitFor(mc -> mc.level.getEntity(cow) != null && EndWeather.gust(mc.level, mc.level.getEntity(cow).position(), 0) > 0, 100);
