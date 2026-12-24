@@ -1,6 +1,0 @@
-{
-  "parent": "create_elsewhere:block/vacuum_receiver/east_whole",
-  "textures": {
-    "all": "create_elsewhere:block/vacuum_receiver_frost_1"
-  }
-}

@@ -18,7 +18,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -29,8 +28,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,7 +35,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +51,7 @@ import org.slf4j.Logger;
  * splits keeps its atm in each part, and the tank is still there after the world is saved and opened again. A line or pump
  * that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a contraption turned on its side
  * keeps its atm in every block, what lines change in a tank or lung is saved, and a tank that lost its lowest block
- * without notice comes together again. Frost climbs the lowest blocks of a tank, a level every 3 atm. Takes a screenshot of a 2x2x3 tank, a lone receiver and a 3x3x3 tank
+ * without notice comes together again. Takes a screenshot of a 2x2x3 tank, a lone receiver and a 3x3x3 tank
  * (receiver_tank).
  */
 public class VacuumReceiverClientGameTest implements FabricClientGameTest {
@@ -95,7 +91,6 @@ public class VacuumReceiverClientGameTest implements FabricClientGameTest {
             saves(server);
             orphaned(context, server);
             looks(context, server);
-            frosts(context);
             server.runOnServer(s -> box(end(s), ACROSS, 2, 2, 32));
             context.waitTicks(5);
             saved = server.computeOnServer(s -> receiver(s, TANK).pressure());
@@ -394,43 +389,6 @@ public class VacuumReceiverClientGameTest implements FabricClientGameTest {
             return lines.stream().map(line -> line.getString().strip()).toList();
         });
         check(lone.size() == 2, "and on a lone receiver only its atm: " + lone);
-    }
-
-    private void frosts(ClientGameTestContext context) {
-        // Act
-        List<String> wrong = context.computeOnClient(client -> {
-            List<String> states = new ArrayList<>();
-            for (BlockState state : PressureBlocks.VACUUM_RECEIVER.getStateDefinition().getPossibleStates()) {
-                boolean frosts = state.getValue(VacuumReceiverBlock.BOTTOM) && state.getValue(VacuumReceiverBlock.SHAPE) != VacuumReceiverBlock.Shape.MIDDLE;
-                int level = frosts ? (state.getValue(VacuumReceiverBlock.ATM) + 2) / 3 : 0;
-                Set<String> worn = sheets(client, state);
-                if (!worn.equals(Set.of("block/vacuum_receiver" + (level == 0 ? "" : "_frost_" + level))) && !(worn.isEmpty() && hidden(state)))
-                    states.add(state + " wears " + worn);
-            }
-            return states;
-        });
-
-        // Assert
-        check(wrong.isEmpty(), "the foot of a tank frosts over a level every 3 atm, the rest never: " + wrong.size() + " wrong, " + wrong.stream().limit(3).toList());
-    }
-
-    /** Whether it is inside a tank, with no side of its own to show. */
-    private static boolean hidden(BlockState state) {
-        return state.getValue(VacuumReceiverBlock.SHAPE) == VacuumReceiverBlock.Shape.MIDDLE && !state.getValue(VacuumReceiverBlock.TOP)
-            && !state.getValue(VacuumReceiverBlock.BOTTOM);
-    }
-
-    /** The texture sheets that state's model wears. */
-    private static Set<String> sheets(Minecraft client, BlockState state) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        client.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(0), parts);
-        Set<String> sheets = new HashSet<>();
-        for (BlockStateModelPart part : parts) {
-            for (Direction side : Direction.values())
-                part.getQuads(side).forEach(quad -> sheets.add(quad.materialInfo().sprite().contents().name().getPath()));
-            part.getQuads(null).forEach(quad -> sheets.add(quad.materialInfo().sprite().contents().name().getPath()));
-        }
-        return sheets;
     }
 
     private void reloaded(ClientGameTestContext context, TestServerContext server, float saved) {

@@ -303,9 +303,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   share (the tank's pressure divided by its blocks), so every part keeps the atm. Mined, it keeps that share
   (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps the atm in every block (`Share`). Goggles
-  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side.
-  Frost climbs its walls from the ground, a level every 3 atm and the highest at -10; in a bigger tank only on the
-  lowest blocks (`ATM` picks the model). In a bigger tank each block shows its part of it
+  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
 - The three are Create's industrial iron and withstand the void's pressure.
