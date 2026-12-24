@@ -32,7 +32,7 @@ final class DecompressorScenes {
 
     /**
      * decompressor: a Basin at (1, 1, 2) and a Decompressor two blocks above it at (1, 3, 2). A line at (2, 3, 2) joins it to a
-     * pump at (3, 3, 2) that faces west and draws from a tank of three receivers from (4, 1, 2) up. As in Create's scenes the
+     * pump at (3, 3, 2) that faces west and draws from a tank three blocks high from (4, 1, 2) up. As in Create's scenes the
      * pump's power comes out of the ground behind the plate: a large cogwheel sunk in at (3, 0, 5) turns the cogwheels at
      * (3, 1, 4), (3, 1, 3), (3, 2, 3) and (3, 3, 3).
      */

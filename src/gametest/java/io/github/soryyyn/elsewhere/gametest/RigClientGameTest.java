@@ -158,8 +158,8 @@ public class RigClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             for (int i = 0; i < 100; i++)
                 end(s).setBlock(FAR.east(i), PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(PipeBlock.EAST, true).setValue(PipeBlock.WEST, true), Block.UPDATE_CLIENTS);
-            end(s).setBlockAndUpdate(FAR.west(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-            end(s).setBlockAndUpdate(FAR.east(100), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            end(s).setBlockAndUpdate(FAR.west(), PressureBlocks.VACUUM_TANK.defaultBlockState());
+            end(s).setBlockAndUpdate(FAR.east(100), PressureBlocks.VACUUM_TANK.defaultBlockState());
         });
 
         // Act
@@ -307,7 +307,7 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Assert
         PressureHolder home = server.computeOnServer(s -> (PressureHolder) end(s).getBlockEntity(DEEP.above(2)));
-        LOGGER.info("RIG {} pieces brought {} atm of a lung, the receiver at {}", length, home.held().total(), home.atm());
+        LOGGER.info("RIG {} pieces brought {} atm of a lung, the tank at {}", length, home.held().total(), home.atm());
         check(missing(server, DEEP, length).isEmpty(), "a string to the bottom holds: " + missing(server, DEEP, length));
         check(home.held().total() > 9, "and brings what its valve pulls up to a pump at home: " + home.held().total() + " atm of a lung in " + (CAVES_IN + 200) + " ticks");
     }
@@ -317,7 +317,7 @@ public class RigClientGameTest implements FabricClientGameTest {
             Identifier.parse("create_elsewhere:mechanical_crafting/foot_valve"))).isPresent()), "Mechanical Crafters make a Foot Valve");
     }
 
-    /** A pump on that line at 256 RPM, with a receiver over it. */
+    /** A pump on that line at 256 RPM, with a tank over it. */
     private static void pump(TestServerContext server, BlockPos top) {
         server.runOnServer(s -> pump(end(s), top).generatedSpeed.setValue(256));
     }
@@ -326,7 +326,7 @@ public class RigClientGameTest implements FabricClientGameTest {
     static CreativeMotorBlockEntity pump(ServerLevel end, BlockPos top) {
         BlockPos pump = top.above(), motor = pump.west().below();
         end.setBlockAndUpdate(pump, block("create_elsewhere:vacuum_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        end.setBlockAndUpdate(pump.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        end.setBlockAndUpdate(pump.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
         end.setBlockAndUpdate(pump.west(), block("create:cogwheel").defaultBlockState());
         end.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         return (CreativeMotorBlockEntity) end.getBlockEntity(motor);

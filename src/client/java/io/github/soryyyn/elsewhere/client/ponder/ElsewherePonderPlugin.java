@@ -35,8 +35,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
         items.forComponents(PressureBlocks.VOID_LUNG)
             .addStoryBoard("void_lung", PressureScenes::lung)
             .addStoryBoard("atmospheric_engine", PressureScenes::engine);
-        items.forComponents(PressureBlocks.VACUUM_RECEIVER)
-            .addStoryBoard("vacuum_receiver", PressureScenes::receiver)
+        items.forComponents(PressureBlocks.VACUUM_TANK)
+            .addStoryBoard("vacuum_tank", PressureScenes::tank)
             .addStoryBoard("atmospheric_engine", PressureScenes::engine);
         items.forComponents(PressureBlocks.ATMOSPHERIC_ENGINE)
             .addStoryBoard("atmospheric_engine", PressureScenes::engine);
@@ -54,7 +54,7 @@ public class ElsewherePonderPlugin implements PonderPlugin {
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.CLONING_CHAMBER)
-            .add(PressureBlocks.VACUUM_RECEIVER).add(PressureMachines.DECOMPRESSOR);
+            .add(PressureBlocks.VACUUM_TANK).add(PressureMachines.DECOMPRESSOR);
         items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
         items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureMachines.VOID_DOME);
     }

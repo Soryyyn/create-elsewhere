@@ -303,7 +303,7 @@ def gauges():
     sheet.write()
 
 
-GAUGES = {'vacuum_receiver': (8, 0)}
+GAUGES = {'vacuum_tank': (8, 0)}
 """Where each machine's gauges are: their middle's height and how deep in from the block's side, as GaugeNeedles has it."""
 
 
@@ -464,13 +464,13 @@ def cloning():
 
 SHAPES = {'single': 'nesw', 'north_west': 'nw', 'north': 'n', 'north_east': 'ne', 'east': 'e', 'south_east': 'se',
           'south': 's', 'south_west': 'sw', 'west': 'w', 'middle': ''}
-"""Which sides of its tank a block of a receiver is on, by VacuumReceiverBlock.Shape's names."""
+"""Which sides of its tank a block is on, by VacuumTankBlock.Shape's names."""
 LAYERS = {'whole': (True, True), 'top': (True, False), 'middle': (False, False), 'bottom': (False, True)}
 
 
-def receiver():
-    """A receiver on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
-    sheet = Sheet('vacuum_receiver')
+def tank():
+    """A block on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
+    sheet = Sheet('vacuum_tank')
     wall = Pic(16, 16, IRON, 5, round=False, seed=6)
     for y in range(16):
         wall.tone(0, y, 1).tone(15, y, -2)
@@ -501,11 +501,11 @@ def receiver():
                 if on:
                     out.box((0, y, 0), (16, y + 2, 16), None, cap, cap, **{side: band for side in outer})
             if shape == 'single' and layer == 'whole':
-                gauge(out, 8, *GAUGES['vacuum_receiver'])
+                gauge(out, 8, *GAUGES['vacuum_tank'])
             states[f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}'] = (f'{shape}_{layer}', {})
     sheet.write()
-    variants('vacuum_receiver', states)
-    item('vacuum_receiver', 'vacuum_receiver/single_whole', 'pressure_gauge/rest_vacuum_receiver')
+    variants('vacuum_tank', states)
+    item('vacuum_tank', 'vacuum_tank/single_whole', 'pressure_gauge/rest_vacuum_tank')
 
 
 def wheel(out, low, high):
@@ -1012,5 +1012,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator, intake):
         make()

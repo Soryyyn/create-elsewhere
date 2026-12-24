@@ -44,7 +44,7 @@ Suggested:
   at -10 (agreed).
 - If it stays longer, it implodes. Before that it creaks, and its gauge turns red (agreed).
 - Negative pressure is moved and stored by blocks of its own, which work like Create's but move only pressure, no fluid
-  and no items: vacuum lines, vacuum pumps and a vacuum receiver that works like a tank.
+  and no items: vacuum lines, vacuum pumps and a Vacuum Tank that works like a fluid tank.
 - Several machines working together turn negative pressure into SU, built like Create's steam engine. Their model is the
   Newcomen engine, the first steam engine, in which a vacuum pulled the piston (agreed). How is still to be worked out.
 
@@ -96,16 +96,16 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
      bottom of the Shallows (-128), Pelagite rope the Lightless (-320), Umbrite rope the bottom (-512).
   5. **Void Lungs** (Littorite) are lowered on that rope and fill as they do now; down there is the next layer's ore.
 - **Moving pressure:** vacuum lines connect holders; a vacuum pump, turned by a shaft, moves pressure from
-  its back to its front, a lung a minute at 64 RPM, faster when faster; a vacuum receiver holds 8 lungs. None of
+  its back to its front, a lung a minute at 64 RPM, faster when faster; a Vacuum Tank holds 8 lungs. None of
   them takes fluid or items, and Create's pipes don't take pressure.
 - **Engines** (the Newcomen idea): an Atmospheric Engine runs on the holder it touches or on what a pipe brings it; several
-  engines on one receiver work together.
+  engines on one tank work together.
 - **The lung's gauge** turns red as it strains.
-- **The look:** the vacuum lines, pumps and receivers are made of Create's industrial iron, as it is. Unstable Matter's dark ramp is kept for what
+- **The look:** the vacuum lines, pumps and tanks are made of Create's industrial iron, as it is. Unstable Matter's dark ramp is kept for what
   comes from the void: recoloured into it, machines looked muddy. Pressure never shows as a fluid: the lilac core and
   glow read as a purple liquid, and the user did not want that (2026-12-21). It shows as a gauge on each side and frosted
-  pipes while a pump pumps. Frost rising up the lungs and receivers read as dirt, and the lungs and receivers looked
-  alike: now the lung is a round vessel with a lifting lug, the receiver a tank between flanges, and the gauge one
+  pipes while a pump pumps. Frost rising up the lungs and tanks read as dirt, and the lungs and tanks looked
+  alike: now the lung is a round vessel with a lifting lug, the tank a drum between flanges, and the gauge one
   clean dial from 0 to -10 atm. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
 - **Units:** players see pressure in atm, like Create's SU. Replaced the same day, see below.
 
@@ -117,7 +117,7 @@ it was), so deeper was only faster, never worth more. Decided:
 
 - **One number: atm, 0 to -10.** The void pulls -1 atm just under the islands and -10 at the bottom. A lung is emptied
   until it pulls as hard as the void where it hangs, and keeps it. Deeper is stronger. What a holder holds is its atm
-  times its size (a lung 1, a receiver 8).
+  times its size (a lung 1, a tank 8).
 - **Each crystal grows only at its layer's atm:** Littorite -1, Pelagite -3, Umbrite -6, Hadalite -10, what a lung brings
   from the deepest place the crystal grows.
 - **Piston engine**, Newcomen's atmospheric engine: air pushes a piston into the vacuum, once for each turn of the shaft. It
@@ -127,7 +127,7 @@ it was), so deeper was only faster, never worth more. Decided:
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
 - Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10 (since changed: never harder than what the pressure came from); the condenser makes at most -1, as
   hard as it gets at home. Strain stays as agreed: 10 minutes divided by the pull.
-- **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the receiver a
+- **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the tank a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.
 - **Ponder scenes** for every pressure block, once it is reworked.
 

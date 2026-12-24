@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "bottom=true,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/single_whole"
+    },
+    "bottom=false,shape=single,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/single_top"
+    },
+    "bottom=false,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/single_middle"
+    },
+    "bottom=true,shape=single,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/single_bottom"
+    },
+    "bottom=true,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_west_whole"
+    },
+    "bottom=false,shape=north_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_west_top"
+    },
+    "bottom=false,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_west_middle"
+    },
+    "bottom=true,shape=north_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_west_bottom"
+    },
+    "bottom=true,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_whole"
+    },
+    "bottom=false,shape=north,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_top"
+    },
+    "bottom=false,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_middle"
+    },
+    "bottom=true,shape=north,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_bottom"
+    },
+    "bottom=true,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_east_whole"
+    },
+    "bottom=false,shape=north_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/north_east_top"
+    },
+    "bottom=false,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_east_middle"
+    },
+    "bottom=true,shape=north_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/north_east_bottom"
+    },
+    "bottom=true,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/east_whole"
+    },
+    "bottom=false,shape=east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/east_top"
+    },
+    "bottom=false,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/east_middle"
+    },
+    "bottom=true,shape=east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/east_bottom"
+    },
+    "bottom=true,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_east_whole"
+    },
+    "bottom=false,shape=south_east,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_east_top"
+    },
+    "bottom=false,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_east_middle"
+    },
+    "bottom=true,shape=south_east,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_east_bottom"
+    },
+    "bottom=true,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_whole"
+    },
+    "bottom=false,shape=south,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_top"
+    },
+    "bottom=false,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_middle"
+    },
+    "bottom=true,shape=south,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_bottom"
+    },
+    "bottom=true,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_west_whole"
+    },
+    "bottom=false,shape=south_west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/south_west_top"
+    },
+    "bottom=false,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_west_middle"
+    },
+    "bottom=true,shape=south_west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/south_west_bottom"
+    },
+    "bottom=true,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/west_whole"
+    },
+    "bottom=false,shape=west,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/west_top"
+    },
+    "bottom=false,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/west_middle"
+    },
+    "bottom=true,shape=west,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/west_bottom"
+    },
+    "bottom=true,shape=middle,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/middle_whole"
+    },
+    "bottom=false,shape=middle,top=true": {
+      "model": "create_elsewhere:block/vacuum_tank/middle_top"
+    },
+    "bottom=false,shape=middle,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/middle_middle"
+    },
+    "bottom=true,shape=middle,top=false": {
+      "model": "create_elsewhere:block/vacuum_tank/middle_bottom"
+    }
+  }
+}

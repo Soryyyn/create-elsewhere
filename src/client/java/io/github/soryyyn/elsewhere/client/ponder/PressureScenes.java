@@ -11,8 +11,8 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Ponder scenes of negative pressure: the Void Lung, the receiver, the Atmospheric Engine, the
+ * The Ponder scenes of negative pressure: the Void Lung, the tank, the Atmospheric Engine, the
  * Condenser and the Crystallization Chamber. Ponder's world is neither the End nor a server, so nothing fills or flows by
  * itself here: the scenes set the gauges ({@code atm}) and the rest by hand, as the real blocks would show them.
  */
@@ -143,28 +143,28 @@ final class PressureScenes {
     }
 
     /**
-     * vacuum_receiver: four Void Lungs, two stacked at (5, 1, 2) and two at (6, 1, 3), joined by the pipes at (5, 1, 3)
-     * and (5, 2, 3) to a pump at (4, 1, 3) that faces west and fills the receiver at (2, 1, 3) through a pipe at (3, 1, 3). An Atmospheric Engine at (1, 1, 3)
-     * runs on the receiver, its shaft at (0, 1, 3). As in Create's scenes
+     * vacuum_tank: four Void Lungs, two stacked at (5, 1, 2) and two at (6, 1, 3), joined by the pipes at (5, 1, 3)
+     * and (5, 2, 3) to a pump at (4, 1, 3) that faces west and fills the tank at (2, 1, 3) through a pipe at (3, 1, 3). An Atmospheric Engine at (1, 1, 3)
+     * runs on the tank, its shaft at (0, 1, 3). As in Create's scenes
      * the pump's power comes out of the ground behind the plate: a large cogwheel sunk in at (4, 0, 7) turns the cogwheels from (4, 1, 6) to
-     * (4, 1, 4). At the end a second receiver, not in the schematic, is stacked at (2, 2, 3) and the two become one tank.
+     * (4, 1, 4). At the end a second one, not in the schematic, is stacked at (2, 2, 3) and the two become one.
      */
-    static void receiver(SceneBuilder builder, SceneBuildingUtil util) {
+    static void tank(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("vacuum_receiver", "Storing pressure");
+        scene.title("vacuum_tank", "Storing pressure");
         scene.configureBasePlate(0, 0, 7);
         scene.showBasePlate();
         scene.idle(10);
-        BlockPos receiver = util.grid().at(2, 1, 3), pump = util.grid().at(4, 1, 3), engine = util.grid().at(1, 1, 3);
+        BlockPos tank = util.grid().at(2, 1, 3), pump = util.grid().at(4, 1, 3), engine = util.grid().at(1, 1, 3);
         List<BlockPos> lungs = List.of(util.grid().at(5, 1, 2), util.grid().at(6, 1, 3), util.grid().at(5, 2, 2),
             util.grid().at(6, 2, 3));
         BlockPos[] cold = {util.grid().at(5, 1, 3), util.grid().at(5, 2, 3), util.grid().at(3, 1, 3), pump};
 
-        scene.world().showSection(util.select().position(receiver), Direction.DOWN);
+        scene.world().showSection(util.select().position(tank), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("A *Vacuum Receiver* stores negative pressure. It _never fills by itself_")
-            .pointAt(util.vector().blockSurface(receiver, Direction.NORTH)).placeNearTarget().attachKeyFrame();
+            .text("A *Vacuum Tank* stores negative pressure. It _never fills by itself_")
+            .pointAt(util.vector().blockSurface(tank, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
         for (BlockPos lung : lungs)
@@ -189,14 +189,14 @@ final class PressureScenes {
                 scene.idle(3);
                 held++;
                 needle(scene, lung, atm);
-                needle(scene, receiver, PressureHolder.needle(-held / (float) VacuumReceiverBlockEntity.SIZE));
+                needle(scene, tank, PressureHolder.needle(-held / (float) VacuumTankBlockEntity.SIZE));
             }
         scene.idle(10);
         frost(scene, util, false, 0, cold);
 
         scene.overlay().showText(100)
             .text("Four lungs at -10 atm fill it halfway, to _-5 atm_. Eight fill it to _-10_")
-            .pointAt(util.vector().blockSurface(receiver, Direction.NORTH)).placeNearTarget().attachKeyFrame();
+            .pointAt(util.vector().blockSurface(tank, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
         scene.world().showSection(util.select().fromTo(0, 1, 3, 1, 1, 3), Direction.EAST);
@@ -207,13 +207,13 @@ final class PressureScenes {
             .colored(PonderPalette.OUTPUT).pointAt(util.vector().topOf(engine)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
-        BlockPos stacked = receiver.above();
-        scene.world().setBlock(stacked, PressureBlocks.VACUUM_RECEIVER.defaultBlockState().setValue(VacuumReceiverBlock.ATM, 5), false);
+        BlockPos stacked = tank.above();
+        scene.world().setBlock(stacked, PressureBlocks.VACUUM_TANK.defaultBlockState().setValue(VacuumTankBlock.ATM, 5), false);
         scene.world().showSection(util.select().position(stacked), Direction.DOWN);
         scene.idle(15);
-        scene.world().modifyBlock(receiver, state -> state.setValue(VacuumReceiverBlock.TOP, false), false);
-        scene.world().modifyBlock(stacked, state -> state.setValue(VacuumReceiverBlock.BOTTOM, false), false);
-        scene.world().modifyBlockEntityNBT(util.select().position(receiver), VacuumReceiverBlockEntity.class, nbt -> nbt.putInt("Height", 2));
+        scene.world().modifyBlock(tank, state -> state.setValue(VacuumTankBlock.TOP, false), false);
+        scene.world().modifyBlock(stacked, state -> state.setValue(VacuumTankBlock.BOTTOM, false), false);
+        scene.world().modifyBlockEntityNBT(util.select().position(tank), VacuumTankBlockEntity.class, nbt -> nbt.putInt("Height", 2));
         scene.overlay().showText(100)
             .text("Put together, they make _one bigger tank_. It lasts longer, but pulls _no harder_")
             .pointAt(util.vector().blockSurface(stacked, Direction.NORTH)).placeNearTarget().attachKeyFrame();
@@ -223,7 +223,7 @@ final class PressureScenes {
 
     /**
      * atmospheric_engine: a Void Lung at (3, 1, 3), its output to the east and its gauge to the west. An Atmospheric Engine at
-     * its output at (4, 1, 3) faces east, its shaft running to (6, 1, 3); a second one, for the receiver that takes the lung's
+     * its output at (4, 1, 3) faces east, its shaft running to (6, 1, 3); a second one, for the tank that takes the lung's
      * place, on the west side at (2, 1, 3) faces west, its shaft running to (0, 1, 3).
      */
     static void engine(SceneBuilder builder, SceneBuildingUtil util) {
@@ -242,7 +242,7 @@ final class PressureScenes {
         scene.world().showSection(util.select().position(engine), Direction.WEST);
         scene.idle(20);
         scene.overlay().showText(100)
-            .text("An *Atmospheric Engine* runs on the lung, receiver or condenser _at its back_. !No lines!")
+            .text("An *Atmospheric Engine* runs on the lung, tank or condenser _at its back_. !No lines!")
             .pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
@@ -274,14 +274,14 @@ final class PressureScenes {
         }
         scene.idle(30);
 
-        scene.world().setBlock(holder, PressureBlocks.VACUUM_RECEIVER.defaultBlockState()
-            .setValue(VacuumReceiverBlock.ATM, 10), true);
+        scene.world().setBlock(holder, PressureBlocks.VACUUM_TANK.defaultBlockState()
+            .setValue(VacuumTankBlock.ATM, 10), true);
         scene.idle(10);
         scene.world().showSection(second, Direction.EAST);
         scene.idle(15);
         scene.world().setKineticSpeed(second, SPEED);
         scene.overlay().showText(100)
-            .text("Several engines can share one *receiver*. Full, it runs one for _40 minutes_")
+            .text("Several engines can share one *Vacuum Tank*. Full, it runs one for _40 minutes_")
             .pointAt(util.vector().topOf(holder)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.markAsFinished();
@@ -361,7 +361,7 @@ final class PressureScenes {
 
     /**
      * crystallization_chamber: a pillar of three Crystallization Chambers from (2, 1, 2) up. A pump at (3, 1, 2) faces west and fills it
-     * from the receiver at (4, 1, 2). As in Create's scenes the pump's power comes out of the ground behind the plate:
+     * from the tank at (4, 1, 2). As in Create's scenes the pump's power comes out of the ground behind the plate:
      * a large cogwheel sunk in at (3, 0, 5) turns the cogwheels at (3, 1, 4) and (3, 1, 3).
      */
     static void chamber(SceneBuilder builder, SceneBuildingUtil util) {
@@ -372,7 +372,7 @@ final class PressureScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos bottom = util.grid().at(2, 1, 2), middle = bottom.above(), top = bottom.above(2),
-            pump = util.grid().at(3, 1, 2), receiver = util.grid().at(4, 1, 2);
+            pump = util.grid().at(3, 1, 2), tank = util.grid().at(4, 1, 2);
         Seed seed = Seed.PELAGITE;
 
         for (int y = 0; y < 3; y++) {
@@ -407,8 +407,8 @@ final class PressureScenes {
         scene.world().modifyBlockEntity(bottom, CrystallizationChamberBlockEntity.class, be -> be.add(dust.copy()));
         scene.idle(80);
 
-        needle(scene, receiver, 4);
-        scene.world().showSection(util.select().position(receiver), Direction.DOWN);
+        needle(scene, tank, 4);
+        scene.world().showSection(util.select().position(tank), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(pump), Direction.DOWN);
         scene.idle(5);
@@ -420,7 +420,7 @@ final class PressureScenes {
             .text("It needs _its crystal's pull_: Littorite -1 atm, Pelagite -3, Umbrite -6, Hadalite -10")
             .pointAt(util.vector().blockSurface(middle, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(70);
-        needle(scene, receiver, 3);
+        needle(scene, tank, 3);
         scene.idle(70);
 
         scene.world().modifyBlockEntityNBT(util.select().position(bottom), CrystallizationChamberBlockEntity.class, nbt -> {

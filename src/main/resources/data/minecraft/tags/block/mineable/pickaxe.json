@@ -6,7 +6,7 @@
     "create_elsewhere:atmospheric_engine",
     "create_elsewhere:vacuum_line",
     "create_elsewhere:vacuum_pump",
-    "create_elsewhere:vacuum_receiver",
+    "create_elsewhere:vacuum_tank",
     "create_elsewhere:condenser",
     "create_elsewhere:crystallization_chamber",
     "create_elsewhere:decompressor",

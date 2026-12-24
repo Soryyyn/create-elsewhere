@@ -5,8 +5,8 @@ import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -41,9 +41,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * Pressure goes from a receiver through pipes and a pump into a lung, whichever way the pump turns, and back when it is
+ * Pressure goes from a tank through pipes and a pump into a lung, whichever way the pump turns, and back when it is
  * turned round; an engine runs only on the holder at its back; the more goes through a line, the thicker its frost; vacuum
- * lines do not join Create's; a mined receiver keeps what it holds; a pipe wears a flange where it meets a holder.
+ * lines do not join Create's; a mined tank keeps what it holds; a pipe wears a flange where it meets a holder.
  */
 public class PressureNetworkClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,12 +75,12 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Pressure network test failed: " + failures);
     }
 
-    /** Receiver, two lines, the pump, two lines, a lung: west to east. */
+    /** Tank, two lines, the pump, two lines, a lung: west to east. */
     private void pumped(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            receiver(end, LINE, 40);
+            tank(end, LINE, 40);
             pipes(end, LINE.east(), LINE.east(2));
             pump(end, LINE.east(3), Direction.EAST);
             pipes(end, LINE.east(4), LINE.east(5));
@@ -97,17 +97,17 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         float speed = server.computeOnServer(s -> ((VacuumPumpBlockEntity) s.getLevel(Level.END).getBlockEntity(LINE.east(3))).getSpeed());
         check(speed == 64, "a pump turned by a cog the motor turns the other way runs at 64 RPM: " + speed);
         float moved = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure()) - before;
-        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves a lung's -10 atm a minute from the receiver to the lung, -0.8 in 5 seconds: " + moved);
-        float left = server.computeOnServer(s -> receiver(s.getLevel(Level.END), LINE).pressure());
+        check(moved > 0.75F && moved < 0.875F, "at 64 RPM it moves a lung's -10 atm a minute from the tank to the lung, -0.8 in 5 seconds: " + moved);
+        float left = server.computeOnServer(s -> tank(s.getLevel(Level.END), LINE).pressure());
         float there = server.computeOnServer(s -> lung(s.getLevel(Level.END), LINE.east(6)).pressure());
         check(Math.abs(left + there - 40) < 0.01F, "and nothing is lost on the way: " + left + " + " + there);
-        int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumReceiverBlock.ATM));
-        check(shown == 5, "a receiver at -4.9 atm shows 5 on its gauge: " + shown);
+        int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.ATM));
+        check(shown == 5, "a tank at -4.9 atm shows 5 on its gauge: " + shown);
         int[] frost = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
         check(Arrays.equals(frost, new int[] {2, 2, 2}), "the pipes it pumps through and the pump have the second level of frost: "
             + Arrays.toString(frost));
         float atm = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).atm(s.getLevel(Level.END)));
-        check(Math.abs(atm + left / VacuumReceiverBlockEntity.SIZE) < 0.001F, "a pipe reads the atm of what its run joins: " + atm);
+        check(Math.abs(atm + left / VacuumTankBlockEntity.SIZE) < 0.001F, "a pipe reads the atm of what its run joins: " + atm);
 
         // Act
         server.runOnServer(s -> turn(s.getLevel(Level.END), LINE.east(3), 64));
@@ -176,14 +176,14 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
     }
 
-    /** Two receivers, each with a pump of its own, into one line to a lung. */
+    /** Two tanks, each with a pump of its own, into one line to a lung. */
     private void shared(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos other = SHARED.south(4);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             for (BlockPos from : List.of(SHARED, other)) {
-                receiver(end, from, 40);
+                tank(end, from, 40);
                 pipes(end, from.east());
                 pump(end, from.east(2), Direction.EAST);
                 pipes(end, from.east(3));
@@ -207,20 +207,20 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         check(Frost.next(2, 6) == 2 && Frost.next(2, 5) == 1, "a flow that drops a little leaves the frost, one that halves melts it");
     }
 
-    /** An engine with a full receiver at its back, and one with only a pipe from such a receiver there. */
+    /** An engine with a full tank at its back, and one with only a pipe from such a tank there. */
     private void engine(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos piped = ENGINE.south(2), beside = ENGINE.east(4), hair = ENGINE.east(7);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            receiver(end, ENGINE, 80);
+            tank(end, ENGINE, 80);
             engine(end, ENGINE.east());
-            receiver(end, piped, 80);
+            tank(end, piped, 80);
             pipes(end, piped.east());
             engine(end, piped.east(2));
-            receiver(end, beside, 80);
+            tank(end, beside, 80);
             engine(end, beside.south());
-            receiver(end, hair, 7.99999F);
+            tank(end, hair, 7.99999F);
             engine(end, hair.east());
         });
 
@@ -230,13 +230,13 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         // Assert
         AtmosphericEngineBlockEntity on = server.computeOnServer(s -> (AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(ENGINE.east()));
         check(on.getSpeed() == AtmosphericEngineBlockEntity.SPEED && on.strength() == 10,
-            "an engine on a receiver at -10 atm turns at full strength: " + on.getSpeed() + " RPM, " + on.strength());
+            "an engine on a tank at -10 atm turns at full strength: " + on.getSpeed() + " RPM, " + on.strength());
         float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(piped.east(2))).getSpeed());
         check(speed == 0, "an engine with only a pipe at its back stands still: " + speed);
         float side = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(beside.south())).getSpeed());
-        check(side == 0, "and so does one with a receiver at its side, not its back: " + side);
+        check(side == 0, "and so does one with a tank at its side, not its back: " + side);
         int weak = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(hair.east())).strength());
-        check(weak == 1, "an engine on a receiver a hair short of -1 atm, as a condenser or a pump leaves it, runs at strength 1: " + weak);
+        check(weak == 1, "an engine on a tank a hair short of -1 atm, as a condenser or a pump leaves it, runs at strength 1: " + weak);
     }
 
     private static void engine(ServerLevel end, BlockPos at) {
@@ -260,7 +260,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
     private void mined(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        server.runOnServer(s -> receiver(s.getLevel(Level.END), MINED, 5.5F));
+        server.runOnServer(s -> tank(s.getLevel(Level.END), MINED, 5.5F));
 
         // Act
         List<ItemStack> drops = server.computeOnServer(s -> Block.getDrops(s.getLevel(Level.END).getBlockState(MINED), s.getLevel(Level.END), MINED,
@@ -268,13 +268,13 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         float kept = drops.isEmpty() ? -1 : drops.getFirst().getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F);
         float placed = server.computeOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            end.setBlockAndUpdate(MINED.east(2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            end.setBlockAndUpdate(MINED.east(2), PressureBlocks.VACUUM_TANK.defaultBlockState());
             end.getBlockEntity(MINED.east(2)).applyComponentsFromItemStack(drops.getFirst());
-            return receiver(end, MINED.east(2)).pressure();
+            return tank(end, MINED.east(2)).pressure();
         });
 
         // Assert
-        check(kept == 5.5F, "a mined receiver keeps its pressure on its item: " + kept);
+        check(kept == 5.5F, "a mined tank keeps its pressure on its item: " + kept);
         check(placed == 5.5F, "and has it again when placed: " + placed);
     }
 
@@ -294,7 +294,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         context.takeScreenshot(TestScreenshotOptions.of("pressure_network").withSize(1280, 720).disableCounterPrefix());
         int[] flanges = context.computeOnClient(client -> new int[] {flanges(client, LINE.east()), flanges(client, LINE.east(2)),
             flanges(client, LINE.east(5))});
-        check(flanges[0] > 0 && flanges[2] > 0, "a pipe wears a flange where it meets the receiver and the lung: " + Arrays.toString(flanges));
+        check(flanges[0] > 0 && flanges[2] > 0, "a pipe wears a flange where it meets the tank and the lung: " + Arrays.toString(flanges));
         check(flanges[1] == 0, "but not where it meets the pump: " + flanges[1]);
     }
 
@@ -308,15 +308,15 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         return shown.size() - alone.size();
     }
 
-    private static void receiver(ServerLevel end, BlockPos at, float pressure) {
-        end.setBlockAndUpdate(at, PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_RECEIVER);
+    private static void tank(ServerLevel end, BlockPos at, float pressure) {
+        end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
+        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_TANK);
         carried.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }
 
-    private static VacuumReceiverBlockEntity receiver(Level level, BlockPos at) {
-        return (VacuumReceiverBlockEntity) level.getBlockEntity(at);
+    private static VacuumTankBlockEntity tank(Level level, BlockPos at) {
+        return (VacuumTankBlockEntity) level.getBlockEntity(at);
     }
 
     private static VoidLungBlockEntity lung(Level level, BlockPos at) {

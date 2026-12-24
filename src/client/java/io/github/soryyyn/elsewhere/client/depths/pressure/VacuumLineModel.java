@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A vacuum line as its blockstate draws it, with the pump's flange on each open side that meets a holder (a lung,
- * receiver, condenser or Crystallization Chamber), as Create's pipe wears a rim where it meets a tank. Not at a pump, which has
+ * tank, condenser or Crystallization Chamber), as Create's pipe wears a rim where it meets a tank. Not at a pump, which has
  * flanges of its own, nor at an open end. A piece that is about to cave in is left to {@link VacuumLineRenderer}.
  */
 public final class VacuumLineModel extends WrapperBlockStateModel {

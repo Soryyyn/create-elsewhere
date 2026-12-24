@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 /** The needle of a holder's gauges: it swings after the pressure, and trembles the more the harder the holder pulls. */
 public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     public static final BehaviourType<Gauge> TYPE = new BehaviourType<>("gauge");
-    /** The needle on a small dial, and on the big one of a receiver or a lung. */
+    /** The needle on a small dial, and on the big one of a tank or a lung. */
     static final PartialModel NEEDLE = model("needle_8"), LONG_NEEDLE = model("needle_12"), DIAL = model("dial_12");
     /** Where the needle points at 0 atm and how far it turns an atm, clockwise from up, as tools/pressure_models.py paints the dials. */
     static final float ZERO = -120, STEP = 24;

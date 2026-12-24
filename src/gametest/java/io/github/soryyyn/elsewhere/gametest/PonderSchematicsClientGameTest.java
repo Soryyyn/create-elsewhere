@@ -63,7 +63,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
             new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing),
             new Schematic("void_lung", new Vec3i(7, 16, 5), PonderSchematicsClientGameTest::voidLung),
-            new Schematic("vacuum_receiver", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumReceiver),
+            new Schematic("vacuum_tank", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumTank),
             new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
             new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
@@ -173,13 +173,13 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
     }
 
-    private static void vacuumReceiver(ServerLevel level, BlockPos origin) {
+    private static void vacuumTank(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
         for (int y = 1; y <= 2; y++) {
             lung(level, origin.offset(5, y, 2), Direction.SOUTH);
             lung(level, origin.offset(6, y, 3), Direction.WEST);
         }
-        level.setBlockAndUpdate(origin.offset(2, 1, 3), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(2, 1, 3), PressureBlocks.VACUUM_TANK.defaultBlockState());
         engine(level, origin.offset(1, 1, 3), Direction.WEST);
         level.setBlockAndUpdate(origin.offset(0, 1, 3), alongX(AllBlocks.SHAFT));
         vacuumPumpWest(level, origin.offset(4, 1, 3));
@@ -212,7 +212,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             level.setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
                 level, layer));
         }
-        level.setBlockAndUpdate(origin.offset(4, 1, 2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(4, 1, 2), PressureBlocks.VACUUM_TANK.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(3, 1, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.WEST));
         for (BlockPos cog : List.of(origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
@@ -225,7 +225,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.BASIN.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(1, 3, 2), PressureMachines.DECOMPRESSOR.defaultBlockState());
         for (int y = 1; y <= 3; y++)
-            level.setBlockAndUpdate(origin.offset(4, y, 2), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(4, y, 2), PressureBlocks.VACUUM_TANK.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(3, 3, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.WEST));
         pipes(level, origin.offset(2, 3, 2));

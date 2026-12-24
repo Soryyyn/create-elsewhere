@@ -75,7 +75,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("pump", PressureFilmsClientGameTest::pump);
         films.put("line", PressureFilmsClientGameTest::line);
         films.put("lung", PressureFilmsClientGameTest::lung);
-        films.put("receiver", PressureFilmsClientGameTest::receiver);
+        films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
@@ -105,7 +105,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static void engine(ClientGameTestContext context, TestServerContext server) {
         look(context, server, ENGINE, new Vec3(-0.7, 1.15, 1.75), new Vec3(0.2, 0.4, 0.5));
         server.runOnServer(s -> {
-            put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_RECEIVER);
+            put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_TANK);
             holder(s.overworld(), ENGINE.east()).fill(Held.BOTTOM, 80, false);
             put(s.overworld(), ENGINE, PressureBlocks.ATMOSPHERIC_ENGINE, Direction.WEST);
             s.overworld().setBlockAndUpdate(ENGINE.west(), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS,
@@ -173,13 +173,13 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         fills(context, server, "lung", LUNG);
     }
 
-    private static void receiver(ClientGameTestContext context, TestServerContext server) {
+    private static void tank(ClientGameTestContext context, TestServerContext server) {
         look(context, server, TANK, new Vec3(0, 1.7, 3.8), new Vec3(1, 0.95, 1));
         server.runOnServer(s -> {
             for (BlockPos part : BlockPos.betweenClosed(TANK, TANK.offset(1, 1, 1)))
-                put(s.overworld(), part, PressureBlocks.VACUUM_RECEIVER);
+                put(s.overworld(), part, PressureBlocks.VACUUM_TANK);
         });
-        fills(context, server, "receiver", TANK);
+        fills(context, server, "tank", TANK);
     }
 
     /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */
@@ -307,11 +307,11 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         context.waitTicks(20);
     }
 
-    /** A pump that draws from a full receiver to the west for the holder at {@code to}, turned from a motor out of the picture. */
+    /** A pump that draws from a full tank to the west for the holder at {@code to}, turned from a motor out of the picture. */
     private static void pump(ServerLevel level, BlockPos pump, BlockPos to, int rpm) {
-        put(level, pump.west(3), PressureBlocks.VACUUM_RECEIVER);
+        put(level, pump.west(3), PressureBlocks.VACUUM_TANK);
         holder(level, pump.west(3)).fill(Held.BOTTOM, 80, false);
-        put(level, to, PressureBlocks.VACUUM_RECEIVER);
+        put(level, to, PressureBlocks.VACUUM_TANK);
         lines(level, pump.west(), pump.west(2));
         level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
         BlockPos cog = pump.north();

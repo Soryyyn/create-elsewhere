@@ -8,11 +8,11 @@ All Rights Reserved. The models and textures in here are placeholders.
 
 - **Ponder.** The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure machines have one
-  each: filling a Void Lung on a rope pulley, storing in a receiver (and two joined into one tank), the engine and its strength, the
+  each: filling a Void Lung on a rope pulley, storing in a Vacuum Tank (and two joined into one), the engine and its strength, the
   condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Decompressor
-  (`DecompressorScenes`). The engine's shows on the lung and the receiver too. The Void Dome's is a raft on a rope that hangs in the void,
+  (`DecompressorScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
   its bubble growing, shrinking and going down with it (`DomeScenes`). Vacuum Line and Vacuum Pump have none, their tooltips are enough.
-  The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the receiver and the Decompressor in
+  The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the tank and the Decompressor in
   Fluids. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
@@ -212,13 +212,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 
 - **One number: atm**, how hard something pulls, from 0 (the air) to -10. The void pulls -1 atm just under the islands,
   then evenly harder down to -10 at the bottom (`Pressure`); outside the End there is none. Every block that holds some
-  is a `PressureHolder` with a size (a Void Lung is 1, a receiver 8 a block); what it holds is its atm times its size, so a lung
-  at -10 holds 10 and a full receiver 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
+  is a `PressureHolder` with a size (a Void Lung is 1, a tank 8 a block); what it holds is its atm times its size, so a lung
+  at -10 holds 10 and a full tank 80. Goggles show the atm with one decimal; on a pipe they show its run, the holders
   it joins without a pump between, as if they were one vessel (`LineRun`). A pipe or a pump that reaches several blocks
-  of one receiver tank counts the tank once (`PressureHolder.vessel`).
-- **How pressure shows.** Never as a fluid. A lung has a gauge at one end and a receiver one on each side: a round
+  of one tank counts it once (`PressureHolder.vessel`).
+- **How pressure shows.** Never as a fluid. A lung has a gauge at one end and a tank one on each side: a round
   cream dial in an industrial iron case, its red needle from 0 atm at the lower left to -10 at the lower right (`ATM`,
-  0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A receiver tank bigger than one block
+  0 to 10). Past -10 is a red wedge: a lung's needle goes there when it strains. A tank bigger than one block
   has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
 - **Void Lung.** In the void the void empties it until it pulls as hard as the void where it hangs, wherever it is:
   placed, or hanging on a contraption (`LungMovement`). That takes 5 minutes divided by the pull: 30 seconds at the
@@ -239,7 +239,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the holder's gauge shows (`strength`, looked at once a second), until the gauge falls to 0: 16 stress units per RPM a
   step, so 1024 SU at -1 atm and 10240 at -10. It lets in the same a tick at any strength, a lung's 1 atm in 30 seconds,
   so a lung at -10 runs it 5 minutes and it weakens a step every 30 seconds; on a holder that fills slower, such as a
-  kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one receiver. Pipes do not
+  kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one tank. Pipes do not
   join it. Put on a holder, or on the output of a lung, it has it at its back, however the player looks, unless they sneak. It does not start on a
   Crystallization Chamber, which gives nothing back. Goggles show the holder's atm and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
@@ -287,19 +287,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
   cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
-- **Vacuum Receiver.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
-  empty it, and engines run on it. Receivers side by side join into one tank, standing up, as Create's Fluid Tanks do
+- **Vacuum Tank.** Size 8, so 8 lungs at -10 atm fill it to -10. It never fills by itself; pumps fill and
+  empty it, and engines run on it. Tanks side by side join into one, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's
   limit, 32). Every block adds size 8, so a bigger tank holds more; it does not pull harder. The tank's controller, its
   lowest north-west block, holds the whole tank's pressure, and every block passes fill, drain, pressure and size on to
   it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold, so the atm settles in
-  between; a placed receiver brings what its item held. A block that leaves the tank, mined or split off, takes its
+  between; a placed tank brings what its item held. A block that leaves the tank, mined or split off, takes its
   share (the tank's pressure divided by its blocks), so every part keeps the atm. Mined, it keeps that share
   (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps the atm in every block (`Share`). Goggles
-  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone receiver is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
+  show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
-  the gauges of Create's boiler (`VacuumReceiverRenderer`, a plain block entity renderer).
+  the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
   its front, the end with the steel plate. The player sets it from 0 to -10 with Create's value box, on the wheel or on a gauge, as on the
   Rotation Speed Controller, in whole atm, since everything that runs on pressure goes by whole atm. New, it is at -10 and lets all through.
@@ -315,8 +315,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - The four are Create's industrial iron and withstand the void's pressure.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
-- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the receiver and the regulator swing
-  after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, receivers and Decompressors creak now
+- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
+  after the pressure and tremble more the harder it pulls. From -8 atm on, lungs, tanks and Decompressors creak now
   and then.
 - **Crystal ropes** (`CrystalRopeItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a crystal rope goes in, and the one that was in comes back: a **Littorite Rope** lets it down to the bottom of
@@ -364,7 +364,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
-  an inventory, or the air when nothing is there. It runs on suction alone, from a line or a receiver at its sides, and works anywhere.
+  an inventory, or the air when nothing is there. It runs on suction alone, from a line or a tank at its sides, and works anywhere.
   - **How hard it pulls decides what moves** (`Weight`): from -1 atm items and experience (which comes out as Nuggets of Experience, 3 points
     each), from -4 leaves that grew, packages and small animals, from -6 monsters and big animals, from -8 players, golems, minecarts, boats,
     sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest. Placed leaves, armor stands, bosses, sitting pets,

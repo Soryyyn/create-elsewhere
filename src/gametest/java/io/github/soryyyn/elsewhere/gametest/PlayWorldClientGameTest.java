@@ -49,8 +49,8 @@ import org.slf4j.Logger;
  * Not a test: makes a creative world to play-test negative pressure in, at the edge of the End's main island, the dragon
  * dead. Runs only with {@code -PplayWorld=<name>}; the world is saved under that name with the other test worlds.
  * <p>
- * On a platform out over the void: lungs from empty to full and one strained, receivers from empty to full, a pump
- * filling a lung from a receiver, an engine on a full receiver and one on a lung at -3 atm (weaker, and a step weaker
+ * On a platform out over the void: lungs from empty to full and one strained, tanks from empty to full, a pump
+ * filling a lung from a tank, an engine on a full tank and one on a lung at -3 atm (weaker, and a step weaker
  * every 30 seconds until it stops), condensers on a kindled and a seething burner, a Crystallization Chamber
  * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite rope and a lung on each (their
  * motors at 0 RPM), and chests with everything the mod has and Create's tools.
@@ -130,7 +130,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
             }
         BlockPos top = o.above();
         lungs(end, top);
-        receivers(end, top);
+        tanks(end, top);
         pumpedLung(end, top.offset(4, 0, -3));
         engine(end, top.offset(4, 0, 2));
         weakEngine(end, top.offset(10, 0, 2));
@@ -151,23 +151,23 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         lung(end, top.offset(14, 0, -12), Direction.NORTH, 10, 0.85F);
     }
 
-    private static void receivers(ServerLevel end, BlockPos top) {
+    private static void tanks(ServerLevel end, BlockPos top) {
         for (int i = 0; i <= 4; i++)
-            receiver(end, top.offset(4 + i * 2, 0, -8), i * 20);
+            tank(end, top.offset(4 + i * 2, 0, -8), i * 20);
     }
 
-    /** A pump filling a lung from a receiver. */
+    /** A pump filling a lung from a tank. */
     private static void pumpedLung(ServerLevel end, BlockPos at) {
-        receiver(end, at, 48);
+        tank(end, at, 48);
         pipes(end, at.east(), at.east(2));
         pump(end, at.east(3), -64);
         pipes(end, at.east(4), at.east(5));
         lung(end, at.east(6), Direction.WEST, 0, 0);
     }
 
-    /** An engine on a full receiver, turning a shaft and a cog. */
+    /** An engine on a full tank, turning a shaft and a cog. */
     private static void engine(ServerLevel end, BlockPos at) {
-        receiver(end, at, 80);
+        tank(end, at, 80);
         drive(end, at.east());
     }
 
@@ -263,9 +263,9 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }
 
-    private static void receiver(ServerLevel end, BlockPos at, float pressure) {
-        end.setBlockAndUpdate(at, PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_RECEIVER);
+    private static void tank(ServerLevel end, BlockPos at, float pressure) {
+        end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
+        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_TANK);
         carried.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }

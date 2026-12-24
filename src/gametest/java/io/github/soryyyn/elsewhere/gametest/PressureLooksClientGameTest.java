@@ -11,7 +11,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
@@ -64,7 +64,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             TestServerContext server = singleplayer.getServer();
             server.runOnServer(s -> build(s.overworld(), s.getPlayerList().getPlayers().getFirst()));
             context.waitTicks(20);
-            server.runOnServer(s -> ((VacuumReceiverBlockEntity) s.overworld().getBlockEntity(TANK)).fill(Held.BOTTOM, 8 * 10 * VacuumReceiverBlockEntity.SIZE,
+            server.runOnServer(s -> ((VacuumTankBlockEntity) s.overworld().getBlockEntity(TANK)).fill(Held.BOTTOM, 8 * 10 * VacuumTankBlockEntity.SIZE,
                 false));
             context.waitTicks(60);
             atWork(context, server);
@@ -78,7 +78,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         for (BlockPos floor : BlockPos.betweenClosed(ROW.offset(-10, -1, -6), ROW.offset(20, -1, 12)))
             level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         for (BlockPos part : BlockPos.betweenClosed(TANK, TANK.offset(1, 1, 1)))
-            level.setBlockAndUpdate(part, PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            level.setBlockAndUpdate(part, PressureBlocks.VACUUM_TANK.defaultBlockState());
         put(level, ENGINE, PressureBlocks.ATMOSPHERIC_ENGINE, Direction.WEST);
         level.setBlockAndUpdate(ENGINE.west(), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         level.setBlockAndUpdate(ENGINE.west(2), block("create:flywheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));

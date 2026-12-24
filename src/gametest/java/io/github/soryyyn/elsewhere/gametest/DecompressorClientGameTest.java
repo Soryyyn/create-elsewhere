@@ -8,7 +8,7 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DecompressorHo
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumReceiverBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -50,7 +50,7 @@ import org.slf4j.Logger;
 public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(60, 160, 60);
-    private static final BlockPos RECEIVER = BASE, WORKS = BASE.east(4);
+    private static final BlockPos TANK = BASE, WORKS = BASE.east(4);
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
     private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
@@ -84,11 +84,11 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Decompressor test failed: " + failures);
     }
 
-    /** A receiver at -10 atm, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */
+    /** A tank at -10 atm, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */
     private void works(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), WORKS, 3, -128));
-        float before = server.computeOnServer(s -> receiver(s).pressure() + at(s, WORKS).pressure());
+        float before = server.computeOnServer(s -> tank(s).pressure() + at(s, WORKS).pressure());
 
         // Act
         context.waitTicks(50);
@@ -105,7 +105,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         check(made == 300, "three pearls become 300 mB of Unstable Matter in 15 seconds: " + made);
         check(server.computeOnServer(s -> pearls(s, WORKS)) == 0, "and all three pearls are used up");
         check(server.computeOnServer(s -> !at(s, WORKS).lowered()), "and the hood stays up over a Basin without pearls");
-        float drawn = before - server.computeOnServer(s -> receiver(s).pressure() + at(s, WORKS).pressure());
+        float drawn = before - server.computeOnServer(s -> tank(s).pressure() + at(s, WORKS).pressure());
         check(drawn > 2.95F && drawn < 3.05F, "each pearl draws a lung's 1 atm, 3 in all: " + drawn);
     }
 
@@ -271,13 +271,13 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** A full receiver, a line, a pump turned so fast, a line and the Decompressor, west to east, with the Decompressor there. */
+    /** A full tank, a line, a pump turned so fast, a line and the Decompressor, west to east, with the Decompressor there. */
     private static void line(ServerLevel level, BlockPos at, int pearls, int rpm) {
-        BlockPos receiver = at.west(4), pump = at.west(2);
-        level.setBlockAndUpdate(receiver, PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
-        ((VacuumReceiverBlockEntity) level.getBlockEntity(receiver)).fill(Held.BOTTOM, VacuumReceiverBlockEntity.SIZE * 10, false);
+        BlockPos tank = at.west(4), pump = at.west(2);
+        level.setBlockAndUpdate(tank, PressureBlocks.VACUUM_TANK.defaultBlockState());
+        ((VacuumTankBlockEntity) level.getBlockEntity(tank)).fill(Held.BOTTOM, VacuumTankBlockEntity.SIZE * 10, false);
         place(level, at, 10, new ItemStack(Items.ENDER_PEARL, pearls));
-        for (BlockPos pipe : List.of(receiver.east(), pump.east()))
+        for (BlockPos pipe : List.of(tank.east(), pump.east()))
             level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
         level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
         turn(level, pump, rpm);
@@ -310,8 +310,8 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         return (int) (droplets / 81);
     }
 
-    private static VacuumReceiverBlockEntity receiver(MinecraftServer server) {
-        return (VacuumReceiverBlockEntity) server.overworld().getBlockEntity(RECEIVER);
+    private static VacuumTankBlockEntity tank(MinecraftServer server) {
+        return (VacuumTankBlockEntity) server.overworld().getBlockEntity(TANK);
     }
 
     /**

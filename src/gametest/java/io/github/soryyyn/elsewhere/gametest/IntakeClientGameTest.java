@@ -52,7 +52,7 @@ import org.slf4j.Logger;
 public class IntakeClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int GROUND = -60;
-    /** Every place has a mouth that faces east, with what it swallows into to the west and a receiver on top. */
+    /** Every place has a mouth that faces east, with what it swallows into to the west and a tank on top. */
     private static final BlockPos LANES = new BlockPos(0, GROUND, 0), BEND = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
         WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), DUNE = new BlockPos(0, GROUND, 140),
         PLAYER = new BlockPos(0, GROUND, 160), LINE = new BlockPos(0, GROUND, 180), USES = new BlockPos(0, GROUND, 200),
@@ -163,7 +163,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             fill(level, BEND.east(7), far.above(), Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(top.above(), Blocks.BARREL.defaultBlockState());
             level.setBlockAndUpdate(top, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.DOWN));
-            level.setBlockAndUpdate(top.north(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            level.setBlockAndUpdate(top.north(), PressureBlocks.VACUUM_TANK.defaultBlockState());
             pull(level, top.north(), top, 9);
             drop(level, Vec3.atBottomCenterOf(far), new ItemStack(Items.DIAMOND, 5));
         });
@@ -222,7 +222,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         LOGGER.info("INTAKE a search in the open takes " + took[0] + " microseconds");
     }
 
-    /** Nine side by side with one receiver, one of which is mined. */
+    /** Nine side by side with one tank, one of which is mined. */
     private void wide(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, WIDE.offset(7, 3, 1), 90, 10);
@@ -233,7 +233,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(WIDE.offset(-1, i / 3, i % 3), Blocks.BARREL.defaultBlockState());
                 level.setBlockAndUpdate(WIDE.offset(0, i / 3, i % 3), PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
             }
-            level.setBlockAndUpdate(WIDE.north(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            level.setBlockAndUpdate(WIDE.north(), PressureBlocks.VACUUM_TANK.defaultBlockState());
             pull(level, WIDE.north(), WIDE, 10);
         });
         context.waitTicks(120);
@@ -255,7 +255,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         int eight = server.computeOnServer(s -> intake(s.overworld(), corner).mouths().size());
 
         // Assert
-        check(corners > 7 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one receiver feeds: " + corners + " atm, " + size);
+        check(corners > 7 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one tank feeds: " + corners + " atm, " + size);
         check(step == (int) (corners + 0.05F), "its flaps stand open a step for each atm: " + step + " at " + corners);
         check(frost == (corners >= 7.95F ? 4 : 3), "it frosts over a layer for each weight it moves: " + frost + " at " + corners);
         check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
@@ -414,7 +414,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(Math.abs(behind - at[2]) < 0.5, "and the server knows where they are: " + behind);
     }
 
-    /** Receiver, pump, line, Regulator, line, Intake: turned down to -3, it lets go of a husk but still takes an apple. */
+    /** Tank, pump, line, Regulator, line, Intake: turned down to -3, it lets go of a husk but still takes an apple. */
     private void line(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, LINE.offset(5, 6, 10), 25);
@@ -433,7 +433,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             level.setBlockAndUpdate(LINE.offset(1, 0, -5), BuiltInRegistries.BLOCK.getValue(Identifier.parse("create:creative_motor")).defaultBlockState()
                 .setValue(BlockStateProperties.FACING, Direction.SOUTH));
             ((CreativeMotorBlockEntity) level.getBlockEntity(LINE.offset(1, 0, -5))).generatedSpeed.setValue(256);
-            level.setBlockAndUpdate(LINE.north(5), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            level.setBlockAndUpdate(LINE.north(5), PressureBlocks.VACUUM_TANK.defaultBlockState());
             PressureHolder.at(level, LINE.north(5)).fill(Held.BOTTOM, 80, false);
         });
         server.runCommand("summon husk %d.5 %d %d.5 {%s}".formatted(LINE.getX() + 6, LINE.getY(), LINE.getZ(), STAYS));
@@ -492,11 +492,11 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         fill(level, mouth.east(), mouth.offset(longs - 1, high - 2, 0), Blocks.AIR.defaultBlockState());
     }
 
-    /** A mouth that faces east with a barrel behind it and a receiver on top. */
+    /** A mouth that faces east with a barrel behind it and a tank on top. */
     private static void mouth(ServerLevel level, BlockPos at, float atm) {
         level.setBlockAndUpdate(at.west(), Blocks.BARREL.defaultBlockState());
         level.setBlockAndUpdate(at, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
-        level.setBlockAndUpdate(at.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        level.setBlockAndUpdate(at.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
         pull(level, at, atm);
     }
 
@@ -505,8 +505,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     }
 
     /** Both pull so hard from now on. */
-    private static void pull(ServerLevel level, BlockPos receiver, BlockPos mouth, float atm) {
-        for (BlockPos pos : List.of(receiver, mouth)) {
+    private static void pull(ServerLevel level, BlockPos tank, BlockPos mouth, float atm) {
+        for (BlockPos pos : List.of(tank, mouth)) {
             PressureHolder holder = PressureHolder.at(level, pos).vessel();
             holder.held().clear();
             holder.fill(Held.BOTTOM, holder.size() * atm, false);
