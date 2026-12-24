@@ -1,6 +1,5 @@
 package io.github.soryyyn.elsewhere.client.ponder;
 
-import com.zurrtum.create.AllItems;
 import com.zurrtum.create.catnip.math.Pointing;
 import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
 import com.zurrtum.create.client.ponder.api.ParticleEmitter;
@@ -31,15 +30,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Ponder scenes of negative pressure: the Void Lung, pipes and pumps, the receiver, the Atmospheric Engine, the
+ * The Ponder scenes of negative pressure: the Void Lung, the receiver, the Atmospheric Engine, the
  * Condenser and the Crystallization Chamber. Ponder's world is neither the End nor a server, so nothing fills or flows by
  * itself here: the scenes set the gauges ({@code atm}) and the rest by hand, as the real blocks would show them.
  */
@@ -146,116 +142,12 @@ final class PressureScenes {
         scene.world().setKineticSpeed(util.select().position(2, 14, 2), 0);
     }
 
-    /** How hard the lungs in the pump's scene pull at first. */
-    private static final int PULL = 6;
-
-    /**
-     * vacuum_pump: three Void Lungs stacked from (6, 1, 3) to (6, 3, 3), joined by pipes beside them at x 5 to a pump at
-     * (4, 1, 3) that faces west; in front of it pipes at (3, 1, 3) and (2, 1, 3) lead to a lung at (1, 1, 3). As in Create's scenes the pump's
-     * power comes out of the ground behind the plate: a large cogwheel sunk in at (4, 0, 7) turns the cogwheels from
-     * (4, 1, 6) to (4, 1, 4).
-     */
-    static void pumping(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("vacuum_pump", "Moving pressure through vacuum lines");
-        scene.configureBasePlate(0, 0, 7);
-        scene.scaleSceneView(0.8f);
-        scene.setSceneOffsetY(-1.5f);
-        scene.showBasePlate();
-        scene.idle(10);
-        BlockPos pump = util.grid().at(4, 1, 3), front = util.grid().at(1, 1, 3);
-        List<BlockPos> back = List.of(util.grid().at(6, 1, 3), util.grid().at(6, 2, 3), util.grid().at(6, 3, 3));
-        BlockPos[] cold = {util.grid().at(5, 1, 3), util.grid().at(5, 2, 3), util.grid().at(5, 3, 3),
-            util.grid().at(3, 1, 3), util.grid().at(2, 1, 3), pump};
-        for (BlockPos lung : back)
-            needle(scene, lung, PULL);
-        scene.world().setBlock(pump, PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(PipeBlock.EAST, true)
-            .setValue(PipeBlock.WEST, true), false);
-
-        scene.world().showSection(util.select().fromTo(6, 1, 3, 6, 3, 3), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().position(front), Direction.DOWN);
-        scene.idle(10);
-        scene.world().showSection(util.select().fromTo(5, 1, 3, 5, 3, 3).add(util.select().fromTo(2, 1, 3, 4, 1, 3)),
-            Direction.DOWN);
-        scene.idle(20);
-        scene.overlay().showText(100)
-            .text("*Vacuum Lines* join pumps and the blocks that hold pressure. _Nothing else_")
-            .pointAt(util.vector().topOf(3, 1, 3)).placeNearTarget().attachKeyFrame();
-        scene.idle(110);
-
-        scene.world().destroyBlock(pump);
-        scene.world().restoreBlocks(util.select().position(pump));
-        scene.idle(15);
-        scene.overlay().showText(90)
-            .text("Lines alone move nothing. A *Vacuum Pump* pumps from its _back_ to its _front_")
-            .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-
-        scene.world().showSection(util.select().position(4, 0, 7), Direction.UP);
-        scene.idle(5);
-        scene.world().showSection(util.select().fromTo(4, 1, 4, 4, 1, 6), Direction.DOWN);
-        scene.idle(10);
-        turnPump(scene, util, pump, 3, SPEED);
-        frost(scene, util, true, 140, cold);
-        Object in = new Object(), out = new Object();
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.INPUT, in, new AABB(5, 1, 3, 7, 4, 4).deflate(0.05), 60);
-        scene.overlay().showText(60)
-            .text("Turned, it draws from _everything_ its lines reach behind it...")
-            .colored(PonderPalette.INPUT).pointAt(util.vector().centerOf(5, 2, 3)).placeNearTarget().attachKeyFrame();
-        int filled = 0;
-        for (int i = 0; i < 3; i++)
-            filled = pump(scene, back, front, filled, 10);
-        scene.idle(40);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, out, new AABB(1, 1, 3, 4, 2, 4).deflate(0.05), 60);
-        scene.overlay().showText(60)
-            .text("...and fills what they reach in front. Pump and lines _frost over_")
-            .colored(PonderPalette.OUTPUT).pointAt(util.vector().centerOf(2, 1, 3)).placeNearTarget();
-        for (int i = 0; i < 3; i++)
-            filled = pump(scene, back, front, filled, 10);
-        scene.idle(40);
-        frost(scene, util, false, 0, cold);
-
-        scene.overlay().showText(90)
-            .text("It never makes pressure _stronger_ than where it came from")
-            .pointAt(util.vector().topOf(front)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-
-        scene.overlay().showControls(util.vector().topOf(pump), Pointing.DOWN, 40).rightClick()
-            .withItem(AllItems.WRENCH.getDefaultInstance());
-        scene.idle(7);
-        scene.world().modifyBlock(pump, state -> state.setValue(BlockStateProperties.FACING, Direction.EAST), false);
-        scene.overlay().showText(90)
-            .text("Turned round with a *Wrench*, it pumps _back_")
-            .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        frost(scene, util, true, 60, cold);
-        for (int atm = 1; atm <= back.size(); atm++) {
-            scene.idle(15);
-            needle(scene, front, filled - atm);
-        }
-        for (BlockPos lung : back)
-            needle(scene, lung, PULL - filled / back.size() + 1);
-        scene.idle(40);
-        frost(scene, util, false, 0, cold);
-        scene.idle(30);
-        scene.markAsFinished();
-    }
-
-    /** One step of the pump: the front lung gains an atm, and each time that is one for every back lung, they show one less. */
-    private static int pump(CreateSceneBuilder scene, List<BlockPos> back, BlockPos front, int filled, int ticks) {
-        scene.idle(ticks);
-        needle(scene, front, filled + 1);
-        if ((filled + 1) % back.size() == 0)
-            for (BlockPos lung : back)
-                needle(scene, lung, PULL - (filled + 1) / back.size());
-        return filled + 1;
-    }
-
     /**
      * vacuum_receiver: four Void Lungs, two stacked at (5, 1, 2) and two at (6, 1, 3), joined by the pipes at (5, 1, 3)
      * and (5, 2, 3) to a pump at (4, 1, 3) that faces west and fills the receiver at (2, 1, 3) through a pipe at (3, 1, 3). An Atmospheric Engine at (1, 1, 3)
-     * runs on the receiver, its shaft at (0, 1, 3). The pump is turned as in vacuum_pump. At the end a second receiver,
-     * not in the schematic, is stacked at (2, 2, 3) and the two become one tank.
+     * runs on the receiver, its shaft at (0, 1, 3). As in Create's scenes
+     * the pump's power comes out of the ground behind the plate: a large cogwheel sunk in at (4, 0, 7) turns the cogwheels from (4, 1, 6) to
+     * (4, 1, 4). At the end a second receiver, not in the schematic, is stacked at (2, 2, 3) and the two become one tank.
      */
     static void receiver(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);

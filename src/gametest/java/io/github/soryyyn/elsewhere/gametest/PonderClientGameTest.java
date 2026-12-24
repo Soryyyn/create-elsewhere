@@ -58,8 +58,6 @@ public class PonderClientGameTest implements FabricClientGameTest {
         SCREENS.put(ElsewhereItems.CLONING_CHAMBER, 3);
         SCREENS.put(ElsewhereItems.SAMPLING_SYRINGE, 1);
         SCREENS.put(PressureBlocks.VOID_LUNG, 2);
-        SCREENS.put(PressureBlocks.VACUUM_LINE, 1);
-        SCREENS.put(PressureBlocks.VACUUM_PUMP, 1);
         SCREENS.put(PressureBlocks.VACUUM_RECEIVER, 2);
         SCREENS.put(PressureBlocks.ATMOSPHERIC_ENGINE, 1);
         SCREENS.put(PressureMachines.CONDENSER, 1);

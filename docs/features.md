@@ -7,11 +7,13 @@ All Rights Reserved. The models and textures in here are placeholders.
 ## How it works
 
 - **Ponder.** The Cloning
-  Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure blocks have one each (`PressureScenes`): filling a
-  Void Lung on a rope pulley, a pump filling a lung through pipes (on the pipe and the pump), storing in a receiver (and two stacked into one tank),
-  the engine and its strength, the condenser, and growing crystals in a Crystallization Chamber; the engine scene shows on the lung
-  and the receiver too. The engine is in Create's Kinetic Sources tag, the pump in Kinetic Appliances, the pipe, pump
-  and receiver in Fluids. The Cloning Chamber is in its Fluids tag. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
+  Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure machines have one
+  each: filling a Void Lung on a rope pulley, storing in a receiver (and two joined into one tank), the engine and its strength, the
+  condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Decompressor
+  (`DecompressorScenes`). The engine's shows on the lung and the receiver too. The Void Dome's is a raft on a rope that hangs in the void,
+  its bubble growing, shrinking and going down with it (`DomeScenes`). Vacuum Line and Vacuum Pump have none, their tooltips are enough.
+  The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the receiver and the Decompressor in
+  Fluids. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of

@@ -63,7 +63,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
             new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing),
             new Schematic("void_lung", new Vec3i(7, 16, 5), PonderSchematicsClientGameTest::voidLung),
-            new Schematic("vacuum_pump", new Vec3i(7, 4, 8), PonderSchematicsClientGameTest::vacuumPump),
             new Schematic("vacuum_receiver", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumReceiver),
             new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
@@ -172,16 +171,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static void lung(ServerLevel level, BlockPos at, Direction output) {
         level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
-    }
-
-    private static void vacuumPump(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 7, null);
-        for (int y = 1; y <= 3; y++)
-            lung(level, origin.offset(6, y, 3), Direction.WEST);
-        lung(level, origin.offset(1, 1, 3), Direction.EAST);
-        vacuumPumpWest(level, origin.offset(4, 1, 3));
-        pipes(level, origin.offset(5, 1, 3), origin.offset(5, 2, 3), origin.offset(5, 3, 3), origin.offset(3, 1, 3),
-            origin.offset(2, 1, 3));
     }
 
     private static void vacuumReceiver(ServerLevel level, BlockPos origin) {
