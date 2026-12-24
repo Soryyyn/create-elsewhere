@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 /** The void does no harm to who has this effect, but the harder it pulls where they are, the faster the effect runs out. */
 public final class VoidResistance {
     public static final Holder<MobEffect> EFFECT = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT,
-        CreateElsewhere.asResource("void_resistance"), new MobEffect(MobEffectCategory.BENEFICIAL, 0x6A48C4) {
+        CreateElsewhere.asResource("void_resistance"), new MobEffect(MobEffectCategory.BENEFICIAL, 0x3D2482) {
         });
     public static final Holder<Potion> POTION = potion("void_resistance", ElsewhereConfig.VOID_RESISTANCE_TICKS);
     public static final Holder<Potion> LONG_POTION = potion("long_void_resistance", ElsewhereConfig.LONG_VOID_RESISTANCE_TICKS);
