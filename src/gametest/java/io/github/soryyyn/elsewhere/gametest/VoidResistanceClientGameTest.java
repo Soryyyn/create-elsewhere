@@ -178,6 +178,11 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(!server.computeOnServer(s -> VoidResistance.creaks(player(s))), "it does not creak while there is time");
+        context.runOnClient(mc -> {
+            mc.gui.toastManager().clear();
+            mc.gui.hud.getChat().clearMessages(false);
+        });
+        context.waitTicks(2);
         context.takeScreenshot("void_resistance_hud");
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
         context.waitTicks(3);
