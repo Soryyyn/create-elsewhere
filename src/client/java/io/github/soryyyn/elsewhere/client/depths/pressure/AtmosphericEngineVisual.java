@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.client.depths.pressure;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.instance.Instance;
 import com.zurrtum.create.client.flywheel.api.visual.DynamicVisual;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
@@ -24,6 +25,7 @@ public class AtmosphericEngineVisual extends AbstractBlockEntityVisual<Atmospher
     private final PoseStack stack = new PoseStack();
     private float lastAngle = Float.NaN;
     private boolean lastRunning;
+    private int lastTint;
 
     public AtmosphericEngineVisual(VisualizationContext context, AtmosphericEngineBlockEntity engine, float partialTick) {
         super(context, engine, partialTick);
@@ -41,10 +43,12 @@ public class AtmosphericEngineVisual extends AbstractBlockEntityVisual<Atmospher
     private void animate() {
         float angle = AtmosphericEngineRig.angle(blockEntity);
         boolean running = blockEntity.strength() > 0;
-        if (angle == lastAngle && running == lastRunning)
+        int tint = KineticBlockEntityRenderer.getTintColor(blockEntity);
+        if (angle == lastAngle && running == lastRunning && tint == lastTint)
             return;
         lastAngle = angle;
         lastRunning = running;
+        lastTint = tint;
         float pressed = AtmosphericEngineRig.pressed(blockEntity);
         BlockPos at = getVisualPosition();
         for (int i = 0; i < instances.length; i++) {
@@ -52,6 +56,8 @@ public class AtmosphericEngineVisual extends AbstractBlockEntityVisual<Atmospher
             stack.setIdentity();
             stack.translate(at.getX(), at.getY(), at.getZ());
             part.place(stack, facing, angle, pressed);
+            if (part.turns())
+                instances[i].colorArgb(tint);
             instances[i].setTransform(stack).setChanged();
             instances[i].setVisible(running || !part.running());
         }

@@ -3,6 +3,7 @@ package io.github.soryyyn.elsewhere.client.depths.pressure;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.elsewhere.client.depths.pressure.AtmosphericEngineRig.Part;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
@@ -39,11 +40,12 @@ public class AtmosphericEngineRenderer implements BlockEntityRenderer<Atmospheri
         state.facing = block.getValue(BlockStateProperties.FACING);
         state.angle = AtmosphericEngineRig.angle(engine);
         state.pressed = AtmosphericEngineRig.pressed(engine);
+        int tint = KineticBlockEntityRenderer.getTintColor(engine);
         state.parts.clear();
         for (Part part : AtmosphericEngineRig.PARTS)
             if (!part.running() || engine.strength() > 0)
                 state.parts.add(new Drawn(part, CachedBuffers.partial(part.model(), block).cardinalLighting(lighting)
-                    .light(state.lightCoords).extractRenderState()));
+                    .light(state.lightCoords).color(part.turns() ? tint : -1).extractRenderState()));
     }
 
     @Override

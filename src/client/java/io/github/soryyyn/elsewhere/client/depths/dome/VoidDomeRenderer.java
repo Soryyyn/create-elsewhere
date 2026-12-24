@@ -7,6 +7,7 @@ import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
+import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
@@ -27,6 +28,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -70,20 +72,23 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
     @Override
     public void extractRenderState(VoidDomeBlockEntity dome, State state, float partialTick, Vec3 camera,
         ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
-        float time = AnimationTickHolder.getRenderTime(SmartBlockEntityRenderer.extractBase(dome, state, crumbling));
-        float turned = time * dome.getSpeed() * 0.3f % 360 * Mth.DEG_TO_RAD, wave = Mth.sin(time * Mth.TWO_PI / 50);
+        Level level = SmartBlockEntityRenderer.extractBase(dome, state, crumbling);
+        float time = AnimationTickHolder.getRenderTime(level), wave = Mth.sin(time * Mth.TWO_PI / 50);
         float open = Mth.smoothstep(dome.open(partialTick));
         float outer = Mth.lerp(open, OUTER_LYING, RISEN), inner = Mth.lerp(open, INNER_LYING, RISEN);
         float size = Mth.lerp(open, 0.7f, 1) + open * wave * 0.06f;
         BlockState block = dome.getBlockState();
         Direction facing = block.getValue(VoidDomeBlock.FACING);
+        float shaft = KineticBlockEntityRenderer.getAngleForBe(dome, dome.getBlockPos(), facing.getAxis());
+        float rings = ringAngle(time, dome.getSpeed(), facing);
 
         state.parts.clear();
-        state.parts.add(CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, block, facing.getOpposite()).light(state.lightCoords)
-            .rotateCentered(turned, facing.getAxis()).extractRenderState());
-        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, outer, 0).rotateCentered(turned * 0.5f, Axis.Y)
+        state.parts.add(CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, block, facing.getOpposite())
+            .cardinalLighting(SmartBlockEntityRenderer.getCardinalLighting(level)).light(state.lightCoords)
+            .color(KineticBlockEntityRenderer.getTintColor(dome)).rotateCentered(shaft, facing.getAxis()).extractRenderState());
+        state.parts.add(part(OUTER, block, state.lightCoords).translate(0, outer, 0).rotateCentered(rings, Axis.Y)
             .rotateCentered(open * 0.42f, Axis.X).extractRenderState());
-        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, inner, 0).rotateCentered(-turned * 0.5f, Axis.Y)
+        state.parts.add(part(INNER, block, LightCoordsUtil.FULL_BRIGHT).translate(0, inner, 0).rotateCentered(-rings, Axis.Y)
             .rotateCentered(open * 1.01f, Axis.Z).extractRenderState());
         state.parts.add(part(STAR, block, LightCoordsUtil.FULL_BRIGHT).translate(0.5f, 0.5f + inner, 0.5f).rotateY(time * 0.02f).rotateZ(0.61f)
             .rotateX(Mth.PI / 4).scale(size, size, size).translate(-0.5f, -0.5f, -0.5f).extractRenderState());
@@ -93,6 +98,11 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         state.glow = open > 0 ? 0.8f + wave * 0.08f : 0;
         state.colour = ARGB.color(0.4f * open, LIGHT);
         state.middle.set(0.5f).add(facing.step().mul(inner));
+    }
+
+    /** The outer ring's turn about the way the dome faces, in radians: with the shaft, at half its speed. */
+    public static float ringAngle(float time, float speed, Direction facing) {
+        return time * speed * 0.15f % 360 * Mth.DEG_TO_RAD * facing.getAxisDirection().getStep();
     }
 
     /** A part as if the dome stood up, turned to where it faces. */

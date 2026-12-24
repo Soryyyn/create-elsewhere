@@ -753,8 +753,6 @@ def engine():
             for x in range(pic.w):
                 pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, 3)
     sheet.model('head').rounded(3, 2, 8, 15, skirt, side, crown)
-    sheet.model('shaft').square(6, 8, 16, Pic(4, 8, STEEL, 4), lid(4, STEEL, bolts=False))
-
     trail, thin = Pic(10, 5), Pic(2, 5)
     runs = sheet.model('streaks')
     runs.rounded(0.94, 2, 4, 9, trail.put(0, 0, RIME[0], 1), thin.put(0, 0, RIME[1], 1))
@@ -772,6 +770,10 @@ def engine():
                     out.put(i, y, RIME[shade], 255 - 45 * k)
         return out
     sheet.write(running=(rushing, 8, ['streaks']))
+    side, end = {'uv': [6, 0, 10, 8], 'texture': '#side'}, {'uv': [6, 6, 10, 10], 'texture': '#end'}
+    write('models/block/atmospheric_engine/shaft.json', {
+        'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'side': 'create:block/axis', 'end': 'create:block/axis_top'},
+        'elements': [{'from': [6, 8, 6], 'to': [10, 16, 10], 'faces': {**dict.fromkeys(SIDES, side), 'up': end}}]})
     variants('atmospheric_engine', {f'facing={facing}': ('body', turn) for facing, turn in UPRIGHT.items()})
     item('atmospheric_engine', 'atmospheric_engine/body', 'atmospheric_engine/head', 'atmospheric_engine/shaft')
 
