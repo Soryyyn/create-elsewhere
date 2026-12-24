@@ -1,0 +1,623 @@
+package io.github.soryyyn.elsewhere.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeFlaps;
+import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+
+/**
+ * An Intake draws in what is loose, each as its weight allows: round corners and up shafts, but only a little in the open. What it
+ * swallows ends up behind it and nothing gets lost. Side by side they are one mouth. Redstone shuts it, a Regulator turns it down.
+ */
+public class IntakeClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int GROUND = -60;
+    /** Every place has a mouth that faces east, with what it swallows into to the west and a receiver on top. */
+    private static final BlockPos LANES = new BlockPos(0, GROUND, 0), BEND = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
+        WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), DUNE = new BlockPos(0, GROUND, 140),
+        PLAYER = new BlockPos(0, GROUND, 160), LINE = new BlockPos(0, GROUND, 180), USES = new BlockPos(0, GROUND, 200),
+        LONG = new BlockPos(0, GROUND, 70);
+    private static final String STAYS = "PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
+
+    /** Something in a lane, and how hard the mouth has to pull to move it. 11 for never. */
+    private record Lane(String entity, String data, int atm, boolean goesIn) {
+    }
+
+    private static final List<Lane> WEIGHTS = List.of(
+        new Lane("item", "Item:{id:\"minecraft:apple\",count:3},PickupDelay:32767", 1, true),
+        new Lane("experience_orb", "Value:3", 1, true),
+        new Lane("create:package", "Box:{id:\"create:cardboard_package_12x12\",count:1}", 4, true),
+        new Lane("chicken", STAYS, 4, false),
+        new Lane("cow", STAYS, 6, false),
+        new Lane("husk", STAYS, 6, false),
+        new Lane("iron_golem", STAYS, 8, false),
+        new Lane("minecart", "", 8, false),
+        new Lane("armor_stand", "", 11, false),
+        new Lane("wolf", "Sitting:1b,Owner:[I;1,2,3,4],Silent:1b", 11, false));
+
+    private final List<String> failures = new ArrayList<>();
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (TestFilter.skip(getClass()))
+            return;
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
+            TestServerContext server = singleplayer.getServer();
+            for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
+                "gamerule random_tick_speed 0", "gamerule mob_griefing false", "gamemode spectator @a"))
+                server.runCommand(command);
+            weights(context, server);
+            roundCorners(context, server);
+            open(context, server);
+            wide(context, server);
+            full(context, server);
+            leaves(context, server);
+            dune(context, server);
+            player(context, server);
+            line(context, server);
+            uses(context, server);
+        }
+        if (!failures.isEmpty())
+            throw new AssertionError("Intake test failed: " + failures);
+    }
+
+    /** A lane for each kind of thing: at first the mouth pulls a bit too little, then just as hard as it has to. */
+    private void weights(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, LANES.offset(4, 9, 15), 30);
+        List<BlockPos> mouths = new ArrayList<>();
+        for (int i = 0; i < WEIGHTS.size(); i++)
+            mouths.add(LANES.south(5 * i));
+        server.runOnServer(s -> {
+            for (int i = 0; i < mouths.size(); i++) {
+                passage(s.overworld(), mouths.get(i), 9, 3);
+                if (WEIGHTS.get(i).entity.equals("iron_golem"))
+                    fill(s.overworld(), mouths.get(i).offset(1, 0, -1), mouths.get(i).offset(8, 2, 1), Blocks.AIR.defaultBlockState());
+                mouth(s.overworld(), mouths.get(i), 0);
+            }
+        });
+        for (int i = 0; i < WEIGHTS.size(); i++) {
+            BlockPos at = mouths.get(i).east(6);
+            server.runCommand("summon %s %.1f %d %.1f {%s}".formatted(WEIGHTS.get(i).entity, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, WEIGHTS.get(i).data));
+        }
+        context.waitTicks(20);
+
+        // Act
+        for (boolean enough : new boolean[] {false, true}) {
+            server.runOnServer(s -> {
+                for (int i = 0; i < mouths.size(); i++)
+                    pull(s.overworld(), mouths.get(i), Math.min(10, WEIGHTS.get(i).atm - (enough ? 0 : 1.2F)));
+            });
+            context.waitTicks(enough ? 160 : 60);
+            // Assert
+            for (int i = 0; i < mouths.size(); i++) {
+                Lane lane = WEIGHTS.get(i);
+                BlockPos mouth = mouths.get(i);
+                List<Double> at = server.computeOnServer(s -> loose(s.overworld(), new AABB(mouth).expandTowards(9, 1, 0)).stream()
+                    .map(entity -> entity.getX() - mouth.getX()).toList());
+                boolean moves = enough && lane.atm <= 10, stayed = at.size() == 1 && Math.abs(at.getFirst() - 6.5) < 0.1;
+                if (!moves)
+                    check(stayed, lane.entity + " stays where it is: " + at);
+                else if (lane.goesIn)
+                    check(at.isEmpty() && !stored(server, mouth.west()).isEmpty(), lane.entity + " goes in at " + lane.atm + ": " + at + stored(server, mouth.west()));
+                else
+                    check(at.size() == 1 && at.getFirst() < 2.2 && stored(server, mouth.west()).isEmpty(), lane.entity + " is held at the bars at " + lane.atm + ": " + at);
+            }
+        }
+        context.takeScreenshot(TestScreenshotOptions.of("intake_weights").withSize(1280, 720).disableCounterPrefix());
+        List<ItemStack> apples = stored(server, mouths.get(0).west()), nuggets = stored(server, mouths.get(1).west());
+        check(count(apples, Items.APPLE) == 3, "all three apples of a stack are there: " + apples);
+        check(count(nuggets, AllItems.EXP_NUGGET) == 1, "three points are a Nugget of Experience: " + nuggets);
+    }
+
+    /** Along a passage, round a corner and up a shaft to a mouth that faces down. */
+    private void roundCorners(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos top = BEND.above(7), far = BEND.offset(7, 0, 6);
+        go(context, server, BEND.offset(3, 12, 14), 30);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            fill(level, BEND.offset(-1, 0, -1), BEND.offset(8, 6, 7), Blocks.TINTED_GLASS.defaultBlockState());
+            fill(level, BEND, BEND.above(6), Blocks.AIR.defaultBlockState());
+            fill(level, BEND, BEND.offset(7, 1, 0), Blocks.AIR.defaultBlockState());
+            fill(level, BEND.east(7), far.above(), Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(top.above(), Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(top, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.DOWN));
+            level.setBlockAndUpdate(top.north(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            pull(level, top.north(), top, 9);
+            drop(level, Vec3.atBottomCenterOf(far), new ItemStack(Items.DIAMOND, 5));
+        });
+
+        // Act
+        int ticks = 0;
+        while (ticks < 300 && stored(server, top.above()).isEmpty()) {
+            context.waitTicks(10);
+            ticks += 10;
+        }
+
+        // Assert
+        List<ItemStack> up = stored(server, top.above());
+        check(count(up, Items.DIAMOND) == 5, "a stack comes round a corner and up a shaft, 19 blocks away: " + up + " after " + ticks);
+        LOGGER.info("INTAKE round corners in " + ticks + " ticks");
+    }
+
+    /** In the open it is only felt close by. */
+    private void open(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, FIELD.offset(5, 5, 9), 25);
+        server.runOnServer(s -> {
+            mouth(s.overworld(), FIELD, 10);
+            drop(s.overworld(), Vec3.atBottomCenterOf(FIELD.east(3)), new ItemStack(Items.APPLE));
+            drop(s.overworld(), Vec3.atBottomCenterOf(FIELD.east(14)), new ItemStack(Items.CARROT));
+        });
+
+        // Act
+        context.waitTicks(120);
+
+        // Assert
+        List<ItemStack> in = stored(server, FIELD.west());
+        double carrot = server.computeOnServer(s -> loose(s.overworld(), new AABB(FIELD).inflate(20, 2, 4)).stream().mapToDouble(Entity::getX).max().orElse(0));
+        check(count(in, Items.APPLE) == 1 && count(in, Items.CARROT) == 0, "in the open it draws in what is close: " + in);
+        check(Math.abs(carrot - 14.5) < 0.1, "and leaves what is 14 blocks off: " + carrot);
+        double reach = server.computeOnServer(s -> {
+            Draught draught = intake(s.overworld(), FIELD).draught();
+            return draught.cells().getLast().way();
+        });
+        server.runCommand("forceload add %d %d %d %d".formatted(LONG.getX(), LONG.getZ(), LONG.getX() + 120, LONG.getZ()));
+        context.waitTicks(20);
+        double passage = server.computeOnServer(s -> {
+            passage(s.overworld(), LONG, 120, 3);
+            Draught draught = new Draught(s.overworld(), List.of(LONG), Direction.EAST, 10);
+            draught.search(Integer.MAX_VALUE);
+            return draught.cells().getLast().way();
+        });
+        check(reach > 10 && reach < 14, "at -10 atm it reaches about 12 blocks in the open: " + reach);
+        check(passage > 95 && passage < 105, "and 100 in a passage: " + passage);
+        long[] took = server.computeOnServer(s -> {
+            long start = System.nanoTime();
+            for (int i = 0; i < 20; i++)
+                new Draught(s.overworld(), List.of(FIELD), Direction.EAST, 10).search(Integer.MAX_VALUE);
+            return new long[] {(System.nanoTime() - start) / 20_000};
+        });
+        LOGGER.info("INTAKE a search in the open takes " + took[0] + " microseconds");
+    }
+
+    /** Nine side by side with one receiver, one of which is mined. */
+    private void wide(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, WIDE.offset(7, 3, 1), 90, 10);
+        BlockPos middle = WIDE.offset(0, 1, 1), corner = WIDE.offset(0, 2, 2);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int i = 0; i < 9; i++) {
+                level.setBlockAndUpdate(WIDE.offset(-1, i / 3, i % 3), Blocks.BARREL.defaultBlockState());
+                level.setBlockAndUpdate(WIDE.offset(0, i / 3, i % 3), PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
+            }
+            level.setBlockAndUpdate(WIDE.north(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            pull(level, WIDE.north(), WIDE, 10);
+        });
+        context.waitTicks(120);
+
+        // Act
+        float corners = server.computeOnServer(s -> intake(s.overworld(), corner).pulls()), size = server.computeOnServer(s -> intake(s.overworld(), corner).vessel().size());
+        int frost = server.computeOnServer(s -> s.overworld().getBlockState(corner).getValue(Frost.LEVEL));
+        int step = context.computeOnClient(client -> flaps(client.level.getBlockEntity(corner)).step());
+        context.takeScreenshot(TestScreenshotOptions.of("intake_wide").withSize(1280, 720).disableCounterPrefix());
+        server.runOnServer(s -> drop(s.overworld(), Vec3.atCenterOf(corner.east(3)), new ItemStack(Items.EMERALD)));
+        context.waitTicks(40);
+        List<ItemStack> behind = stored(server, corner.west());
+        double before = server.computeOnServer(s -> all(s.overworld(), WIDE, 3) + PressureHolder.at(s.overworld(), WIDE.north()).held().total());
+        server.runOnServer(s -> s.overworld().destroyBlock(middle, false));
+        context.waitTicks(5);
+        double after = server.computeOnServer(s -> all(s.overworld(), WIDE, 3) + PressureHolder.at(s.overworld(), WIDE.north()).held().total());
+        boolean walls = server.computeOnServer(s -> !IntakeBlock.isJoined(s.overworld().getBlockState(middle.above()), Direction.DOWN)
+            && IntakeBlock.isJoined(s.overworld().getBlockState(middle.above()), Direction.NORTH));
+        int eight = server.computeOnServer(s -> intake(s.overworld(), corner).mouths().size());
+
+        // Assert
+        check(corners > 7 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one receiver feeds: " + corners + " atm, " + size);
+        check(step == (int) (corners + 0.05F), "its flaps stand open a step for each atm: " + step + " at " + corners);
+        check(frost == (corners >= 7.95F ? 4 : 3), "it frosts over a layer for each weight it moves: " + frost + " at " + corners);
+        check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
+        check(eight == 8 && walls, "with one mined, the others go on as a mouth of eight with walls round the hole: " + eight);
+        check(before - after < 10 * IntakeBlockEntity.SIZE && after < before, "the mined one takes its share with it, no more: " + before + " to " + after);
+    }
+
+    /** Into a full barrel, into one with room again, out of an open back, and shut by redstone. */
+    private void full(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, FULL.offset(4, 6, 8), 30);
+        BlockPos bare = FULL.north(4);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            passage(level, FULL, 8, 3);
+            mouth(level, FULL, 9);
+            Container barrel = (Container) level.getBlockEntity(FULL.west());
+            for (int i = 0; i < barrel.getContainerSize(); i++)
+                barrel.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+            barrel.setItem(3, new ItemStack(Items.APPLE, 60));
+            drop(level, Vec3.atBottomCenterOf(FULL.east(5)), new ItemStack(Items.APPLE, 10));
+            passage(level, bare, 8, 3);
+            mouth(level, bare, 9);
+            level.removeBlock(bare.west(), false);
+            drop(level, Vec3.atBottomCenterOf(bare.east(5)), new ItemStack(Items.CARROT, 7));
+        });
+
+        // Act
+        context.waitTicks(80);
+        List<ItemStack> packed = stored(server, FULL.west());
+        int left = lying(server, FULL, Items.APPLE);
+        boolean told = context.computeOnClient(client -> ((IntakeBlockEntity) client.level.getBlockEntity(FULL)).isFull());
+        int behind = lying(server, bare.west(2), Items.CARROT);
+        server.runOnServer(s -> ((Container) s.overworld().getBlockEntity(FULL.west())).setItem(0, ItemStack.EMPTY));
+        context.waitTicks(60);
+        List<ItemStack> room = stored(server, FULL.west());
+        boolean stillTold = context.computeOnClient(client -> ((IntakeBlockEntity) client.level.getBlockEntity(FULL)).isFull());
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(FULL.south(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            ((Container) s.overworld().getBlockEntity(FULL.west())).setItem(1, ItemStack.EMPTY);
+            drop(s.overworld(), Vec3.atBottomCenterOf(FULL.east(5)), new ItemStack(Items.EMERALD));
+        });
+        context.waitTicks(60);
+        int shut = lying(server, FULL, Items.EMERALD), flaps = context.computeOnClient(client -> flaps(client.level.getBlockEntity(FULL)).step());
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(FULL.south(), Blocks.TINTED_GLASS.defaultBlockState()));
+        context.waitTicks(80);
+        List<ItemStack> again = stored(server, FULL.west());
+
+        // Assert
+        check(count(packed, Items.APPLE) == 64 && left == 6, "what finds no room waits at the bars: " + count(packed, Items.APPLE) + " in, " + left + " out");
+        check(told && !stillTold, "goggles say so as long as there is none: " + told + ", " + stillTold);
+        check(count(room, Items.APPLE) == 70, "and it goes in once there is: " + count(room, Items.APPLE));
+        check(behind == 7, "with nothing behind it, it all comes out at its back: " + behind);
+        check(shut == 1 && flaps == 0, "redstone shuts it: " + shut + ", flaps at " + flaps);
+        check(count(again, Items.EMERALD) == 1, "and without it goes on: " + again);
+    }
+
+    /** A grown tree beside a placed hedge, at -5 atm. */
+    private void leaves(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, TORN.offset(5, 5, 9), 25);
+        BlockState grown = Blocks.OAK_LEAVES.defaultBlockState();
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            passage(level, TORN, 9, 5);
+            fill(level, TORN.offset(3, 0, 0), TORN.offset(5, 2, 0), grown);
+            fill(level, TORN.offset(6, 0, 0), TORN.offset(6, 0, 0), grown.setValue(LeavesBlock.PERSISTENT, true));
+            fill(level, TORN.offset(7, 0, 0), TORN.offset(7, 0, 0), Blocks.SAND.defaultBlockState());
+            mouth(level, TORN, 5);
+        });
+
+        // Act
+        context.waitTicks(30);
+        context.takeScreenshot(TestScreenshotOptions.of("intake_leaves").withSize(1280, 720).disableCounterPrefix());
+        context.waitTicks(200);
+
+        // Assert
+        long[] left = server.computeOnServer(s -> new long[] {blocks(s.overworld(), TORN, state -> state == grown || state.is(Blocks.OAK_LEAVES)
+            && !state.getValue(LeavesBlock.PERSISTENT)), blocks(s.overworld(), TORN, state -> state.is(Blocks.OAK_LEAVES) && state.getValue(LeavesBlock.PERSISTENT)),
+            blocks(s.overworld(), TORN, state -> state.is(Blocks.SAND)), flying(s.overworld(), TORN)});
+        check(left[0] == 0 && left[3] == 0, "at -5 atm it tears off all leaves that grew: " + left[0] + ", " + left[3] + " still fly");
+        check(left[1] == 1 && left[2] == 1, "but no placed ones, and no sand: " + left[1] + ", " + left[2]);
+    }
+
+    /** Sand at -10 atm. It is shut while some of it flies, then goes on. One that was saved in the air comes down. */
+    private void dune(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, DUNE.offset(5, 6, 9), 25);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            passage(level, DUNE, 9, 5);
+            fill(level, DUNE.offset(3, 0, 0), DUNE.offset(7, 2, 0), Blocks.SAND.defaultBlockState());
+            mouth(level, DUNE, 10);
+        });
+
+        // Act
+        int flew = 0;
+        for (int i = 0; i < 60 && flew < 2; i++) {
+            context.waitTicks(3);
+            flew = server.computeOnServer(s -> flying(s.overworld(), DUNE));
+        }
+        context.takeScreenshot(TestScreenshotOptions.of("intake_sand").withSize(1280, 720).disableCounterPrefix());
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(DUNE.south(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
+        context.waitTicks(60);
+        int still = server.computeOnServer(s -> flying(s.overworld(), DUNE)), shut = sand(server);
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(DUNE.south(), Blocks.TINTED_GLASS.defaultBlockState()));
+        server.runOnServer(s -> pull(s.overworld(), DUNE, 10));
+        context.waitTicks(400);
+        int in = count(stored(server, DUNE.west()), Items.SAND), all = sand(server);
+        BlockPos saved = DUNE.offset(3, 0, 5);
+        server.runCommand("summon falling_block %d.5 %d %d.5 {BlockState:{id:\"minecraft:gravel\"},Time:1,NoGravity:1b,Tags:[\"create_elsewhere.drawn\"]}"
+            .formatted(saved.getX(), saved.getY() + 3, saved.getZ()));
+        context.waitTicks(40);
+        boolean landed = server.computeOnServer(s -> s.overworld().getBlockState(saved).is(Blocks.GRAVEL));
+
+        // Assert
+        check(flew >= 2, "at -10 atm sand flies: " + flew);
+        check(still == 0 && shut == 15, "shut in between, what flew comes down and none is lost: " + still + " fly, " + shut + " of 15");
+        check(in == 15 && all == 15, "in the end all of it is in the barrel: " + in + ", " + all);
+        check(landed, "one that was saved in the air falls when it is loaded");
+    }
+
+    /** The player in a passage: at -7, at -10, and crouching at -10. */
+    private void player(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            passage(s.overworld(), PLAYER, 12, 3);
+            mouth(s.overworld(), PLAYER, 0);
+        });
+        server.runCommand("gamemode survival @a");
+        double[] at = new double[3];
+
+        // Act
+        for (int i = 0; i < 3; i++) {
+            int now = i;
+            server.runOnServer(s -> pull(s.overworld(), PLAYER, 0));
+            look(server, PLAYER.getX() + 8.5, PLAYER.getY(), PLAYER.getZ() + 0.5, 90, 10);
+            context.waitTicks(20);
+            if (i == 2)
+                context.getInput().holdKey(options -> options.keyShift);
+            context.waitTicks(5);
+            server.runOnServer(s -> pull(s.overworld(), PLAYER, now == 0 ? 6.8F : 10));
+            context.waitTicks(130);
+            at[i] = context.computeOnClient(client -> client.player.getX()) - PLAYER.getX();
+            if (i == 1)
+                context.takeScreenshot(TestScreenshotOptions.of("intake_player").withSize(1280, 720).disableCounterPrefix());
+        }
+        context.getInput().releaseKey(options -> options.keyShift);
+        double behind = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getX()) - PLAYER.getX();
+        server.runCommand("gamemode spectator @a");
+
+        // Assert
+        check(Math.abs(at[0] - 8.5) < 0.05, "at -6.8 atm a player stands: " + at[0]);
+        check(at[1] < 1.6, "at -10 they are drawn up to the bars: " + at[1]);
+        check(at[2] > 6, "crouching they hold on: " + at[2]);
+        check(Math.abs(behind - at[2]) < 0.5, "and the server knows where they are: " + behind);
+    }
+
+    /** Receiver, pump, line, Regulator, line, Intake: turned down to -3, it lets go of a husk but still takes an apple. */
+    private void line(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, LINE.offset(5, 6, 10), 25);
+        BlockPos regulator = LINE.north(2);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            passage(level, LINE, 9, 3);
+            level.setBlockAndUpdate(LINE.west(), Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(LINE, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
+            pipe(level, LINE.north(1));
+            level.setBlockAndUpdate(regulator, PressureBlocks.VACUUM_REGULATOR.defaultBlockState().setValue(VacuumRegulatorBlock.FACING, Direction.SOUTH));
+            ((VacuumRegulatorBlockEntity) level.getBlockEntity(regulator)).set(10);
+            pipe(level, LINE.north(3));
+            level.setBlockAndUpdate(LINE.north(4), PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
+            level.setBlockAndUpdate(LINE.offset(1, 0, -4), cogwheel());
+            level.setBlockAndUpdate(LINE.offset(1, 0, -5), BuiltInRegistries.BLOCK.getValue(Identifier.parse("create:creative_motor")).defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.SOUTH));
+            ((CreativeMotorBlockEntity) level.getBlockEntity(LINE.offset(1, 0, -5))).generatedSpeed.setValue(256);
+            level.setBlockAndUpdate(LINE.north(5), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+            PressureHolder.at(level, LINE.north(5)).fill(Held.BOTTOM, 80, false);
+        });
+        server.runCommand("summon husk %d.5 %d %d.5 {%s}".formatted(LINE.getX() + 6, LINE.getY(), LINE.getZ(), STAYS));
+
+        // Act
+        context.waitTicks(200);
+        float strong = server.computeOnServer(s -> intake(s.overworld(), LINE).pulls());
+        double held = husk(server);
+        server.runOnServer(s -> ((VacuumRegulatorBlockEntity) s.overworld().getBlockEntity(regulator)).set(3));
+        context.waitTicks(100);
+        float weak = server.computeOnServer(s -> intake(s.overworld(), LINE).pulls());
+        server.runCommand("tp @e[type=husk] %d.5 %d %d.5".formatted(LINE.getX() + 6, LINE.getY(), LINE.getZ()));
+        server.runOnServer(s -> drop(s.overworld(), Vec3.atBottomCenterOf(LINE.east(4)), new ItemStack(Items.APPLE)));
+        context.waitTicks(80);
+        double freed = husk(server);
+
+        // Assert
+        check(strong > 9, "a pump and a line feed it: " + strong);
+        check(held < 1.6, "it holds a husk at its bars: " + held);
+        check(near(weak, 3, 0.2F), "turned down to -3, it pulls that: " + weak);
+        check(Math.abs(freed - 6.5) < 0.1, "and lets go of the husk: " + freed);
+        check(count(stored(server, LINE.west()), Items.APPLE) == 1, "but still takes an apple");
+    }
+
+    /** What it uses up with nothing to do, and with a husk at its bars. Then the save. */
+    private void uses(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, USES.offset(5, 6, 9), 25);
+        server.runOnServer(s -> {
+            passage(s.overworld(), USES, 9, 3);
+            mouth(s.overworld(), USES, 9);
+        });
+        context.waitTicks(40);
+
+        // Act
+        double start = held(server, USES);
+        context.waitTicks(200);
+        double idle = start - held(server, USES);
+        server.runCommand("summon husk %d.5 %d %d.5 {%s}".formatted(USES.getX() + 2, USES.getY(), USES.getZ(), STAYS));
+        context.waitTicks(60);
+        double before = held(server, USES);
+        int ticks = 240;
+        context.waitTicks(ticks);
+        double used = before - held(server, USES);
+        List<ItemStack> drops = server.computeOnServer(s -> Block.getDrops(s.overworld().getBlockState(USES), s.overworld(), USES, null));
+
+        // Assert
+        check(idle == 0, "with nothing to move it uses up nothing: " + idle);
+        check(Math.abs(used - ticks / 1200D) < 0.02, "with something it uses up 1 atm of a lung a minute: " + used + " in " + ticks + " ticks");
+        check(drops.size() == 1 && drops.getFirst().is(PressureMachines.INTAKE.asItem()), "a mined one drops itself: " + drops);
+    }
+
+    /** A passage of glass, 1 wide, 3 high at most, that goes east from the mouth and ends in a wall. */
+    private static void passage(ServerLevel level, BlockPos mouth, int longs, int high) {
+        fill(level, mouth.offset(0, 0, -1), mouth.offset(longs, high - 1, 1), Blocks.TINTED_GLASS.defaultBlockState());
+        fill(level, mouth.east(), mouth.offset(longs - 1, high - 2, 0), Blocks.AIR.defaultBlockState());
+    }
+
+    /** A mouth that faces east with a barrel behind it and a receiver on top. */
+    private static void mouth(ServerLevel level, BlockPos at, float atm) {
+        level.setBlockAndUpdate(at.west(), Blocks.BARREL.defaultBlockState());
+        level.setBlockAndUpdate(at, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
+        level.setBlockAndUpdate(at.above(), PressureBlocks.VACUUM_RECEIVER.defaultBlockState());
+        pull(level, at, atm);
+    }
+
+    private static void pull(ServerLevel level, BlockPos mouth, float atm) {
+        pull(level, mouth.above(), mouth, atm);
+    }
+
+    /** Both pull so hard from now on. */
+    private static void pull(ServerLevel level, BlockPos receiver, BlockPos mouth, float atm) {
+        for (BlockPos pos : List.of(receiver, mouth)) {
+            PressureHolder holder = PressureHolder.at(level, pos).vessel();
+            holder.held().clear();
+            holder.fill(Held.BOTTOM, holder.size() * atm, false);
+        }
+    }
+
+    private static void pipe(ServerLevel level, BlockPos at) {
+        level.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), level, at));
+    }
+
+    private static BlockState cogwheel() {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.parse("create:cogwheel")).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+    }
+
+    private static void fill(ServerLevel level, BlockPos from, BlockPos to, BlockState state) {
+        for (BlockPos pos : BlockPos.betweenClosed(from, to))
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+    }
+
+    private static void drop(ServerLevel level, Vec3 at, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, stack, 0, 0, 0);
+        item.setNeverPickUp();
+        level.addFreshEntity(item);
+    }
+
+    private static IntakeBlockEntity intake(ServerLevel level, BlockPos at) {
+        return (IntakeBlockEntity) level.getBlockEntity(at);
+    }
+
+    private static IntakeFlaps flaps(BlockEntity intake) {
+        return (IntakeFlaps) ((IntakeBlockEntity) intake).getBehaviour(AnimationBehaviour.TYPE);
+    }
+
+    private static List<Entity> loose(ServerLevel level, AABB where) {
+        return level.getEntities((Entity) null, where, entity -> entity.isAlive() && !entity.isSpectator());
+    }
+
+    /** What all blocks of a square mouth hold together. */
+    private static double all(ServerLevel level, BlockPos corner, int wide) {
+        double all = 0;
+        for (int i = 0; i < wide * wide; i++)
+            if (level.getBlockEntity(corner.offset(0, i / wide, i % wide)) instanceof IntakeBlockEntity intake)
+                all += intake.held().total();
+        return all;
+    }
+
+    private static double held(TestServerContext server, BlockPos mouth) {
+        return server.computeOnServer(s -> intake(s.overworld(), mouth).held().total() + PressureHolder.at(s.overworld(), mouth.above()).held().total());
+    }
+
+    private static double husk(TestServerContext server) {
+        return server.computeOnServer(s -> loose(s.overworld(), new AABB(LINE).expandTowards(9, 1, 0)).stream().filter(entity -> !(entity instanceof ItemEntity))
+            .mapToDouble(Entity::getX).findFirst().orElse(99) - LINE.getX());
+    }
+
+    private static List<ItemStack> stored(TestServerContext server, BlockPos barrel) {
+        return server.computeOnServer(s -> {
+            List<ItemStack> all = new ArrayList<>();
+            if (s.overworld().getBlockEntity(barrel) instanceof Container inside)
+                for (int i = 0; i < inside.getContainerSize(); i++)
+                    if (!inside.getItem(i).isEmpty())
+                        all.add(inside.getItem(i).copy());
+            return all;
+        });
+    }
+
+    private static int count(List<ItemStack> stacks, Item item) {
+        return stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static int lying(TestServerContext server, BlockPos at, Item item) {
+        return server.computeOnServer(s -> loose(s.overworld(), new AABB(at).inflate(1).expandTowards(9, 4, 0)).stream()
+            .mapToInt(entity -> entity instanceof ItemEntity lies && lies.getItem().is(item) ? lies.getItem().getCount() : 0).sum());
+    }
+
+    private static int flying(ServerLevel level, BlockPos mouth) {
+        return (int) loose(level, new AABB(mouth).inflate(6).expandTowards(9, 0, 0)).stream().filter(FallingBlockEntity.class::isInstance).count();
+    }
+
+    private static int blocks(ServerLevel level, BlockPos mouth, Predicate<BlockState> which) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(mouth, mouth.offset(9, 5, 0)))
+            count += which.test(level.getBlockState(pos)) ? 1 : 0;
+        return count;
+    }
+
+    /** All sand of the dune: as blocks, in the air, lying about and in the barrel. */
+    private static int sand(TestServerContext server) {
+        return server.computeOnServer(s -> blocks(s.overworld(), DUNE, state -> state.is(Blocks.SAND)) + flying(s.overworld(), DUNE))
+            + lying(server, DUNE, Items.SAND) + count(stored(server, DUNE.west()), Items.SAND);
+    }
+
+    private static void go(ClientGameTestContext context, TestServerContext server, BlockPos to, float pitch) {
+        go(context, server, to, 180, pitch);
+    }
+
+    private static void go(ClientGameTestContext context, TestServerContext server, BlockPos to, float yaw, float pitch) {
+        look(server, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, yaw, pitch);
+        context.waitTicks(20);
+    }
+
+    private static void look(TestServerContext server, double x, double y, double z, float yaw, float pitch) {
+        server.runCommand("tp @a %.2f %.2f %.2f %.1f %.1f".formatted(x, y, z, yaw, pitch));
+    }
+
+    private static boolean near(float value, float wanted, float off) {
+        return Math.abs(value - wanted) <= off;
+    }
+
+    private void check(boolean condition, String message) {
+        if (!condition)
+            failures.add(message);
+    }
+}
