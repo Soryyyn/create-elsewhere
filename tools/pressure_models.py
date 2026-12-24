@@ -7,7 +7,7 @@ repainted) unless --force. Changing a box or a picture moves the sheet's picture
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -78,6 +78,8 @@ class Sheet:
             for side, face in element['faces'].items():
                 (x, y), (w, h) = self.spots[face['pic']], face['size']
                 faces[side] = {'uv': [round(v, 4) for v in (x * k, y * k, (x + w) * k, (y + h) * k)], 'texture': '#all'}
+                if face.get('turned'):
+                    faces[side]['rotation'] = face['turned']
                 low, high = element['from'], element['to']
                 flush = {'down': low[1] == 0, 'up': high[1] == 16, 'north': low[2] == 0, 'south': high[2] == 16, 'west': low[0] == 0, 'east': high[0] == 16}
                 if model.culled and flush[side] and 'rotation' not in element:
@@ -854,6 +856,157 @@ def regulator():
     item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
 
 
+def relief(rows, wear=(), rivets=()):
+    """A picture 16 wide from how high each spot stands: a digit is iron that high, a letter steel, "#" a hole and "." nothing. Lit
+    from the top left. wear: where it is worn lighter or darker (x, y, wide, tones); rivets: (x, y)."""
+    high = [[None if mark in '#.' else int(mark) if mark.isdigit() else 'abc'.index(mark) for mark in row] for row in rows]
+    around = min(h for row in high for h in row if h is not None) - 1
+    out = Pic(16, 16)
+
+    def at(x, y):
+        spot = high[y][x] if 0 <= x < 16 and 0 <= y < 16 else None
+        return around if spot is None else spot
+
+    for y, row in enumerate(rows):
+        for x, mark in enumerate(row):
+            if mark == '#':
+                out.put(x, y, 0x08080A if rows[y - 1][x] != '#' else HOLE)
+            if mark in '#.':
+                continue
+            h, up, left, down, right = high[y][x], at(x, y - 1), at(x - 1, y), at(x, y + 1), at(x + 1, y)
+            tone = (h - 1) * 0.5 if mark.isdigit() else 0
+            tone += 3 if up < h else -2 if up > h else 0
+            tone += -1 if left > h else 1 if left < h <= up else 0
+            tone -= (2 if down < h else 1 if right < h else 0) if up >= h else 0
+            tone += sum(by for wx, wy, wide, by in wear if wy == y and wx <= x < wx + wide)
+            ramp = IRON if mark.isdigit() else STEEL
+            out.put(x, y, ramp[max(0, min(len(ramp) - 1, int(MIDDLE[id(ramp)] + tone)))])
+    for x, y in rivets:
+        out.put(x, y, STEEL[7]).put(x, y + 1, IRON[1])
+    return out
+
+
+LYING = {'north': ('up', 180), 'up': ('south', 0), 'south': ('down', 0), 'down': ('north', 180), 'east': ('east', 270), 'west': ('west', 90)}
+"""Where each side of what lies with its front to the north goes when that points up, and how far its picture turns with it."""
+ACROSS = {'up': lambda a, back: (a, back), 'down': lambda a, back: (a, 15 - back), 'west': lambda a, back: (back, a), 'east': lambda a, back: (15 - back, a)}
+"""Where on the picture of a side of the lying Intake a spot is, so far across and so far back from the mouth."""
+
+
+def lying(model, low, high, stands, **faces):
+    """A box of the Intake as it lies, its mouth to the north, cut out of a picture 16 wide for each face; stands: turned so that the
+    mouth is up, as the blockstates need it."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    spots = {'north': (16 - x1, 16 - y1, x1 - x0, y1 - y0), 'south': (x0, 16 - y1, x1 - x0, y1 - y0), 'west': (z0, 16 - y1, z1 - z0, y1 - y0),
+             'east': (16 - z1, 16 - y1, z1 - z0, y1 - y0), 'up': (x0, z0, x1 - x0, z1 - z0), 'down': (x0, 16 - z1, x1 - x0, z1 - z0)}
+    cut = {}
+    for side, pic in faces.items():
+        x, y, w, h = spots[side]
+        cut[side] = model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h)
+    if stands:
+        low, high = (x0, 16 - z1, y0), (x1, 16 - z0, y1)
+        cut = {LYING[side][0]: dict(face, turned=LYING[side][1]) for side, face in cut.items()}
+    model.elements.append({'from': list(low), 'to': list(high), 'faces': cut})
+
+
+def intake():
+    """The Shutter: a black iron box whose mouth two steel flaps shut. It has no wall where another Intake joins it."""
+    sheet = Sheet('intake')
+    side = ['2' * 16] * 2 + ['1' * 16] * 2 + ['1111cccccccc1111'] + ['1111c######c1111'] * 6 + ['1111cccccccc1111'] + ['1' * 16] * 2 + ['2' * 16] * 2
+    worn = {'up': [(2, 3, 4, 1), (9, 12, 5, 1), (6, 13, 3, -1), (1, 9, 2, -1), (13, 6, 3, 1), (12, 3, 2, -1)],
+            'west': [(2, 2, 3, 1), (11, 3, 3, -1), (2, 13, 3, -1), (11, 13, 2, 1)]}
+    outside, inside = {}, {}
+    for way, across in ACROSS.items():
+        rows, deep = [[None] * 16 for _ in range(16)], Pic(16, 16)
+        for back in range(16):
+            for a in range(16):
+                x, y = across(a, back)
+                rows[y][x] = side[back][a]
+                deep.put(x, y, IRON[max(0, 5 - back) if back < 4 else 2 if back == 4 else 1 if back < 8 else 0])
+        outside[way] = relief(rows, worn['up' if way in ('up', 'down') else 'west'], [across(a, back) for a in (3, 4, 11, 12) for back in (0, 14)])
+        inside[way] = deep
+    rim = relief(['1' * 16] * 2 + ['11' + '.' * 12 + '11'] * 12 + ['1' * 16] * 2)
+    for a in (3, 11):
+        for b in (0, 14):
+            for i, tone in enumerate((7, 6, 3, 2)):
+                rim.put(a + i % 2, b + i // 2, STEEL[tone])
+            for i, tone in enumerate((7, 5, 4, 2)):
+                rim.put(b + i % 2, a + i // 2, STEEL[tone])
+    bars, black = Pic(16, 16), Pic(16, 16).rect(0, 0, 16, 16, 0x08080A)
+    for x in range(-1, 16, 4):
+        bars.rect(x, 0, x + 1, 16, IRON[4]).rect(x + 1, 0, x + 2, 16, IRON[2])
+    grate = relief(['2' * 16] * 2 + ['22' + '1' * 12 + '22', '221' + '3' * 10 + '122'] + ['2213' + '#' * 8 + '3122'] * 8 + ['221' + '3' * 10 + '122', '22' + '1' * 12 + '22']
+                   + ['2' * 16] * 2, [(4, 2, 5, 1), (7, 13, 4, -1)], [(x, y) for x in (1, 14) for y in (1, 13)])
+
+    def band(tones):
+        out = Pic(16, len(tones))
+        for y, tone in enumerate(tones):
+            out.rect(0, y, 16, y + 1, STEEL[tone])
+        return out
+    front, behind, lip = band((2, 5, 2, 6, 5, 4, 4, 2, 7, 5, 4, 4, 3, 2, 5, 2)), band((2, 2, 3, 2, 2, 3, 2, 1, 3, 2, 3, 2, 2, 3, 2, 2)), band((7, 6, 4, 3) * 4)
+    for x in (3, 11):
+        for y, light, dark in ((4, 7, 2), (5, 6, 2), (6, 6, 1), (9, 7, 3), (10, 7, 2), (11, 6, 2), (12, 6, 1)):
+            front.put(x, y, STEEL[light]).put(x + 1, y, STEEL[dark])
+    for x, y, wide, tone in ((5, 5, 2, 5), (9, 6, 2, 3), (14, 6, 2, 3), (5, 10, 1, 5), (9, 11, 2, 3), (0, 10, 2, 5)):
+        front.rect(x, y, x + wide, y + 1, STEEL[tone])
+
+    walls = {'upper': ('up', 'down', (2, 14, 0), (14, 16, 16)), 'lower': ('down', 'up', (2, 0, 0), (14, 2, 16)),
+             'left': ('east', 'west', (14, 2, 0), (16, 14, 16)), 'right': ('west', 'east', (0, 2, 0), (2, 14, 16))}
+
+    def core(model, stands):
+        lying(model, (0, 0, 13), (16, 16, 16), stands, north=black, south=grate)
+        lying(model, (0, 0, 11), (16, 16, 11), stands, north=bars)
+
+    def wall(model, name, stands):
+        out, back, low, high = walls[name]
+        lying(model, low, high, stands, north=rim, south=grate, **{out: outside[out], back: inside[back]})
+
+    def corner(model, high, wide, stands):
+        (one, one_in, (_, y0, _), (_, y1, _)), (other, other_in, (x0, _, _), (x1, _, _)) = walls[high], walls[wide]
+        lying(model, (x0, y0, 0), (x1, y1, 16), stands, north=rim, south=grate,
+              **{one: outside[one], one_in: inside[one_in], other: outside[other], other_in: inside[other_in]})
+
+    def flap(model, upper, reach, stands):
+        lying(model, (0, 8 if upper else 8 - reach, 2), (16, 8 + reach if upper else 8, 3.5), stands, north=front, south=behind, up=lip, down=lip)
+
+    corners = [(high, wide) for high in ('upper', 'lower') for wide in ('left', 'right')]
+    core(sheet.model('core'), True)
+    for name in walls:
+        wall(sheet.model(name), name, True)
+    for high, wide in corners:
+        corner(sheet.model(f'{high}_{wide}'), high, wide, True)
+    still = list(sheet.models)
+    for name in still:
+        sheet.models[name].culled = True
+    for tall, reach in (('', 6), ('_tall', 8)):
+        for upper in (True, False):
+            flap(sheet.model(f'flap_{"upper" if upper else "lower"}{tall}'), upper, reach, True)
+    moving = [name for name in sheet.models if name not in still]
+    whole = sheet.model('item')
+    core(whole, False)
+    for name in walls:
+        wall(whole, name, False)
+    for high, wide in corners:
+        corner(whole, high, wide, False)
+    for upper in (True, False):
+        flap(whole, upper, 6, False)
+    sheet.write(**frosts(still + moving))
+
+    parts = []
+    for level in (0, *FROST):
+        for facing, turn in UPRIGHT.items():
+            when = {'facing': facing, 'frost': str(level)}
+
+            def part(name, asks):
+                parts.append({'when': asks, 'apply': {'model': f'{ID}:block/intake/{name}' + (f'_frost_{level}' if level else ''), **turn}})
+            part('core', when)
+            for name in walls:
+                part(name, {**when, name: 'false'})
+            for high, wide in corners:
+                part(f'{high}_{wide}', {'OR': [{**when, high: 'false'}, {**when, wide: 'false'}]})
+    write('blockstates/intake.json', {'multipart': parts})
+    item('intake', 'intake/item')
+
+
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator):
+    for make in (gauges, lung, condenser, chamber, cloning, receiver, icicles, pump, line, ropes, foot_valve, engine, decompressor, regulator, intake):
         make()

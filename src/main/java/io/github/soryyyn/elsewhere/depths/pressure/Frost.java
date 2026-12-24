@@ -32,7 +32,7 @@ public final class Frost {
     }
 
     /** Snow and cold mist that sink off it, more the thicker the frost. */
-    static void drift(BlockState state, Level level, BlockPos pos, RandomSource random) {
+    public static void drift(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int frost = state.getValue(LEVEL);
         if (random.nextInt(12) < frost)
             level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.25 + random.nextDouble() * 0.5, pos.getY() + 0.2,

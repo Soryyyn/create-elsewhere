@@ -22,10 +22,12 @@
     "LivingEntityFrostMixin",
     "MobFrostMixin",
     "ItemEntityFrostMixin",
+    "ExperienceOrbAccessor",
     "ExperienceOrbFrostMixin",
     "AbstractBoatFrostMixin",
     "EntityStepFrostMixin",
     "PulleyBlockEntityRopeMixin",
+    "ServerGamePacketListenerImplAccessor",
     "TheEndBiomeSourceDepthsMixin",
     "TranslatingContraptionAccessor"
   ],
