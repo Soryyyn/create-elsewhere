@@ -20,7 +20,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -43,8 +42,8 @@ final class IntakeScenes {
     private static final int SPEED = 32;
     /** Ticks an item flies, and a mob is dragged. */
     private static final int FLIES = 16, DRAGS = 50;
-    /** Ticks between two leaves, and how many leave while one flies. */
-    private static final int APART = 6, LATE = 3;
+    /** Ticks a leaf takes for a block. */
+    private static final int LEAF = 5;
 
     private IntakeScenes() {
     }
@@ -52,7 +51,7 @@ final class IntakeScenes {
     /**
      * intake: an Intake at (5, 1, 4) that faces west, five blocks of open field before it, a belt behind it from (6, 1, 4) to (8, 1, 4). A line
      * at its south side, (5, 1, 5), comes from a Vacuum Regulator at (5, 1, 6) that faces north and a tank at (5, 1, 7). On top of it a lever.
-     * A small oak at (1, 1, 6), its leaves from y 3 up. As in Create's scenes the belt's power comes out of the ground behind the plate: a
+     * Leaves from (1, 1, 3) to (2, 2, 5), but none at (1, 2, 4) and (2, 2, 4). As in Create's scenes the belt's power comes out of the ground behind the plate: a
      * large cogwheel sunk in at (7, 0, 9) turns the cogwheel at (8, 1, 9) and the shafts from (8, 1, 8) to (8, 1, 5). At the end a second
      * Intake, not in the schematic, goes beside the first at (5, 1, 3).
      */
@@ -64,7 +63,7 @@ final class IntakeScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos intake = util.grid().at(5, 1, 4), regulator = util.grid().at(5, 1, 6), tank = regulator.south(), line = intake.south(), belt = intake.east(),
-            beltEnd = belt.east(2), lever = intake.above(), second = intake.north(), oak = util.grid().at(1, 1, 6);
+            beltEnd = belt.east(2), lever = intake.above(), second = intake.north();
         Selection belts = util.select().fromTo(belt, beltEnd), shafts = util.select().fromTo(8, 1, 5, 8, 1, 9), large = util.select().position(7, 0, 9);
         Vec3 mouth = util.vector().blockSurface(intake, Direction.WEST), wheel = util.vector().topOf(regulator);
 
@@ -77,27 +76,29 @@ final class IntakeScenes {
         scene.world().setKineticSpeed(shafts, -SPEED);
         scene.world().setKineticSpeed(large, SPEED / 2f);
         scene.overlay().showText(80)
-            .text("An *Intake* _sucks in_ what is loose in front of it")
+            .text("An *Intake* _sucks in_ what is loose _straight in front_ of it")
             .pointAt(mouth).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
         PressureScenes.needle(scene, tank, 10);
-        scene.world().modifyBlockEntity(regulator, VacuumRegulatorBlockEntity.class, be -> be.set(2));
+        scene.world().modifyBlockEntity(regulator, VacuumRegulatorBlockEntity.class, be -> be.set(3));
         scene.world().showSection(util.select().fromTo(line, tank), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(90)
             .text("It runs on _vacuum_ alone, from a tank or a line _at its sides_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(line)).placeNearTarget().attachKeyFrame();
-        pull(scene, regulator, 0, 2, 1, intake);
+        pull(scene, regulator, 0, 3, 1, intake);
         scene.effects().emitParticles(mouth, dust(), 0.8f, 800);
         scene.idle(80);
 
         List<ElementLink<EntityElement>> items = new ArrayList<>();
         List<ItemStack> stacks = List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.IRON_INGOT), new ItemStack(AllItems.ANDESITE_ALLOY));
         for (int i = 0; i < stacks.size(); i++) {
-            items.add(scene.world().createItemEntity(util.vector().of(1.6 - 0.4 * i, 2.6, 3.4 + 1.1 * i), Vec3.ZERO, stacks.get(i)));
+            items.add(scene.world().createItemEntity(util.vector().of(3.7 - 0.6 * i, 2.4, 4.4 + 0.1 * i), Vec3.ZERO, stacks.get(i)));
             scene.idle(4);
         }
+        ItemStack carrot = new ItemStack(Items.CARROT);
+        ElementLink<EntityElement> beside = scene.world().createItemEntity(util.vector().of(3.6, 2.4, 3.3), Vec3.ZERO, carrot);
         scene.idle(12);
         scene.overlay().showText(110)
             .text("What it swallows comes out _at its back_: on a belt, in a chest, or in the open air")
@@ -111,38 +112,28 @@ final class IntakeScenes {
         scene.idle(65);
         scene.world().removeItemsFromBelt(beltEnd);
 
-        List<BlockPos> leaves = List.of(util.grid().at(2, 3, 6), util.grid().at(1, 3, 5), util.grid().at(2, 4, 6), util.grid().at(1, 4, 5),
-            util.grid().at(1, 3, 7), util.grid().at(0, 3, 6), util.grid().at(1, 4, 6), util.grid().at(1, 4, 7), util.grid().at(0, 4, 6));
-        scene.world().showSection(util.select().fromTo(oak, oak.above(2)), Direction.DOWN);
-        List<ElementLink<WorldSectionElement>> crown = new ArrayList<>();
-        for (BlockPos leaf : leaves)
-            crown.add(scene.world().showIndependentSection(util.select().position(leaf), Direction.DOWN));
+        List<BlockPos> before = List.of(util.grid().at(2, 1, 4), util.grid().at(1, 1, 4)), aside = List.of(util.grid().at(2, 1, 3), util.grid().at(1, 1, 3));
+        List<ElementLink<WorldSectionElement>> leaves = new ArrayList<>();
+        for (List<BlockPos> row : List.of(before, aside))
+            for (BlockPos leaf : row)
+                leaves.add(scene.world().showIndependentSection(util.select().position(leaf), Direction.DOWN));
+        scene.world().showSection(util.select().fromTo(1, 1, 5, 2, 2, 5).add(util.select().fromTo(1, 2, 3, 2, 2, 3)), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showFilterSlotInput(wheel, Direction.UP, 60);
         scene.overlay().showControls(wheel, Pointing.DOWN, 40).rightClick();
         scene.idle(7);
         scene.overlay().showText(130)
-            .text("The stronger the vacuum, the _heavier_ what it moves. _4 VU_ tear leaves loose...")
-            .pointAt(util.vector().blockSurface(oak, Direction.WEST)).attachKeyFrame();
-        scene.idle(35);
-        pull(scene, regulator, 2, 4, 2, intake);
-        scene.idle(5);
-        Map<Integer, ItemStack> drops = Map.of(1, new ItemStack(Items.STICK), 4, new ItemStack(Items.OAK_SAPLING), 7, new ItemStack(Items.APPLE));
-        for (int i = 0; i < leaves.size() + LATE; i++) {
-            if (i < leaves.size()) {
-                BlockPos leaf = leaves.get(i);
-                scene.world().moveSection(crown.get(i), util.vector().of(4.1 - leaf.getX(), 1 - leaf.getY(), 4 - leaf.getZ()), LATE * APART);
-            }
-            int there = i - LATE;
-            if (there >= 0) {
-                scene.world().hideIndependentSection(crown.get(there), Direction.EAST);
-                gulp(scene, intake);
-                if (drops.containsKey(there))
-                    scene.world().createItemOnBelt(belt, Direction.WEST, drops.get(there));
-            }
-            scene.idle(APART);
+            .text("Each _VU_ reaches _one block_ farther and moves _heavier_ things. _4 VU_ tear leaves loose...")
+            .pointAt(util.vector().topOf(before.getFirst())).attachKeyFrame();
+        pull(scene, regulator, 3, 4, 2, intake);
+        scene.overlay().showOutline(PonderPalette.GREEN, intake, util.select().fromTo(1, 1, 4, 4, 1, 4), 90);
+        scene.idle(45);
+        List<ItemStack> drops = List.of(new ItemStack(Items.STICK), new ItemStack(Items.OAK_SAPLING));
+        for (int i = 0; i < before.size(); i++) {
+            tear(scene, leaves.get(i), before.get(i), intake);
+            scene.world().createItemOnBelt(belt, Direction.WEST, drops.get(i));
         }
-        scene.idle(35);
+        scene.idle(60);
         scene.overlay().showText(80)
             .text("..._6_ drag monsters off, and _8_ move players and sand")
             .pointAt(mouth).attachKeyFrame();
@@ -191,7 +182,13 @@ final class IntakeScenes {
         scene.overlay().showText(90)
             .text("Side by side, Intakes join into _one wide mouth_, and _one line_ feeds them all")
             .pointAt(util.vector().of(5, 1.5, 4)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
+        scene.idle(20);
+        draw(scene, beside, util.vector().of(5.1, 1.35, 3.5), FLIES);
+        scene.world().modifyEntity(beside, Entity::discard);
+        gulp(scene, second);
+        for (int i = 0; i < aside.size(); i++)
+            tear(scene, leaves.get(before.size() + i), aside.get(i), second);
+        scene.idle(50);
         scene.markAsFinished();
     }
 
@@ -232,6 +229,16 @@ final class IntakeScenes {
         }
     }
 
+    /** Tears a leaf loose that is in line with the mouth, and waits until it is in. */
+    private static void tear(CreateSceneBuilder scene, ElementLink<WorldSectionElement> section, BlockPos leaf, BlockPos mouth) {
+        double far = mouth.getX() - 0.9 - leaf.getX();
+        int ticks = (int) (far * LEAF);
+        scene.world().moveSection(section, new Vec3(far, 0, 0), ticks);
+        scene.idle(ticks);
+        scene.world().hideIndependentSection(section, Direction.EAST);
+        gulp(scene, mouth);
+    }
+
     /** Its flaps flinch. */
     private static void gulp(CreateSceneBuilder scene, BlockPos intake) {
         PressureScenes.tell(scene, intake, nbt -> nbt.putInt("Gulps", nbt.getIntOr("Gulps", 0) + 1));
@@ -244,7 +251,7 @@ final class IntakeScenes {
             double far = 1 + 3 * random.nextDouble();
             int shade = 158 + random.nextInt(77);
             level.addParticle(ColorParticleOption.create(DepthsParticles.DRAWN_IN, ARGB.color(shade, shade, shade)), x, y, z,
-                -far, (random.nextDouble() - 0.3) * far * 0.7, (random.nextDouble() - 0.5) * far);
+                -far, (random.nextDouble() - 0.5) * 0.8, (random.nextDouble() - 0.5) * 0.8);
         };
     }
 }

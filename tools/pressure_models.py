@@ -31,6 +31,8 @@ LACQUER = [0x35121F, 0x541A29, 0x752530, 0x953439, 0xB34A45, 0xCB6653, 0xDC8568]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
 FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
+DUSTED = {1: (0.72, 0.92, 0.35), 2: (0.62, 0.92, 0.4), 3: (0.54, 0.85, 0.45), 4: (0.46, 0.78, 0.5)}
+"""The same for the Intake, which has a level for each weight it draws in and must not ice over."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
@@ -163,11 +165,11 @@ def matter(w, h, frame=0, frames=8, streaks=2):
     return out
 
 
-def rime(level, *bare):
+def rime(level, *bare, levels=FROST):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
     the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges. None on a dial, which must stay
     readable."""
-    shows, on_bare, lies = FROST[level]
+    shows, on_bare, lies = levels[level]
 
     def patch(x, y):
         """Noise that changes over three pixels, so frost comes in patches and not in specks."""
@@ -196,9 +198,9 @@ def rime(level, *bare):
     return frosted
 
 
-def frosts(models, *bare):
+def frosts(models, *bare, levels=FROST):
     """The twins of a sheet for every level of frost, worn by those models."""
-    return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
+    return {f'frost_{level}': (rime(level, *bare, levels=levels), 1, models) for level in levels}
 
 
 def drips(w, *each):
@@ -1019,7 +1021,7 @@ def intake():
         corner(whole, high, wide, False)
     for upper in (True, False):
         flap(whole, upper, 6, False)
-    sheet.write(**frosts(still + moving))
+    sheet.write(**frosts(still + moving, levels=DUSTED))
 
     parts = []
     for level in (0, *FROST):

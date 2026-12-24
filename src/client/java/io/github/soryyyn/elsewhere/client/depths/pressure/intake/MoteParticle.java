@@ -1,7 +1,6 @@
 package io.github.soryyyn.elsewhere.client.depths.pressure.intake;
 
 import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught.Cell;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TerrainParticle;
@@ -12,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
-/** A speck of dust that goes where the air goes. */
+/** A speck of dust in the air that an Intake draws in. */
 class MoteParticle extends TerrainParticle {
     private static final int LIVES = 70, FADES = 6;
     private static final double SPEED = 0.08, SWAYS = 0.012;
@@ -38,12 +37,11 @@ class MoteParticle extends TerrainParticle {
         zo = z;
         Draught draught = intake.draught();
         Vec3 at = new Vec3(x, y, z);
-        Cell cell = draught == null ? null : draught.at(BlockPos.containing(at));
-        if (age++ >= lifetime || cell == null) {
+        if (age++ >= lifetime || draught == null || draught.at(BlockPos.containing(at)) == null) {
             remove();
             return;
         }
-        Vec3 to = draught.way(cell, at).scale(SPEED * Math.max(1, intake.pulls()) * draught.pull(draught.togo(cell, at)));
+        Vec3 to = draught.inwards().scale(SPEED * Math.max(1, intake.pulls()) * draught.pull(draught.togo(at)));
         xd += (to.x - xd) * 0.2 + (random.nextDouble() - 0.5) * SWAYS;
         yd += (to.y - yd) * 0.2 + (random.nextDouble() - 0.5) * SWAYS;
         zd += (to.z - zd) * 0.2 + (random.nextDouble() - 0.5) * SWAYS;

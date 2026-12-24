@@ -53,10 +53,10 @@ public final class TornBlocks {
         return flying.isEmpty();
     }
 
-    /** Tears something loose now and then, and says whether that opens the way for more. */
-    boolean tear(ServerLevel level, Draught draught, float pulls, int mouths) {
+    /** Tears something loose now and then. */
+    void tear(ServerLevel level, Draught draught, float pulls, int mouths) {
         if (flying.size() >= MOST * Math.min(3, mouths))
-            return false;
+            return;
         RandomSource random = level.getRandom();
         if (Weight.SMALL.moves(pulls)) {
             float rate = Math.min(2.4F, 0.35F + (pulls - Weight.SMALL.vu) * 0.4F);
@@ -64,24 +64,24 @@ public final class TornBlocks {
                 if (random.nextFloat() < left)
                     loosen(level, draught, Weight.SMALL);
         }
-        return Weight.HEAVY.moves(pulls) && random.nextInt(3) == 0 && loosen(level, draught, Weight.HEAVY);
+        if (Weight.HEAVY.moves(pulls) && random.nextInt(3) == 0)
+            loosen(level, draught, Weight.HEAVY);
     }
 
-    private boolean loosen(ServerLevel level, Draught draught, Weight weight) {
+    private void loosen(ServerLevel level, Draught draught, Weight weight) {
         List<BlockPos> loose = draught.loose(weight), near = new ArrayList<>();
         for (Iterator<BlockPos> each = loose.iterator(); each.hasNext() && near.size() < CHOICE;) {
             BlockPos pos = each.next();
             if (!level.isLoaded(pos) || Weight.of(level.getBlockState(pos)) != weight)
                 each.remove();
-            else if (weight == Weight.SMALL || level.getBlockState(pos.above()).isAir())
+            else
                 near.add(pos);
         }
         if (near.isEmpty())
-            return false;
+            return;
         BlockPos pos = near.get(level.getRandom().nextInt(near.size()));
         loose.remove(pos);
         loosen(level, pos);
-        return true;
     }
 
     private void loosen(ServerLevel level, BlockPos pos) {
@@ -128,13 +128,13 @@ public final class TornBlocks {
             letGo(block, flight.in);
             return false;
         }
-        double togo = draught.togo(cell, middle), speed = SPEED * (0.35 + 0.65 * Math.min(1, draught.pull(togo)));
+        double togo = draught.togo(middle), speed = SPEED * (0.35 + 0.65 * Math.min(1, draught.pull(togo)));
         double sway = level.getGameTime() * 0.35 + block.getId() * 1.7;
         Vec3 swing = new Vec3(Math.cos(sway), Math.sin(sway * 1.3), Math.sin(sway)), to = draught.way(cell, middle);
         if (togo > 1.5 && draught.at(BlockPos.containing(middle.add(swing))) != null)
             to = to.add(swing.scale(SWAYS)).add(0, -0.12, 0);
         block.setDeltaMovement(block.getDeltaMovement().lerp(to.scale(speed), 0.16));
-        if (!cell.atMouth() || togo >= 0.9)
+        if (togo >= 0.9)
             return true;
         BlockState state = block.getBlockState();
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), middle.x, middle.y, middle.z, 6, 0.25, 0.25, 0.25, 0.05);

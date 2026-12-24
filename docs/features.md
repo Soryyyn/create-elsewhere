@@ -13,7 +13,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`DecompressorScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
   its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
   engine and gets a crystal rope (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
-  (`RegulatorScenes`), and the Intake's sends items on a belt, tears leaves loose and holds a zombie at its mouth (`IntakeScenes`).
+  (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   Vacuum Line and Vacuum Pump have none, their tooltips are enough.
   The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the tank and the Decompressor in
   Fluids. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
@@ -376,17 +376,17 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest. Placed leaves, armor stands, bosses, sitting pets,
     and what is on a lead or on a contraption stay.
   - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
-  - **It pulls round corners and up shafts** (`Draught`). The search goes from the mouth through all open blocks and spends the pull on the way: a
-    step in a passage as wide as the mouth costs little, one in the open a lot. At 10 VU it reaches 100 blocks down a passage and 12 in the
-    open. Crushing Wheels let the air through. It looks again every 1.5 seconds, 500 blocks a tick, 6000 at most, and never loads a chunk.
+  - **It pulls only what is straight in front of it** (`Draught`): a beam as wide as the mouth and one block long for each whole VU, so 10 blocks
+    at most, up to the first wall. What stands beside, above or below it stays. A creature is in it if any part of its height is. Crushing
+    Wheels let the air through. Light things ride in the beam and don't fall out of it. It looks again every half second and never loads a chunk.
   - **Side by side they are one mouth** when they face the same way, up to 81 blocks. The first (its lowest north-west block) holds the pressure for all and does
     the work, each passes on what comes in at it. A mined one takes its share with it, which is lost.
   - Size 0.25 a block. While something moves, each block uses up a lung's 1 VU a minute, at every strength; with nothing to draw, nothing.
   - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
     falls, sand and leaves as blocks again.
   - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
-    gauge: the flaps show it, goggles give the number and the heaviest it draws in. It frosts over a layer for each weight. Specks of
-    dust drift the way the air goes, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
+    gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts it a layer for each weight, lighter
+    than on lines and pumps, so its flaps stay readable. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
   - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or

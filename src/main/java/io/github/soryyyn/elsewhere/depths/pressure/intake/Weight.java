@@ -34,7 +34,7 @@ public enum Weight {
     HEAVY(8);
 
     /** What an Intake may fall short by: goggles show it as that VU already. */
-    private static final float SHORT = 0.05F;
+    static final float SHORT = 0.05F;
     /** How much room a creature takes up at most to be small, and to be no more than big, in blocks. */
     private static final double SMALL_BULK = 0.35, BIG_BULK = 2;
     /** Without the minus. */

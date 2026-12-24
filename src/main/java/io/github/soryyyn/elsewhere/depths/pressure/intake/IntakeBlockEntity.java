@@ -48,9 +48,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private static final float SIPS = 0.04F;
     /** Blocks that work as one mouth: a wall of 9x9. */
     private static final int WIDEST = 81, FARTHEST = 1024;
-    /** Ticks between two times it looks where its air comes from, the fewest when its pull changes by that much, and cells it looks at a tick. */
-    private static final int LOOKS = 30, SOONEST = 6, CELLS = 500;
-    private static final float CHANGES = 0.7F;
+    /** Ticks between two times it looks what is in front of it. */
+    private static final int LOOKS = 10;
     /** How far its flaps open and shut a tick. */
     private static final float OPENS = 0.05F, SHUTS = 0.5F;
     /** Ticks after it had no room for something in which it tears nothing loose, and between two tries to pass that on. */
@@ -63,10 +62,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private InvManipulationBehaviour behind;
     private List<BlockPos> mouths;
     private boolean stale = true, gulped, full;
-    private @Nullable Draught draught, next;
+    private @Nullable Draught draught;
     /** When it looked last, when this block last had no room for something, and when any of its mouth had none. */
     private int ticks, looked = -LOOKS, filled, choked = -STAYS_FULL;
-    private float drawn, open, told;
+    private float open, told;
     private int gulps, experience;
 
     public IntakeBlockEntity(BlockPos pos, BlockState state) {
@@ -119,7 +118,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return mouths;
     }
 
-    /** Where its air comes from, while it draws any. */
+    /** The air before it that it draws in, while it does. */
     public @Nullable Draught draught() {
         return leads().draught;
     }
@@ -205,8 +204,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private void work(ServerLevel server, float pulls, boolean works, boolean used) {
         if (works) {
             torn.fly(server, draught, this::swallow);
-            if (ticks - choked >= STAYS_FULL && torn.tear(server, draught, pulls, mouths.size()))
-                looked = Math.min(looked, ticks - LOOKS + 10);
+            if (ticks - choked >= STAYS_FULL)
+                torn.tear(server, draught, pulls, mouths.size());
         } else
             torn.letGo();
         if (used || !torn.isEmpty()) {
@@ -227,7 +226,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     }
 
     private void stop() {
-        draught = next = null;
+        draught = null;
         open = 0;
         wind.stop();
         torn.letGo();
@@ -293,19 +292,13 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
 
     private void look(float pulls) {
         if (Weight.heaviest(pulls) == null) {
-            draught = next = null;
+            draught = null;
             return;
         }
-        boolean changed = draught == null || Math.abs(pulls - drawn) > CHANGES;
-        if (next == null && ticks - looked >= (changed ? SOONEST : LOOKS)) {
-            looked = ticks;
-            drawn = pulls;
-            next = new Draught(level, mouths, facing(), pulls);
-        }
-        if (next != null && next.search(CELLS)) {
-            draught = next;
-            next = null;
-        }
+        if (draught != null && ticks - looked < LOOKS)
+            return;
+        looked = ticks;
+        draught = new Draught(level, mouths, facing(), pulls);
     }
 
     /** It frosts over the harder it pulls: a layer for each weight it moves. */

@@ -1,6 +1,5 @@
 package io.github.soryyyn.elsewhere.gametest;
 
-import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -16,6 +15,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -43,24 +43,26 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 /**
- * An Intake draws in what is loose, each as its weight allows: round corners and up shafts, but only a little in the open. What it
- * swallows ends up behind it and nothing gets lost. Side by side they are one mouth. Redstone shuts it, a Regulator turns it down.
+ * An Intake draws in what is loose straight in front of it, a block far for each VU and each as its weight allows. What it swallows
+ * ends up behind it and nothing gets lost. Side by side they are one mouth. Redstone shuts it, a Regulator turns it down.
  */
 public class IntakeClientGameTest implements FabricClientGameTest {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int GROUND = -60;
     /** Every place has a mouth that faces east, with what it swallows into to the west and a tank on top. */
-    private static final BlockPos LANES = new BlockPos(0, GROUND, 0), BEND = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
+    private static final BlockPos LANES = new BlockPos(0, GROUND, 0), SHAFT = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
         WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), DUNE = new BlockPos(0, GROUND, 140),
         PLAYER = new BlockPos(0, GROUND, 160), LINE = new BlockPos(0, GROUND, 180), USES = new BlockPos(0, GROUND, 200),
-        LONG = new BlockPos(0, GROUND, 70);
+        WALLED = new BlockPos(0, GROUND, 66), HIGH = new BlockPos(0, GROUND + 1, 72);
     private static final String STAYS = "PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
 
     /** Something in a lane, and how hard the mouth has to pull to move it. 11 for never. */
     private record Lane(String entity, String data, int vu, boolean goesIn) {
+        /** Blocks from the mouth, so few that a pull too weak for it reaches it too. */
+        int far() {
+            return Math.clamp(vu - 2, 1, 6);
+        }
     }
 
     private static final List<Lane> WEIGHTS = List.of(
@@ -87,8 +89,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
                 "gamerule random_tick_speed 0", "gamerule mob_griefing false", "gamemode spectator @a"))
                 server.runCommand(command);
             weights(context, server);
-            roundCorners(context, server);
-            open(context, server);
+            shaft(context, server);
+            beam(context, server);
             wide(context, server);
             full(context, server);
             leaves(context, server);
@@ -117,7 +119,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             }
         });
         for (int i = 0; i < WEIGHTS.size(); i++) {
-            BlockPos at = mouths.get(i).east(6);
+            BlockPos at = mouths.get(i).east(WEIGHTS.get(i).far());
             server.runCommand("summon %s %.1f %d %.1f {%s}".formatted(WEIGHTS.get(i).entity, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, WEIGHTS.get(i).data));
         }
         context.waitTicks(20);
@@ -135,7 +137,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
                 BlockPos mouth = mouths.get(i);
                 List<Double> at = server.computeOnServer(s -> loose(s.overworld(), new AABB(mouth).expandTowards(9, 1, 0)).stream()
                     .map(entity -> entity.getX() - mouth.getX()).toList());
-                boolean moves = enough && lane.vu <= 10, stayed = at.size() == 1 && Math.abs(at.getFirst() - 6.5) < 0.1;
+                boolean moves = enough && lane.vu <= 10, stayed = at.size() == 1 && Math.abs(at.getFirst() - lane.far() - 0.5) < 0.1;
                 if (!moves)
                     check(stayed, lane.entity + " stays where it is: " + at);
                 else if (lane.goesIn)
@@ -150,76 +152,66 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(count(nuggets, AllItems.EXP_NUGGET) == 1, "three points are a Nugget of Experience: " + nuggets);
     }
 
-    /** Along a passage, round a corner and up a shaft to a mouth that faces down. */
-    private void roundCorners(ClientGameTestContext context, TestServerContext server) {
+    /** Up a shaft to a mouth that faces down. */
+    private void shaft(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        BlockPos top = BEND.above(7), far = BEND.offset(7, 0, 6);
-        go(context, server, BEND.offset(3, 12, 14), 30);
+        BlockPos top = SHAFT.above(8);
+        go(context, server, SHAFT.offset(3, 12, 14), 30);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            fill(level, BEND.offset(-1, 0, -1), BEND.offset(8, 6, 7), Blocks.TINTED_GLASS.defaultBlockState());
-            fill(level, BEND, BEND.above(6), Blocks.AIR.defaultBlockState());
-            fill(level, BEND, BEND.offset(7, 1, 0), Blocks.AIR.defaultBlockState());
-            fill(level, BEND.east(7), far.above(), Blocks.AIR.defaultBlockState());
+            fill(level, SHAFT.offset(-1, 0, -1), SHAFT.offset(1, 7, 1), Blocks.TINTED_GLASS.defaultBlockState());
+            fill(level, SHAFT, SHAFT.above(7), Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(top.above(), Blocks.BARREL.defaultBlockState());
             level.setBlockAndUpdate(top, PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.DOWN));
             level.setBlockAndUpdate(top.north(), PressureBlocks.VACUUM_TANK.defaultBlockState());
             pull(level, top.north(), top, 9);
-            drop(level, Vec3.atBottomCenterOf(far), new ItemStack(Items.DIAMOND, 5));
+            drop(level, Vec3.atBottomCenterOf(SHAFT), new ItemStack(Items.DIAMOND, 5));
         });
 
         // Act
-        int ticks = 0;
-        while (ticks < 300 && stored(server, top.above()).isEmpty()) {
-            context.waitTicks(10);
-            ticks += 10;
-        }
+        context.waitTicks(100);
 
         // Assert
         List<ItemStack> up = stored(server, top.above());
-        check(count(up, Items.DIAMOND) == 5, "a stack comes round a corner and up a shaft, 19 blocks away: " + up + " after " + ticks);
-        LOGGER.info("INTAKE round corners in " + ticks + " ticks");
+        check(count(up, Items.DIAMOND) == 5, "a stack comes up a shaft of eight blocks: " + up);
     }
 
-    /** In the open it is only felt close by. */
-    private void open(ClientGameTestContext context, TestServerContext server) {
+    /** In an open field: what lies before the mouth, beside that, too far off and behind a wall, and a husk whose head alone is before one. */
+    private void beam(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        go(context, server, FIELD.offset(5, 5, 9), 25);
+        go(context, server, FIELD.offset(5, 7, 13), 35);
         server.runOnServer(s -> {
-            mouth(s.overworld(), FIELD, 10);
-            drop(s.overworld(), Vec3.atBottomCenterOf(FIELD.east(3)), new ItemStack(Items.APPLE));
-            drop(s.overworld(), Vec3.atBottomCenterOf(FIELD.east(14)), new ItemStack(Items.CARROT));
+            ServerLevel level = s.overworld();
+            mouth(level, FIELD, 10);
+            for (int far : new int[] {1, 5, 9})
+                drop(level, Vec3.atBottomCenterOf(FIELD.east(far)), new ItemStack(Items.APPLE));
+            for (BlockPos beside : List.of(FIELD.offset(1, 0, 1), FIELD.offset(3, 0, -1), FIELD.offset(6, 0, 1), FIELD.offset(12, 0, 0), FIELD.offset(-2, 0, 0)))
+                drop(level, Vec3.atBottomCenterOf(beside), new ItemStack(Items.CARROT));
+            mouth(level, WALLED, 10);
+            level.setBlockAndUpdate(WALLED.east(3), Blocks.TINTED_GLASS.defaultBlockState());
+            drop(level, Vec3.atBottomCenterOf(WALLED.east(5)), new ItemStack(Items.CARROT));
+            mouth(level, HIGH, 10);
         });
+        server.runCommand("summon husk %d.5 %d %d.5 {%s}".formatted(HIGH.getX() + 5, HIGH.getY() - 1, HIGH.getZ(), STAYS));
 
         // Act
-        context.waitTicks(120);
+        context.waitTicks(30);
+        context.takeScreenshot(TestScreenshotOptions.of("intake_beam").withSize(1280, 720).disableCounterPrefix());
+        context.waitTicks(130);
 
         // Assert
-        List<ItemStack> in = stored(server, FIELD.west());
-        double carrot = server.computeOnServer(s -> loose(s.overworld(), new AABB(FIELD).inflate(20, 2, 4)).stream().mapToDouble(Entity::getX).max().orElse(0));
-        check(count(in, Items.APPLE) == 1 && count(in, Items.CARROT) == 0, "in the open it draws in what is close: " + in);
-        check(Math.abs(carrot - 14.5) < 0.1, "and leaves what is 14 blocks off: " + carrot);
-        double reach = server.computeOnServer(s -> {
-            Draught draught = intake(s.overworld(), FIELD).draught();
-            return draught.cells().getLast().way();
-        });
-        server.runCommand("forceload add %d %d %d %d".formatted(LONG.getX(), LONG.getZ(), LONG.getX() + 120, LONG.getZ()));
-        context.waitTicks(20);
-        double passage = server.computeOnServer(s -> {
-            passage(s.overworld(), LONG, 120, 3);
-            Draught draught = new Draught(s.overworld(), List.of(LONG), Direction.EAST, 10);
-            draught.search(Integer.MAX_VALUE);
-            return draught.cells().getLast().way();
-        });
-        check(reach > 10 && reach < 14, "at 10 VU it reaches about 12 blocks in the open: " + reach);
-        check(passage > 95 && passage < 105, "and 100 in a passage: " + passage);
-        long[] took = server.computeOnServer(s -> {
-            long start = System.nanoTime();
-            for (int i = 0; i < 20; i++)
-                new Draught(s.overworld(), List.of(FIELD), Direction.EAST, 10).search(Integer.MAX_VALUE);
-            return new long[] {(System.nanoTime() - start) / 20_000};
-        });
-        LOGGER.info("INTAKE a search in the open takes " + took[0] + " microseconds");
+        List<ItemStack> in = stored(server, FIELD.west()), walled = stored(server, WALLED.west());
+        List<Vec3> left = server.computeOnServer(s -> loose(s.overworld(), new AABB(FIELD).inflate(20, 2, 4)).stream().map(Entity::position).toList());
+        check(count(in, Items.APPLE) == 3 && count(in, Items.CARROT) == 0, "it draws in what lies before it, up to nine blocks off: " + in);
+        check(left.size() == 5 && left.stream().allMatch(at -> Math.abs(at.x - Math.floor(at.x) - 0.5) < 0.01 && Math.abs(at.z - Math.floor(at.z) - 0.5) < 0.01),
+            "and leaves what lies beside that, behind it or farther off: " + left);
+        check(walled.isEmpty(), "a wall stops it: " + walled);
+        Vec3 husk = server.computeOnServer(s -> loose(s.overworld(), new AABB(HIGH).expandTowards(9, -1, 0)).stream().findFirst().map(Entity::position).orElse(Vec3.ZERO));
+        check(husk.x - HIGH.getX() < 1.6 && Math.abs(husk.y - HIGH.getY() + 1) < 0.1, "a husk whose head is before it is held too, with its feet on the ground: " + husk);
+        List<BlockPos> nine = BlockPos.betweenClosedStream(FIELD, FIELD.offset(0, 2, 2)).map(BlockPos::immutable).toList();
+        int[] cells = server.computeOnServer(s -> new int[] {new Draught(s.overworld(), List.of(FIELD), Direction.EAST, 10).cells().size(),
+            new Draught(s.overworld(), List.of(FIELD), Direction.EAST, 3.4F).cells().size(), new Draught(s.overworld(), nine, Direction.EAST, 10).cells().size()});
+        check(cells[0] == 10 && cells[1] == 3 && cells[2] == 90, "a block far for each VU, as wide as the mouth: " + Arrays.toString(cells));
     }
 
     /** Nine side by side with one tank, one of which is mined. */
@@ -313,7 +305,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(count(again, Items.EMERALD) == 1, "and without it goes on: " + again);
     }
 
-    /** A grown tree beside a placed hedge, at 5 VU. */
+    /** Leaves that grew, three high, and behind them a placed one and sand, at 5 VU. */
     private void leaves(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, TORN.offset(5, 5, 9), 25);
@@ -321,9 +313,9 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
             passage(level, TORN, 9, 5);
-            fill(level, TORN.offset(3, 0, 0), TORN.offset(5, 2, 0), grown);
-            fill(level, TORN.offset(6, 0, 0), TORN.offset(6, 0, 0), grown.setValue(LeavesBlock.PERSISTENT, true));
-            fill(level, TORN.offset(7, 0, 0), TORN.offset(7, 0, 0), Blocks.SAND.defaultBlockState());
+            fill(level, TORN.offset(2, 0, 0), TORN.offset(3, 2, 0), grown);
+            fill(level, TORN.offset(4, 0, 0), TORN.offset(4, 0, 0), grown.setValue(LeavesBlock.PERSISTENT, true));
+            fill(level, TORN.offset(5, 0, 0), TORN.offset(5, 0, 0), Blocks.SAND.defaultBlockState());
             mouth(level, TORN, 5);
         });
 
@@ -336,7 +328,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         long[] left = server.computeOnServer(s -> new long[] {blocks(s.overworld(), TORN, state -> state == grown || state.is(Blocks.OAK_LEAVES)
             && !state.getValue(LeavesBlock.PERSISTENT)), blocks(s.overworld(), TORN, state -> state.is(Blocks.OAK_LEAVES) && state.getValue(LeavesBlock.PERSISTENT)),
             blocks(s.overworld(), TORN, state -> state.is(Blocks.SAND)), flying(s.overworld(), TORN)});
-        check(left[0] == 0 && left[3] == 0, "at 5 VU it tears off all leaves that grew: " + left[0] + ", " + left[3] + " still fly");
+        check(left[0] == 4 && left[3] == 0, "at 5 VU it tears off the leaves before it, and leaves the four above them: " + left[0] + ", " + left[3] + " still fly");
         check(left[1] == 1 && left[2] == 1, "but no placed ones, and no sand: " + left[1] + ", " + left[2]);
     }
 
@@ -392,7 +384,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         for (int i = 0; i < 3; i++) {
             int now = i;
             server.runOnServer(s -> pull(s.overworld(), PLAYER, 0));
-            look(server, PLAYER.getX() + 8.5, PLAYER.getY(), PLAYER.getZ() + 0.5, 90, 10);
+            look(server, PLAYER.getX() + 6.5, PLAYER.getY(), PLAYER.getZ() + 0.5, 90, 10);
             context.waitTicks(20);
             if (i == 2)
                 context.getInput().holdKey(options -> options.keyShift);
@@ -408,9 +400,9 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         server.runCommand("gamemode spectator @a");
 
         // Assert
-        check(Math.abs(at[0] - 8.5) < 0.05, "at 6.8 VU a player stands: " + at[0]);
+        check(Math.abs(at[0] - 6.5) < 0.05, "at 6.8 VU a player stands: " + at[0]);
         check(at[1] < 1.6, "at 10 they are drawn up to the bars: " + at[1]);
-        check(at[2] > 6, "crouching they hold on: " + at[2]);
+        check(at[2] > 4, "crouching they hold on: " + at[2]);
         check(Math.abs(behind - at[2]) < 0.5, "and the server knows where they are: " + behind);
     }
 
@@ -446,7 +438,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         context.waitTicks(100);
         float weak = server.computeOnServer(s -> intake(s.overworld(), LINE).pulls());
         server.runCommand("tp @e[type=husk] %d.5 %d %d.5".formatted(LINE.getX() + 6, LINE.getY(), LINE.getZ()));
-        server.runOnServer(s -> drop(s.overworld(), Vec3.atBottomCenterOf(LINE.east(4)), new ItemStack(Items.APPLE)));
+        server.runOnServer(s -> drop(s.overworld(), Vec3.atBottomCenterOf(LINE.east(2)), new ItemStack(Items.APPLE)));
         context.waitTicks(80);
         double freed = husk(server);
 

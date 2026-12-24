@@ -147,7 +147,7 @@ public class IntakeBlock extends WrenchableDirectionalBlock implements IBE<Intak
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        Frost.drift(state, level, pos, random);
+        Frost.drift(state.setValue(Frost.LEVEL, state.getValue(Frost.LEVEL) / 2), level, pos, random);
     }
 
     /** Once it draws and its flaps are open, things go in as far as the bars. */

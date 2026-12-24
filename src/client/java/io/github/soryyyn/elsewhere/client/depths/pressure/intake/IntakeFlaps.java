@@ -5,7 +5,6 @@ import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught.Cell;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import net.minecraft.client.Minecraft;
@@ -128,10 +127,9 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
             Minecraft.getInstance().getSoundManager().play(sound = new DraughtSound(blockEntity, this));
         RandomSource random = level.getRandom();
         for (float left = 0.12F * step * Mth.sqrt(Math.min(MOST, blockEntity.mouths().size())); left > 0; left--) {
-            Cell cell = draught.cells().get(random.nextInt(draught.cells().size()));
-            if (random.nextFloat() >= left || cell.way() <= 1.5 || draught.at(cell.pos) == null)
+            if (random.nextFloat() >= left)
                 continue;
-            BlockPos pos = cell.pos;
+            BlockPos pos = draught.cells().get(random.nextInt(draught.cells().size())).pos();
             Minecraft.getInstance().particleEngine.add(new MoteParticle(level, blockEntity, pos.getX() + random.nextDouble(),
                 pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble()));
         }
