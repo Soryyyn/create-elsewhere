@@ -36,9 +36,9 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         return down >= 1 && blockEntity.working() ? SHAKES + MORE * blockEntity.progress() : 0;
     }
 
-    /** The frost on it: a level every 3 atm, the thickest only once it pulls hard enough for a stroke. */
+    /** The frost on it: a level every 3 VU, the thickest only once it pulls hard enough for a stroke. */
     public int frost() {
-        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.needle(blockEntity.atm()) + 2) / 3);
+        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.needle(blockEntity.vu()) + 2) / 3);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             rise(level);
         if (shake() > 0)
             drawIn(level);
-        Gusts.creak(level, getPos(), blockEntity.atm(), blockEntity.size());
+        Gusts.creak(level, getPos(), blockEntity.vu(), blockEntity.size());
     }
 
     private void fall(Level level) {

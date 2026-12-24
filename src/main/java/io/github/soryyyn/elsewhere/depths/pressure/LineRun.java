@@ -53,8 +53,8 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return vessels;
     }
 
-    /** How hard what it joins pulls, in atm, as if it were one vessel. */
-    public float atm(Level level) {
+    /** How hard what it joins pulls, in VU, as if it were one vessel. */
+    public float vu(Level level) {
         float pressure = 0, size = 0;
         Set<PressureHolder> counted = new HashSet<>();
         for (BlockPos place : holders)
@@ -62,7 +62,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
                 pressure += holder.pressure();
                 size += holder.size();
             }
-        return PressureHolder.atm(pressure, size);
+        return PressureHolder.vu(pressure, size);
     }
 
     /** How far down it goes. */

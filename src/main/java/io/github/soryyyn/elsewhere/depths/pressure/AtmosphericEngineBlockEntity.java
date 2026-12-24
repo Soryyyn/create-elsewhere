@@ -12,16 +12,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Newcomen's atmospheric engine: the air slams its piston into the vacuum of the holder at its back, once for each turn
- * of the shaft at its front. It starts once the holder pulls a whole atm, and is as strong as the holder's gauge shows,
+ * of the shaft at its front. It starts once the holder pulls a whole VU, and is as strong as the holder's gauge shows,
  * looked at again once a second, until the gauge falls to 0. It lets the same pressure in a tick at any strength, so a lung
- * at -10 atm runs it 5 minutes, weaker every 30 seconds as its pull goes; on a holder that fills slower than that, such as
+ * at 10 VU runs it 5 minutes, weaker every 30 seconds as its pull goes; on a holder that fills slower than that, such as
  * a kindled condenser, it runs and rests in turn. It never starts on a Crystallization Chamber, which gives nothing.
  */
 public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
     public static final int SPEED = 64;
-    /** Stress capacity per RPM for each atm it runs on. */
+    /** Stress capacity per RPM for each VU it runs on. */
     public static final int STRESS = 16;
-    /** Pressure it lets in a tick while it runs: a lung's -1 atm in 30 seconds. */
+    /** Pressure it lets in a tick while it runs: a lung's 1 VU in 30 seconds. */
     public static final float USES = 1F / 600;
     /** Ticks between looks at how hard its holder pulls, while it runs. */
     private static final int LOOKS = 20;
@@ -31,7 +31,7 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
         super(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, pos, state);
     }
 
-    /** From 0, when it stands still, to 10 on a holder at -10 atm. */
+    /** From 0, when it stands still, to 10 on a holder at 10 VU. */
     public int strength() {
         return strength;
     }
@@ -43,8 +43,8 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     /** How strong a holder pulling so hard makes it: what its gauge shows. */
-    public static int strength(float atm) {
-        return PressureHolder.needle(atm);
+    public static int strength(float vu) {
+        return PressureHolder.needle(vu);
     }
 
     @Override
@@ -64,11 +64,11 @@ public class AtmosphericEngineBlockEntity extends GeneratingKineticBlockEntity {
         if (holder == null)
             now = 0;
         else if (strength == 0)
-            now = holder.reaches(1) && holder.gives() ? strength(holder.atm()) : 0;
+            now = holder.reaches(1) && holder.gives() ? strength(holder.vu()) : 0;
         else if (holder.drain(USES) <= 0)
             now = 0;
         else if (level.getGameTime() % LOOKS == 0)
-            now = strength(holder.atm());
+            now = strength(holder.vu());
         if (now == strength)
             return;
         boolean starts = strength == 0 || now == 0;

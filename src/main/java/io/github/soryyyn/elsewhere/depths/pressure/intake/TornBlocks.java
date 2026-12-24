@@ -59,7 +59,7 @@ public final class TornBlocks {
             return false;
         RandomSource random = level.getRandom();
         if (Weight.SMALL.moves(pulls)) {
-            float rate = Math.min(2.4F, 0.35F + (pulls - Weight.SMALL.atm) * 0.4F);
+            float rate = Math.min(2.4F, 0.35F + (pulls - Weight.SMALL.vu) * 0.4F);
             for (float left = rate; left > 0; left--)
                 if (random.nextFloat() < left)
                     loosen(level, draught, Weight.SMALL);

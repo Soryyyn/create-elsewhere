@@ -10,7 +10,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Void Lung: the atm it pulls, and how strained it is, once it is. */
+/** Goggles on a Void Lung: the VU it pulls, and how strained it is, once it is. */
 public class LungGoggles extends TooltipBehaviour<VoidLungBlockEntity> implements IHaveGoggleInformation {
     public LungGoggles(VoidLungBlockEntity lung) {
         super(lung);
@@ -23,7 +23,7 @@ public class LungGoggles extends TooltipBehaviour<VoidLungBlockEntity> implement
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.atm())).forGoggles(tooltip, 1);
+        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         float strain = blockEntity.strain();
         if (strain > 0)
             lang().translate("goggles.void_lung.strain", Math.round(strain * 100))

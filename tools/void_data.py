@@ -413,19 +413,18 @@ def names():
     lang.update({'%s.weather.%s' % (ID, name): text for name, text in WEATHERS.items()})
     lang['commands.%s.weather' % ID] = 'The weather of the End is now: %s'
     lang.update({'item.%s.abyssal_glue.tooltip.%s' % (ID, name): text for name, text in {
-        'summary': 'Glues like _Super Glue_, and holds against the _pressure_ of the void.',
+        'summary': 'Glues like _Super Glue_, and holds against the _pull_ of the void.',
         'condition1': 'On a contraption under the End',
         'behaviour1': 'Blocks in it _stay on_. The others _break off_ one by one.'}.items()})
     for name, (layer, floor) in ROPES.items():
         lang.update({'item.%s.%s_rope.tooltip.%s' % (ID, name, part): text for part, text in {
             'summary': 'Lets a _Rope Pulley_ in the End down to _%s_, y %d.' % (layer, floor),
             'condition1': 'Used on a Rope Pulley',
-            'behaviour1': 'Goes in, and gives back the rope that was in it. Out of the End it changes nothing.',
+            'behaviour1': 'Swaps with the rope in it. Only matters in the _End_.',
             'condition2': 'Without one',
             'behaviour2': 'A Rope Pulley in the End stops at _y 0_.',
             'condition3': 'Used on a Vacuum Line',
-            'behaviour3': 'Runs along _all of it_ and holds it against the pressure of the void, just as deep. Pressure goes _any distance_ '
-                          'along it. A _Wrench_ takes it off.'}.items()})
+            'behaviour3': 'Vacuum goes _any distance_ along it, and it holds in the void _just as deep_. A _Wrench_ takes it off.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
     lang['%s.goggles.crystal_rope' % ID] = '%s: down to y %s'

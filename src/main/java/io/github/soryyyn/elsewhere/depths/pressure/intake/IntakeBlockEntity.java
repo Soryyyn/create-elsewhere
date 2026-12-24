@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolder {
     /** How much each block of a mouth holds: so little that it does what a Regulator is turned to within seconds. */
     public static final float SIZE = 0.25F;
-    /** What each block of the mouth uses up a tick while something flies: 1 atm of a lung a minute. */
+    /** What each block of the mouth uses up a tick while something flies: 1 VU of a lung a minute. */
     private static final float USES = 1F / 1200;
     /** What each block of the mouth draws a tick from a holder that touches any of them. */
     private static final float SIPS = 0.04F;
@@ -124,10 +124,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return leads().draught;
     }
 
-    /** How hard it draws, in atm without the minus: as hard as it pulls, as far as it is open. */
+    /** How hard it draws, in VU: as hard as it pulls, as far as it is open. */
     public float pulls() {
         IntakeBlockEntity first = leads();
-        return -first.atm() * first.open;
+        return first.vu() * first.open;
     }
 
     /** How many things this block has swallowed. */
@@ -215,9 +215,9 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
         if (ticks % Frost.STEP == 0)
             frost(server, works ? Weight.heaviest(pulls) : null);
-        float atm = atm();
-        if (atm != told && ticks % TELLS == 0) {
-            told = atm;
+        float vu = vu();
+        if (vu != told && ticks % TELLS == 0) {
+            told = vu;
             sendData();
         }
     }
@@ -283,8 +283,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
             for (Direction side : Direction.values())
                 if (side.getAxis() != facing().getAxis() && PressureHolder.at(level, mouth.relative(side), side.getOpposite()) instanceof PressureHolder from
                     && from != this && from.gives()) {
-                    float both = PressureHolder.atm(pressure() + from.pressure(), size() + from.size());
-                    float left = Math.min(SIPS * mouths.size(), -both * size() - pressure());
+                    float both = PressureHolder.vu(pressure() + from.pressure(), size() + from.size());
+                    float left = Math.min(SIPS * mouths.size(), both * size() - pressure());
                     for (int strength : from.held().strengths())
                         if (left > 0)
                             left -= fill(strength, from.drain(strength, fill(strength, left, true), false), false);

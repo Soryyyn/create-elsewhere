@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec2;
 import org.slf4j.Logger;
 
 /**
- * A regulator holds what its front reaches at the atm it is set to, on a line with nothing on it and on one with a tank: it lets the
+ * A regulator holds what its front reaches at the VU it is set to, on a line with nothing on it and on one with a tank: it lets the
  * tank at its back pull, never harder than that pulls itself, and lets air in when it is set weaker. It keeps to that while the
  * tank at its back runs empty. A pump may pump straight into it, and an engine sit right on it. The player sets it with Create's value
  * box.
@@ -84,27 +84,27 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             pipes(end(s), BARE.east(3), BARE.east(4));
         });
         context.waitTicks(30);
-        float closed = atm(server, BARE.east(4)), before = held(server, BARE);
+        float closed = vu(server, BARE.east(4)), before = held(server, BARE);
 
         // Act
         set(server, BARE, 10);
         context.waitTicks(30);
-        float halfway = atm(server, BARE.east(4));
+        float halfway = vu(server, BARE.east(4));
         context.waitTicks(40);
-        float open = atm(server, BARE.east(4)), taken = before - held(server, BARE);
+        float open = vu(server, BARE.east(4)), taken = before - held(server, BARE);
         set(server, BARE, 4);
         context.waitTicks(50);
-        float four = atm(server, BARE.east(4)), after = held(server, BARE);
+        float four = vu(server, BARE.east(4)), after = held(server, BARE);
         set(server, BARE, 0);
         context.waitTicks(40);
-        float none = atm(server, BARE.east(4)), left = held(server, BARE);
+        float none = vu(server, BARE.east(4)), left = held(server, BARE);
 
         // Assert
         check(closed == 0 && before == 80, "set to 0, it lets nothing through: " + closed + ", " + before);
-        check(near(halfway, -5, 0.6F), "a line with nothing on it is halfway to -10 atm after a second and a half: " + halfway);
-        check(near(open, -80 / 8.2F, 0.01F), "and there after three, as far as a single tank goes that gives a fifth of an atm away: " + open);
+        check(near(halfway, 5, 0.6F), "a line with nothing on it is halfway to 10 VU after a second and a half: " + halfway);
+        check(near(open, 80 / 8.2F, 0.01F), "and there after three, as far as a single tank goes that gives a fifth of a VU away: " + open);
         check(near(taken, 1.95F, 0.01F), "which takes a fifth of a lung from the tank at its back: " + taken);
-        check(near(four, -4, 0.05F), "set to -4, the line comes down to that: " + four);
+        check(near(four, 4, 0.05F), "set to 4, the line comes down to that: " + four);
         check(near(none, 0, 0.05F), "and set to 0, to nothing: " + none);
         check(after == before - taken && left == after, "the air it lets in never reaches the tank at its back: " + after + ", " + left);
     }
@@ -144,18 +144,18 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Act
         context.waitTicks(80);
-        float weak = atm(server, WEAK.east(4)), source = atm(server, WEAK.east());
+        float weak = vu(server, WEAK.east(4)), source = vu(server, WEAK.east());
         server.runOnServer(s -> PressureHolder.at(end(s), WEAK).drain(16));
         context.waitTicks(40);
-        float still = atm(server, WEAK.east(4)), weaker = held(server, WEAK);
+        float still = vu(server, WEAK.east(4)), weaker = held(server, WEAK);
 
         // Assert
-        check(near(weak, source, 0.01F) && near(weak, -2.93F, 0.05F), "set to -8 behind a tank at -3, it gives what that has: " + weak + " of " + source);
+        check(near(weak, source, 0.01F) && near(weak, 2.93F, 0.05F), "set to 8 behind a tank at 3, it gives what that has: " + weak + " of " + source);
         check(near(still, weak, 0.001F), "once the tank pulls less, nothing runs back: " + still);
         check(near(weaker, 24 - 16 - 0.59F, 0.02F), "nor does it fill that: " + weaker);
     }
 
-    /** A tank at -10 atm that runs empty: a pump draws on the line behind the regulator all the time. */
+    /** A tank at 10 VU that runs empty: a pump draws on the line behind the regulator all the time. */
     private void falls(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -173,8 +173,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         for (int i = 0; i < 140 && tank > 2; i++) {
             context.waitTicks(20);
             server.runOnServer(s -> PressureHolder.at(end(s), FALLS).drain(0.3F));
-            tank = -atm(server, FALLS.east());
-            last = -atm(server, FALLS.east(3));
+            tank = vu(server, FALLS.east());
+            last = vu(server, FALLS.east(3));
             if (tank > 4.1F)
                 worst = Math.max(worst, Math.abs(last - 4));
             else if (tank < 3.9F) {
@@ -184,8 +184,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         }
 
         // Assert
-        check(worst < 0.2F, "while the tank at its back falls from -10 to -4 atm, the line at its front stays at -4, give or take " + worst);
-        check(tank <= 2 && after > 5 && most < 0.3F, "from there on they fall together, " + most + " atm apart at most: " + tank + ", " + last);
+        check(worst < 0.2F, "while the tank at its back falls from 10 to 4 VU, the line at its front stays at 4, give or take " + worst);
+        check(tank <= 2 && after > 5 && most < 0.3F, "from there on they fall together, " + most + " VU apart at most: " + tank + ", " + last);
     }
 
     /** A tank, a pump and a line that ends at the regulator, with nothing between them to hold anything. */
@@ -201,11 +201,11 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Act
         context.waitTicks(120);
-        float six = atm(server, PUMPED.east(5)), left = held(server, PUMPED);
+        float six = vu(server, PUMPED.east(5)), left = held(server, PUMPED);
         context.waitTicks(20);
 
         // Assert
-        check(near(six, -6, 0.05F), "a pump that pumps straight into a regulator feeds it: " + six);
+        check(near(six, 6, 0.05F), "a pump that pumps straight into a regulator feeds it: " + six);
         check(near(80 - left, 2 + 1.2F, 0.05F), "until its back is full, a fifth of a lung: " + (80 - left));
         check(held(server, PUMPED) == left, "then the pump stands idle");
         boolean joined = server.computeOnServer(s -> VacuumLineBlock.isOpenAt(end(s).getBlockState(PUMPED.east(2)), Direction.EAST)
@@ -251,8 +251,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         context.waitTicks(60);
 
         // Assert
-        float down = atm(server, STANDS.below());
-        check(near(down, -5, 0.05F), "one that stands works as one that lies: " + down);
+        float down = vu(server, STANDS.below());
+        check(near(down, 5, 0.05F), "one that stands works as one that lies: " + down);
         List<BlockPos> beside = server.computeOnServer(s -> LineRun.of(end(s), STANDS.east()).holders());
         check(beside.isEmpty(), "a line at its side does not join it: " + beside);
     }
@@ -277,7 +277,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         check(drops.size() == 1 && drops.getFirst().is(PressureBlocks.VACUUM_REGULATOR.asItem()), "a mined one drops itself: " + drops);
     }
 
-    /** The player holds the use button on its gauge, moves to -4 and lets go. */
+    /** The player holds the use button on its gauge, moves to 4 and lets go. */
     private void byHand(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -317,9 +317,9 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         // Assert
         int set = server.computeOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(HAND.east(REGULATOR))).set());
         check(at != null, "holding the use button on its gauge opens Create's value box");
-        check(set == 4, "letting go at -4 sets it to that: " + set);
+        check(set == 4, "letting go at 4 sets it to that: " + set);
         float shown = context.computeOnClient(client -> ((VacuumRegulatorBlockEntity) client.level.getBlockEntity(HAND.east(REGULATOR))).goesOut());
-        check(near(shown, -4, 0.05F), "and its gauge shows what goes out: " + shown);
+        check(near(shown, 4, 0.05F), "and its gauge shows what goes out: " + shown);
     }
 
     /** From west to east a tank that holds so much, a line and the regulator. */
@@ -334,12 +334,12 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         ((VacuumRegulatorBlockEntity) end.getBlockEntity(at)).set(set);
     }
 
-    private static void set(TestServerContext server, BlockPos run, int atm) {
-        server.runOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).set(atm));
+    private static void set(TestServerContext server, BlockPos run, int vu) {
+        server.runOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).set(vu));
     }
 
-    private static float atm(TestServerContext server, BlockPos line) {
-        return server.computeOnServer(s -> LineRun.of(end(s), line).atm(end(s)));
+    private static float vu(TestServerContext server, BlockPos line) {
+        return server.computeOnServer(s -> LineRun.of(end(s), line).vu(end(s)));
     }
 
     private static float held(TestServerContext server, BlockPos holder) {

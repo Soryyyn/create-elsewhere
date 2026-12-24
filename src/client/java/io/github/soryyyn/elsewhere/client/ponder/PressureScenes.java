@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Ponder scenes of negative pressure: the Void Lung, the tank, the Atmospheric Engine, the
  * Condenser and the Crystallization Chamber. Ponder's world is neither the End nor a server, so nothing fills or flows by
- * itself here: the scenes set the gauges ({@code atm}) and the rest by hand, as the real blocks would show them.
+ * itself here: the scenes set the gauges ({@code VU}) and the rest by hand, as the real blocks would show them.
  */
 final class PressureScenes {
     private static final int SPEED = 64;
@@ -70,7 +70,7 @@ final class PressureScenes {
         ElementLink<WorldSectionElement> hanging = scene.world().showIndependentSection(lungAt, Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(100)
-            .text("A *Void Lung* gathers the void's _negative pressure_. Hang it from a *Rope Pulley*")
+            .text("A *Void Lung* fills with _vacuum_ in the void. Hang it from a *Rope Pulley*")
             .pointAt(util.vector().blockSurface(lung, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
@@ -86,7 +86,7 @@ final class PressureScenes {
         scene.effects().emitParticles(util.vector().centerOf(shallow), drawnIn(), 2, 80);
         scene.idle(90);
         scene.overlay().showText(80)
-            .text("Its gauge shows the pull in atm: _-1 atm_ just under the islands")
+            .text("Its gauge shows how hard it pulls: _1 VU_ just under the islands")
             .pointAt(util.vector().blockSurface(shallow, Direction.NORTH)).placeNearTarget();
         scene.idle(20);
         needle(scene, lung, 1);
@@ -102,12 +102,12 @@ final class PressureScenes {
         lower(scene, util, hanging, pulley, 2, 30);
         BlockPos deep = lung.below(5);
         scene.overlay().showText(100)
-            .text("The deeper it hangs, the _harder it pulls_: down to _-10 atm_ at the bottom")
+            .text("The deeper it hangs, the _harder it pulls_: _10 VU_ at the bottom")
             .pointAt(util.vector().blockSurface(deep, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.effects().emitParticles(util.vector().centerOf(deep), drawnIn(), 3, 60);
-        for (int atm = 2; atm <= 3; atm++) {
+        for (int vu = 2; vu <= 3; vu++) {
             scene.idle(25);
-            needle(scene, lung, atm);
+            needle(scene, lung, vu);
         }
         scene.idle(60);
 
@@ -151,7 +151,7 @@ final class PressureScenes {
      */
     static void tank(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("vacuum_tank", "Storing pressure");
+        scene.title("vacuum_tank", "Storing vacuum");
         scene.configureBasePlate(0, 0, 7);
         scene.showBasePlate();
         scene.idle(10);
@@ -163,7 +163,7 @@ final class PressureScenes {
         scene.world().showSection(util.select().position(tank), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("A *Vacuum Tank* stores negative pressure. It _never fills by itself_")
+            .text("A *Vacuum Tank* stores vacuum. It _never fills by itself_")
             .pointAt(util.vector().blockSurface(tank, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -185,17 +185,17 @@ final class PressureScenes {
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         int held = 0;
         for (BlockPos lung : lungs)
-            for (int atm = 9; atm >= 0; atm--) {
+            for (int vu = 9; vu >= 0; vu--) {
                 scene.idle(3);
                 held++;
-                needle(scene, lung, atm);
-                needle(scene, tank, PressureHolder.needle(-held / (float) VacuumTankBlockEntity.SIZE));
+                needle(scene, lung, vu);
+                needle(scene, tank, PressureHolder.needle(held / (float) VacuumTankBlockEntity.SIZE));
             }
         scene.idle(10);
         frost(scene, util, false, 0, cold);
 
         scene.overlay().showText(100)
-            .text("Four lungs at -10 atm fill it halfway, to _-5 atm_. Eight fill it to _-10_")
+            .text("Four lungs at 10 VU fill it halfway, to _5 VU_. Eight fill it to _10_")
             .pointAt(util.vector().blockSurface(tank, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
@@ -208,7 +208,7 @@ final class PressureScenes {
         scene.idle(110);
 
         BlockPos stacked = tank.above();
-        scene.world().setBlock(stacked, PressureBlocks.VACUUM_TANK.defaultBlockState().setValue(VacuumTankBlock.ATM, 5), false);
+        scene.world().setBlock(stacked, PressureBlocks.VACUUM_TANK.defaultBlockState().setValue(VacuumTankBlock.VU, 5), false);
         scene.world().showSection(util.select().position(stacked), Direction.DOWN);
         scene.idle(15);
         scene.world().modifyBlock(tank, state -> state.setValue(VacuumTankBlock.TOP, false), false);
@@ -254,28 +254,28 @@ final class PressureScenes {
             .colored(PonderPalette.OUTPUT).pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(90)
-            .text("It is as strong as the gauge shows: _1024 SU_ an atm. It starts at _-1 atm_")
+            .text("It is as strong as the gauge shows: _1024 SU_ for every VU. It starts at _1 VU_")
             .pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
         scene.world().setBlock(holder, PressureBlocks.VOID_LUNG.defaultBlockState()
-            .setValue(VoidLungBlock.FACING, Direction.EAST).setValue(VoidLungBlock.ATM, 10), true);
+            .setValue(VoidLungBlock.FACING, Direction.EAST).setValue(VoidLungBlock.VU, 10), true);
         scene.idle(15);
         scene.overlay().showText(90)
-            .text("A lung from the bottom of the void, at _-10 atm_, gives _10240 SU_")
+            .text("A lung from the bottom of the void, at _10 VU_, gives _10240 SU_")
             .pointAt(gauge).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(110)
-            .text("It lets in a lung's _1 atm every 30 seconds_, and grows a step weaker each time")
+            .text("Every _30 seconds_ it grows a step weaker. After _5 minutes_ the lung is empty")
             .pointAt(gauge).placeNearTarget().attachKeyFrame();
-        for (int atm = 9; atm >= 8; atm--) {
+        for (int vu = 9; vu >= 8; vu--) {
             scene.idle(45);
-            needle(scene, holder, atm);
+            needle(scene, holder, vu);
         }
         scene.idle(30);
 
         scene.world().setBlock(holder, PressureBlocks.VACUUM_TANK.defaultBlockState()
-            .setValue(VacuumTankBlock.ATM, 10), true);
+            .setValue(VacuumTankBlock.VU, 10), true);
         scene.idle(10);
         scene.world().showSection(second, Direction.EAST);
         scene.idle(15);
@@ -293,7 +293,7 @@ final class PressureScenes {
      */
     static void condenser(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("condenser", "Cooking pressure at home");
+        scene.title("condenser", "Making vacuum at home");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(10);
@@ -306,7 +306,7 @@ final class PressureScenes {
         scene.world().showSection(util.select().position(condenser), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("A *Condenser* makes pressure _without diving_, from *Potions of Slow Falling*")
+            .text("A *Condenser* makes vacuum _without diving_, from *Potions of Slow Falling*")
             .pointAt(front).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -329,7 +329,7 @@ final class PressureScenes {
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(condenser)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(110)
-            .text("A potion cooks in _60 seconds_. Two pull _-1 atm_, the most outside the void")
+            .text("A potion cooks in _60 seconds_. Two give _1 VU_, the most outside the void")
             .pointAt(front).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.world().modifyBlockEntityNBT(util.select().position(condenser), CondenserBlockEntity.class,
@@ -351,7 +351,7 @@ final class PressureScenes {
         Selection drive = util.select().fromTo(0, 2, 2, 1, 2, 2);
         scene.world().setKineticSpeed(drive, SPEED);
         scene.overlay().showText(100)
-            .text("An *Atmospheric Engine* or a *pump* takes the pressure out again")
+            .text("An *Atmospheric Engine* or a *pump* takes the vacuum out again")
             .colored(PonderPalette.OUTPUT).pointAt(util.vector().topOf(engine)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.world().setKineticSpeed(drive, 0);
@@ -417,7 +417,7 @@ final class PressureScenes {
         scene.idle(15);
         turnPump(scene, util, pump, 2, SPEED);
         scene.overlay().showText(130)
-            .text("It needs _its crystal's pull_: Littorite -1 atm, Pelagite -3, Umbrite -6, Hadalite -10")
+            .text("It needs enough _vacuum_: Littorite 1 VU, Pelagite 3, Umbrite 6, Hadalite 10")
             .pointAt(util.vector().blockSurface(middle, Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(70);
         needle(scene, tank, 3);
@@ -470,13 +470,13 @@ final class PressureScenes {
     }
 
     /** Where a holder's gauge needle stands, 0 to 10, whichever holder it is. */
-    static void needle(CreateSceneBuilder scene, BlockPos holder, int atm) {
-        scene.world().modifyBlock(holder, state -> withAtm(state, atm), false);
+    static void needle(CreateSceneBuilder scene, BlockPos holder, int vu) {
+        scene.world().modifyBlock(holder, state -> withVu(state, vu), false);
     }
 
-    private static BlockState withAtm(BlockState state, int atm) {
-        return state.getBlock().getStateDefinition().getProperty("atm") instanceof IntegerProperty property
-            ? state.setValue(property, atm) : state;
+    private static BlockState withVu(BlockState state, int vu) {
+        return state.getBlock().getStateDefinition().getProperty("vu") instanceof IntegerProperty property
+            ? state.setValue(property, vu) : state;
     }
 
     /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */

@@ -113,7 +113,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
         // Assert
         seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
-        check(Math.abs(seething - 1) < 0.01F, "seething, a potion is cooked in 30 seconds, and pulls -0.5 atm in the pot: " + seething);
+        check(Math.abs(seething - 1) < 0.01F, "seething, a potion is cooked in 30 seconds, and pulls 0.5 VU in the pot: " + seething);
         check(server.computeOnServer(s -> condenser(s, SEETHING).pot().getItem(CondenserBlockEntity.BOTTLES).is(Items.GLASS_BOTTLE)),
             "and its bottle comes back");
         check(server.computeOnServer(s -> !condenser(s, SEETHING).hasPotion()), "and the potion is used up");
@@ -178,7 +178,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         float progress = server.computeOnServer(s -> chamber(s, PILLAR).progress());
         check(progress > 0.08F && progress < 0.11F, "a tenth of a cycle in 12 seconds: " + progress);
         float pressure = server.computeOnServer(s -> chamber(s, PILLAR).pressure());
-        check(pressure > 13.83F && pressure < 13.87F, "using half of a lung's -1 atm a layer each cycle: " + pressure);
+        check(pressure > 13.83F && pressure < 13.87F, "using half of a lung's 1 VU a layer each cycle: " + pressure);
         check(server.computeOnServer(s -> chamber(s, PILLAR).hold().getItem(CrystallizationChamberBlockEntity.DUST).isEmpty()),
             "it takes a dust a layer");
 
@@ -219,7 +219,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(server.computeOnServer(s -> chamber(s, BARE).growing() == null
-            && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "at -3 atm a chamber grows no Umbrite, which needs -6");
+            && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "at 3 VU a chamber grows no Umbrite, which needs -6");
     }
 
     private void sixth(ClientGameTestContext context, TestServerContext server) {

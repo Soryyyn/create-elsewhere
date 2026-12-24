@@ -21,7 +21,7 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     public static final BehaviourType<Gauge> TYPE = new BehaviourType<>("gauge");
     /** The needle on a small dial, and on the big one of a tank or a lung. */
     static final PartialModel NEEDLE = model("needle_8"), LONG_NEEDLE = model("needle_12"), DIAL = model("dial_12");
-    /** Where the needle points at 0 atm and how far it turns an atm, clockwise from up, as tools/pressure_models.py paints the dials. */
+    /** Where the needle points at 0 VU and how far it turns a VU, clockwise from up, as tools/pressure_models.py paints the dials. */
     static final float ZERO = -120, STEP = 24;
     /** The part of the way it still has to go that the needle swings in a tick, and the most degrees it trembles. */
     private static final float SWINGS = 0.2F, TREMBLES = 4;
@@ -57,7 +57,7 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     @Override
     public void tick() {
         PressureHolder vessel = holder.vessel();
-        float target = Mth.clamp(-atm(vessel), 0, Pressure.DEEPEST);
+        float target = Mth.clamp(vu(vessel), 0, Pressure.DEEPEST);
         int step = shows == null ? 0 : blockEntity.getBlockState().getValue(shows);
         if (shows != null && Math.abs(target - step) >= 1)
             target = step;
@@ -67,12 +67,12 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
         now += (target - now) * SWINGS;
         Level level = getLevel();
         if (creaks && vessel == holder && level != null)
-            Gusts.creak(level, getPos(), -target, holder.size());
+            Gusts.creak(level, getPos(), target, holder.size());
     }
 
     /** What it shows of that vessel. */
-    protected float atm(PressureHolder vessel) {
-        return vessel.atm();
+    protected float vu(PressureHolder vessel) {
+        return vessel.vu();
     }
 
     /** How hard that holder's gauges show it pulls now, from 0 to 1 at the bottom of the void. */

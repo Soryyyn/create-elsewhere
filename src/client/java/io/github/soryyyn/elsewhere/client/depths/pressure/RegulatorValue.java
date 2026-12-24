@@ -21,17 +21,13 @@ import net.minecraft.world.phys.Vec3;
 public class RegulatorValue extends ScrollValueBehaviour<VacuumRegulatorBlockEntity, ServerScrollValueBehaviour> {
     public RegulatorValue(VacuumRegulatorBlockEntity regulator) {
         super(Component.translatable("create_elsewhere.gui.vacuum_regulator.set"), regulator, new Slot());
-        withFormatter(RegulatorValue::shown);
-    }
-
-    private static String shown(int atm) {
-        return atm == 0 ? "0" : "-" + atm;
+        withFormatter(String::valueOf);
     }
 
     @Override
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hit) {
-        return new ValueSettingsBoard(label, (int) Pressure.DEEPEST, 1, ImmutableList.of(Component.literal("atm")),
-            new ValueSettingsFormatter(settings -> Component.literal(shown(settings.value()))));
+        return new ValueSettingsBoard(label, (int) Pressure.DEEPEST, 1, ImmutableList.of(Component.literal("VU")),
+            new ValueSettingsFormatter(settings -> Component.literal(String.valueOf(settings.value()))));
     }
 
     private static class Slot extends ValueBoxTransform.Sided {

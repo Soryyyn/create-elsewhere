@@ -54,7 +54,7 @@ final class Wind {
         Set<Entity> still = new HashSet<>();
         for (Entity entity : level.getEntities((Entity) null, draught.bounds().inflate(1), spared.negate())) {
             Weight weight = Weight.of(entity);
-            if (weight == null || pulls < weight.atm - 1 || still.size() >= MOST)
+            if (weight == null || pulls < weight.vu - 1 || still.size() >= MOST)
                 continue;
             Cell cell = draught.carrying(entity.getBoundingBox());
             if (cell == null)
@@ -87,11 +87,11 @@ final class Wind {
     }
 
     private static boolean carry(Level level, Draught draught, Cell cell, Entity entity, Weight weight, float pulls, Grip grip) {
-        boolean light = weight.atm <= Weight.SMALL.atm, ground = entity.onGround();
+        boolean light = weight.vu <= Weight.SMALL.vu, ground = entity.onGround();
         Vec3 middle = entity.getBoundingBox().getCenter(), way = draught.way(cell, middle), motion = entity.getDeltaMovement();
         double togo = draught.togo(cell, middle), force = draught.pull(togo);
         grip.hold = Math.min(1, grip.hold + (light ? 0.06F : 0.02F));
-        force *= weight == Weight.ITEMS ? 0.45 + 0.055 * pulls : Mth.clamp((pulls - weight.atm + 1) / 3, 0, 1);
+        force *= weight == Weight.ITEMS ? 0.45 + 0.055 * pulls : Mth.clamp((pulls - weight.vu + 1) / 3, 0, 1);
         double speed = Math.min(LIGHT * force, light ? LIGHT : HEAVY);
         if (weight != Weight.ITEMS && grip.hold < 1)
             speed *= tug(level, entity, grip.hold);

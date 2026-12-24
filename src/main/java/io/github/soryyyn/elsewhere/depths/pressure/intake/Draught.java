@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Draught {
     private static final int CELLS = 6000;
-    /** Steps in a passage for each atm, and how much wider than the mouth air may flow before a step costs more. */
+    /** Steps in a passage for each VU, and how much wider than the mouth air may flow before a step costs more. */
     private static final double STEPS = 10, WIDE = 1.5;
     /** What a thing at the bars still has to go, since its middle never gets to the block's. */
     private static final double BARS = 0.3;
@@ -74,11 +74,11 @@ public final class Draught {
     private double spent;
     private boolean finished;
 
-    public Draught(Level level, List<BlockPos> mouths, Direction facing, float atm) {
+    public Draught(Level level, List<BlockPos> mouths, Direction facing, float vu) {
         this.level = level;
         this.facing = facing;
         this.mouths = mouths.size();
-        budget = atm * STEPS;
+        budget = vu * STEPS;
         for (BlockPos mouth : mouths) {
             Cell first = new Cell(mouth.relative(facing));
             if (look(first.pos) == SHUT)

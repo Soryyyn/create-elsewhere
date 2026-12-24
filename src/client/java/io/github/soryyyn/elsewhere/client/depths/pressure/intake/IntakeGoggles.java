@@ -25,7 +25,7 @@ public class IntakeGoggles extends TooltipBehaviour<IntakeBlockEntity> implement
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vessel().atm())).forGoggles(tooltip, 1);
+        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vessel().vu())).forGoggles(tooltip, 1);
         Weight heaviest = Weight.heaviest(blockEntity.pulls());
         if (heaviest != null)
             lang().translate("goggles.intake.draws." + heaviest.name().toLowerCase(Locale.ROOT)).forGoggles(tooltip, 1);

@@ -41,11 +41,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
 
 /**
- * A Decompressor a pump keeps at -10 atm turns three pearls in the Basin two blocks below it into 300 mB of Unstable
- * Matter, a stroke and a lung's 1 atm each; a pump half as fast keeps it at work in long stretches; at -9 atm it
+ * A Decompressor a pump keeps at 10 VU turns three pearls in the Basin two blocks below it into 300 mB of Unstable
+ * Matter, a stroke and a lung's 1 VU each; a pump half as fast keeps it at work in long stretches; at 9 VU it
  * does not start, it waits with its hood down when its pressure drops and goes on when topped up; it leaves a full Basin
  * and what has no recipe alone, and lets go when its Basin is taken away; saved in the middle of a stroke, it goes on
- * there; mined, it keeps its pressure. Frost grows on its hood as it fills, the thickest only at a full -10 atm.
+ * there; mined, it keeps its pressure. Frost grows on its hood as it fills, the thickest only at a full 10 VU.
  */
 public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -84,7 +84,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Decompressor test failed: " + failures);
     }
 
-    /** A tank at -10 atm, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */
+    /** A tank at 10 VU, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */
     private void works(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), WORKS, 3, -128));
@@ -94,7 +94,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         context.waitTicks(50);
 
         // Assert
-        check(server.computeOnServer(s -> at(s, WORKS).working()), "at -10 atm its hood is down on the Basin and pulls");
+        check(server.computeOnServer(s -> at(s, WORKS).working()), "at 10 VU its hood is down on the Basin and pulls");
         check(server.computeOnServer(s -> matter(s, WORKS)) == 0, "nothing comes out before the stroke ends");
 
         // Act
@@ -106,10 +106,10 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> pearls(s, WORKS)) == 0, "and all three pearls are used up");
         check(server.computeOnServer(s -> !at(s, WORKS).lowered()), "and the hood stays up over a Basin without pearls");
         float drawn = before - server.computeOnServer(s -> tank(s).pressure() + at(s, WORKS).pressure());
-        check(drawn > 2.95F && drawn < 3.05F, "each pearl draws a lung's 1 atm, 3 in all: " + drawn);
+        check(drawn > 2.95F && drawn < 3.05F, "each pearl draws a lung's 1 VU, 3 in all: " + drawn);
     }
 
-    /** The same line at 64 RPM, which brings a little less than a stroke draws, from -9.7 atm on. */
+    /** The same line at 64 RPM, which brings a little less than a stroke draws, from 9.7 VU on. */
     private void slowly(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), SLOW, 5, -64));
@@ -122,7 +122,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         for (int tick = 0; tick < 240; tick++) {
             context.waitTicks(1);
             boolean pulls = server.computeOnServer(s -> at(s, SLOW).pulls());
-            int needle = server.computeOnServer(s -> PressureHolder.needle(at(s, SLOW).atm()));
+            int needle = server.computeOnServer(s -> PressureHolder.needle(at(s, SLOW).vu()));
             changes += pulls == before ? 0 : 1;
             low += pulls && needle < 10 ? 1 : 0;
             before = pulls;
@@ -130,7 +130,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(changes <= 4, "at 64 RPM it does not stop and start every tick: " + changes + " changes in 12 seconds");
-        check(low == 0, "it is at -9.5 atm or more whenever it pulls: " + low + " ticks lower");
+        check(low == 0, "it is at 9.5 VU or more whenever it pulls: " + low + " ticks lower");
         check(server.computeOnServer(s -> matter(s, SLOW)) >= 100, "and Unstable Matter comes out");
     }
 
@@ -143,10 +143,10 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(server.computeOnServer(s -> !at(s, WEAK).lowered() && pearls(s, WEAK) == 2 && at(s, WEAK).pressure() == 9.4F),
-            "at -9.4 atm its hood stays up: its pearls and pressure stay");
+            "at 9.4 VU its hood stays up: its pearls and pressure stay");
     }
 
-    /** A Decompressor on its own at -10 atm: half a stroke uses enough to drop it below -9.5. */
+    /** A Decompressor on its own at 10 VU: half a stroke uses enough to drop it below 9.5. */
     private void waits(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> place(s.overworld(), WAITS, 10, new ItemStack(Items.ENDER_PEARL)));
@@ -157,7 +157,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         // Assert
         float progress = server.computeOnServer(s -> at(s, WAITS).progress());
         check(server.computeOnServer(s -> at(s, WAITS).lowered() && !at(s, WAITS).pulls()) && progress > 0.45F && progress < 0.56F,
-            "alone, it pulls half a stroke and waits with its hood down once it drops below -9.5: " + progress);
+            "alone, it pulls half a stroke and waits with its hood down once it drops below 9.5: " + progress);
         check(server.computeOnServer(s -> matter(s, WAITS)) == 0, "and nothing comes out yet");
 
         // Act
@@ -267,7 +267,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             BlockPos at = FROST.east(2 * i);
             int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DecompressorBlockEntity decompressor
                 && decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood ? hood.frost() : -1);
-            check(frost == levels[i], "at -" + fills[i] + " atm the frost on its hood is at level " + levels[i] + ": " + frost);
+            check(frost == levels[i], "at -" + fills[i] + " VU the frost on its hood is at level " + levels[i] + ": " + frost);
         }
     }
 

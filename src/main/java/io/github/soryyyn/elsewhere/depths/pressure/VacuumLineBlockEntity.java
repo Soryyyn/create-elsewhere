@@ -115,7 +115,7 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
         return Math.min(1, strain + (level.getGameTime() - strained + partialTick) / ElsewhereConfig.LINE_CREAK_TICKS);
     }
 
-    /** What the pump there moves into this run, or out of it, in atm a minute. */
+    /** What the pump there moves into this run, or out of it, in VU a minute. */
     void flow(BlockPos pump, float perMinute, boolean into) {
         if (level == null)
             return;
@@ -124,7 +124,7 @@ public class VacuumLineBlockEntity extends SmartBlockEntity {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
-    /** The atm a minute that go through it. What one pump brings another may take on, so in and out don't add up. */
+    /** The VU a minute that go through it. What one pump brings another may take on, so in and out don't add up. */
     public float perMinute() {
         if (level == null)
             return 0;

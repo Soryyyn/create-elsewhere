@@ -26,7 +26,7 @@ public class RegulatorGauge extends Gauge {
     }
 
     @Override
-    protected float atm(PressureHolder vessel) {
+    protected float vu(PressureHolder vessel) {
         return regulator.goesOut();
     }
 
@@ -44,7 +44,7 @@ public class RegulatorGauge extends Gauge {
             hissed = 0;
     }
 
-    /** The atm its wheel stands at now, without the minus. */
+    /** The VU its wheel stands at now. */
     float set(float partialTick) {
         return Float.isNaN(set) ? regulator.set() : Mth.lerp(partialTick, setBefore, set);
     }

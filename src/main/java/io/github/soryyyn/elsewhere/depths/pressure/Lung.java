@@ -21,12 +21,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a Void Lung holds, in atm from 0 to 10, and how strained it is, wherever it is: placed, or on a contraption. In the void it fills
+ * What a Void Lung holds, in VU from 0 to 10, and how strained it is, wherever it is: placed, or on a contraption. In the void it fills
  * to the void's pull where it hangs, the sooner the deeper, and it strains: it withstands 10 minutes divided by that pull, added up, and
  * then it implodes. Out of the void its strain eases off.
  */
 public final class Lung {
-    /** Ticks it takes to fill just under the islands; at a pull of 10 atm it is ten times sooner. */
+    /** Ticks it takes to fill just under the islands; at a pull of 10 VU it is ten times sooner. */
     public static final int FILLS = 6000;
     /** Ticks it withstands at a pressure of 1. */
     private static final int HOLDS = 12000;
@@ -83,7 +83,7 @@ public final class Lung {
 
     /** The lung's block as it shows what it holds and whether it strains. */
     public BlockState shown(BlockState state) {
-        return state.setValue(VoidLungBlock.ATM, PressureHolder.needle(-pressure())).setValue(VoidLungBlock.STRAINED, strain >= CREAKS);
+        return state.setValue(VoidLungBlock.VU, PressureHolder.needle(pressure())).setValue(VoidLungBlock.STRAINED, strain >= CREAKS);
     }
 
     /** One tick where it is, with what it sounds and shows. True once it implodes. */
@@ -110,7 +110,7 @@ public final class Lung {
             if (pressure < pressing && random.nextFloat() < 0.15F + pressing * 0.05F)
                 drawIn(level, at, random, 1.2);
         }
-        fromBottom |= pressure >= pressing && PressureHolder.needle(-pressing) == (int) Pressure.DEEPEST;
+        fromBottom |= pressure >= pressing && PressureHolder.needle(pressing) == (int) Pressure.DEEPEST;
         strain += pressing / HOLDS;
         if (strain >= HISSES && random.nextInt(10) == 0) {
             sound(level, at, ElsewhereSounds.VOID_LUNG_HISS, 1.2F, 0.6F + random.nextFloat() * 0.3F);

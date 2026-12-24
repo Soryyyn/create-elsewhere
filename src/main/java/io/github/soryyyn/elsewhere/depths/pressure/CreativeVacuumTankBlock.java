@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class CreativeVacuumTankBlock extends VacuumTankBlock {
     public CreativeVacuumTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(ATM, (int) Pressure.DEEPEST));
+        registerDefaultState(defaultBlockState().setValue(VU, (int) Pressure.DEEPEST));
     }
 
     @Override

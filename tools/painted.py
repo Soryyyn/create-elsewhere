@@ -15,7 +15,7 @@ MIDDLE = {id(IRON): 5, id(STEEL): 4, id(COPPER): 5}
 SIDES = ('north', 'east', 'south', 'west')
 
 LOW, HIGH, POSITIONS = -120, 120, 10
-"""Where a gauge's needle points at 0 and at -10 atm, clockwise from up."""
+"""Where a gauge's needle points at 0 and at 10 VU, clockwise from up."""
 
 
 def rgb(c):
@@ -180,7 +180,7 @@ class Pic:
 
 def dial(size):
     """A round gauge in a steel ring, on an iron plate that shows at its corners: cream, darker where the needle never
-    points, red past -10 atm."""
+    points, red past 10 VU."""
     out = Pic(size, size, STEEL, 5, round=False).edge(STEEL, 3, -2)
     for x in (0, size - 1):
         for y in (0, size - 1):

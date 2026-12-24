@@ -22,7 +22,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-/** What a Decompressor pulls apart in the Basin under it, at -10 atm: items into fluids. {@code time} is one whole stroke of it. */
+/** What a Decompressor pulls apart in the Basin under it, at 10 VU: items into fluids. {@code time} is one whole stroke of it. */
 public record DecompressingRecipe(int time, List<FluidStack> fluidResults, List<SizedIngredient> ingredients) implements BasinRecipe, TimedRecipe {
     private static final int MOST_INGREDIENTS = 9, MOST_RESULTS = 2;
     private static final MapCodec<DecompressingRecipe> CODEC = RecordCodecBuilder.<DecompressingRecipe>mapCodec(instance -> instance.group(

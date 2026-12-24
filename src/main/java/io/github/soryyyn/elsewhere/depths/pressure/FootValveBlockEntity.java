@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Pulls as hard as the void where it hangs, and is emptied again as fast as a Void Lung there ({@link Lung#FILLS}), for ever and without
- * strain: at the bottom that is 20 atm a minute. Out of the void it holds nothing. The cube of Stabilized Matter in it turns while it pulls.
+ * strain: at the bottom that is 20 VU a minute. Out of the void it holds nothing. The cube of Stabilized Matter in it turns while it pulls.
  */
 public class FootValveBlockEntity extends SmartBlockEntity implements PressureHolder {
     private static final int SENDS = 10;

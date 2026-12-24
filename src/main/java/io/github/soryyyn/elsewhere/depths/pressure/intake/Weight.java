@@ -33,22 +33,22 @@ public enum Weight {
     /** Players, golems, minecarts and boats, sand and gravel. */
     HEAVY(8);
 
-    /** What an Intake may fall short by: goggles show it as that atm already. */
+    /** What an Intake may fall short by: goggles show it as that VU already. */
     private static final float SHORT = 0.05F;
     /** How much room a creature takes up at most to be small, and to be no more than big, in blocks. */
     private static final double SMALL_BULK = 0.35, BIG_BULK = 2;
     /** Without the minus. */
-    public final int atm;
+    public final int vu;
 
-    Weight(int atm) {
-        this.atm = atm;
+    Weight(int vu) {
+        this.vu = vu;
     }
 
     public boolean moves(float pulls) {
-        return pulls >= atm - SHORT;
+        return pulls >= vu - SHORT;
     }
 
-    /** The heaviest that moves at so many atm, none if nothing does. */
+    /** The heaviest that moves at so many VU, none if nothing does. */
     public static @Nullable Weight heaviest(float pulls) {
         Weight heaviest = null;
         for (Weight weight : values())

@@ -20,12 +20,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * What a holder holds, by how hard its source pulled: 1 atm from a condenser, 10 from a lung at the bottom of the void. A pump puts each
+ * What a holder holds, by how hard its source pulled: 1 VU from a condenser, 10 from a lung at the bottom of the void. A pump puts each
  * part only where it pulls harder than what is there ({@link PressureHolder#fill}), so pumps gather weak pressure but never make it
  * stronger. Whatever uses pressure up takes the weakest first.
  */
 public final class Held {
-    /** So much of it, from a source that pulled so many tenths of an atm. */
+    /** So much of it, from a source that pulled so many tenths of a VU. */
     public record Part(int strength, double amount) {
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(part -> part.group(
             Codec.intRange(1, BOTTOM).fieldOf("strength").forGetter(Part::strength),
@@ -34,9 +34,9 @@ public final class Held {
             ByteBufCodecs.VAR_INT, Part::strength, ByteBufCodecs.DOUBLE, Part::amount, Part::new);
     }
 
-    /** Strengths are whole tenths of an atm, what goggles show. */
-    private static final int PER_ATM = 10;
-    public static final int BOTTOM = (int) Pressure.DEEPEST * PER_ATM;
+    /** Strengths are whole tenths of a VU, what goggles show. */
+    private static final int PER_VU = 10;
+    public static final int BOTTOM = (int) Pressure.DEEPEST * PER_VU;
     private static final Codec<List<Part>> PARTS = Part.CODEC.listOf();
     private static final String FROM = "From";
     /** What adding and taking tick by tick leaves over. */
@@ -44,14 +44,14 @@ public final class Held {
     /** Floats are too coarse for a big tank: what a slow pump moves a tick would be rounded away beside the thousands it holds. */
     private final NavigableMap<Integer, Double> parts = new TreeMap<>();
 
-    /** How strong what a source makes is that pulls so many atm. Where gauges already show -10, it is the bottom of the void. */
+    /** How strong what a source makes is that pulls so many VU. Where gauges already show -10, it is the bottom of the void. */
     public static int strength(float pull) {
-        return PressureHolder.needle(-pull) == (int) Pressure.DEEPEST ? BOTTOM : Math.max(1, Math.round(pull * PER_ATM));
+        return PressureHolder.needle(pull) == (int) Pressure.DEEPEST ? BOTTOM : Math.max(1, Math.round(pull * PER_VU));
     }
 
-    /** The hardest that something so strong can make a holder pull, in atm. */
+    /** The hardest that something so strong can make a holder pull, in VU. */
     static float pull(int strength) {
-        return strength / (float) PER_ATM;
+        return strength / (float) PER_VU;
     }
 
     public double total() {

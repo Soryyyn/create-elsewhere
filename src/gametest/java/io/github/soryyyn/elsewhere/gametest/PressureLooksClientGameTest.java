@@ -45,7 +45,7 @@ import org.slf4j.Logger;
 
 /**
  * The pressure machines at work in one row, west to east: an engine on a tank, a pump that draws from the tank for a
- * Decompressor over a Basin, a condenser over a burner and lungs at 0, -5, -8 and -10 atm. Screenshots (pressure_*) of the
+ * Decompressor over a Basin, a condenser over a burner and lungs at 0, -5, -8 and 10 VU. Screenshots (pressure_*) of the
  * row and of each machine with Flywheel, and one without. {@link PressureFilmsClientGameTest} films them one by one.
  */
 public class PressureLooksClientGameTest implements FabricClientGameTest {

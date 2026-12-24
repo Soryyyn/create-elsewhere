@@ -39,7 +39,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
     /** Millibuckets of water each layer needs. */
     public static final int WATER = 1000;
     public static final float SIZE = 2;
-    /** Pressure a cycle draws for each layer: half of what a lung at -1 atm holds. */
+    /** Pressure a cycle draws for each layer: half of what a lung at 1 VU holds. */
     public static final float DRAWS = 0.5F;
     public static final int CYCLE = 2400;
     public static final int DUST = 0, SHARDS = 1;
@@ -264,7 +264,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
 
     /** Whether it pulls hard enough for this crystal to grow. */
     public boolean pulls(Seed seed) {
-        return reaches(seed.atm);
+        return reaches(seed.vu);
     }
 
     @Override

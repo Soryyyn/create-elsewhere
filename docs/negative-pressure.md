@@ -5,15 +5,15 @@ whose idea it is: the user's, or a suggestion still to be agreed.
 
 ## Pressure (the user's)
 
-The deeper, the higher the negative pressure. At the very bottom of the void it is -10.
+The deeper, the higher the negative pressure. At the very bottom of the void it is 10.
 
 | Place         | Where          | Pressure (suggested values) | Crystal              |
 |---------------|----------------|-----------------------------|----------------------|
 | Overworld     |                | 0                           |                      |
-| End islands   | above y 0      | -1                          | Littorite            |
-| Shallows      | y 0 to -128    | -1 to -3                    | Pelagite             |
-| Lightless     | y -128 to -320 | -3 to -6                    | Umbrite              |
-| Event Horizon | y -320 to -512 | -6 to -10                   | Hadalite             |
+| End islands   | above y 0      | 1                           | Littorite            |
+| Shallows      | y 0 to -128    | 1 to 3                      | Pelagite             |
+| Lightless     | y -128 to -320 | 3 to 6                      | Umbrite              |
+| Event Horizon | y -320 to -512 | 6 to 10                     | Hadalite             |
 
 It grows smoothly with depth, so deeper in a layer is worth more than its top (agreed).
 
@@ -40,8 +40,8 @@ Suggested:
 ## The lung (the user's)
 
 - It fills with negative pressure where it hangs: the deeper, the more.
-- The deeper it hangs, the shorter it may stay: 10 minutes divided by the pressure, so 10 minutes at -1, 2 at -5 and 1
-  at -10 (agreed).
+- The deeper it hangs, the shorter it may stay: 10 minutes divided by the pressure, so 10 minutes at 1, 2 at 5 and 1
+  at 10 (agreed).
 - If it stays longer, it implodes. Before that it creaks, and its gauge turns red (agreed).
 - Negative pressure is moved and stored by blocks of its own, which work like Create's but move only pressure, no fluid
   and no items: vacuum lines, vacuum pumps and a Vacuum Tank that works like a fluid tank.
@@ -64,8 +64,8 @@ Suggested earlier and still open:
 
 Placeholder art, no crystals, names temporary. Numbers to tune by playing.
 
-- Pressure: 0 outside the End, -1 on the islands (y 0 and up), then evenly deeper to -10 at y -512.
-- The Void Lung fills in the void, below the islands, wherever it is: placed, or hanging on a contraption. At -10
+- Pressure: 0 outside the End, 1 on the islands (y 0 and up), then evenly deeper to 10 at y -512.
+- The Void Lung fills in the void, below the islands, wherever it is: placed, or hanging on a contraption. At 10
   it is full in 30 seconds, just under the islands in 5 minutes. On the islands it does not fill, or nobody would dive.
 - Strain: in the void it may stay 10 minutes divided by the pressure, added up over the way down and up. From three
   quarters it creaks, faster and faster, and from nine tenths it hisses. Then it implodes and is gone, with all it held.
@@ -106,26 +106,26 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
   glow read as a purple liquid, and the user did not want that (2026-12-21). It shows as a gauge on each side and frosted
   pipes while a pump pumps. Frost rising up the lungs and tanks read as dirt, and the lungs and tanks looked
   alike: now the lung is a round vessel with a lifting lug, the tank a drum between flanges, and the gauge one
-  clean dial from 0 to -10 atm. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
-- **Units:** players see pressure in atm, like Create's SU. Replaced the same day, see below.
+  clean dial from 0 to 10 VU. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
+- **Units:** players see pressure in VU, like Create's SU. Replaced the same day, see below.
 
 ## Made clear (the user's answers, 2026-12-21)
 
 After play-testing the user found it unclear how the pipes, the pressure, the engine and the lung work, and the blocks
-looked unfinished. "Pressure" meant two things (the void's 1 to 10, how fast a lung filled, and atm 0 to -1, how full
+looked unfinished. "Pressure" meant two things (the void's 1 to 10, how fast a lung filled, and VU 0 to 1, how full
 it was), so deeper was only faster, never worth more. Decided:
 
-- **One number: atm, 0 to -10.** The void pulls -1 atm just under the islands and -10 at the bottom. A lung is emptied
-  until it pulls as hard as the void where it hangs, and keeps it. Deeper is stronger. What a holder holds is its atm
+- **One number: VU, 0 to 10** (called atm, 0 to -10, until 2026-12-24)**.** The void pulls 1 VU just under the islands and 10 at the bottom. A lung is emptied
+  until it pulls as hard as the void where it hangs, and keeps it. Deeper is stronger. What a holder holds is its VU
   times its size (a lung 1, a tank 8).
-- **Each crystal grows only at its layer's atm:** Littorite -1, Pelagite -3, Umbrite -6, Hadalite -10, what a lung brings
+- **Each crystal grows only at its layer's VU:** Littorite 1, Pelagite 3, Umbrite 6, Hadalite 10, what a lung brings
   from the deepest place the crystal grows.
 - **Piston engine**, Newcomen's atmospheric engine: air pushes a piston into the vacuum, once for each turn of the shaft. It
   runs on the holder at its back, like Create's steam engine on its tank.
-- **Its power grows with atm**, like a boiler's level: 16 SU an RPM for each atm its holder's gauge shows. It starts at
-  a whole atm and stops when the gauge falls to 0. It lets in a lung's 1 atm in
+- **Its power grows with VU**, like a boiler's level: 16 SU an RPM for each VU its holder's gauge shows. It starts at
+  a whole VU and stops when the gauge falls to 0. It lets in a lung's 1 VU in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
-- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to -10 (since changed: never harder than what the pressure came from); the condenser makes at most -1, as
+- Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to 10 (since changed: never harder than what the pressure came from); the condenser makes at most 1, as
   hard as it gets at home. Strain stays as agreed: 10 minutes divided by the pull.
 - **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the tank a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.

@@ -12,7 +12,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
 | Stabilized Matter | What half the copies grown in a Cloning Chamber leave when they die. A mixer turns it back into Unstable Matter.                                                             |
 | Comet Shower     | A weather of the End: blocks of crystal fall from the sky, and now and then one is meant for a player.                                                                                      |
-| Decompressor     | A machine over a Basin whose hood slams down and pulls ender pearls apart into Unstable Matter, at -10 atm.                                                                    |
+| Decompressor     | A machine over a Basin whose hood slams down and pulls ender pearls apart into Unstable Matter, at 10 VU.                                                                      |
 | Depth            | One of the three layers of the void under the End: the Shallows, the Lightless and the Event Horizon.                                                                                  |
 | Driftsilver      | The metal of the Shallows, blue.                                                                                                                                                       |
 | Driftstone       | What End stone turns to under the islands, full of open pores. Further down it is Dark Driftstone, then Tidestone.                                                                     |
@@ -31,11 +31,11 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Tidestone        | The stone of the Event Horizon, nearly black: Driftstone that the black hole pulled long.                                                                                              |
 | Umbrite          | The crystal of the Lightless, apricot. It fills split rocks, and the lamps of the Lost Rigs burn with it.                                                                              |
 | Undermoss        | Moss on the undersides of islands. Undermoss Strands hang from it, a block of their own.                                                                                               |
-| Vacuum Tank      | A tank for negative pressure. Tanks side by side join into one, up to 3 by 3 wide; each block holds as much as 8 lungs. The creative one is always full at -10 atm.                    |
-| Vacuum Regulator | A valve in a vacuum line. The player sets how many atm go out at its front, never more than come in at its back. Set weaker, it lets air in.                                           |
+| Vacuum Tank      | A tank for negative pressure. Tanks side by side join into one, up to 3 by 3 wide; each block holds as much as 8 lungs. The creative one is always full at 10 VU.                      |
+| Vacuum Regulator | A valve in a vacuum line. The player sets how many VU go out at its front, never more than come in at its back. Set weaker, it lets air in.                                            |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. In the void it is emptied until it pulls as hard as the void there. One plate is its output, the other has its gauge.                              |
-| atm              | How hard pressure pulls: 0 the air, -1 just under the islands, -10 the bottom of the void. Pumps never make it stronger than its source.                                                                        |
+| VU               | How hard something pulls: 0 the air, 1 just under the islands, 10 the bottom of the void. Pumps never make it stronger than its source.                                                                         |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |
 | crystal rope     | Put into a Rope Pulley, it lets the rope down in the End to the bottom of the next layer. Without one the rope stops at y 0. Tied to a Vacuum Line it holds the line there.            |
 | digging          | A deck and a crane at a split rock in the Lightless, where somebody dug Umbrite.                                                                                                       |
