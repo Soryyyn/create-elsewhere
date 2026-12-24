@@ -7,6 +7,7 @@ import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
+import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
@@ -289,9 +290,9 @@ public class RigClientGameTest implements FabricClientGameTest {
         int length = top.getY() - valve.getY();
         check(missing(server, top, length).isEmpty(), "a Deployer on it lays the line on the way, " + length + " pieces, missing: " + missing(server, top, length));
         int held = top.getY() - LineCable.LITTORITE.floor + 1;
-        int left = server.computeOnServer(s -> stock(s).countItem(DepthsItems.LITTORITE_CABLE));
+        int left = server.computeOnServer(RigClientGameTest::cablesLeft);
         check(cables(server, top, held).equals(wound(held, 0, held)), "and another one ties cables to it, as deep as they reach: " + cables(server, top, length));
-        check(left == 16 - (held + 15) / 16 + 1, "one for every 16 pieces: " + left + " of 16 left for " + held + " pieces");
+        check(left == 16 - (held + 15) / 16 + 1, "one for every 16 pieces, the first tied by hand: " + left + " of 16 left for " + held + " pieces");
 
         // Act
         pump(server, top);
@@ -404,10 +405,12 @@ public class RigClientGameTest implements FabricClientGameTest {
         ((SmartBlockEntity) end.getBlockEntity(at)).getBehaviour(ServerFilteringBehaviour.TYPE).setFilter(new ItemStack(uses));
     }
 
-    /** The chest of the gondola that was set down. */
-    private static ChestBlockEntity stock(net.minecraft.server.MinecraftServer server) {
-        PulleyBlockEntity pulley = (PulleyBlockEntity) end(server).getBlockEntity(PULLEY);
-        return (ChestBlockEntity) end(server).getBlockEntity(PULLEY.below(Math.round(pulley.offset) + 1));
+    /** The cables in the chest of the gondola that was set down, and in the hand of the Deployer under it. */
+    private static int cablesLeft(net.minecraft.server.MinecraftServer server) {
+        BlockPos chest = PULLEY.below(Math.round(((PulleyBlockEntity) end(server).getBlockEntity(PULLEY)).offset) + 1);
+        ItemStack held = ((DeployerBlockEntity) end(server).getBlockEntity(chest.below())).heldItem;
+        return ((ChestBlockEntity) end(server).getBlockEntity(chest)).countItem(DepthsItems.LITTORITE_CABLE)
+            + (held.is(DepthsItems.LITTORITE_CABLE) ? held.getCount() : 0);
     }
 
     private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {

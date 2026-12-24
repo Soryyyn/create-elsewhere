@@ -54,18 +54,36 @@ public enum LineCable implements StringRepresentable {
 
     /** The nearest piece without a cable from that one on, along the line and down it, that this one reaches. */
     @Nullable BlockPos next(Level level, BlockPos from) {
-        for (BlockPos piece : walk(level, from, VacuumLineBlock.MOST, there -> holds(level, there.getY())))
-            if (VacuumLineBlock.cable(level.getBlockState(piece)) == NONE && level.getBlockEntity(piece) instanceof VacuumLineBlockEntity line && line.tied().isEmpty())
+        for (BlockPos piece : walk(level, from, VacuumLineBlock.MOST, there -> holds(level, there.getY()))) {
+            // a gondola lays several pieces between two looks of the cable above them
+            if (bare(level, piece) && level instanceof ServerLevel server)
+                for (Direction side : Direction.values())
+                    if (side != Direction.DOWN && VacuumLineBlock.joins(level, piece, side) && knot(level, piece.relative(side)) instanceof VacuumLineBlockEntity knot)
+                        follow(server, knot);
+            if (bare(level, piece))
                 return piece;
+        }
         return null;
+    }
+
+    private static boolean bare(Level level, BlockPos piece) {
+        return VacuumLineBlock.cable(level.getBlockState(piece)) == NONE && level.getBlockEntity(piece) instanceof VacuumLineBlockEntity line && line.tied().isEmpty();
+    }
+
+    /** The piece at which the cable round that one is tied. */
+    private static @Nullable VacuumLineBlockEntity knot(Level level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof VacuumLineBlockEntity line))
+            return null;
+        if (!line.tied().isEmpty())
+            return line;
+        return line.knot() != null && level.isLoaded(line.knot()) && level.getBlockEntity(line.knot()) instanceof VacuumLineBlockEntity knot && !knot.tied().isEmpty() ? knot : null;
     }
 
     /** Takes off the cable that is round that piece. */
     static ItemStack untie(ServerLevel level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof VacuumLineBlockEntity line))
+        VacuumLineBlockEntity knot = knot(level, pos);
+        if (knot == null)
             return ItemStack.EMPTY;
-        VacuumLineBlockEntity knot = line.tied().isEmpty() && line.knot() != null && level.isLoaded(line.knot())
-            && level.getBlockEntity(line.knot()) instanceof VacuumLineBlockEntity there ? there : line;
         ItemStack cable = knot.tied();
         knot.tie(ItemStack.EMPTY);
         return cable;
