@@ -68,10 +68,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
             .registerReloadListener(io.github.soryyyn.elsewhere.CreateElsewhere.asResource("unstable_copy_textures"),
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager ->
                     io.github.soryyyn.elsewhere.client.unstablematter.UnstableCopyTextures.clear());
-        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
-            io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes.UNSTABLE_MATTER_MOTE,
-            io.github.soryyyn.elsewhere.client.particle.UnstableMatterMoteParticle.Provider::new);
-        io.github.soryyyn.elsewhere.client.drift.UnstableMatterView.register();
         VoidSky.init();
         WeatherSky.init();
         PressureClient.register();

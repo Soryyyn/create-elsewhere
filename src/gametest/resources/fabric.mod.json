@@ -11,7 +11,6 @@
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.UnstableMatterFallsUpClientGameTest",
-      "io.github.soryyyn.elsewhere.gametest.BlockOfUnstableMatterClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DepthsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.GondolaClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidLungClientGameTest",
