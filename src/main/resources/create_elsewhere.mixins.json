@@ -20,6 +20,8 @@
     "UnstableCopyLootMixin",
     "UnstableCopyTraderMixin",
     "LivingEntityFrostMixin",
+    "LivingEntityVoidResistanceMixin",
+    "MobEffectInstanceAccessor",
     "MobFrostMixin",
     "ItemEntityFrostMixin",
     "ExperienceOrbAccessor",

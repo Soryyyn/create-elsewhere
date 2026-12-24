@@ -360,5 +360,12 @@
   "block.create_elsewhere.creative_vacuum_tank.tooltip.behaviour1": "Joins only other _Creative Vacuum Tanks_.",
   "block.create_elsewhere.vacuum_line.tooltip.condition2": "Longer than 64 blocks",
   "block.create_elsewhere.vacuum_line.tooltip.behaviour2": "Only carries vacuum with _cables_ round it.",
-  "block.create_elsewhere.hull_casing.tooltip.summary": "The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it."
+  "block.create_elsewhere.hull_casing.tooltip.summary": "The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it.",
+  "create_elsewhere.subtitles.effect.void_resistance.creak": "The void presses in",
+  "effect.create_elsewhere.void_resistance": "Void Resistance",
+  "item.minecraft.potion.effect.create_elsewhere.void_resistance": "Potion of Void Resistance",
+  "item.minecraft.splash_potion.effect.create_elsewhere.void_resistance": "Splash Potion of Void Resistance",
+  "item.minecraft.lingering_potion.effect.create_elsewhere.void_resistance": "Lingering Potion of Void Resistance",
+  "item.minecraft.tipped_arrow.effect.create_elsewhere.void_resistance": "Arrow of Void Resistance",
+  "create_elsewhere.tooltip.void_resistance": "Runs out faster deeper in the void"
 }

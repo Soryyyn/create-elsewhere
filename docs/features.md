@@ -78,7 +78,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 ## The void
 
 The End goes down to -512 (`dimension_type/the_end.json`), and the void under its islands is a place. It kills from -64, as it
-always did, all but players in creative or spectator mode and what is in the bubble of a Void Dome
+always did, all but players in creative or spectator mode, who has Void Resistance and what is in the bubble of a Void Dome
 (`Depths.deadlyBottom`). Dropped items fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
 The planned way down, from the island edge to the bottom, is in `docs/progression.md`.
 
@@ -412,6 +412,20 @@ void, and nothing dropped is lost.
 - It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
 - Its model, texture, recipe and texts come from `tools/void_dome.py`.
+
+## Potion of Void Resistance
+
+The void does no harm to who has the effect Void Resistance (`VoidResistance`), but the harder it pulls where they are, the
+faster the effect runs out. A potion is for a look around or a way back up. To stay and work down there takes a Void Dome.
+
+- **Brewed** from an Awkward Potion and a Plumbglobe, in a Brewing Stand or in Create's Mixer. Redstone makes it last 16 minutes
+  in place of 8. Splash and lingering potions and tipped arrows are made as with any potion. The recipes come from
+  `potions()` in `tools/void_data.py`, and Create makes the Mixer's from them.
+- **It runs out faster in the void**, as many times as VU pull there. 8 minutes last 3:46 at y -64, 2:28 at y -128, 1:12 at
+  y -320 and 48 seconds at the bottom. The timer on the screen runs as fast. Over the islands, in other dimensions and in a
+  Void Dome's bubble it runs at normal speed.
+- **It creaks** in the last 10 seconds in the void, more and more often. Then the void kills as ever.
+- Its times are in `ElsewhereConfig`. Its icon is a placeholder.
 
 The lost machines (Gravity Inverter, Phaser, Resonator, Singularity, Heart and Vein) are gone since the pressure machines took
 their place. The branch `archive/creatures` still has them.

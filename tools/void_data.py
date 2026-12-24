@@ -81,6 +81,7 @@ SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet b
           'entity.comet.fall': 'Comet falls', 'weather.black_frost.freezes': 'Mob freezes', 'weather.black_frost.thaws': 'Mob breaks out of the ice',
           'contraption.groan': 'Contraption groans',
           'contraption.creak': 'Block creaks', 'contraption.break': 'Block breaks off',
+          'effect.void_resistance.creak': 'The void presses in',
           'weather.comet_shower.nears': 'Thunder rolls far off',
           'weather.pressure_wind.nears': 'Pressure drops', 'weather.black_frost.nears': 'Ice cracks far off', 'weather.pressure_wind.breath': 'Wind draws in',
           'weather.pressure_wind.gust': 'Gust blows'}
@@ -294,6 +295,18 @@ def unstable_matter():
         'fluid_ingredient': {'type': 'fluid_stack', 'amount': 20250, 'fluid': ID + ':unstable_matter'}, 'result': {'id': ID + ':abyssal_glue'}})
 
 
+def potions():
+    """Void Resistance is brewed like vanilla's Slow Falling, from a Plumbglobe. Create makes the Mixer's recipes from these."""
+    names = {'slow_falling': 'void_resistance', 'long_slow_falling': 'long_void_resistance', 'phantom_membrane': 'plumbglobe'}
+    steps = ['%s_awkward_phantom_membrane' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
+    steps += ['%s_slow_falling_redstone' % bottle for bottle in ('potion', 'splash_potion', 'lingering_potion')]
+    steps += [start + potion + end for potion in ('slow_falling', 'long_slow_falling')
+              for start, end in (('potion_', '_gunpowder'), ('splash_potion_', '_dragon_breath'))]
+    for step in steps:
+        own = step.replace('slow_falling', 'void_resistance').replace('phantom_membrane', 'plumbglobe')
+        write('data/%s/recipe/brewing/%s.json' % (ID, own), like('recipe', 'brewing/' + step, names))
+
+
 def comets():
     for crystal in ('pelagite', 'umbrite', 'hadalite'):
         write('data/%s/loot_table/gameplay/comet/%s.json' % (ID, crystal), {
@@ -429,6 +442,11 @@ def names():
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
     lang['block.%s.hull_casing.tooltip.summary' % ID] = 'The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it.'
     lang['%s.goggles.cable' % ID] = '%s: down to y %s'
+    lang['effect.%s.void_resistance' % ID] = 'Void Resistance'
+    lang.update({'item.minecraft.%s.effect.%s.void_resistance' % (item, ID): text % 'Void Resistance' for item, text in {
+        'potion': 'Potion of %s', 'splash_potion': 'Splash Potion of %s', 'lingering_potion': 'Lingering Potion of %s',
+        'tipped_arrow': 'Arrow of %s'}.items()})
+    lang['%s.tooltip.void_resistance' % ID] = 'Runs out faster deeper in the void'
     with open(path, 'w') as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write('\n')
@@ -466,6 +484,7 @@ def main():
     wood()
     crystals()
     unstable_matter()
+    potions()
     chests()
     comets()
     like_oak('slab', '', '_top')

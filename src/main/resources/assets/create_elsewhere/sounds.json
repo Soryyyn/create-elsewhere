@@ -277,6 +277,35 @@
       }
     ]
   },
+  "effect.void_resistance.creak": {
+    "subtitle": "create_elsewhere.subtitles.effect.void_resistance.creak",
+    "sounds": [
+      {
+        "name": "minecraft:mob/creaking/creaking_idle1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle5",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/creaking/creaking_idle6",
+        "pitch": 0.6
+      }
+    ]
+  },
   "contraption.break": {
     "subtitle": "create_elsewhere.subtitles.contraption.break",
     "sounds": [

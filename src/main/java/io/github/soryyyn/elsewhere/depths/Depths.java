@@ -16,6 +16,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -35,14 +36,14 @@ public final class Depths {
     }
 
     /**
-     * The void kills from as high up as ever, but not what only falls through it or is in a Void Dome's bubble, nor who can fly
-     * and take no harm. What was dropped falls all the way down before it is gone. Contraptions are left to the pressure
+     * The void kills from as high up as ever, but not what only falls through it or is in a Void Dome's bubble, nor who has
+     * Void Resistance or can fly and take no harm. What was dropped falls all the way down before it is gone. Contraptions are left to the pressure
      * ({@link io.github.soryyyn.elsewhere.depths.pressure.Strain}).
      */
     public static int deadlyBottom(Entity entity) {
         boolean safe = entity instanceof Comet || entity instanceof FallingBlockEntity || entity instanceof ItemEntity
             || entity instanceof AbstractContraptionEntity || entity instanceof Player player && (player.isCreative() || player.isSpectator())
-            || sheltered(entity);
+            || sheltered(entity) || entity instanceof LivingEntity living && living.hasEffect(VoidResistance.EFFECT);
         return safe ? entity.level().getMinY() : oldBottom(entity.level());
     }
 

@@ -22,6 +22,8 @@ public final class ElsewhereSounds {
     public static final SoundEvent CONTRAPTION_GROAN = register("contraption.groan");
     public static final SoundEvent CONTRAPTION_CREAK = register("contraption.creak");
     public static final SoundEvent CONTRAPTION_BREAK = register("contraption.break");
+    /** Void Resistance about to run out in the void. */
+    public static final SoundEvent VOID_RESISTANCE_CREAK = register("effect.void_resistance.creak");
     /** A comet hitting something, and one that bursts far down in the void. */
     public static final SoundEvent COMET_STRIKE = register("entity.comet.strike");
     public static final SoundEvent COMET_BURST = register("entity.comet.burst");
