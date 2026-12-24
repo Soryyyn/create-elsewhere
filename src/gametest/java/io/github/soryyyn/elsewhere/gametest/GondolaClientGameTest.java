@@ -134,10 +134,8 @@ public class GondolaClientGameTest implements FabricClientGameTest {
         context.takeScreenshot(TestScreenshotOptions.of("gondola_deep").disableCounterPrefix());
 
         // Act
-        server.runOnServer(s -> {
-            turn(s.getLevel(Level.END), PLAIN, 256);
-            turn(s.getLevel(Level.END), ABYSSAL, 256);
-        });
+        // the plain one stays down: on its way up it catches a comet that comes from its side
+        server.runOnServer(s -> turn(s.getLevel(Level.END), ABYSSAL, 256));
         for (int i = 0; i < 400 && server.computeOnServer(s -> hangs(s.getLevel(Level.END), ABYSSAL)).y < -50; i++)
             context.waitTicks(1);
         comet(context, server);
