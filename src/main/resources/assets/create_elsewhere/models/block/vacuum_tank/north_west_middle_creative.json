@@ -1,0 +1,6 @@
+{
+  "parent": "create_elsewhere:block/vacuum_tank/north_west_middle",
+  "textures": {
+    "all": "create_elsewhere:block/vacuum_tank_creative"
+  }
+}

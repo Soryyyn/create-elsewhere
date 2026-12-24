@@ -9,7 +9,7 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
-    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'condenser': 'Condenser',
+    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
     'intake': 'Intake'}
 FROM = ID + ':pressure_from'
@@ -41,6 +41,7 @@ TEXTS = {
         ('Holds', 'As much as _8 lungs_. It never fills by itself.'),
         ('Side by side', 'They join into one tank, up to _3x3_ wide. A bigger tank _lasts longer_, but never pulls _harder_ than what filled it.'),
         ('Mined', 'Keeps its share, so you can _carry it home_.')]),
+    'creative_vacuum_tank': ('A Vacuum Tank that _never runs empty_. It always pulls at _-10 atm_.', []),
     'condenser': ('Makes _negative pressure_ at home, out of _Potions of Slow Falling_. It never gets past _-1 atm_.', [
         ('On a heated Blaze Burner', 'Cooks a potion in _60 seconds_, in _30_ seething. _Two_ potions fill it.'),
         ('When R-Clicked', 'Takes the potion. With an empty hand, gives the empty bottles. Hoppers and funnels do both too.')]),

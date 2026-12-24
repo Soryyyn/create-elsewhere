@@ -350,5 +350,7 @@
   "create_elsewhere.subtitles.block.intake.draw": "Air rushes in",
   "create_elsewhere.subtitles.block.intake.click": "Intake opens",
   "create_elsewhere.subtitles.block.intake.slam": "Intake slams shut",
-  "create_elsewhere.subtitles.block.intake.swallow": "Intake swallows"
+  "create_elsewhere.subtitles.block.intake.swallow": "Intake swallows",
+  "block.create_elsewhere.creative_vacuum_tank": "Creative Vacuum Tank",
+  "block.create_elsewhere.creative_vacuum_tank.tooltip.summary": "A Vacuum Tank that _never runs empty_. It always pulls at _-10 atm_."
 }

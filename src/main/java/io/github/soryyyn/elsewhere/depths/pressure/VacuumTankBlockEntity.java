@@ -17,6 +17,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
@@ -44,7 +45,11 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
     private int width = 1, height = 1;
 
     public VacuumTankBlockEntity(BlockPos pos, BlockState state) {
-        super(PressureBlocks.VACUUM_TANK_ENTITY, pos, state);
+        this(PressureBlocks.VACUUM_TANK_ENTITY, pos, state);
+    }
+
+    protected VacuumTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override

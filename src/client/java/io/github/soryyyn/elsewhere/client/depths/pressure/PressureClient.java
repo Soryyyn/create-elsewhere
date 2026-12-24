@@ -5,9 +5,12 @@ import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator. */
 public final class PressureClient {
@@ -31,9 +34,8 @@ public final class PressureClient {
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_PUMP_ENTITY, VacuumPumpRenderer::new);
         SimpleBlockEntityVisualizer.builder(PressureBlocks.VACUUM_PUMP_ENTITY)
             .factory(SingleAxisRotatingVisual.ofZ(VacuumPumpRenderer.COG)).skipVanillaRender(pump -> true).apply();
-        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_TANK_ENTITY, TankGoggles::new);
-        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_TANK_ENTITY, tank -> new Gauge(tank, VacuumTankBlock.ATM, true));
-        BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_TANK_ENTITY, VacuumTankRenderer::new);
+        tank(PressureBlocks.VACUUM_TANK_ENTITY);
+        tank(PressureBlocks.CREATIVE_VACUUM_TANK_ENTITY);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGoggles::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGauge::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorValue::new);
@@ -44,5 +46,12 @@ public final class PressureClient {
         FootValveRenderer.init();
         BlockEntityBehaviour.addClient(PressureBlocks.FOOT_VALVE_ENTITY, FootValveGoggles::new);
         BlockEntityRendererRegistry.register(PressureBlocks.FOOT_VALVE_ENTITY, context -> new FootValveRenderer());
+    }
+
+    private static <T extends VacuumTankBlockEntity> void tank(BlockEntityType<T> type) {
+        BlockEntityBehaviour.addClient(type, TankGoggles::new);
+        BlockEntityBehaviour.addClient(type, tank -> new Gauge(tank, VacuumTankBlock.ATM, true));
+        BlockEntityRendererProvider<VacuumTankBlockEntity, GaugeRenderer.State> renderer = VacuumTankRenderer::new;
+        BlockEntityRendererRegistry.register(type, renderer);
     }
 }

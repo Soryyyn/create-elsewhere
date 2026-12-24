@@ -292,19 +292,19 @@ def gauges():
     half = 6 - 0.02
     sheet.model('dial_12').box((8 - half, 8 - half, 0), (8 + half, 8 + half, 1), Pic(1, 12, STEEL, 3, round=False), Pic(12, 1, STEEL, 5, round=False),
                                Pic(12, 1, STEEL, 2, round=False), north=dial(12))
-    for name, (y, front) in GAUGES.items():
+    for name, (y, front, stands) in GAUGES.items():
         at_rest = sheet.model(f'rest_{name}')
         pic, low, high = hand(8)
         for quarter in range(4):
             one = Model()
             one.pictures = sheet.pictures
-            one.box((low[0], low[1] + y - 8, front - 0.05), (high[0], high[1] + y - 8, front - 0.05), turn=-120, axis='z', middle=(8, y, front), north=pic)
+            one.box((low[0], low[1] + y - 8, front - 0.05), (high[0], high[1] + y - 8, front - 0.05), turn=stands, axis='z', middle=(8, y, front), north=pic)
             at_rest.elements.append(turned(one.elements[0], quarter))
     sheet.write()
 
 
-GAUGES = {'vacuum_tank': (8, 0)}
-"""Where each machine's gauges are: their middle's height and how deep in from the block's side, as GaugeNeedles has it."""
+GAUGES = {'vacuum_tank': (8, 0, -120), 'creative_vacuum_tank': (8, 0, 120)}
+"""Each machine's gauges: their middle's height, how deep in from the block's side, and where the needles of its item stand."""
 
 
 def lung():
@@ -468,6 +468,28 @@ SHAPES = {'single': 'nesw', 'north_west': 'nw', 'north': 'n', 'north_east': 'ne'
 LAYERS = {'whole': (True, True), 'top': (True, False), 'middle': (False, False), 'bottom': (False, True)}
 
 
+MAGENTA = [0x010015, 0x161529, 0x321B3C, 0x44284F, 0x542E5D, 0x5D3569, 0x6B3A73, 0x7C3F80, 0x8B458C, 0x9F5D9F, 0xB06EA8]
+BAND = [0x62005A, 0x82117A, 0x982293, 0x9D2593, 0xB33AA9, 0xCB53C4]
+"""The purple plating of Create's creative blocks, and the bright band round them."""
+
+
+def creative(caps):
+    """The iron in Create's creative purple, with a bright band round the walls but not over the caps. Flanges and gauges stay as they are."""
+    iron, steel = [rgb(c) for c in IRON], {rgb(c) for c in STEEL}
+
+    def painted(pic, _frame):
+        if pic.rows == dial(8).rows or any(px[:3] in steel for row in pic.rows for px in row):
+            return pic
+        out, band = pic.copy(), () if any(pic.rows == cap.rows for cap in caps) else range(pic.h - 5, pic.h - 2)
+        for y, row in enumerate(pic.rows):
+            for x, px in enumerate(row):
+                if px[3] and px[:3] in iron:
+                    light = iron.index(px[:3])
+                    out.put(x, y, BAND[min(5, light // 2 + 1)] if y in band else MAGENTA[light])
+        return out
+    return painted
+
+
 def tank():
     """A block on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
     sheet = Sheet('vacuum_tank')
@@ -476,7 +498,7 @@ def tank():
         wall.tone(0, y, 1).tone(15, y, -2)
     wall.ribs(4, start=1)
     band = trim(16, 2, STEEL)
-    states = {}
+    states, caps = {}, []
     for shape, sides in SHAPES.items():
         whole = Pic(48, 48, IRON, round=False, seed=9).edge().inset(3).corners(1)
         n, e, s, w = (side in sides for side in 'nesw')
@@ -488,6 +510,7 @@ def tank():
         for i, x in enumerate(crop(w, e)):
             for j, y in enumerate(crop(n, s)):
                 cap.paste(whole.copy(x[0], y[0], 8, 8), 8 * i, 8 * j)
+        caps.append(cap)
         outer = [side for side, on in (('north', n), ('east', e), ('south', s), ('west', w)) if on]
         for layer, (top, bottom) in LAYERS.items():
             out = sheet.model(f'{shape}_{layer}')
@@ -501,11 +524,14 @@ def tank():
                 if on:
                     out.box((0, y, 0), (16, y + 2, 16), None, cap, cap, **{side: band for side in outer})
             if shape == 'single' and layer == 'whole':
-                gauge(out, 8, *GAUGES['vacuum_tank'])
+                gauge(out, 8, *GAUGES['vacuum_tank'][:2])
             states[f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}'] = (f'{shape}_{layer}', {})
-    sheet.write()
+    sheet.write(creative=(creative(caps), 1, list(sheet.models)))
     variants('vacuum_tank', states)
     item('vacuum_tank', 'vacuum_tank/single_whole', 'pressure_gauge/rest_vacuum_tank')
+    write('blockstates/creative_vacuum_tank.json', {'variants': {
+        key: {'model': f'{ID}:block/vacuum_tank/{model}_creative'} for key, (model, _) in states.items()}})
+    item('creative_vacuum_tank', 'vacuum_tank/single_whole_creative', 'pressure_gauge/rest_creative_vacuum_tank')
 
 
 def wheel(out, low, high):

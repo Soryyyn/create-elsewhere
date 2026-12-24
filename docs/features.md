@@ -300,6 +300,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
+- **Creative Vacuum Tank.** A Vacuum Tank that is always full at -10 atm, however much is drawn from it. Creative only, no
+  recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
   its front, the end with the steel plate. The player sets it from 0 to -10 with Create's value box, on the wheel or on a gauge, as on the
   Rotation Speed Controller, in whole atm, since everything that runs on pressure goes by whole atm. New, it is at -10 and lets all through.

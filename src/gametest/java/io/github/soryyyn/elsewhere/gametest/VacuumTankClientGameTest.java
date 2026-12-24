@@ -7,6 +7,7 @@ import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEnt
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.TankGoggles;
+import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
@@ -51,8 +52,8 @@ import org.slf4j.Logger;
  * splits keeps its atm in each part, and the tank is still there after the world is saved and opened again. A line or pump
  * that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a contraption turned on its side
  * keeps its atm in every block, what lines change in a tank or lung is saved, and a tank that lost its lowest block
- * without notice comes together again. Takes a screenshot of a 2x2x3 tank, a lone tank and a 3x3x3 tank
- * (vacuum_tanks).
+ * without notice comes together again. A creative one never runs empty and joins only its own kind. Takes a screenshot of a
+ * 2x2x3 tank, a lone tank with two creative ones on it and a 3x3x3 tank (vacuum_tanks).
  */
 public class VacuumTankClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -60,7 +61,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
     private static final BlockPos TANK = new BlockPos(3400, 10, 0), JOIN = TANK.south(6), MINED = TANK.south(10), SPLIT = JOIN.east(6),
         SHOT = TANK.east(20);
     private static final BlockPos TWICE = JOIN.east(10), LOOP = MINED.east(10), ORPHAN = MINED.east(6), PULLEY = new BlockPos(3416, 18, 6),
-        TURNED = TANK.offset(-6, 0, 6), ACROSS = new BlockPos(3407, 10, -8);
+        TURNED = TANK.offset(-6, 0, 6), ACROSS = new BlockPos(3407, 10, -8), CREATIVE = TANK.offset(-6, 0, -8);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -90,6 +91,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             turned(context, server);
             saves(server);
             orphaned(context, server);
+            creative(context, server);
             looks(context, server);
             server.runOnServer(s -> box(end(s), ACROSS, 2, 2, 32));
             context.waitTicks(5);
@@ -358,6 +360,47 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(alone.getValue(VacuumTankBlock.SHAPE) == VacuumTankBlock.Shape.SINGLE && alone.getValue(VacuumTankBlock.BOTTOM), "and looks like one: " + alone);
     }
 
+    /** Two creative tanks on top of each other: an empty normal one on them, a pump that empties them into another one, an engine at their side. */
+    private void creative(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos pump = CREATIVE.east(), into = CREATIVE.east(2), above = CREATIVE.above(2), engine = CREATIVE.west();
+        server.runOnServer(s -> {
+            ServerLevel end = end(s);
+            for (BlockPos at : List.of(CREATIVE, CREATIVE.above()))
+                end.setBlockAndUpdate(at, PressureBlocks.CREATIVE_VACUUM_TANK.defaultBlockState());
+            tank(end, above, 0);
+            tank(end, into, 0);
+            end.setBlockAndUpdate(engine, PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+            end.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
+            turn(end, pump, 256);
+        });
+
+        // Act
+        context.waitTicks(100);
+
+        // Assert
+        float[] full = server.computeOnServer(s -> new float[] {tank(s, CREATIVE).atm(), tank(s, CREATIVE.above()).atm(), tank(s, CREATIVE).size()});
+        check(full[0] == -10 && full[1] == -10 && full[2] == 16, "two creative tanks are one tank that stays at -10 atm while a pump and an engine draw from it: "
+            + full[0] + ", " + full[1] + " in " + full[2]);
+        float moved = server.computeOnServer(s -> tank(s, into).pressure());
+        check(moved > 2.5F && moved < 3.5F, "a pump at 256 RPM takes as much from it as from any tank, about 3.3 in 5 seconds: " + moved);
+        float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) end(s).getBlockEntity(engine)).getSpeed());
+        check(speed != 0, "an engine runs on it: " + speed + " RPM");
+        float[] normal = server.computeOnServer(s -> new float[] {tank(s, above).atm(), tank(s, above).size()});
+        check(normal[0] == 0 && normal[1] == 8, "a normal tank on it stays one of its own: " + normal[0] + " in " + normal[1]);
+
+        // Act
+        server.runOnServer(s -> turn(end(s), pump, 0));
+        List<ItemStack> drops = server.computeOnServer(s -> mine(end(s), CREATIVE.above()));
+        context.waitTicks(5);
+
+        // Assert
+        boolean plain = drops.size() == 1 && drops.getFirst().is(PressureBlocks.CREATIVE_VACUUM_TANK.asItem())
+            && !drops.getFirst().has(ElsewhereDataComponents.STORED_PRESSURE);
+        float left = server.computeOnServer(s -> tank(s, CREATIVE).atm());
+        check(plain && left == -10, "mined, it drops itself and holds nothing, and the rest still pulls -10 atm: " + drops + ", " + left);
+    }
+
     /** A 2x2x3 tank at -4 atm, a lone tank at -6 and a 3x3x3 tank at -8, lit from the front. */
     private void looks(ClientGameTestContext context, TestServerContext server) {
         // Arrange
@@ -366,6 +409,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             box(end, SHOT, 2, 3, 32);
             tank(end, SHOT.east(3), 48);
             box(end, SHOT.east(5), 3, 3, 64);
+            for (BlockPos at : List.of(SHOT.offset(3, 1, 0), SHOT.offset(3, 2, 0)))
+                end.setBlockAndUpdate(at, PressureBlocks.CREATIVE_VACUUM_TANK.defaultBlockState());
             for (int x = -1; x <= 9; x += 2)
                 for (int y = 0; y <= 3; y += 3)
                     end.setBlockAndUpdate(SHOT.offset(x, y, -2), Blocks.LIGHT.defaultBlockState());
