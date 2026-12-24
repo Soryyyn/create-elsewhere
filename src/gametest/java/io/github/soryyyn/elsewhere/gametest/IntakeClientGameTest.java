@@ -578,7 +578,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     }
 
     private static int lying(TestServerContext server, BlockPos at, Item item) {
-        return server.computeOnServer(s -> loose(s.overworld(), new AABB(at).inflate(1).expandTowards(9, 0, 0)).stream()
+        return server.computeOnServer(s -> loose(s.overworld(), new AABB(at).inflate(1).expandTowards(9, 4, 0)).stream()
             .mapToInt(entity -> entity instanceof ItemEntity lies && lies.getItem().is(item) ? lies.getItem().getCount() : 0).sum());
     }
 
