@@ -217,7 +217,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
     /** Everything the mod has, then Create's tools and what the machines need. */
     private static void chests(ServerLevel end, BlockPos first) {
         List<ItemStack> all = new ArrayList<>();
-        ElsewhereCreativeTab.shown().forEach(item -> all.add(new ItemStack(item, item.asItem().getDefaultMaxStackSize())));
+        ElsewhereCreativeTab.shown().forEach(stack -> all.add(stack.copyWithCount(stack.getMaxStackSize())));
         for (String id : List.of("create:goggles", "create:wrench", "create:creative_motor", "create:shaft", "create:cogwheel",
             "create:large_cogwheel", "create:rope_pulley", "create:blaze_burner", "create:super_glue", "create:hand_crank",
             "create:mechanical_pump", "create:fluid_pipe", "create:fluid_tank"))

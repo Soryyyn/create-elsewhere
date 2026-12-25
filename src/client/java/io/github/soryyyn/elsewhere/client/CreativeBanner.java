@@ -47,7 +47,7 @@ public final class CreativeBanner {
                 items.add(at, ItemStack.EMPTY);
             at += empty;
             ROWS.add(at / ROW - 1);
-            at += section.items().size();
+            at += section.size();
         }
     }
 
