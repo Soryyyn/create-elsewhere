@@ -7,6 +7,7 @@ import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.client.MovingTexture;
 import io.github.soryyyn.elsewhere.client.depths.pressure.GaugeRenderer;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 /** The hood of a Decompressor, with as much frost on it as the block has filled. */
 public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity> {
     private static final PartialModel PULLING = model("hood_pulling");
+    private static final MovingTexture MATTER = MovingTexture.block("decompressor_pulling");
     /** The hood for each level of frost. */
     private static final PartialModel[] HOODS = new PartialModel[Frost.THICKEST + 1];
     /** Pixels from under the block down to the Basin's rim. */
@@ -68,6 +70,8 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
     }
 
     private static SuperByteBuffer hood(BlockState decompressor, int frost, float down, float shake, float time) {
+        if (shake > 0)
+            MATTER.shows();
         return CachedBuffers.partial(shake > 0 ? PULLING : HOODS[frost], decompressor)
             .translate(shake / 16 * Mth.sin(time * 2.3F), -down, shake / 16 * Mth.sin(time * 2.9F + 1));
     }

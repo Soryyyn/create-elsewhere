@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.client.MovingTexture;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class AtmosphericEngineRig {
     static final List<Part> PARTS = List.of(new Part(model("shaft"), true, false, false), new Part(model("head"), false, true, false),
         new Part(model("streaks_running"), false, false, true));
+    static final MovingTexture STREAKS = MovingTexture.block("atmospheric_engine_running");
     /** The parts of a turn at which the head hits the bottom, and at which it starts back out. */
     static final float HITS = 0.2F, RISES = 0.3F;
     /** Pixels the head goes in. */
