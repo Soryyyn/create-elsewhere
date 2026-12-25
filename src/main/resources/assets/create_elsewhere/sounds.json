@@ -563,5 +563,40 @@
         "pitch": 0.8
       }
     ]
+  },
+  "block.voidport.shut": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.shut",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event"
+      }
+    ]
+  },
+  "block.voidport.hiss": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
+  },
+  "block.voidport.thump": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.thump",
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "type": "event"
+      }
+    ]
+  },
+  "block.voidport.open": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.extend",
+        "type": "event"
+      }
+    ]
   }
 }

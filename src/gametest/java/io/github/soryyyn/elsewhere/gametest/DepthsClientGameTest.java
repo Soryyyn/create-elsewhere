@@ -3,6 +3,8 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
@@ -168,6 +170,7 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         loot(server, "the ruins", ruins, Blocks.CHEST);
         behindTheMist(context, server, ruins);
         falls(context, server, ruins);
+        packed(context, server, ruins);
         carried(context, server, ruins);
         for (Depth depth : Depth.values())
             check(server.computeOnServer(s -> s.getLevel(Level.END).getBiome(at(ruins, depth.top - 20))
@@ -219,6 +222,35 @@ public class DepthsClientGameTest implements FabricClientGameTest {
             Vec3 far = camera.position().add(new Vec3(camera.forwardVector()).scale(blocks / Math.sin(Math.toRadians(60))));
             return camera.getCullFrustum().isVisible(AABB.ofSize(far, 1, 1, 1));
         });
+    }
+
+    /** The void spares packages too: one on a block stays there, one that falls is gone only past the bottom. */
+    private void packed(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {
+        // Arrange
+        BlockPos block = at(ruins, -200).offset(-30, 0, 20);
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.getLevel(Level.END), block.getX(), -190, block.getZ(), Set.of(), 0, 0, true));
+        context.waitTicks(20);
+
+        // Act
+        int[] ids = server.computeOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            end.setBlockAndUpdate(block, Blocks.END_STONE.defaultBlockState());
+            for (int up = 1; up <= 3; up++)
+                end.setBlockAndUpdate(block.above(up), Blocks.AIR.defaultBlockState());
+            return new int[] {pack(end, Vec3.atBottomCenterOf(block.above())), pack(end, Vec3.atBottomCenterOf(block.atY(end.getMinY() - 40)))};
+        });
+        context.waitTicks(1200);
+
+        // Assert
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getEntity(ids[0]) instanceof PackageEntity stands && stands.isAlive()
+            && stands.blockPosition().equals(block.above())), "a package on a block at -200 is still there after a minute");
+        check(server.computeOnServer(s -> s.getLevel(Level.END).getEntity(ids[1])) == null, "a package that falls past the bottom is gone");
+    }
+
+    private static int pack(ServerLevel level, Vec3 at) {
+        PackageEntity box = PackageEntity.fromItemStack(level, at, PackageItem.containing(List.of(new ItemStack(Items.DIAMOND))));
+        level.addFreshEntity(box);
+        return box.getId();
     }
 
     private void falls(ClientGameTestContext context, TestServerContext server, BlockPos ruins) {

@@ -79,7 +79,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 The End goes down to -512 (`dimension_type/the_end.json`), and the void under its islands is a place. It kills from -64, as it
 always did, all but players in creative or spectator mode, who has Void Resistance and what is in the bubble of a Void Dome
-(`Depths.deadlyBottom`). Dropped items fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
+(`Depths.deadlyBottom`). Dropped items and packages fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
 The planned way down, from the island edge to the bottom, is in `docs/progression.md`.
 
 - **Three depths** (`Depth`), each a biome: the Shallows from 0, the Lightless from -128, the Event Horizon from -320. Their
@@ -303,7 +303,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold, so the VU settles in
   between; a placed tank brings what its item held. A block that leaves the tank, mined or split off, takes its
   share (the tank's pressure divided by its blocks), so every part keeps the VU. Mined, it keeps that share
-  (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
+  (`stored_pressure`), and as long as it holds any it does not stack, so a package takes 9 of them. A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps the VU in every block (`Share`). Goggles
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
@@ -401,6 +401,24 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
     than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
   - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
+- **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
+  Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
+  - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
+    name its address matches, by Create's own rules for a Frogport (`VoidportNames`, saved with the world). Every other package rides through
+    with the doors open, and so does one that has arrived where it is addressed to. Without a name it sends but gets nothing.
+  - **What it costs.** Both ends need 10 VU to start and draw a lung's 1 VU for a package. The end that gets it uses up one Stabilized Matter,
+    which goes in by hand or from a belt, funnel or arm. Sneaking with an empty hand takes it out.
+  - **It waits in front** while no other end is loaded and has matter, 10 VU, a running belt and room behind its doors. It never loads a chunk. The other end is
+    spoken for before the package leaves its belt (`find`). Of several with one name, the one that got its last package longest ago gets the next.
+  - **Nothing is lost.** The package is saved in one of the two ends at any time. A broken end drops the package and the matter in it. When the
+    other end goes while the first one still has the package, it goes back on the belt and waits in the middle. Should another package come out
+    there, the one that waits is set aside behind the shut doors and put back after it, so two Voidports that hold a package for each other both get theirs.
+  - Only its doors move: they fall, shake while the package comes apart, and open on an empty belt (`Act`, `VoidportRenderer`). The windows in its sides
+    are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`VoidportAir`).
+  - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
+    piece of belt in front of it.
+  - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Its recipe is a
+    placeholder. Its texture comes from `tools/voidport.py`.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
   not 10 VU.

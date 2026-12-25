@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "STS",
+    "HMH"
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet",
+    "T": "create:andesite_tunnel",
+    "H": "create_elsewhere:hadalite_shard",
+    "M": "create_elsewhere:stabilized_matter"
+  },
+  "result": {
+    "id": "create_elsewhere:voidport",
+    "count": 1
+  }
+}

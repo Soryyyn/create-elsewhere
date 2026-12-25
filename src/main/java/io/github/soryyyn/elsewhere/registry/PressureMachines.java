@@ -6,6 +6,8 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.TornBlocks;
@@ -30,8 +32,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Decompressor and the Intake,
- * and the one that keeps the void out, the Void Dome.
+ * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Decompressor, the Intake
+ * and the Voidport, and the one that keeps the void out, the Void Dome.
  */
 public final class PressureMachines {
     /** In the order of the creative tab. */
@@ -44,6 +46,8 @@ public final class PressureMachines {
     public static final DecompressorBlock DECOMPRESSOR = block("decompressor", DecompressorBlock::new, iron().noOcclusion());
     public static final IntakeBlock INTAKE = block("intake", IntakeBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
+    public static final VoidportBlock VOIDPORT = block("voidport", VoidportBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
+        .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
     public static final VoidDomeBlock VOID_DOME = block("void_dome", VoidDomeBlock::new,
         iron().strength(3.5F, 1200).noOcclusion().lightLevel(state -> 9));
 
@@ -54,6 +58,7 @@ public final class PressureMachines {
     public static final BlockEntityType<DecompressorBlockEntity> DECOMPRESSOR_ENTITY =
         entity("decompressor", DecompressorBlockEntity::new, DECOMPRESSOR);
     public static final BlockEntityType<IntakeBlockEntity> INTAKE_ENTITY = entity("intake", IntakeBlockEntity::new, INTAKE);
+    public static final BlockEntityType<VoidportBlockEntity> VOIDPORT_ENTITY = entity("voidport", VoidportBlockEntity::new, VOIDPORT);
     public static final BlockEntityType<VoidDomeBlockEntity> VOID_DOME_ENTITY = entity("void_dome", VoidDomeBlockEntity::new, VOID_DOME);
 
     private PressureMachines() {

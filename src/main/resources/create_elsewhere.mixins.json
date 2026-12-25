@@ -6,6 +6,7 @@
     "AbstractArrowAccessor",
     "AbstractContraptionEntityStrainMixin",
     "AllHandleGlueMixin",
+    "BeltInventoryVoidportMixin",
     "BiomeFilterDepthsMixin",
     "ContraptionCollidersMixin",
     "ContraptionGlueMixin",

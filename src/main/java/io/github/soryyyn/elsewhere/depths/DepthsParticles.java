@@ -30,6 +30,12 @@ public final class DepthsParticles {
     public static final ParticleType<ColorParticleOption> DRAWN_IN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("drawn_in"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 
+    /** A speck that a Voidport sucks in past its doors, and one that it flings out, between there and where its speed says, in its colour. */
+    public static final ParticleType<ColorParticleOption> RUSHED_IN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("rushed_in"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
+    public static final ParticleType<ColorParticleOption> FLUNG_OUT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("flung_out"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
+
     /** What a comet leaves behind on its way, the flash it ends in, both in the colour of its crystal, and the chunks that fly off. */
     public static final ParticleType<ColorParticleOption> COMET_TRAIL = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("comet_trail"), FabricParticleTypes.complex(true, ColorParticleOption::codec, ColorParticleOption::streamCodec));
