@@ -30,6 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -494,6 +495,11 @@ final class PressureScenes {
             change.accept(told);
             block.readClient(TagValueInput.create(ProblemReporter.DISCARDING, registries, told));
         });
+    }
+
+    /** What it holds, told as the server does. None: nothing. */
+    static void put(CreateSceneBuilder scene, CompoundTag told, String key, ItemStack stack) {
+        told.store(key, ItemStack.OPTIONAL_CODEC, scene.world().getHolderLookupProvider().createSerializationContext(NbtOps.INSTANCE), stack);
     }
 
     /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */
