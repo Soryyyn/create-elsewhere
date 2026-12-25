@@ -53,6 +53,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -270,6 +271,10 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             frame.setItem(canister(FULL, Held.BOTTOM));
             level.addFreshEntity(frame);
             level.addFreshEntity(new ItemEntity(level, at.getX() - 0.5, at.getY(), at.getZ() + 0.5, new ItemStack(PressureBlocks.VACUUM_CANISTER), 0, 0, 0));
+            Inventory hotbar = player(s).getInventory();
+            hotbar.setItem(1, new ItemStack(PressureBlocks.VACUUM_CANISTER));
+            for (int quarters = 1; quarters <= 4; quarters++)
+                hotbar.setItem(1 + quarters, canister(FULL * quarters / 4F, Held.BOTTOM));
         });
         look(server, at.offset(1, 0, -2), 0, 25);
         context.waitTicks(5);
@@ -284,6 +289,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(20);
         context.takeScreenshot("vacuum_canister_items");
+        server.runOnServer(s -> player(s).getInventory().clearContent());
         List<Float> aside = server.computeOnServer(s -> Stream.concat(Stream.of(depot(s, at).getHeldItem()),
             Stream.generate(() -> new TransportedItemStack(canister(20, Held.BOTTOM))).limit(20)).map(canister -> canister.angle % 90 + canister.sideOffset).distinct().toList());
 

@@ -20,13 +20,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A Mechanical Arm holds a Vacuum Canister as big as in a Canister Pump, and upright however its claw is turned, as it reaches into a Canister Rack
- * from the side. On belts (its "fixed" display) a canister is smaller and stands on its foot.
+ * A Mechanical Arm holds a Vacuum Canister upright however its claw is turned, as it reaches into a Canister Rack from the side.
  */
 @Mixin(ArmRenderer.class)
 abstract class ArmRendererCanisterMixin {
-    private static final float SIZE = 0.8F / 1.2F, LOWER = 0.233F;
-
     @Inject(method = "extractRenderState(Lcom/zurrtum/create/content/kinetics/mechanicalArm/ArmBlockEntity;Lcom/zurrtum/create/client/content/kinetics/mechanicalArm/ArmRenderer$ArmRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V", at = @At("RETURN"))
     private void create_elsewhere$upright(ArmBlockEntity arm, ArmRenderState state, float partialTick, Vec3 camera,
         @Nullable CrumblingOverlay crumbling, CallbackInfo info) {
@@ -40,14 +37,13 @@ abstract class ArmRendererCanisterMixin {
                 pose.rotate(Axis.XP, 90 * Mth.DEG_TO_RAD);
                 pose.translate(0, offset, 0);
                 pose.rotate(Axis.XP, -(claw + 90) * Mth.DEG_TO_RAD);
-                pose.translate(0, -LOWER, 0);
                 pose.scale(scale, scale, scale);
                 this.state.submit(matrices, queue, light, OverlayTexture.NO_OVERLAY, 0);
             }
         };
         canister.state = state.item.state;
         canister.offset = state.item.offset;
-        canister.scale = SIZE;
+        canister.scale = state.item.scale;
         state.item = canister;
     }
 }

@@ -862,8 +862,6 @@ def canister():
     rail, over = trim(10, 2, STEEL), Pic(10, 10, STEEL, 5, round=False).edge(STEEL, 2, -1)
     for full in range(FULL + 1):
         model = sheet.model(f'canister_{full}')
-        # Belts and Depots draw items at half size, around a point 2 pixels above themselves: so it is 0.6 of its size there and stands on them.
-        model.display = {'fixed': {'translation': [0, 5.6, 0], 'scale': [1.2, 1.2, 1.2]}}
         model.box((1, 0, 1), (15, 11.5, 15), side, top, base, north=whole(level(full)))
         model.square(5, 11.5, 13.5, neck, shoulder).square(6, 13.5, 15, stem, mouthpiece)
         for x in (3, 11):

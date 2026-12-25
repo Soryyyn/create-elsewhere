@@ -317,8 +317,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Anywhere else it is set down. A line, a pump or an engine joins its valve, on top. An empty hand picks it up again; it needs no pickaxe.
     The gauge on its front shows how full it is, in the world (`FILL`) and on the item (`CanisterFill`).
   - Empty ones stack to 16. One that holds anything does not stack, so a package takes 9 of them.
-  - In a Mechanical Arm, a Canister Pump and a Canister Rack it is 0.8 of its size as a block (`ArmRendererCanisterMixin`), on belts and Depots 0.6. There it stands
-    straight and in the middle (`TransportedItemStackCanisterMixin`, `DepotBehaviourCanisterMixin`).
+  - On belts and Depots and in Mechanical Arms it is as small as any other block, in a Canister Pump and a Canister Rack 0.8 of its size. On a belt
+    and a Depot it stands straight and in the middle (`TransportedItemStackCanisterMixin`, `DepotBehaviourCanisterMixin`), and an arm holds it upright
+    (`ArmRendererCanisterMixin`).
 - **Canister Pump** (`CanisterPumpBlockEntity`). Fills canisters, one at a time. An open frame, two blocks tall. A line joins it low at the
   back or on top.
   - A Mechanical Arm sets a canister down in it and another takes it out (`CanisterPumpArmPoint`). Belts, funnels, hoppers and hands can too.
