@@ -88,10 +88,12 @@ class Sheet:
                     faces[side]['cullface'] = side
             elements.append({**element, 'from': [round(v, 3) for v in element['from']], 'to': [round(v, 3) for v in element['to']], 'faces': faces})
         write(f'models/block/{self.machine}/{name}.json', {
-            'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture}, 'elements': elements})
+            'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture},
+            **({'display': model.display} if model.display else {}), 'elements': elements})
 
 
 Model.culled = False
+Model.display = None
 
 
 def as_pic(rows):
@@ -839,6 +841,8 @@ def bottle():
         bar.put(0, y, CREAM if y else NEEDLE).put(1, y, CREAM_SHADE if y else NEEDLE)
     for full in range(FLOAT + 1):
         model = sheet.model(f'bottle_{full}')
+        # Belts, Depots and item frames draw it so, twice the size of other blocks: the Vacuum Coupler's arm comes down that far.
+        model.display = {'fixed': {'translation': [0, 4, 0], 'scale': [1, 1, 1]}}
         model.rounded(2, 2, 0, 1.5, trim(12, 2, STEEL), trim(8, 2, STEEL), None, low)
         model.rounded(1, 2, 1.5, 11.5, wide, narrow, high, high)
         model.rounded(3, 2, 11.5, 12.5, Pic(6, 1, LACQUER, 4), Pic(6, 1, LACQUER, 3), lid(10, LACQUER, False, 0))

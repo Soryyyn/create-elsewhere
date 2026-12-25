@@ -4,6 +4,20 @@
     "particle": "create:block/industrial_iron_block",
     "all": "create_elsewhere:block/vacuum_bottle"
   },
+  "display": {
+    "fixed": {
+      "translation": [
+        0,
+        4,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
   "elements": [
     {
       "from": [

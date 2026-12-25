@@ -1,6 +1,10 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
+import com.zurrtum.create.content.kinetics.belt.BeltHelper;
+import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
@@ -11,6 +15,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumCouplerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
@@ -55,7 +60,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
-    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), COUPLER = station(8).above(2);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -77,6 +82,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
+        films.put("coupler", PressureFilmsClientGameTest::coupler);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
@@ -86,7 +92,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), CHAMBER.offset(8, -1, 8)))
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), station(8).offset(8, -1, 8)))
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
@@ -180,6 +186,31 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 put(s.overworld(), part, PressureBlocks.VACUUM_TANK);
         });
         fills(context, server, "tank", TANK);
+    }
+
+    /** Two empty bottles on a belt, filled 15 times as fast as a pump at 256 RPM would. */
+    private static void coupler(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, COUPLER, new Vec3(-1.1, 0.5, 3.3), new Vec3(0.5, -0.35, 0.5));
+        BlockPos below = COUPLER.below(2), from = below.west(5), to = below.east(5);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            pump(level, COUPLER.above().west(), COUPLER.above(), 256);
+            put(level, COUPLER, PressureBlocks.VACUUM_COUPLER);
+            lines(level, COUPLER.above());
+            for (BlockPos end : List.of(from, to))
+                level.setBlockAndUpdate(end, block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            BeltConnectorItem.createBelts(level, from, to);
+            put(level, from.north(), block("create:creative_motor"), Direction.SOUTH);
+            ((CreativeMotorBlockEntity) level.getBlockEntity(from.north())).generatedSpeed.setValue(32);
+        });
+        film(context, server, "coupler", 280, (level, tick) -> {
+            Direction moves = BeltHelper.getSegmentBE(level, below).getMovementFacing();
+            if (tick == 0 || tick == 60)
+                BlockEntityBehaviour.get(level, below.relative(moves, -2), DirectBeltInputBehaviour.TYPE)
+                    .handleInsertion(new ItemStack(PressureBlocks.VACUUM_BOTTLE), Direction.UP, false);
+            if (((VacuumCouplerBlockEntity) level.getBlockEntity(COUPLER)).grips())
+                holder(level, COUPLER).fill(Held.BOTTOM, 0.5F, false);
+        });
     }
 
     /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */

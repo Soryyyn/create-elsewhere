@@ -420,6 +420,7 @@ public class VacuumBottleClientGameTest implements FabricClientGameTest {
     private void saved() {
         // Arrange
         Site site = next();
+        List<ItemStack> there = new ArrayList<>();
         Track track = track(s -> belt(s, site, true, 80, Held.BOTTOM, FAST));
 
         // Act
@@ -427,15 +428,14 @@ public class VacuumBottleClientGameTest implements FabricClientGameTest {
             ServerLevel level = s.overworld();
             CompoundTag saved = coupler(s, site).saveWithFullMetadata(s.registryAccess());
             level.setBlockEntity(BlockEntity.loadStatic(site.at, level.getBlockState(site.at), saved, s.registryAccess()));
-        }).then(s -> past(s, site) == 1);
+        }).then(s -> past(s, site) == 1, s -> there.addAll(bottles(s, site)));
 
         // Assert
         track.asserts(server -> {
-            List<ItemStack> there = server.computeOnServer(s -> bottles(s, site));
-            double all = server.computeOnServer(s -> coupler(s, site).held().total()) + left(server, site) + there.stream().mapToDouble(stack -> holds(stack)).sum();
             int count = server.computeOnServer(s -> count(s, site));
+            double all = left(server, site) + server.computeOnServer(s -> bottles(s, site).stream().mapToDouble(stack -> holds(stack)).sum());
             check(track.done() && track.at.getLast() - track.at.get(1) < THROUGH / 2 && one(there, FULL),
-                "saved with half a bottle in it, it goes on with that one: " + track.at + ", " + there);
+                "saved with half a bottle in it, it goes on with that one: " + track.at + ", " + said(there));
             check(count == 2 && Math.abs(all - 80) < 0.1, "and nothing is lost or made: " + count + " bottles, " + all + " in all");
         });
     }
@@ -456,16 +456,14 @@ public class VacuumBottleClientGameTest implements FabricClientGameTest {
         }).then(s -> coupler(s, broken).vu() > 4 && coupler(s, robbed).vu() > 4, s -> {
             s.overworld().destroyBlock(broken.at, false);
             belt(s, robbed).getInventory().getTransportedItems().clear();
-        }).after(60, s -> {
-            first.addAll(lies(s, broken));
-            second.addAll(lies(s, robbed));
-        });
+        }).then(s -> lies(s, broken).size() == 2, s -> first.addAll(lies(s, broken)))
+            .then(s -> !lies(s, robbed).isEmpty(), s -> second.addAll(lies(s, robbed)));
 
         // Assert
         track.asserts(server -> {
             check(first.stream().mapToInt(ItemStack::getCount).sum() == 2 && first.stream().anyMatch(stack -> holds(stack) > 15),
-                "a broken coupler drops the bottle it had in it: " + first);
-            check(second.size() == 1 && holds(second.getFirst()) > 15, "and so does one whose stack is taken away: " + second);
+                "a broken coupler drops the bottle it had in it: " + track.at + ", " + said(first));
+            check(second.size() == 1 && holds(second.getFirst()) > 15, "and so does one whose stack is taken away: " + said(second));
         });
     }
 
@@ -633,6 +631,10 @@ public class VacuumBottleClientGameTest implements FabricClientGameTest {
 
     private static boolean one(List<ItemStack> bottles, float holds) {
         return bottles.stream().filter(stack -> Math.abs(holds(stack) - holds) < 0.1F).mapToInt(ItemStack::getCount).sum() == 1;
+    }
+
+    private static List<String> said(List<ItemStack> bottles) {
+        return bottles.stream().map(stack -> stack.getCount() + " with " + tenths(holds(stack))).toList();
     }
 
     /** What is left in the tank. */
