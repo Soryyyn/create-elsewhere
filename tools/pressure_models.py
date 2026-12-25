@@ -1,9 +1,13 @@
 """Writes the models, textures, blockstates and item models of the pressure machines and the Cloning Chamber: few boxes,
-their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force]
+their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force [sheet ...]]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
 states: lines, pumps and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
 there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
+--force void_lung decompressor draws only those sheets anew.
+
+A sheet that is "whole" has each side of its block as one picture (sides.py), and next to it an .aseprite file with all its looks,
+from which export_sheets.py writes the PNGs. The others are still packed picture by picture.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
@@ -15,6 +19,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aseprite  # noqa: E402
+import sides  # noqa: E402
 import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
 from painted import CLEAR, COPPER, CREAM, CREAM_SHADE, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
@@ -24,6 +30,7 @@ ID = 'create_elsewhere'
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources', 'assets', ID)
 PARTICLE = 'create:block/industrial_iron_block'
 FORCE = '--force' in sys.argv
+ONLY = [name for name in sys.argv[1:] if not name.startswith('-')]
 VOID = [0x0F0C18, 0x151026, 0x1B1433, 0x231747, 0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, 0x6A48C4]
 STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
@@ -40,10 +47,10 @@ SIDES = ('north', 'east', 'south', 'west')
 
 
 class Sheet:
-    """The texture sheet of a machine, and the models that wear it."""
+    """The texture sheet of a machine, and the models that wear it. On a whole one the first model is the block, the others move."""
 
-    def __init__(self, machine):
-        self.machine, self.pictures, self.models = machine, [], {}
+    def __init__(self, machine, whole=False):
+        self.machine, self.whole, self.pictures, self.models = machine, whole, [], {}
 
     def model(self, name):
         out = Model()
@@ -55,30 +62,61 @@ class Sheet:
         """Every model, the sheet, and for each twin a sheet changed by twin(picture, frame) or, given a pair, so many
         frames of it, 3 ticks each or as many as its fourth place says. models/<name>_<twin>.json are the models wearing a
         twin, for the names in its third place."""
-        self.spots, self.size, rows = pack(self.pictures)
-        save(self.machine, rows)
+        looks = {twin: [[change(as_pic(picture), frame).rows for picture in self.pictures] for frame in range(frames)]
+                 for twin, (change, frames, *_) in twins.items()}
+        worn = {name: [twin for twin, (_, _, names, *_) in twins.items() if name in names] for name in self.models}
+        pages = self.in_sides(looks, worn) if self.whole else self.packed(looks)
+        self.size = len(pages[None][0])
+        ticks = {twin: (rest or [3])[0] if frames > 1 else 0 for twin, (_, frames, _, *rest) in twins.items()}
+        save(self.machine, pages[None][0], of=self.machine)
         for name, model in self.models.items():
             self.put(name, model, f'{ID}:block/{self.machine}')
-        for twin, (change, frames, names, *ticks) in twins.items():
-            sheet = []
-            for frame in range(frames):
-                pictures = [change(as_pic(picture), frame).rows for picture in self.pictures]
-                page = [[CLEAR] * self.size for _ in range(self.size)]
-                for i, (x, y) in self.spots.items():
-                    for dy, row in enumerate(pictures[i]):
-                        page[y + dy][x:x + len(row)] = row
-                sheet += page
-            save(f'{self.machine}_{twin}', sheet, frames > 1 and (ticks or [3])[0])
+        for twin, (_, _, names, *_) in twins.items():
+            save(f'{self.machine}_{twin}', [row for page in pages[twin] for row in page], ticks[twin], of=self.machine)
             for name in names:
                 write(f'models/block/{self.machine}/{name}_{twin}.json', {
                     'parent': f'{ID}:block/{self.machine}/{name}', 'textures': {'all': f'{ID}:block/{self.machine}_{twin}'}})
+        path = os.path.join(ASSETS, 'textures', 'block', self.machine)
+        if self.whole and (forced(self.machine) or not os.path.exists(path + '.aseprite')):
+            aseprite.write(path, ticks, self.names, RIME if any(twin.startswith('frost') for twin in twins) else ())
+
+    def packed(self, looks):
+        """The pages of each look, the sheet itself being None: every picture on its own, the tallest first."""
+        spots, size, rows = pack(self.pictures)
+        for model in self.models.values():
+            for element in model.elements:
+                for face in element['faces'].values():
+                    face['at'] = spots[face['pic']]
+        pages = {None: [rows]}
+        for twin, frames in looks.items():
+            pages[twin] = []
+            for pictures in frames:
+                page = [[CLEAR] * size for _ in range(size)]
+                for i, (x, y) in spots.items():
+                    for dy, row in enumerate(pictures[i]):
+                        page[y + dy][x:x + len(row)] = row
+                pages[twin].append(page)
+        return pages
+
+    def in_sides(self, looks, worn):
+        """The same with the sides whole. Only the models that wear a look have it on its pages, the others look as ever there."""
+        frames = [(None, self.pictures)] + [(twin, pictures) for twin, pages in looks.items() for pictures in pages]
+
+        def pixels(model, picture):
+            wears = [pictures[picture] if twin in worn[model] else self.pictures[picture] for twin, pictures in frames]
+            return [list(zip(*rows)) for rows in zip(*wears)]
+        rows, self.names = sides.lay_out(self.models, pixels)
+        pages = {}
+        for i, (twin, _) in enumerate(frames):
+            pages.setdefault(twin, []).append([[pixel[i] if pixel else CLEAR for pixel in row] for row in rows])
+        return pages
 
     def put(self, name, model, texture):
         k, elements = 16 / self.size, []
         for element in model.elements:
             faces = {}
             for side, face in element['faces'].items():
-                (x, y), (w, h) = self.spots[face['pic']], face['size']
+                (x, y), (w, h) = face['at'], face['size']
                 faces[side] = {'uv': [round(v, 4) for v in (x * k, y * k, (x + w) * k, (y + h) * k)], 'texture': '#all'}
                 if face.get('turned'):
                     faces[side]['rotation'] = face['turned']
@@ -86,6 +124,7 @@ class Sheet:
                 flush = {'down': low[1] == 0, 'up': high[1] == 16, 'north': low[2] == 0, 'south': high[2] == 16, 'west': low[0] == 0, 'east': high[0] == 16}
                 if model.culled and flush[side] and 'rotation' not in element:
                     faces[side]['cullface'] = side
+            element = {key: value for key, value in element.items() if key != 'name'}
             elements.append({**element, 'from': [round(v, 3) for v in element['from']], 'to': [round(v, 3) for v in element['to']], 'faces': faces})
         write(f'models/block/{self.machine}/{name}.json', {
             'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture},
@@ -110,9 +149,14 @@ def write(path, data):
         f.write('\n')
 
 
-def save(name, rows, ticks=0):
+def forced(sheet):
+    return FORCE and (not ONLY or sheet in ONLY)
+
+
+def save(name, rows, ticks=0, of=None):
+    """of: the sheet it is a look of."""
     path = os.path.join(ASSETS, 'textures', 'block', name + '.png')
-    if os.path.exists(path) and not FORCE:
+    if os.path.exists(path) and not forced(of or name):
         print('kept', name)
         return
     png(path, rows)
@@ -254,9 +298,9 @@ def cracked(pic, _frame):
         for x, y in ((4, 1), (6, 2), (12, 2)):
             pic.put(x, y, STEEL[6])
     elif (pic.w, pic.h) == FOLDS:
-        for x, y in ((3, 2), (4, 3), (4, 4), (5, 5), (5, 6), (6, 7), (10, 13), (9, 12), (9, 11), (10, 10), (10, 9), (11, 8)):
+        for x, y in ((4, 0), (4, 1), (5, 2), (5, 3), (6, 4), (9, 8), (10, 7), (10, 6), (11, 5)):
             pic.put(x, y, 0x0E0A10)
-        for x, y in ((4, 2), (5, 4), (6, 6), (8, 12), (9, 10), (10, 8)):
+        for x, y in ((5, 1), (6, 3), (9, 7), (10, 5)):
             pic.put(x, y, LEATHER[5])
     elif (pic.w, pic.h) == (16, 16) and pic.rows[7][3:13] == dial(12).rows[5][1:11]:
         for x, y in ((11, 3), (10, 4), (9, 5), (8, 5), (7, 6), (6, 5), (5, 5), (8, 7), (9, 8), (10, 8), (11, 9), (7, 8), (6, 9)):
@@ -284,7 +328,7 @@ def hand(size):
 
 
 NEEDLES = {8: 'needle_8', 12: 'needle_12'}
-RIM, FOLDS = (16, 4), (14, 15)
+RIM, FOLDS = (16, 4), (14, 9)
 """The pictures of the lung's plates and of its bellows, seen from the side."""
 
 
@@ -312,9 +356,9 @@ GAUGES = {'vacuum_tank': (8, 0, -120), 'creative_vacuum_tank': (8, 0, 120)}
 
 
 def lung():
-    """Two plates and the bellows between them, which the vacuum sucks in: its output on top, its one gauge below. The item
-    lies, so that its gauge shows in the inventory."""
-    sheet = Sheet('void_lung')
+    """Two plates and the bellows between them, which reach half a pixel into both and which the vacuum sucks in: its output on
+    top, its one gauge below. The item lies, so that its gauge shows in the inventory."""
+    sheet = Sheet('void_lung', whole=True)
     under = Pic(*RIM, IRON, 5, round=False).edge().hoop(0, STEEL)
     over = Pic(*RIM, IRON, 5, round=False).edge().hoop(2, STEEL)
     for pic, y in ((under, 2), (over, 0)):
@@ -327,11 +371,12 @@ def lung():
     for y in range(folds.h):
         for x in range(folds.w):
             folds.tone(x, y, (2, 0, -2)[y % 3] - (x in (0, 13)) + (x in (3, 4)) * (y % 3 == 0))
-    bellows = sheet.model('bellows').square(1, 0.5, 15.5, folds)
+    bellows = sheet.model('bellows').square(1, 3.5, 12.5, folds)
     pic, low, high = hand(12)
     whole = sheet.model('item')
     whole.elements += out.elements + bellows.elements
     whole.box((low[0], low[2], low[1]), (high[0], high[2], high[1]), turn=-120, middle=(8, 0, 8), down=pic)
+    whole.elements[-1]['name'] = 'needle of the item'
     sheet.write(cracked=(cracked, 1, ['body', 'bellows']))
     path = os.path.join(ASSETS, 'models/block/void_lung/item.json')
     lying = json.load(open(path))
@@ -785,7 +830,7 @@ def engine():
 
 def decompressor():
     """Create's press turned round: a hood that comes down on the Basin two blocks below and pulls."""
-    sheet = Sheet('decompressor')
+    sheet = Sheet('decompressor', whole=True)
     body = sheet.model('body')
     body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
     body.square(1, 4, 13, Pic(14, 9, IRON, 6).hoop(0).hoop(7), None, lid(14, bolts=False, panel=0))
