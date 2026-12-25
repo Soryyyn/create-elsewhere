@@ -1,0 +1,480 @@
+package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+
+import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.logistics.box.PackageItem;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBelt.Coming;
+import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A tunnel over a belt that takes a package apart and puts it together again in another one, wherever that is. A package goes to the
+ * tunnel whose name its address matches; every other one rides through. Both ends need a full 10 VU, and the one that gets it a piece of
+ * Stabilized Matter. The other end is spoken for before the package is taken off the belt, so it waits in front as long as it can't go.
+ */
+public class ImploderBlockEntity extends SmartBlockEntity implements PressureHolder {
+    public static final float SIZE = 1;
+    /** Pressure each end draws for a package: what a lung at 1 VU holds. */
+    public static final float DRAWS = 1;
+    /** Letters of a name, as many as a Frogport's has. */
+    public static final int LONGEST = 25;
+    /** Ticks between looks for another end that can take a package. */
+    private static final int LOOKS = 10;
+    /** Ticks without a sign of the other end after which it is taken to be gone: a chunk can stay loaded and stop. */
+    private static final int SILENT = 2;
+    /** Ticks a client's clock may be off by before it is put right: a jump would show. */
+    private static final int OFF_BY = 4;
+    private static final String PRESSURE = "Pressure";
+    private final Held held = new Held();
+    private final Matter matter = new Matter();
+    private String name = "";
+    private @Nullable Act act;
+    private int tick;
+    /** The package between two belts. */
+    private ItemStack inside = ItemStack.EMPTY;
+    /** The game time at which it last got a package. */
+    private long got;
+    /** Where the package goes that it stops, whether that has to wait, and whether another end is about to send something here. */
+    private String stopped = "";
+    private boolean waits, expects;
+    /** The other end while it sends, and while it gets something. Not saved: after a load a package that is not through yet starts again. */
+    private @Nullable ImploderBlockEntity to, from;
+    private boolean blocked, changed, putDown;
+    private long ticked = Long.MIN_VALUE / 2;
+    private int shown = -1;
+
+    public ImploderBlockEntity(BlockPos pos, BlockState state) {
+        super(PressureMachines.IMPLODER_ENTITY, pos, state);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
+    }
+
+    public WorldlyContainer matter() {
+        return matter;
+    }
+
+    /** The pieces of Stabilized Matter in it. */
+    public int pieces() {
+        return matter.getItem(0).getCount();
+    }
+
+    public String name() {
+        return name;
+    }
+
+    /** What it is doing, if anything, and at which tick of it. */
+    public @Nullable Act act() {
+        return act;
+    }
+
+    public int tick(Act of) {
+        return act == of ? tick : 0;
+    }
+
+    /** The package in it that is on no belt. */
+    public ItemStack inside() {
+        return inside;
+    }
+
+    /** Whether a package can't go yet. Where it goes: {@link #stopped()}. */
+    public boolean waits() {
+        return waits;
+    }
+
+    public String stopped() {
+        return stopped;
+    }
+
+    public @Nullable ImploderBelt belt() {
+        return level == null ? null : ImploderBelt.under(level, worldPosition, getBlockState().getValue(ImploderBlock.AXIS));
+    }
+
+    /** What packages are addressed to that come out here. None: it only sends. */
+    public void setName(String to) {
+        String cut = to.strip();
+        cut = cut.substring(0, Math.min(cut.length(), LONGEST));
+        if (cut.equals(name) || !(level instanceof ServerLevel server))
+            return;
+        name = cut;
+        ImploderNames.of(server).name(here(server), name);
+        sync();
+    }
+
+    private GlobalPos here(ServerLevel level) {
+        return GlobalPos.of(level.dimension(), worldPosition);
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        if (level instanceof ServerLevel server)
+            ImploderNames.of(server).name(here(server), name);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level instanceof ServerLevel server)
+            work(server);
+        else if (act != null && (tick != act.out || inside.isEmpty()))
+            tick++;
+    }
+
+    private void work(ServerLevel server) {
+        ticked = server.getGameTime();
+        // the belt tells the clients a tick after it is handed the package: until then they still see it here
+        changed |= putDown;
+        putDown = false;
+        if (from != null && !from.sendsTo(this))
+            from = null;
+        boolean free = act == null;
+        if (act != null)
+            free = step();
+        else if (from != null || !inside.isEmpty()) {
+            ImploderBelt belt = belt();
+            if ((!inside.isEmpty() || from.tick(Act.SENDS) >= Act.GETS.falls) && (belt == null || belt.clear()))
+                begin(Act.GETS, Act.GETS.falls);
+        }
+        look(server, free);
+        if (expects != (from != null)) {
+            expects = from != null;
+            changed = true;
+        }
+        if (act != null)
+            setChanged();
+        int vu = Math.round(vu() * 10);
+        if (changed || vu != shown && ticked % 10 == 0) {
+            shown = vu;
+            sync();
+        }
+    }
+
+    private void sync() {
+        changed = false;
+        setChanged();
+        sendData();
+    }
+
+    /** Finds the package that comes next and wants to go, and another end for it, and starts once it stands in the middle. */
+    private void look(ServerLevel server, boolean free) {
+        // a package that was put back is on the belt only a tick later: forgotten now, it would ride on instead of being caught again
+        if (putDown && act == Act.SENDS)
+            return;
+        ImploderBelt belt = belt();
+        Coming next = belt == null || belt.way() == 0 ? null : belt.nearest(box -> goes(server, box));
+        String address = next == null ? "" : next.address();
+        boolean idle = act == null && from == null && inside.isEmpty(), another = !address.equals(stopped);
+        if (idle)
+            if (next == null || !reaches(Pressure.DEEPEST))
+                to = null;
+            else if (another || !joined())
+                to = free && act == null && tick == 0 || another || server.getGameTime() % LOOKS == 0 ? find(server, address) : null;
+        boolean wait = next != null && !(idle && joined());
+        blocked = next != null && next.off() > ImploderBelt.MOUTH + 0.02F;
+        if (another || wait != waits) {
+            stopped = address;
+            waits = wait;
+            changed = true;
+        }
+        if (idle && next != null && !waits && next.off() > -0.02F) {
+            belt.sync();
+            begin(Act.SENDS, Act.STARTS);
+        }
+    }
+
+    /** Whether a package goes to another tunnel. The one it is addressed to lets it ride through. */
+    private boolean goes(ServerLevel server, ItemStack box) {
+        List<GlobalPos> there = ImploderNames.of(server).called(PackageItem.getAddress(box));
+        return !there.isEmpty() && !there.contains(here(server));
+    }
+
+    /** Of all that could take it now, the one that has waited longest. It is spoken for from then on. */
+    private @Nullable ImploderBlockEntity find(ServerLevel server, String address) {
+        ImploderNames names = ImploderNames.of(server);
+        ImploderBlockEntity found = null;
+        for (GlobalPos at : names.called(address)) {
+            ServerLevel there = server.getServer().getLevel(at.dimension());
+            if (there == null) {
+                names.forget(at);
+                continue;
+            }
+            if (!there.isLoaded(at.pos()))
+                continue;
+            if (!(there.getBlockEntity(at.pos()) instanceof ImploderBlockEntity other))
+                names.forget(at);
+            else if (other != this && other.takes(server.getGameTime()) && (found == null || other.got < found.got))
+                found = other;
+        }
+        if (found != null)
+            found.from = this;
+        return found;
+    }
+
+    /** Whether it can get a package right now. */
+    private boolean takes(long now) {
+        if (act != null || from != null || to != null || blocked || !inside.isEmpty() || pieces() == 0 || !live(now) || !reaches(Pressure.DEEPEST))
+            return false;
+        ImploderBelt belt = belt();
+        return belt != null && belt.way() != 0 && !belt.stuck();
+    }
+
+    private boolean live(long now) {
+        return !isRemoved() && now - ticked <= SILENT;
+    }
+
+    private boolean sendsTo(ImploderBlockEntity other) {
+        return to == other && live(other.ticked);
+    }
+
+    /** Whether the other end still stands ready for what this one sends. */
+    private boolean joined() {
+        return to != null && to.from == this && to.live(ticked);
+    }
+
+    private void begin(Act now, int at) {
+        act = now;
+        tick = at;
+        changed = true;
+    }
+
+    /** One tick of what it does. Says whether it is done. */
+    private boolean step() {
+        if (act == Act.SENDS && tick < act.implodes && !joined() || act == Act.GETS && tick < act.opens && inside.isEmpty() && from == null)
+            return giveUp();
+        if (tick == act.out && !inside.isEmpty()) {
+            ImploderBelt belt = belt();
+            if (belt == null || !belt.put(inside))
+                return false;
+            if (act == Act.SENDS)
+                stopped = PackageItem.getAddress(inside);
+            inside = ItemStack.EMPTY;
+            putDown = true;
+        }
+        tick++;
+        if (tick > act.shut && tick <= act.implodes)
+            held.take(Math.min(DRAWS / Act.PULLS, held.total()));
+        if (act == Act.SENDS && tick == act.shut - 1) {
+            ImploderBelt belt = belt();
+            inside = belt == null ? ItemStack.EMPTY : belt.take(stopped);
+            changed = true;
+            if (inside.isEmpty())
+                return giveUp();
+        }
+        if (act == Act.SENDS && tick == act.implodes)
+            handOver();
+        if (tick == act.shut) {
+            sound(SoundEvents.ANVIL_LAND, 0.25F, 0.55F);
+            sound(ElsewhereSounds.VOID_LUNG_HISS, 0.4F, 0.6F);
+        } else if (tick == act.knock1 || tick == act.knock2)
+            sound(ElsewhereSounds.CONTRAPTION_CREAK, 0.35F, tick == act.knock1 ? 0.8F : 0.65F);
+        else if (tick == act.implodes)
+            sound(ElsewhereSounds.VOID_LUNG_IMPLODE, 0.45F, act == Act.SENDS ? 1.15F : 0.9F);
+        else if (tick == act.opens)
+            opens();
+        if (tick < act.ends)
+            return false;
+        return done();
+    }
+
+    private void handOver() {
+        to.inside = inside;
+        to.matter.removeItem(0, 1);
+        to.got = ticked;
+        to.from = null;
+        to.sync();
+        inside = ItemStack.EMPTY;
+        to = null;
+        changed = true;
+    }
+
+    /** The other end is gone, or the package is: its doors open again, and what it holds goes back on the belt. */
+    private boolean giveUp() {
+        to = null;
+        if (tick < act.falls)
+            return done();
+        tick = act.opens;
+        changed = true;
+        opens();
+        return false;
+    }
+
+    private boolean done() {
+        act = null;
+        tick = 0;
+        changed = true;
+        return true;
+    }
+
+    private void opens() {
+        AllSoundEvents.STEAM.play(level, null, worldPosition, 0.7F, 0.55F);
+        sound(SoundEvents.PISTON_EXTEND, 0.3F, 0.6F);
+    }
+
+    private void sound(SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    /** Whether something on the belt has to stop: in front of the doors, or else in the middle between them. */
+    boolean stops(ItemStack stack, boolean inFront) {
+        boolean sent = !stopped.isEmpty() && PackageItem.isPackage(stack) && stopped.equals(PackageItem.getAddress(stack));
+        return inFront ? sent && waits || expects || !inside.isEmpty() || act != null && tick < act.lets : sent;
+    }
+
+    /** Puts in as many pieces as fit and says how many that were. */
+    int load(ItemStack stack) {
+        return stack.getCount() - matter.addItem(stack.copy()).getCount();
+    }
+
+    /** Takes all pieces out, but not while one of them is spoken for. */
+    ItemStack unload() {
+        return act == null && !expects ? matter.removeItemNoUpdate(0) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        if (!(level instanceof ServerLevel server))
+            return;
+        ImploderNames.of(server).forget(here(server));
+        Containers.dropContents(level, worldPosition, matter);
+        Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), inside);
+        inside = ItemStack.EMPTY;
+    }
+
+    @Override
+    public Held held() {
+        return held;
+    }
+
+    @Override
+    public float size() {
+        return SIZE;
+    }
+
+    @Override
+    public boolean opensAt(Direction side) {
+        return side == Direction.UP;
+    }
+
+    /** Its walls reach down round the belt. */
+    @Override
+    protected AABB createRenderBoundingBox() {
+        return new AABB(worldPosition).expandTowards(0, -1, 0);
+    }
+
+    @Override
+    protected void write(ValueOutput view, boolean clientPacket) {
+        super.write(view, clientPacket);
+        held.write(view, PRESSURE);
+        view.putString("Name", name);
+        view.storeNullable("Act", Act.CODEC, act);
+        view.putInt("Tick", tick);
+        view.store("Inside", ItemStack.OPTIONAL_CODEC, inside);
+        view.store("Matter", ItemStack.OPTIONAL_CODEC, matter.getItem(0));
+        view.putLong("Got", got);
+        if (!clientPacket)
+            return;
+        view.putString("Stopped", stopped);
+        view.putBoolean("Waits", waits);
+        view.putBoolean("Expects", expects);
+    }
+
+    @Override
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        held.read(view, PRESSURE, Held.BOTTOM);
+        name = view.getStringOr("Name", "");
+        Act before = act;
+        act = view.read("Act", Act.CODEC).orElse(null);
+        int now = view.getIntOr("Tick", 0);
+        if (!clientPacket || act != before || Math.abs(now - tick) > OFF_BY)
+            tick = now;
+        inside = view.read("Inside", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        matter.getItems().set(0, view.read("Matter", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        got = view.getLongOr("Got", 0);
+        stopped = view.getStringOr("Stopped", "");
+        waits = view.getBooleanOr("Waits", false);
+        expects = view.getBooleanOr("Expects", false);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+    }
+
+    @Override
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        Held.discard(output, PRESSURE);
+    }
+
+    /** The Stabilized Matter in it. Belts, chutes and arms put it in, only a hand takes it out. */
+    private class Matter extends SimpleContainer implements WorldlyContainer {
+        private static final int[] SLOTS = {0};
+
+        Matter() {
+            super(1);
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return stack.is(ElsewhereItems.STABILIZED_MATTER);
+        }
+
+        @Override
+        public int[] getSlotsForFace(Direction side) {
+            return SLOTS;
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+            return canPlaceItem(slot, stack);
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+            return false;
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            changed = true;
+            ImploderBlockEntity.this.setChanged();
+        }
+    }
+}

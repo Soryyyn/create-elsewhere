@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_elsewhere:imploder",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "create_elsewhere:stored_pressure",
+              "create_elsewhere:pressure_from"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_elsewhere:blocks/imploder"
+}

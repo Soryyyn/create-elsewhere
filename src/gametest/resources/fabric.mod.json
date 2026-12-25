@@ -23,6 +23,7 @@
       "io.github.soryyyn.elsewhere.gametest.VacuumTankClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumRegulatorClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.IntakeClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.ImploderClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DisplayLinksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.HullCasingClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidResistanceClientGameTest",
