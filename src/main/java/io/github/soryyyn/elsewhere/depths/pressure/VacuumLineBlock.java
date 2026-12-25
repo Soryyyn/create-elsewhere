@@ -133,7 +133,9 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        Frost.drift(state, level, pos, random);
+        // A long run of them would snow like a cloud
+        if (random.nextInt(3) == 0)
+            Frost.drift(state, level, pos, random);
     }
 
     @Override
