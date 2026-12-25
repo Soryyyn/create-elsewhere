@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.24.0 - 2026-12-26
+
+**Send packages through the void, and carry vacuum in canisters**
+
+- The **Voidport** is a tunnel over a belt that sends packages to another Voidport, however far away, even in another dimension.
+  - Right-click it to give it a name. A package with that name as its address comes out there. All other packages ride through.
+  - Both ends need a full 10 VU from a Vacuum Line on the roof, and a package costs each end 1 VU. The end that gets it also uses up one Stabilized Matter.
+  - When something is missing, the package waits in front and nothing is lost. Voidports never load chunks, so both ends have to be loaded.
+  - You craft it from an Andesite Tunnel, a Vacuum Line, 2 Iron Sheets, 2 Hadalite Shards and 1 Stabilized Matter.
+- The **Vacuum Canister** carries 40 VU, as much as 4 lungs. Click a tank or a machine with it to empty it there. An empty one fills from a tank, and sneaking fills any. You can also set it down under a Vacuum Line.
+- The **Canister Pump** fills canisters. It needs a Vacuum Pump in the line at its back or on top. Its hood drops on the canister, and the leather shrinks as it fills. A canister takes 4 minutes at 64 RPM and 1 minute at 256.
+- The **Canister Rack** empties canisters into your machines. Racks that touch are one tank, and one Vacuum Line on top or below is enough for all of them. The canisters run empty one after another.
+- Mechanical Arms, funnels and belts load and unload the Canister Pump and the rack. They take a canister from the pump once it is done, and from the rack once it is empty.
+- **Intakes** that touch share their outputs. What any of them sucks in goes to the nearest belt or inventory with room behind one of them.
+- A new **Vacuum Regulator** turns its back to where the vacuum comes from. Before, it could sit the wrong way round and let nothing through. It also lets off less steam.
+- Small snowflakes fall off frosted machines and lines.
+- Vacuum Tanks that hold vacuum no longer stack.
+- The Potions of Void Resistance are now in the mod's creative tab.
+- There are Ponder scenes for the Voidport, and one for the canister, the Canister Pump and the rack.
+- Recipes may still change, and most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.23.0 - 2026-12-24
 
 **A casing for the machines, and a potion against the void**
