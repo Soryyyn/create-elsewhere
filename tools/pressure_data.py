@@ -100,6 +100,9 @@ LANG = {
     'subtitles.block.intake.click': 'Intake opens',
     'subtitles.block.intake.slam': 'Intake slams shut',
     'subtitles.block.intake.swallow': 'Intake swallows',
+    'subtitles.block.voidport.shut': 'Voidport slams shut',
+    'subtitles.block.voidport.thump': 'Voidport thumps',
+    'subtitles.block.voidport.open': 'Voidport opens',
 }
 
 

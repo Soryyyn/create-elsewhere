@@ -383,5 +383,8 @@
   "create_elsewhere.goggles.voidport.no_belt": "Needs a level belt below it",
   "create_elsewhere.goggles.voidport.no_pressure": "Needs 10 VU",
   "create_elsewhere.goggles.voidport.waits": "Waits for %s",
-  "create_elsewhere.goggles.voidport.no_matter": "Needs Stabilized Matter to get packages"
+  "create_elsewhere.goggles.voidport.no_matter": "Needs Stabilized Matter to get packages",
+  "create_elsewhere.subtitles.block.voidport.shut": "Voidport slams shut",
+  "create_elsewhere.subtitles.block.voidport.thump": "Voidport thumps",
+  "create_elsewhere.subtitles.block.voidport.open": "Voidport opens"
 }

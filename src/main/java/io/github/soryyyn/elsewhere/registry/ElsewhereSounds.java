@@ -50,6 +50,11 @@ public final class ElsewhereSounds {
     public static final SoundEvent INTAKE_CLICK = register("block.intake.click");
     public static final SoundEvent INTAKE_SLAM = register("block.intake.slam");
     public static final SoundEvent INTAKE_SWALLOW = register("block.intake.swallow");
+    /** A Voidport: its doors as they shut, the hiss with that, what is between them as it goes or comes, and the doors as they open. */
+    public static final SoundEvent VOIDPORT_SHUT = register("block.voidport.shut");
+    public static final SoundEvent VOIDPORT_HISS = register("block.voidport.hiss");
+    public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
+    public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
 
     static {
         for (Depth depth : Depth.values())
