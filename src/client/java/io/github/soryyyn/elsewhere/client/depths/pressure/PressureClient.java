@@ -5,11 +5,11 @@ import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.zurrtum.create.client.content.redstone.displayLink.source.SingleLineDisplaySourceRender;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
-import io.github.soryyyn.elsewhere.client.depths.pressure.keg.KegFill;
-import io.github.soryyyn.elsewhere.client.depths.pressure.keg.KegGoggles;
-import io.github.soryyyn.elsewhere.client.depths.pressure.keg.VoidpressHood;
-import io.github.soryyyn.elsewhere.client.depths.pressure.keg.VoidpressGoggles;
-import io.github.soryyyn.elsewhere.client.depths.pressure.keg.VoidpressRenderer;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterFill;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterGoggles;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpGoggles;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpHood;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpRenderer;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator, the Void Keg and the Voidpress. */
+/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator, the Vacuum Canister and the Canister Pump. */
 public final class PressureClient {
     private PressureClient() {
     }
@@ -53,12 +53,12 @@ public final class PressureClient {
         ElsewhereDisplaySources.DEPTH.attachRender = new SingleLineDisplaySourceRender();
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_LINE_ENTITY, LineGoggles::new);
         BlockEntityRendererRegistry.register(PressureBlocks.VACUUM_LINE_ENTITY, context -> new VacuumLineRenderer());
-        BlockEntityBehaviour.addClient(PressureBlocks.VOID_KEG_ENTITY, KegGoggles::new);
-        RangeSelectItemModelProperties.ID_MAPPER.put(KegFill.ID, KegFill.MAP_CODEC);
-        BlockEntityBehaviour.addClient(PressureBlocks.VOIDPRESS_ENTITY, VoidpressGoggles::new);
-        BlockEntityBehaviour.addClient(PressureBlocks.VOIDPRESS_ENTITY, VoidpressHood::new);
-        VoidpressRenderer.init();
-        BlockEntityRendererRegistry.register(PressureBlocks.VOIDPRESS_ENTITY, context -> new VoidpressRenderer());
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_CANISTER_ENTITY, CanisterGoggles::new);
+        RangeSelectItemModelProperties.ID_MAPPER.put(CanisterFill.ID, CanisterFill.MAP_CODEC);
+        BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_PUMP_ENTITY, CanisterPumpGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_PUMP_ENTITY, CanisterPumpHood::new);
+        CanisterPumpRenderer.init();
+        BlockEntityRendererRegistry.register(PressureBlocks.CANISTER_PUMP_ENTITY, context -> new CanisterPumpRenderer());
         FootValveRenderer.init();
         BlockEntityBehaviour.addClient(PressureBlocks.FOOT_VALVE_ENTITY, FootValveGoggles::new);
         BlockEntityRendererRegistry.register(PressureBlocks.FOOT_VALVE_ENTITY, context -> new FootValveRenderer());

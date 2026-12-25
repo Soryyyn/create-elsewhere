@@ -86,7 +86,7 @@ SOUNDS = {'entity.comet.strike': 'Comet strikes', 'entity.comet.burst': 'Comet b
           'weather.pressure_wind.nears': 'Pressure drops', 'weather.black_frost.nears': 'Ice cracks far off', 'weather.pressure_wind.breath': 'Wind draws in',
           'weather.pressure_wind.gust': 'Gust blows'}
 # the void's own blocks hold by themselves, and its machines have to
-WITHSTANDS = ('void_dome', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_tank', 'creative_vacuum_tank', 'void_keg', 'voidpress', 'foot_valve',
+WITHSTANDS = ('void_dome', 'void_lung', 'atmospheric_engine', 'vacuum_line', 'vacuum_pump', 'vacuum_tank', 'creative_vacuum_tank', 'vacuum_canister', 'canister_pump', 'foot_valve',
               'vacuum_regulator', 'intake')
 
 

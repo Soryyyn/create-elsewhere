@@ -5,8 +5,8 @@
   "client": [
     "AbstractPulleyRendererCableMixin",
     "AllHandleBrokenBlockMixin",
-    "ArmRendererKegMixin",
-    "ItemFrameRendererKegMixin",
+    "ArmRendererCanisterMixin",
+    "ItemFrameRendererCanisterMixin",
     "GoggleOverlayPaletteWordsMixin",
     "KineticTooltipBehaviourCableMixin",
     "PonderTextPaletteWordsMixin",

@@ -1,0 +1,61 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "create_elsewhere:canister_fill",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "create_elsewhere:block/vacuum_canister/canister_0"
+    },
+    "entries": [
+      {
+        "threshold": 0.0714,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_1"
+        }
+      },
+      {
+        "threshold": 0.2143,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_2"
+        }
+      },
+      {
+        "threshold": 0.3571,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_3"
+        }
+      },
+      {
+        "threshold": 0.5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_4"
+        }
+      },
+      {
+        "threshold": 0.6429,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_5"
+        }
+      },
+      {
+        "threshold": 0.7857,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_6"
+        }
+      },
+      {
+        "threshold": 0.9286,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/vacuum_canister/canister_7"
+        }
+      }
+    ]
+  }
+}

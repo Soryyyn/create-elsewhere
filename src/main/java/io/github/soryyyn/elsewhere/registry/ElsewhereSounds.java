@@ -55,12 +55,12 @@ public final class ElsewhereSounds {
     public static final SoundEvent VOIDPORT_HISS = register("block.voidport.hiss");
     public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
     public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
-    /** A Void Keg filled and emptied by hand, and a Voidpress that grips one, its strokes, and as it lets go. */
-    public static final SoundEvent VOID_KEG_FILL = register("block.void_keg.fill");
-    public static final SoundEvent VOID_KEG_EMPTY = register("block.void_keg.empty");
-    public static final SoundEvent VOIDPRESS_GRIP = register("block.voidpress.grip");
-    public static final SoundEvent VOIDPRESS_STROKE = register("block.voidpress.stroke");
-    public static final SoundEvent VOIDPRESS_RELEASE = register("block.voidpress.release");
+    /** A Vacuum Canister filled and emptied by hand, and a Canister Pump that grips one, its strokes, and as it lets go. */
+    public static final SoundEvent VACUUM_CANISTER_FILL = register("block.vacuum_canister.fill");
+    public static final SoundEvent VACUUM_CANISTER_EMPTY = register("block.vacuum_canister.empty");
+    public static final SoundEvent CANISTER_PUMP_GRIP = register("block.canister_pump.grip");
+    public static final SoundEvent CANISTER_PUMP_STROKE = register("block.canister_pump.stroke");
+    public static final SoundEvent CANISTER_PUMP_RELEASE = register("block.canister_pump.release");
 
     static {
         for (Depth depth : Depth.values())

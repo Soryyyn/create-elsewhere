@@ -599,8 +599,8 @@
       }
     ]
   },
-  "block.void_keg.fill": {
-    "subtitle": "create_elsewhere.subtitles.block.void_keg.fill",
+  "block.vacuum_canister.fill": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_canister.fill",
     "sounds": [
       {
         "name": "minecraft:item.bottle.fill",
@@ -608,8 +608,8 @@
       }
     ]
   },
-  "block.void_keg.empty": {
-    "subtitle": "create_elsewhere.subtitles.block.void_keg.empty",
+  "block.vacuum_canister.empty": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_canister.empty",
     "sounds": [
       {
         "name": "minecraft:block.fire.extinguish",
@@ -617,8 +617,8 @@
       }
     ]
   },
-  "block.voidpress.grip": {
-    "subtitle": "create_elsewhere.subtitles.block.voidpress.grip",
+  "block.canister_pump.grip": {
+    "subtitle": "create_elsewhere.subtitles.block.canister_pump.grip",
     "sounds": [
       {
         "name": "minecraft:block.iron_trapdoor.close",
@@ -626,8 +626,8 @@
       }
     ]
   },
-  "block.voidpress.stroke": {
-    "subtitle": "create_elsewhere.subtitles.block.voidpress.stroke",
+  "block.canister_pump.stroke": {
+    "subtitle": "create_elsewhere.subtitles.block.canister_pump.stroke",
     "sounds": [
       {
         "name": "minecraft:item.armor.equip_leather",
@@ -635,8 +635,8 @@
       }
     ]
   },
-  "block.voidpress.release": {
-    "subtitle": "create_elsewhere.subtitles.block.voidpress.release",
+  "block.canister_pump.release": {
+    "subtitle": "create_elsewhere.subtitles.block.canister_pump.release",
     "sounds": [
       {
         "name": "minecraft:block.fire.extinguish",

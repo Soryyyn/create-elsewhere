@@ -5,7 +5,7 @@ import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidKegItem;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -90,7 +90,7 @@ public class CrystallizationChamberBlock extends Block implements IBE<Crystalliz
             return InteractionResult.SUCCESS;
         }
         if (Seed.of(stack) == null)
-            return stack.getItem() instanceof VoidKegItem ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            return stack.getItem() instanceof VacuumCanisterItem ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
         if (!chamber.add(player.hasInfiniteMaterials() ? stack.copy() : stack))

@@ -7,7 +7,7 @@ there is kept (it may have been repainted) unless --force. Changing a box or a p
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the Voidpress's arm, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the Canister Pump's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -811,7 +811,7 @@ def decompressor():
 
 
 FULL = 7
-"""How many marks the level of a Void Keg has above empty, as VoidKegBlock has it."""
+"""How many marks the level of a Vacuum Canister has above empty, as VacuumCanisterBlock has it."""
 ORANGE = [0x3E1620, 0x63231F, 0x8C3820, 0xB65024, 0xD66C2C, 0xEB8C3E, 0xF7AE5C, 0xFFD18C]
 MIDDLE[id(ORANGE)] = 4
 BLACK = 0x0B0A10
@@ -826,7 +826,7 @@ def rim(w):
 
 
 def level(full):
-    """The front of a keg: its lacquer, and a strip of steel with the level behind it."""
+    """The front of a canister: its lacquer, and a strip of steel with the level behind it."""
     out = Pic(10, 9, ORANGE, 4, seed=4)
     for x in range(10):
         out.tone(x, 0, 2 + out.bend(x, 10)).tone(x, 8, -2 + out.bend(x, 10))
@@ -843,9 +843,9 @@ def level(full):
     return out
 
 
-def keg():
+def canister():
     """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only."""
-    sheet = Sheet('void_keg')
+    sheet = Sheet('vacuum_canister')
     edge = Pic(10, 9, ORANGE, 3, seed=9)
     for x in range(10):
         edge.tone(x, 0, 2 + edge.bend(x, 10)).tone(x, 8, -2 + edge.bend(x, 10))
@@ -861,7 +861,7 @@ def keg():
         post.tone(0, y, 2).tone(1, y, -1)
     rail, over = trim(10, 2, STEEL), Pic(10, 10, STEEL, 5, round=False).edge(STEEL, 2, -1)
     for full in range(FULL + 1):
-        model = sheet.model(f'keg_{full}')
+        model = sheet.model(f'canister_{full}')
         # Belts and Depots draw items at half size, around a point 2 pixels above themselves: so it is 0.6 of its size there and stands on them.
         model.display = {'fixed': {'translation': [0, 5.6, 0], 'scale': [1.2, 1.2, 1.2]}}
         model.box((1, 0, 1), (15, 11.5, 15), side, top, base, north=whole(level(full)))
@@ -874,24 +874,24 @@ def keg():
         model.box((3, 14, 5), (5, 16, 11), rail.copy(2, 0, 6, 2), over.copy(0, 2, 2, 6), rail.copy(0, 0, 2, 2))
         model.box((11, 14, 5), (13, 16, 11), rail.copy(2, 0, 6, 2), over.copy(8, 2, 2, 6), rail.copy(0, 0, 2, 2))
     sheet.write()
-    variants('void_keg', {f'facing={side},fill={full}': (f'keg_{full}', {'y': 90 * i} if i else {})
+    variants('vacuum_canister', {f'facing={side},fill={full}': (f'canister_{full}', {'y': 90 * i} if i else {})
                           for i, side in enumerate(SIDES) for full in range(FULL + 1)})
 
     def shown(full):
-        return {'type': 'minecraft:model', 'model': f'{ID}:block/void_keg/keg_{full}'}
-    write('items/void_keg.json', {'model': {
-        'type': 'minecraft:range_dispatch', 'property': f'{ID}:keg_fill', 'fallback': shown(0), 'entries': [
+        return {'type': 'minecraft:model', 'model': f'{ID}:block/vacuum_canister/canister_{full}'}
+    write('items/vacuum_canister.json', {'model': {
+        'type': 'minecraft:range_dispatch', 'property': f'{ID}:canister_fill', 'fallback': shown(0), 'entries': [
             {'threshold': round((full - 0.5) / FULL, 4), 'model': shown(full)} for full in range(1, FULL + 1)]}})
 
 
 HOOD_RESTS, LEATHER_ENDS = 22, 29
-"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as VoidpressRenderer has them."""
+"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as CanisterPumpRenderer has them."""
 
 
-def voidpress():
-    """An open iron press two blocks tall: a steel seat for a keg, a ribbed back, and a hollow head that a steel hood on a leather hose
+def canister_pump():
+    """An open iron frame two blocks tall: a steel seat for a canister, a ribbed back, and a hollow head that a steel hood on a leather hose
     drops out of. Lines join its back and the top of its head."""
-    sheet = Sheet('voidpress')
+    sheet = Sheet('canister_pump')
     front = Pic(16, 23, IRON, 4, round=False, seed=11)
     for y in range(23):
         front.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(2, y, -3).tone(13, y, 2).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
@@ -962,8 +962,8 @@ def voidpress():
         'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]},
         'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]}}
     sheet.write()
-    variants('voidpress', {f'facing={side},half={half}': (half, {'y': 90 * i} if i else {}) for i, side in enumerate(SIDES) for half in ('lower', 'upper')})
-    item('voidpress', 'voidpress/item')
+    variants('canister_pump', {f'facing={side},half={half}': (half, {'y': 90 * i} if i else {}) for i, side in enumerate(SIDES) for half in ('lower', 'upper')})
+    item('canister_pump', 'canister_pump/item')
 
 
 def upside_down(pic):
@@ -1204,5 +1204,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, keg, voidpress, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, canister, canister_pump, regulator, intake):
         make()

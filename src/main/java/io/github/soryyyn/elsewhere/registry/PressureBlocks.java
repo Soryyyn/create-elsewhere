@@ -25,13 +25,13 @@ import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidKegBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidKegBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidKegItem;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidpressArmPoint;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidpressBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidpressBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidpressHeadBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpArmPoint;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpHeadBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -69,10 +69,10 @@ public final class PressureBlocks {
     public static final CreativeVacuumTankBlock CREATIVE_VACUUM_TANK = block("creative_vacuum_tank", CreativeVacuumTankBlock::new,
         metal().noOcclusion(), item -> item.rarity(Rarity.EPIC));
     /** An empty hand picks it up, so no tool is needed to get it back. */
-    public static final VoidKegBlock VOID_KEG = block("void_keg", VoidKegBlock::new,
+    public static final VacuumCanisterBlock VACUUM_CANISTER = block("vacuum_canister", VacuumCanisterBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.NETHERITE_BLOCK).strength(1.5F, 6).noOcclusion(),
-        item -> item.stacksTo(16), VoidKegItem::new);
-    public static final VoidpressBlock VOIDPRESS = block("voidpress", VoidpressBlock::new, metal().noOcclusion());
+        item -> item.stacksTo(16), VacuumCanisterItem::new);
+    public static final CanisterPumpBlock CANISTER_PUMP = block("canister_pump", CanisterPumpBlock::new, metal().noOcclusion());
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
 
@@ -90,12 +90,12 @@ public final class PressureBlocks {
         entity("vacuum_tank", VacuumTankBlockEntity::new, VACUUM_TANK);
     public static final BlockEntityType<CreativeVacuumTankBlockEntity> CREATIVE_VACUUM_TANK_ENTITY =
         entity("creative_vacuum_tank", CreativeVacuumTankBlockEntity::new, CREATIVE_VACUUM_TANK);
-    public static final BlockEntityType<VoidKegBlockEntity> VOID_KEG_ENTITY =
-        entity("void_keg", VoidKegBlockEntity::new, VOID_KEG);
-    public static final BlockEntityType<VoidpressBlockEntity> VOIDPRESS_ENTITY =
-        entity("voidpress", VoidpressBlockEntity::new, VOIDPRESS);
-    public static final BlockEntityType<VoidpressHeadBlockEntity> VOIDPRESS_HEAD_ENTITY =
-        entity("voidpress_head", VoidpressHeadBlockEntity::new, VOIDPRESS);
+    public static final BlockEntityType<VacuumCanisterBlockEntity> VACUUM_CANISTER_ENTITY =
+        entity("vacuum_canister", VacuumCanisterBlockEntity::new, VACUUM_CANISTER);
+    public static final BlockEntityType<CanisterPumpBlockEntity> CANISTER_PUMP_ENTITY =
+        entity("canister_pump", CanisterPumpBlockEntity::new, CANISTER_PUMP);
+    public static final BlockEntityType<CanisterPumpHeadBlockEntity> CANISTER_PUMP_HEAD_ENTITY =
+        entity("canister_pump_head", CanisterPumpHeadBlockEntity::new, CANISTER_PUMP);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
@@ -107,10 +107,10 @@ public final class PressureBlocks {
         BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof VacuumTankBlock
             ? CheckResult.of(ConnectivityHandler.isConnected(level, pos, pos.relative(side))) : CheckResult.PASS);
         // Create checks the neighbours of all but brittle blocks as it puts them down, and a half would see air where the other one goes
-        BlockMovementChecks.registerBrittleCheck(state -> state.getBlock() instanceof VoidpressBlock ? CheckResult.SUCCESS : CheckResult.PASS);
-        BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof VoidpressBlock
-            ? CheckResult.of(VoidpressBlock.isAttached(state, side)) : CheckResult.PASS);
-        Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("voidpress"), new VoidpressArmPoint.Type());
+        BlockMovementChecks.registerBrittleCheck(state -> state.getBlock() instanceof CanisterPumpBlock ? CheckResult.SUCCESS : CheckResult.PASS);
+        BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof CanisterPumpBlock
+            ? CheckResult.of(CanisterPumpBlock.isAttached(state, side)) : CheckResult.PASS);
+        Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("canister_pump"), new CanisterPumpArmPoint.Type());
         BlockStressValues.CAPACITIES.register(ATMOSPHERIC_ENGINE, () -> AtmosphericEngineBlockEntity.STRESS * Pressure.DEEPEST);
         BlockStressValues.setGeneratorSpeed(ATMOSPHERIC_ENGINE, AtmosphericEngineBlockEntity.SPEED, true);
         BlockStressValues.IMPACTS.register(VACUUM_PUMP, () -> 4);

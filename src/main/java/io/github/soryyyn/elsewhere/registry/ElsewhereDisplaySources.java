@@ -16,7 +16,7 @@ public final class ElsewhereDisplaySources {
     public static final DepthDisplaySource DEPTH = Registry.register(CreateRegistries.DISPLAY_SOURCE, CreateElsewhere.asResource("depth"), new DepthDisplaySource());
     /** Every block whose goggles show a VU, and the pump. */
     public static final List<Block> PULLING = List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP, PressureBlocks.VACUUM_TANK,
-        PressureBlocks.CREATIVE_VACUUM_TANK, PressureBlocks.VOID_KEG, PressureBlocks.VOIDPRESS, PressureBlocks.VACUUM_REGULATOR,
+        PressureBlocks.CREATIVE_VACUUM_TANK, PressureBlocks.VACUUM_CANISTER, PressureBlocks.CANISTER_PUMP, PressureBlocks.VACUUM_REGULATOR,
         PressureBlocks.VOID_LUNG, PressureBlocks.FOOT_VALVE,
         PressureMachines.CONDENSER, PressureMachines.CRYSTALLIZATION_CHAMBER, PressureMachines.DECOMPRESSOR, PressureMachines.INTAKE,
         PressureMachines.VOIDPORT);
