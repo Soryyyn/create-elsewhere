@@ -23,6 +23,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
+import io.github.soryyyn.elsewhere.unstablematter.Destabilizing;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -56,6 +57,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereSounds.register();
         ElsewhereTriggers.register();
         ElsewhereRecipes.register();
+        Destabilizing.register();
         Depths.register();
         VoidResistance.register();
         AbyssalGlue.register();

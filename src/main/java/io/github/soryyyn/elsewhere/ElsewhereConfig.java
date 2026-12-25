@@ -1,11 +1,18 @@
 package io.github.soryyyn.elsewhere;
 
 /**
- * Numbers of the Cloning Chamber, the rig and the Potion of Void Resistance. Fixed for now; meant to become a server config.
+ * Numbers of the Cloning Chamber, Bulk Destabilizing, the rig and the Potion of Void Resistance. Fixed for now; meant to become a server config.
  */
 public final class ElsewhereConfig {
     /** How long a Cloning Chamber grows a batch of copies, before it bubbles. */
     public static final int CHAMBER_BATCH_TICKS = 200;
+
+    /** How long an item that Bulk Destabilizing changed falls upward, and how hard, next to falling down. */
+    public static final int DESTABILIZED_RISE_TICKS = 60;
+    public static final double DESTABILIZED_LIFT = 0.25;
+
+    /** How long a silverfish is in the stream until it is an endermite. */
+    public static final int SILVERFISH_CHANGE_TICKS = 100;
 
     /** So many pieces of vacuum line hold in the void without a cable. */
     public static final int LINE_HOLDS = 16;

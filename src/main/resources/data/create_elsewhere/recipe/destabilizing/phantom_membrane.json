@@ -1,0 +1,9 @@
+{
+  "type": "create_elsewhere:destabilizing",
+  "ingredient": "minecraft:feather",
+  "results": [
+    {
+      "id": "minecraft:phantom_membrane"
+    }
+  ]
+}

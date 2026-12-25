@@ -9,6 +9,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Abyssal Glue     | Super Glue with Unstable Matter in it: what it glues holds against the pressure of the void.                                                                                                     |
 | Black Frost      | A weather of the End: mobs frozen in ice, ground as slippery as ice, and only warmth helps.                                                                                   |
 | Bucket of Unstable Matter  | A bucket full of Unstable Matter. Pour it out to place it.                                                                                                                                       |
+| Bulk Destabilizing | What an Encased Fan does through Unstable Matter: items turn into their End version, and fall upward for a while if they lie loose. |
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
 | Stabilized Matter | What half the copies grown in a Cloning Chamber leave when they die. A mixer turns it back into Unstable Matter.                                                             |
 | Comet Shower     | A weather of the End: blocks of crystal fall from the sky, and now and then one is meant for a player.                                                                                      |

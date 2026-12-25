@@ -38,12 +38,14 @@ public class JeiClientGameTest implements FabricClientGameTest {
                     return problem == null ? null : clone.type().toShortString() + ": " + problem;
                 }).filter(java.util.Objects::nonNull).toList().toString());
             check(failures, undrawn.equals("[]"), "every mob's copy can be drawn: " + undrawn);
-            for (String category : List.of("cloning", "decompressing")) {
+            for (String category : List.of("cloning", "decompressing", "destabilizing")) {
                 boolean shown = context.computeOnClient(mc -> ElsewhereJeiPlugin.show(category));
                 check(failures, shown, "JEI opens " + category);
                 context.waitTicks(20);
                 context.takeScreenshot("jei_" + category);
             }
+            long destabilizing = context.computeOnClient(mc -> ElsewhereJeiPlugin.pages("destabilizing"));
+            check(failures, destabilizing == 8, "a page for each of the 8 things a fan makes through Unstable Matter: " + destabilizing);
             long mixing = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMixing(ElsewhereItems.STABILIZED_MATTER));
             check(failures, mixing == 1, "one mixing recipe takes Stabilized Matter: " + mixing);
             context.waitTicks(20);

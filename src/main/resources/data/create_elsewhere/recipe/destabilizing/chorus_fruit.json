@@ -1,0 +1,9 @@
+{
+  "type": "create_elsewhere:destabilizing",
+  "ingredient": "minecraft:apple",
+  "results": [
+    {
+      "id": "minecraft:chorus_fruit"
+    }
+  ]
+}
