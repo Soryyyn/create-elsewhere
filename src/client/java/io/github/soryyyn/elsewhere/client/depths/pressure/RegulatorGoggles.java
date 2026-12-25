@@ -24,7 +24,7 @@ public class RegulatorGoggles extends TooltipBehaviour<VacuumRegulatorBlockEntit
         new LangBuilder(CreateElsewhere.ID).add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
         new LangBuilder(CreateElsewhere.ID).translate("goggles.pressure", PressureHolder.shown(blockEntity.goesOut())).forGoggles(tooltip, 1);
         float wanted = blockEntity.set() - SAME;
-        if (blockEntity.comesIn() < wanted && blockEntity.goesOut() < wanted)
+        if (blockEntity.comesIn() < wanted && (blockEntity.goesOut() < wanted || blockEntity.comesIn() < SAME))
             new LangBuilder(CreateElsewhere.ID).translate("goggles.vacuum_regulator.weak", PressureHolder.shown(blockEntity.comesIn()))
                 .style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
         return true;

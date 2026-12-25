@@ -59,8 +59,15 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return vessels;
     }
 
-    /** How hard what it joins pulls, in VU, as if it were one vessel. */
+    /** Whether anything on it holds vacuum, if only a regulator that is pumped into. */
+    public boolean holds(Level level) {
+        return !holders.isEmpty() || pumps.stream().anyMatch(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity);
+    }
+
+    /** How hard what it joins pulls, in VU, as if it were one vessel. With no holder on it that is what a pump makes at a regulator's back. */
     public float vu(Level level) {
+        if (holders.isEmpty())
+            return (float) pumps.stream().mapToDouble(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity next ? next.comesIn() : 0).max().orElse(0);
         float pressure = 0, size = 0;
         Set<PressureHolder> counted = new HashSet<>();
         for (BlockPos place : holders)

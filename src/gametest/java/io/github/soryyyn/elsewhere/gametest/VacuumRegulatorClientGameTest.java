@@ -3,8 +3,10 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsScreen;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.RegulatorGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
@@ -13,6 +15,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -25,29 +28,37 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
  * A regulator holds what its front reaches at the VU it is set to, on a line with nothing on it and on one with a tank: it lets the
  * tank at its back pull, never harder than that pulls itself, and lets air in when it is set weaker. It keeps to that while the
  * tank at its back runs empty. A pump may pump straight into it, and an engine sit right on it. The player sets it with Create's value
- * box.
+ * box. However they stood when they placed it, it turns its back to where the vacuum comes from, until a wrench turns it.
  */
 public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Above the void, where a lung does not fill by itself. */
     private static final BlockPos BARE = new BlockPos(3600, 10, 0), TANK = BARE.south(5), WEAK = BARE.south(10), FALLS = BARE.south(15),
         PUMPED = BARE.south(22), RUNS = BARE.south(27), STANDS = BARE.south(32), HAND = BARE.north(8);
+    private static final BlockPos PLACED = BARE.above(8), LATER = PLACED.south(8), FED = PLACED.south(16), WRENCHED = PLACED.south(20), ALIKE = PLACED.south(24),
+        DRY = PLACED.south(28), GROWS = PLACED.south(32);
     private static final int REGULATOR = 2;
 
     private final List<String> failures = new ArrayList<>();
@@ -70,6 +81,10 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             engine(context, server);
             stands(context, server);
             saved(server);
+            placed(context, server);
+            turnsLater(context, server);
+            turnsOnce(context, server);
+            wrenched(context, server);
             byHand(context, server);
         }
         if (!failures.isEmpty())
@@ -208,6 +223,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         check(near(six, 6, 0.05F), "a pump that pumps straight into a regulator feeds it: " + six);
         check(near(80 - left, 2 + 1.2F, 0.05F), "until its back is full, a fifth of a lung: " + (80 - left));
         check(held(server, PUMPED) == left, "then the pump stands idle");
+        float before = vu(server, PUMPED.east(2)), seen = context.computeOnClient(client -> LineRun.of(client.level, PUMPED.east(2)).vu(client.level));
+        check(near(before, 10, 0.05F) && near(seen, before, 0.05F), "goggles on the line between them show what the pump makes there: " + before + ", " + seen);
         boolean joined = server.computeOnServer(s -> VacuumLineBlock.isOpenAt(end(s).getBlockState(PUMPED.east(2)), Direction.EAST)
             && VacuumLineBlock.isOpenAt(end(s).getBlockState(PUMPED.east(4)), Direction.WEST));
         check(joined, "lines join it at both ends");
@@ -262,6 +279,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         set(server, TANK, 7);
 
         // Act
+        boolean settled = server.computeOnServer(s -> end(s).getBlockEntity(TANK.east(REGULATOR)).saveWithFullMetadata(s.registryAccess()).getBooleanOr("Settled", false));
         int[] read = server.computeOnServer(s -> {
             BlockEntity there = end(s).getBlockEntity(TANK.east(REGULATOR));
             CompoundTag saved = there.saveWithFullMetadata(s.registryAccess());
@@ -273,8 +291,125 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(read[0] == 7, "a saved one keeps what it is set to: " + read[0]);
+        check(settled, "and that it has found out which way round it goes");
         check(read[1] == 10, "a new one is wide open, so it never empties what it is put behind: " + read[1]);
         check(drops.size() == 1 && drops.getFirst().is(PressureBlocks.VACUUM_REGULATOR.asItem()), "a mined one drops itself: " + drops);
+    }
+
+    /** The player puts it into a finished line, from each side of it. */
+    private void placed(ClientGameTestContext context, TestServerContext server) {
+        for (int yaw : new int[] {90, -90, 0, 180}) {
+            // Arrange
+            server.runCommand("gamemode creative @a");
+            server.runOnServer(s -> {
+                for (int x = -1; x <= 5; x++)
+                    end(s).setBlockAndUpdate(PLACED.offset(x, -1, 0), Blocks.SMOOTH_STONE.defaultBlockState());
+                for (int x = 0; x <= 4; x++)
+                    end(s).setBlockAndUpdate(PLACED.east(x), Blocks.AIR.defaultBlockState());
+                tank(end(s), PLACED, 80);
+                pipes(end(s), PLACED.east(), PLACED.east(3), PLACED.east(4));
+            });
+
+            // Act
+            server.runOnServer(s -> place(end(s), PLACED.east(REGULATOR), yaw));
+            context.waitTicks(80);
+            float ten = vu(server, PLACED.east(4)), left = held(server, PLACED);
+            set(server, PLACED, 4);
+            context.waitTicks(60);
+            float four = vu(server, PLACED.east(4));
+
+            // Assert
+            check(near(ten, 80 / 8.2F, 0.05F), "placed by a player who looks to " + yaw + ", it lets the tank pull on the line behind it: " + ten);
+            check(near(four, 4, 0.05F) && !hisses(server, PLACED), "turned down to 4 the line follows, then it is quiet: " + four);
+            check(near(held(server, PLACED), left, 0.001F), "and the tank keeps what it has: " + left + ", " + held(server, PLACED));
+        }
+        server.runCommand("gamemode spectator @a");
+    }
+
+    /** With its front to where a tank and a pump will stand, but before they do. */
+    private void turnsLater(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            regulator(end(s), LATER.east(REGULATOR), Direction.WEST, 4);
+            pipes(end(s), LATER.east(3), LATER.east(4));
+            regulator(end(s), FED.east(3), Direction.WEST, 6);
+            pipes(end(s), FED.east(4), FED.east(5));
+        });
+        context.waitTicks(30);
+        Direction waits = front(server, LATER.east(REGULATOR));
+
+        // Act
+        server.runOnServer(s -> {
+            tank(end(s), LATER, 80);
+            pipes(end(s), LATER.east());
+            tank(end(s), FED, 80);
+            pump(end(s), FED.east(), 256);
+            pipes(end(s), FED.east(2));
+        });
+        context.waitTicks(120);
+
+        // Assert
+        float four = vu(server, LATER.east(4)), six = vu(server, FED.east(5));
+        check(waits == Direction.WEST, "with no vacuum anywhere it stays as it was placed: " + waits);
+        check(near(four, 4, 0.05F) && held(server, LATER) > 79, "once a tank stands at its front it turns round: " + four + ", " + held(server, LATER));
+        check(near(six, 6, 0.05F), "and once a pump pumps towards it: " + six);
+    }
+
+    /** What pulls alike on both sides, a tank that runs dry, and a machine that holds vacuum but gives none. */
+    private void turnsOnce(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            tank(end(s), ALIKE, 80);
+            tank(end(s), ALIKE.east(4), 80);
+            tank(end(s), ALIKE.east(4).above(), 80);
+            run(end(s), DRY, 80, 10);
+            pipes(end(s), DRY.east(3));
+            tank(end(s), DRY.east(4), 40);
+            end(s).setBlockAndUpdate(GROWS.east(), PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
+            PressureHolder.at(end(s), GROWS.east()).fill(Held.BOTTOM, 10, false);
+            regulator(end(s), GROWS.east(REGULATOR), Direction.WEST, 10);
+        });
+        context.waitTicks(30);
+
+        // Act
+        server.runOnServer(s -> {
+            regulator(end(s), ALIKE.east(REGULATOR), Direction.EAST, 10);
+            pipes(end(s), ALIKE.east(), ALIKE.east(3));
+            PressureHolder.at(end(s), DRY).drain(80);
+        });
+        context.waitTicks(40);
+
+        // Assert
+        check(front(server, ALIKE.east(REGULATOR)) == Direction.WEST, "where both sides pull alike, the bigger one is taken for the source");
+        check(front(server, DRY.east(REGULATOR)) == Direction.EAST, "one that let vacuum through stays as it is when its tank runs dry");
+        check(front(server, GROWS.east(REGULATOR)) == Direction.WEST, "a chamber at its front gives no vacuum, so it is no source");
+        String dry = goggles(context, DRY.east(REGULATOR));
+        check(dry.contains("Only 0.0 VU comes in"), "goggles say when nothing comes in: " + dry);
+    }
+
+    private void wrenched(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            regulator(end(s), WRENCHED.east(REGULATOR), Direction.WEST, 10);
+            pipes(end(s), WRENCHED.east(3));
+        });
+        server.runCommand("gamemode creative @a");
+        context.waitTicks(5);
+
+        // Act
+        server.runOnServer(s -> {
+            BlockPos at = WRENCHED.east(REGULATOR);
+            VacuumRegulatorBlock block = (VacuumRegulatorBlock) PressureBlocks.VACUUM_REGULATOR;
+            for (int i = 0; i < 2; i++)
+                block.onWrenched(end(s).getBlockState(at), new UseOnContext(player(s), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+            tank(end(s), WRENCHED, 80);
+            pipes(end(s), WRENCHED.east());
+        });
+        context.waitTicks(40);
+
+        // Assert
+        check(front(server, WRENCHED.east(REGULATOR)) == Direction.WEST, "one that a wrench has turned stays that way, whatever stands at its front");
+        server.runCommand("gamemode spectator @a");
     }
 
     /** The player holds the use button on its gauge, moves to 4 and lets go. */
@@ -334,6 +469,37 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         ((VacuumRegulatorBlockEntity) end.getBlockEntity(at)).set(set);
     }
 
+    /** By a player who looks down at that place from three blocks away, that way. */
+    private static void place(ServerLevel end, BlockPos at, int yaw) {
+        ServerPlayer player = player(end.getServer());
+        Vec3 floor = Vec3.atBottomCenterOf(at), eyes = floor.subtract(Vec3.directionFromRotation(35, yaw).scale(3));
+        player.teleportTo(end, eyes.x, eyes.y - player.getEyeHeight(), eyes.z, Set.of(), yaw, 35, true);
+        ItemStack regulator = new ItemStack(PressureBlocks.VACUUM_REGULATOR);
+        player.setItemInHand(InteractionHand.MAIN_HAND, regulator);
+        regulator.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(floor, Direction.UP, at.below(), false)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    }
+
+    private static ServerPlayer player(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    private static Direction front(TestServerContext server, BlockPos regulator) {
+        return server.computeOnServer(s -> end(s).getBlockState(regulator).getValue(VacuumRegulatorBlock.FACING));
+    }
+
+    private static boolean hisses(TestServerContext server, BlockPos run) {
+        return server.computeOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).hisses());
+    }
+
+    private static String goggles(ClientGameTestContext context, BlockPos regulator) {
+        return context.computeOnClient(client -> {
+            List<Component> lines = new ArrayList<>();
+            new RegulatorGoggles((VacuumRegulatorBlockEntity) client.level.getBlockEntity(regulator)).addToGoggleTooltip(lines, false);
+            return String.join(" | ", lines.stream().map(Component::getString).toList());
+        });
+    }
+
     private static void set(TestServerContext server, BlockPos run, int vu) {
         server.runOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).set(vu));
     }
@@ -357,9 +523,10 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }
 
+    /** Joined to what is there already, as a player's are. */
     private static void pipes(ServerLevel end, BlockPos... at) {
         for (BlockPos pipe : at)
-            end.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
+            end.setBlockAndUpdate(pipe, Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), end, pipe));
     }
 
     /** A pump to the east, turned through a cogwheel beside it by a creative motor. */

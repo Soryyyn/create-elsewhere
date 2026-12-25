@@ -38,10 +38,11 @@ public class LineGoggles extends TooltipBehaviour<VacuumLineBlockEntity> impleme
             walked = level.getGameTime();
         }
         Optional<BlockPos> weak = run.pipes().stream().filter(pos -> level.getBlockEntity(pos) instanceof VacuumLineBlockEntity line && line.strain() > 0).findFirst();
-        if (run.holders().isEmpty() && weak.isEmpty())
+        boolean holds = run.holds(level);
+        if (!holds && weak.isEmpty())
             return false;
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        if (!run.holders().isEmpty())
+        if (holds)
             lang().translate("goggles.pressure", PressureHolder.shown(run.vu(level))).forGoggles(tooltip, 1);
         if (Pressure.inVoid(level, run.lowest()))
             lang().translate("goggles.vacuum_line.depth", run.lowest()).forGoggles(tooltip, 1);

@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -75,6 +76,13 @@ public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements 
     public BlockState getRotatedBlockState(BlockState state, Direction face) {
         return state.getValue(FACING).getAxis() == face.getAxis() && face.getAxis() == Axis.Y ? state.setValue(WHEEL, state.getValue(WHEEL).getClockWise())
             : state.setValue(FACING, state.getValue(FACING).getOpposite());
+    }
+
+    @Override
+    public BlockState updateAfterWrenched(BlockState turned, UseOnContext context) {
+        if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof VacuumRegulatorBlockEntity regulator)
+            regulator.settle();
+        return super.updateAfterWrenched(turned, context);
     }
 
     @Override

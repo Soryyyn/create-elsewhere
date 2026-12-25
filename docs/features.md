@@ -352,10 +352,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   minute, as much as a pump at 256 RPM moves. It holds a fifth of a lung at its front, so a line with no holder on it has a VU too, and
   goes from 0 to 10 in 3 seconds. Without a pump it only evens out, so what is at its back gives until both pull alike; a pump at
   its front takes the rest. A pump can also pump straight into its back. A tank that runs empty at its back changes nothing at its front until it pulls
-  less than is set. Redstone does nothing, as with the Speed Controller. On a line that goes up or down its wheel is on a side; a wrench
-  turns it round. Goggles show the VU that go out, and in gold what comes in when that is too weak for what it is set to. It is a
+  less than is set. Redstone does nothing, as with the Speed Controller. On a line that goes up or down its wheel is on a side.
+  A new one turns its back to where the vacuum comes from, whichever way the player stood: to the side a pump pumps in from, else to the one that
+  pulls harder. With no vacuum on either side it waits for some. After that only a wrench turns it round (`VacuumRegulatorBlockEntity.settle`).
+  Goggles show the VU that go out, and in gold what comes in when that is too weak for what it is set to, or nothing at all. On a line between
+  a pump and its back they show what the pump makes there. It is a
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
-  mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
+  mark at what it is set to. While it lets air in, a puff of steam hisses out from under the wheel about three times a second (`RegulatorGauge`).
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
