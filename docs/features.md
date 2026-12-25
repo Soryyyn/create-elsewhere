@@ -435,7 +435,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     at most, up to the first wall. What stands beside, above or below it stays. A creature is in it if any part of its height is. Crushing
     Wheels let the air through. Light things ride in the beam and don't fall out of it. It looks again every half second and never loads a chunk.
   - **Side by side they are one mouth** when they face the same way, up to 81 blocks. The first (its lowest north-west block) holds the pressure for all and does
-    the work, each passes on what comes in at it. A mined one takes its share with it, which is lost.
+    the work. A mined one takes its share with it, which is lost.
+  - **One output is enough for all that touch**, even for a wall of more than 81. What any of them swallows goes to the nearest belt or inventory
+    with room behind one of them. When all are full it waits in front. Only a wall without any output lets things fall out of its open backs.
   - Size 0.25 a block. While something moves, each block uses up a lung's 1 VU a minute, at every strength; with nothing to draw, nothing.
   - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
     falls, sand and leaves as blocks again.

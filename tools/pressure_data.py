@@ -65,7 +65,7 @@ TEXTS = {
         ('At the bottom', 'Fills _2 lungs_ a minute, enough for _10_ Atmospheric Engines.')]),
     'intake': ('Sucks in what is loose _straight in front_ of it, and passes it to the block _behind it_.', [
         ('With each VU', 'Reaches _one block_ farther. _1_ moves items, _4_ leaves and small animals, _6_ monsters, _8_ players and sand.'),
-        ('Side by side', 'Join into _one wide mouth_ that _one line_ feeds.'),
+        ('Side by side', 'Join into _one wide mouth_. _One line_ and _one output_ are enough.'),
         ('When powered', 'Slams shut.')]),
     'voidport': ('Takes _packages_ apart and builds them again at _another Voidport_, however far away.', [
         ('When R-Clicked', 'Takes a _name_. Packages with that _address_ come out there.'),

@@ -14,10 +14,14 @@ import io.github.soryyyn.elsewhere.mixin.ExperienceOrbAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -37,7 +41,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Draws in what is loose, the heavier the harder it pulls ({@link Weight}). Intakes side by side that face the same way are one wide
- * mouth: the first of them holds the pressure for all and does the work. What each swallows goes into whatever stands at its back.
+ * mouth: the first of them holds the pressure for all and does the work. What any of them swallows goes into whatever stands at the back of
+ * one of them.
  */
 public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolder {
     /** How much each block of a mouth holds: so little that it does what a Regulator is turned to within seconds. */
@@ -61,6 +66,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private final TornBlocks torn = new TornBlocks();
     private InvManipulationBehaviour behind;
     private List<BlockPos> mouths;
+    /** All that touch, however many mouths they are, and those of them with a belt or an inventory at their back. */
+    private List<BlockPos> wall, outputs = List.of();
     private boolean stale = true, gulped, full;
     private @Nullable Draught draught;
     /** When it looked last, when this block last had no room for something, and when any of its mouth had none. */
@@ -70,7 +77,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
 
     public IntakeBlockEntity(BlockPos pos, BlockState state) {
         super(PressureMachines.INTAKE_ENTITY, pos, state);
-        mouths = List.of(getBlockPos());
+        mouths = wall = List.of(getBlockPos());
     }
 
     @Override
@@ -168,7 +175,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         for (BlockPos mouth : mouths)
             if (level.isLoaded(mouth) && level.getBlockEntity(mouth) instanceof IntakeBlockEntity part)
                 part.held.addAll(share);
-        mouths = List.of(getBlockPos());
+        mouths = wall = List.of(getBlockPos());
     }
 
     @Override
@@ -250,10 +257,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
         List<BlockPos> all = found.stream().sorted().toList();
         for (int from = 0; from < all.size(); from += WIDEST)
-            join(all.subList(from, Math.min(all.size(), from + WIDEST)));
+            join(all.subList(from, Math.min(all.size(), from + WIDEST)), all);
     }
 
-    private void join(List<BlockPos> together) {
+    private void join(List<BlockPos> together, List<BlockPos> wall) {
         Held all = new Held();
         IntakeBlockEntity first = null;
         float widest = 0;
@@ -263,6 +270,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
                 widest = Math.max(widest, part.open);
                 part.stale = false;
                 part.mouths = together;
+                part.wall = wall;
                 part.looked = -LOOKS;
                 part.told = Float.NaN;
                 all.addAll(part.held);
@@ -299,6 +307,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
             return;
         looked = ticks;
         draught = new Draught(level, mouths, facing(), pulls);
+        if (!level.isClientSide())
+            outputs = nearest(wall).filter(IntakeBlockEntity::hasOutput).map(IntakeBlockEntity::getBlockPos).toList();
     }
 
     /** It frosts over the harder it pulls: a layer for each weight it moves. */
@@ -359,7 +369,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return nearest;
     }
 
-    /** Onto the belt or into the inventory behind it, or out of its open back. Gives back what finds no room. */
+    /** On to what stands behind the wall, or out of its open back. Gives back what finds no room. */
     private ItemStack pass(ItemStack stack) {
         ItemStack rest = passOn(stack);
         setFull(!rest.isEmpty());
@@ -379,19 +389,57 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
     }
 
+    /** The nearest output with room gets it, whichever of the wall it is behind. Without any, the nearest open back lets it fall. */
     private ItemStack passOn(ItemStack stack) {
+        List<IntakeBlockEntity> ways = nearest(leads().outputs).filter(IntakeBlockEntity::hasOutput).toList();
+        if (ways.isEmpty()) {
+            Optional<IntakeBlockEntity> open = isOpen() ? Optional.of(this) : nearest(wall).filter(IntakeBlockEntity::isOpen).findFirst();
+            open.ifPresent(intake -> intake.letFall(stack));
+            return open.isPresent() ? ItemStack.EMPTY : stack;
+        }
+        ItemStack rest = stack;
+        for (IntakeBlockEntity way : ways)
+            if (!rest.isEmpty())
+                rest = way.put(rest);
+        return rest;
+    }
+
+    /** Those of them that still are part of its wall, the nearest to it first. */
+    private Stream<IntakeBlockEntity> nearest(List<BlockPos> of) {
+        return of.stream().sorted(Comparator.comparingDouble(worldPosition::distSqr)).filter(level::isLoaded)
+            .map(at -> level.getBlockEntity(at) instanceof IntakeBlockEntity intake && intake.facing() == facing() ? intake : null).filter(Objects::nonNull);
+    }
+
+    private BlockPos back() {
+        return worldPosition.relative(facing().getOpposite());
+    }
+
+    private boolean hasOutput() {
+        if (!level.isLoaded(back()))
+            return false;
+        // Create looks for a new one only every 64 ticks: until then things would go into an inventory that is gone
+        behind.findNewCapability();
+        return belt() != null || behind.hasInventory();
+    }
+
+    private @Nullable DirectBeltInputBehaviour belt() {
+        DirectBeltInputBehaviour belt = BlockEntityBehaviour.get(level, back(), DirectBeltInputBehaviour.TYPE);
+        return belt != null && belt.canInsertFromSide(facing().getOpposite()) ? belt : null;
+    }
+
+    private ItemStack put(ItemStack stack) {
+        DirectBeltInputBehaviour belt = belt();
+        return belt == null ? behind.insert(stack) : belt.handleInsertion(stack.copy(), facing().getOpposite(), false);
+    }
+
+    private boolean isOpen() {
+        return level.isLoaded(back()) && level.getBlockState(back()).getCollisionShape(level, back()).isEmpty();
+    }
+
+    private void letFall(ItemStack stack) {
         Direction back = facing().getOpposite();
-        BlockPos out = worldPosition.relative(back);
-        DirectBeltInputBehaviour belt = BlockEntityBehaviour.get(level, out, DirectBeltInputBehaviour.TYPE);
-        if (belt != null && belt.canInsertFromSide(back))
-            return belt.handleInsertion(stack.copy(), back, false);
-        if (behind.hasInventory())
-            return behind.insert(stack);
-        if (!level.getBlockState(out).getCollisionShape(level, out).isEmpty())
-            return stack;
         Vec3 at = Vec3.atCenterOf(worldPosition).add(Vec3.atLowerCornerOf(back.getUnitVec3i()).scale(0.75));
         level.addFreshEntity(new ItemEntity(level, at.x, at.y - 0.15, at.z, stack.copy(), back.getStepX() * 0.2, back.getStepY() * 0.35, back.getStepZ() * 0.2));
-        return ItemStack.EMPTY;
     }
 
     /** As Nuggets of Experience. Says whether there was room for any of it; what makes no whole nugget it keeps for the next ones. */
