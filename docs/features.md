@@ -14,9 +14,12 @@ All Rights Reserved. The models and textures in here are placeholders.
   its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
   engine and gets a cable (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
+  The Voidport's sends a package from one plate to another of End stone (`VoidportScenes`). Vacuum Canister, Canister Pump and Canister
+  Rack share one: a canister is filled, emptied by hand and in a rack, and an arm brings it back (`CanisterScenes`).
   Vacuum Line and Vacuum Pump have none, their tooltips are enough.
-  The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Cloning Chamber, the tank and the Decompressor in
-  Fluids. Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
+  The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Voidport in High Logistics, the Cloning Chamber, the
+  tank, the Decompressor and the three of the canister in Fluids. The Canister Pump and the rack are also among the arm's targets.
+  Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of

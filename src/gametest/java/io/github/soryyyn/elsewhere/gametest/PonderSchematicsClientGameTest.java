@@ -31,6 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,7 +73,9 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
             new Schematic("foot_valve", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::footValve),
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
-            new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake));
+            new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake),
+            new Schematic("voidport", new Vec3i(9, 4, 8), PonderSchematicsClientGameTest::voidport),
+            new Schematic("vacuum_canister", new Vec3i(9, 5, 8), PonderSchematicsClientGameTest::vacuumCanister));
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -226,6 +229,60 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         for (BlockPos leaf : BlockPos.betweenClosed(origin.offset(1, 1, 3), origin.offset(2, 2, 5)))
             if (leaf.getY() == origin.getY() + 1 || leaf.getZ() != origin.getZ() + 4)
                 level.setBlockAndUpdate(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true));
+    }
+
+    /** Two plates with a gap between them, the second one of End stone, each with a belt, a Voidport over it and all that feeds that. */
+    private static void voidport(ServerLevel level, BlockPos origin) {
+        floor(level, origin, 0, 3, block("minecraft:white_concrete"), Blocks.SNOW_BLOCK);
+        floor(level, origin, 5, 8, Blocks.END_STONE, Blocks.END_STONE_BRICKS);
+        for (int x : new int[] {0, 5}) {
+            BlockPos start = origin.offset(x, 1, 2), port = start.offset(2, 1, 0), end = start.east(3);
+            for (BlockPos shaft : List.of(start, end, end.south(2), end.south(3), end.south(4)))
+                level.setBlockAndUpdate(shaft, alongZ(AllBlocks.SHAFT));
+            BeltConnectorItem.createBelts(level, start, end);
+            level.setBlockAndUpdate(port, PressureMachines.VOIDPORT.defaultBlockState());
+            for (int y = 0; y < 3; y++) {
+                level.setBlockAndUpdate(end.offset(0, y, 1), alongZ(AllBlocks.COGWHEEL));
+                level.setBlockAndUpdate(start.offset(2, y, 2), PressureBlocks.VACUUM_TANK.defaultBlockState());
+            }
+            level.setBlockAndUpdate(port.offset(0, 1, 1), PressureBlocks.VACUUM_PUMP.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.NORTH));
+            pipes(level, port.above());
+            level.setBlockAndUpdate(end.south(5), alongZ(AllBlocks.COGWHEEL));
+            level.setBlockAndUpdate(end.offset(-1, -1, 5), alongZ(AllBlocks.LARGE_COGWHEEL));
+        }
+    }
+
+    /** A Canister Pump with all that feeds it, four racks with an engine on top, and an arm that brings canisters from the racks to the pump. */
+    private static void vacuumCanister(ServerLevel level, BlockPos origin) {
+        floor(level, origin, 0, 8, block("minecraft:white_concrete"), Blocks.SNOW_BLOCK);
+        BlockPos pump = origin.offset(2, 1, 2), rack = origin.offset(6, 1, 2), arm = origin.offset(4, 1, 2);
+        VacuumCanisterClientGameTest.place(level, pump);
+        level.setBlockAndUpdate(pump.south(3), PressureBlocks.VACUUM_TANK.defaultBlockState());
+        level.setBlockAndUpdate(pump.south(2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
+            .setValue(BlockStateProperties.FACING, Direction.NORTH));
+        pipes(level, pump.south());
+        level.setBlockAndUpdate(pump.offset(1, 0, 2), alongZ(AllBlocks.COGWHEEL));
+        for (int z = 3; z <= 4; z++)
+            level.setBlockAndUpdate(pump.offset(1, 0, z), alongZ(AllBlocks.SHAFT));
+        level.setBlockAndUpdate(pump.offset(1, 0, 5), alongZ(AllBlocks.COGWHEEL));
+        level.setBlockAndUpdate(pump.offset(0, -1, 5), alongZ(AllBlocks.LARGE_COGWHEEL));
+        for (BlockPos at : List.of(rack, rack.east(), rack.above(), rack.offset(1, 1, 0)))
+            VacuumCanisterClientGameTest.rack(level, at, ItemStack.EMPTY);
+        engine(level, rack.offset(1, 2, 0), Direction.UP);
+        level.setBlockAndUpdate(rack.offset(1, 3, 0), AllBlocks.COGWHEEL.defaultBlockState());
+        VacuumCanisterClientGameTest.arm(level, arm, rack, pump);
+        level.setBlockAndUpdate(arm.offset(0, -1, 1), Blocks.SNOW_BLOCK.defaultBlockState());
+        for (int z = 1; z <= 4; z++)
+            level.setBlockAndUpdate(arm.south(z), AllBlocks.COGWHEEL.defaultBlockState());
+        level.setBlockAndUpdate(arm.offset(1, 0, 5), AllBlocks.LARGE_COGWHEEL.defaultBlockState());
+    }
+
+    /** A plate seven blocks deep, a checkerboard of those two. */
+    private static void floor(ServerLevel level, BlockPos origin, int from, int to, Block even, Block odd) {
+        for (int x = from; x <= to; x++)
+            for (int z = 0; z <= 6; z++)
+                level.setBlock(origin.offset(x, 0, z), ((x + z) % 2 == 0 ? even : odd).defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private static void lung(ServerLevel level, BlockPos at, Direction output) {

@@ -47,6 +47,10 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("vacuum_regulator", RegulatorScenes::setting);
         items.forComponents(PressureMachines.INTAKE)
             .addStoryBoard("intake", IntakeScenes::drawing);
+        items.forComponents(PressureMachines.VOIDPORT)
+            .addStoryBoard("voidport", VoidportScenes::sending);
+        items.forComponents(PressureBlocks.VACUUM_CANISTER, PressureBlocks.CANISTER_PUMP, PressureBlocks.CANISTER_RACK)
+            .addStoryBoard("vacuum_canister", CanisterScenes::carrying);
         items.forComponents(PressureMachines.CONDENSER)
             .addStoryBoard("condenser", PressureScenes::condenser);
         items.forComponents(PressureMachines.CRYSTALLIZATION_CHAMBER)
@@ -61,7 +65,10 @@ public class ElsewherePonderPlugin implements PonderPlugin {
     public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
         PonderTagRegistrationHelper<ItemLike> items = helper.withKeyFunction(ElsewherePonderPlugin::id);
         items.addToTag(AllCreatePonderTags.FLUIDS).add(ElsewhereItems.CLONING_CHAMBER)
-            .add(PressureBlocks.VACUUM_TANK).add(PressureMachines.DECOMPRESSOR);
+            .add(PressureBlocks.VACUUM_TANK).add(PressureMachines.DECOMPRESSOR)
+            .add(PressureBlocks.VACUUM_CANISTER).add(PressureBlocks.CANISTER_PUMP).add(PressureBlocks.CANISTER_RACK);
+        items.addToTag(AllCreatePonderTags.HIGH_LOGISTICS).add(PressureMachines.VOIDPORT);
+        items.addToTag(AllCreatePonderTags.ARM_TARGETS).add(PressureBlocks.CANISTER_PUMP).add(PressureBlocks.CANISTER_RACK);
         items.addToTag(AllCreatePonderTags.KINETIC_SOURCES).add(PressureBlocks.ATMOSPHERIC_ENGINE);
         items.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(PressureMachines.VOID_DOME);
         ElsewhereDisplaySources.PULLING.forEach(items.addToTag(AllCreatePonderTags.DISPLAY_SOURCES)::add);

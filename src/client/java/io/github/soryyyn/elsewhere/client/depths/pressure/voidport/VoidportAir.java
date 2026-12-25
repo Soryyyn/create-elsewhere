@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.client.depths.pressure.voidport;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportLook.Frame;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
@@ -16,6 +17,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -46,16 +48,17 @@ public class VoidportAir extends AnimationBehaviour<VoidportBlockEntity> {
         int tick = does == null ? 0 : blockEntity.tick(does);
         boolean jumps = does != act || tick < now || tick > now + SKIPS;
         before = jumps ? tick : now;
-        if (does != null && getLevel() instanceof ClientLevel level)
+        Level level = getLevel();
+        if (does != null && (level instanceof ClientLevel || level instanceof PonderLevel))
             for (int at = jumps ? tick : now + 1; at <= tick; at++)
                 blow(level, does, at);
         act = does;
         now = tick;
-        if (getLevel() instanceof ClientLevel level)
+        if (level instanceof ClientLevel)
             Gusts.creak(level, getPos(), blockEntity.vu(), blockEntity.size());
     }
 
-    private void blow(ClientLevel level, Act act, int tick) {
+    private void blow(Level level, Act act, int tick) {
         RandomSource random = level.getRandom();
         boolean sends = act == Act.SENDS;
         for (int mouth = -1; mouth <= 1; mouth += 2) {
@@ -77,13 +80,13 @@ public class VoidportAir extends AnimationBehaviour<VoidportBlockEntity> {
     }
 
     /** One between a gap of that door and so far off it that way. Most gaps are at the door's foot, the others at its sides. */
-    private void speck(ClientLevel level, ParticleType<ColorParticleOption> type, int[] colours, int mouth, RandomSource random, Vec3 way, float far) {
+    private void speck(Level level, ParticleType<ColorParticleOption> type, int[] colours, int mouth, RandomSource random, Vec3 way, float far) {
         Vec3 gap = random.nextInt(4) > 0 ? new Vec3(mouth * 0.42, -0.16, (random.nextFloat() - 0.5) * 0.66)
             : new Vec3(mouth * 0.42, random.nextFloat() * 0.6 - 0.1, random.nextBoolean() ? 0.36 : -0.36);
         add(level, ColorParticleOption.create(type, ARGB.opaque(colours[random.nextInt(colours.length)])), gap, way.normalize().scale(far));
     }
 
-    private void add(ClientLevel level, ParticleOptions speck, Vec3 at, Vec3 way) {
+    private void add(Level level, ParticleOptions speck, Vec3 at, Vec3 way) {
         Vec3 from = foot().add(turned(at)), to = turned(way);
         level.addParticle(speck, from.x, from.y, from.z, to.x, to.y, to.z);
     }
