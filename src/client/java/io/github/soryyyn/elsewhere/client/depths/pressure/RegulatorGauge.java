@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A regulator's gauge shows what goes out. Its wheel turns after what it is set to, and steam blows out from under it while it lets air in. */
+/** A regulator's gauge shows what goes out. Its wheel turns after what it is set to, and steam puffs out from under it while it lets air in. */
 public class RegulatorGauge extends Gauge {
     /** The part of the way it still has to go that the wheel turns in a tick. */
     private static final float TURNS = 0.35F;
@@ -50,14 +50,15 @@ public class RegulatorGauge extends Gauge {
     }
 
     private void hiss(Level level) {
+        if (hissed++ % HISSES != 0)
+            return;
         Direction wheel = VacuumRegulatorBlock.wheel(regulator.getBlockState());
         Vec3 up = Vec3.atLowerCornerOf(wheel.getUnitVec3i()), neck = Vec3.atCenterOf(getPos()).add(up.scale(0.35));
         Vec3 across = Vec3.atLowerCornerOf((wheel.getAxis() == Direction.Axis.Y ? Direction.EAST : Direction.UP).getUnitVec3i());
         double angle = level.getRandom().nextDouble() * Mth.TWO_PI;
         Vec3 out = across.scale(Math.cos(angle)).add(up.cross(across).scale(Math.sin(angle)));
         Gusts.jet(level, neck.add(out.scale(0.4)), out.add(up.scale(0.5)));
-        if (hissed++ % HISSES == 0)
-            level.playLocalSound(neck.x, neck.y, neck.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.12F, 1.5F + level.getRandom().nextFloat() * 0.2F,
-                false);
+        level.playLocalSound(neck.x, neck.y, neck.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.12F, 1.5F + level.getRandom().nextFloat() * 0.2F,
+            false);
     }
 }

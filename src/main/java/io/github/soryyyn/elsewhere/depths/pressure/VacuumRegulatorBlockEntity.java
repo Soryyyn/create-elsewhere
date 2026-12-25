@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * Keeps what its front reaches at the VU it is set to, by itself: where that pulls less, what its back reaches pulls on it, but never
  * harder than that pulls itself; where it pulls more, air gets in, and what that takes away is gone. No line holds anything, so it
  * holds a little itself, at its front: that is what a line with nothing else on it feels. At its back it holds as much, for a pump
- * to pump into.
+ * to pump into. A new one turns its back to where the vacuum comes from by itself, a wrench has the last word.
  */
 public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements PressureHolder {
     private static final int MINUTE = 1200;
@@ -29,6 +29,8 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     public static final float SIZE = RATE * 60 / Pressure.DEEPEST;
     /** The VU by which what it holds may be off before it lets air in, or it would hiss at every rounding. */
     private static final float SLACK = 0.01F;
+    /** The VU by which two sides may differ and still pull alike, as goggles show it. */
+    private static final float SAME = 0.05F;
     /** Ticks between two times it tells players what it does, while that changes. */
     private static final int TELLS = 4;
     private final Held held = new Held();
@@ -37,6 +39,8 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     private LineRun back = LineRun.NONE, front = LineRun.NONE;
     private long looked;
     private boolean stale = true, changed;
+    /** Whether it stands the right way round for good: once it has found out where the vacuum comes from, or a wrench turned it. */
+    private boolean settled;
     /** How hard what is at its back and at its front pulls, in VU, and what it lets go a tick. */
     private float in, out, lost;
     /** Passed on since it last told its lines, and what that comes to in VU a minute, evened out. */
@@ -103,6 +107,12 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         stale = true;
     }
 
+    /** From now on only a wrench turns it. */
+    void settle() {
+        settled = true;
+        setChanged();
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -117,6 +127,11 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         }
         List<PressureHolder> from = back.vessels(level), to = front.vessels(level);
         to.removeAll(from);
+        if (!settled && backwards(from, to)) {
+            stale = true;
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(VacuumRegulatorBlock.FACING, facing.getOpposite()));
+            return;
+        }
         to.add(this);
         float wasIn = in, wasOut = out;
         boolean hissed = hisses();
@@ -134,6 +149,28 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
             changed = false;
             sendData();
         }
+    }
+
+    /**
+     * Whether the vacuum comes from its front. How the player stood when they placed it says little about that, and the wrong way round it
+     * would only let air in there. A pump that pumps towards it tells, else the side that pulls harder, or has more to give where both pull
+     * alike. While there is no vacuum on either side, it waits for some.
+     */
+    private boolean backwards(List<PressureHolder> from, List<PressureHolder> to) {
+        if (back.feeds().isEmpty() != front.feeds().isEmpty()) {
+            settle();
+            return back.feeds().isEmpty();
+        }
+        List<PressureHolder> behind = from.stream().filter(PressureHolder::gives).toList(), ahead = to.stream().filter(PressureHolder::gives).toList();
+        float harder = pull(ahead) - pull(behind);
+        if (Math.max(pull(ahead), pull(behind)) <= SAME)
+            return false;
+        settle();
+        return Math.abs(harder) > SAME ? harder > 0 : has(ahead) > has(behind);
+    }
+
+    private static double has(List<PressureHolder> holders) {
+        return holders.stream().mapToDouble(PressureHolder::pressure).sum();
     }
 
     /** How hard they pull together, as if they were one vessel, in VU. */
@@ -232,6 +269,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         held.write(view, "Pressure");
         if (!clientPacket) {
             inlet.held.write(view, "Inlet");
+            view.putBoolean("Settled", settled);
             return;
         }
         view.putFloat("In", in);
@@ -245,6 +283,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         held.read(view, "Pressure", Held.BOTTOM);
         if (!clientPacket) {
             inlet.held.read(view, "Inlet", Held.BOTTOM);
+            settled = view.getBooleanOr("Settled", false);
             return;
         }
         in = view.getFloatOr("In", 0);

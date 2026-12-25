@@ -63,7 +63,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
-    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12);
+    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -88,6 +88,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("canisters", PressureFilmsClientGameTest::canisters);
         films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
+        films.put("regulator", PressureFilmsClientGameTest::regulator);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
@@ -111,6 +112,23 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                     film.accept(context, server);
             });
         }
+    }
+
+    /** One that was placed with its front to the tank, in the line of an Intake, and is turned down to 4 VU after three seconds. */
+    private static void regulator(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, REGULATOR, new Vec3(0.5, 2.6, -3.2), new Vec3(0.5, 0.4, 0.5));
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            put(level, REGULATOR.east(3), PressureBlocks.CREATIVE_VACUUM_TANK);
+            level.setBlockAndUpdate(REGULATOR, PressureBlocks.VACUUM_REGULATOR.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+            put(level, REGULATOR.west(2), block("create_elsewhere:intake"), Direction.NORTH);
+            for (BlockPos line : List.of(REGULATOR.east(2), REGULATOR.east(), REGULATOR.west()))
+                level.setBlockAndUpdate(line, Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), level, line));
+        });
+        film(context, server, "regulator", 200, (level, tick) -> {
+            if (tick == 60)
+                ((VacuumRegulatorBlockEntity) level.getBlockEntity(REGULATOR)).set(4);
+        });
     }
 
     private static void engine(ClientGameTestContext context, TestServerContext server) {
