@@ -1,0 +1,61 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "create_elsewhere:keg_fill",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "create_elsewhere:block/void_keg/keg_0"
+    },
+    "entries": [
+      {
+        "threshold": 0.0714,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_1"
+        }
+      },
+      {
+        "threshold": 0.2143,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_2"
+        }
+      },
+      {
+        "threshold": 0.3571,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_3"
+        }
+      },
+      {
+        "threshold": 0.5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_4"
+        }
+      },
+      {
+        "threshold": 0.6429,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_5"
+        }
+      },
+      {
+        "threshold": 0.7857,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_6"
+        }
+      },
+      {
+        "threshold": 0.9286,
+        "model": {
+          "type": "minecraft:model",
+          "model": "create_elsewhere:block/void_keg/keg_7"
+        }
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What holds negative pressure: a Void Lung, a Vacuum Tank or Bottle, the condenser, the
+ * What holds negative pressure: a Void Lung, a Vacuum Tank, a Void Keg, the condenser, the
  * Crystallization Chamber, a Decompressor. Players see it in VU, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
  * is its VU times its size, so a lung (size 1) at 10 VU holds 10 and a tank (size 8) at 10 holds 80. Pumps move
  * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization

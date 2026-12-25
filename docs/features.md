@@ -310,24 +310,30 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
 - **Creative Vacuum Tank.** A Vacuum Tank that is always full at 10 VU, however much is drawn from it. Creative only, no
   recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
-- **Vacuum Bottle** (`VacuumBottleItem`, `VacuumBottleBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
-  - A click with it on a tank, a machine or a standing bottle empties it into that. An empty one fills from it, and so does any while
-    sneaking. Both follow the rule of every pump: only what pulls harder than what is there goes over, so a bottle at 5 VU gives nothing to
+- **Void Keg** (`VoidKegItem`, `VoidKegBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
+  - A click with it on a tank, a machine or a standing keg empties it into that. An empty one fills from it, and so does any while
+    sneaking. Both follow the rule of every pump: only what pulls harder than what is there goes over, so a keg at 5 VU gives nothing to
     a tank at 7. It takes no time.
   - Anywhere else it is set down. A line, a pump or an engine joins its valve, on top. An empty hand picks it up again; it needs no pickaxe.
-    Its float shows how full it is, in the world (`FLOAT`) and on the item (`BottleFill`).
+    The gauge on its front shows how full it is, in the world (`FILL`) and on the item (`KegFill`).
   - Empty ones stack to 16. One that holds anything does not stack, so a package takes 9 of them.
-- **Vacuum Coupler** (`VacuumCouplerBlockEntity`). Fills and empties bottles on a belt or Depot two blocks below it, where a Spout would
-  hang. Its line joins it on top.
-  - The pump on its line decides. One that pumps into it makes it fill bottles, a Vacuum Regulator with its front to it too. One that
-    pumps out of it makes it empty them (`LineRun.feeds`, `LineRun.pumps`). Without either it grips a bottle that holds something, so an
-    engine or a line on top of it can use that, and lets go once nothing has flowed for a second.
-  - While its arm is down it is that bottle: whatever is on its line fills or drains it as if it stood there. So a bottle takes as long
-    as a tank of its size would, a minute at 256 RPM and 4 at 64.
-  - It lets go of a bottle at 10 VU, of an empty one, and of one that already pulls as hard as its source (`PressureHolder.sated`). A dry
-    source, a full tank or a standing pump makes the bottle wait.
-  - It takes a stack of empty ones apart and fills them one by one (`inside`). The one it has in it drops when the coupler is broken or the
-    stack is taken away.
+  - In a Mechanical Arm and in a press it is 0.8 of its size as a block (`ArmRendererKegMixin`), on belts and Depots 0.6. There it stands
+    straight and in the middle (`TransportedItemStackKegMixin`, `DepotBehaviourKegMixin`).
+- **Voidpress** (`VoidpressBlockEntity`). Fills and empties one keg at a time. An open frame, two blocks tall. A line joins it low at the
+  back or on top.
+  - A Mechanical Arm sets a keg down in it and another takes it out (`VoidpressArmPoint`). Belts, funnels, hoppers and hands can too.
+    A click with a keg puts it in and gives back the one that was there, an empty hand takes it out at any time.
+  - The pump on its line decides. One that pumps into it makes it fill kegs, a Vacuum Regulator with its front to it too. One that
+    pumps out of it makes it empty them (`LineRun.feeds`, `LineRun.pumps`). Without either it grips a keg that holds something, so an
+    engine or a line on it can use that, and lets go once nothing has flowed for a second.
+  - It takes no keg from a machine that it can do nothing with, so no full one while it fills. A machine gets a keg out only once it is done.
+  - Once a keg stands in it the hood drops on that, and the press is that keg: whatever is on its line fills or drains it as if it stood
+    there. So a keg takes as long as a tank of its size would, a minute at 256 RPM and 4 at 64.
+  - The leather over the hood squeezes at every stroke. It gets narrower the fuller the keg is, and wide again when the hood lets go
+    (`VoidpressHood`). A few snowflakes fall when the keg is nearly full.
+  - It lets go of a keg at 10 VU, of an empty one, and of one that already pulls as hard as its source (`PressureHolder.sated`). A dry
+    source, a full tank or a standing pump makes the keg wait.
+  - Its two halves break, turn and move on contraptions together, and the keg in it drops with it or goes along.
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
   its front, the end with the steel plate. The player sets it from 0 to 10 with Create's value box, on the wheel or on a gauge, as on the
   Rotation Speed Controller, in whole VU, since everything that runs on pressure goes by whole VU. New, it is at 10 and lets all through.
@@ -340,7 +346,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   turns it round. Goggles show the VU that go out, and in gold what comes in when that is too weak for what it is set to. It is a
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
-- All of them are Create's industrial iron and withstand the void's pressure, the bottle in a red lacquer.
+- All of them are Create's industrial iron and withstand the void's pressure, the keg in an orange lacquer.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
 - **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
@@ -360,14 +366,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Vacuum Coupler, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The coupler has a Vacuum Line over it, a Piston
-  under it and an Iron Sheet on each side, the Vacuum Bottle is 5 Iron Sheets under a Vacuum Line; both are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
+  Vacuum Tank, Voidpress, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The Voidpress has Leather between 2 Iron Sheets
+  under a Vacuum Line, on a Hull Casing. The Void Keg is 5 Iron Sheets under a Vacuum Line. Both are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
   an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
   round it, 8 Driftsilver Ingots, a Vacuum Line and a Hull Casing.
-- **Sounds** of the lung, the bottle and the coupler are vanilla's for now (`block.void_lung.*`, `block.vacuum_bottle.*` and
-  `block.vacuum_coupler.*` in `sounds.json`).
+- **Sounds** of the lung, the keg and the press are vanilla's for now (`block.void_lung.*`, `block.void_keg.*` and
+  `block.voidpress.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
   anywhere. Its size is 2 and it pulls at most 1 VU, as hard as it gets outside the void: two potions fill it, and

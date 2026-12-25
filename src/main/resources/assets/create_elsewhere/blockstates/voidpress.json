@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "create_elsewhere:block/voidpress/lower"
+    },
+    "facing=north,half=upper": {
+      "model": "create_elsewhere:block/voidpress/upper"
+    },
+    "facing=east,half=lower": {
+      "model": "create_elsewhere:block/voidpress/lower",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "create_elsewhere:block/voidpress/upper",
+      "y": 90
+    },
+    "facing=south,half=lower": {
+      "model": "create_elsewhere:block/voidpress/lower",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "create_elsewhere:block/voidpress/upper",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "create_elsewhere:block/voidpress/lower",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "create_elsewhere:block/voidpress/upper",
+      "y": 270
+    }
+  }
+}

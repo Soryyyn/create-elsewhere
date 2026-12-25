@@ -15,7 +15,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumCouplerBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.keg.VoidpressBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -63,7 +63,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
-    private static final BlockPos SNOW = station(8).above(2), COUPLER = station(9).above(2);
+    private static final BlockPos SNOW = station(8).above(2), PRESS = station(10);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -85,7 +85,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
-        films.put("coupler", PressureFilmsClientGameTest::coupler);
+        films.put("press", PressureFilmsClientGameTest::press);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
@@ -96,7 +96,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), station(8).offset(8, -1, 8)))
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), PRESS.offset(12, -1, 8)))
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
@@ -192,28 +192,25 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         fills(context, server, "tank", TANK);
     }
 
-    /** Two empty bottles on a belt, filled 15 times as fast as a pump at 256 RPM would. */
-    private static void coupler(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, COUPLER, new Vec3(-1.1, 0.5, 3.3), new Vec3(0.5, -0.35, 0.5));
-        BlockPos below = COUPLER.below(2), from = below.west(5), to = below.east(5);
+    /** Two empty kegs that arms carry from a belt into a press and on to the next belt, filled 15 times as fast as a pump at 256 RPM would. */
+    private static void press(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, PRESS, new Vec3(1.2, 2.9, -4.7), new Vec3(0.4, 0.55, 0.5));
+        BlockPos from = PRESS.west(4), to = PRESS.east(4);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            pump(level, COUPLER.above().west(), COUPLER.above(), 256);
-            put(level, COUPLER, PressureBlocks.VACUUM_COUPLER);
-            lines(level, COUPLER.above());
-            for (BlockPos end : List.of(from, to))
-                level.setBlockAndUpdate(end, block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            BeltConnectorItem.createBelts(level, from, to);
-            put(level, from.north(), block("create:creative_motor"), Direction.SOUTH);
-            ((CreativeMotorBlockEntity) level.getBlockEntity(from.north())).generatedSpeed.setValue(32);
+            VoidKegClientGameTest.place(level, PRESS);
+            VoidKegClientGameTest.line(s, new VoidKegClientGameTest.Site(PRESS, true), true, 80, Held.BOTTOM, 256);
+            VoidKegClientGameTest.belt(level, from.west(5), from, 32);
+            VoidKegClientGameTest.belt(level, to, to.east(5), 32);
+            VoidKegClientGameTest.arm(level, PRESS.west(2), from, PRESS);
+            VoidKegClientGameTest.arm(level, PRESS.east(2), PRESS, to);
         });
-        film(context, server, "coupler", 280, (level, tick) -> {
-            Direction moves = BeltHelper.getSegmentBE(level, below).getMovementFacing();
-            if (tick == 0 || tick == 60)
-                BlockEntityBehaviour.get(level, below.relative(moves, -2), DirectBeltInputBehaviour.TYPE)
-                    .handleInsertion(new ItemStack(PressureBlocks.VACUUM_BOTTLE), Direction.UP, false);
-            if (((VacuumCouplerBlockEntity) level.getBlockEntity(COUPLER)).grips())
-                holder(level, COUPLER).fill(Held.BOTTOM, 0.5F, false);
+        film(context, server, "press", 420, (level, tick) -> {
+            if (tick == 0 || tick == 100)
+                BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
+                    .handleInsertion(new ItemStack(PressureBlocks.VOID_KEG), Direction.UP, false);
+            if (((VoidpressBlockEntity) level.getBlockEntity(PRESS)).grips())
+                holder(level, PRESS).fill(Held.BOTTOM, 0.4F, false);
         });
     }
 

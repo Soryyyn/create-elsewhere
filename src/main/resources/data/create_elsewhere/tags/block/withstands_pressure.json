@@ -31,13 +31,13 @@
     "create_elsewhere:umbrite_lamp",
     "create_elsewhere:undermoss",
     "create_elsewhere:undermoss_strands",
-    "create_elsewhere:vacuum_bottle",
-    "create_elsewhere:vacuum_coupler",
     "create_elsewhere:vacuum_line",
     "create_elsewhere:vacuum_pump",
     "create_elsewhere:vacuum_regulator",
     "create_elsewhere:vacuum_tank",
     "create_elsewhere:void_dome",
-    "create_elsewhere:void_lung"
+    "create_elsewhere:void_keg",
+    "create_elsewhere:void_lung",
+    "create_elsewhere:voidpress"
   ]
 }

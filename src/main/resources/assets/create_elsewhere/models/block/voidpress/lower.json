@@ -1,0 +1,186 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/voidpress"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            12.25,
+            10.0,
+            12.875
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            12.25,
+            10.0,
+            12.875
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            12.25,
+            10.0,
+            12.875
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            12.25,
+            10.0,
+            12.875
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2.5,
+        2
+      ],
+      "to": [
+        14,
+        3.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            13.5,
+            5.5,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            13.5,
+            5.5,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            13.5,
+            5.5,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            13.5,
+            5.5,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            11.0,
+            7.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2.5,
+        14.1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            0.0,
+            15.0,
+            3.375
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            4.0,
+            7.975,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            4.0,
+            7.975,
+            7.375
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

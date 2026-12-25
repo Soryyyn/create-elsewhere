@@ -7,7 +7,7 @@ there is kept (it may have been repainted) unless --force. Changing a box or a p
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the Vacuum Coupler's arm, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the Voidpress's arm, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -810,71 +810,160 @@ def decompressor():
     item('decompressor', 'decompressor/body', 'decompressor/hood')
 
 
-FLOAT = 6
-"""How many places the float of a Vacuum Bottle has above empty, as VacuumBottleBlock has it."""
+FULL = 7
+"""How many marks the level of a Void Keg has above empty, as VoidKegBlock has it."""
+ORANGE = [0x3E1620, 0x63231F, 0x8C3820, 0xB65024, 0xD66C2C, 0xEB8C3E, 0xF7AE5C, 0xFFD18C]
+MIDDLE[id(ORANGE)] = 4
+BLACK = 0x0B0A10
 
 
-def valve(model, low, half=2.5):
-    """The valve on top of a bottle, up to the top of its block: a stem and a wider mouth."""
-    wide, a, b = int(2 * half), 8 - half, 8 + half
-    model.square(a + 1, low, 14, Pic(wide - 2, 14 - int(low), STEEL, 3))
-    return model.box((a, 14, a), (b, 16, b), trim(wide, 2, STEEL), Pic(wide, wide, STEEL, 5, round=False).edge(STEEL, 2, -2).rect(1, 1, wide - 1, wide - 1, HOLE),
-                     Pic(wide, wide, STEEL, 2, round=False))
+def rim(w):
+    """A steel rim from the side, a bolt every few pixels."""
+    out = Pic(w, 2, STEEL, 4, round=False, seed=w).edge(STEEL, 2, -2)
+    for x in range(2, w, 4):
+        out.put(x, 0, STEEL[7]).put(x, 1, STEEL[1])
+    return out
 
 
-def bottle():
-    """A squat gas bottle with a lacquered belly, a steel foot and a collar round its valve. A red float in a slot shows how full it is."""
-    sheet = Sheet('vacuum_bottle')
-    wide, narrow = Pic(10, 10, LACQUER, 3, seed=4).hoop(5, LACQUER, 1), Pic(10, 10, LACQUER, 2, seed=7).hoop(5, LACQUER, 1)
-    wide.rect(3, 1, 7, 9, STEEL[3])
-    for i in range(8):
-        wide.put(3, 1 + i, STEEL[6]).put(6, 1 + i, STEEL[2])
-    for i in range(4):
-        wide.put(3 + i, 1, STEEL[6]).put(3 + i, 8, STEEL[2])
-    wide.rect(4, 2, 6, 8, HOLE)
-    low, high = lid(12, STEEL, False, 0), lid(14, LACQUER, False, 0)
-    ring = Pic(10, 5, STEEL, 4, round=False, seed=5).edge(STEEL, 2, -2).rect(3, 1, 7, 3, 0, 0)
+def level(full):
+    """The front of a keg: its lacquer, and a strip of steel with the level behind it."""
+    out = Pic(10, 9, ORANGE, 4, seed=4)
+    for x in range(10):
+        out.tone(x, 0, 2 + out.bend(x, 10)).tone(x, 8, -2 + out.bend(x, 10))
+    if full is None:
+        return out
+    out.rect(3, 0, 7, 9, STEEL[3])
+    for y in range(9):
+        out.put(3, y, STEEL[6]).put(6, y, STEEL[1])
     for x in range(3, 7):
-        ring.put(x, 0, STEEL[7]).put(x, 3, STEEL[6])
-    bar = Pic(2, FLOAT)
-    for y in range(FLOAT):
-        bar.put(0, y, CREAM if y else NEEDLE).put(1, y, CREAM_SHADE if y else NEEDLE)
-    for full in range(FLOAT + 1):
-        model = sheet.model(f'bottle_{full}')
-        # Belts, Depots and item frames draw it so, twice the size of other blocks: the Vacuum Coupler's arm comes down that far.
-        model.display = {'fixed': {'translation': [0, 4, 0], 'scale': [1, 1, 1]}}
-        model.rounded(2, 2, 0, 1.5, trim(12, 2, STEEL), trim(8, 2, STEEL), None, low)
-        model.rounded(1, 2, 1.5, 11.5, wide, narrow, high, high)
-        model.rounded(3, 2, 11.5, 12.5, Pic(6, 1, LACQUER, 4), Pic(6, 1, LACQUER, 3), lid(10, LACQUER, False, 0))
-        valve(model, 12.5)
-        model.planes(2.96, 11, 16, ring)
-        if full:
-            model.box((7, 3.5, 0.98), (9, 3.5 + full, 15.02), north=bar, south=bar)
-            model.box((0.98, 3.5, 7), (15.02, 3.5 + full, 9), east=bar, west=bar)
+        out.put(x, 0, STEEL[7]).put(x, 8, STEEL[1])
+    for up in range(FULL):
+        for x, cream in ((4, CREAM), (5, CREAM_SHADE)):
+            out.put(x, FULL - up, HOLE if up >= full else NEEDLE if up == full - 1 else cream)
+    return out
+
+
+def keg():
+    """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only."""
+    sheet = Sheet('void_keg')
+    edge = Pic(10, 9, ORANGE, 3, seed=9)
+    for x in range(10):
+        edge.tone(x, 0, 2 + edge.bend(x, 10)).tone(x, 8, -2 + edge.bend(x, 10))
+
+    def whole(middle):
+        out = Pic(14, 12).paste(Pic(14, 1, ORANGE, 5), 0, 0).paste(edge.copy(0, 0, 2, 9), 0, 1).paste(middle, 2, 1)
+        return out.paste(edge.copy(8, 0, 2, 9), 12, 1).paste(rim(14), 0, 10)
+    top = Pic(14, 14, ORANGE, 5, round=False, seed=2).edge(ORANGE, 2, -2).paste(Pic(12, 12, ORANGE, 5, round=False, seed=6).edge(ORANGE, 2, -2), 1, 1)
+    side, base = whole(level(None)), lid(14, STEEL, False, 0)
+    neck, shoulder, stem, mouthpiece = Pic(6, 2, IRON, 4), lid(6, IRON, False, 0), Pic(4, 2, STEEL, 4), mouth(4, 2, STEEL)
+    post = Pic(2, 3, STEEL, 4, round=False)
+    for y in range(3):
+        post.tone(0, y, 2).tone(1, y, -1)
+    rail, over = trim(10, 2, STEEL), Pic(10, 10, STEEL, 5, round=False).edge(STEEL, 2, -1)
+    for full in range(FULL + 1):
+        model = sheet.model(f'keg_{full}')
+        # Belts and Depots draw items at half size, around a point 2 pixels above themselves: so it is 0.6 of its size there and stands on them.
+        model.display = {'fixed': {'translation': [0, 5.6, 0], 'scale': [1.2, 1.2, 1.2]}}
+        model.box((1, 0, 1), (15, 11.5, 15), side, top, base, north=whole(level(full)))
+        model.square(5, 11.5, 13.5, neck, shoulder).square(6, 13.5, 15, stem, mouthpiece)
+        for x in (3, 11):
+            for z in (3, 11):
+                model.box((x, 11.5, z), (x + 2, 14, z + 2), post)
+        model.box((3, 14, 3), (13, 16, 5), rail, over.copy(0, 0, 10, 2), rail.copy(0, 0, 10, 2))
+        model.box((3, 14, 11), (13, 16, 13), rail, over.copy(0, 8, 10, 2), rail.copy(0, 0, 10, 2))
+        model.box((3, 14, 5), (5, 16, 11), rail.copy(2, 0, 6, 2), over.copy(0, 2, 2, 6), rail.copy(0, 0, 2, 2))
+        model.box((11, 14, 5), (13, 16, 11), rail.copy(2, 0, 6, 2), over.copy(8, 2, 2, 6), rail.copy(0, 0, 2, 2))
     sheet.write()
-    write('blockstates/vacuum_bottle.json', {'variants': {
-        f'float={full}': {'model': f'{ID}:block/vacuum_bottle/bottle_{full}'} for full in range(FLOAT + 1)}})
+    variants('void_keg', {f'facing={side},fill={full}': (f'keg_{full}', {'y': 90 * i} if i else {})
+                          for i, side in enumerate(SIDES) for full in range(FULL + 1)})
 
     def shown(full):
-        return {'type': 'minecraft:model', 'model': f'{ID}:block/vacuum_bottle/bottle_{full}'}
-    write('items/vacuum_bottle.json', {'model': {
-        'type': 'minecraft:range_dispatch', 'property': f'{ID}:bottle_fill', 'fallback': shown(0), 'entries': [
-            {'threshold': round((full - 0.5) / FLOAT, 4), 'model': shown(full)} for full in range(1, FLOAT + 1)]}})
+        return {'type': 'minecraft:model', 'model': f'{ID}:block/void_keg/keg_{full}'}
+    write('items/void_keg.json', {'model': {
+        'type': 'minecraft:range_dispatch', 'property': f'{ID}:keg_fill', 'fallback': shown(0), 'entries': [
+            {'threshold': round((full - 0.5) / FULL, 4), 'model': shown(full)} for full in range(1, FULL + 1)]}})
 
 
-def coupler():
-    """An iron box on the end of a line, and a steel arm that drops out of it with a lacquered cup that fits over a bottle's valve."""
-    sheet = Sheet('vacuum_coupler')
-    body = sheet.model('body')
-    body.square(0, 12, 16, trim(16, 4, bolts=8), lid(16).paste(mouth(8, 4, STEEL), 4, 4), lid(16, panel=0))
-    body.square(1, 4, 12, Pic(14, 8, IRON, 6).hoop(0).hoop(6), None, lid(14, bolts=False, panel=0))
-    body.square(3, 1, 4, trim(10, 3, STEEL, bolts=5), None, mouth(10, 6, STEEL))
-    arm = sheet.model('arm')
-    arm.square(6, 2, 14, Pic(4, 12, STEEL, 5))
-    arm.square(5, 0, 3, trim(6, 3, LACQUER), lid(6, LACQUER, False, 0), lid(6, LACQUER, False, 0).rect(1, 1, 5, 5, HOLE))
+HOOD_RESTS, LEATHER_ENDS = 22, 29
+"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as VoidpressRenderer has them."""
+
+
+def voidpress():
+    """An open iron press two blocks tall: a steel seat for a keg, a ribbed back, and a hollow head that a steel hood on a leather hose
+    drops out of. Lines join its back and the top of its head."""
+    sheet = Sheet('voidpress')
+    front = Pic(16, 23, IRON, 4, round=False, seed=11)
+    for y in range(23):
+        front.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(2, y, -3).tone(13, y, 2).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
+    for x in (5, 8, 11):
+        for y in range(1, 22):
+            front.tone(x - 1, y, 2).tone(x, y, -2)
+    back = Pic(16, 23, IRON, 5, round=False, seed=12).edge(IRON, 2, -2).paste(mouth(8, 4, STEEL), 4, 13)
+    for y in range(23):
+        back.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
+    side = Pic(2, 23, STEEL, 4, round=False, seed=13)
+    wall = Pic(16, 7, IRON, 5, round=False, seed=14)
+    for x in range(16):
+        wall.tone(x, 0, 3, STEEL, 4).tone(x, 1, 0, STEEL, 4).tone(x, 2, -3).tone(x, 5, 1, STEEL, 4).tone(x, 6, -2, STEEL, 4)
+    for x in range(2, 16, 4):
+        wall.put(x, 0, STEEL[7]).put(x, 1, STEEL[1])
+    foot, floor = trim(16, 3, STEEL), lid(16, IRON, True, 0)
+    seat = Pic(12, 12, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(2, 2, 10, 10, IRON[1])
+    under, dark, end = Pic(16, 2, STEEL, 3, round=False), Pic(16, 7, IRON, 1, round=False), wall.copy(14, 0, 2, 7)
+    start, along = wall.copy(0, 0, 2, 7), wall.copy(2, 0, 13, 7)
+    over, inside = lid(16, IRON, True, 3).paste(mouth(8, 4, STEEL), 4, 4), Pic(14, 14).rect(0, 0, 14, 14, BLACK)
+
+    def lower(model):
+        model.square(0, 0, 2.5, foot, floor, floor)
+        model.square(2, 2.5, 3.5, Pic(12, 1, STEEL, 5, round=False), seat)
+        return model.box((0, 2.5, 14.1), (16, 16, 16), None, None, None, north=front.copy(0, 9, 16, 14), south=back.copy(0, 9, 16, 14),
+                         east=side.copy(0, 9, 2, 14), west=side.copy(0, 9, 2, 14))
+
+    def upper(model, y):
+        model.box((0, y, 14.1), (16, y + 9, 16), None, None, None, north=front.copy(0, 0, 16, 9), south=back.copy(0, 0, 16, 9),
+                  east=side.copy(0, 0, 2, 9), west=side.copy(0, 0, 2, 9))
+        low, high = y + 9, y + 15.99
+        model.box((0, low, 0), (16, high, 1.5), None, None, under, north=wall, south=dark, east=end, west=start)
+        model.box((0, low, 14.5), (16, high, 16), None, None, under, south=wall, north=dark, east=start, west=end)
+        model.box((0, low, 1.5), (1.5, high, 14.5), None, None, under.turned(), west=along, east=dark)
+        model.box((14.5, low, 1.5), (16, high, 14.5), None, None, under.turned(), east=along, west=dark)
+        return model.square(0, y + 15, y + 16, None, over).square(1, y + 13, y + 14, None, None, inside)
+
+    ring, lip = Pic(12, 5, STEEL, 4, round=False, seed=15).edge(STEEL, 2, -1), Pic(12, 1, LEATHER, 2, round=False)
+    for x in range(12):
+        ring.put(x, 4, LEATHER[3 if x < 11 else 1]).tone(x, 3, -2)
+    for x in range(2, 12, 4):
+        ring.put(x, 1, STEEL[7]).put(x, 2, STEEL[1])
+    shade, crown, within = Pic(12, 5, IRON, 1, round=False), lid(12, STEEL, False, 0), Pic(12, 12).rect(0, 0, 12, 12, BLACK)
+
+    def hood(model, y):
+        model.box((2, y, 2), (14, y + 5, 3), None, None, lip, north=ring, south=shade, east=ring.copy(11, 0, 1, 5), west=ring.copy(0, 0, 1, 5))
+        model.box((2, y, 13), (14, y + 5, 14), None, None, lip, south=ring, north=shade, east=ring.copy(0, 0, 1, 5), west=ring.copy(11, 0, 1, 5))
+        model.box((2, y, 3), (3, y + 5, 13), None, None, lip.turned(), west=ring.copy(1, 0, 10, 5), east=shade)
+        model.box((13, y, 3), (14, y + 5, 13), None, None, lip.turned(), east=ring.copy(1, 0, 10, 5), west=shade)
+        return model.square(2, y + 4.9, y + 5, None, crown, within)
+
+    # Folds only painted on: the renderer squeezes it, so it is taller here than it ever shows
+    folds = Pic(10, 16, LEATHER, 3, round=False, seed=5)
+    for y in range(16):
+        for x in range(10):
+            folds.tone(x, y, (0 < x < 7) + (x in (2, 3)) - (x == 0) if y % 2 == 0 else -1 if 0 < x < 5 else -2)
+    lower(sheet.model('lower'))
+    upper(sheet.model('upper'), 0)
+    hood(sheet.model('hood'), 0)
+    sheet.model('leather').square(3, 0, 16, folds, Pic(10, 10, LEATHER, 2, round=False), Pic(10, 10, LEATHER, 2, round=False))
+    whole = hood(upper(lower(sheet.model('item')), 16), HOOD_RESTS)
+    whole.square(3, HOOD_RESTS + 5, LEATHER_ENDS, folds.copy(0, 0, 10, 2))
+    whole.display = {
+        'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.9, 0], 'scale': [0.42, 0.42, 0.42]},
+        'ground': {'translation': [0, 1.5, 0], 'scale': [0.2, 0.2, 0.2]},
+        'fixed': {'translation': [0, -3.2, 0], 'scale': [0.4, 0.4, 0.4]},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, -1], 'scale': [0.28, 0.28, 0.28]},
+        'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]},
+        'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]}}
     sheet.write()
-    variants('vacuum_coupler', {'': ('body', {})})
-    item('vacuum_coupler', 'vacuum_coupler/body', 'vacuum_coupler/arm')
+    variants('voidpress', {f'facing={side},half={half}': (half, {'y': 90 * i} if i else {}) for i, side in enumerate(SIDES) for half in ('lower', 'upper')})
+    item('voidpress', 'voidpress/item')
 
 
 def upside_down(pic):
@@ -1115,5 +1204,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, bottle, coupler, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, keg, voidpress, regulator, intake):
         make()
