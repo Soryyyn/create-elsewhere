@@ -79,7 +79,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 
 The End goes down to -512 (`dimension_type/the_end.json`), and the void under its islands is a place. It kills from -64, as it
 always did, all but players in creative or spectator mode, who has Void Resistance and what is in the bubble of a Void Dome
-(`Depths.deadlyBottom`). Dropped items fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
+(`Depths.deadlyBottom`). Dropped items and packages fall all the way down to -576 before they are gone. Chunks generated before keep an empty void.
 The planned way down, from the island edge to the bottom, is in `docs/progression.md`.
 
 - **Three depths** (`Depth`), each a biome: the Shallows from 0, the Lightless from -128, the Event Horizon from -320. Their
