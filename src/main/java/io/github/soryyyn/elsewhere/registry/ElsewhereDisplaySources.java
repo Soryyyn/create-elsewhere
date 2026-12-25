@@ -17,7 +17,8 @@ public final class ElsewhereDisplaySources {
     /** Every block whose goggles show a VU, and the pump. */
     public static final List<Block> PULLING = List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP, PressureBlocks.VACUUM_TANK,
         PressureBlocks.CREATIVE_VACUUM_TANK, PressureBlocks.VACUUM_REGULATOR, PressureBlocks.VOID_LUNG, PressureBlocks.FOOT_VALVE,
-        PressureMachines.CONDENSER, PressureMachines.CRYSTALLIZATION_CHAMBER, PressureMachines.DECOMPRESSOR, PressureMachines.INTAKE);
+        PressureMachines.CONDENSER, PressureMachines.CRYSTALLIZATION_CHAMBER, PressureMachines.DECOMPRESSOR, PressureMachines.INTAKE,
+        PressureMachines.VOIDPORT);
 
     private ElsewhereDisplaySources() {
     }

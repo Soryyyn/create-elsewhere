@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * tall as a fluid tank may be. Each block adds {@link #SIZE}, so a bigger tank holds more, it does not pull harder. The
  * tank's controller, its lowest north-west block, holds the whole tank's pressure, and every block of it passes what
  * lines, pumps and engines ask of it on to the controller. Tanks that join add up what they hold; a block that leaves
- * the tank, split off or mined, takes its share, so the VU stays. Mined, its item keeps that share.
+ * the tank, split off or mined, takes its share, so the VU stays. Mined, its item keeps that share, and does not stack.
  */
 public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureHolder, IMultiBlockEntityContainer {
     public static final int SIZE = 8;
@@ -323,12 +324,17 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
         held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+        // what isn't read here stays on the block, and an emptied tank would never stack again
+        components.get(DataComponents.MAX_STACK_SIZE);
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        share().write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        Held share = share();
+        share.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        if (share.total() > 0)
+            components.set(DataComponents.MAX_STACK_SIZE, 1);
     }
 
     @Override

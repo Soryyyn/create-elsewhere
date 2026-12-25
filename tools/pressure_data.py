@@ -1,5 +1,5 @@
 """Writes the names, tooltips, loot tables, recipes and pickaxe tag of the pressure machines. Their looks come from
-pressure_models.py; the Void Lung's and the Atmospheric Engine's recipes from void_data.py.
+pressure_models.py, the Voidport's from voidport.py; the Void Lung's and the Atmospheric Engine's recipes from void_data.py.
 Run: python3 -I tools/pressure_data.py"""
 import json
 import os
@@ -11,12 +11,12 @@ NAMES = {
     'vacuum_regulator': 'Vacuum Regulator',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
-    'intake': 'Intake'}
+    'intake': 'Intake', 'voidport': 'Voidport'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Fills with _vacuum_ in the void, to bring home.', [
@@ -56,6 +56,10 @@ TEXTS = {
         ('With each VU', 'Reaches _one block_ farther. _1_ moves items, _4_ leaves and small animals, _6_ monsters, _8_ players and sand.'),
         ('Side by side', 'Join into _one wide mouth_ that _one line_ feeds.'),
         ('When powered', 'Slams shut.')]),
+    'voidport': ('Takes _packages_ apart and builds them again at _another Voidport_, however far away.', [
+        ('When R-Clicked', 'Takes a _name_. Packages with that _address_ come out there.'),
+        ('At both ends', 'Needs a full _10 VU_, and a moving _belt_ below it.'),
+        ('For each package it gets', 'Uses up one _Stabilized Matter_.')]),
 }
 LANG = {
     'goggles.pressure': 'Vacuum: %s VU',
@@ -83,6 +87,11 @@ LANG = {
     'goggles.intake.draws.big': 'Draws in monsters and big animals',
     'goggles.intake.draws.heavy': 'Draws in players, sand and gravel',
     'goggles.intake.full': 'No room behind it',
+    'goggles.voidport.matter': 'Stabilized Matter: %s',
+    'goggles.voidport.no_belt': 'Needs a level belt below it',
+    'goggles.voidport.no_pressure': 'Needs 10 VU',
+    'goggles.voidport.waits': 'Waits for %s',
+    'goggles.voidport.no_matter': 'Needs Stabilized Matter to get packages',
     'recipe.decompressing': 'Decompressing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
@@ -91,6 +100,9 @@ LANG = {
     'subtitles.block.intake.click': 'Intake opens',
     'subtitles.block.intake.slam': 'Intake slams shut',
     'subtitles.block.intake.swallow': 'Intake swallows',
+    'subtitles.block.voidport.shut': 'Voidport slams shut',
+    'subtitles.block.voidport.thump': 'Voidport thumps',
+    'subtitles.block.voidport.open': 'Voidport opens',
 }
 
 
@@ -139,6 +151,8 @@ def recipes():
         'L': f'{ID}:void_lung', 'I': casing})
     shaped('intake', ['STS', 'SCS', ' V '], {
         'S': sheet, 'T': 'minecraft:iron_trapdoor', 'C': 'create:chute', 'V': f'{ID}:vacuum_line'})
+    shaped('voidport', [' V ', 'STS', 'HMH'], {
+        'V': f'{ID}:vacuum_line', 'S': sheet, 'T': 'create:andesite_tunnel', 'H': f'{ID}:hadalite_shard', 'M': f'{ID}:stabilized_matter'})
     write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
         'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})

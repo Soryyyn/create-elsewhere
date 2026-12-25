@@ -36,6 +36,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. In the void it is emptied until it pulls as hard as the void there. One plate is its output, the other has its gauge.                              |
 | Void Resistance  | An effect, brewed from Umbrite Dust: the void does no harm, but the deeper one is, the faster it runs out.                                                                            |
+| Voidport         | A tunnel over a belt that takes a package apart at 10 VU and builds it again in the Voidport it is addressed to, for one Stabilized Matter there.                                      |
 | VU               | How hard something pulls: 0 the air, 1 just under the islands, 10 the bottom of the void. Pumps never make it stronger than its source.                                                                         |
 | cable            | Of Littorite, Pelagite or Umbrite. One in a Rope Pulley lets its rope down to the bottom of the next layer. One on a Vacuum Line winds round 16 pieces and holds them in the void. |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |
