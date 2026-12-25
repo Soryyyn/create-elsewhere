@@ -61,7 +61,8 @@ import org.slf4j.Logger;
 /**
  * An Imploder in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for 1 VU at
  * each end and one Stabilized Matter there; what is addressed to nobody or to the tunnel itself rides through; it waits in front as long
- * as the other end has no matter, no 10 VU, no moving belt or is not loaded, and goes then; broken or saved in the middle, nothing is lost;
+ * as the other end has no matter, no 10 VU, no moving belt, no room or is not loaded, and goes then; broken, saved or unloaded in the
+ * middle, nothing is lost;
  * of two with one name each gets one; a tank, a pump and a line bring one to 10 VU. A name is typed in, matter goes in by hand and by belts.
  */
 public class ImploderClientGameTest implements FabricClientGameTest {
@@ -108,7 +109,9 @@ public class ImploderClientGameTest implements FabricClientGameTest {
             waitsForMatter(context, server);
             waitsForVacuum(context, server);
             waitsForTheBelt(context, server);
+            waitsForRoom(context, server);
             waitsForTheChunk(context, server);
+            unloaded(context, server);
             brokenHere(context, server);
             brokenThere(context, server);
             saved(context, server);
@@ -343,6 +346,32 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         check(came >= 0, "and goes once it runs: " + came);
     }
 
+    /** The belt at the other end is full of cobblestone, up into the tunnel. */
+    private void waitsForRoom(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        Site here = next(), there = next();
+        server.runOnServer(s -> {
+            build(s, here, "", 0, 10);
+            build(s, there, "Full", 5, 10);
+        });
+        context.waitTicks(5);
+        for (int i = 0; i < 5; i++) {
+            server.runOnServer(s -> put(s, there, new ItemStack(Items.COBBLESTONE)));
+            context.waitTicks(20);
+        }
+        server.runOnServer(s -> send(s, here, "Full", new ItemStack(Items.DIAMOND, 2)));
+
+        // Act
+        context.waitTicks(100);
+        boolean waits = server.computeOnServer(s -> waits(s, here) && there.on(s).pieces() == 5);
+        server.runOnServer(s -> items(s, there).clear());
+        int came = until(context, server, s -> boxes(s, there).size() == 1 && past(s, there) == 1);
+
+        // Assert
+        check(waits, "while the other belt is full the package waits in front");
+        check(came >= 0, "and goes once there is room: " + came);
+    }
+
     /** The one in the End is unloaded. The package neither loads it nor rides through. */
     private void waitsForTheChunk(ClientGameTestContext context, TestServerContext server) {
         // Arrange
@@ -365,6 +394,33 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         // Assert
         check(unloaded >= 0 && waits, "while the other end is not loaded the package waits in front and does not load it: " + unloaded);
         check(came >= 0, "and goes once it is loaded: " + came);
+    }
+
+    /** The chunk in the End goes while a package is put together there. */
+    private void unloaded(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        Site here = next(), there = new Site(Level.END, FAR.east(7), Direction.Axis.Z);
+        server.runOnServer(s -> {
+            build(s, here, "", 0, 10);
+            there.on(s).fill(Held.BOTTOM, 10, false);
+            items(s, there).clear();
+        });
+        context.waitTicks(5);
+        server.runOnServer(s -> send(s, here, "Far Base", new ItemStack(Items.DIAMOND, 7)));
+        int handed = until(context, server, s -> !there.on(s).inside().isEmpty());
+
+        // Act
+        server.runCommand("execute in minecraft:the_end run forceload remove all");
+        int gone = until(context, server, s -> !s.getLevel(Level.END).isLoaded(there.at));
+        context.waitTicks(40);
+        boolean stays = server.computeOnServer(s -> !s.getLevel(Level.END).isLoaded(there.at));
+        server.runCommand("execute in minecraft:the_end run forceload add 190 190 210 210");
+        int came = until(context, server, s -> s.getLevel(Level.END).isLoaded(there.at) && past(s, there) == 1);
+
+        // Assert
+        List<ItemStack> boxes = server.computeOnServer(s -> boxes(s, there));
+        check(handed >= 0 && gone >= 0 && gone < Act.GETS.out - Act.GETS.implodes && stays, "its chunk is unloaded before the package is out: " + handed + ", " + gone);
+        check(came >= 0 && boxes.size() == 1 && holds(boxes.getFirst(), 7), "and the package comes out once it is loaded again: " + came + ", " + boxes);
     }
 
     private void brokenHere(ClientGameTestContext context, TestServerContext server) {
