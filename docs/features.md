@@ -23,7 +23,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
-  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. The JEI
+  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Bulk
+  Destabilizing: laid out like Create's pages for the fan. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
   Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
@@ -44,7 +45,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
   A Decompressor makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
-  it (see Stabilized Matter). It falls upward, in every
+  it (see Stabilized Matter). An Encased Fan that blows through it makes End versions of items (see Bulk Destabilizing). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -77,6 +78,15 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
   200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+- **Bulk Destabilizing** (`Destabilizing`). An Encased Fan that blows through Unstable Matter, still or flowing, turns items into
+  their End version, as Create's fan does through water or fire. The matter is never used up. Cobblestone becomes End stone,
+  apples Chorus fruit, any sapling a Chorus flower, obsidian Crying obsidian, torches End rods, glass Tinted glass, feathers
+  Phantom membranes, and one snowball in ten an ender pearl (the others are lost). Each is a recipe of our own type,
+  `create_elsewhere:destabilizing` (`DestabilizingRecipe`), and a pack can add blocks and fluids that work like the matter in the tags
+  `create_elsewhere:fan_processing_catalysts/destabilizing`. What lies loose falls upward for 3 seconds once it has changed
+  (`DESTABILIZED_RISE_TICKS`, about 10 blocks in the open), so a belt or funnel above the stream catches it. On belts and Depots it
+  stays where it is. Mobs and players drift up in the stream and stay what they are, but a silverfish turns into an endermite
+  after 5 seconds (`SILVERFISH_CHANGE_TICKS`).
 
 ## The void
 
