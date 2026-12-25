@@ -18,8 +18,10 @@ import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.DepthLight;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.dome.Domes.Dome;
+import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlockEntity;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
@@ -33,7 +35,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
@@ -74,9 +75,14 @@ public final class VoidMist {
     private static final List<Bank> BANKS = List.of(new Bank(DepthLight.FEET, 0x09080F, 0x2C2739, 0x07060B, 0x2C4D70, 0x0B1C2E),
         new Bank(Depth.LIGHTLESS.top, 0x03070D, 0x0E2036, 0x020508, 0x1B122E, 0x07040D), new Bank(Depth.EVENT_HORIZON.top, 0x050308, 0x170F26, 0x030204, 0x4E0B25, 0x14030C));
 
+    /** So many of the bubbles joined to the one the eye is in keep the mist out, the nearest ones. The same number is in {@code mist.glsl}. */
+    private static final int BUBBLES = 8;
+    /** One sees as far in the mist as from the middle of the widest bubble, however many are joined: farther off its hills would look hollow. */
+    private static final float CLEAREST = VoidDomeBlockEntity.SMALLEST + 256f / VoidDomeBlockEntity.RPM_PER_BLOCK;
+
     private static final RenderPipeline HILLS = pipeline("void_mist", DepthStencilState.DEFAULT);
     private static final RenderPipeline WISP = pipeline("void_mist_wisps", new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false));
-    private static final int INFO = new Std140SizeCalculator().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().get();
+    private static final int INFO = new Std140SizeCalculator().putVec4().get() * (5 + BUBBLES);
 
     private static final List<Sheet> SHEETS = BANKS.stream().flatMap(bank -> Stream.of(new Sheet(bank, false), new Sheet(bank, true))).toList();
     private static byte @Nullable [][] hills;
@@ -134,8 +140,7 @@ public final class VoidMist {
         close = 1 - Mth.smoothstep(Mth.clamp(over / CLOSES, 0, 1));
         if (close == 0)
             return;
-        Dome dome = around(camera);
-        float clear = dome == null ? 0 : (float) dome.radius();
+        float clear = (float) Math.min(CLEAREST, around(camera).stream().mapToDouble(dome -> Math.max(dome.radius(), dome.middle().distanceTo(camera))).max().orElse(0));
         Vector4f colour = rgb(bank.inside, 1).lerp(up > 0 ? rgb(bank.high, 1) : rgb(bank.thin, 1).lerp(rgb(bank.thick, 1), 0.5f), Mth.smoothstep(Mth.clamp((Math.abs(up) - 2) / 18, 0, 1)));
         fog.color.lerp(colour, close);
         fog.environmentalStart = Mth.lerp(close, Math.min(fog.environmentalStart, renderDistance), clear);
@@ -151,9 +156,8 @@ public final class VoidMist {
         return from * (float) Math.pow(sight / from, close);
     }
 
-    private static @Nullable Dome around(Vec3 camera) {
-        return Domes.in(Minecraft.getInstance().level).stream().filter(dome -> dome.middle().distanceTo(camera) < dome.radius())
-            .findFirst().orElse(null);
+    private static List<Dome> around(Vec3 camera) {
+        return Domes.around(Minecraft.getInstance().level, camera);
     }
 
     /** What can be seen of the End from there: its hills hide all that lies past the next bank below and above. */
@@ -161,10 +165,10 @@ public final class VoidMist {
         double low = Double.NEGATIVE_INFINITY, high = Double.POSITIVE_INFINITY;
         if (!isHere())
             return new Sight(low, high);
-        Dome dome = around(eye);
+        List<Dome> domes = around(eye);
         double open = FLOOR + STEP * STEPS;
         for (Bank bank : BANKS) {
-            if (Math.abs(eye.y - bank.y) < open + AHEAD || dome != null && Math.abs(dome.middle().y - bank.y) < open + dome.radius())
+            if (Math.abs(eye.y - bank.y) < open + AHEAD || domes.stream().anyMatch(dome -> Math.abs(dome.middle().y - bank.y) < open + dome.radius()))
                 continue;
             if (eye.y > bank.y)
                 low = Math.max(low, bank.y);
@@ -194,10 +198,11 @@ public final class VoidMist {
         float partial = state.worldPartialTicks, reach = BEYOND * renderDistance;
         int most = Math.min(Mth.ceil(HILLY * renderDistance / CELL / RINGS) * RINGS, MOST_CELLS / RINGS * RINGS);
         int radius = Math.min(most, Mth.ceil((sight + CELL) / CELL / RINGS) * RINGS);
-        Dome dome = around(camera);
+        List<Dome> bubbles = around(camera).stream().map(dome -> dome.from(camera, partial))
+            .sorted(Comparator.comparingDouble(dome -> dome.middle().length() - dome.radius())).limit(BUBBLES).toList();
         for (Sheet sheet : SHEETS)
             if (Math.abs(camera.y - sheet.bank.y) < reach && !behindAnother(sheet.bank, camera.y))
-                sheet.prepare(camera, moved(state.gameTime, partial, sheet.wisps), reach, radius, most, dome);
+                sheet.prepare(camera, moved(state.gameTime, partial, sheet.wisps), reach, radius, most, bubbles);
     }
 
     private static boolean behindAnother(Bank bank, double y) {
@@ -287,7 +292,7 @@ public final class VoidMist {
             this.wisps = wisps;
         }
 
-        private void prepare(Vec3 camera, Vec3 moved, float reach, int cellsSeen, int most, @Nullable Dome dome) {
+        private void prepare(Vec3 camera, Vec3 moved, float reach, int cellsSeen, int most, List<Dome> bubbles) {
             double up = camera.y - bank.y;
             double x = camera.x - moved.x, z = camera.z - moved.z;
             int atX = Mth.floor(x / CELL), atZ = Mth.floor(z / CELL), size = (2 * most + 2) * (2 * most + 2) * 3 * FACE;
@@ -314,13 +319,13 @@ public final class VoidMist {
             RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).requestIndexCount(6 * faces);
             info.rotate();
             Vector4f low = rgb(above ? wisps ? bank.high : bank.low : bank.thin, 1), high = rgb(above ? bank.high : wisps ? bank.thin : bank.thick, wisps ? 0.35f : 1);
-            Vector3f bubble = dome == null ? new Vector3f() : dome.middle().subtract(camera).toVector3f();
             try (GpuBufferSlice.MappedView view = info.currentBuffer().map(false, true)) {
-                Std140Builder.intoBuffer(view.data())
+                Std140Builder into = Std140Builder.intoBuffer(view.data())
                     .putVec4(low).putVec4(high).putVec4(wisps ? new Vector4f(high.x, high.y, high.z, 0) : new Vector4f(low).lerp(high, 0.4f))
                     .putVec4(new Vector4f((float) (atX * (double) CELL - x), (float) -up + (above ? 1 : -1) * (wisps ? WISPS : FLOOR), (float) (atZ * (double) CELL - z), radius * CELL))
-                    .putVec4(new Vector4f(bubble, dome == null ? -1 : (float) dome.radius()))
                     .putVec4(new Vector4f(above ? 1 : -1, wisps ? 3 : STEP, wisps ? 1 : STEPS, reach));
+                for (int i = 0; i < BUBBLES; i++)
+                    into.putVec4(i < bubbles.size() ? new Vector4f(bubbles.get(i).middle().toVector3f(), (float) bubbles.get(i).radius()) : new Vector4f(-1));
             }
         }
 

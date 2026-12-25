@@ -13,6 +13,7 @@ import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntit
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderTypes;
+import io.github.soryyyn.elsewhere.depths.dome.Domes.Dome;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlockEntity;
 import java.util.ArrayList;
@@ -116,9 +117,10 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
         for (SuperByteBufferRenderState part : state.parts)
             part.submit(poses, queue);
         if (state.radius > 0.01f) {
-            float radius = state.radius, time = state.time * 0.05f;
+            Dome dome = new Dome(MIDDLE, MIDDLE, state.radius, state.radius);
+            float time = state.time * 0.05f;
             queue.submitCustomGeometry(poses, UnstableMatterRenderTypes.BLOCKS_OF_LIGHT, (pose, buffer) ->
-                DomeBubbleRenderer.shell(pose, buffer, MIDDLE, radius, time, pose.pose().positiveZ(new Vector3f())));
+                new DomeBubbleRenderer.Shell(dome, List.of(dome), time, pose.pose().positiveZ(new Vector3f())).draw(pose, buffer));
         }
         if (state.glow == 0)
             return;

@@ -140,7 +140,7 @@ The planned way down, from the island edge to the bottom, is in `docs/progressio
   Event Horizon begin. It is made like Minecraft's clouds: hills of plain cells 8 blocks wide and up to 3 steps of 4 blocks
   high, which drift slowly, and thin wisps over them that drift the other way. The hills are opaque, but hollow. Who comes close
   sees less and less far, by the game's own fog, down to 9 blocks, so the hollow never shows (`VoidMist.closeIn`). A dome's
-  bubble keeps the mist out. The hills end at 1.5 times the render distance. From there on it is one flat face.
+  bubble keeps the mist out, and so do the bubbles joined to it, up to 8 of them. The hills end at 1.5 times the render distance. From there on it is one flat face.
 - **What the mist hides isn't drawn** (`VoidMist.sightFrom`): no blocks, block entities, mobs or particles past the next bank
   below or above (`FrustumMistMixin`, and `ViewportMistMixin` for Sodium). It starts 16 blocks from the hills, so all of it
   is there again before one is through. Not drawn does not mean not there: the server runs as before.
@@ -475,6 +475,8 @@ while a shaft at its back drives it. It keeps the void out of a bubble of whole 
 void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
+- **Bubbles that touch or overlap are one** (`Domes.around`): walls only on the outside, none between them. They join and
+  part as they grow, shrink or move past each other.
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
 - It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
