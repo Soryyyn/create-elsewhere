@@ -71,20 +71,25 @@ public record VoidportBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
             ? nearest : new Coming(off, PackageItem.getAddress(stack));
     }
 
-    /** Whether nothing is between the doors. */
-    boolean clear() {
+    /** Whether nothing is between the doors but a package in the middle with that address. */
+    boolean clear(String but) {
         for (TransportedItemStack item : whole.getInventory().getTransportedItems())
-            if (Math.abs(off(item)) < WITHIN)
+            if (Math.abs(off(item)) < WITHIN && !stands(item, but))
                 return false;
         return true;
     }
 
-    /** Whether something stands in the tunnel or right behind it, so that nothing gets out. */
-    boolean stuck() {
+    /** Whether something stands in the tunnel or right behind it, so that nothing gets out: anything but a package in the middle with that address. */
+    boolean stuck(String but) {
         for (TransportedItemStack item : whole.getInventory().getTransportedItems())
-            if (off(item) > -WITHIN && off(item) < EXIT && item.beltPosition == item.prevBeltPosition)
+            if (off(item) > -WITHIN && off(item) < EXIT && item.beltPosition == item.prevBeltPosition && !stands(item, but))
                 return true;
         return false;
+    }
+
+    /** Whether that is a package in the middle with that address. */
+    private boolean stands(TransportedItemStack item, String address) {
+        return !address.isEmpty() && Math.abs(off(item)) < 0.3F && PackageItem.isPackage(item.stack) && PackageItem.getAddress(item.stack).equals(address);
     }
 
     /** Whether a package is right in the middle. */
@@ -101,7 +106,7 @@ public record VoidportBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
         if (handler == null)
             return ItemStack.EMPTY;
         for (TransportedItemStack item : whole.getInventory().getTransportedItems())
-            if (Math.abs(off(item)) < 0.3F && PackageItem.isPackage(item.stack) && PackageItem.getAddress(item.stack).equals(address)) {
+            if (stands(item, address)) {
                 handler.handleProcessingOnItem(item, TransportedResult.removeItem());
                 return item.stack.copy();
             }
@@ -110,7 +115,7 @@ public record VoidportBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
 
     /** Puts it down in the middle, straight, if there is room. */
     boolean put(ItemStack stack) {
-        if (!clear())
+        if (!clear(""))
             return false;
         TransportedItemStack item = new TransportedItemStack(stack.copy());
         item.angle = 180;

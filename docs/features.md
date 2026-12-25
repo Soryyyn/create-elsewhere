@@ -411,7 +411,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **It waits in front** while no other end is loaded and has matter, 10 VU, a running belt and room behind its doors. It never loads a chunk. The other end is
     spoken for before the package leaves its belt (`find`). Of several with one name, the one that got its last package longest ago gets the next.
   - **Nothing is lost.** The package is saved in one of the two ends at any time. A broken end drops the package and the matter in it. When the
-    other end goes while the first one still has the package, it goes back on the belt.
+    other end goes while the first one still has the package, it goes back on the belt and waits in the middle. Should another package come out
+    there, the one that waits is set aside behind the shut doors and put back after it, so two Voidports that hold a package for each other both get theirs.
   - Only its doors move: they fall, shake while the package comes apart, and open on an empty belt (`Act`, `VoidportRenderer`). The windows in its sides
     are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`VoidportAir`).
   - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a

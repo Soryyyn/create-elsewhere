@@ -62,7 +62,7 @@ import org.slf4j.Logger;
  * A Voidport in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for 1 VU at
  * each end and one Stabilized Matter there; what is addressed to nobody or to the tunnel itself rides through; it waits in front as long
  * as the other end has no matter, no 10 VU, no moving belt, no room or is not loaded, and goes then; broken, saved or unloaded in the
- * middle, nothing is lost;
+ * middle, nothing is lost; two that hold a package for each other both get theirs;
  * of two with one name each gets one; a tank, a pump and a line bring one to 10 VU. A name is typed in, matter goes in by hand and by belts.
  */
 public class VoidportClientGameTest implements FabricClientGameTest {
@@ -97,7 +97,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
-                "time set noon", "gamemode creative @a", "effect give @a minecraft:night_vision infinite 0 true", "forceload add 40 40 90 140",
+                "time set noon", "gamemode creative @a", "effect give @a minecraft:night_vision infinite 0 true", "forceload add 40 40 90 170",
                 "execute in minecraft:the_end run forceload add 190 190 210 210"))
                 server.runCommand(command);
             look(server, Level.OVERWORLD, BASE.offset(1, 1, -4), 10, 25);
@@ -116,6 +116,8 @@ public class VoidportClientGameTest implements FabricClientGameTest {
             brokenThere(context, server);
             saved(context, server);
             twins(context, server);
+            bothWays(context, server, false);
+            bothWays(context, server, true);
             fromOneBeltToTheNext(context, server);
             onALine(context, server);
         }
@@ -537,6 +539,63 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         // Assert
         int[] got = server.computeOnServer(s -> new int[] {past(s, one), past(s, two)});
         check(got[0] == 1 && got[1] == 1, "of two with one name each gets one package: " + got[0] + ", " + got[1]);
+    }
+
+    /**
+     * Two that each lose the end they send to, and then hold a package that only the other one of them can still take. If so, the one that
+     * makes room first is saved and loaded while it has set its package aside.
+     */
+    private void bothWays(ClientGameTestContext context, TestServerContext server, boolean reloaded) {
+        // Arrange
+        Site one = next(), two = next(), otherOne = next(), otherTwo = next();
+        server.runOnServer(s -> {
+            build(s, one, "One", 0, 10);
+            build(s, two, "Two", 0, 10);
+            build(s, otherOne, "One", 5, 10);
+            build(s, otherTwo, "Two", 5, 10);
+        });
+        context.waitTicks(5);
+        server.runOnServer(s -> {
+            send(s, one, "Two", new ItemStack(Items.DIAMOND, 2));
+            send(s, two, "One", new ItemStack(Items.DIAMOND, 1));
+        });
+        int apart = until(context, server, s -> one.on(s).tick(Act.SENDS) >= Act.SENDS.knock1 && two.on(s).tick(Act.SENDS) >= Act.SENDS.knock1);
+        server.runOnServer(s -> {
+            for (Site site : List.of(otherOne, otherTwo))
+                site.level(s).destroyBlock(site.at, false);
+        });
+        context.waitTicks(60);
+        boolean hold = server.computeOnServer(s -> one.on(s).waits() && two.on(s).waits() && one.on(s).belt().holds() && two.on(s).belt().holds());
+
+        // Act
+        server.runOnServer(s -> {
+            for (Site site : List.of(one, two)) {
+                site.on(s).fill(Held.BOTTOM, 10, false);
+                site.on(s).matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER, 5));
+            }
+        });
+        int madeRoom = !reloaded ? 0 : until(context, server, s -> {
+            for (Site site : List.of(one, two))
+                if (site.on(s).tick(Act.GETS) > Act.GETS.shut && boxes(s, site).isEmpty()) {
+                    reload(s, site);
+                    return true;
+                }
+            return false;
+        });
+        int first = until(context, server, s -> {
+            List.of(one, two).forEach(site -> site.on(s).fill(Held.BOTTOM, 10, false));
+            return past(s, one) + past(s, two) == 1;
+        });
+        int both = until(context, server, s -> past(s, one) == 1 && past(s, two) == 1);
+        context.waitTicks(40);
+
+        // Assert
+        check(apart >= 0 && hold, "two that lose their other ends each hold a package for the other in the middle: " + apart);
+        check(madeRoom >= 0 && first >= 0 && both >= 0, "and still get them to each other" + (reloaded ? ", loaded with one set aside: " : ": ") + madeRoom + ", " + first + ", " + both);
+        List<ItemStack> ones = server.computeOnServer(s -> boxes(s, one)), twos = server.computeOnServer(s -> boxes(s, two));
+        check(ones.size() == 1 && holds(ones.getFirst(), 1) && twos.size() == 1 && holds(twos.getFirst(), 2), "each one package, the right one: " + ones + ", " + twos);
+        check(server.computeOnServer(s -> one.on(s).pieces() == 4 && two.on(s).pieces() == 4 && one.on(s).act() == null && two.on(s).act() == null),
+            "for one Stabilized Matter each");
     }
 
     /** The tunnel is over the first piece of its belt, so a package has to wait on the belt before that. */

@@ -35,6 +35,8 @@ import org.jspecify.annotations.Nullable;
  * A tunnel over a belt that takes a package apart and puts it together again in another one, wherever that is. A package goes to the
  * tunnel whose name its address matches; every other one rides through. Both ends need a full 10 VU, and the one that gets it a piece of
  * Stabilized Matter. The other end is spoken for before the package is taken off the belt, so it waits in front as long as it can't go.
+ * One that has lost its other end waits in the middle. It is set aside when another package comes out here: two tunnels that each hold a
+ * package for the other would wait for ever.
  */
 public class VoidportBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
@@ -42,8 +44,6 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     public static final float DRAWS = 1;
     /** Letters of a name, as many as a Frogport's has. */
     public static final int LONGEST = 25;
-    /** Ticks between looks for another end that can take a package. */
-    private static final int LOOKS = 10;
     /** Ticks without a sign of the other end after which it is taken to be gone: a chunk can stay loaded and stop. */
     private static final int SILENT = 2;
     /** Ticks a client's clock may be off by before it is put right: a jump would show. */
@@ -54,8 +54,8 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     private String name = "";
     private @Nullable Act act;
     private int tick;
-    /** The package between two belts. */
-    private ItemStack inside = ItemStack.EMPTY;
+    /** The package between two belts, and one that waited in the middle and has made room for that. */
+    private ItemStack inside = ItemStack.EMPTY, aside = ItemStack.EMPTY;
     /** The game time at which it last got a package. */
     private long got;
     /** Where the package goes that it stops, whether that has to wait, and whether another end is about to send something here. */
@@ -63,7 +63,8 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     private boolean waits, expects;
     /** The other end while it sends, and while it gets something. Not saved: after a load a package that is not through yet starts again. */
     private @Nullable VoidportBlockEntity to, from;
-    private boolean blocked, changed, putDown;
+    /** Whether a package that waits is in the tunnel and not in front, and whether one was just put down, or put down to wait. */
+    private boolean blocked, changed, putDown, putBack;
     private long ticked = Long.MIN_VALUE / 2;
     private int shown = -1;
 
@@ -150,18 +151,20 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         ticked = server.getGameTime();
         // the belt tells the clients a tick after it is handed the package: until then they still see it here
         changed |= putDown;
-        putDown = false;
+        putDown = putBack = false;
         if (from != null && !from.sendsTo(this))
             from = null;
-        boolean free = act == null;
         if (act != null)
-            free = step();
+            step();
         else if (from != null || !inside.isEmpty()) {
             VoidportBelt belt = belt();
-            if ((!inside.isEmpty() || from.tick(Act.SENDS) >= Act.GETS.falls) && (belt == null || belt.clear()))
+            if ((!inside.isEmpty() || from.tick(Act.SENDS) >= Act.GETS.falls) && (belt == null || belt.clear(waiting())))
                 begin(Act.GETS, Act.GETS.falls);
-        }
-        look(server, free);
+        } else if (!aside.isEmpty() && putBack(aside))
+            aside = ItemStack.EMPTY;
+        // what was put back is on the belt only a tick later: forgotten now, it would ride on instead of being caught again
+        if (!putBack)
+            look(server);
         if (expects != (from != null)) {
             expects = from != null;
             changed = true;
@@ -182,19 +185,16 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     /** Finds the package that comes next and wants to go, and another end for it, and starts once it stands in the middle. */
-    private void look(ServerLevel server, boolean free) {
-        // a package that was put back is on the belt only a tick later: forgotten now, it would ride on instead of being caught again
-        if (putDown && act == Act.SENDS)
-            return;
+    private void look(ServerLevel server) {
         VoidportBelt belt = belt();
         Coming next = belt == null || belt.way() == 0 ? null : belt.nearest(box -> goes(server, box));
         String address = next == null ? "" : next.address();
-        boolean idle = act == null && from == null && inside.isEmpty(), another = !address.equals(stopped);
+        boolean idle = act == null && from == null && inside.isEmpty() && aside.isEmpty(), another = !address.equals(stopped);
         if (idle)
             if (next == null || !reaches(Pressure.DEEPEST))
                 to = null;
             else if (another || !joined())
-                to = free && act == null && tick == 0 || another || server.getGameTime() % LOOKS == 0 ? find(server, address) : null;
+                to = find(server, address);
         boolean wait = next != null && !(idle && joined());
         blocked = next != null && next.off() > VoidportBelt.MOUTH + 0.02F;
         if (another || wait != waits) {
@@ -238,10 +238,25 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** Whether it can get a package right now. */
     private boolean takes(long now) {
-        if (act != null || from != null || to != null || blocked || !inside.isEmpty() || pieces() == 0 || !live(now) || !reaches(Pressure.DEEPEST))
+        if (act != null || from != null || to != null || !inside.isEmpty() || !aside.isEmpty() || pieces() == 0 || !live(now) || !reaches(Pressure.DEEPEST))
             return false;
         VoidportBelt belt = belt();
-        return belt != null && belt.way() != 0 && !belt.stuck();
+        return belt != null && belt.way() != 0 && !belt.stuck(waiting());
+    }
+
+    /** Where the package goes that waits in the middle, if one does. */
+    private String waiting() {
+        return blocked ? stopped : "";
+    }
+
+    /** Puts a package on the belt again that still has to go. */
+    private boolean putBack(ItemStack box) {
+        VoidportBelt belt = belt();
+        if (belt == null || !belt.put(box))
+            return false;
+        stopped = PackageItem.getAddress(box);
+        putDown = putBack = true;
+        return true;
     }
 
     private boolean live(long now) {
@@ -263,16 +278,20 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         changed = true;
     }
 
-    /** One tick of what it does. Says whether it is done. */
-    private boolean step() {
-        if (act == Act.SENDS && tick < act.sucked && !joined() || act == Act.GETS && tick < act.opens && inside.isEmpty() && from == null)
-            return giveUp();
+    /** One tick of what it does. */
+    private void step() {
+        if (act == Act.SENDS && tick < act.sucked && !joined() || act == Act.GETS && tick < act.opens && inside.isEmpty() && from == null) {
+            giveUp();
+            return;
+        }
+        if (act == Act.GETS && tick >= act.shut && tick <= act.out && blocked && aside.isEmpty()) {
+            VoidportBelt belt = belt();
+            aside = belt == null ? ItemStack.EMPTY : belt.take(stopped);
+        }
         if (tick == act.out && !inside.isEmpty()) {
             VoidportBelt belt = belt();
-            if (belt == null || !belt.put(inside))
-                return false;
-            if (act == Act.SENDS)
-                stopped = PackageItem.getAddress(inside);
+            if (act == Act.SENDS ? !putBack(inside) : belt == null || !belt.put(inside))
+                return;
             inside = ItemStack.EMPTY;
             putDown = true;
         }
@@ -283,8 +302,10 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
             VoidportBelt belt = belt();
             inside = belt == null ? ItemStack.EMPTY : belt.take(stopped);
             changed = true;
-            if (inside.isEmpty())
-                return giveUp();
+            if (inside.isEmpty()) {
+                giveUp();
+                return;
+            }
         }
         if (act == Act.SENDS && tick == act.sucked)
             handOver();
@@ -297,9 +318,8 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
             sound(ElsewhereSounds.VOIDPORT_THUMP, 0.45F, act == Act.SENDS ? 1.15F : 0.9F);
         else if (tick == act.opens)
             opens();
-        if (tick < act.ends)
-            return false;
-        return done();
+        if (tick >= act.ends)
+            done();
     }
 
     private void handOver() {
@@ -314,21 +334,21 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     /** The other end is gone, or the package is: its doors open again, and what it holds goes back on the belt. */
-    private boolean giveUp() {
+    private void giveUp() {
         to = null;
-        if (tick < act.falls)
-            return done();
+        if (tick < act.falls) {
+            done();
+            return;
+        }
         tick = act.opens;
         changed = true;
         opens();
-        return false;
     }
 
-    private boolean done() {
+    private void done() {
         act = null;
         tick = 0;
         changed = true;
-        return true;
     }
 
     private void opens() {
@@ -343,7 +363,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     /** Whether something on the belt has to stop: in front of the doors, or else in the middle between them. */
     boolean stops(ItemStack stack, boolean inFront) {
         boolean sent = !stopped.isEmpty() && PackageItem.isPackage(stack) && stopped.equals(PackageItem.getAddress(stack));
-        return inFront ? sent && waits || expects || !inside.isEmpty() || act != null && tick < act.lets : sent;
+        return inFront ? sent && waits || expects || !inside.isEmpty() || !aside.isEmpty() || act != null && tick < act.lets : sent;
     }
 
     /** Puts in as many pieces as fit and says how many that were. */
@@ -363,8 +383,9 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
             return;
         VoidportNames.of(server).forget(here(server));
         Containers.dropContents(level, worldPosition, matter);
-        Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), inside);
-        inside = ItemStack.EMPTY;
+        for (ItemStack box : List.of(inside, aside))
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), box);
+        inside = aside = ItemStack.EMPTY;
     }
 
     @Override
@@ -396,6 +417,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         view.storeNullable("Act", Act.CODEC, act);
         view.putInt("Tick", tick);
         view.store("Inside", ItemStack.OPTIONAL_CODEC, inside);
+        view.store("Aside", ItemStack.OPTIONAL_CODEC, aside);
         view.store("Matter", ItemStack.OPTIONAL_CODEC, matter.getItem(0));
         view.putLong("Got", got);
         if (!clientPacket)
@@ -416,6 +438,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         if (!clientPacket || act != before || Math.abs(now - tick) > OFF_BY)
             tick = now;
         inside = view.read("Inside", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        aside = view.read("Aside", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         matter.getItems().set(0, view.read("Matter", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         got = view.getLongOr("Got", 0);
         stopped = view.getStringOr("Stopped", "");
