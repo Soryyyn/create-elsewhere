@@ -13,11 +13,14 @@ import net.minecraft.util.RandomSource;
 public class SnowParticle extends SingleQuadParticle {
     private static final int MELTS = 12, LIES = 20;
     /** Half of a picture of eight pixels, each a 48th of a block. */
-    private static final float SIZE = 4 / 48F;
+    private static final float SIZE = 4 / 48F, SLOWS = 0.85F;
     private final float sways, phase, sinks;
 
-    protected SnowParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+    protected SnowParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, SpriteSet sprites) {
         super(level, x, y, z, sprites.get(level.getRandom()));
+        xd = xa;
+        yd = ya;
+        zd = za;
         lifetime = 70 + random.nextInt(50);
         quadSize = SIZE;
         sinks = 0.022F + random.nextFloat() * 0.014F;
@@ -38,9 +41,11 @@ public class SnowParticle extends SingleQuadParticle {
             lifetime = Math.min(lifetime, age + LIES);
             return;
         }
+        xd *= SLOWS;
         yd = Mth.lerp(0.15, yd, -sinks);
+        zd *= SLOWS;
         float sway = Mth.sin(phase + age * 0.18F) * sways;
-        move(sway * Mth.cos(phase), yd, sway * Mth.sin(phase));
+        move(xd + sway * Mth.cos(phase), yd, zd + sway * Mth.sin(phase));
     }
 
     @Override
@@ -57,7 +62,7 @@ public class SnowParticle extends SingleQuadParticle {
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xa, double ya, double za,
             RandomSource random) {
-            return new SnowParticle(level, x, y, z, sprites);
+            return new SnowParticle(level, x, y, z, xa, ya, za, sprites);
         }
     }
 }

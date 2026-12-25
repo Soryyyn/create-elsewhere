@@ -294,7 +294,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization
   Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
-  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not, and cold mist sinks off both.
+  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not. A few small snowflakes fall off all that is frosted (`Frost.drift`, `SnowParticle`), fewest off a line, which is many blocks long. A Decompressor's hood drops them too, and throws some when it lets go.
 - **Vacuum Tank.** Size 8, so 8 lungs at 10 VU fill it to 10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Tanks side by side join into one, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's

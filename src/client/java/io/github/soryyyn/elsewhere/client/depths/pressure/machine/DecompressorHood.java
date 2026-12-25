@@ -2,10 +2,12 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.machine;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
+import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -20,6 +22,8 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
     /** Pixels it shakes as it starts to pull, and how many more at the end. */
     private static final float SHAKES = 0.12F, MORE = 0.5F;
     private static final int LANDING_JETS = 3, BLAST_JETS = 5, FLAKES = 12, SPECKS = 5;
+    /** With frost this thick, a flake would fall off it every tick. */
+    private static final int SNOWS = 110;
     private float down, before, fell, rose, from;
 
     public DecompressorHood(DecompressorBlockEntity decompressor) {
@@ -53,6 +57,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             rise(level);
         if (shake() > 0)
             drawIn(level);
+        snow(level);
         Gusts.creak(level, getPos(), blockEntity.vu(), blockEntity.size());
     }
 
@@ -84,7 +89,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         Gusts.ring(level, rim, 0.4, BLAST_JETS, 0.25);
         for (int i = 0; i < FLAKES; i++) {
             float angle = random.nextFloat() * Mth.TWO_PI, fast = 0.1F + random.nextFloat() * 0.15F;
-            level.addParticle(ParticleTypes.SNOWFLAKE, rim.x + Mth.cos(angle) * 0.5, rim.y, rim.z + Mth.sin(angle) * 0.5,
+            level.addParticle(DepthsParticles.SNOW, rim.x + Mth.cos(angle) * 0.5, rim.y, rim.z + Mth.sin(angle) * 0.5,
                 Mth.cos(angle) * fast, 0.05, Mth.sin(angle) * fast);
         }
         for (int i = 0; i < SPECKS; i++)
@@ -101,6 +106,18 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         Vec3 rim = rim();
         level.addParticle(ParticleTypes.WHITE_SMOKE, rim.x + Mth.cos(angle) * away, rim.y + (random.nextFloat() - 0.3) * 0.5,
             rim.z + Mth.sin(angle) * away, -Mth.cos(angle) * 0.09, 0, -Mth.sin(angle) * 0.09);
+    }
+
+    /** Snow off a side of the hood, more the thicker its frost. */
+    private void snow(Level level) {
+        RandomSource random = level.getRandom();
+        if (random.nextInt(SNOWS) >= frost())
+            return;
+        Direction side = Direction.from2DDataValue(random.nextInt(4));
+        double along = (random.nextDouble() - 0.5) * 0.8;
+        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DecompressorRenderer.TRAVELS / 16, 0).relative(side, 0.49)
+            .relative(side.getClockWise(), along);
+        level.addParticle(DepthsParticles.SNOW, at.x, at.y, at.z, 0, 0, 0);
     }
 
     /** The middle of the Basin's rim. */

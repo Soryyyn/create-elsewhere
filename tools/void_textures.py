@@ -104,6 +104,13 @@ def in_the_air():
     for name, picture in (('frost_flake', ('...-....', '.+.#.+..', '..+#+...', '-##O##-.', '..+#+...', '.+.#.+..', '...-....', '........')),
                           ('frost_sparkle', ('....-...', '....+...', '...+#+..', '-+#O#+-.', '...+#+..', '....+...', '....-...', '........'))):
         save('particle/' + name, [[hexc(*colours[c]) if colours[c] else CLEAR for c in row] for row in picture])
+    snow = {'W': (0xFFFFFF, 255), 'l': (0xE8F4FC, 255), 'b': (0xB2D0EA, 255), '.': None}
+    for i, picture in enumerate((('b.l.b', '.lWl.', 'lWWWl', '.lWl.', 'b.l.b'),
+                                 ('...b...', '.b.l.b.', '..lWl..', 'blWWWlb', '..lWl..', '.b.l.b.', '...b...'),
+                                 ('..b..', '..l..', 'blWlb', '..l..', '..b..'), ('.l.', 'lWl', '.l.'), ('l.l', '.W.', 'l.l'))):
+        margin = (8 - len(picture)) // 2
+        rows = ['.' * 8] * margin + [('.' * margin + row).ljust(8, '.') for row in picture]
+        save('particle/snow_%d' % i, [[hexc(*snow[c]) if snow[c] else CLEAR for c in row] for row in rows + ['.' * 8] * (8 - len(rows))])
     # white and grey: WindChipParticle tints them
     grey = {'#': (0xFFFFFF, 255), '+': (0xC8C8C8, 255), '.': None}
     for i, picture in enumerate((('.##.', '###+', '#++.', '.+..'), ('##..', '###+', '.+++', '..+.'), ('.#..', '###.', '+##+', '.++.'))):
