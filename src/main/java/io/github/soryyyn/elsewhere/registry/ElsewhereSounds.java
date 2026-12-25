@@ -55,6 +55,11 @@ public final class ElsewhereSounds {
     public static final SoundEvent VOIDPORT_HISS = register("block.voidport.hiss");
     public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
     public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
+    /** A Vacuum Bottle filled and emptied by hand, and a Vacuum Coupler that grips one and lets go of it. */
+    public static final SoundEvent VACUUM_BOTTLE_FILL = register("block.vacuum_bottle.fill");
+    public static final SoundEvent VACUUM_BOTTLE_EMPTY = register("block.vacuum_bottle.empty");
+    public static final SoundEvent VACUUM_COUPLER_GRIP = register("block.vacuum_coupler.grip");
+    public static final SoundEvent VACUUM_COUPLER_RELEASE = register("block.vacuum_coupler.release");
 
     static {
         for (Depth depth : Depth.values())

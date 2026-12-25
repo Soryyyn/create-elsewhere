@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "SHS",
+    " P "
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet",
+    "H": "create_elsewhere:hull_casing",
+    "P": "minecraft:piston"
+  },
+  "result": {
+    "id": "create_elsewhere:vacuum_coupler",
+    "count": 1
+  }
+}

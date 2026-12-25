@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.depths.pressure.machine;
 
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumBottleItem;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,7 +64,7 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
         BlockHitResult hit) {
         if (!CondenserBlockEntity.isThinAir(stack) || !(level.getBlockEntity(pos) instanceof CondenserBlockEntity condenser))
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return stack.getItem() instanceof VacuumBottleItem ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
         if (!condenser.addPotion(stack))

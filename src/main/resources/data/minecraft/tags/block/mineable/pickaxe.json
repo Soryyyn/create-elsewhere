@@ -14,6 +14,9 @@
     "create_elsewhere:vacuum_regulator",
     "create_elsewhere:intake",
     "create_elsewhere:creative_vacuum_tank",
+    "create_elsewhere:voidport",
+    "create_elsewhere:vacuum_bottle",
+    "create_elsewhere:vacuum_coupler",
     "create_elsewhere:driftstone",
     "create_elsewhere:driftstone_bricks",
     "create_elsewhere:dark_driftstone",
@@ -31,7 +34,6 @@
     "create_elsewhere:pelagite_block",
     "create_elsewhere:pelagite_cluster",
     "create_elsewhere:littorite_block",
-    "create_elsewhere:littorite_cluster",
-    "create_elsewhere:voidport"
+    "create_elsewhere:littorite_cluster"
   ]
 }

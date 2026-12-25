@@ -31,6 +31,8 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Tidestone        | The stone of the Event Horizon, nearly black: Driftstone that the black hole pulled long.                                                                                              |
 | Umbrite          | The crystal of the Lightless, apricot. It fills split rocks, and the lamps of the Lost Rigs burn with it.                                                                              |
 | Undermoss        | Moss on the undersides of islands. Undermoss Strands hang from it, a block of their own.                                                                                               |
+| Vacuum Bottle    | Carries vacuum, as much as 4 lungs. Fills and empties by hand, set down on a line, or under a Vacuum Coupler.                                                                          |
+| Vacuum Coupler   | Hangs over a belt or Depot at the end of a vacuum line. It fills or empties the Vacuum Bottles below it, as the pump on its line runs.                                                 |
 | Vacuum Tank      | A tank for negative pressure. Tanks side by side join into one, up to 3 by 3 wide; each block holds as much as 8 lungs. The creative one is always full at 10 VU.                      |
 | Vacuum Regulator | A valve in a vacuum line. The player sets how many VU go out at its front, never more than come in at its back. Set weaker, it lets air in.                                            |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |

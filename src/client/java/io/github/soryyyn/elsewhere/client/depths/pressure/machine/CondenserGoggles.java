@@ -16,7 +16,7 @@ public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> imp
         super(condenser);
     }
 
-    static LangBuilder lang() {
+    public static LangBuilder lang() {
         return new LangBuilder(CreateElsewhere.ID);
     }
 

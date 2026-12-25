@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A block entity that holds negative pressure: a Void Lung, a Vacuum Tank, the condenser, the
+ * What holds negative pressure: a Void Lung, a Vacuum Tank or Bottle, the condenser, the
  * Crystallization Chamber, a Decompressor. Players see it in VU, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
  * is its VU times its size, so a lung (size 1) at 10 VU holds 10 and a tank (size 8) at 10 holds 80. Pumps move
  * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization
@@ -41,14 +41,22 @@ public interface PressureHolder {
     default float fill(int strength, float most, boolean simulate) {
         PressureHolder vessel = vessel();
         double room = Held.pull(strength) * vessel.size() - vessel.held().total();
-        if (!takes() || room <= 0)
+        if (!takes())
             return 0;
+        if (room <= 0) {
+            vessel.sated();
+            return 0;
+        }
         float taken = Math.min(most, (float) room);
         if (!simulate) {
             vessel.held().add(strength, taken);
             vessel.setChanged();
         }
         return taken;
+    }
+
+    /** Told whenever something would fill it that pulls no harder than it does itself by now. */
+    default void sated() {
     }
 
     /** Takes up to so much of that strength out, and says how much it gave. Nothing changes when simulating. */

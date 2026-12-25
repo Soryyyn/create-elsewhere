@@ -598,5 +598,41 @@
         "type": "event"
       }
     ]
+  },
+  "block.vacuum_bottle.fill": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_bottle.fill",
+    "sounds": [
+      {
+        "name": "minecraft:item.bottle.fill",
+        "type": "event"
+      }
+    ]
+  },
+  "block.vacuum_bottle.empty": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_bottle.empty",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
+  },
+  "block.vacuum_coupler.grip": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_coupler.grip",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event"
+      }
+    ]
+  },
+  "block.vacuum_coupler.release": {
+    "subtitle": "create_elsewhere.subtitles.block.vacuum_coupler.release",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
   }
 }

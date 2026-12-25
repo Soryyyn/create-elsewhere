@@ -24,13 +24,20 @@ import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumBottleBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumBottleBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumBottleItem;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumCouplerBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumCouplerBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.ItemLike;
@@ -58,6 +65,11 @@ public final class PressureBlocks {
         metal().noOcclusion());
     public static final CreativeVacuumTankBlock CREATIVE_VACUUM_TANK = block("creative_vacuum_tank", CreativeVacuumTankBlock::new,
         metal().noOcclusion(), item -> item.rarity(Rarity.EPIC));
+    /** An empty hand picks it up, so no tool is needed to get it back. */
+    public static final VacuumBottleBlock VACUUM_BOTTLE = block("vacuum_bottle", VacuumBottleBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(1.5F, 6).noOcclusion(),
+        item -> item.stacksTo(16), VacuumBottleItem::new);
+    public static final VacuumCouplerBlock VACUUM_COUPLER = block("vacuum_coupler", VacuumCouplerBlock::new, metal().noOcclusion());
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
 
@@ -75,6 +87,10 @@ public final class PressureBlocks {
         entity("vacuum_tank", VacuumTankBlockEntity::new, VACUUM_TANK);
     public static final BlockEntityType<CreativeVacuumTankBlockEntity> CREATIVE_VACUUM_TANK_ENTITY =
         entity("creative_vacuum_tank", CreativeVacuumTankBlockEntity::new, CREATIVE_VACUUM_TANK);
+    public static final BlockEntityType<VacuumBottleBlockEntity> VACUUM_BOTTLE_ENTITY =
+        entity("vacuum_bottle", VacuumBottleBlockEntity::new, VACUUM_BOTTLE);
+    public static final BlockEntityType<VacuumCouplerBlockEntity> VACUUM_COUPLER_ENTITY =
+        entity("vacuum_coupler", VacuumCouplerBlockEntity::new, VACUUM_COUPLER);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
@@ -101,8 +117,13 @@ public final class PressureBlocks {
 
     private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties,
         UnaryOperator<Item.Properties> item) {
+        return block(name, factory, properties, item, BlockItem::new);
+    }
+
+    private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties,
+        UnaryOperator<Item.Properties> with, BiFunction<Block, Item.Properties, BlockItem> item) {
         T block = ElsewhereBlocks.register(name, factory, properties);
-        ITEMS.add(ElsewhereItems.registerBlock(name, block, item));
+        ITEMS.add(ElsewhereItems.registerBlock(name, block, with, item));
         return block;
     }
 

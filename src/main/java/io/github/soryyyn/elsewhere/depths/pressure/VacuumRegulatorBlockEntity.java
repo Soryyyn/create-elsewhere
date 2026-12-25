@@ -123,6 +123,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         in = Math.max(pull(from), pull(List.of(inlet)));
         float passed = pass(List.of(inlet), to, RATE);
         passed += pass(from, to, RATE - passed);
+        sate(from, to);
         lost = letAirIn(to);
         out = pull(to);
         moved += passed;
@@ -180,6 +181,18 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
                 }
         }
         return passed;
+    }
+
+    /** Tells those at its front that will not pull any harder. What a pump put in at its back counts once that pump can't make it stronger. */
+    private void sate(List<PressureHolder> from, List<PressureHolder> to) {
+        float strongest = pull(from), pumped = pull(List.of(inlet));
+        if (inlet.sated || pumped >= set())
+            strongest = Math.max(strongest, pumped);
+        inlet.sated = false;
+        strongest = Math.min(set(), strongest);
+        for (PressureHolder holder : to)
+            if (strongest > SLACK && holder.vu() >= strongest - SLACK)
+                holder.sated();
     }
 
     private static float wants(PressureHolder holder, float vu) {
@@ -242,6 +255,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     /** What it holds at its back. */
     private class Inlet implements PressureHolder {
         private final Held held = new Held();
+        private boolean sated;
 
         @Override
         public Held held() {
@@ -251,6 +265,11 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         @Override
         public float size() {
             return SIZE;
+        }
+
+        @Override
+        public void sated() {
+            sated = true;
         }
 
         @Override

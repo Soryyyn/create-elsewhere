@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "float=0": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_0"
+    },
+    "float=1": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_1"
+    },
+    "float=2": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_2"
+    },
+    "float=3": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_3"
+    },
+    "float=4": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_4"
+    },
+    "float=5": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_5"
+    },
+    "float=6": {
+      "model": "create_elsewhere:block/vacuum_bottle/bottle_6"
+    }
+  }
+}

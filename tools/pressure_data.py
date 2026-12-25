@@ -9,14 +9,14 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
-    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
+    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_bottle': 'Vacuum Bottle', 'vacuum_coupler': 'Vacuum Coupler', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
     'intake': 'Intake', 'voidport': 'Voidport'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_bottle': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Fills with _vacuum_ in the void, to bring home.', [
@@ -38,6 +38,12 @@ TEXTS = {
     'vacuum_tank': ('Stores _vacuum_, as much as _8 lungs_.', [
         ('Side by side', 'Join into one tank, up to _3x3_ wide. It holds _more_, but is not _stronger_.'),
         ('Mined', 'Keeps what it holds.')]),
+    'vacuum_bottle': ('Carries _vacuum_, as much as _4 lungs_.', [
+        ('R-Click on a tank or machine', '_Empties_ into it. An empty bottle _fills_ from it, and so does any while _sneaking_.'),
+        ('Set down', 'Takes a _Vacuum Line_ on its valve. An _empty hand_ picks it up.')]),
+    'vacuum_coupler': ('Fills or empties _Vacuum Bottles_ on a _belt_ or _Depot_, two blocks below it.', [
+        ('When a pump pumps into it', '_Fills_ them, until they are as strong as the source.'),
+        ('When a pump pumps out of it', '_Empties_ them.')]),
     'creative_vacuum_tank': ('Always at _10 VU_. It _never runs empty_.', [
         ('Side by side', 'Joins only other _Creative Vacuum Tanks_.')]),
     'condenser': ('Makes _1 VU_ of vacuum at home, from _Potions of Slow Falling_.', [
@@ -92,6 +98,9 @@ LANG = {
     'goggles.voidport.no_pressure': 'Needs 10 VU',
     'goggles.voidport.waits': 'Waits for %s',
     'goggles.voidport.no_matter': 'Needs Stabilized Matter to get packages',
+    'goggles.vacuum_coupler.fills': 'Fills bottles',
+    'goggles.vacuum_coupler.empties': 'Empties bottles',
+    'goggles.vacuum_coupler.nothing': 'Needs a pump on its line',
     'recipe.decompressing': 'Decompressing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
@@ -100,6 +109,10 @@ LANG = {
     'subtitles.block.intake.click': 'Intake opens',
     'subtitles.block.intake.slam': 'Intake slams shut',
     'subtitles.block.intake.swallow': 'Intake swallows',
+    'subtitles.block.vacuum_bottle.fill': 'Vacuum Bottle fills',
+    'subtitles.block.vacuum_bottle.empty': 'Vacuum Bottle empties',
+    'subtitles.block.vacuum_coupler.grip': 'Vacuum Coupler grips',
+    'subtitles.block.vacuum_coupler.release': 'Vacuum Coupler lets go',
     'subtitles.block.voidport.shut': 'Voidport slams shut',
     'subtitles.block.voidport.thump': 'Voidport thumps',
     'subtitles.block.voidport.open': 'Voidport opens',
@@ -140,6 +153,8 @@ def recipes():
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
     shaped('vacuum_pump', ['S', 'P', 'H'], {'S': sheet, 'P': 'create:mechanical_pump', 'H': casing})
     shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
+    shaped('vacuum_bottle', [' V ', 'S S', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet})
+    shaped('vacuum_coupler', [' V ', 'SHS', ' P '], {'V': f'{ID}:vacuum_line', 'S': sheet, 'H': casing, 'P': 'minecraft:piston'})
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', [' P ', 'SBS', ' H '], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})

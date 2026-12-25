@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet"
+  },
+  "result": {
+    "id": "create_elsewhere:vacuum_bottle",
+    "count": 1
+  }
+}

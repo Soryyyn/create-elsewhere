@@ -7,7 +7,7 @@ there is kept (it may have been repainted) unless --force. Changing a box or a p
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the Vacuum Coupler's arm, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
-from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+from painted import CLEAR, COPPER, CREAM, CREAM_SHADE, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
 from void_textures import CABLES  # noqa: E402
 
 ID = 'create_elsewhere'
@@ -808,6 +808,71 @@ def decompressor():
     item('decompressor', 'decompressor/body', 'decompressor/hood')
 
 
+FLOAT = 6
+"""How many places the float of a Vacuum Bottle has above empty, as VacuumBottleBlock has it."""
+
+
+def valve(model, low, half=2.5):
+    """The valve on top of a bottle, up to the top of its block: a stem and a wider mouth."""
+    wide, a, b = int(2 * half), 8 - half, 8 + half
+    model.square(a + 1, low, 14, Pic(wide - 2, 14 - int(low), STEEL, 3))
+    return model.box((a, 14, a), (b, 16, b), trim(wide, 2, STEEL), Pic(wide, wide, STEEL, 5, round=False).edge(STEEL, 2, -2).rect(1, 1, wide - 1, wide - 1, HOLE),
+                     Pic(wide, wide, STEEL, 2, round=False))
+
+
+def bottle():
+    """A squat gas bottle with a lacquered belly, a steel foot and a collar round its valve. A red float in a slot shows how full it is."""
+    sheet = Sheet('vacuum_bottle')
+    wide, narrow = Pic(10, 10, LACQUER, 3, seed=4).hoop(5, LACQUER, 1), Pic(10, 10, LACQUER, 2, seed=7).hoop(5, LACQUER, 1)
+    wide.rect(3, 1, 7, 9, STEEL[3])
+    for i in range(8):
+        wide.put(3, 1 + i, STEEL[6]).put(6, 1 + i, STEEL[2])
+    for i in range(4):
+        wide.put(3 + i, 1, STEEL[6]).put(3 + i, 8, STEEL[2])
+    wide.rect(4, 2, 6, 8, HOLE)
+    low, high = lid(12, STEEL, False, 0), lid(14, LACQUER, False, 0)
+    ring = Pic(10, 5, STEEL, 4, round=False, seed=5).edge(STEEL, 2, -2).rect(3, 1, 7, 3, 0, 0)
+    for x in range(3, 7):
+        ring.put(x, 0, STEEL[7]).put(x, 3, STEEL[6])
+    bar = Pic(2, FLOAT)
+    for y in range(FLOAT):
+        bar.put(0, y, CREAM if y else NEEDLE).put(1, y, CREAM_SHADE if y else NEEDLE)
+    for full in range(FLOAT + 1):
+        model = sheet.model(f'bottle_{full}')
+        model.rounded(2, 2, 0, 1.5, trim(12, 2, STEEL), trim(8, 2, STEEL), None, low)
+        model.rounded(1, 2, 1.5, 11.5, wide, narrow, high, high)
+        model.rounded(3, 2, 11.5, 12.5, Pic(6, 1, LACQUER, 4), Pic(6, 1, LACQUER, 3), lid(10, LACQUER, False, 0))
+        valve(model, 12.5)
+        model.planes(2.96, 11, 16, ring)
+        if full:
+            model.box((7, 3.5, 0.98), (9, 3.5 + full, 15.02), north=bar, south=bar)
+            model.box((0.98, 3.5, 7), (15.02, 3.5 + full, 9), east=bar, west=bar)
+    sheet.write()
+    write('blockstates/vacuum_bottle.json', {'variants': {
+        f'float={full}': {'model': f'{ID}:block/vacuum_bottle/bottle_{full}'} for full in range(FLOAT + 1)}})
+
+    def shown(full):
+        return {'type': 'minecraft:model', 'model': f'{ID}:block/vacuum_bottle/bottle_{full}'}
+    write('items/vacuum_bottle.json', {'model': {
+        'type': 'minecraft:range_dispatch', 'property': f'{ID}:bottle_fill', 'fallback': shown(0), 'entries': [
+            {'threshold': round((full - 0.5) / FLOAT, 4), 'model': shown(full)} for full in range(1, FLOAT + 1)]}})
+
+
+def coupler():
+    """An iron box on the end of a line, and a steel arm that drops out of it with a lacquered cup that fits over a bottle's valve."""
+    sheet = Sheet('vacuum_coupler')
+    body = sheet.model('body')
+    body.square(0, 12, 16, trim(16, 4, bolts=8), lid(16).paste(mouth(8, 4, STEEL), 4, 4), lid(16, panel=0))
+    body.square(1, 4, 12, Pic(14, 8, IRON, 6).hoop(0).hoop(6), None, lid(14, bolts=False, panel=0))
+    body.square(3, 1, 4, trim(10, 3, STEEL, bolts=5), None, mouth(10, 6, STEEL))
+    arm = sheet.model('arm')
+    arm.square(6, 2, 14, Pic(4, 12, STEEL, 5))
+    arm.square(5, 0, 3, trim(6, 3, LACQUER), lid(6, LACQUER, False, 0), lid(6, LACQUER, False, 0).rect(1, 1, 5, 5, HOLE))
+    sheet.write()
+    variants('vacuum_coupler', {'': ('body', {})})
+    item('vacuum_coupler', 'vacuum_coupler/body', 'vacuum_coupler/arm')
+
+
 def upside_down(pic):
     out = pic.copy()
     out.rows = out.rows[::-1]
@@ -1046,5 +1111,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, bottle, coupler, regulator, intake):
         make()
