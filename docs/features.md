@@ -467,6 +467,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
   not 10 VU.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
+  The texture sheets of the Void Lung and the Decompressor have each side of the block as one picture (`tools/sides.py`), then what is behind
+  the sides and the moving parts. Paint in the `.aseprite` next to the sheet: its slices name the pictures, its group `looks` has the
+  cracks, the frost and the running look as layers over the sheet. `python3 -B tools/export_sheets.py` writes all the PNGs from it.
 
 ## Void Dome
 
