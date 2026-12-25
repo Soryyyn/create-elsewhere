@@ -1,17 +1,17 @@
-package io.github.soryyyn.elsewhere.client.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.client.depths.pressure.voidport;
 
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.Act;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What an Imploder looks like at a tick of what it does, in pixels of its block: the belt's top is at -3, the belt runs along x.
+ * What a Voidport looks like at a tick of what it does, in pixels of its block: the belt's top is at -3, the belt runs along x.
  *
  * <p>A steel tunnel over the belt that never moves itself. A door drops out of its roof at each end and rattles in its rails, harder
  * and harder while the vacuum pulls, is dead still for a moment, is sucked inward once, and opens again. The one at the other end
  * does the same right after it.
  */
-final class ImploderLook {
+final class VoidportLook {
     static final float LOW = -5, HIGH = 16, CEILING = 10, WALL = 2, BELT_TOP = -3, PIECE = 4;
     /** How high the foot of an open door is: it shows a little under the ceiling, a package just fits under it. */
     private static final float RESTS = 9.5F;
@@ -39,7 +39,7 @@ final class ImploderLook {
         }
     }
 
-    private ImploderLook() {
+    private VoidportLook() {
     }
 
     private static float hash(int a, int b) {
@@ -67,8 +67,8 @@ final class ImploderLook {
 
     /** From 0 as the doors start to fall to 1 as the package comes apart or together, and slowly out again. */
     private static float glow(Act act, int tick) {
-        return tick < act.falls ? 0 : tick < act.implodes + 5 ? Math.min(1, (tick - act.falls + 1F) / (act.implodes - act.falls))
-            : 1 - (tick - act.implodes - 4F) / (act.ends - act.implodes - 4);
+        return tick < act.falls ? 0 : tick < act.sucked + 5 ? Math.min(1, (tick - act.falls + 1F) / (act.sucked - act.falls))
+            : 1 - (tick - act.sucked - 4F) / (act.ends - act.sucked - 4);
     }
 
     /** Each door rattles on its own: {@code salt} tells the two apart. */
@@ -76,8 +76,8 @@ final class ImploderLook {
         float strain = act.strain(tick);
         float shake = strain == 0 ? 0 : SHAKES + MORE * strain;
         shake += Math.max(knock(tick - act.knock1, 3), knock(tick - act.knock2, 4)) * 0.4F;
-        float in = tick < act.shut || tick >= act.opens ? 0 : tick < act.knock1 ? 0.3F : tick < act.knock2 ? 0.6F : tick < act.implodes ? 0.9F : 0.4F;
-        in += knock(tick - act.implodes, 4) * 2.2F;
+        float in = tick < act.shut || tick >= act.opens ? 0 : tick < act.knock1 ? 0.3F : tick < act.knock2 ? 0.6F : tick < act.sucked ? 0.9F : 0.4F;
+        in += knock(tick - act.sucked, 4) * 2.2F;
         float hop = Math.abs(jolt(tick, salt + 1, shake * HOPS)) + knock(tick - act.shut - 1, 2) * 0.7F;
         return new Door(foot(act, tick) + hop, in + jolt(tick, salt, shake), jolt(tick, salt + 2, shake * ASIDE));
     }

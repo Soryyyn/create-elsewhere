@@ -1,12 +1,12 @@
-package io.github.soryyyn.elsewhere.client.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.client.depths.pressure.voidport;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
-import io.github.soryyyn.elsewhere.client.depths.pressure.imploder.ImploderLook.Frame;
+import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportLook.Frame;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.Act;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
@@ -19,8 +19,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** How far an Imploder's doors are, and the air around them: frost that races in past them, matter that bursts out, and steam as they open. */
-public class ImploderAir extends AnimationBehaviour<ImploderBlockEntity> {
+/** How far a Voidport's doors are, and the air around them: frost that races in past them, matter that bursts out, and steam as they open. */
+public class VoidportAir extends AnimationBehaviour<VoidportBlockEntity> {
     private static final int[] FROST = {0xFFFFFF, 0xCFE4F2, 0xAFC8E2}, VIOLETS = {0x6A48C4, 0x8A63E0, 0xB08CF5};
     /** Specks that burst out at each door as a package comes apart, and as one is together again, and those that rise from where it was. */
     private static final int APART = 32, TOGETHER = 14, RISE = 8;
@@ -29,15 +29,15 @@ public class ImploderAir extends AnimationBehaviour<ImploderBlockEntity> {
     private @Nullable Act act;
     private int before, now;
 
-    public ImploderAir(ImploderBlockEntity imploder) {
-        super(imploder);
+    public VoidportAir(VoidportBlockEntity voidport) {
+        super(voidport);
     }
 
     /** What it looks like in the middle of a tick. */
     Frame frame(float partialTick) {
         boolean loaded = blockEntity.pieces() > 0;
-        Frame next = ImploderLook.frame(act, now, loaded);
-        return act == null || before == now ? next : ImploderLook.frame(act, before, loaded).to(next, partialTick);
+        Frame next = VoidportLook.frame(act, now, loaded);
+        return act == null || before == now ? next : VoidportLook.frame(act, before, loaded).to(next, partialTick);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class ImploderAir extends AnimationBehaviour<ImploderBlockEntity> {
             for (float more = strain == 0 ? 0 : 1 + 6 * strain; more > random.nextFloat(); more--)
                 speck(level, DepthsParticles.RUSHED_IN, sends ? FROST : VIOLETS, mouth, random,
                     new Vec3(mouth, random.nextFloat() * 0.75, (random.nextFloat() - 0.5) * 1.9), Mth.lerp(random.nextFloat(), 0.6F, 1.6F));
-            if (tick == (sends ? act.implodes : act.opens + 1))
+            if (tick == (sends ? act.sucked : act.opens + 1))
                 for (int i = 0; i < (sends ? APART : TOGETHER); i++)
                     speck(level, DepthsParticles.FLUNG_OUT, VIOLETS, mouth, random,
                         new Vec3(mouth, random.nextFloat() * 0.9, (random.nextFloat() - 0.5) * 1.8), Mth.lerp(random.nextFloat(), 0.4F, 1.6F));
@@ -94,6 +94,6 @@ public class ImploderAir extends AnimationBehaviour<ImploderBlockEntity> {
 
     /** From along x to along its belt. */
     private Vec3 turned(Vec3 along) {
-        return blockEntity.getBlockState().getValue(ImploderBlock.AXIS) == Direction.Axis.X ? along : new Vec3(along.z, along.y, along.x);
+        return blockEntity.getBlockState().getValue(VoidportBlock.AXIS) == Direction.Axis.X ? along : new Vec3(along.z, along.y, along.x);
     }
 }

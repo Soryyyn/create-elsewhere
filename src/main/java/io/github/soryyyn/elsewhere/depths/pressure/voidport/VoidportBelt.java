@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.BeltBlock;
@@ -18,10 +18,10 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The belt under an Imploder: the piece of it right there, the belt it is part of, and which way that runs (1, -1, or 0 when it stands).
+ * The belt under a Voidport: the piece of it right there, the belt it is part of, and which way that runs (1, -1, or 0 when it stands).
  * Places on it are blocks from the middle of the tunnel, in the direction it runs: what still comes is below 0.
  */
-public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way) {
+public record VoidportBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way) {
     /** Where something stops that may not go in: its front touches the door. */
     public static final float MOUTH = -0.875F;
     private static final float[] STOPS = {MOUTH, 0};
@@ -35,13 +35,13 @@ public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
     record Coming(float off, String address) {
     }
 
-    /** The one under the Imploder there, if it lies level and leads through it. */
-    static @Nullable ImploderBelt under(Level level, BlockPos imploder, Direction.Axis axis) {
-        BeltBlockEntity piece = BeltHelper.getSegmentBE(level, imploder.below());
+    /** The one under the Voidport there, if it lies level and leads through it. */
+    static @Nullable VoidportBelt under(Level level, BlockPos voidport, Direction.Axis axis) {
+        BeltBlockEntity piece = BeltHelper.getSegmentBE(level, voidport.below());
         if (piece == null || piece.getBlockState().getValue(BeltBlock.SLOPE) != BeltSlope.HORIZONTAL || piece.getBeltFacing().getAxis() != axis)
             return null;
         BeltBlockEntity whole = piece.getControllerBE();
-        return whole == null || whole.getInventory() == null ? null : new ImploderBelt(piece, whole, way(whole));
+        return whole == null || whole.getInventory() == null ? null : new VoidportBelt(piece, whole, way(whole));
     }
 
     private static int way(BeltBlockEntity belt) {
@@ -128,7 +128,7 @@ public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
         whole.sendData();
     }
 
-    /** Whether an Imploder stops it before it gets there. If so it is put right where it stops. */
+    /** Whether a Voidport stops it before it gets there. If so it is put right where it stops. */
     public static boolean stops(BeltBlockEntity belt, TransportedItemStack item, float there) {
         int way = way(belt), here = Mth.floor(item.beltPosition);
         for (int piece = here - 1; piece <= here + 2; piece++)
@@ -136,8 +136,8 @@ public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
                 float middle = piece + 0.5F;
                 if ((item.beltPosition - middle) * way > stop + SLACK || (there - middle) * way <= stop)
                     continue;
-                ImploderBlockEntity imploder = over(belt, piece);
-                if (imploder != null && imploder.stops(item.stack, stop == MOUTH)) {
+                VoidportBlockEntity voidport = over(belt, piece);
+                if (voidport != null && voidport.stops(item.stack, stop == MOUTH)) {
                     item.beltPosition = middle + stop * way;
                     return true;
                 }
@@ -145,7 +145,7 @@ public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
         return false;
     }
 
-    /** Whether a package is so close to an Imploder that it has to be in the middle of the belt. Turns it straight on its way there. */
+    /** Whether a package is so close to a Voidport that it has to be in the middle of the belt. Turns it straight on its way there. */
     public static boolean straightens(BeltBlockEntity belt, TransportedItemStack item) {
         if (!PackageItem.isPackage(item.stack))
             return false;
@@ -161,16 +161,16 @@ public record ImploderBelt(BeltBlockEntity piece, BeltBlockEntity whole, int way
         return false;
     }
 
-    /** Whether something can get onto that piece of a belt from there: under an Imploder only along the belt, its walls and roof are in the way. */
+    /** Whether something can get onto that piece of a belt from there: under a Voidport only along the belt, its walls and roof are in the way. */
     public static boolean lets(BeltBlockEntity belt, int piece, Direction from) {
         return over(belt, piece) == null || from == belt.getMovementFacing() && inLine(belt, piece - way(belt)) != null;
     }
 
-    /** The Imploder over that piece of a belt, or of the belt it leads onto. */
-    private static @Nullable ImploderBlockEntity over(BeltBlockEntity belt, int piece) {
+    /** The Voidport over that piece of a belt, or of the belt it leads onto. */
+    private static @Nullable VoidportBlockEntity over(BeltBlockEntity belt, int piece) {
         BeltBlockEntity there = inLine(belt, piece);
         return there != null && there.getBlockState().getValue(BeltBlock.SLOPE) == BeltSlope.HORIZONTAL
-            && belt.getLevel().getBlockEntity(there.getBlockPos().above()) instanceof ImploderBlockEntity imploder ? imploder : null;
+            && belt.getLevel().getBlockEntity(there.getBlockPos().above()) instanceof VoidportBlockEntity voidport ? voidport : null;
     }
 
     /** That piece of a belt, or the one of the next belt right at its end, if that runs on the same way. */

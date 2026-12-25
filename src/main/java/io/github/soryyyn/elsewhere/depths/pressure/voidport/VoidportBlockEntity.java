@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -7,7 +7,7 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBelt.Coming;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBelt.Coming;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * tunnel whose name its address matches; every other one rides through. Both ends need a full 10 VU, and the one that gets it a piece of
  * Stabilized Matter. The other end is spoken for before the package is taken off the belt, so it waits in front as long as it can't go.
  */
-public class ImploderBlockEntity extends SmartBlockEntity implements PressureHolder {
+public class VoidportBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
     /** Pressure each end draws for a package: what a lung at 1 VU holds. */
     public static final float DRAWS = 1;
@@ -63,13 +63,13 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
     private String stopped = "";
     private boolean waits, expects;
     /** The other end while it sends, and while it gets something. Not saved: after a load a package that is not through yet starts again. */
-    private @Nullable ImploderBlockEntity to, from;
+    private @Nullable VoidportBlockEntity to, from;
     private boolean blocked, changed, putDown;
     private long ticked = Long.MIN_VALUE / 2;
     private int shown = -1;
 
-    public ImploderBlockEntity(BlockPos pos, BlockState state) {
-        super(PressureMachines.IMPLODER_ENTITY, pos, state);
+    public VoidportBlockEntity(BlockPos pos, BlockState state) {
+        super(PressureMachines.VOIDPORT_ENTITY, pos, state);
     }
 
     @Override
@@ -112,8 +112,8 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         return stopped;
     }
 
-    public @Nullable ImploderBelt belt() {
-        return level == null ? null : ImploderBelt.under(level, worldPosition, getBlockState().getValue(ImploderBlock.AXIS));
+    public @Nullable VoidportBelt belt() {
+        return level == null ? null : VoidportBelt.under(level, worldPosition, getBlockState().getValue(VoidportBlock.AXIS));
     }
 
     /** What packages are addressed to that come out here. None: it only sends. */
@@ -123,7 +123,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         if (cut.equals(name) || !(level instanceof ServerLevel server))
             return;
         name = cut;
-        ImploderNames.of(server).name(here(server), name);
+        VoidportNames.of(server).name(here(server), name);
         sync();
     }
 
@@ -135,7 +135,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
     public void initialize() {
         super.initialize();
         if (level instanceof ServerLevel server)
-            ImploderNames.of(server).name(here(server), name);
+            VoidportNames.of(server).name(here(server), name);
     }
 
     @Override
@@ -158,7 +158,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         if (act != null)
             free = step();
         else if (from != null || !inside.isEmpty()) {
-            ImploderBelt belt = belt();
+            VoidportBelt belt = belt();
             if ((!inside.isEmpty() || from.tick(Act.SENDS) >= Act.GETS.falls) && (belt == null || belt.clear()))
                 begin(Act.GETS, Act.GETS.falls);
         }
@@ -187,7 +187,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         // a package that was put back is on the belt only a tick later: forgotten now, it would ride on instead of being caught again
         if (putDown && act == Act.SENDS)
             return;
-        ImploderBelt belt = belt();
+        VoidportBelt belt = belt();
         Coming next = belt == null || belt.way() == 0 ? null : belt.nearest(box -> goes(server, box));
         String address = next == null ? "" : next.address();
         boolean idle = act == null && from == null && inside.isEmpty(), another = !address.equals(stopped);
@@ -197,7 +197,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
             else if (another || !joined())
                 to = free && act == null && tick == 0 || another || server.getGameTime() % LOOKS == 0 ? find(server, address) : null;
         boolean wait = next != null && !(idle && joined());
-        blocked = next != null && next.off() > ImploderBelt.MOUTH + 0.02F;
+        blocked = next != null && next.off() > VoidportBelt.MOUTH + 0.02F;
         if (another || wait != waits) {
             stopped = address;
             waits = wait;
@@ -211,14 +211,14 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** Whether a package goes to another tunnel. The one it is addressed to lets it ride through. */
     private boolean goes(ServerLevel server, ItemStack box) {
-        List<GlobalPos> there = ImploderNames.of(server).called(PackageItem.getAddress(box));
+        List<GlobalPos> there = VoidportNames.of(server).called(PackageItem.getAddress(box));
         return !there.isEmpty() && !there.contains(here(server));
     }
 
     /** Of all that could take it now, the one that has waited longest. It is spoken for from then on. */
-    private @Nullable ImploderBlockEntity find(ServerLevel server, String address) {
-        ImploderNames names = ImploderNames.of(server);
-        ImploderBlockEntity found = null;
+    private @Nullable VoidportBlockEntity find(ServerLevel server, String address) {
+        VoidportNames names = VoidportNames.of(server);
+        VoidportBlockEntity found = null;
         for (GlobalPos at : names.called(address)) {
             ServerLevel there = server.getServer().getLevel(at.dimension());
             if (there == null) {
@@ -227,7 +227,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
             }
             if (!there.isLoaded(at.pos()))
                 continue;
-            if (!(there.getBlockEntity(at.pos()) instanceof ImploderBlockEntity other))
+            if (!(there.getBlockEntity(at.pos()) instanceof VoidportBlockEntity other))
                 names.forget(at);
             else if (other != this && other.takes(server.getGameTime()) && (found == null || other.got < found.got))
                 found = other;
@@ -241,7 +241,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
     private boolean takes(long now) {
         if (act != null || from != null || to != null || blocked || !inside.isEmpty() || pieces() == 0 || !live(now) || !reaches(Pressure.DEEPEST))
             return false;
-        ImploderBelt belt = belt();
+        VoidportBelt belt = belt();
         return belt != null && belt.way() != 0 && !belt.stuck();
     }
 
@@ -249,7 +249,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         return !isRemoved() && now - ticked <= SILENT;
     }
 
-    private boolean sendsTo(ImploderBlockEntity other) {
+    private boolean sendsTo(VoidportBlockEntity other) {
         return to == other && live(other.ticked);
     }
 
@@ -266,10 +266,10 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** One tick of what it does. Says whether it is done. */
     private boolean step() {
-        if (act == Act.SENDS && tick < act.implodes && !joined() || act == Act.GETS && tick < act.opens && inside.isEmpty() && from == null)
+        if (act == Act.SENDS && tick < act.sucked && !joined() || act == Act.GETS && tick < act.opens && inside.isEmpty() && from == null)
             return giveUp();
         if (tick == act.out && !inside.isEmpty()) {
-            ImploderBelt belt = belt();
+            VoidportBelt belt = belt();
             if (belt == null || !belt.put(inside))
                 return false;
             if (act == Act.SENDS)
@@ -278,23 +278,23 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
             putDown = true;
         }
         tick++;
-        if (tick > act.shut && tick <= act.implodes)
+        if (tick > act.shut && tick <= act.sucked)
             held.take(Math.min(DRAWS / Act.PULLS, held.total()));
         if (act == Act.SENDS && tick == act.shut - 1) {
-            ImploderBelt belt = belt();
+            VoidportBelt belt = belt();
             inside = belt == null ? ItemStack.EMPTY : belt.take(stopped);
             changed = true;
             if (inside.isEmpty())
                 return giveUp();
         }
-        if (act == Act.SENDS && tick == act.implodes)
+        if (act == Act.SENDS && tick == act.sucked)
             handOver();
         if (tick == act.shut) {
             sound(SoundEvents.ANVIL_LAND, 0.25F, 0.55F);
             sound(ElsewhereSounds.VOID_LUNG_HISS, 0.4F, 0.6F);
         } else if (tick == act.knock1 || tick == act.knock2)
             sound(ElsewhereSounds.CONTRAPTION_CREAK, 0.35F, tick == act.knock1 ? 0.8F : 0.65F);
-        else if (tick == act.implodes)
+        else if (tick == act.sucked)
             sound(ElsewhereSounds.VOID_LUNG_IMPLODE, 0.45F, act == Act.SENDS ? 1.15F : 0.9F);
         else if (tick == act.opens)
             opens();
@@ -362,7 +362,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         super.destroy();
         if (!(level instanceof ServerLevel server))
             return;
-        ImploderNames.of(server).forget(here(server));
+        VoidportNames.of(server).forget(here(server));
         Containers.dropContents(level, worldPosition, matter);
         Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), inside);
         inside = ItemStack.EMPTY;
@@ -474,7 +474,7 @@ public class ImploderBlockEntity extends SmartBlockEntity implements PressureHol
         public void setChanged() {
             super.setChanged();
             changed = true;
-            ImploderBlockEntity.this.setChanged();
+            VoidportBlockEntity.this.setChanged();
         }
     }
 }

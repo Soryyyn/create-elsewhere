@@ -13,7 +13,7 @@ import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
 /**
- * A speck between a gap of an Imploder's door and a place off it, given as the speed. Inward it races into
+ * A speck between a gap of a Voidport's door and a place off it, given as the speed. Inward it races into
  * the gap, faster and faster; outward it shoots off, is held up by the air and shrinks away.
  */
 public class RushParticle extends SingleQuadParticle {

@@ -1,11 +1,11 @@
-package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.mojang.serialization.Codec;
 import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * What an Imploder does with a package, and at which tick it does what. The two ends count the same ticks: while the package comes apart
+ * What a Voidport does with a package, and at which tick it does what. The two ends count the same ticks: while the package comes apart
  * at the first, the doors of the second fall.
  */
 public enum Act implements StringRepresentable {
@@ -18,7 +18,7 @@ public enum Act implements StringRepresentable {
     public static final int FALLS = 3, RISES = 5, PULLS = 34;
 
     /** When its doors start to fall and are shut, give twice, hold still, are sucked in, and open. */
-    public final int falls, shut, knock1, knock2, still, implodes, opens;
+    public final int falls, shut, knock1, knock2, still, sucked, opens;
     /** When what it holds goes on the belt, when the next package may come in, and when its glow is out. */
     public final int out, lets, ends;
 
@@ -28,11 +28,11 @@ public enum Act implements StringRepresentable {
         knock1 = shut + PULLS / 3;
         knock2 = shut + PULLS * 2 / 3;
         still = shut + PULLS - 4;
-        implodes = shut + PULLS;
-        opens = implodes + 6;
+        sucked = shut + PULLS;
+        opens = sucked + 6;
         out = opens + shows;
         lets = opens + RISES;
-        ends = implodes + 18;
+        ends = sucked + 18;
     }
 
     /** How hard its doors shake: from 0 as they shut to 1 as they hold still, and not at all before and after. */

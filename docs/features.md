@@ -401,10 +401,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
     than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
   - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
-- **Imploder** (`ImploderBlockEntity`, a working name). A tunnel over a belt that takes a package apart and builds it again in another
-  Imploder, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
-  - **Names link them.** A click opens the screen for its name (`ImploderNameScreen`), up to 25 letters. A package goes to the Imploder whose
-    name its address matches, by Create's own rules for a Frogport (`ImploderNames`, saved with the world). Every other package rides through
+- **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
+  Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
+  - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
+    name its address matches, by Create's own rules for a Frogport (`VoidportNames`, saved with the world). Every other package rides through
     with the doors open, and so does one that has arrived where it is addressed to. Without a name it sends but gets nothing.
   - **What it costs.** Both ends need 10 VU to start and draw a lung's 1 VU for a package. The end that gets it uses up one Stabilized Matter,
     which goes in by hand or from a belt, funnel or arm. Sneaking with an empty hand takes it out.
@@ -412,12 +412,12 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     spoken for before the package leaves its belt (`find`). Of several with one name, the one that got its last package longest ago gets the next.
   - **Nothing is lost.** The package is saved in one of the two ends at any time. A broken end drops the package and the matter in it. When the
     other end goes while the first one still has the package, it goes back on the belt.
-  - Only its doors move: they fall, shake while the package comes apart, and open on an empty belt (`Act`, `ImploderRenderer`). The windows in its sides
-    are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`ImploderAir`).
-  - A mixin on Create's belts (`BeltInventoryImploderMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
+  - Only its doors move: they fall, shake while the package comes apart, and open on an empty belt (`Act`, `VoidportRenderer`). The windows in its sides
+    are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`VoidportAir`).
+  - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
     piece of belt in front of it.
   - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Its recipe is a
-    placeholder. Its texture comes from `tools/imploder.py`.
+    placeholder. Its texture comes from `tools/voidport.py`.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
   not 10 VU.

@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.client.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.client.depths.pressure.voidport;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -7,12 +7,12 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.client.depths.pressure.imploder.ImploderLook.Door;
-import io.github.soryyyn.elsewhere.client.depths.pressure.imploder.ImploderLook.Frame;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.Act;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBelt;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportLook.Door;
+import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportLook.Frame;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBelt;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -32,12 +32,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Draws an Imploder: the steel tunnel, the door at each of its ends, and the package that comes out of it. */
-public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity, ImploderRenderer.State> {
-    private static final RenderType TUNNEL = type("imploder"), MATTER = type("imploder_matter");
+/** Draws a Voidport: the steel tunnel, the door at each of its ends, and the package that comes out of it. */
+public class VoidportRenderer implements BlockEntityRenderer<VoidportBlockEntity, VoidportRenderer.State> {
+    private static final RenderType TUNNEL = type("voidport"), MATTER = type("voidport_matter");
     private static final int NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3, UP = 4, DOWN = 5;
     private static final float[][] NORMALS = {{0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
-    /** Where the pictures lie on the tunnel's sheet, as tools/imploder.py puts them, and how big a sheet is. */
+    /** Where the pictures lie on the tunnel's sheet, as tools/voidport.py puts them, and how big a sheet is. */
     private static final float[] SIDE = {0, 0}, END = {16, 0}, TOP = {32, 0}, UNDER = {48, 0}, INNER = {0, 24}, TILE = {48, 24}, DOOR = {0, 44};
     /** The piece of matter at rest and in three steps brighter, and the walls' inside in two steps of the light between the doors. */
     private static final float[][] PIECES = {{16, 24}, {24, 24}, {32, 24}, {40, 24}}, LIT = {INNER, {16, 44}, {32, 44}};
@@ -48,7 +48,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     /** How much deeper the plates lie than the corner pieces at the sides, and on top, where they are level and only must not flicker. */
     private static final float SUNK = 0.5F, LEVEL = 0.02F;
     /** How tall a door is, and how far behind the tunnel's end it lies. Open, it is up in the roof: what would stick out on top is not drawn. */
-    private static final float DOOR_TALL = ImploderLook.CEILING - ImploderLook.BELT_TOP, DOOR_NEAR = 1, DOOR_FAR = 2.5F;
+    private static final float DOOR_TALL = VoidportLook.CEILING - VoidportLook.BELT_TOP, DOOR_NEAR = 1, DOOR_FAR = 2.5F;
     /** Which row of the matter's sheet a side has, how big a picture is there, and how far the matter lies over the package that it turns into. */
     private static final int[] ROWS = {2, 0, 2, 1, 3, 4};
     private static final float CELL = 12, OVER = 0.05F;
@@ -56,7 +56,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     private static final float ON_BELT = -1 / 16F + 0.25F, AS_BIG = 1.5F;
     private final ItemModelResolver items;
 
-    public ImploderRenderer(BlockEntityRendererProvider.Context context) {
+    public VoidportRenderer(BlockEntityRendererProvider.Context context) {
         items = context.itemModelResolver();
     }
 
@@ -79,24 +79,24 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     }
 
     @Override
-    public void extractRenderState(ImploderBlockEntity imploder, State state, float partialTick, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
-        BlockEntityRenderState.extractBase(imploder, state, crumbling);
-        if (imploder.getLevel() != null)
-            state.lightCoords = LightCoordsUtil.max(state.lightCoords, LightCoordsUtil.getLightCoords(imploder.getLevel(), imploder.getBlockPos().above()));
-        state.frame = BlockEntityBehaviour.get(imploder, AnimationBehaviour.TYPE) instanceof ImploderAir air ? air.frame(partialTick)
-            : ImploderLook.frame(null, 0, imploder.pieces() > 0);
-        state.alongZ = imploder.getBlockState().getValue(ImploderBlock.AXIS) == Direction.Axis.Z;
+    public void extractRenderState(VoidportBlockEntity voidport, State state, float partialTick, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
+        BlockEntityRenderState.extractBase(voidport, state, crumbling);
+        if (voidport.getLevel() != null)
+            state.lightCoords = LightCoordsUtil.max(state.lightCoords, LightCoordsUtil.getLightCoords(voidport.getLevel(), voidport.getBlockPos().above()));
+        state.frame = BlockEntityBehaviour.get(voidport, AnimationBehaviour.TYPE) instanceof VoidportAir air ? air.frame(partialTick)
+            : VoidportLook.frame(null, 0, voidport.pieces() > 0);
+        state.alongZ = voidport.getBlockState().getValue(VoidportBlock.AXIS) == Direction.Axis.Z;
         state.box = null;
-        Act act = imploder.act();
-        ItemStack inside = imploder.inside();
-        if (act == null || inside.isEmpty() || imploder.tick(act) < act.opens)
+        Act act = voidport.act();
+        ItemStack inside = voidport.inside();
+        if (act == null || inside.isEmpty() || voidport.tick(act) < act.opens)
             return;
-        ImploderBelt belt = imploder.belt();
+        VoidportBelt belt = voidport.belt();
         if (belt != null && belt.holds())
             return;
         state.box = new ItemStackRenderState();
         items.updateForTopItem(state.box, inside, ItemDisplayContext.FIXED, null, null, 0);
-        state.turned = act == Act.SENDS ? 4 : ImploderLook.turned(imploder.tick(act));
+        state.turned = act == Act.SENDS ? 4 : VoidportLook.turned(voidport.tick(act));
         state.half = PackageItem.getWidth(inside) * 8;
         state.tall = PackageItem.getHeight(inside) * 16;
     }
@@ -133,7 +133,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
 
     /** What the package is still made of, with holes where it is a package already. */
     private static void matter(PoseStack.Pose pose, VertexConsumer buffer, int column, float half, float tall, int light) {
-        float foot = ImploderLook.BELT_TOP, wide = half + OVER;
+        float foot = VoidportLook.BELT_TOP, wide = half + OVER;
         sides(pose, buffer, new float[] {8 - wide, foot + OVER, 8 - wide}, new float[] {8 + wide, foot + tall + OVER, 8 + wide}, (side, x, y, z, out) -> {
             float across = side == NORTH ? 8 - x : side == EAST ? 8 - z : side == WEST ? z - 8 : x - 8;
             float down = side == UP ? CELL / 2 + z - 8 : side == DOWN ? CELL / 2 + 8 - z : CELL - (y - foot);
@@ -146,13 +146,13 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     private static void whole(PoseStack.Pose pose, VertexConsumer buffer, Frame frame, int light) {
         int window = frame.window(), within = frame.inside() == 0 ? light : LightCoordsUtil.FULL_BRIGHT;
         float[] lit = LIT[frame.inside()];
-        SideTexel outside = ImploderRenderer::outside, inside = (side, x, y, z, out) -> inside(side, x, y, z, lit, out);
+        SideTexel outside = VoidportRenderer::outside, inside = (side, x, y, z, out) -> inside(side, x, y, z, lit, out);
         float far = 16 - SUNK;
-        float[] roofLow = {SUNK, ImploderLook.CEILING, SUNK}, roofHigh = {far, ImploderLook.HIGH - LEVEL, far};
+        float[] roofLow = {SUNK, VoidportLook.CEILING, SUNK}, roofHigh = {far, VoidportLook.HIGH - LEVEL, far};
         sides(pose, buffer, roofLow, roofHigh, outside, light, 0b011111);
         sides(pose, buffer, roofLow, roofHigh, inside, within, 1 << DOWN);
         for (boolean south : new boolean[] {false, true}) {
-            float[] low = {SUNK, ImploderLook.LOW, south ? 16 - ImploderLook.WALL : SUNK}, high = {far, ImploderLook.CEILING, south ? far : ImploderLook.WALL};
+            float[] low = {SUNK, VoidportLook.LOW, south ? 16 - VoidportLook.WALL : SUNK}, high = {far, VoidportLook.CEILING, south ? far : VoidportLook.WALL};
             int inner = 1 << (south ? NORTH : SOUTH);
             sides(pose, buffer, low, high, outside, light, 0b101111 & ~inner);
             sides(pose, buffer, low, high, inside, within, inner);
@@ -160,8 +160,8 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
         float[] corner = new float[3];
         for (int i = 0; i < 8; i++) {
             for (int a = 0; a < 3; a++)
-                corner[a] = ImploderLook.corner(i, a);
-            piece(pose, buffer, i, corner, ImploderLook.side(i, 1) > 0 ? ImploderLook.PIECE : ImploderLook.WALL - LEVEL, light);
+                corner[a] = VoidportLook.corner(i, a);
+            piece(pose, buffer, i, corner, VoidportLook.side(i, 1) > 0 ? VoidportLook.PIECE : VoidportLook.WALL - LEVEL, light);
         }
         door(pose, buffer, frame.west(), false, light);
         door(pose, buffer, frame.east(), true, light);
@@ -175,7 +175,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     /** The door at that end. Where it leaves its place it slips into a wall, so the steel's picture moves along with it. */
     private static void door(PoseStack.Pose pose, VertexConsumer buffer, Door door, boolean east, int light) {
         float near = Math.max(DOOR_NEAR + door.in(), SUNK + 0.1F), far = near + DOOR_FAR - DOOR_NEAR;
-        float foot = door.foot(), top = Math.min(foot + DOOR_TALL, ImploderLook.HIGH - 0.1F), left = ImploderLook.WALL + door.aside(), right = 16 - ImploderLook.WALL + door.aside();
+        float foot = door.foot(), top = Math.min(foot + DOOR_TALL, VoidportLook.HIGH - 0.1F), left = VoidportLook.WALL + door.aside(), right = 16 - VoidportLook.WALL + door.aside();
         sides(pose, buffer, new float[] {east ? 16 - far : near, foot, left}, new float[] {east ? 16 - near : far, top, right}, (side, x, y, z, out) -> {
             out[0] = DOOR[0] + (side == EAST ? right - z : z - left);
             out[1] = DOOR[1] + (side == UP ? 0.5F : side == DOWN ? DOOR_TALL - 0.5F : DOOR_TALL - y + foot);
@@ -186,7 +186,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
     private static void piece(PoseStack.Pose pose, VertexConsumer buffer, int i, float[] corner, float deep, int light) {
         float[] low = new float[3], high = new float[3], middle = new float[2];
         for (int a = 0; a < 3; a++) {
-            float inner = corner[a] - ImploderLook.side(i, a) * (a == 2 ? deep : ImploderLook.PIECE);
+            float inner = corner[a] - VoidportLook.side(i, a) * (a == 2 ? deep : VoidportLook.PIECE);
             low[a] = Math.min(corner[a], inner);
             high[a] = Math.max(corner[a], inner);
         }
@@ -207,8 +207,8 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
 
     /** Where a place on piece {@code i} is along that axis in the cube of 8 pixels that the pieces make. */
     private static float inCube(int i, int axis, float at, float[] corner) {
-        float in = (corner[axis] - at) * ImploderLook.side(i, axis);
-        return ImploderLook.side(i, axis) > 0 ? 8 - in : in;
+        float in = (corner[axis] - at) * VoidportLook.side(i, axis);
+        return VoidportLook.side(i, axis) > 0 ? 8 - in : in;
     }
 
     private static void outside(int side, float x, float y, float z, float[] out) {
@@ -219,7 +219,7 @@ public class ImploderRenderer implements BlockEntityRenderer<ImploderBlockEntity
 
     private static void inside(int side, float x, float y, float z, float[] from, float[] out) {
         out[0] = from[0] + Mth.clamp(side == EAST || side == WEST ? z : x, 0, 16);
-        out[1] = from[1] + Mth.clamp(side >= UP ? z : ImploderLook.CEILING - y, 0, 16);
+        out[1] = from[1] + Mth.clamp(side >= UP ? z : VoidportLook.CEILING - y, 0, 16);
     }
 
     /** Which pixel of a sheet is at a place on a side, in pixels of the block. */

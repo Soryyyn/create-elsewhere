@@ -13,12 +13,12 @@ import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
-import io.github.soryyyn.elsewhere.client.depths.pressure.imploder.ImploderNameScreen;
+import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportNameScreen;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.Act;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -59,27 +59,27 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * An Imploder in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for 1 VU at
+ * A Voidport in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for 1 VU at
  * each end and one Stabilized Matter there; what is addressed to nobody or to the tunnel itself rides through; it waits in front as long
  * as the other end has no matter, no 10 VU, no moving belt, no room or is not loaded, and goes then; broken, saved or unloaded in the
  * middle, nothing is lost;
  * of two with one name each gets one; a tank, a pump and a line bring one to 10 VU. A name is typed in, matter goes in by hand and by belts.
  */
-public class ImploderClientGameTest implements FabricClientGameTest {
+public class VoidportClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(60, 160, 60), FAR = new BlockPos(197, 100, 200);
     private static final int RPM = 64, HALF = 3;
     /** Ticks in which a package gets to the other end and out of it, with some to spare. */
     private static final int THROUGH = 200;
 
-    /** An Imploder over the middle of a belt with that way along it. */
+    /** A Voidport over the middle of a belt with that way along it. */
     private record Site(ResourceKey<Level> dimension, BlockPos at, Direction.Axis axis) {
         ServerLevel level(MinecraftServer server) {
             return server.getLevel(dimension);
         }
 
-        ImploderBlockEntity on(MinecraftServer server) {
-            return (ImploderBlockEntity) level(server).getBlockEntity(at);
+        VoidportBlockEntity on(MinecraftServer server) {
+            return (VoidportBlockEntity) level(server).getBlockEntity(at);
         }
 
         BeltBlockEntity belt(MinecraftServer server) {
@@ -120,7 +120,7 @@ public class ImploderClientGameTest implements FabricClientGameTest {
             onALine(context, server);
         }
         if (!failures.isEmpty())
-            throw new AssertionError("IMPLODER test failed: " + failures);
+            throw new AssertionError("VOIDPORT test failed: " + failures);
     }
 
     private void named(ClientGameTestContext context, TestServerContext server) {
@@ -137,10 +137,10 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
             new BlockHitResult(Vec3.atCenterOf(site.at), Direction.NORTH, site.at, false)));
         context.waitTicks(5);
-        boolean open = context.computeOnClient(mc -> mc.gui.screen() instanceof ImploderNameScreen);
+        boolean open = context.computeOnClient(mc -> mc.gui.screen() instanceof VoidportNameScreen);
         context.getInput().typeChars("Home Base");
         context.waitTicks(3);
-        context.takeScreenshot("imploder_name");
+        context.takeScreenshot("voidport_name");
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         context.waitTicks(10);
 
@@ -148,9 +148,9 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         check(open, "a click opens the screen for its name");
         String name = server.computeOnServer(s -> site.on(s).name());
         check(name.equals("Home Base"), "it has the name that was typed: " + name);
-        check(context.computeOnClient(mc -> mc.gui.screen() == null && ((ImploderBlockEntity) mc.level.getBlockEntity(site.at)).name().equals("Home Base")),
+        check(context.computeOnClient(mc -> mc.gui.screen() == null && ((VoidportBlockEntity) mc.level.getBlockEntity(site.at)).name().equals("Home Base")),
             "and the screen is closed and the client knows it");
-        context.takeScreenshot("imploder_goggles");
+        context.takeScreenshot("voidport_goggles");
         server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
     }
 
@@ -216,19 +216,19 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         float[] stands = server.computeOnServer(s -> items(s, here).stream().findFirst().map(box -> new float[] {box.sideOffset, box.angle % 90})
             .orElse(new float[] {9, 9}));
         context.waitTicks(3);
-        context.takeScreenshot("imploder_falls");
+        context.takeScreenshot("voidport_falls");
         int shut = until(context, server, s -> here.on(s).tick(Act.SENDS) >= Act.SENDS.still - 3);
         boolean apart = server.computeOnServer(s -> boxes(s, here).isEmpty() && there.on(s).act() == null && there.on(s).pieces() == 3);
-        context.takeScreenshot("imploder_sends");
+        context.takeScreenshot("voidport_sends");
         int gone = until(context, server, s -> here.on(s).tick(Act.SENDS) >= Act.SENDS.opens + 1);
-        context.takeScreenshot("imploder_opens");
+        context.takeScreenshot("voidport_opens");
         look(server, Level.END, there.at.offset(-3, 0, -2), -56, 15);
         int came = until(context, server, s -> there.on(s).tick(Act.GETS) >= Act.GETS.opens + 2);
         context.waitTicks(1);
-        context.takeScreenshot("imploder_gets");
+        context.takeScreenshot("voidport_gets");
         int out = until(context, server, s -> !boxes(s, there).isEmpty());
         context.waitTicks(10);
-        context.takeScreenshot("imploder_got");
+        context.takeScreenshot("voidport_got");
         context.waitTicks(30);
 
         // Assert
@@ -290,7 +290,7 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         boolean waits = server.computeOnServer(s -> waits(s, here));
         look(server, Level.OVERWORLD, here.at.offset(3, 0, -3), 45, 15);
         context.waitTicks(10);
-        context.takeScreenshot("imploder_waits");
+        context.takeScreenshot("voidport_waits");
         server.runOnServer(s -> there.on(s).matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER)));
         int came = until(context, server, s -> past(s, there) == 1);
 
@@ -419,7 +419,7 @@ public class ImploderClientGameTest implements FabricClientGameTest {
 
         // Assert
         List<ItemStack> boxes = server.computeOnServer(s -> boxes(s, there));
-        check(handed >= 0 && gone >= 0 && gone < Act.GETS.out - Act.GETS.implodes && stays, "its chunk is unloaded before the package is out: " + handed + ", " + gone);
+        check(handed >= 0 && gone >= 0 && gone < Act.GETS.out - Act.GETS.sucked && stays, "its chunk is unloaded before the package is out: " + handed + ", " + gone);
         check(came >= 0 && boxes.size() == 1 && holds(boxes.getFirst(), 7), "and the package comes out once it is loaded again: " + came + ", " + boxes);
     }
 
@@ -606,7 +606,7 @@ public class ImploderClientGameTest implements FabricClientGameTest {
         }
         look(server, Level.OVERWORLD, here.at.offset(2, 1, -5), 22, 15);
         context.waitTicks(10);
-        context.takeScreenshot("imploder_line");
+        context.takeScreenshot("voidport_line");
 
         // Assert
         check(full >= 0, "a pump at 128 RPM brings it from nothing to 10 VU through a line: " + full + " ticks");
@@ -648,12 +648,12 @@ public class ImploderClientGameTest implements FabricClientGameTest {
     }
 
     private static void place(ServerLevel level, BlockPos at, String name, int matter, float vu) {
-        level.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureMachines.IMPLODER.defaultBlockState(), level, at));
-        ImploderBlockEntity imploder = (ImploderBlockEntity) level.getBlockEntity(at);
-        imploder.fill(Held.BOTTOM, vu, false);
+        level.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureMachines.VOIDPORT.defaultBlockState(), level, at));
+        VoidportBlockEntity voidport = (VoidportBlockEntity) level.getBlockEntity(at);
+        voidport.fill(Held.BOTTOM, vu, false);
         if (matter > 0)
-            imploder.matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER, matter));
-        imploder.setName(name);
+            voidport.matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER, matter));
+        voidport.setName(name);
     }
 
     /** Puts a package with that address and that in it on the belt's first piece. */

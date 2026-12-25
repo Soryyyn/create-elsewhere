@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_elsewhere:imploder",
+          "name": "create_elsewhere:voidport",
           "modifier": {
             "type": "minecraft:copy_components",
             "source": "block_entity",
@@ -23,5 +23,5 @@
       ]
     }
   ],
-  "random_sequence": "create_elsewhere:blocks/imploder"
+  "random_sequence": "create_elsewhere:blocks/voidport"
 }

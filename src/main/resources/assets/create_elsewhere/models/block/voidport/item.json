@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create:block/industrial_iron_block",
-    "all": "create_elsewhere:block/imploder"
+    "all": "create_elsewhere:block/voidport"
   },
   "elements": [
     {

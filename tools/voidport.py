@@ -1,7 +1,7 @@
-"""Paints the Imploder: a steel tunnel over a belt, held by eight corner pieces, with a door at each end, and the matter that a package
-is made of while it comes out. Run: python3 -B -I tools/imploder.py [--force]
+"""Paints the Voidport: a steel tunnel over a belt, held by eight corner pieces, with a door at each end, and the matter that a package
+is made of while it comes out. Run: python3 -B -I tools/voidport.py [--force]
 
-ImploderRenderer draws the tunnel from boxes of its own, so its look is one sheet (imploder.png) with its pictures at fixed places
+VoidportRenderer draws the tunnel from boxes of its own, so its look is one sheet (voidport.png) with its pictures at fixed places
 (PLACES, the same numbers as in the renderer). The item's model stands still and takes its pictures from the same sheet, so a
 repainted sheet changes both. A sheet that is there is kept (it may have been repainted) unless --force."""
 import os
@@ -149,7 +149,7 @@ def turning():
                     elif step and f < 3 and y == front - 1 and noise(x, f, 91 + step) > 0.55:
                         picture.put(x, y, STREAK[(x + f) % 4])
             places.append(((12 * step, 12 * f), picture))
-    sheet('imploder_matter', places)
+    sheet('voidport_matter', places)
 
 
 def face(place, x, y, w, h):
@@ -182,14 +182,14 @@ def model():
                                west=face('tile', c - deep if south else 0, 0, deep, c)))
     x, y = SOCKET
     out.append(box((x, 10 - y, s - 0.03), (x + 6, 16 - y, far + 0.03), north=face('piece', 0, 0, 6, 6), south=face('piece', 0, 0, 6, 6)))
-    pm.write('models/block/imploder/item.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/imploder'}, 'elements': out})
-    pm.write('models/block/imploder/block.json', {'textures': {'particle': pm.PARTICLE}})
+    pm.write('models/block/voidport/item.json', {
+        'parent': 'minecraft:block/block', 'textures': {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/voidport'}, 'elements': out})
+    pm.write('models/block/voidport/block.json', {'textures': {'particle': pm.PARTICLE}})
 
 
 if __name__ == '__main__':
-    sheet('imploder', [(PLACES[name], picture) for name, picture in pictures().items()])
+    sheet('voidport', [(PLACES[name], picture) for name, picture in pictures().items()])
     turning()
     model()
-    pm.write('blockstates/imploder.json', {'variants': {'': {'model': f'{pm.ID}:block/imploder/block'}}})
-    pm.item('imploder', 'imploder/item')
+    pm.write('blockstates/voidport.json', {'variants': {'': {'model': f'{pm.ID}:block/voidport/block'}}})
+    pm.item('voidport', 'voidport/item')

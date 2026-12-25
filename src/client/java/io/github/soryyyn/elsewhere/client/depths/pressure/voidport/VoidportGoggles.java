@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.client.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.client.depths.pressure.voidport;
 
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
@@ -6,15 +6,15 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.Toolti
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.imploder.ImploderBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on an Imploder: its name, the pressure in it, its matter, and the first thing that keeps a package from going or coming. */
-public class ImploderGoggles extends TooltipBehaviour<ImploderBlockEntity> implements IHaveGoggleInformation {
-    public ImploderGoggles(ImploderBlockEntity imploder) {
-        super(imploder);
+/** Goggles on a Voidport: its name, the pressure in it, its matter, and the first thing that keeps a package from going or coming. */
+public class VoidportGoggles extends TooltipBehaviour<VoidportBlockEntity> implements IHaveGoggleInformation {
+    public VoidportGoggles(VoidportBlockEntity voidport) {
+        super(voidport);
     }
 
     private static LangBuilder lang() {
@@ -27,17 +27,17 @@ public class ImploderGoggles extends TooltipBehaviour<ImploderBlockEntity> imple
         lang().add(name.isEmpty() ? blockEntity.getBlockState().getBlock().getName() : Component.literal(name)).text(":").forGoggles(tooltip);
         lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         if (blockEntity.pieces() > 0)
-            lang().translate("goggles.imploder.matter", blockEntity.pieces()).forGoggles(tooltip, 1);
+            lang().translate("goggles.voidport.matter", blockEntity.pieces()).forGoggles(tooltip, 1);
         if (blockEntity.act() != null)
             return true;
         if (blockEntity.belt() == null)
-            missing(tooltip, "goggles.imploder.no_belt");
+            missing(tooltip, "goggles.voidport.no_belt");
         else if (!blockEntity.reaches(Pressure.DEEPEST))
-            missing(tooltip, "goggles.imploder.no_pressure");
+            missing(tooltip, "goggles.voidport.no_pressure");
         else if (blockEntity.waits())
-            missing(tooltip, "goggles.imploder.waits", blockEntity.stopped());
+            missing(tooltip, "goggles.voidport.waits", blockEntity.stopped());
         else if (blockEntity.pieces() == 0 && !name.isEmpty())
-            missing(tooltip, "goggles.imploder.no_matter");
+            missing(tooltip, "goggles.voidport.no_matter");
         return true;
     }
 

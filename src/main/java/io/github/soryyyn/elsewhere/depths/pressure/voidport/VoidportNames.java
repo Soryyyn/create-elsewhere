@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,25 +13,25 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** Every Imploder of a world that has a name, loaded or not: a package for one that is not loaded has to wait, not to ride on. */
-public class ImploderNames extends SavedData {
+/** Every Voidport of a world that has a name, loaded or not: a package for one that is not loaded has to wait, not to ride on. */
+public class VoidportNames extends SavedData {
     private record Named(GlobalPos at, String name) {
         static final Codec<Named> CODEC = RecordCodecBuilder.create(named -> named.group(GlobalPos.CODEC.fieldOf("at").forGetter(Named::at),
             Codec.STRING.fieldOf("name").forGetter(Named::name)).apply(named, Named::new));
     }
 
-    private static final Codec<ImploderNames> CODEC = Named.CODEC.listOf().fieldOf("imploders").codec().xmap(ImploderNames::new, ImploderNames::list);
-    private static final SavedDataType<ImploderNames> TYPE = new SavedDataType<>(CreateElsewhere.asResource("imploders"), ImploderNames::new, CODEC, null);
+    private static final Codec<VoidportNames> CODEC = Named.CODEC.listOf().fieldOf("voidports").codec().xmap(VoidportNames::new, VoidportNames::list);
+    private static final SavedDataType<VoidportNames> TYPE = new SavedDataType<>(CreateElsewhere.asResource("voidports"), VoidportNames::new, CODEC, null);
     /** Addresses to remember the answer for. */
     private static final int MOST = 1000;
     private final Map<GlobalPos, String> names = new HashMap<>();
-    /** What {@link #called} found before: it is asked for every package near an Imploder, each tick. */
+    /** What {@link #called} found before: it is asked for every package near a Voidport, each tick. */
     private final Map<String, List<GlobalPos>> found = new HashMap<>();
 
-    private ImploderNames() {
+    private VoidportNames() {
     }
 
-    private ImploderNames(List<Named> saved) {
+    private VoidportNames(List<Named> saved) {
         saved.forEach(named -> names.put(named.at, named.name));
     }
 
@@ -41,11 +41,11 @@ public class ImploderNames extends SavedData {
         return list;
     }
 
-    public static ImploderNames of(ServerLevel level) {
+    public static VoidportNames of(ServerLevel level) {
         return level.getServer().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    /** Where the Imploders are that a package with that address goes to, as a Frogport's name matches it. */
+    /** Where the Voidports are that a package with that address goes to, as a Frogport's name matches it. */
     public List<GlobalPos> called(String address) {
         if (address.isBlank() || names.isEmpty())
             return List.of();

@@ -1,4 +1,4 @@
-package io.github.soryyyn.elsewhere.depths.pressure.imploder;
+package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.foundation.block.IBE;
@@ -39,15 +39,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /** A steel tunnel over a belt with a door at each end, along the belt, and with a Vacuum Line on its roof. */
-public class ImploderBlock extends Block implements IBE<ImploderBlockEntity>, ItemInventoryProvider<ImploderBlockEntity> {
+public class VoidportBlock extends Block implements IBE<VoidportBlockEntity>, ItemInventoryProvider<VoidportBlockEntity> {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     private static final VoxelShape ALONG_X = Shapes.or(box(0, -5, 0, 16, 16, 2), box(0, -5, 14, 16, 16, 16), box(0, 10, 0, 16, 16, 16));
     private static final VoxelShape ALONG_Z = Shapes.or(box(0, -5, 0, 2, 16, 16), box(14, -5, 0, 16, 16, 16), box(0, 10, 0, 16, 16, 16));
     /** Opens the screen to name one. The client sets it. */
-    public static Consumer<ImploderBlockEntity> naming = imploder -> {
+    public static Consumer<VoidportBlockEntity> naming = voidport -> {
     };
 
-    public ImploderBlock(Properties properties) {
+    public VoidportBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
     }
@@ -91,11 +91,11 @@ public class ImploderBlock extends Block implements IBE<ImploderBlockEntity>, It
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
         BlockHitResult hit) {
-        if (!stack.is(ElsewhereItems.STABILIZED_MATTER) || !(level.getBlockEntity(pos) instanceof ImploderBlockEntity imploder))
+        if (!stack.is(ElsewhereItems.STABILIZED_MATTER) || !(level.getBlockEntity(pos) instanceof VoidportBlockEntity voidport))
             return stack.getItem() instanceof BlockItem ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide())
             return InteractionResult.SUCCESS;
-        int put = imploder.load(stack);
+        int put = voidport.load(stack);
         if (put == 0)
             return InteractionResult.CONSUME;
         stack.consume(put, player);
@@ -105,32 +105,32 @@ public class ImploderBlock extends Block implements IBE<ImploderBlockEntity>, It
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof ImploderBlockEntity imploder))
+        if (!(level.getBlockEntity(pos) instanceof VoidportBlockEntity voidport))
             return InteractionResult.PASS;
         if (!player.isShiftKeyDown()) {
             if (level.isClientSide())
-                naming.accept(imploder);
+                naming.accept(voidport);
             return InteractionResult.SUCCESS;
         }
-        if (imploder.pieces() == 0)
+        if (voidport.pieces() == 0)
             return InteractionResult.PASS;
         if (!level.isClientSide())
-            player.getInventory().placeItemBackInInventory(imploder.unload(), Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(voidport.unload(), Prediction.SERVER_ONLY);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state, ImploderBlockEntity imploder, @Nullable Direction side) {
-        return imploder.matter();
+    public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state, VoidportBlockEntity voidport, @Nullable Direction side) {
+        return voidport.matter();
     }
 
     @Override
-    public Class<ImploderBlockEntity> getBlockEntityClass() {
-        return ImploderBlockEntity.class;
+    public Class<VoidportBlockEntity> getBlockEntityClass() {
+        return VoidportBlockEntity.class;
     }
 
     @Override
-    public BlockEntityType<? extends ImploderBlockEntity> getBlockEntityType() {
-        return PressureMachines.IMPLODER_ENTITY;
+    public BlockEntityType<? extends VoidportBlockEntity> getBlockEntityType() {
+        return PressureMachines.VOIDPORT_ENTITY;
     }
 }
