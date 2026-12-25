@@ -4,6 +4,8 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.compat.jei.category.BasinCategory;
 import com.zurrtum.create.client.compat.jei.renderer.TwoIconRenderer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.client.gui.MachinePicture;
+import io.github.soryyyn.elsewhere.client.gui.MachinePicture.Machine;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressingRecipe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereRecipes;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -16,9 +18,8 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.ItemLike;
+import org.joml.Matrix3x2f;
 
 /** What a Decompressor pulls apart in a Basin, laid out like Create's mixing. */
 class DecompressingCategory extends BasinCategory<DecompressingRecipe> {
@@ -60,16 +61,6 @@ class DecompressingCategory extends BasinCategory<DecompressingRecipe> {
     @Override
     public void draw(RecipeHolder<DecompressingRecipe> entry, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         drawBackground(entry.value(), graphics, entry.value().fluidResults().size());
-        block(graphics, AllItems.BASIN, 46);
-        block(graphics, PressureMachines.DECOMPRESSOR, 2);
-    }
-
-    /** A block of the machine, twice as big as in a slot. */
-    private static void block(GuiGraphicsExtractor graphics, ItemLike block, int y) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(75, y);
-        graphics.pose().scale(2, 2);
-        graphics.fakeItem(new ItemStack(block), 0, 0);
-        graphics.pose().popMatrix();
+        graphics.guiRenderState.addPicturesInPictureState(new MachinePicture(new Matrix3x2f(graphics.pose()), Machine.DECOMPRESSOR, 91, -5));
     }
 }

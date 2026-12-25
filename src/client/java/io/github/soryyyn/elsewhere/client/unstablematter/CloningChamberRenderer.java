@@ -15,7 +15,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -54,12 +56,24 @@ public class CloningChamberRenderer implements BlockEntityRenderer<CloningChambe
         float surface = top - fill * CloningChamberBlockEntity.UNSTABLE_MATTER_DEPTH;
         if (fill > 0.002f) {
             if (chamber.status() == CloningChamberBlockEntity.Status.BUBBLING)
-                surface += (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 18f;
-            surface = Math.max(surface, FULL);
-            state.unstableMatter = FluidRenderHelper.extractFluidRenderState(tint, state.blockPos,
-                Minecraft.getInstance().getModelManager().getFluidStateModelSet(), ElsewhereFluids.UNSTABLE_MATTER,
-                DataComponentPatch.EMPTY, INSET, surface, INSET, 1 - INSET, top, 1 - INSET, state.lightCoords, true, false);
+                surface += heave(time);
+            state.unstableMatter = matter(tint, state.blockPos, Math.max(surface, FULL), state.lightCoords);
         }
+    }
+
+    /** The matter of a full chamber that heaves, for a picture on a screen. */
+    public static FluidRenderState full(float time) {
+        return matter(null, null, Math.max(FULL, FULL + heave(time)), LightCoordsUtil.FULL_BRIGHT);
+    }
+
+    private static float heave(float time) {
+        return (Mth.sin(time * 1.7f) * 0.6f + Mth.sin(time * 3.1f) * 0.4f) / 18f;
+    }
+
+    private static FluidRenderState matter(@Nullable BlockAndTintGetter tint, @Nullable BlockPos pos, float surface, int light) {
+        return FluidRenderHelper.extractFluidRenderState(tint, pos, Minecraft.getInstance().getModelManager().getFluidStateModelSet(),
+            ElsewhereFluids.UNSTABLE_MATTER, DataComponentPatch.EMPTY, INSET, surface, INSET, 1 - INSET, CloningChamberBlockEntity.UNSTABLE_MATTER_TOP,
+            1 - INSET, light, true, false);
     }
 
     @Override

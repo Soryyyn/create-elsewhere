@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.machine;
 
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
@@ -9,9 +10,11 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.depths.pressure.GaugeRenderer;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -45,14 +48,28 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
         int frost = 0;
         if (decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood) {
             down = hood.down(partialTick);
-            shake = hood.shake() / 16;
+            shake = hood.shake();
             frost = hood.frost();
         }
         float time = AnimationTickHolder.getRenderTime(decompressor.getLevel());
         int light = SmartBlockEntityRenderer.getLightCoords(decompressor.getLevel(), state.blockPos.below());
-        state.parts.add(CachedBuffers.partial(shake > 0 ? PULLING : HOODS[frost], decompressor.getBlockState())
-            .translate(shake * Mth.sin(time * 2.3F), -down * TRAVELS / 16, shake * Mth.sin(time * 2.9F + 1))
-            .cardinalLighting(lighting).light(light).extractRenderState());
+        state.parts.add(hood(decompressor.getBlockState(), frost, down * TRAVELS / 16, shake, time).cardinalLighting(lighting).light(light)
+            .extractRenderState());
+    }
+
+    /**
+     * One that is ready to pull, for a picture on a screen.
+     *
+     * @param down   blocks it has come down
+     * @param pulled how much of its stroke is behind it, 0 while it does not pull
+     */
+    public static SuperByteBuffer hood(float down, float pulled, float time) {
+        return hood(PressureMachines.DECOMPRESSOR.defaultBlockState(), Frost.THICKEST, down, pulled > 0 ? DecompressorHood.shake(pulled) : 0, time);
+    }
+
+    private static SuperByteBuffer hood(BlockState decompressor, int frost, float down, float shake, float time) {
+        return CachedBuffers.partial(shake > 0 ? PULLING : HOODS[frost], decompressor)
+            .translate(shake / 16 * Mth.sin(time * 2.3F), -down, shake / 16 * Mth.sin(time * 2.9F + 1));
     }
 
     @Override

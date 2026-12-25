@@ -23,8 +23,9 @@ All Rights Reserved. The models and textures in here are placeholders.
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
-  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. The JEI
-  test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
+  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Decompressing:
+  the pearl, the matter, and the machine at work over a Basin. Both machines stand there in 3D like Create's
+  (`MachinePictureRenderer`). The JEI test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
   Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
   under the End, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
@@ -412,8 +413,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
   industrial iron cage, with a cap under the pillar and one over it.
 - **Decompressor** (`DecompressorBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
-  of air between them, like Create's Mechanical Press, and needs no shaft: pumps keep it at 10 VU through vacuum lines. Its
-  size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
+  of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
+  (`DecompressorBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
   100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its

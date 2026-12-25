@@ -4,6 +4,8 @@ import com.zurrtum.create.client.compat.jei.CreateCategory;
 import com.zurrtum.create.client.compat.jei.renderer.TwoIconRenderer;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.client.gui.MachinePicture;
+import io.github.soryyyn.elsewhere.client.gui.MachinePicture.Machine;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.unstablematter.CloneSamples;
 import io.github.soryyyn.elsewhere.unstablematter.Cloning;
@@ -47,6 +49,7 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
     private static final long COST = 81L * CloningChamberBlockEntity.COST_MB;
     /** Where the copy is drawn, and the most it is scaled up. */
     private static final int MOB_X0 = 112, MOB_Y0 = 0, MOB_X1 = 172, MOB_Y1 = 50, MOB_SIZE = 30;
+    private static final int CHAMBER_X = 77, CHAMBER_Y = 11;
     private static final int TEXT = 0xFF5A5A5A;
 
     /** Copies to draw, made once a mob and kept while the same world is open. */
@@ -92,8 +95,6 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
         builder.addInputSlot(9, 9).setBackground(SLOT, -1, -1).add(syringe);
         builder.addInputSlot(9, 31).setBackground(SLOT, -1, -1).setFluidRenderer(COST, false, 16, 16)
             .add(ElsewhereFluids.UNSTABLE_MATTER, COST);
-        builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 80, 20).setBackground(SLOT, -1, -1)
-            .add(ElsewhereItems.CLONING_CHAMBER);
         // a spawn egg's recipes lead here: this is how to get more of that mob
         SpawnEggItem.byId(clone.type())
             .ifPresent(egg -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(egg.value()));
@@ -104,6 +105,8 @@ public class CloningCategory extends CreateCategory<CloningCategory.Clone> {
         double mouseY) {
         AllGuiTextures.JEI_ARROW.render(graphics, 32, 24);
         AllGuiTextures.JEI_SHADOW.render(graphics, MOB_X0 + 4, MOB_Y1 - 12);
+        AllGuiTextures.JEI_SHADOW.render(graphics, CHAMBER_X - 11, MOB_Y1 - 12);
+        graphics.guiRenderState.addPicturesInPictureState(new MachinePicture(new Matrix3x2f(graphics.pose()), Machine.CLONING_CHAMBER, CHAMBER_X, CHAMBER_Y));
         Font font = Minecraft.getInstance().font;
         Component name = clone.type().getDescription();
         graphics.text(font, name, (MOB_X0 + MOB_X1 - font.width(name)) / 2, MOB_Y1 + 3, TEXT, false);
