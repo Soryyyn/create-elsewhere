@@ -12,6 +12,7 @@ import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -500,15 +501,15 @@ final class PressureScenes {
         for (BlockPos at : cold) {
             scene.world().modifyBlock(at, state -> state.setValue(Frost.LEVEL, frosted ? 2 : 0), false);
             if (frosted)
-                scene.effects().emitParticles(util.vector().centerOf(at), snow(0.2), 0.3f, ticks);
+                scene.effects().emitParticles(util.vector().centerOf(at), snow(0.3), 0.05f, ticks);
         }
     }
 
     private static ParticleEmitter snow(double spread) {
         return (level, x, y, z) -> {
             RandomSource random = level.getRandom();
-            level.addParticle(ParticleTypes.SNOWFLAKE, x + (random.nextDouble() - 0.5) * 2 * spread, y - 0.25,
-                z + (random.nextDouble() - 0.5) * 2 * spread, 0, -0.01, 0);
+            level.addParticle(DepthsParticles.SNOW, x + (random.nextDouble() - 0.5) * 2 * spread, y - 0.25,
+                z + (random.nextDouble() - 0.5) * 2 * spread, 0, 0, 0);
         };
     }
 

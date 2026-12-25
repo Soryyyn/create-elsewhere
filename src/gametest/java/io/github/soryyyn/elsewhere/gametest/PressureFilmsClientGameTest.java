@@ -16,6 +16,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.bottle.VacuumCouplerBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.ObjIntConsumer;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -60,7 +62,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
-    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), COUPLER = station(8).above(2);
+    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos SNOW = station(8).above(2), COUPLER = station(9).above(2);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -83,6 +86,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("coupler", PressureFilmsClientGameTest::coupler);
+        films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
@@ -298,6 +302,29 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             chamber.fill(Held.BOTTOM, holder(s.overworld(), CHAMBER).capacity(), false);
         });
         film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
+    }
+
+    /** Every machine that frosts over, iced as thick as it gets: lines, a pump, a regulator and an Intake. */
+    private static void snow(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, SNOW, new Vec3(0.2, 0.5, 5.3), new Vec3(0.2, -0.2, 0.5));
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (BlockPos wall : BlockPos.betweenClosed(SNOW.offset(-9, -2, -3), SNOW.offset(9, 5, -3)))
+                level.setBlock(wall, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            pump(level, SNOW, SNOW.east(4), 256);
+            put(level, SNOW.west(3), PressureBlocks.CREATIVE_VACUUM_TANK);
+            put(level, SNOW.offset(-3, -1, 0), PressureMachines.INTAKE, Direction.SOUTH);
+            put(level, SNOW.east(2), PressureBlocks.VACUUM_REGULATOR, Direction.EAST);
+            ((VacuumRegulatorBlockEntity) level.getBlockEntity(SNOW.east(2))).set(10);
+            lines(level, SNOW.west(), SNOW.west(2), SNOW.east(), SNOW.east(3));
+        });
+        context.waitTicks(180);
+        film(context, server, "snow", 160, (level, tick) -> {
+        });
+        List<Integer> frosts = server.computeOnServer(s -> Stream.of(SNOW.west(2), SNOW, SNOW.east(2), SNOW.offset(-3, -1, 0))
+            .map(at -> s.overworld().getBlockState(at).getValue(Frost.LEVEL)).toList());
+        if (!frosts.stream().allMatch(frost -> frost == Frost.THICKEST))
+            throw new AssertionError("line, pump, regulator and Intake iced over: " + frosts);
     }
 
     /** Films a holder's needle from 0 to 10 VU, and a while there. */

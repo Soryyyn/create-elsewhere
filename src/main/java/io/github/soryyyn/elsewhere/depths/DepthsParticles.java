@@ -18,6 +18,10 @@ public final class DepthsParticles {
     public static final SimpleParticleType FROST_GLINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("frost_glint"), FabricParticleTypes.simple());
 
+    /** A small flake of snow that sinks off a frosted machine. */
+    public static final SimpleParticleType SNOW = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("snow"), FabricParticleTypes.simple());
+
     /** A chip of what a Pressure Wind tears along, in its colour. */
     public static final ParticleType<ColorParticleOption> WIND_CHIP = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("wind_chip"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
