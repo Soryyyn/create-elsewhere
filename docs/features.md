@@ -310,6 +310,40 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
 - **Creative Vacuum Tank.** A Vacuum Tank that is always full at 10 VU, however much is drawn from it. Creative only, no
   recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
+- **Vacuum Canister** (`VacuumCanisterItem`, `VacuumCanisterBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
+  - A click with it on a tank, a machine or a standing canister empties it into that. An empty one fills from it, and so does any while
+    sneaking. Both follow the rule of every pump: only what pulls harder than what is there goes over, so a canister at 5 VU gives nothing to
+    a tank at 7. It takes no time.
+  - Anywhere else it is set down. A line, a pump or an engine joins its valve, on top. An empty hand picks it up again; it needs no pickaxe.
+    The gauge on its front shows how full it is, in the world (`FILL`) and on the item (`CanisterFill`).
+  - Empty ones stack to 16. One that holds anything does not stack, so a package takes 9 of them.
+  - On belts and Depots and in Mechanical Arms it is as small as any other block, in a Canister Pump and a Canister Rack 0.8 of its size. On a belt
+    and a Depot it stands straight and in the middle (`TransportedItemStackCanisterMixin`, `DepotBehaviourCanisterMixin`), and an arm holds it upright
+    (`ArmRendererCanisterMixin`).
+- **Canister Pump** (`CanisterPumpBlockEntity`). Fills canisters, one at a time. An open frame, two blocks tall. A line joins it low at the
+  back or on top.
+  - A Mechanical Arm sets a canister down in it and another takes it out (`CanisterPumpArmPoint`). Belts, funnels, hoppers and hands can too.
+    A click with a canister puts it in and gives back the one that was there, an empty hand takes it out at any time.
+  - It has no pull of its own and needs a Vacuum Pump that pumps into its line, or a Vacuum Regulator with its front to it (`LineRun.feeds`).
+    It only fills: nothing draws a canister empty in it. The Canister Rack does that.
+  - It takes no full canister from a machine, and none without a pump. A machine gets a canister out only once it is done.
+  - Once a canister stands in it the hood drops on that, and what is pumped goes into the canister. That takes as long as a tank of its size
+    would, a minute at 256 RPM and 4 at 64.
+  - The leather over the hood squeezes at every stroke. It gets narrower the fuller the canister is, and wide again when the hood lets go
+    (`CanisterPumpHood`). A few snowflakes fall when the canister is nearly full.
+  - It lets go of a canister at 10 VU, and of one that already pulls as hard as its source (`PressureHolder.sated`). A dry source or a standing
+    pump makes the canister wait.
+  - Its two halves break, turn and move on contraptions together, and the canister in it drops with it or goes along.
+- **Canister Rack** (`CanisterRackBlockEntity`). Empties canisters. One block: a floor and a roof on four posts, open on all sides, with one canister in it.
+  - Racks that touch, side by side or stacked in any shape, are one tank (`RackWall`). It is as big as the canisters in it, so its VU is what
+    those hold together. A line joins any of them on top or below, and one line is enough for all.
+  - Pumps, engines and machines draw from it as from a Vacuum Tank. Nothing fills it. The canister with the least in it gives first, so
+    they run empty one after another, and the empty ones can go while the others still give.
+  - Mechanical Arms (`CanisterRackArmPoint`), belts, funnels and hoppers only put in canisters that hold something, and only take out empty
+    ones. A hand puts in and takes out any.
+  - The canister shows its own gauge, on the side the rack looks to. It is part of the block's model, so a big wall costs no more to draw than plain blocks.
+  - Goggles show the VU of all the racks that touch, and how many of their canisters still hold something.
+  - Racks at the edge of what is loaded work with those that are.
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
   its front, the end with the steel plate. The player sets it from 0 to 10 with Create's value box, on the wheel or on a gauge, as on the
   Rotation Speed Controller, in whole VU, since everything that runs on pressure goes by whole VU. New, it is at 10 and lets all through.
@@ -322,7 +356,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   turns it round. Goggles show the VU that go out, and in gold what comes in when that is too weak for what it is set to. It is a
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, steam hisses out from under the wheel (`RegulatorGauge`).
-- The four are Create's industrial iron and withstand the void's pressure.
+- All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
 - **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
@@ -342,12 +376,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. Void Lung: a Fluid Tank between 2 Littorite Shards,
+  Vacuum Tank, Canister Pump, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
+  under a Vacuum Line, on a Hull Casing. The Vacuum Canister is 5 Iron Sheets under a Vacuum Line. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
   an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
   round it, 8 Driftsilver Ingots, a Vacuum Line and a Hull Casing.
-- **Sounds** of the lung are vanilla's for now (`block.void_lung.*` in `sounds.json`).
+- **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
+  `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
   Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
   anywhere. Its size is 2 and it pulls at most 1 VU, as hard as it gets outside the void: two potions fill it, and

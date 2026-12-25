@@ -1,10 +1,14 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
+import com.zurrtum.create.content.kinetics.belt.BeltHelper;
+import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
-import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
@@ -12,6 +16,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
@@ -57,7 +62,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
-    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7), SNOW = station(8).above(2);
+    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -79,6 +85,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
+        films.put("canisters", PressureFilmsClientGameTest::canisters);
+        films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
@@ -89,7 +97,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), station(8).offset(8, -1, 8)))
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), RACKS.offset(12, -1, 8)))
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
@@ -183,6 +191,53 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 put(s.overworld(), part, PressureBlocks.VACUUM_TANK);
         });
         fills(context, server, "tank", TANK);
+    }
+
+    /** Two racks run empty 30 times as fast as a Vacuum Pump at 256 RPM would. One arm brings full canisters off a belt, one takes the empty ones to the next. */
+    private static void racks(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, RACKS, new Vec3(1.3, 2.9, -4.4), new Vec3(0.45, 1.05, 0.5));
+        BlockPos from = RACKS.west(4), to = RACKS.east(4), top = RACKS.above(2);
+        List<BlockPos> wall = List.of(RACKS, RACKS.above());
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            VacuumCanisterClientGameTest.rack(level, RACKS, VacuumCanisterClientGameTest.canister(14, Held.BOTTOM));
+            VacuumCanisterClientGameTest.rack(level, RACKS.above(), VacuumCanisterClientGameTest.canister(40, Held.BOTTOM));
+            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(top, true), false, 0, Held.BOTTOM, 256);
+            lines(level, top);
+            put(level, from, block("create:depot"));
+            VacuumCanisterClientGameTest.belt(level, from.west(5), from.west(), 32);
+            VacuumCanisterClientGameTest.belt(level, to, to.east(5), 32);
+            VacuumCanisterClientGameTest.arm(level, RACKS.west(2), List.of(from), wall);
+            VacuumCanisterClientGameTest.arm(level, RACKS.east(2), wall, List.of(to));
+        });
+        film(context, server, "racks", 420, (level, tick) -> {
+            if (tick == 0 || tick == 100 || tick == 200)
+                BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
+                    .handleInsertion(VacuumCanisterClientGameTest.canister(40, Held.BOTTOM), Direction.UP, false);
+            holder(level, RACKS).drain(Held.BOTTOM, 0.35F, false);
+        });
+    }
+
+    /** Two empty canisters that arms carry from a belt into a Canister Pump and on to the next belt, filled 15 times as fast as a Vacuum Pump at 256 RPM would. */
+    private static void canisters(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, CANISTERS, new Vec3(1.2, 2.9, -4.7), new Vec3(0.4, 0.55, 0.5));
+        BlockPos from = CANISTERS.west(4), to = CANISTERS.east(4);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            VacuumCanisterClientGameTest.place(level, CANISTERS);
+            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(CANISTERS, true), true, 80, Held.BOTTOM, 256);
+            VacuumCanisterClientGameTest.belt(level, from.west(5), from, 32);
+            VacuumCanisterClientGameTest.belt(level, to, to.east(5), 32);
+            VacuumCanisterClientGameTest.arm(level, CANISTERS.west(2), from, CANISTERS);
+            VacuumCanisterClientGameTest.arm(level, CANISTERS.east(2), CANISTERS, to);
+        });
+        film(context, server, "canisters", 420, (level, tick) -> {
+            if (tick == 0 || tick == 100)
+                BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
+                    .handleInsertion(new ItemStack(PressureBlocks.VACUUM_CANISTER), Direction.UP, false);
+            if (((CanisterPumpBlockEntity) level.getBlockEntity(CANISTERS)).grips())
+                holder(level, CANISTERS).fill(Held.BOTTOM, 0.4F, false);
+        });
     }
 
     /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */

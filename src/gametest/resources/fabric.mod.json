@@ -24,6 +24,7 @@
       "io.github.soryyyn.elsewhere.gametest.VacuumRegulatorClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.IntakeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidportClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.VacuumCanisterClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DisplayLinksClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.HullCasingClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidResistanceClientGameTest",

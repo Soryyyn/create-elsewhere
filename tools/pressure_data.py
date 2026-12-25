@@ -9,14 +9,15 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
-    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
+    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
     'intake': 'Intake', 'voidport': 'Voidport'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
+LOWER_HALF_DROPS = ('canister_pump',)
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Fills with _vacuum_ in the void, to bring home.', [
@@ -38,6 +39,16 @@ TEXTS = {
     'vacuum_tank': ('Stores _vacuum_, as much as _8 lungs_.', [
         ('Side by side', 'Join into one tank, up to _3x3_ wide. It holds _more_, but is not _stronger_.'),
         ('Mined', 'Keeps what it holds.')]),
+    'vacuum_canister': ('Carries _vacuum_, as much as _4 lungs_.', [
+        ('R-Click on a tank or machine', '_Empties_ into it. An empty canister _fills_ from it, and so does any while _sneaking_.'),
+        ('Set down', 'Takes a _Vacuum Line_ on its valve. An _empty hand_ picks it up.')]),
+    'canister_pump': ('Fills _Vacuum Canisters_, one at a time.', [
+        ('When a Vacuum Pump pumps into it', '_Fills_ the canister, until that is as strong as the source.'),
+        ('Mechanical Arms, funnels and belts', 'Bring canisters, and take out the ones that are _done_.')]),
+    'canister_rack': ('Holds a _Vacuum Canister_, and empties it into your machines.', [
+        ('Side by side or stacked', 'Work as _one tank_. The canisters run empty _one after another_.'),
+        ('On top or below', 'Takes a _Vacuum Line_. _One_ is enough for all of them.'),
+        ('Mechanical Arms, funnels and belts', 'Bring canisters, and take out the _empty_ ones.')]),
     'creative_vacuum_tank': ('Always at _10 VU_. It _never runs empty_.', [
         ('Side by side', 'Joins only other _Creative Vacuum Tanks_.')]),
     'condenser': ('Makes _1 VU_ of vacuum at home, from _Potions of Slow Falling_.', [
@@ -92,6 +103,9 @@ LANG = {
     'goggles.voidport.no_pressure': 'Needs 10 VU',
     'goggles.voidport.waits': 'Waits for %s',
     'goggles.voidport.no_matter': 'Needs Stabilized Matter to get packages',
+    'goggles.canister_pump.no_pump': 'Needs a Vacuum Pump on its line',
+    'goggles.canister_rack.no_canister': 'Needs a Vacuum Canister',
+    'goggles.canister_rack.left': 'Canisters left: %s of %s',
     'recipe.decompressing': 'Decompressing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
@@ -100,6 +114,11 @@ LANG = {
     'subtitles.block.intake.click': 'Intake opens',
     'subtitles.block.intake.slam': 'Intake slams shut',
     'subtitles.block.intake.swallow': 'Intake swallows',
+    'subtitles.block.vacuum_canister.fill': 'Vacuum Canister fills',
+    'subtitles.block.vacuum_canister.empty': 'Vacuum Canister empties',
+    'subtitles.block.canister_pump.grip': 'Canister Pump grips',
+    'subtitles.block.canister_pump.stroke': 'Canister Pump pumps',
+    'subtitles.block.canister_pump.release': 'Canister Pump lets go',
     'subtitles.block.voidport.shut': 'Voidport slams shut',
     'subtitles.block.voidport.thump': 'Voidport thumps',
     'subtitles.block.voidport.open': 'Voidport opens',
@@ -140,6 +159,9 @@ def recipes():
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
     shaped('vacuum_pump', ['S', 'P', 'H'], {'S': sheet, 'P': 'create:mechanical_pump', 'H': casing})
     shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
+    shaped('vacuum_canister', [' V ', 'S S', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet})
+    shaped('canister_pump', [' V ', 'SLS', ' H '], {'V': f'{ID}:vacuum_line', 'S': sheet, 'L': 'minecraft:leather', 'H': casing})
+    shaped('canister_rack', ['SSS', 'V V', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet}, 2)
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', [' P ', 'SBS', ' H '], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
@@ -162,6 +184,8 @@ def loot(name):
     entry = {'type': 'minecraft:item', 'name': f'{ID}:{name}'}
     if name in KEEPS:
         entry['modifier'] = {'type': 'minecraft:copy_components', 'source': 'block_entity', 'include': KEEPS[name]}
+    if name in LOWER_HALF_DROPS:
+        entry['condition'] = {'type': 'minecraft:match_block', 'blocks': f'{ID}:{name}', 'state': {'half': 'lower'}}
     pools = [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry]}]
     write(f'data/{ID}/loot_table/blocks/{name}.json', {
         'type': 'minecraft:block',
