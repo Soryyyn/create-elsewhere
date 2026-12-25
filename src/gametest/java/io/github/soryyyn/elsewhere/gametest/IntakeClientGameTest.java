@@ -30,6 +30,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -54,7 +55,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     private static final BlockPos LANES = new BlockPos(0, GROUND, 0), SHAFT = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
         WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), DUNE = new BlockPos(0, GROUND, 140),
         PLAYER = new BlockPos(0, GROUND, 160), LINE = new BlockPos(0, GROUND, 180), USES = new BlockPos(0, GROUND, 200),
-        WALLED = new BlockPos(0, GROUND, 66), HIGH = new BlockPos(0, GROUND + 1, 72);
+        SHARED = new BlockPos(0, GROUND, 220), HUGE = new BlockPos(0, GROUND, 240), WALLED = new BlockPos(0, GROUND, 66), HIGH = new BlockPos(0, GROUND + 1, 72);
     private static final String STAYS = "PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
 
     /** Something in a lane, and how hard the mouth has to pull to move it. 11 for never. */
@@ -92,6 +93,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             shaft(context, server);
             beam(context, server);
             wide(context, server);
+            shared(context, server);
+            huge(context, server);
             full(context, server);
             leaves(context, server);
             dune(context, server);
@@ -253,6 +256,90 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
         check(eight == 8 && walls, "with one mined, the others go on as a mouth of eight with walls round the hole: " + eight);
         check(before - after < 10 * IntakeBlockEntity.SIZE && after < before, "the mined one takes its share with it, no more: " + before + " to " + after);
+    }
+
+    /** Five side by side with a barrel behind the last: in there, then that is full, then one stands behind another, and then neither. */
+    private void shared(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, SHARED.offset(9, 6, 2), 90, 30);
+        BlockPos last = SHARED.south(4), barrel = last.west(), second = SHARED.offset(-1, 0, 1);
+        AABB behind = new AABB(SHARED.west(4)).expandTowards(2.9, 1, 4);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
+            for (int i = 0; i < 5; i++)
+                level.setBlockAndUpdate(SHARED.south(i), PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
+            level.setBlockAndUpdate(SHARED.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
+            level.setBlockAndUpdate(SHARED.offset(4, 0, 2), Blocks.SAND.defaultBlockState());
+        });
+        context.waitTicks(5);
+
+        // Act
+        server.runOnServer(s -> {
+            for (int i = 0; i < 5; i++)
+                drop(s.overworld(), Vec3.atBottomCenterOf(SHARED.offset(3, 0, i)), new ItemStack(Items.APPLE, 2));
+            Vec3 at = Vec3.atBottomCenterOf(SHARED.offset(4, 0, 1));
+            ExperienceOrb orb = new ExperienceOrb(s.overworld(), at.x, at.y, at.z, 9);
+            orb.setDeltaMovement(Vec3.ZERO);
+            s.overworld().addFreshEntity(orb);
+            pull(s.overworld(), SHARED.above(), SHARED, 9);
+        });
+        context.waitTicks(100);
+        List<ItemStack> all = stored(server, barrel);
+        server.runOnServer(s -> {
+            Container inside = (Container) s.overworld().getBlockEntity(barrel);
+            for (int i = 0; i < inside.getContainerSize(); i++)
+                inside.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+            drop(s.overworld(), Vec3.atBottomCenterOf(SHARED.east(3)), new ItemStack(Items.CARROT, 3));
+        });
+        context.waitTicks(80);
+        int waits = lying(server, SHARED, Items.CARROT), fellOut = server.computeOnServer(s -> loose(s.overworld(), behind).size());
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(second, Blocks.BARREL.defaultBlockState()));
+        context.waitTicks(60);
+        List<ItemStack> next = stored(server, second);
+        server.runOnServer(s -> {
+            for (int i = 0; i < 5; i++)
+                s.overworld().setBlockAndUpdate(SHARED.offset(-1, 0, i), (i == 3 ? Blocks.AIR : Blocks.TINTED_GLASS).defaultBlockState());
+            s.overworld().getEntitiesOfClass(ItemEntity.class, behind.inflate(3), item -> true).forEach(Entity::discard);
+            drop(s.overworld(), Vec3.atBottomCenterOf(SHARED.east(3)), new ItemStack(Items.EMERALD, 4));
+        });
+        context.waitTicks(60);
+        List<Vec3> out = server.computeOnServer(s -> loose(s.overworld(), behind).stream()
+            .filter(entity -> entity instanceof ItemEntity item && item.getItem().is(Items.EMERALD)).map(Entity::position).toList());
+
+        // Assert
+        check(count(all, Items.APPLE) == 10, "what any of five swallows goes into the one barrel behind them: " + all);
+        check(count(all, AllItems.EXP_NUGGET) == 3 && count(all, Items.SAND) == 1, "experience and sand too: " + all);
+        check(waits == 3 && fellOut == 0, "with that full it waits and does not fall out beside it: " + waits + " wait, " + fellOut + " fell out");
+        check(count(next, Items.CARROT) == 3, "and goes into the next barrel with room: " + next);
+        check(out.size() == 1 && Math.floor(out.getFirst().z) == SHARED.getZ() + 3, "with both barrels gone and walls behind all but one, it comes out there: " + out);
+    }
+
+    /** Ten wide and nine high, so two mouths, with a barrel behind the last of the second. */
+    private void huge(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        go(context, server, HUGE.offset(12, 6, 5), 90, 20);
+        BlockPos barrel = HUGE.offset(-1, 8, 9);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int i = 0; i < 90; i++)
+                level.setBlockAndUpdate(HUGE.offset(0, i / 10, i % 10), PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
+            level.setBlockAndUpdate(HUGE.north(), PressureBlocks.VACUUM_TANK.defaultBlockState());
+            level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
+        });
+        context.waitTicks(5);
+
+        // Act
+        server.runOnServer(s -> {
+            pull(s.overworld(), HUGE.north(), HUGE, 10);
+            drop(s.overworld(), Vec3.atBottomCenterOf(HUGE.east(3)), new ItemStack(Items.DIAMOND, 6));
+        });
+        context.waitTicks(80);
+        List<ItemStack> in = stored(server, barrel);
+        boolean two = server.computeOnServer(s -> intake(s.overworld(), HUGE).leads() != intake(s.overworld(), HUGE.offset(0, 8, 9)).leads());
+
+        // Assert
+        check(two && count(in, Items.DIAMOND) == 6, "one output is enough for a wall of more than one mouth: " + in);
     }
 
     /** Into a full barrel, into one with room again, out of an open back, and shut by redstone. */

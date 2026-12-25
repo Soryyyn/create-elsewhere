@@ -180,7 +180,7 @@ final class IntakeScenes {
         scene.idle(2);
         pull(scene, regulator, 6, 6, 3, second, intake);
         scene.overlay().showText(90)
-            .text("Side by side, Intakes join into _one wide mouth_, and _one line_ feeds them all")
+            .text("Side by side, Intakes join into _one wide mouth_. _One line_ and _one output_ are enough for all")
             .pointAt(util.vector().of(5, 1.5, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(20);
         draw(scene, beside, util.vector().of(5.1, 1.35, 3.5), FLIES);
