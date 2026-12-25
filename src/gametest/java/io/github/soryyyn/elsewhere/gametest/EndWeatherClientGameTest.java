@@ -529,6 +529,13 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         int motes = context.computeOnClient(mc -> ChipParticle.alive());
         check(motes > 20, "crystal dust drifts down: " + motes);
         check(alike, "the client sees of which crystal they are");
+        // One of the shower's own could land beside the player first, and be taken for the one that is measured
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            Weathers.begin(end, Kind.CLEAR, 0);
+            end.getEntities(ElsewhereEntityTypes.COMET, comet -> true).forEach(Entity::discard);
+        });
+        context.waitTicks(10);
         float small = shakes(context, server, Comet.SMALLEST), large = shakes(context, server, Comet.LARGEST);
         check(small > 0 && large > small * 2, "a larger one shakes more: " + small + ", " + large);
         for (Crystal crystal : Crystal.values()) {
