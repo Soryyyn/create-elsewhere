@@ -21,7 +21,7 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
     /** The hood for each level of frost. */
     private static final PartialModel[] HOODS = new PartialModel[Frost.THICKEST + 1];
     /** Pixels from under the block down to the Basin's rim. */
-    private static final float TRAVELS = 11;
+    static final float TRAVELS = 11;
 
     static {
         for (int level = 0; level <= Frost.THICKEST; level++)
