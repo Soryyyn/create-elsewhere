@@ -22,7 +22,7 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
   Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. The JEI
   test runs only with JEI: `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
-- **Creative tab.** Only the mod's own items, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
+- **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
   Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
   under the End, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 

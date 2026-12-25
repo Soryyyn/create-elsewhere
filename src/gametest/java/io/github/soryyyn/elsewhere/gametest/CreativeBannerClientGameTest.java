@@ -3,21 +3,25 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
+import io.github.soryyyn.elsewhere.depths.VoidResistance;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.slf4j.Logger;
 
 /**
@@ -38,22 +42,28 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             CreativeModeTab ours = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ElsewhereCreativeTab.MAIN);
             List<ItemStack> items = open(context, ours);
-            Item first = ElsewhereCreativeTab.shown().getFirst().asItem();
+            Item first = ElsewhereCreativeTab.shown().getFirst().getItem();
             int at = 0;
             for (ElsewhereCreativeTab.Section section : ElsewhereCreativeTab.SECTIONS) {
-                int start = at + 9, end = start + section.items().size();
+                List<ItemStack> stacks = section.stacks();
+                int start = at + 9, end = start + stacks.size();
                 check(failures, items.size() >= end && items.subList(at, start).stream().allMatch(ItemStack::isEmpty),
                     "the row over " + section.name() + " is empty for its banner");
-                check(failures, items.size() >= end && IntStream.range(0, section.items().size())
-                    .allMatch(i -> items.get(start + i).is(section.items().get(i).asItem())), "its items start on the row after it, with no gap");
+                check(failures, items.size() >= end && IntStream.range(0, stacks.size())
+                    .allMatch(i -> ItemStack.isSameItemSameComponents(items.get(start + i), stacks.get(i))),
+                    "its items start on the row after it, with no gap");
                 at = Math.ceilDiv(end, 9) * 9;
             }
-            List<Item> shown = items.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
+            List<ItemStack> shown = items.stream().filter(stack -> !stack.isEmpty()).toList();
             Set<Item> missing = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateElsewhere.ID))
                 .collect(Collectors.toSet());
-            missing.removeAll(shown);
-            check(failures, Set.copyOf(shown).size() == shown.size(), "no item is there twice: " + shown);
+            shown.forEach(stack -> missing.remove(stack.getItem()));
+            check(failures, shown.stream().allMatch(one -> shown.stream()
+                .filter(stack -> ItemStack.isSameItemSameComponents(one, stack)).count() == 1), "no item is there twice: " + shown);
             check(failures, missing.isEmpty(), "no item of the mod is missing: " + missing);
+            check(failures, Stream.of(VoidResistance.POTION, VoidResistance.LONG_POTION).allMatch(potion -> shown.stream()
+                .anyMatch(stack -> stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(potion))),
+                "both Potions of Void Resistance are there");
             context.takeScreenshot("creative_banner");
             context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(0.35F));
             context.waitTicks(2);
