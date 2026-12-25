@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/canister_pump"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            7.5,
+            5.75,
+            10.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            7.5,
+            5.75,
+            10.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

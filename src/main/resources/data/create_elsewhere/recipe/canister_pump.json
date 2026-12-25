@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "SLS",
+    " H "
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet",
+    "L": "minecraft:leather",
+    "H": "create_elsewhere:hull_casing"
+  },
+  "result": {
+    "id": "create_elsewhere:canister_pump",
+    "count": 1
+  }
+}

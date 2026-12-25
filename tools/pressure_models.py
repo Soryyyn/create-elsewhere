@@ -7,7 +7,7 @@ there is kept (it may have been repainted) unless --force. Changing a box or a p
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Decompressor's hood, the Canister Pump's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import void_drawings  # noqa: E402
 from png_write import png  # noqa: E402
-from painted import CLEAR, COPPER, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
+from painted import CLEAR, COPPER, CREAM, CREAM_SHADE, HOLE, IRON, NEEDLE, SOOT, STEEL, MIDDLE, Model, Pic, dial, glass, noise, pack, rgb, turned  # noqa: E402
 from void_textures import CABLES  # noqa: E402
 
 ID = 'create_elsewhere'
@@ -88,10 +88,12 @@ class Sheet:
                     faces[side]['cullface'] = side
             elements.append({**element, 'from': [round(v, 3) for v in element['from']], 'to': [round(v, 3) for v in element['to']], 'faces': faces})
         write(f'models/block/{self.machine}/{name}.json', {
-            'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture}, 'elements': elements})
+            'parent': 'minecraft:block/block', 'textures': {'particle': PARTICLE, 'all': texture},
+            **({'display': model.display} if model.display else {}), 'elements': elements})
 
 
 Model.culled = False
+Model.display = None
 
 
 def as_pic(rows):
@@ -808,6 +810,187 @@ def decompressor():
     item('decompressor', 'decompressor/body', 'decompressor/hood')
 
 
+FULL = 7
+"""How many marks the level of a Vacuum Canister has above empty, as VacuumCanisterBlock has it."""
+ORANGE = [0x3E1620, 0x63231F, 0x8C3820, 0xB65024, 0xD66C2C, 0xEB8C3E, 0xF7AE5C, 0xFFD18C]
+MIDDLE[id(ORANGE)] = 4
+BLACK = 0x0B0A10
+
+
+def rim(w):
+    """A steel rim from the side, a bolt every few pixels."""
+    out = Pic(w, 2, STEEL, 4, round=False, seed=w).edge(STEEL, 2, -2)
+    for x in range(2, w, 4):
+        out.put(x, 0, STEEL[7]).put(x, 1, STEEL[1])
+    return out
+
+
+def level(full):
+    """The front of a canister: its lacquer, and a strip of steel with the level behind it."""
+    out = Pic(10, 9, ORANGE, 4, seed=4)
+    for x in range(10):
+        out.tone(x, 0, 2 + out.bend(x, 10)).tone(x, 8, -2 + out.bend(x, 10))
+    if full is None:
+        return out
+    out.rect(3, 0, 7, 9, STEEL[3])
+    for y in range(9):
+        out.put(3, y, STEEL[6]).put(6, y, STEEL[1])
+    for x in range(3, 7):
+        out.put(x, 0, STEEL[7]).put(x, 8, STEEL[1])
+    for up in range(FULL):
+        for x, cream in ((4, CREAM), (5, CREAM_SHADE)):
+            out.put(x, FULL - up, HOLE if up >= full else NEEDLE if up == full - 1 else cream)
+    return out
+
+
+def canister():
+    """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only. racked_* is the one in a Canister Rack."""
+    sheet = Sheet('vacuum_canister')
+    edge = Pic(10, 9, ORANGE, 3, seed=9)
+    for x in range(10):
+        edge.tone(x, 0, 2 + edge.bend(x, 10)).tone(x, 8, -2 + edge.bend(x, 10))
+
+    def whole(middle):
+        out = Pic(14, 12).paste(Pic(14, 1, ORANGE, 5), 0, 0).paste(edge.copy(0, 0, 2, 9), 0, 1).paste(middle, 2, 1)
+        return out.paste(edge.copy(8, 0, 2, 9), 12, 1).paste(rim(14), 0, 10)
+    top = Pic(14, 14, ORANGE, 5, round=False, seed=2).edge(ORANGE, 2, -2).paste(Pic(12, 12, ORANGE, 5, round=False, seed=6).edge(ORANGE, 2, -2), 1, 1)
+    side, base = whole(level(None)), lid(14, STEEL, False, 0)
+    neck, shoulder, stem, mouthpiece = Pic(6, 2, IRON, 4), lid(6, IRON, False, 0), Pic(4, 2, STEEL, 4), mouth(4, 2, STEEL)
+    post = Pic(2, 3, STEEL, 4, round=False)
+    for y in range(3):
+        post.tone(0, y, 2).tone(1, y, -1)
+    rail, over = trim(10, 2, STEEL), Pic(10, 10, STEEL, 5, round=False).edge(STEEL, 2, -1)
+    for full in range(FULL + 1):
+        model = sheet.model(f'canister_{full}')
+        model.box((1, 0, 1), (15, 11.5, 15), side, top, base, north=whole(level(full)))
+        model.square(5, 11.5, 13.5, neck, shoulder).square(6, 13.5, 15, stem, mouthpiece)
+        for x in (3, 11):
+            for z in (3, 11):
+                model.box((x, 11.5, z), (x + 2, 14, z + 2), post)
+        model.box((3, 14, 3), (13, 16, 5), rail, over.copy(0, 0, 10, 2), rail.copy(0, 0, 10, 2))
+        model.box((3, 14, 11), (13, 16, 13), rail, over.copy(0, 8, 10, 2), rail.copy(0, 0, 10, 2))
+        model.box((3, 14, 5), (5, 16, 11), rail.copy(2, 0, 6, 2), over.copy(0, 2, 2, 6), rail.copy(0, 0, 2, 2))
+        model.box((11, 14, 5), (13, 16, 11), rail.copy(2, 0, 6, 2), over.copy(8, 2, 2, 6), rail.copy(0, 0, 2, 2))
+        racked = sheet.model(f'racked_{full}')
+        for element in model.elements:
+            racked.elements.append({**element, **{end: [1.6 + 0.8 * element[end][0], 2 + 0.8 * element[end][1], 1.6 + 0.8 * element[end][2]] for end in ('from', 'to')}})
+    sheet.write()
+    variants('vacuum_canister', {f'facing={side},fill={full}': (f'canister_{full}', {'y': 90 * i} if i else {})
+                          for i, side in enumerate(SIDES) for full in range(FULL + 1)})
+
+    def shown(full):
+        return {'type': 'minecraft:model', 'model': f'{ID}:block/vacuum_canister/canister_{full}'}
+    write('items/vacuum_canister.json', {'model': {
+        'type': 'minecraft:range_dispatch', 'property': f'{ID}:canister_fill', 'fallback': shown(0), 'entries': [
+            {'threshold': round((full - 0.5) / FULL, 4), 'model': shown(full)} for full in range(1, FULL + 1)]}})
+
+
+def canister_rack():
+    """A floor and a roof on four steel posts, each with an opening for a line."""
+    sheet = Sheet('canister_rack')
+    model = sheet.model('rack')
+    post = Pic(2, 13, STEEL, 4, round=False, seed=2)
+    for y in range(13):
+        post.tone(0, y, 2).tone(1, y, -1)
+    seat = Pic(16, 16, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(3, 3, 13, 13, IRON[2])
+    under = Pic(16, 16, IRON, 4, round=False, seed=8).edge(IRON, 2, -2).paste(mouth(6, 2, STEEL), 5, 5)
+    model.square(0, 0, 2, trim(16, 2, STEEL), seat, lid(16, IRON, True, 0).paste(mouth(8, 4, STEEL), 4, 4))
+    model.square(0, 14.8, 16, trim(16, 2, STEEL), lid(16, IRON, True, 3).paste(mouth(8, 4, STEEL), 4, 4), under)
+    for x in (0, 14):
+        for z in (0, 14):
+            model.box((x, 2, z), (x + 2, 14.8, z + 2), post)
+    sheet.write()
+    parts = [{'apply': {'model': f'{ID}:block/canister_rack/rack'}}]
+    for i, side in enumerate(SIDES):
+        for full in range(FULL + 1):
+            parts.append({'when': {'canister': 'true', 'facing': side, 'fill': str(full)},
+                          'apply': {'model': f'{ID}:block/vacuum_canister/racked_{full}', **({'y': 90 * i} if i else {})}})
+    write('blockstates/canister_rack.json', {'multipart': parts})
+    item('canister_rack', 'canister_rack/rack')
+
+
+HOOD_RESTS, LEATHER_ENDS = 22, 29
+"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as CanisterPumpRenderer has them."""
+
+
+def canister_pump():
+    """An open iron frame two blocks tall: a steel seat for a canister, a ribbed back, and a hollow head that a steel hood on a leather hose
+    drops out of. Lines join its back and the top of its head."""
+    sheet = Sheet('canister_pump')
+    front = Pic(16, 23, IRON, 4, round=False, seed=11)
+    for y in range(23):
+        front.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(2, y, -3).tone(13, y, 2).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
+    for x in (5, 8, 11):
+        for y in range(1, 22):
+            front.tone(x - 1, y, 2).tone(x, y, -2)
+    back = Pic(16, 23, IRON, 5, round=False, seed=12).edge(IRON, 2, -2).paste(mouth(8, 4, STEEL), 4, 13)
+    for y in range(23):
+        back.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
+    side = Pic(2, 23, STEEL, 4, round=False, seed=13)
+    wall = Pic(16, 7, IRON, 5, round=False, seed=14)
+    for x in range(16):
+        wall.tone(x, 0, 3, STEEL, 4).tone(x, 1, 0, STEEL, 4).tone(x, 2, -3).tone(x, 5, 1, STEEL, 4).tone(x, 6, -2, STEEL, 4)
+    for x in range(2, 16, 4):
+        wall.put(x, 0, STEEL[7]).put(x, 1, STEEL[1])
+    foot, floor = trim(16, 3, STEEL), lid(16, IRON, True, 0)
+    seat = Pic(12, 12, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(2, 2, 10, 10, IRON[1])
+    under, dark, end = Pic(16, 2, STEEL, 3, round=False), Pic(16, 7, IRON, 1, round=False), wall.copy(14, 0, 2, 7)
+    start, along = wall.copy(0, 0, 2, 7), wall.copy(2, 0, 13, 7)
+    over, inside = lid(16, IRON, True, 3).paste(mouth(8, 4, STEEL), 4, 4), Pic(14, 14).rect(0, 0, 14, 14, BLACK)
+
+    def lower(model):
+        model.square(0, 0, 2.5, foot, floor, floor)
+        model.square(2, 2.5, 3.5, Pic(12, 1, STEEL, 5, round=False), seat)
+        return model.box((0, 2.5, 14.1), (16, 16, 16), None, None, None, north=front.copy(0, 9, 16, 14), south=back.copy(0, 9, 16, 14),
+                         east=side.copy(0, 9, 2, 14), west=side.copy(0, 9, 2, 14))
+
+    def upper(model, y):
+        model.box((0, y, 14.1), (16, y + 9, 16), None, None, None, north=front.copy(0, 0, 16, 9), south=back.copy(0, 0, 16, 9),
+                  east=side.copy(0, 0, 2, 9), west=side.copy(0, 0, 2, 9))
+        low, high = y + 9, y + 15.99
+        model.box((0, low, 0), (16, high, 1.5), None, None, under, north=wall, south=dark, east=end, west=start)
+        model.box((0, low, 14.5), (16, high, 16), None, None, under, south=wall, north=dark, east=start, west=end)
+        model.box((0, low, 1.5), (1.5, high, 14.5), None, None, under.turned(), west=along, east=dark)
+        model.box((14.5, low, 1.5), (16, high, 14.5), None, None, under.turned(), east=along, west=dark)
+        return model.square(0, y + 15, y + 16, None, over).square(1, y + 13, y + 14, None, None, inside)
+
+    ring, lip = Pic(12, 5, STEEL, 4, round=False, seed=15).edge(STEEL, 2, -1), Pic(12, 1, LEATHER, 2, round=False)
+    for x in range(12):
+        ring.put(x, 4, LEATHER[3 if x < 11 else 1]).tone(x, 3, -2)
+    for x in range(2, 12, 4):
+        ring.put(x, 1, STEEL[7]).put(x, 2, STEEL[1])
+    shade, crown, within = Pic(12, 5, IRON, 1, round=False), lid(12, STEEL, False, 0), Pic(12, 12).rect(0, 0, 12, 12, BLACK)
+
+    def hood(model, y):
+        model.box((2, y, 2), (14, y + 5, 3), None, None, lip, north=ring, south=shade, east=ring.copy(11, 0, 1, 5), west=ring.copy(0, 0, 1, 5))
+        model.box((2, y, 13), (14, y + 5, 14), None, None, lip, south=ring, north=shade, east=ring.copy(0, 0, 1, 5), west=ring.copy(11, 0, 1, 5))
+        model.box((2, y, 3), (3, y + 5, 13), None, None, lip.turned(), west=ring.copy(1, 0, 10, 5), east=shade)
+        model.box((13, y, 3), (14, y + 5, 13), None, None, lip.turned(), east=ring.copy(1, 0, 10, 5), west=shade)
+        return model.square(2, y + 4.9, y + 5, None, crown, within)
+
+    # Folds only painted on: the renderer squeezes it, so it is taller here than it ever shows
+    folds = Pic(10, 16, LEATHER, 3, round=False, seed=5)
+    for y in range(16):
+        for x in range(10):
+            folds.tone(x, y, (0 < x < 7) + (x in (2, 3)) - (x == 0) if y % 2 == 0 else -1 if 0 < x < 5 else -2)
+    lower(sheet.model('lower'))
+    upper(sheet.model('upper'), 0)
+    hood(sheet.model('hood'), 0)
+    sheet.model('leather').square(3, 0, 16, folds, Pic(10, 10, LEATHER, 2, round=False), Pic(10, 10, LEATHER, 2, round=False))
+    whole = hood(upper(lower(sheet.model('item')), 16), HOOD_RESTS)
+    whole.square(3, HOOD_RESTS + 5, LEATHER_ENDS, folds.copy(0, 0, 10, 2))
+    whole.display = {
+        'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.9, 0], 'scale': [0.42, 0.42, 0.42]},
+        'ground': {'translation': [0, 1.5, 0], 'scale': [0.2, 0.2, 0.2]},
+        'fixed': {'translation': [0, -3.2, 0], 'scale': [0.4, 0.4, 0.4]},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, -1], 'scale': [0.28, 0.28, 0.28]},
+        'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]},
+        'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]}}
+    sheet.write()
+    variants('canister_pump', {f'facing={side},half={half}': (half, {'y': 90 * i} if i else {}) for i, side in enumerate(SIDES) for half in ('lower', 'upper')})
+    item('canister_pump', 'canister_pump/item')
+
+
 def upside_down(pic):
     out = pic.copy()
     out.rows = out.rows[::-1]
@@ -1046,5 +1229,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, canister, canister_pump, canister_rack, regulator, intake):
         make()

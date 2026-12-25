@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "V V",
+    "SSS"
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "S": "create:iron_sheet"
+  },
+  "result": {
+    "id": "create_elsewhere:canister_rack",
+    "count": 2
+  }
+}

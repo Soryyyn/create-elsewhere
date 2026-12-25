@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlueItem;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Registry;
@@ -56,6 +57,11 @@ public final class ElsewhereItems {
     }
 
     static BlockItem registerBlock(String name, Block block, UnaryOperator<Item.Properties> with) {
-        return register(name, properties -> new BlockItem(block, with.apply(properties.useBlockDescriptionPrefix())));
+        return registerBlock(name, block, with, BlockItem::new);
+    }
+
+    static <T extends BlockItem> T registerBlock(String name, Block block, UnaryOperator<Item.Properties> with,
+        BiFunction<Block, Item.Properties, T> factory) {
+        return register(name, properties -> factory.apply(block, with.apply(properties.useBlockDescriptionPrefix())));
     }
 }

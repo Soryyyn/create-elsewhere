@@ -11,6 +11,7 @@
     "ContraptionCollidersMixin",
     "ContraptionGlueMixin",
     "ContraptionCableMixin",
+    "DepotBehaviourCanisterMixin",
     "ElevatorPulleyBlockEntityCableMixin",
     "EnderDragonFightAccessor",
     "EndermanFrostMixin",
@@ -32,7 +33,8 @@
     "PulleyBlockEntityCableMixin",
     "ServerGamePacketListenerImplAccessor",
     "TheEndBiomeSourceDepthsMixin",
-    "TranslatingContraptionAccessor"
+    "TranslatingContraptionAccessor",
+    "TransportedItemStackCanisterMixin"
   ],
   "injectors": {
     "defaultRequire": 1

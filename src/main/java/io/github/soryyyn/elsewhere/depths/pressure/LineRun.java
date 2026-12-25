@@ -12,13 +12,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A run of vacuum lines: the holders it joins, the pipes on the way, and the pumps whose backs it ends at, which take on what
- * is pumped into it. It never goes through a pump, nor into chunks that are not loaded. It ends after {@link #PIPES} pipes, but those
- * with a cable round them ({@link LineCable}) don't count.
+ * A run of vacuum lines: the holders it joins, the pipes on the way, the pumps whose backs it ends at, which take on what
+ * is pumped into it, and those whose fronts it ends at, which pump into it. It never goes through a pump, nor into chunks that are not
+ * loaded. It ends after {@link #PIPES} pipes, but those with a cable round them ({@link LineCable}) don't count.
  */
-public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps) {
+public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPos> pumps, List<BlockPos> feeds) {
     public static final int PIPES = 64;
-    public static final LineRun NONE = new LineRun(List.of(), List.of(), List.of());
+    public static final LineRun NONE = new LineRun(List.of(), List.of(), List.of(), List.of());
 
     /** What that side of the block at from reaches, right beside it or through pipes. */
     public static LineRun reach(Level level, BlockPos from, Direction side) {
@@ -27,9 +27,10 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
             return NONE;
         BlockState beside = level.getBlockState(start);
         if (isBack(beside, side))
-            return new LineRun(List.of(), List.of(), List.of(start));
+            return new LineRun(List.of(), List.of(), List.of(start), List.of());
         if (!VacuumLineBlock.isOpenAt(beside, side.getOpposite()))
-            return PressureHolder.at(level, start, side.getOpposite()) != null ? new LineRun(List.of(start), List.of(), List.of()) : NONE;
+            return new LineRun(PressureHolder.at(level, start, side.getOpposite()) != null ? List.of(start) : List.of(), List.of(), List.of(),
+                isFront(beside, side) ? List.of(start) : List.of());
         return walk(level, start, new HashSet<>(List.of(from, start)));
     }
 
@@ -37,6 +38,11 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
     private static boolean isBack(BlockState state, Direction going) {
         return state.getBlock() instanceof VacuumPumpBlock && state.getValue(VacuumPumpBlock.FACING) == going
             || state.getBlock() instanceof VacuumRegulatorBlock && state.getValue(VacuumRegulatorBlock.FACING) == going;
+    }
+
+    /** Whether that is one whose front one meets going that way. */
+    private static boolean isFront(BlockState state, Direction going) {
+        return isBack(state, going.getOpposite());
     }
 
     /** The run a pipe is part of. */
@@ -76,7 +82,7 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
     }
 
     private static LineRun walk(Level level, BlockPos first, Set<BlockPos> seen) {
-        List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>(), pumps = new ArrayList<>();
+        List<BlockPos> holders = new ArrayList<>(), pipes = new ArrayList<>(), pumps = new ArrayList<>(), feeds = new ArrayList<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(first));
         int counted = 0;
         while (!next.isEmpty() && counted < PIPES && pipes.size() < VacuumLineBlock.MOST) {
@@ -90,6 +96,8 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
                 if (!VacuumLineBlock.isOpenAt(state, out) || !level.isLoaded(there) || seen.contains(there))
                     continue;
                 BlockState beside = level.getBlockState(there);
+                if (isFront(beside, out))
+                    feeds.add(there);
                 List<BlockPos> joined = isBack(beside, out) ? pumps : PressureHolder.at(level, there, out.getOpposite()) != null ? holders : null;
                 if (VacuumLineBlock.isOpenAt(beside, out.getOpposite()))
                     next.add(there);
@@ -101,6 +109,6 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
                 seen.add(there);
             }
         }
-        return new LineRun(holders, pipes, pumps);
+        return new LineRun(holders, pipes, pumps, feeds);
     }
 }

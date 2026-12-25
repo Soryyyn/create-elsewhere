@@ -1,0 +1,353 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_elsewhere:block/canister_rack/rack"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "0"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_0"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_1"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_2"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_3"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "4"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_4"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "5"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_5"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "6"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_6"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "north",
+        "fill": "7"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_7"
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "0"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "4"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "5"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "6"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "east",
+        "fill": "7"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "0"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "4"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "5"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "6"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "south",
+        "fill": "7"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "0"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "4"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "5"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "6"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "canister": "true",
+        "facing": "west",
+        "fill": "7"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_canister/racked_7",
+        "y": 270
+      }
+    }
+  ]
+}
