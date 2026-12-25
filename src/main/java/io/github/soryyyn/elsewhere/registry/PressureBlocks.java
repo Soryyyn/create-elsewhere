@@ -29,6 +29,9 @@ import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpArmPoint
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpHeadBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackArmPoint;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
@@ -73,6 +76,7 @@ public final class PressureBlocks {
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.NETHERITE_BLOCK).strength(1.5F, 6).noOcclusion(),
         item -> item.stacksTo(16), VacuumCanisterItem::new);
     public static final CanisterPumpBlock CANISTER_PUMP = block("canister_pump", CanisterPumpBlock::new, metal().noOcclusion());
+    public static final CanisterRackBlock CANISTER_RACK = block("canister_rack", CanisterRackBlock::new, metal().noOcclusion());
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
 
@@ -96,6 +100,8 @@ public final class PressureBlocks {
         entity("canister_pump", CanisterPumpBlockEntity::new, CANISTER_PUMP);
     public static final BlockEntityType<CanisterPumpHeadBlockEntity> CANISTER_PUMP_HEAD_ENTITY =
         entity("canister_pump_head", CanisterPumpHeadBlockEntity::new, CANISTER_PUMP);
+    public static final BlockEntityType<CanisterRackBlockEntity> CANISTER_RACK_ENTITY =
+        entity("canister_rack", CanisterRackBlockEntity::new, CANISTER_RACK);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
 
@@ -111,6 +117,7 @@ public final class PressureBlocks {
         BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof CanisterPumpBlock
             ? CheckResult.of(CanisterPumpBlock.isAttached(state, side)) : CheckResult.PASS);
         Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("canister_pump"), new CanisterPumpArmPoint.Type());
+        Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("canister_rack"), new CanisterRackArmPoint.Type());
         BlockStressValues.CAPACITIES.register(ATMOSPHERIC_ENGINE, () -> AtmosphericEngineBlockEntity.STRESS * Pressure.DEEPEST);
         BlockStressValues.setGeneratorSpeed(ATMOSPHERIC_ENGINE, AtmosphericEngineBlockEntity.SPEED, true);
         BlockStressValues.IMPACTS.register(VACUUM_PUMP, () -> 4);

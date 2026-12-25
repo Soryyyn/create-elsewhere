@@ -63,7 +63,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
-    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10);
+    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -86,6 +86,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("tank", PressureFilmsClientGameTest::tank);
         films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("canisters", PressureFilmsClientGameTest::canisters);
+        films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
@@ -96,7 +97,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), CANISTERS.offset(12, -1, 8)))
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), RACKS.offset(12, -1, 8)))
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
@@ -190,6 +191,31 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 put(s.overworld(), part, PressureBlocks.VACUUM_TANK);
         });
         fills(context, server, "tank", TANK);
+    }
+
+    /** Two racks run empty 30 times as fast as a Vacuum Pump at 256 RPM would. One arm brings full canisters off a belt, one takes the empty ones to the next. */
+    private static void racks(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, RACKS, new Vec3(1.3, 2.9, -4.4), new Vec3(0.45, 1.05, 0.5));
+        BlockPos from = RACKS.west(4), to = RACKS.east(4), top = RACKS.above(2);
+        List<BlockPos> wall = List.of(RACKS, RACKS.above());
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            VacuumCanisterClientGameTest.rack(level, RACKS, VacuumCanisterClientGameTest.canister(14, Held.BOTTOM));
+            VacuumCanisterClientGameTest.rack(level, RACKS.above(), VacuumCanisterClientGameTest.canister(40, Held.BOTTOM));
+            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(top, true), false, 0, Held.BOTTOM, 256);
+            lines(level, top);
+            put(level, from, block("create:depot"));
+            VacuumCanisterClientGameTest.belt(level, from.west(5), from.west(), 32);
+            VacuumCanisterClientGameTest.belt(level, to, to.east(5), 32);
+            VacuumCanisterClientGameTest.arm(level, RACKS.west(2), List.of(from), wall);
+            VacuumCanisterClientGameTest.arm(level, RACKS.east(2), wall, List.of(to));
+        });
+        film(context, server, "racks", 420, (level, tick) -> {
+            if (tick == 0 || tick == 100 || tick == 200)
+                BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
+                    .handleInsertion(VacuumCanisterClientGameTest.canister(40, Held.BOTTOM), Direction.UP, false);
+            holder(level, RACKS).drain(Held.BOTTOM, 0.35F, false);
+        });
     }
 
     /** Two empty canisters that arms carry from a belt into a Canister Pump and on to the next belt, filled 15 times as fast as a Vacuum Pump at 256 RPM would. */

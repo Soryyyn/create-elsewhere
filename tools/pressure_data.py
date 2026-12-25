@@ -9,7 +9,7 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
-    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
+    'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
     'intake': 'Intake', 'voidport': 'Voidport'}
 FROM = ID + ':pressure_from'
@@ -42,10 +42,13 @@ TEXTS = {
     'vacuum_canister': ('Carries _vacuum_, as much as _4 lungs_.', [
         ('R-Click on a tank or machine', '_Empties_ into it. An empty canister _fills_ from it, and so does any while _sneaking_.'),
         ('Set down', 'Takes a _Vacuum Line_ on its valve. An _empty hand_ picks it up.')]),
-    'canister_pump': ('Fills or empties the _Vacuum Canister_ in it.', [
-        ('When a Vacuum Pump pumps into it', '_Fills_ canisters, until they are as strong as the source.'),
-        ('When a Vacuum Pump pumps out of it', '_Empties_ them.'),
-        ('Mechanical Arms, funnels and belts', 'Bring canisters, and take out the ones that are done.')]),
+    'canister_pump': ('Fills _Vacuum Canisters_, one at a time.', [
+        ('When a Vacuum Pump pumps into it', '_Fills_ the canister, until that is as strong as the source.'),
+        ('Mechanical Arms, funnels and belts', 'Bring canisters, and take out the ones that are _done_.')]),
+    'canister_rack': ('Holds a _Vacuum Canister_, and empties it into your machines.', [
+        ('Side by side or stacked', 'Work as _one tank_. The canisters run empty _one after another_.'),
+        ('On top or below', 'Takes a _Vacuum Line_. _One_ is enough for all of them.'),
+        ('Mechanical Arms, funnels and belts', 'Bring canisters, and take out the _empty_ ones.')]),
     'creative_vacuum_tank': ('Always at _10 VU_. It _never runs empty_.', [
         ('Side by side', 'Joins only other _Creative Vacuum Tanks_.')]),
     'condenser': ('Makes _1 VU_ of vacuum at home, from _Potions of Slow Falling_.', [
@@ -100,9 +103,9 @@ LANG = {
     'goggles.voidport.no_pressure': 'Needs 10 VU',
     'goggles.voidport.waits': 'Waits for %s',
     'goggles.voidport.no_matter': 'Needs Stabilized Matter to get packages',
-    'goggles.canister_pump.fills': 'Fills canisters',
-    'goggles.canister_pump.empties': 'Empties canisters',
-    'goggles.canister_pump.nothing': 'Needs a Vacuum Pump on its line',
+    'goggles.canister_pump.no_pump': 'Needs a Vacuum Pump on its line',
+    'goggles.canister_rack.no_canister': 'Needs a Vacuum Canister',
+    'goggles.canister_rack.left': 'Canisters left: %s of %s',
     'recipe.decompressing': 'Decompressing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
@@ -158,6 +161,7 @@ def recipes():
     shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
     shaped('vacuum_canister', [' V ', 'S S', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet})
     shaped('canister_pump', [' V ', 'SLS', ' H '], {'V': f'{ID}:vacuum_line', 'S': sheet, 'L': 'minecraft:leather', 'H': casing})
+    shaped('canister_rack', ['SSS', 'V V', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet}, 2)
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', [' P ', 'SBS', ' H '], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})

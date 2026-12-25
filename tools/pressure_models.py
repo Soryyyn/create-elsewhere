@@ -844,7 +844,7 @@ def level(full):
 
 
 def canister():
-    """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only."""
+    """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only. racked_* is the one in a Canister Rack."""
     sheet = Sheet('vacuum_canister')
     edge = Pic(10, 9, ORANGE, 3, seed=9)
     for x in range(10):
@@ -873,6 +873,9 @@ def canister():
         model.box((3, 14, 11), (13, 16, 13), rail, over.copy(0, 8, 10, 2), rail.copy(0, 0, 10, 2))
         model.box((3, 14, 5), (5, 16, 11), rail.copy(2, 0, 6, 2), over.copy(0, 2, 2, 6), rail.copy(0, 0, 2, 2))
         model.box((11, 14, 5), (13, 16, 11), rail.copy(2, 0, 6, 2), over.copy(8, 2, 2, 6), rail.copy(0, 0, 2, 2))
+        racked = sheet.model(f'racked_{full}')
+        for element in model.elements:
+            racked.elements.append({**element, **{end: [1.6 + 0.8 * element[end][0], 2 + 0.8 * element[end][1], 1.6 + 0.8 * element[end][2]] for end in ('from', 'to')}})
     sheet.write()
     variants('vacuum_canister', {f'facing={side},fill={full}': (f'canister_{full}', {'y': 90 * i} if i else {})
                           for i, side in enumerate(SIDES) for full in range(FULL + 1)})
@@ -882,6 +885,30 @@ def canister():
     write('items/vacuum_canister.json', {'model': {
         'type': 'minecraft:range_dispatch', 'property': f'{ID}:canister_fill', 'fallback': shown(0), 'entries': [
             {'threshold': round((full - 0.5) / FULL, 4), 'model': shown(full)} for full in range(1, FULL + 1)]}})
+
+
+def canister_rack():
+    """A floor and a roof on four steel posts, each with an opening for a line."""
+    sheet = Sheet('canister_rack')
+    model = sheet.model('rack')
+    post = Pic(2, 13, STEEL, 4, round=False, seed=2)
+    for y in range(13):
+        post.tone(0, y, 2).tone(1, y, -1)
+    seat = Pic(16, 16, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(3, 3, 13, 13, IRON[2])
+    under = Pic(16, 16, IRON, 4, round=False, seed=8).edge(IRON, 2, -2).paste(mouth(6, 2, STEEL), 5, 5)
+    model.square(0, 0, 2, trim(16, 2, STEEL), seat, lid(16, IRON, True, 0).paste(mouth(8, 4, STEEL), 4, 4))
+    model.square(0, 14.8, 16, trim(16, 2, STEEL), lid(16, IRON, True, 3).paste(mouth(8, 4, STEEL), 4, 4), under)
+    for x in (0, 14):
+        for z in (0, 14):
+            model.box((x, 2, z), (x + 2, 14.8, z + 2), post)
+    sheet.write()
+    parts = [{'apply': {'model': f'{ID}:block/canister_rack/rack'}}]
+    for i, side in enumerate(SIDES):
+        for full in range(FULL + 1):
+            parts.append({'when': {'canister': 'true', 'facing': side, 'fill': str(full)},
+                          'apply': {'model': f'{ID}:block/vacuum_canister/racked_{full}', **({'y': 90 * i} if i else {})}})
+    write('blockstates/canister_rack.json', {'multipart': parts})
+    item('canister_rack', 'canister_rack/rack')
 
 
 HOOD_RESTS, LEATHER_ENDS = 22, 29
@@ -1204,5 +1231,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, canister, canister_pump, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, canister, canister_pump, canister_rack, regulator, intake):
         make()

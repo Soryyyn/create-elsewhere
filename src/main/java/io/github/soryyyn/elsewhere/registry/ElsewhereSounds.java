@@ -55,7 +55,7 @@ public final class ElsewhereSounds {
     public static final SoundEvent VOIDPORT_HISS = register("block.voidport.hiss");
     public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
     public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
-    /** A Vacuum Canister filled and emptied by hand, and a Canister Pump that grips one, its strokes, and as it lets go. */
+    /** A Vacuum Canister filled and emptied by hand, or run empty in a Canister Rack, and a Canister Pump that grips one, its strokes, and as it lets go. */
     public static final SoundEvent VACUUM_CANISTER_FILL = register("block.vacuum_canister.fill");
     public static final SoundEvent VACUUM_CANISTER_EMPTY = register("block.vacuum_canister.empty");
     public static final SoundEvent CANISTER_PUMP_GRIP = register("block.canister_pump.grip");

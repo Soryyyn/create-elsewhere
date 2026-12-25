@@ -6,10 +6,9 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggl
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Canister Pump: whether it fills or empties canisters, and the VU of the one it grips. */
+/** Goggles on a Canister Pump: the VU of the canister it grips, and whether anything pumps into its line. */
 public class CanisterPumpGoggles extends TooltipBehaviour<CanisterPumpBlockEntity> implements IHaveGoggleInformation {
     public CanisterPumpGoggles(CanisterPumpBlockEntity pump) {
         super(pump);
@@ -18,7 +17,8 @@ public class CanisterPumpGoggles extends TooltipBehaviour<CanisterPumpBlockEntit
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         CondenserGoggles.lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        CondenserGoggles.lang().translate("goggles.canister_pump." + blockEntity.work().name().toLowerCase(Locale.ROOT)).forGoggles(tooltip, 1);
+        if (!blockEntity.isFed())
+            CondenserGoggles.lang().translate("goggles.canister_pump.no_pump").forGoggles(tooltip, 1);
         if (blockEntity.grips())
             CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
         return true;

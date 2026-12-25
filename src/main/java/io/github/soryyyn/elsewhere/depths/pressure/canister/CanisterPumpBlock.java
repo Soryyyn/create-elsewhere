@@ -8,7 +8,6 @@ import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -157,28 +156,15 @@ public class CanisterPumpBlock extends Block implements IBE<CanisterPumpBlockEnt
             new UseOnContext(context.getPlayer(), context.getHand(), new BlockHitResult(context.getClickLocation(), context.getClickedFace(), foot, false)));
     }
 
-    /** One canister off the hand goes in, and the one that stood there comes out. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
         BlockHitResult hit) {
-        if (!(stack.getItem() instanceof VacuumCanisterItem) || !(pump(level, pos, state) instanceof CanisterPumpBlockEntity pump))
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (level.isClientSide())
-            return InteractionResult.SUCCESS;
-        ItemStack before = pump.take();
-        pump.put(stack.consumeAndReturn(1, player));
-        if (!before.isEmpty())
-            player.getInventory().placeItemBackInInventory(before, Prediction.SERVER_ONLY);
-        return InteractionResult.SUCCESS;
+        return pump(level, pos, state) instanceof CanisterPumpBlockEntity pump ? pump.seat.swap(stack, level, player) : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty() || !(pump(level, pos, state) instanceof CanisterPumpBlockEntity pump) || pump.canister().isEmpty())
-            return InteractionResult.PASS;
-        if (!level.isClientSide())
-            player.setItemInHand(InteractionHand.MAIN_HAND, pump.take());
-        return InteractionResult.SUCCESS;
+        return pump(level, pos, state) instanceof CanisterPumpBlockEntity pump ? pump.seat.takeByHand(level, player) : InteractionResult.PASS;
     }
 
     @Override

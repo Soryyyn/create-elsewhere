@@ -2,6 +2,7 @@
   "values": [
     "create_elsewhere:atmospheric_engine",
     "create_elsewhere:canister_pump",
+    "create_elsewhere:canister_rack",
     "create_elsewhere:creative_vacuum_tank",
     "create_elsewhere:dark_driftstone",
     "create_elsewhere:dark_driftstone_bricks",

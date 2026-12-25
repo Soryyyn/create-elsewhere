@@ -317,23 +317,32 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Anywhere else it is set down. A line, a pump or an engine joins its valve, on top. An empty hand picks it up again; it needs no pickaxe.
     The gauge on its front shows how full it is, in the world (`FILL`) and on the item (`CanisterFill`).
   - Empty ones stack to 16. One that holds anything does not stack, so a package takes 9 of them.
-  - In a Mechanical Arm and in a Canister Pump it is 0.8 of its size as a block (`ArmRendererCanisterMixin`), on belts and Depots 0.6. There it stands
+  - In a Mechanical Arm, a Canister Pump and a Canister Rack it is 0.8 of its size as a block (`ArmRendererCanisterMixin`), on belts and Depots 0.6. There it stands
     straight and in the middle (`TransportedItemStackCanisterMixin`, `DepotBehaviourCanisterMixin`).
-- **Canister Pump** (`CanisterPumpBlockEntity`). Fills and empties one canister at a time. An open frame, two blocks tall. A line joins it low at the
+- **Canister Pump** (`CanisterPumpBlockEntity`). Fills canisters, one at a time. An open frame, two blocks tall. A line joins it low at the
   back or on top.
   - A Mechanical Arm sets a canister down in it and another takes it out (`CanisterPumpArmPoint`). Belts, funnels, hoppers and hands can too.
     A click with a canister puts it in and gives back the one that was there, an empty hand takes it out at any time.
-  - It has no pull of its own: the Vacuum Pump on its line decides. One that pumps into it makes it fill canisters, a Vacuum Regulator with its front to it too. One that
-    pumps out of it makes it empty them (`LineRun.feeds`, `LineRun.pumps`). Without either it grips a canister that holds something, so an
-    engine or a line on it can use that, and lets go once nothing has flowed for a second.
-  - It takes no canister from a machine that it can do nothing with, so no full one while it fills. A machine gets a canister out only once it is done.
-  - Once a canister stands in it the hood drops on that, and the machine is that canister: whatever is on its line fills or drains it as if it stood
-    there. So a canister takes as long as a tank of its size would, a minute at 256 RPM and 4 at 64.
+  - It has no pull of its own and needs a Vacuum Pump that pumps into its line, or a Vacuum Regulator with its front to it (`LineRun.feeds`).
+    It only fills: nothing draws a canister empty in it. The Canister Rack does that.
+  - It takes no full canister from a machine, and none without a pump. A machine gets a canister out only once it is done.
+  - Once a canister stands in it the hood drops on that, and what is pumped goes into the canister. That takes as long as a tank of its size
+    would, a minute at 256 RPM and 4 at 64.
   - The leather over the hood squeezes at every stroke. It gets narrower the fuller the canister is, and wide again when the hood lets go
     (`CanisterPumpHood`). A few snowflakes fall when the canister is nearly full.
-  - It lets go of a canister at 10 VU, of an empty one, and of one that already pulls as hard as its source (`PressureHolder.sated`). A dry
-    source, a full tank or a standing pump makes the canister wait.
+  - It lets go of a canister at 10 VU, and of one that already pulls as hard as its source (`PressureHolder.sated`). A dry source or a standing
+    pump makes the canister wait.
   - Its two halves break, turn and move on contraptions together, and the canister in it drops with it or goes along.
+- **Canister Rack** (`CanisterRackBlockEntity`). Empties canisters. One block: a floor and a roof on four posts, open on all sides, with one canister in it.
+  - Racks that touch, side by side or stacked in any shape, are one tank (`RackWall`). It is as big as the canisters in it, so its VU is what
+    those hold together. A line joins any of them on top or below, and one line is enough for all.
+  - Pumps, engines and machines draw from it as from a Vacuum Tank. Nothing fills it. The canister with the least in it gives first, so
+    they run empty one after another, and the empty ones can go while the others still give.
+  - Mechanical Arms (`CanisterRackArmPoint`), belts, funnels and hoppers only put in canisters that hold something, and only take out empty
+    ones. A hand puts in and takes out any.
+  - The canister shows its own gauge, on the side the rack looks to. It is part of the block's model, so a big wall costs no more to draw than plain blocks.
+  - Goggles show the VU of all the racks that touch, and how many of their canisters still hold something.
+  - Racks at the edge of what is loaded work with those that are.
 - **Vacuum Regulator** (`VacuumRegulatorBlockEntity`). A valve in a line that sets how hard what is behind it pulls: in at its back, out at
   its front, the end with the steel plate. The player sets it from 0 to 10 with Create's value box, on the wheel or on a gauge, as on the
   Rotation Speed Controller, in whole VU, since everything that runs on pressure goes by whole VU. New, it is at 10 and lets all through.
@@ -367,7 +376,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
   Vacuum Tank, Canister Pump, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
-  under a Vacuum Line, on a Hull Casing. The Vacuum Canister is 5 Iron Sheets under a Vacuum Line. Both are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
+  under a Vacuum Line, on a Hull Casing. The Vacuum Canister is 5 Iron Sheets under a Vacuum Line. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
   an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards

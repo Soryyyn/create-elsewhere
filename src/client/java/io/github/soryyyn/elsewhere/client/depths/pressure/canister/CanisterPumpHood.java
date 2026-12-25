@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.canister;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity.Work;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
@@ -33,7 +32,6 @@ public class CanisterPumpHood extends AnimationBehaviour<CanisterPumpBlockEntity
     private static final int[] FROST = {0xFFFFFF, 0xCFE4F2, 0xAFC8E2};
     private float lip = RESTS, lipBefore = RESTS, squeezed, squeezedBefore, full, last;
     private int fell, loosed = THAWS, flows, stroke = STROKE;
-    private boolean fills;
 
     public CanisterPumpHood(CanisterPumpBlockEntity pump) {
         super(pump);
@@ -68,7 +66,7 @@ public class CanisterPumpHood extends AnimationBehaviour<CanisterPumpBlockEntity
         else
             letGo(level);
         full += Mth.clamp((isDown() ? last : 0) - full, -1F / LINGERS, 1F / LINGERS);
-        squeezed = Mth.clamp(full + (fills ? 1 : -1) * squeeze(), 0, 1);
+        squeezed = Math.min(1, full + squeeze());
     }
 
     /** More squeezed at the start of a stroke, and then less and less. */
@@ -89,7 +87,6 @@ public class CanisterPumpHood extends AnimationBehaviour<CanisterPumpBlockEntity
             return;
         }
         if (holds != last) {
-            fills = holds > last;
             flows = FLOWS;
             last = holds;
         }
@@ -100,8 +97,8 @@ public class CanisterPumpHood extends AnimationBehaviour<CanisterPumpBlockEntity
             level.playLocalSound(getPos(), ElsewhereSounds.CANISTER_PUMP_STROKE, SoundSource.BLOCKS, 0.25F, 0.6F + level.getRandom().nextFloat() * 0.1F, false);
         if (stroke < PUMPS - 1)
             for (int i = 0; i < SPECKS; i++)
-                speck(level, fills ? DepthsParticles.RUSHED_IN : DepthsParticles.FLUNG_OUT, 0.5F, 1.1F);
-        if (blockEntity.work() == Work.FILLS && level.getRandom().nextInt(SNOWS) < (holds > 0.9F ? 3 : holds > 0.75F ? 2 : holds > 0.6F ? 1 : 0))
+                speck(level, DepthsParticles.RUSHED_IN, 0.5F, 1.1F);
+        if (level.getRandom().nextInt(SNOWS) < (holds > 0.9F ? 3 : holds > 0.75F ? 2 : holds > 0.6F ? 1 : 0))
             flake(level);
     }
 
@@ -117,7 +114,7 @@ public class CanisterPumpHood extends AnimationBehaviour<CanisterPumpBlockEntity
         loosed++;
         if (loosed > LINGERS)
             lip = Math.max(lip, Math.min(RESTS, GRIPS + Mth.square(loosed - LINGERS) * 0.6F));
-        if (blockEntity.work() == Work.FILLS && last > 0.9F && (loosed <= 2 || level.getRandom().nextInt(THAWING) < (loosed < 8 ? 3 : 1)))
+        if (last > 0.9F && (loosed <= 2 || level.getRandom().nextInt(THAWING) < (loosed < 8 ? 3 : 1)))
             flake(level);
     }
 

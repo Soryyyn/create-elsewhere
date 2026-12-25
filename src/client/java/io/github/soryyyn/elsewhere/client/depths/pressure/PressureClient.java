@@ -10,6 +10,7 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterGoggl
 import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpGoggles;
 import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpHood;
 import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterPumpRenderer;
+import io.github.soryyyn.elsewhere.client.depths.pressure.canister.CanisterRackGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
@@ -20,7 +21,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator, the Vacuum Canister and the Canister Pump. */
+/** The client side of the Void Lung, the Atmospheric Engine and the vacuum pump, tank and regulator, the Vacuum Canister, the Canister Pump and the Canister Rack. */
 public final class PressureClient {
     private PressureClient() {
     }
@@ -59,6 +60,7 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_PUMP_ENTITY, CanisterPumpHood::new);
         CanisterPumpRenderer.init();
         BlockEntityRendererRegistry.register(PressureBlocks.CANISTER_PUMP_ENTITY, context -> new CanisterPumpRenderer());
+        BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_RACK_ENTITY, CanisterRackGoggles::new);
         FootValveRenderer.init();
         BlockEntityBehaviour.addClient(PressureBlocks.FOOT_VALVE_ENTITY, FootValveGoggles::new);
         BlockEntityRendererRegistry.register(PressureBlocks.FOOT_VALVE_ENTITY, context -> new FootValveRenderer());

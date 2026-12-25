@@ -15,8 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,18 +24,10 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The lower half of a Canister Pump, where a canister stands. While the hood is down on it the machine is that canister: lines, pumps and engines fill
- * or empty it as if it stood there by itself. It fills canisters when something pumps into its lines, else it empties them. The hood lets go
- * of one that won't get any fuller, or that is empty, and only then can machines take it out.
+ * The lower half of a Canister Pump, where a canister stands. While something pumps into its lines the hood comes down on that, and what is pumped goes into
+ * it. Nothing draws it out again there. The hood lets go of one that won't get any fuller, and only then can machines take it out.
  */
 public class CanisterPumpBlockEntity extends SmartBlockEntity implements PressureHolder {
-    /** What it does with canisters, by what its lines lead to. */
-    public enum Work {
-        NOTHING, FILLS, EMPTIES;
-
-        private static final List<Work> ALL = List.of(values());
-    }
-
     /** Ticks the hood takes down onto a canister. */
     public static final int FALLS = 4;
     /** Ticks a new canister stands there first, for the claw of a Mechanical Arm to get out of the way, and ticks the hood takes back up. */
@@ -47,18 +37,17 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
     /** So little is no flow, but rounding. */
     private static final double TRICKLE = 1E-5;
     private static final float SLACK = 1E-3F;
-    private static final String CANISTER = "Canister", WORK = "Work", GRIPS = "Grips";
-    private static final int[] SLOTS = {0};
+    private static final String CANISTER = "Canister", FED = "Fed", GRIPS = "Grips";
     private final Held none = new Held();
-    private final Seat seat = new Seat();
+    final CanisterSeat seat = new Seat();
     /** The canister that stood there when it last looked. */
     private ItemStack stands = ItemStack.EMPTY;
     private @Nullable Gripped gripped;
-    /** What it has done with the canister there, so that it leaves that alone until its lines want something else. */
-    private @Nullable Work finished;
+    /** Whether it has let go of the canister there, and leaves that alone until something changes. */
+    private boolean finished;
     /** The tick from which on the hood can go down, or the canister out. */
     private long clear;
-    private Work work = Work.NOTHING;
+    private boolean fed;
     private long looked;
     private boolean stale = true;
     private double told;
@@ -81,8 +70,9 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
         stale = true;
     }
 
-    public Work work() {
-        return work;
+    /** Whether something pumps into its lines. */
+    public boolean isFed() {
+        return fed;
     }
 
     /** Whether its hood is on the way down to the canister, or on it. */
@@ -92,22 +82,11 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
 
     /** The canister that stands there. */
     public ItemStack canister() {
-        return seat.getItem(0);
+        return seat.canister();
     }
 
     public Container seat() {
         return seat;
-    }
-
-    /** Takes the canister out, whatever the hood does. */
-    ItemStack take() {
-        ItemStack canister = seat.removeItemNoUpdate(0);
-        seat.setChanged();
-        return canister;
-    }
-
-    void put(ItemStack canister) {
-        seat.setItem(0, canister);
     }
 
     @Override
@@ -127,16 +106,18 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
     }
 
     @Override
+    public boolean gives() {
+        return false;
+    }
+
+    @Override
     public boolean opensAt(Direction side) {
         return side == getBlockState().getValue(CanisterPumpBlock.FACING).getOpposite();
     }
 
-    /** Whether there is something to do with that canister. */
+    /** Whether it could fill that canister. */
     private boolean wants(ItemStack stack) {
-        if (!(stack.getItem() instanceof VacuumCanisterItem))
-            return false;
-        PressureHolder canister = new VacuumCanisterItem.Carried(stack);
-        return work == Work.FILLS ? !canister.reaches(Pressure.DEEPEST) : VacuumCanisterItem.holds(canister.held());
+        return fed && stack.getItem() instanceof VacuumCanisterItem && !new VacuumCanisterItem.Carried(stack).reaches(Pressure.DEEPEST);
     }
 
     private boolean isClear() {
@@ -149,11 +130,11 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
         if (level == null || level.isClientSide())
             return;
         look();
-        if (gripped == null && isClear() && finished != work && wants(canister())) {
+        if (gripped == null && isClear() && !finished && wants(canister())) {
             gripped = new Gripped(canister());
             tell(ElsewhereSounds.CANISTER_PUMP_GRIP);
-        } else if (gripped != null && gripped.joined() && done(gripped)) {
-            finished = work;
+        } else if (gripped != null && gripped.joined() && (!fed || done(gripped))) {
+            finished = true;
             letGo();
         }
         if (level.getGameTime() % 10 == 0 && held().total() != told) {
@@ -170,12 +151,7 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
 
     private boolean done(Gripped canister) {
         long now = level.getGameTime();
-        boolean quiet = now - canister.moved >= QUIET;
-        return switch (work) {
-            case FILLS -> canister.vu() >= Pressure.DEEPEST - SLACK || quiet && now - canister.sated <= 1;
-            case EMPTIES -> !VacuumCanisterItem.holds(canister.held());
-            case NOTHING -> quiet || !VacuumCanisterItem.holds(canister.held());
-        };
+        return canister.vu() >= Pressure.DEEPEST - SLACK || now - canister.moved >= QUIET && now - canister.sated <= 1;
     }
 
     private void look() {
@@ -183,12 +159,11 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
             return;
         stale = false;
         looked = level.getGameTime();
-        LineRun back = LineRun.reach(level, worldPosition, getBlockState().getValue(CanisterPumpBlock.FACING).getOpposite());
-        LineRun top = LineRun.reach(level, worldPosition.above(), Direction.UP);
-        Work now = !back.feeds().isEmpty() || !top.feeds().isEmpty() ? Work.FILLS
-            : !back.pumps().isEmpty() || !top.pumps().isEmpty() ? Work.EMPTIES : Work.NOTHING;
-        if (now != work) {
-            work = now;
+        boolean now = !LineRun.reach(level, worldPosition, getBlockState().getValue(CanisterPumpBlock.FACING).getOpposite()).feeds().isEmpty()
+            || !LineRun.reach(level, worldPosition.above(), Direction.UP).feeds().isEmpty();
+        if (now != fed) {
+            fed = now;
+            finished = false;
             sendData();
         }
     }
@@ -204,7 +179,7 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
         if (level == null || level.isClientSide() || canister == stands)
             return;
         stands = canister;
-        finished = null;
+        finished = false;
         if (gripped != null)
             letGo();
         clear = level.getGameTime() + CLEARS;
@@ -216,7 +191,7 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
     public void destroy() {
         super.destroy();
         if (level != null && !canister().isEmpty())
-            Block.popResource(level, worldPosition, take());
+            Block.popResource(level, worldPosition, seat.take());
     }
 
     @Override
@@ -226,7 +201,7 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
             view.store(CANISTER, ItemStack.CODEC, canister());
         if (!clientPacket)
             return;
-        view.putInt(WORK, work.ordinal());
+        view.putBoolean(FED, fed);
         view.putBoolean(GRIPS, grips());
     }
 
@@ -234,55 +209,30 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         stands = view.read(CANISTER, ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        put(stands);
+        seat.setItem(0, stands);
         gripped = null;
         if (!clientPacket)
             return;
-        work = Work.ALL.get(view.getIntOr(WORK, 0));
+        fed = view.getBooleanOr(FED, false);
         if (view.getBooleanOr(GRIPS, false) && !stands.isEmpty())
             gripped = new Gripped(stands);
     }
 
-    /** Where the canister stands. Machines can only put in one that needs something done, and only take out one that is done. */
-    private class Seat extends SimpleContainer implements WorldlyContainer {
-        private Seat() {
-            super(1);
+    /** Machines put in what can get fuller, and take out what is done. */
+    private class Seat extends CanisterSeat {
+        @Override
+        boolean accepts(ItemStack stack) {
+            return wants(stack);
         }
 
         @Override
-        public int getMaxStackSize() {
-            return 1;
+        boolean gives() {
+            return !stale && isClear() && (finished || !wants(canister()));
         }
 
         @Override
-        public boolean canPlaceItem(int slot, ItemStack stack) {
-            return getItem(slot).isEmpty() && wants(stack);
-        }
-
-        @Override
-        public boolean canTakeItem(Container into, int slot, ItemStack stack) {
-            return isClear() && (finished == work || !wants(getItem(slot)));
-        }
-
-        @Override
-        public int[] getSlotsForFace(Direction side) {
-            return SLOTS;
-        }
-
-        @Override
-        public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-            return canPlaceItem(slot, stack);
-        }
-
-        @Override
-        public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-            return canTakeItem(this, slot, stack);
-        }
-
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            moved();
+        void moved() {
+            CanisterPumpBlockEntity.this.moved();
         }
     }
 
@@ -303,6 +253,11 @@ public class CanisterPumpBlockEntity extends SmartBlockEntity implements Pressur
 
         private boolean joined() {
             return level != null && (level.isClientSide() || now() - since >= FALLS);
+        }
+
+        @Override
+        public boolean gives() {
+            return false;
         }
 
         @Override
