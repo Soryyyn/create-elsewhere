@@ -16,7 +16,8 @@
             "source": "block_entity",
             "include": [
               "create_elsewhere:stored_pressure",
-              "create_elsewhere:pressure_from"
+              "create_elsewhere:pressure_from",
+              "minecraft:max_stack_size"
             ]
           }
         }

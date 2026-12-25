@@ -48,7 +48,7 @@ import org.slf4j.Logger;
 
 /**
  * Vacuum Tanks side by side join into one: 2x2x2 makes one of size 64, a pump fills it through any of its
- * blocks, a full and an empty one settle in between, a mined block takes its share and leaves the VU, a tank that
+ * blocks, a full and an empty one settle in between, a mined block takes its share and leaves the VU and stacks only once it is empty, a tank that
  * splits keeps its VU in each part, and the tank is still there after the world is saved and opened again. A line or pump
  * that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a contraption turned on its side
  * keeps its VU in every block, what lines change in a tank or lung is saved, and a tank that lost its lowest block
@@ -61,7 +61,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
     private static final BlockPos TANK = new BlockPos(3400, 10, 0), JOIN = TANK.south(6), MINED = TANK.south(10), SPLIT = JOIN.east(6),
         SHOT = TANK.east(20);
     private static final BlockPos TWICE = JOIN.east(10), LOOP = MINED.east(10), ORPHAN = MINED.east(6), PULLEY = new BlockPos(3416, 18, 6),
-        TURNED = TANK.offset(-6, 0, 6), ACROSS = new BlockPos(3407, 10, -8), CREATIVE = TANK.offset(-6, 0, -8);
+        TURNED = TANK.offset(-6, 0, 6), ACROSS = new BlockPos(3407, 10, -8), CREATIVE = TANK.offset(-6, 0, -8),
+        STACKS = TANK.offset(-6, 0, 10);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -84,6 +85,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             pumped(context, server);
             settles(context, server);
             mined(context, server);
+            stacks(context, server);
             split(context, server);
             countedOnce(context, server);
             loop(context, server);
@@ -191,6 +193,30 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(controller == 48, "so does its controller, mined: " + controller);
         vus = server.computeOnServer(s -> each(s, MINED, 2, 2, block -> block.vu()));
         check(vus.equals(Set.of(6F)), "and the rest still pulls 6 VU: " + vus);
+    }
+
+    /** A full tank is mined, placed again, emptied and mined again. */
+    private void stacks(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        ItemStack plain = new ItemStack(PressureBlocks.VACUUM_TANK);
+        server.runOnServer(s -> tank(end(s), STACKS, 80));
+        context.waitTicks(5);
+
+        // Act
+        ItemStack full = server.computeOnServer(s -> mine(end(s), STACKS).getFirst());
+        server.runOnServer(s -> {
+            end(s).setBlockAndUpdate(STACKS, PressureBlocks.VACUUM_TANK.defaultBlockState());
+            end(s).getBlockEntity(STACKS).applyComponentsFromItemStack(full);
+        });
+        context.waitTicks(5);
+        float placed = server.computeOnServer(s -> tank(s, STACKS).pressure());
+        server.runOnServer(s -> tank(s, STACKS).held().clear());
+        ItemStack empty = server.computeOnServer(s -> mine(end(s), STACKS).getFirst());
+
+        // Assert
+        check(stored(List.of(full)) == 80 && full.getMaxStackSize() == 1, "a tank that holds something does not stack: " + full + ", up to " + full.getMaxStackSize());
+        check(placed == 80 && empty.getMaxStackSize() == 64 && ItemStack.isSameItemSameComponents(empty, plain),
+            "placed, emptied and mined again it stacks with new ones: " + placed + ", " + empty.getComponentsPatch());
     }
 
     /** A 1x1x3 tank at 6 VU loses its middle block. */

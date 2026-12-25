@@ -16,7 +16,7 @@ FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED, 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
     'void_lung': ('Fills with _vacuum_ in the void, to bring home.', [

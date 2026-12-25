@@ -303,7 +303,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold, so the VU settles in
   between; a placed tank brings what its item held. A block that leaves the tank, mined or split off, takes its
   share (the tank's pressure divided by its blocks), so every part keeps the VU. Mined, it keeps that share
-  (`stored_pressure`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
+  (`stored_pressure`), and as long as it holds any it does not stack, so a package takes 9 of them. A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps the VU in every block (`Share`). Goggles
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
