@@ -16,8 +16,8 @@ import net.minecraft.util.Mth;
 
 /** Draws a {@link MachinePicture}, seen from where Create draws the machines on its JEI pages. */
 public class MachinePictureRenderer extends GuiBlockRenderer<MachinePicture> {
-    /** Create's pages leave less than a block between a machine and its Basin, and so does ours: the hood has that much less to go. */
-    private static final float BASIN_BELOW = 1.65F, HOOD_FALLS = BASIN_BELOW - 1 + 1 / 16F;
+    /** Create's pages draw a Basin closer to its machine than the two blocks in the world, and so does ours: the hood has that much less to go. */
+    private static final float BASIN_BELOW = 1.65F, HOOD_FALLS = DecompressorRenderer.TRAVELS / 16 - (2 - BASIN_BELOW);
     private static final int PULLS = 50, RESTS = 24;
 
     @Override
