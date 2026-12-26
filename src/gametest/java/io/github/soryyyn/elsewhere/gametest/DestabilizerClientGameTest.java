@@ -34,6 +34,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
@@ -302,10 +303,12 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(ItemStack.isSameItemSameComponents(item, mined), "and so does its item: " + item);
     }
 
-    /** The saved {@code tag} with the Destabilizer's id as it was. */
+    /** The saved {@code tag}, an id or something with an id, with the Destabilizer's id as it was. */
     private static Tag renamed(Tag tag, Identifier before) {
-        CompoundTag old = (CompoundTag) tag.copy();
         String now = BuiltInRegistries.BLOCK.getKey(PressureMachines.DESTABILIZER).toString();
+        if (tag.asString().filter(now::equals).isPresent())
+            return StringTag.valueOf(before.toString());
+        CompoundTag old = (CompoundTag) tag.copy();
         List<String> ids = old.keySet().stream().filter(key -> old.getStringOr(key, "").equals(now)).toList();
         if (ids.size() != 1)
             throw new AssertionError("one id expected in " + tag);

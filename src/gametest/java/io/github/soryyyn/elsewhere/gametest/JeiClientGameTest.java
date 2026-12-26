@@ -44,6 +44,8 @@ public class JeiClientGameTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 context.takeScreenshot("jei_" + category);
             }
+            long destabilizing = context.computeOnClient(mc -> ElsewhereJeiPlugin.pages("destabilizing"));
+            check(failures, destabilizing == 4, "a destabilizing page for pearls and one for each of three stones: " + destabilizing);
             long mixing = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMixing(ElsewhereItems.STABILIZED_MATTER));
             check(failures, mixing == 1, "one mixing recipe takes Stabilized Matter: " + mixing);
             context.waitTicks(20);
