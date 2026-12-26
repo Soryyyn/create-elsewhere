@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,7 +46,7 @@ final class MovingPartsRenderer<T extends BlockEntity> implements BlockEntityRen
     @Override
     public void submit(State state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
         for (SuperByteBufferRenderState part : state.parts)
-            part.submit(RenderTypes.cutoutMovingBlock(), stack, collector);
+            part.submit(stack, collector);
     }
 
     @Override
