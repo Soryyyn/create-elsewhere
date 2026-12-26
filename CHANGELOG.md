@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.25.0 - 2026-12-26
+
+**Joined Void Domes, and a fan that turns things into their End versions**
+
+- **Void Domes** that touch or overlap now make one bubble, with walls only on the outside. They join and part as they grow, shrink or move past each other.
+- An **Encased Fan** that blows through Unstable Matter turns items into their End version, the way it does other things through water or fire. The matter is never used up. JEI calls it **Bulk Destabilizing**.
+  - Cobblestone becomes End stone, apples Chorus fruit, saplings Chorus flowers, obsidian Crying obsidian, torches End rods, glass Tinted glass and feathers Phantom membranes.
+  - One snowball in ten becomes an ender pearl. The others are lost.
+  - Loose items fall upward for 3 seconds after they change, about 10 blocks in the open. On belts and Depots they stay.
+  - Mobs and players drift up in the stream. A silverfish becomes an endermite after 5 seconds.
+- A **Decompressor** placed on top of a Basin leaves the gap its hood needs by itself, like Create's Mechanical Press.
+- The JEI pages for decompressing and cloning show the machine in 3D.
+- With Sodium installed, the matter in the Decompressor's window and the streaks on a running Atmospheric Engine move again.
+- With Sodium installed, Unstable Matter hangs from the ceiling as it should. It was drawn like water before.
+- Recipes may still change, and most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.24.0 - 2026-12-26
 
 **Send packages through the void, and carry vacuum in canisters**
