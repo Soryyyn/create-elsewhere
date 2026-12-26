@@ -309,12 +309,15 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         if (act == Act.SENDS && tick == act.sucked)
             handOver();
         if (tick == act.shut) {
-            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.45F, 1);
-            // these are cut to PULLS: a creak at each knock, the pull and the build loudest at sucked
-            sound(ElsewhereSounds.VOIDPORT_STRAIN, 0.2F, 1);
-            sound(act == Act.SENDS ? ElsewhereSounds.VOIDPORT_PULL : ElsewhereSounds.VOIDPORT_BUILD, 0.4F, 1);
+            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.35F);
+            // these are cut to PULLS: the big creak falls on the first knock, the pull and the build end at sucked
+            sound(ElsewhereSounds.VOIDPORT_STRAIN, 0.2F);
+            if (act == Act.SENDS)
+                sound(ElsewhereSounds.VOIDPORT_PULL, 0.4F);
+            else
+                sound(ElsewhereSounds.VOIDPORT_BUILD, 0.6F);
         } else if (tick == act.sucked)
-            sound(ElsewhereSounds.VOIDPORT_THUMP, act == Act.SENDS ? 0.5F : 0.3F, act == Act.SENDS ? 1 : 0.85F);
+            sound(ElsewhereSounds.VOIDPORT_THUMP, act == Act.SENDS ? 0.45F : 0.27F);
         else if (tick == act.opens)
             opens();
         if (tick >= act.ends)
@@ -351,11 +354,11 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     private void opens() {
-        sound(ElsewhereSounds.VOIDPORT_OPEN, 0.35F, 1);
+        sound(ElsewhereSounds.VOIDPORT_OPEN, 0.4F);
     }
 
-    private void sound(SoundEvent sound, float volume, float pitch) {
-        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
+    private void sound(SoundEvent sound, float volume) {
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, 0.97F + level.getRandom().nextFloat() * 0.06F);
     }
 
     /** Whether something on the belt has to stop: in front of the doors, or else in the middle between them. */
