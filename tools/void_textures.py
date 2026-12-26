@@ -1,7 +1,8 @@
 """Placeholder textures for the void under the End, in palettes/void.gpl.
 
 They are drawn by hand in `void_drawings.py`; only the glint of a Black Frost starts from a particle of vanilla's, read from the
-26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it may have been repainted) unless --force. Run: python3 -I tools/void_textures.py [--force] [--jar client.jar]"""
+26.3 client jar in the Gradle cache (or --jar). It skips a texture that is already there (it may have been repainted) unless --force.
+Next to each of a block or an item goes an .aseprite file to paint it in, which export_sheets.py turns into the PNG again. Run: python3 -I tools/void_textures.py [--force] [--jar client.jar]"""
 import argparse
 import os
 import sys
@@ -11,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(__file__))
 from png_write import hexc, png  # noqa: E402
 from png_read import decode  # noqa: E402
+import aseprite  # noqa: E402
 import void_drawings  # noqa: E402
 from painted import IRON as PLATE, STEEL  # noqa: E402
 
@@ -63,11 +65,13 @@ def luma(px):
 
 
 def save(path, rows):
-    path = os.path.join(TEXTURES, path + '.png')
-    if os.path.exists(path) and not args.force:
-        print('kept', os.path.relpath(path, TEXTURES))
-        return
-    png(path, rows)
+    full = os.path.join(TEXTURES, path)
+    if os.path.exists(full + '.png') and not args.force:
+        print('kept', path + '.png')
+    else:
+        png(full + '.png', rows)
+    if not path.startswith('particle/') and (args.force or not os.path.exists(full + '.aseprite')):
+        aseprite.write(full)
 
 
 def over(under, top):

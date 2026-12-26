@@ -462,14 +462,16 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
     piece of belt in front of it.
   - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Its recipe is a
-    placeholder. Its texture comes from `tools/voidport.py`.
+    placeholder. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
+    on it, so a picture that moves on the sheet moves there too.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
   not 10 VU.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
-  The texture sheets of the Void Lung and the Decompressor have each side of the block as one picture (`tools/sides.py`), then what is behind
-  the sides and the moving parts. Paint in the `.aseprite` next to the sheet: its slices name the pictures, its group `looks` has the
-  cracks, the frost and the running look as layers over the sheet. `python3 -B tools/export_sheets.py` writes all the PNGs from it.
+- **Texture sheets.** Every machine has one sheet with each side of the block as one picture (`tools/sides.py`), then what is behind the sides,
+  then the moving parts. Only the Cloning Chamber keeps its own. Paint in the `.aseprite` next to the sheet: its slices name the pictures, its group
+  `looks` has the cracks, the frost, the running and the creative look as layers over the sheet. All other blocks and items have an `.aseprite` next
+  to their PNG too, but for Unstable Matter, which is painted in `UnstableMatter.aseprite`. `python3 -B tools/export_sheets.py [name ...]` writes the PNGs from them.
 
 ## Void Dome
 
