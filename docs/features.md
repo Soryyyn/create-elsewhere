@@ -574,7 +574,9 @@ of the tab.
   is the second of a cluster's two crossed planes. Blocks of crystal have closer shades than the clusters, because a wall of them
   gets loud. The metal follows the pressure machines. Models and other JSON come from `tools/void_data.py`. The texture tools
   keep repainted ones.
-- `tools/placeholder_textures.py` writes the Unstable Matter speck particles (`unstable_matter_bit`), in the Unstable Matter palette.
+- Unstable Matter's particles: `textures/particle/unstable_matter_{crumb_0..3,spot_<colour>,core,edge}.png`, from `tools/matter_particles.py`
+  (keeps repainted ones), in the Unstable Matter palette. Specks are crumbs of the fluid, one in five a spot of its colours, one in seven of
+  those that rise. A drip or an arc is drawn from squares of `core` with an `edge` round all of them, and carries a spot or two.
 
 ## Development
 

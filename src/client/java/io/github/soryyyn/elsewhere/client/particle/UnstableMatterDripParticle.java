@@ -39,7 +39,7 @@ public class UnstableMatterDripParticle extends UnstableMatterShapeParticle {
             return;
         }
         float back = (time - SNAP) / RETURN;
-        squares.add(0, -LENGTH * (1 - back * back), 0, DROP, false);
+        squares.add(0, -LENGTH * (1 - back * back), 0, DROP, true);
         float left = 1 - (time - SNAP) / 10;
         if (left > 0)
             stretch(LENGTH * 0.3f * left, left, 0, squares);
@@ -49,7 +49,7 @@ public class UnstableMatterDripParticle extends UnstableMatterShapeParticle {
         for (int i = 0; i < BEADS; i++) {
             float down = i / (BEADS - 1f);
             float neck = (1.9f * (1 - down) * (1 - down) + 0.45f) / 16 * scale;
-            squares.add(0, -length * down, 0, i == BEADS - 1 ? Math.max(neck, drop) : neck, i % 3 == 0);
+            squares.add(0, -length * down, 0, i == BEADS - 1 ? Math.max(neck, drop) : neck, i == BEADS - 1);
         }
     }
 
