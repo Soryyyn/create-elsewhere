@@ -57,8 +57,8 @@ TEXTS = {
     'crystallization_chamber': ('Grows _crystal dust_ into _shards_, with water and vacuum.', [
         ('Every 2 minutes', 'Each block turns _1 dust_ into _1 shard_. Stack up to _5_.'),
         ('Needs at least', 'Littorite _1 VU_, Pelagite _3_, Umbrite _6_, Hadalite _10_.')]),
-    'destabilizer': ('Turns _ender pearls_ into _Unstable Matter_, and some _stones_ into others. Needs a full _10 VU_.', [
-        ('Two blocks above a Basin', 'Takes _5 seconds_ for a pearl, which gives _100 mB_, or for _16 stones_.'),
+    'destabilizer': ('Turns _ender pearls_ into _Unstable Matter_, _cobblestone_ into _End stone_ and _obsidian_ into _Crying obsidian_. Needs a full _10 VU_.', [
+        ('Two blocks above a Basin', 'Takes _5 seconds_ for a pearl, which gives _100 mB_, or for _16 blocks_.'),
         ('Each time', 'Uses up a _tenth_ of a lung.')]),
     'foot_valve': ('Goes on the _lower end_ of a Vacuum Line in the void. It _never runs empty_.', [
         ('In the void', 'As strong as the void around it: _10 VU_ at the bottom.'),
@@ -181,9 +181,9 @@ def recipes():
     write(f'data/{ID}/recipe/destabilizing/unstable_matter.json', {
         'type': f'{ID}:destabilizing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
-    for stone, becomes in (('cobblestone', 'end_stone'), ('stone', 'gravel'), ('gravel', 'sand')):
+    for block, becomes in (('cobblestone', 'end_stone'), ('obsidian', 'crying_obsidian')):
         write(f'data/{ID}/recipe/destabilizing/{becomes}.json', {
-            'type': f'{ID}:destabilizing', 'ingredients': [f'minecraft:{stone}'] * 16,
+            'type': f'{ID}:destabilizing', 'ingredients': [f'minecraft:{block}'] * 16,
             'results': [{'id': f'minecraft:{becomes}', 'count': 16}], 'processing_time': 100})
 
 

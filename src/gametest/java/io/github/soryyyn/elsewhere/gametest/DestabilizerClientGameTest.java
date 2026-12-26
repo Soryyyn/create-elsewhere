@@ -71,7 +71,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
     private static final BlockPos PLACED = BASE.south(20);
-    private static final BlockPos STONES = BASE.south(24).east(4), OLD = BASE.south(48);
+    private static final BlockPos STONES = BASE.south(24).east(4), OLD = BASE.south(32);
     private static final int STROKE = 100;
 
     private final List<String> failures = new ArrayList<>();
@@ -248,18 +248,12 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> !at(s, COBBLE).lowered() && at(s, COBBLE).pressure() == 10), "it does nothing to 15 cobblestone, one short of a stroke");
     }
 
-    /** One row a stone, each in a Basin that only lets out what it should become. The last Basin lets out anything. */
     private void stones(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        List<Item> stones = List.of(Items.COBBLESTONE, Items.STONE, Items.GRAVEL), become = List.of(Items.END_STONE, Items.GRAVEL, Items.SAND);
-        BlockPos any = STONES.south(4 * stones.size());
+        List<Item> stones = List.of(Items.COBBLESTONE, Items.OBSIDIAN), become = List.of(Items.END_STONE, Items.CRYING_OBSIDIAN);
         server.runOnServer(s -> {
-            for (int i = 0; i < stones.size(); i++) {
-                BlockPos at = STONES.south(4 * i);
-                line(s.overworld(), at, new ItemStack(stones.get(i), 40), -128);
-                basin(s, at).getFilter().setFilter(new ItemStack(become.get(i)));
-            }
-            line(s.overworld(), any, new ItemStack(Items.STONE, 16), -128);
+            for (int i = 0; i < stones.size(); i++)
+                line(s.overworld(), STONES.south(4 * i), new ItemStack(stones.get(i), 40), -128);
         });
 
         // Act
@@ -268,13 +262,11 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         // Assert
         for (int i = 0; i < stones.size(); i++) {
             BlockPos at = STONES.south(4 * i);
-            Item stone = stones.get(i), made = become.get(i);
-            int left = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(stone)), out = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(made));
-            check(left == 8 && out == 32, "two strokes turn 32 of 40 " + stone + " into " + made + " and leave 8: " + left + ", " + out);
+            Item stone = stones.get(i), becomes = become.get(i);
+            int left = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(stone)), made = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(becomes));
+            check(left == 8 && made == 32, "two strokes turn 32 of 40 " + stone + " into " + becomes + " and leave 8: " + left + ", " + made);
+            check(server.computeOnServer(s -> matter(s, at)) == 0, "and no Unstable Matter comes out of it");
         }
-        int sand = server.computeOnServer(s -> basin(s, any).itemCapability.countItem(Items.SAND));
-        check(sand == 16, "without a filter, stone goes on to sand in the same Basin: " + sand);
-        check(server.computeOnServer(s -> matter(s, any)) == 0, "and no Unstable Matter comes out of stones");
     }
 
     /** What a world from before the rename has saved: the block, what is in it, its item, and the block in a schematic. */

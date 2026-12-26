@@ -423,8 +423,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
   (`DestabilizerBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
-  100 mB of Unstable Matter in it. It also takes three stones, 16 in a stroke: cobblestone becomes End stone, stone becomes gravel and gravel
-  becomes sand. Gravel that stays in the Basin goes on to sand, unless the Basin's filter is set to gravel. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
+  100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, 16 in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its
   progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at 10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
