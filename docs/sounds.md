@@ -11,6 +11,16 @@ ElevenLabs is on the free plan: its sounds may not be used commercially, and wha
 "elevenlabs.io" or "11.ai" in its title. The credit is in the mod's description (`fabric.mod.json`) and the README. Put it in
 every release's title and notes too.
 
+## Writing a prompt
+
+- One prompt is one sound. ElevenLabs advises making the parts of a longer event one by one and combining them, so ask
+  for a whoosh and a boom, not for an implosion with both. We layer them afterwards.
+- Name a thing people have recorded: a submarine hull, an airlock, magnets. Do not explain what our machine does.
+- Say what is heard, not what is not.
+- Ask for 2 to 4 seconds, even if the game needs half a second, and cut it. The first take we asked to be 0.7 seconds
+  long was nearly silent for 0.3 of them.
+- Prompt influence at its default of 30%, and the model SFX v3 where it can be picked.
+
 ## Making a take into a sound
 
 1. Cut the silence at the end, and fade out the last moment so it does not click.

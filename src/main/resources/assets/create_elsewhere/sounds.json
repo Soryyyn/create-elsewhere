@@ -567,18 +567,9 @@
   "block.voidport.shut": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.shut",
     "sounds": [
-      {
-        "name": "minecraft:block.anvil.land",
-        "type": "event"
-      }
-    ]
-  },
-  "block.voidport.hiss": {
-    "sounds": [
-      {
-        "name": "minecraft:block.fire.extinguish",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/shut1",
+      "create_elsewhere:block/voidport/shut2",
+      "create_elsewhere:block/voidport/shut3"
     ]
   },
   "block.voidport.thump": {
