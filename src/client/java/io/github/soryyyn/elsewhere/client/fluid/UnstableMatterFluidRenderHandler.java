@@ -5,6 +5,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRendering;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
@@ -40,6 +41,10 @@ import org.jspecify.annotations.Nullable;
 public final class UnstableMatterFluidRenderHandler implements FluidRenderHandler {
     private static final List<Identifier> STILL = variants("unstable_matter_still"), FLOW = variants("unstable_matter_flow");
 
+    /** Vanilla's renderer. The handler's own default is Sodium's where that is installed, which looks past the mirrored world. */
+    private static final FluidRendering.DefaultRenderer VANILLA = new FluidRendering.DefaultRenderer() {
+    };
+
     private static List<Identifier> variants(String name) {
         return IntStream.range(0, 8)
             .mapToObj(n -> CreateElsewhere.asResource("block/" + name + (n == 0 ? "" : "_" + n))).toList();
@@ -50,7 +55,7 @@ public final class UnstableMatterFluidRenderHandler implements FluidRenderHandle
         BlockState blockState, FluidState fluidState) {
         // the renderer works in section coordinates: y & 15, the block spanning [y, y + 1]
         float mirror = 2 * (pos.getY() & 15) + 1;
-        FluidRenderHandler.super.renderFluid(renderer, pos, new Mirrored(level, pos.immutable()),
+        VANILLA.render(renderer, this, new Mirrored(level, pos.immutable()), pos,
             layer -> new Flipped(output.getBuilder(layer), mirror, level.cardinalLighting(), Specks.at(pos)), blockState,
             fluidState);
     }
