@@ -48,7 +48,7 @@ OK**. Apply their changes to the notes first. From here on it runs without askin
 
 Push `main` (if it is ahead), then wait for the `Tests` run of that commit, in the background (Bash
 `run_in_background: true`, so it shows under `/tasks`). A push that only changes docs, skills or art sources runs
-no tests (the workflow's `paths-ignore`): then this starts a run by hand. A run takes about 12 minutes; one that
+no tests (the workflow's `paths-ignore`): then this starts a run by hand. A run takes about 8 minutes; one that
 already finished returns at once.
 
 ```bash
