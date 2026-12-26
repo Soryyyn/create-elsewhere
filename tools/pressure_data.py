@@ -10,13 +10,13 @@ NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'decompressor': 'Decompressor', 'foot_valve': 'Foot Valve',
+    'crystallization_chamber': 'Crystallization Chamber', 'destabilizer': 'Destabilizer', 'foot_valve': 'Foot Valve',
     'intake': 'Intake', 'voidport': 'Voidport'}
 FROM = ID + ':pressure_from'
 STORED = [ID + ':stored_pressure', FROM]
 KEEPS = {
     'void_lung': [ID + ':lung_pressure', FROM, ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'decompressor': STORED, 'voidport': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'destabilizer': STORED, 'voidport': STORED}
 LOWER_HALF_DROPS = ('canister_pump',)
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
@@ -57,7 +57,7 @@ TEXTS = {
     'crystallization_chamber': ('Grows _crystal dust_ into _shards_, with water and vacuum.', [
         ('Every 2 minutes', 'Each block turns _1 dust_ into _1 shard_. Stack up to _5_.'),
         ('Needs at least', 'Littorite _1 VU_, Pelagite _3_, Umbrite _6_, Hadalite _10_.')]),
-    'decompressor': ('Turns _ender pearls_ into _Unstable Matter_. Needs a full _10 VU_.', [
+    'destabilizer': ('Turns _ender pearls_ into _Unstable Matter_. Needs a full _10 VU_.', [
         ('Two blocks above a Basin', 'Pulls a pearl apart in _5 seconds_, for _100 mB_.'),
         ('Each pearl', 'Uses up a _tenth_ of a lung.')]),
     'foot_valve': ('Goes on the _lower end_ of a Vacuum Line in the void. It _never runs empty_.', [
@@ -91,8 +91,8 @@ LANG = {
     'goggles.crystallization_chamber.no_water': 'Needs water',
     'goggles.crystallization_chamber.no_dust': 'Needs %s of one crystal dust',
     'goggles.crystallization_chamber.no_pressure': 'Needs %s VU',
-    'goggles.decompressor.no_basin': 'Needs a Basin two blocks below it',
-    'goggles.decompressor.no_pressure': 'Needs 10 VU',
+    'goggles.destabilizer.no_basin': 'Needs a Basin two blocks below it',
+    'goggles.destabilizer.no_pressure': 'Needs 10 VU',
     'goggles.intake.draws.items': 'Draws in items',
     'goggles.intake.draws.small': 'Draws in leaves and small animals',
     'goggles.intake.draws.big': 'Draws in monsters and big animals',
@@ -106,7 +106,7 @@ LANG = {
     'goggles.canister_pump.no_pump': 'Needs a Vacuum Pump on its line',
     'goggles.canister_rack.no_canister': 'Needs a Vacuum Canister',
     'goggles.canister_rack.left': 'Canisters left: %s of %s',
-    'recipe.decompressing': 'Decompressing',
+    'recipe.destabilizing': 'Destabilizing',
     'subtitles.block.void_lung.full': 'Void Lung fills up',
     'subtitles.block.void_lung.hiss': 'Void Lung hisses',
     'subtitles.block.void_lung.implode': 'Void Lung implodes',
@@ -169,7 +169,7 @@ def recipes():
         'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'C': 'minecraft:compass'})
     shaped('condenser', [' P ', 'SBS', ' H '], {'S': sheet, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
-    shaped('decompressor', [' V ', 'SCS', ' H '], {
+    shaped('destabilizer', [' V ', 'SCS', ' H '], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'C': f'{ID}:hadalite_shard', 'H': casing})
     crafted('foot_valve', [' DVD ', 'DHSHD', 'SSLSS', 'DHSHD', ' DID '], {
         'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_ingot', 'H': f'{ID}:hadalite_shard', 'S': f'{ID}:stabilized_matter',
@@ -178,8 +178,8 @@ def recipes():
         'S': sheet, 'T': 'minecraft:iron_trapdoor', 'C': 'create:chute', 'V': f'{ID}:vacuum_line'})
     shaped('voidport', [' V ', 'STS', 'HMH'], {
         'V': f'{ID}:vacuum_line', 'S': sheet, 'T': 'create:andesite_tunnel', 'H': f'{ID}:hadalite_shard', 'M': f'{ID}:stabilized_matter'})
-    write(f'data/{ID}/recipe/decompressing/unstable_matter.json', {
-        'type': f'{ID}:decompressing', 'ingredients': ['minecraft:ender_pearl'],
+    write(f'data/{ID}/recipe/destabilizing/unstable_matter.json', {
+        'type': f'{ID}:destabilizing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
 
 

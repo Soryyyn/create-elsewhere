@@ -279,10 +279,10 @@ public class LoadClientGameTest implements FabricClientGameTest {
             for (BlockPos part : BlockPos.betweenClosed(at, at.offset(8, 0, 8)))
                 put(level, part, PressureMachines.INTAKE, Direction.UP);
         }));
-        all.put("decompressors", new Scene(64, 8, 4, 4, (level, at) -> {
+        all.put("destabilizers", new Scene(64, 8, 4, 4, (level, at) -> {
             put(level, at, AllBlocks.BASIN);
             ((BasinBlockEntity) level.getBlockEntity(at)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 16));
-            put(level, at.above(2), PressureMachines.DECOMPRESSOR);
+            put(level, at.above(2), PressureMachines.DESTABILIZER);
             put(level, at.above(3), PressureBlocks.CREATIVE_VACUUM_TANK);
             PressureHolder.at(level, at.above(2)).fill(Held.BOTTOM, 10, false);
         }));

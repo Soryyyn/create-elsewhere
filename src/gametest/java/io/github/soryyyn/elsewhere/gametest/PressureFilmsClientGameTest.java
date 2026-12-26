@@ -84,7 +84,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             return;
         Map<String, BiConsumer<ClientGameTestContext, TestServerContext>> films = new LinkedHashMap<>();
         films.put("engine", PressureFilmsClientGameTest::engine);
-        films.put("decompressor", PressureFilmsClientGameTest::decompressor);
+        films.put("destabilizer", PressureFilmsClientGameTest::destabilizer);
         films.put("condenser", PressureFilmsClientGameTest::condenser);
         films.put("pump", PressureFilmsClientGameTest::pump);
         films.put("line", PressureFilmsClientGameTest::line);
@@ -176,14 +176,14 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private static void decompressor(ClientGameTestContext context, TestServerContext server) {
+    private static void destabilizer(ClientGameTestContext context, TestServerContext server) {
         look(context, server, BASIN, new Vec3(-0.8, 2.1, 3.3), new Vec3(0.5, 1.5, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), BASIN, block("create:basin"));
             ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
-            put(s.overworld(), BASIN.above(2), PressureMachines.DECOMPRESSOR);
+            put(s.overworld(), BASIN.above(2), PressureMachines.DESTABILIZER);
         });
-        film(context, server, "decompressor", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(Held.BOTTOM, 10, false));
+        film(context, server, "destabilizer", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(Held.BOTTOM, 10, false));
     }
 
     private static void condenser(ClientGameTestContext context, TestServerContext server) {

@@ -13,8 +13,8 @@ public final class ElsewhereTriggers {
     public static final ElsewhereTrigger IN_BUBBLE = register("in_bubble");
     /** A Void Lung at 10 VU was set down or placed at y 0 or higher in the End, for players within 32 blocks. */
     public static final ElsewhereTrigger LUNG_BROUGHT_UP = register("lung_brought_up");
-    /** A Decompressor pulled something apart, for players within 16 blocks. */
-    public static final ElsewhereTrigger DECOMPRESSED = register("decompressed");
+    /** A Destabilizer pulled something apart, for players within 16 blocks. */
+    public static final ElsewhereTrigger DESTABILIZED = register("destabilized");
     /** A contraption with Abyssal Glue in it is at the bottom of the void, for players on it or within 32 blocks. */
     public static final ElsewhereTrigger GLUE_AT_BOTTOM = register("glue_at_bottom");
 

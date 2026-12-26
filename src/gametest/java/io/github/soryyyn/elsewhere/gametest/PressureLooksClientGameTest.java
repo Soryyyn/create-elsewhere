@@ -14,7 +14,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -45,13 +45,13 @@ import org.slf4j.Logger;
 
 /**
  * The pressure machines at work in one row, west to east: an engine on a tank, a pump that draws from the tank for a
- * Decompressor over a Basin, a condenser over a burner and lungs at 0, -5, -8 and 10 VU. Screenshots (pressure_*) of the
+ * Destabilizer over a Basin, a condenser over a burner and lungs at 0, -5, -8 and 10 VU. Screenshots (pressure_*) of the
  * row and of each machine with Flywheel, and one without. {@link PressureFilmsClientGameTest} films them one by one.
  */
 public class PressureLooksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos ROW = new BlockPos(0, -59, 0);
-    private static final BlockPos ENGINE = ROW.west(2), TANK = ROW.offset(-1, 0, -1), PUMP = ROW.east(2), DECOMPRESSOR = ROW.offset(5, 2, 0);
+    private static final BlockPos ENGINE = ROW.west(2), TANK = ROW.offset(-1, 0, -1), PUMP = ROW.east(2), DESTABILIZER = ROW.offset(5, 2, 0);
     private static final BlockPos CONDENSER = ROW.offset(7, 1, 0), LUNGS = ROW.offset(9, 0, 0);
     private static final Vec3 FROM = new Vec3(3.4, 3.2, 7.2), TO = new Vec3(3.2, 0.9, 0);
     private final List<String> failures = new ArrayList<>();
@@ -88,10 +88,10 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(PUMP, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
         turn(level, PUMP);
 
-        level.setBlockAndUpdate(DECOMPRESSOR.below(2), block("create:basin").defaultBlockState());
-        ((BasinBlockEntity) level.getBlockEntity(DECOMPRESSOR.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
-        level.setBlockAndUpdate(DECOMPRESSOR, PressureMachines.DECOMPRESSOR.defaultBlockState());
-        ((DecompressorBlockEntity) level.getBlockEntity(DECOMPRESSOR)).fill(Held.BOTTOM, 10, false);
+        level.setBlockAndUpdate(DESTABILIZER.below(2), block("create:basin").defaultBlockState());
+        ((BasinBlockEntity) level.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
+        level.setBlockAndUpdate(DESTABILIZER, PressureMachines.DESTABILIZER.defaultBlockState());
+        ((DestabilizerBlockEntity) level.getBlockEntity(DESTABILIZER)).fill(Held.BOTTOM, 10, false);
 
         level.setBlockAndUpdate(CONDENSER.below(), block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
             HeatLevel.KINDLED));
@@ -118,7 +118,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
 
         // Act
         for (int tick = 0; tick < 100; tick++) {
-            lowered += server.computeOnServer(s -> ((DecompressorBlockEntity) s.overworld().getBlockEntity(DECOMPRESSOR)).working()) ? 1 : 0;
+            lowered += server.computeOnServer(s -> ((DestabilizerBlockEntity) s.overworld().getBlockEntity(DESTABILIZER)).working()) ? 1 : 0;
             context.waitTick();
         }
 
@@ -126,7 +126,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.overworld().getBlockEntity(ENGINE)).getSpeed());
         check(Math.abs(speed) == AtmosphericEngineBlockEntity.SPEED, "the engine runs on the tank: " + speed);
         check(server.computeOnServer(s -> s.overworld().getBlockState(CONDENSER).getValue(CondenserBlock.COOKING)), "the condenser cooks");
-        check(lowered > 60, "the pump keeps the Decompressor pulling most of a stroke: " + lowered + " of 100 ticks");
+        check(lowered > 60, "the pump keeps the Destabilizer pulling most of a stroke: " + lowered + " of 100 ticks");
     }
 
     private void pictures(ClientGameTestContext context, TestServerContext server) {

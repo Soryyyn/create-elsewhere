@@ -288,7 +288,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
     private void blownUp(TestServerContext server) {
         // Arrange
-        List<Block> blocks = Stream.of("atmospheric_engine", "cloning_chamber", "condenser", "crystallization_chamber", "decompressor",
+        List<Block> blocks = Stream.of("atmospheric_engine", "cloning_chamber", "condenser", "crystallization_chamber", "destabilizer",
             "vacuum_line", "vacuum_pump", "vacuum_tank", "void_lung").map(name -> block("create_elsewhere:" + name)).toList();
 
         // Act

@@ -13,7 +13,7 @@
     "H": "create_elsewhere:hull_casing"
   },
   "result": {
-    "id": "create_elsewhere:decompressor",
+    "id": "create_elsewhere:destabilizer",
     "count": 1
   }
 }

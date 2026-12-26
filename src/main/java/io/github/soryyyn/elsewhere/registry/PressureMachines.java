@@ -15,9 +15,9 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChambe
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockItem;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Decompressor, the Intake
+ * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Destabilizer, the Intake
  * and the Voidport, and the one that keeps the void out, the Void Dome.
  */
 public final class PressureMachines {
@@ -48,7 +48,7 @@ public final class PressureMachines {
     public static final CrystallizationChamberBlock CRYSTALLIZATION_CHAMBER = block("crystallization_chamber", CrystallizationChamberBlock::new,
         iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false)
             .isRedstoneConductor((state, level, pos) -> false));
-    public static final DecompressorBlock DECOMPRESSOR = block("decompressor", DecompressorBlock::new, iron().noOcclusion(), DecompressorBlockItem::new);
+    public static final DestabilizerBlock DESTABILIZER = block("destabilizer", DestabilizerBlock::new, iron().noOcclusion(), DestabilizerBlockItem::new);
     public static final IntakeBlock INTAKE = block("intake", IntakeBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
     public static final VoidportBlock VOIDPORT = block("voidport", VoidportBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
@@ -60,8 +60,8 @@ public final class PressureMachines {
         entity("condenser", CondenserBlockEntity::new, CONDENSER);
     public static final BlockEntityType<CrystallizationChamberBlockEntity> CRYSTALLIZATION_CHAMBER_ENTITY =
         entity("crystallization_chamber", CrystallizationChamberBlockEntity::new, CRYSTALLIZATION_CHAMBER);
-    public static final BlockEntityType<DecompressorBlockEntity> DECOMPRESSOR_ENTITY =
-        entity("decompressor", DecompressorBlockEntity::new, DECOMPRESSOR);
+    public static final BlockEntityType<DestabilizerBlockEntity> DESTABILIZER_ENTITY =
+        entity("destabilizer", DestabilizerBlockEntity::new, DESTABILIZER);
     public static final BlockEntityType<IntakeBlockEntity> INTAKE_ENTITY = entity("intake", IntakeBlockEntity::new, INTAKE);
     public static final BlockEntityType<VoidportBlockEntity> VOIDPORT_ENTITY = entity("voidport", VoidportBlockEntity::new, VOIDPORT);
     public static final BlockEntityType<VoidDomeBlockEntity> VOID_DOME_ENTITY = entity("void_dome", VoidDomeBlockEntity::new, VOID_DOME);
@@ -73,6 +73,9 @@ public final class PressureMachines {
         BlockStressValues.IMPACTS.register(VOID_DOME, () -> 8);
         MovementBehaviour.REGISTRY.register(VOID_DOME, new Domes.Movement());
         TornBlocks.register();
+        // worlds from 0.25.0 and before have the Destabilizer under this name
+        for (Registry<?> registry : List.of(BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE))
+            registry.addAlias(CreateElsewhere.asResource("decompressor"), CreateElsewhere.asResource("destabilizer"));
     }
 
     private static BlockBehaviour.Properties iron() {

@@ -2,7 +2,7 @@
   "parent": "create_elsewhere:rock_bottom",
   "criteria": {
     "unstable": {
-      "trigger": "create_elsewhere:decompressed"
+      "trigger": "create_elsewhere:destabilized"
     }
   },
   "display": {

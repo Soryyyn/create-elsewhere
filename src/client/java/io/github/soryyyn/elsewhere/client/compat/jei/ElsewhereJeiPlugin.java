@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * JEI pages for what Create's own don't cover: cloning and decompressing. JEI finds this through the {@code jei_mod_plugin}
+ * JEI pages for what Create's own don't cover: cloning and destabilizing. JEI finds this through the {@code jei_mod_plugin}
  * entrypoint, so nothing here loads without JEI.
  */
 @JeiPlugin
@@ -36,19 +36,19 @@ public class ElsewhereJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new CloningCategory(), new DecompressingCategory());
+        registration.addRecipeCategories(new CloningCategory(), new DestabilizingCategory());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CloningCategory.TYPE, CloningCategory.recipes());
-        registration.addRecipes(DecompressingCategory.TYPE, DecompressingCategory.recipes());
+        registration.addRecipes(DestabilizingCategory.TYPE, DestabilizingCategory.recipes());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(CloningCategory.TYPE, ElsewhereItems.CLONING_CHAMBER);
-        registration.addCraftingStation(DecompressingCategory.TYPE, PressureMachines.DECOMPRESSOR, AllItems.BASIN);
+        registration.addCraftingStation(DestabilizingCategory.TYPE, PressureMachines.DESTABILIZER, AllItems.BASIN);
     }
 
     @Override
@@ -86,6 +86,6 @@ public class ElsewhereJeiPlugin implements IModPlugin {
     }
 
     private static IRecipeType<?> type(String category) {
-        return category.equals("decompressing") ? DecompressingCategory.TYPE : CloningCategory.TYPE;
+        return category.equals("destabilizing") ? DestabilizingCategory.TYPE : CloningCategory.TYPE;
     }
 }

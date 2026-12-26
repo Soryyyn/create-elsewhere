@@ -2,16 +2,16 @@
 their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force [sheet ...]]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: lines, pumps and the Decompressor's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
+states: lines, pumps and the Destabilizer's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
 there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
---force void_lung decompressor draws only those sheets anew.
+--force void_lung destabilizer draws only those sheets anew.
 
 A sheet that is "whole" has each side of its block as one picture (sides.py), and next to it an .aseprite file with all its looks,
 from which export_sheets.py writes the PNGs. The others are still packed picture by picture.
 
 Machines stand upright here: an engine's shaft, a pump's front and a line's open end point up, and the blockstates turn
 them. What the block entity renderers move is a model of its own: the engine's shaft, head and streaks, the pump's cog, the
-condenser's lid, the Decompressor's hood, the Canister Pump's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
+condenser's lid, the Destabilizer's hood, the Canister Pump's hood, the lung's bellows, the regulator's wheel and mark, the Intake's flaps, and every needle (needle_<size>.json, straight up on the north side at z 0,
 its pivot in the block's middle)."""
 import json
 import math
@@ -875,9 +875,9 @@ def engine():
     item('atmospheric_engine', 'atmospheric_engine/body', 'atmospheric_engine/head', 'atmospheric_engine/shaft')
 
 
-def decompressor():
+def destabilizer():
     """Create's press turned round: a hood that comes down on the Basin two blocks below and pulls."""
-    sheet = Sheet('decompressor')
+    sheet = Sheet('destabilizer')
     body = sheet.model('body')
     body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
     body.square(1, 4, 13, Pic(14, 9, IRON, 6).hoop(0).hoop(7), None, lid(14, bolts=False, panel=0))
@@ -898,8 +898,8 @@ def decompressor():
         return lambda pic, frame: rime(level)(pic, frame).paste(behind(frame), 3, 1) if pic.rows == seen.rows else rime(level)(pic, frame)
     sheet.write(pulling=(iced(4, lambda frame: matter(8, 2, frame)), 8, ['hood']),
                 **{f'frost_{level}': (iced(level, lambda _: pane), 1, ['hood']) for level in FROST})
-    variants('decompressor', {'': ('body', {})})
-    item('decompressor', 'decompressor/body', 'decompressor/hood')
+    variants('destabilizer', {'': ('body', {})})
+    item('destabilizer', 'destabilizer/body', 'destabilizer/hood')
 
 
 FULL = 7
@@ -1335,5 +1335,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, decompressor, canister, canister_pump, canister_rack, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, destabilizer, canister, canister_pump, canister_rack, regulator, intake):
         make()

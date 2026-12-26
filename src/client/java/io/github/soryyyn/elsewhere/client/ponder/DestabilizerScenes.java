@@ -10,7 +10,7 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import net.minecraft.core.BlockPos;
@@ -19,40 +19,40 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** The Ponder scene of the Decompressor. As in {@link PressureScenes}, what the server would do is done by hand here. */
-final class DecompressorScenes {
+/** The Ponder scene of the Destabilizer. As in {@link PressureScenes}, what the server would do is done by hand here. */
+final class DestabilizerScenes {
     private static final int SPEED = 64, PEARLS = 10;
     /** Ticks a pearl takes, and those of them that the hood is down and pulls. */
-    private static final int STROKE = 100, PULLS = STROKE - DecompressorBlockEntity.FALLS - DecompressorBlockEntity.RISES;
+    private static final int STROKE = 100, PULLS = STROKE - DestabilizerBlockEntity.FALLS - DestabilizerBlockEntity.RISES;
     /** What a pearl becomes, in mB. */
     private static final int YIELD = 100;
 
-    private DecompressorScenes() {
+    private DestabilizerScenes() {
     }
 
     /**
-     * decompressor: a Basin at (1, 1, 2) and a Decompressor two blocks above it at (1, 3, 2). A line at (2, 3, 2) joins it to a
+     * destabilizer: a Basin at (1, 1, 2) and a Destabilizer two blocks above it at (1, 3, 2). A line at (2, 3, 2) joins it to a
      * pump at (3, 3, 2) that faces west and draws from a tank three blocks high from (4, 1, 2) up. As in Create's scenes the
      * pump's power comes out of the ground behind the plate: a large cogwheel sunk in at (3, 0, 5) turns the cogwheels at
      * (3, 1, 4), (3, 1, 3), (3, 2, 3) and (3, 3, 3).
      */
     static void pulling(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("decompressor", "Pulling pearls apart");
+        scene.title("destabilizer", "Pulling pearls apart");
         scene.configureBasePlate(0, 0, 5);
         scene.scaleSceneView(0.9f);
         scene.showBasePlate();
         scene.idle(10);
-        BlockPos basin = util.grid().at(1, 1, 2), decompressor = basin.above(2), line = util.grid().at(2, 3, 2), pump = util.grid().at(3, 3, 2);
+        BlockPos basin = util.grid().at(1, 1, 2), destabilizer = basin.above(2), line = util.grid().at(2, 3, 2), pump = util.grid().at(3, 3, 2);
         Selection tank = util.select().fromTo(4, 1, 2, 4, 3, 2);
-        Vec3 side = util.vector().blockSurface(decompressor, Direction.WEST), basinSide = util.vector().blockSurface(basin, Direction.WEST);
+        Vec3 side = util.vector().blockSurface(destabilizer, Direction.WEST), basinSide = util.vector().blockSurface(basin, Direction.WEST);
 
         scene.world().showSection(util.select().position(basin), Direction.DOWN);
         scene.idle(5);
-        scene.world().showSection(util.select().position(decompressor), Direction.DOWN);
+        scene.world().showSection(util.select().position(destabilizer), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("A *Decompressor* pulls *ender pearls* apart, into Unstable Matter")
+            .text("A *Destabilizer* pulls *ender pearls* apart, into Unstable Matter")
             .pointAt(side).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showOutlineWithText(util.select().position(basin.above()), 70)
@@ -76,16 +76,16 @@ final class DecompressorScenes {
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
         for (int vu = 1; vu <= 9; vu++) {
             scene.idle(12);
-            fill(scene, decompressor, vu);
+            fill(scene, destabilizer, vu);
         }
         scene.idle(12);
-        fill(scene, decompressor, 10);
-        scene.world().modifyBlockEntityNBT(util.select().position(decompressor), DecompressorBlockEntity.class, nbt -> nbt.putBoolean("Pulls", true));
+        fill(scene, destabilizer, 10);
+        scene.world().modifyBlockEntityNBT(util.select().position(destabilizer), DestabilizerBlockEntity.class, nbt -> nbt.putBoolean("Pulls", true));
         PressureScenes.frost(scene, util, false, 0, line, pump);
         scene.idle(10);
         scene.overlay().showText(80)
             .text("Its hood _frosts over_ as it fills. Iced over, it is ready")
-            .pointAt(util.vector().blockSurface(decompressor.below(), Direction.WEST)).placeNearTarget().attachKeyFrame();
+            .pointAt(util.vector().blockSurface(destabilizer.below(), Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
         ItemStack pearls = new ItemStack(Items.ENDER_PEARL, PEARLS);
@@ -100,13 +100,13 @@ final class DecompressorScenes {
         scene.overlay().showText(80)
             .text("...and the hood _slams down_. Each pearl becomes _100 mB_ of Unstable Matter")
             .pointAt(basinSide).placeNearTarget();
-        stroke(scene, util, decompressor, basin, 1);
+        stroke(scene, util, destabilizer, basin, 1);
         scene.overlay().showText(90)
             .text("It takes _5 seconds_ and uses up a _tenth of a lung_ each time, so keep the pump turning")
             .pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        stroke(scene, util, decompressor, basin, 2);
+        stroke(scene, util, destabilizer, basin, 2);
         // the rest at once, unseen under the hood: a Basin with less in it looks empty from here
-        stroke(scene, util, decompressor, basin, PEARLS);
+        stroke(scene, util, destabilizer, basin, PEARLS);
         PressureScenes.frost(scene, util, false, 0, line, pump);
         turn(scene, util, 0);
 
@@ -124,24 +124,24 @@ final class DecompressorScenes {
         scene.world().setKineticSpeed(util.select().position(3, 0, 5), -speed / 2);
     }
 
-    private static void fill(CreateSceneBuilder scene, BlockPos decompressor, int vu) {
-        scene.world().modifyBlockEntity(decompressor, DecompressorBlockEntity.class, be -> {
+    private static void fill(CreateSceneBuilder scene, BlockPos destabilizer, int vu) {
+        scene.world().modifyBlockEntity(destabilizer, DestabilizerBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, vu * DecompressorBlockEntity.SIZE);
+            be.held().add(Held.BOTTOM, vu * DestabilizerBlockEntity.SIZE);
         });
     }
 
     /** The hood comes down on the Basin, pulls, and goes up again. Then {@code done} pearls have come apart. */
-    private static void stroke(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos decompressor, BlockPos basin, int done) {
-        move(scene, util, decompressor, true, DecompressorBlockEntity.FALLS);
-        scene.idle(DecompressorBlockEntity.FALLS + PULLS);
+    private static void stroke(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos destabilizer, BlockPos basin, int done) {
+        move(scene, util, destabilizer, true, DestabilizerBlockEntity.FALLS);
+        scene.idle(DestabilizerBlockEntity.FALLS + PULLS);
         hold(scene, basin, PEARLS - done, done * YIELD);
-        move(scene, util, decompressor, false, DecompressorBlockEntity.RISES);
-        scene.idle(DecompressorBlockEntity.RISES);
+        move(scene, util, destabilizer, false, DestabilizerBlockEntity.RISES);
+        scene.idle(DestabilizerBlockEntity.RISES);
     }
 
-    private static void move(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos decompressor, boolean down, int ticks) {
-        scene.world().modifyBlockEntityNBT(util.select().position(decompressor), DecompressorBlockEntity.class, nbt -> {
+    private static void move(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos destabilizer, boolean down, int ticks) {
+        scene.world().modifyBlockEntityNBT(util.select().position(destabilizer), DestabilizerBlockEntity.class, nbt -> {
             nbt.putBoolean("Lowered", down);
             nbt.putInt("Moving", ticks);
             nbt.putInt("Progress", 0);

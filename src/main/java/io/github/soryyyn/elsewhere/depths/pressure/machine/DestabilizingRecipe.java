@@ -22,22 +22,22 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-/** What a Decompressor pulls apart in the Basin under it, at 10 VU: items into fluids. {@code time} is one whole stroke of it. */
-public record DecompressingRecipe(int time, List<FluidStack> fluidResults, List<SizedIngredient> ingredients) implements BasinRecipe, TimedRecipe {
+/** What a Destabilizer pulls apart in the Basin under it, at 10 VU: items into fluids. {@code time} is one whole stroke of it. */
+public record DestabilizingRecipe(int time, List<FluidStack> fluidResults, List<SizedIngredient> ingredients) implements BasinRecipe, TimedRecipe {
     private static final int MOST_INGREDIENTS = 9, MOST_RESULTS = 2;
-    private static final MapCodec<DecompressingRecipe> CODEC = RecordCodecBuilder.<DecompressingRecipe>mapCodec(instance -> instance.group(
-        Codec.INT.optionalFieldOf("processing_time", 100).forGetter(DecompressingRecipe::time),
-        FluidStack.CODEC.listOf(1, MOST_RESULTS).fieldOf("fluid_results").forGetter(DecompressingRecipe::fluidResults),
-        SizedIngredient.LIST_CODEC.fieldOf("ingredients").forGetter(DecompressingRecipe::ingredients)
-    ).apply(instance, DecompressingRecipe::new)).validate(recipe -> recipe.ingredients.isEmpty() || recipe.ingredients.size() > MOST_INGREDIENTS
-        ? DataResult.error(() -> "A decompressing recipe takes 1 to " + MOST_INGREDIENTS + " ingredients, not " + recipe.ingredients.size())
+    private static final MapCodec<DestabilizingRecipe> CODEC = RecordCodecBuilder.<DestabilizingRecipe>mapCodec(instance -> instance.group(
+        Codec.INT.optionalFieldOf("processing_time", 100).forGetter(DestabilizingRecipe::time),
+        FluidStack.CODEC.listOf(1, MOST_RESULTS).fieldOf("fluid_results").forGetter(DestabilizingRecipe::fluidResults),
+        SizedIngredient.LIST_CODEC.fieldOf("ingredients").forGetter(DestabilizingRecipe::ingredients)
+    ).apply(instance, DestabilizingRecipe::new)).validate(recipe -> recipe.ingredients.isEmpty() || recipe.ingredients.size() > MOST_INGREDIENTS
+        ? DataResult.error(() -> "A destabilizing recipe takes 1 to " + MOST_INGREDIENTS + " ingredients, not " + recipe.ingredients.size())
         : DataResult.success(recipe));
-    private static final StreamCodec<RegistryFriendlyByteBuf, DecompressingRecipe> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.INT, DecompressingRecipe::time,
-        FluidStack.PACKET_CODEC.apply(ByteBufCodecs.list()), DecompressingRecipe::fluidResults,
-        SizedIngredient.PACKET_CODEC.apply(ByteBufCodecs.list()), DecompressingRecipe::ingredients,
-        DecompressingRecipe::new);
-    public static final RecipeSerializer<DecompressingRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
+    private static final StreamCodec<RegistryFriendlyByteBuf, DestabilizingRecipe> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.INT, DestabilizingRecipe::time,
+        FluidStack.PACKET_CODEC.apply(ByteBufCodecs.list()), DestabilizingRecipe::fluidResults,
+        SizedIngredient.PACKET_CODEC.apply(ByteBufCodecs.list()), DestabilizingRecipe::ingredients,
+        DestabilizingRecipe::new);
+    public static final RecipeSerializer<DestabilizingRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 
     @Override
     public List<FluidIngredient> fluidIngredients() {
@@ -68,12 +68,12 @@ public record DecompressingRecipe(int time, List<FluidStack> fluidResults, List<
     }
 
     @Override
-    public RecipeSerializer<DecompressingRecipe> getSerializer() {
+    public RecipeSerializer<DestabilizingRecipe> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public RecipeType<DecompressingRecipe> getType() {
-        return ElsewhereRecipes.DECOMPRESSING;
+    public RecipeType<DestabilizingRecipe> getType() {
+        return ElsewhereRecipes.DESTABILIZING;
     }
 }

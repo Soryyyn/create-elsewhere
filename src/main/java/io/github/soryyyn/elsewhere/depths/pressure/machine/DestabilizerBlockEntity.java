@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * pulls, which draws a lung's 1 VU, and lets go. Once its gauge shows less than -10 it waits, hood down, until it is back
  * at a full 10. It never fills by itself; pumps keep it at 10. Mined, its item keeps its pressure.
  */
-public class DecompressorBlockEntity extends SmartBlockEntity implements PressureHolder {
+public class DestabilizerBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
     /** Pressure a stroke draws: what a lung at 1 VU holds. */
     public static final float DRAWS = 1;
@@ -48,10 +48,10 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
     private final Held held = new Held();
     private int progress, pulling, moving;
     private boolean pulls, lowered;
-    private @Nullable DecompressingRecipe recipe;
+    private @Nullable DestabilizingRecipe recipe;
 
-    public DecompressorBlockEntity(BlockPos pos, BlockState state) {
-        super(PressureMachines.DECOMPRESSOR_ENTITY, pos, state);
+    public DestabilizerBlockEntity(BlockPos pos, BlockState state) {
+        super(PressureMachines.DESTABILIZER_ENTITY, pos, state);
     }
 
     @Override
@@ -144,7 +144,7 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
             basin.inputTank.sendDataImmediately();
             basin.notifyChangeOfContents();
             if (level instanceof ServerLevel server)
-                ElsewhereTriggers.DECOMPRESSED.triggerNear(server, Vec3.atCenterOf(worldPosition), 16);
+                ElsewhereTriggers.DESTABILIZED.triggerNear(server, Vec3.atCenterOf(worldPosition), 16);
         }
         rise();
     }
@@ -163,12 +163,12 @@ public class DecompressorBlockEntity extends SmartBlockEntity implements Pressur
         level.playSound(null, worldPosition.below(), sound, SoundSource.BLOCKS, volume, pitch);
     }
 
-    private @Nullable DecompressingRecipe find(BasinBlockEntity basin) {
+    private @Nullable DestabilizingRecipe find(BasinBlockEntity basin) {
         if (!(level instanceof ServerLevel server) || !basin.canContinueProcessing())
             return null;
         BasinInput input = new BasinInput(basin);
-        for (RecipeHolder<?> holder : RecipeFinder.get(RECIPES, server, holder -> holder.value().getType() == ElsewhereRecipes.DECOMPRESSING))
-            if (holder.value() instanceof DecompressingRecipe found && found.matches(input, level))
+        for (RecipeHolder<?> holder : RecipeFinder.get(RECIPES, server, holder -> holder.value().getType() == ElsewhereRecipes.DESTABILIZING))
+            if (holder.value() instanceof DestabilizingRecipe found && found.matches(input, level))
                 return found;
         return null;
     }

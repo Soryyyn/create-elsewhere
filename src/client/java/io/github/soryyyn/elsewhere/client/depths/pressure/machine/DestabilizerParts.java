@@ -10,15 +10,15 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.MovingTexture;
 import io.github.soryyyn.elsewhere.client.depths.pressure.MovingParts;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-/** The hood of a Decompressor, with as much frost on it as the block has filled. */
-public final class DecompressorParts implements MovingParts<DecompressorBlockEntity> {
+/** The hood of a Destabilizer, with as much frost on it as the block has filled. */
+public final class DestabilizerParts implements MovingParts<DestabilizerBlockEntity> {
     private static final PartialModel PULLING = model("hood_pulling");
-    private static final MovingTexture MATTER = MovingTexture.block("decompressor_pulling");
+    private static final MovingTexture MATTER = MovingTexture.block("destabilizer_pulling");
     /** The hood for each level of frost. */
     private static final PartialModel[] HOODS = new PartialModel[Frost.THICKEST + 1];
     /** Pixels from under the block down to the Basin's rim. */
@@ -30,19 +30,19 @@ public final class DecompressorParts implements MovingParts<DecompressorBlockEnt
     }
 
     private static PartialModel model(String name) {
-        return PartialModel.of(CreateElsewhere.asResource("block/decompressor/" + name));
+        return PartialModel.of(CreateElsewhere.asResource("block/destabilizer/" + name));
     }
 
     @Override
-    public void place(DecompressorBlockEntity decompressor, float partialTick, Stage stage) {
+    public void place(DestabilizerBlockEntity destabilizer, float partialTick, Stage stage) {
         float down = 0, shake = 0;
         int frost = 0;
-        if (decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood) {
+        if (destabilizer.getBehaviour(AnimationBehaviour.TYPE) instanceof DestabilizerHood hood) {
             down = hood.down(partialTick);
             shake = hood.shake();
             frost = hood.frost();
         }
-        move(stage.part(hood(frost, shake), Direction.DOWN), down * TRAVELS / 16, shake, AnimationTickHolder.getRenderTime(decompressor.getLevel()));
+        move(stage.part(hood(frost, shake), Direction.DOWN), down * TRAVELS / 16, shake, AnimationTickHolder.getRenderTime(destabilizer.getLevel()));
     }
 
     /**
@@ -52,8 +52,8 @@ public final class DecompressorParts implements MovingParts<DecompressorBlockEnt
      * @param pulled how much of its stroke is behind it, 0 while it does not pull
      */
     public static SuperByteBuffer hood(float down, float pulled, float time) {
-        float shake = pulled > 0 ? DecompressorHood.shake(pulled) : 0;
-        SuperByteBuffer hood = CachedBuffers.partial(hood(Frost.THICKEST, shake), PressureMachines.DECOMPRESSOR.defaultBlockState());
+        float shake = pulled > 0 ? DestabilizerHood.shake(pulled) : 0;
+        SuperByteBuffer hood = CachedBuffers.partial(hood(Frost.THICKEST, shake), PressureMachines.DESTABILIZER.defaultBlockState());
         move(hood, down, shake, time);
         return hood;
     }

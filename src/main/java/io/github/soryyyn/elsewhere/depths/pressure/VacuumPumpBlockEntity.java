@@ -33,7 +33,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     private boolean stale = true;
     /** What a pump before it put in at its back and it has not passed on yet, a tick's worth at most. */
     private final Held held = new Held();
-    /** Pressure moved since it last told its lines, and in each of the last steps before that: a stroke of a Decompressor takes 5. */
+    /** Pressure moved since it last told its lines, and in each of the last steps before that: a stroke of a Destabilizer takes 5. */
     private float moved;
     private final float[] steps = new float[5];
     /** What that comes to in VU a minute, evened out, and what its frost goes by: quick to grow, slow to melt. */

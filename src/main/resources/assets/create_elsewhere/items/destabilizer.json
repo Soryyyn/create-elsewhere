@@ -4,11 +4,11 @@
     "models": [
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/decompressor/body"
+        "model": "create_elsewhere:block/destabilizer/body"
       },
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/decompressor/hood"
+        "model": "create_elsewhere:block/destabilizer/hood"
       }
     ]
   }
