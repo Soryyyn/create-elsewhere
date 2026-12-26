@@ -1,11 +1,18 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
+import io.github.soryyyn.elsewhere.client.mixin.AbstractContainerScreenAccessor;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
 import io.github.soryyyn.elsewhere.depths.VoidResistance;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -27,7 +34,7 @@ import org.slf4j.Logger;
 /**
  * The banners in the mod's creative tab: the row over each section is left empty for its banner and the items start on the next, with
  * no gap between them. Every item of the mod is there once. Other tabs are left as they are. Screenshots: creative_banner,
- * creative_middle, creative_end.
+ * creative_middle, creative_end, creative_still, creative_moving. A banner moves only while the mouse is on it.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -71,6 +78,13 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(1));
             context.waitTicks(2);
             context.takeScreenshot("creative_end");
+            context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(0));
+            check(failures, Arrays.equals(banner(context, "creative_still"), banner(context, "creative_still")),
+                "banners stand still without the mouse on them");
+            int[] corner = corner(context);
+            context.getInput().setCursorPos(corner[0] + 100, corner[1] + 10);
+            check(failures, !Arrays.equals(banner(context, "creative_moving"), banner(context, "creative_moving")),
+                "a banner moves with the mouse on it");
             // open it again: the same rows, none added
             List<ItemStack> again = open(context, ours);
             check(failures, again.size() == items.size() && again.get(9).is(first),
@@ -82,6 +96,26 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Creative banner test failed: " + failures);
         LOGGER.info("Creative banner test passed");
+    }
+
+    /** The top left corner of the row the first banner is in, in the window. */
+    private static int[] corner(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> {
+            AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) mc.gui.screen();
+            int scale = (int) mc.getWindow().getGuiScale();
+            return new int[] {(screen.createElsewhere$leftPos() + 8) * scale, (screen.createElsewhere$topPos() + 17) * scale};
+        });
+    }
+
+    /** What the first banner looks like ten ticks later. */
+    private static int[] banner(ClientGameTestContext context, String name) {
+        int[] corner = corner(context);
+        context.waitTicks(10);
+        try (InputStream file = Files.newInputStream(context.takeScreenshot(name)); NativeImage picture = NativeImage.read(file)) {
+            return IntStream.range(0, 300 * 30).map(i -> picture.getPixel(corner[0] + i % 300, corner[1] + i / 300)).toArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Opens the creative screen on {@code tab} and returns its item list as the screen fills its slots from. */

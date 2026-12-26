@@ -1,10 +1,10 @@
-"""Writes the textures of blocks and items as PNGs from the .aseprite files next to them. Run: python3 -B tools/export_sheets.py [sheet ...] [--force]
+"""Writes the textures of blocks, items and the creative tab's banners as PNGs from the .aseprite files next to them. Run: python3 -B tools/export_sheets.py [sheet ...] [--force]
 
-In such a file the layers outside the group "looks" are the sheet, <sheet>.png. Each layer or group in "looks" is another look of it (cracks,
+In such a file the layers outside the group "looks" are the sheet, <sheet>.png, its frames one below the other. Each layer or group in "looks" is another look of it (cracks,
 frost, running), <sheet>_<look>.png: the sheet with that over it, and a frame below the other if it has several. Layers in "looks"
 may be hidden, it makes no difference.
 
-Without names it takes every .aseprite file in textures/block and textures/item. A PNG whose pixels are the same is left as it is, and one
+Without names it takes every .aseprite file in textures/block, textures/item and textures/gui. A PNG whose pixels are the same is left as it is, and one
 that was painted later than its .aseprite file is only overwritten with --force."""
 import glob
 import os
@@ -32,7 +32,7 @@ def pixels(path):
 
 def main():
     names = [name for name in sys.argv[1:] if not name.startswith('-')]
-    found = {name: [path for kind in ('block', 'item') for path in glob.glob(os.path.join(TEXTURES, kind, name + '.ase*'))] for name in names or ['*']}
+    found = {name: [path for kind in ('block', 'item', 'gui') for path in glob.glob(os.path.join(TEXTURES, kind, name + '.ase*'))] for name in names or ['*']}
     if not all(found.values()):
         sys.exit('No .aseprite file for ' + ', '.join(name for name in found if not found[name]))
     sources = sorted(sum(found.values(), []))

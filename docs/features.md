@@ -565,9 +565,10 @@ of the tab.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banners: `textures/gui/creative_banner_{vacuum,matter,below_void}.png`, matter in the Unstable Matter palette, the others
-  in the void's, 162x18 (the width of the 9 item slots, a row high). Keep the left third calm, the title goes there. Their border, a
-  slot-like bevel as Aeronautics' banners have, is painted in. Placeholders from `tools/banner_texture.py` (which keeps repainted
-  ones). The titles are drawn over them by `CreativeBanner`, each in two colours, lit from above
+  in the void's, 16 frames of 162x18 (the width of the 9 item slots, a row high) one below the other. A banner moves while the mouse is
+  on it. Keep the left third calm, the title goes there. Their border, a slot-like bevel as Aeronautics' banners have, is painted in.
+  They come from `tools/banner_texture.py` (which keeps repainted ones). To repaint one, paint its `.aseprite` and run
+  `python3 -B tools/export_sheets.py creative_banner_vacuum`. The titles are drawn over them by `CreativeBanner`, each in two colours, lit from above
   (`create_elsewhere.creative_banner.*` in `en_us.json`).
 - The void: its blocks and items come from `tools/void_textures.py`, drawn by hand as letters in `tools/void_drawings.py`, in
   the colours of `palettes/void.gpl`. `*_glow` and `*_berries` are the parts that shine on their own, and `<crystal>_cluster_2`
