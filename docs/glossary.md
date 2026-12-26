@@ -37,7 +37,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Canister Rack    | Holds one Vacuum Canister for lines to draw from. Racks that touch are one tank.                                                                                                       |
 | Vacuum Tank      | A tank for negative pressure. Tanks side by side join into one, up to 3 by 3 wide; each block holds as much as 8 lungs. The creative one is always full at 10 VU.                      |
 | Vacuum Regulator | A valve in a vacuum line. The player sets how many VU go out at its front, never more than come in at its back. Set weaker, it lets air in.                                            |
-| Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it.                                                                                                             |
+| Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it. Bubbles that touch are one.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. In the void it is emptied until it pulls as hard as the void there. One plate is its output, the other has its gauge.                              |
 | Void Resistance  | An effect, brewed from Umbrite Dust: the void does no harm, but the deeper one is, the faster it runs out.                                                                            |
 | Voidport         | A tunnel over a belt that takes a package apart at 10 VU and builds it again in the Voidport it is addressed to, for one Stabilized Matter there.                                      |
