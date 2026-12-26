@@ -20,6 +20,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -43,6 +44,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -286,6 +288,10 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 Cloning.markCopy(villager);
                 interact(player, villager);
                 check(player.containerMenu == player.inventoryMenu, "an unstable farmer does not trade");
+                DoubleSummaryStatistics real = voice(villagerAt(s, -9));
+                DoubleSummaryStatistics copied = voice(villager);
+                check(real.getMin() >= 0.8 && copied.getMax() < 0.8 && copied.getMin() >= 0.5,
+                    "a copy has its mob's voice, only lower: " + copied + ", the farmer: " + real);
                 List<ItemStack> drops = new ArrayList<>(List.of(new ItemStack(Items.BEEF, 3),
                     new ItemStack(Items.LEATHER, 2), new ItemStack(Items.FEATHER, 1)));
                 Cloning.halve(drops, RandomSource.create(1));
@@ -627,6 +633,15 @@ public class CloningClientGameTest implements FabricClientGameTest {
         TrackingItemStackRenderState state = new TrackingItemStackRenderState();
         mc.getItemModelResolver().updateForTopItem(state, syringe, ItemDisplayContext.GUI, mc.level, null, 0);
         return state.getModelIdentity();
+    }
+
+    /** The pitches of the sound {@code mob} makes by itself now and then, out of 20 times. */
+    private static DoubleSummaryStatistics voice(Mob mob) {
+        HeardSounds.ALL.clear();
+        for (int i = 0; i < 20; i++)
+            mob.playAmbientSound();
+        return HeardSounds.ALL.stream().filter(heard -> heard.sound() == SoundEvents.VILLAGER_AMBIENT).mapToDouble(HeardSounds.Heard::pitch)
+            .summaryStatistics();
     }
 
     private static Mob villagerAt(MinecraftServer s, int x) {

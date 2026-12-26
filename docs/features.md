@@ -71,7 +71,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Unstable copies.** What a Cloning Chamber grows, and what a sampled mob turns into. The mob in Unstable Matter: drawn with its own shape in a dark Unstable Matter texture with specks of colour, without its layers
   (armour, held items, wool). Same AI; a Chamber never grows babies; they do not breed or trade. Half the drops (from any of their
-  loot tables), a quarter of the experience. Hurt, they squish; dead, they splat into Unstable Matter. They are marked with a
+  loot tables), a quarter of the experience. They sound like their mob, only lower (`Cloning.COPY_PITCH`), also a mob of
+  another mod. Hurt, they squish; dead, they splat into Unstable Matter. They are marked with a
   synced data attachment (`create_elsewhere:unstable_copy`), stay copies when they split (slimes, magma cubes) or turn
   into another mob (a zombie drowning, a tadpole growing up), and give no samples.
 - **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,

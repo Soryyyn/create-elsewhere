@@ -12,6 +12,7 @@
     "LoadBeforeTicksMixin",
     "NoFrameCapMixin",
     "NoSwapMixin",
+    "HeardSoundsMixin",
     "ParticleEngineAccessor",
     "QuietOptionsMixin",
     "QuitAfterTestsMixin",
