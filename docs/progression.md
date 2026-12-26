@@ -55,7 +55,8 @@ A machine over a Basin, joined to a vacuum line. Ender pearls go into the Basin,
 Unstable Matter is left in the Basin. Each stroke uses up some of the vacuum. No rotation, like the Condenser. It is made
 with Hadalite, so only a player who has reached the Event Horizon can build one. It replaced the Bell Jar on 2026-12-22.
 
-Built: a stroke makes 100 mB from a pearl in 5 seconds and uses up a lung's 1 VU. It pulls from a full 10 VU until the
+Built: a stroke makes 100 mB from a pearl in 5 seconds and uses up a lung's 1 VU. It also turns 16 cobblestone into End stone,
+16 stone into gravel or 16 gravel into sand. It pulls from a full 10 VU until the
 gauge falls below 10, then waits until it is full again (`docs/features.md`, Negative pressure).
 
 ## What has to change

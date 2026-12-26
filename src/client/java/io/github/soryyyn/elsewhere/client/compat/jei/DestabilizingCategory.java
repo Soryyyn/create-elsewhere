@@ -54,13 +54,18 @@ class DestabilizingCategory extends BasinCategory<DestabilizingRecipe> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<DestabilizingRecipe> entry, IFocusGroup focuses) {
         addIngredientSlots(builder, entry.value());
-        int results = entry.value().fluidResults().size();
-        addFluidResultSlots(builder, entry.value().fluidResults(), 0, results - 1, TOP, results % 2 != 0);
+        int items = entry.value().results().size(), results = results(entry.value());
+        addResultSlots(builder, entry.value().results(), 0, results - 1, TOP, results % 2 != 0);
+        addFluidResultSlots(builder, entry.value().fluidResults(), items, results - 1, TOP, results % 2 != 0);
     }
 
     @Override
     public void draw(RecipeHolder<DestabilizingRecipe> entry, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-        drawBackground(entry.value(), graphics, entry.value().fluidResults().size());
+        drawBackground(entry.value(), graphics, results(entry.value()));
         graphics.guiRenderState.addPicturesInPictureState(new MachinePicture(new Matrix3x2f(graphics.pose()), Machine.DESTABILIZER, 91, -5));
+    }
+
+    private static int results(DestabilizingRecipe recipe) {
+        return recipe.results().size() + recipe.fluidResults().size();
     }
 }

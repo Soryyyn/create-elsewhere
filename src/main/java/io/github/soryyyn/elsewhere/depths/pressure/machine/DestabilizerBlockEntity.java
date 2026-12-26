@@ -9,6 +9,7 @@ import com.zurrtum.create.foundation.recipe.RecipeFinder;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereRecipes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
@@ -143,7 +144,7 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
         if (recipe.apply(new BasinInput(basin))) {
             basin.inputTank.sendDataImmediately();
             basin.notifyChangeOfContents();
-            if (level instanceof ServerLevel server)
+            if (level instanceof ServerLevel server && recipe.makes(ElsewhereFluids.UNSTABLE_MATTER))
                 ElsewhereTriggers.DESTABILIZED.triggerNear(server, Vec3.atCenterOf(worldPosition), 16);
         }
         rise();

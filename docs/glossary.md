@@ -12,7 +12,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
 | Stabilized Matter | What half the copies grown in a Cloning Chamber leave when they die. A mixer turns it back into Unstable Matter.                                                             |
 | Comet Shower     | A weather of the End: blocks of crystal fall from the sky, and now and then one is meant for a player.                                                                                      |
-| Destabilizer     | A machine over a Basin whose hood slams down and pulls ender pearls apart into Unstable Matter, at 10 VU.                                                                      |
+| Destabilizer     | A machine over a Basin whose hood slams down and pulls ender pearls apart into Unstable Matter, at 10 VU. It also turns some stones into others.                               |
 | Depth            | One of the three layers of the void under the End: the Shallows, the Lightless and the Event Horizon.                                                                                  |
 | Driftsilver      | The metal of the Shallows, blue.                                                                                                                                                       |
 | Driftstone       | What End stone turns to under the islands, full of open pores. Further down it is Dark Driftstone, then Tidestone.                                                                     |

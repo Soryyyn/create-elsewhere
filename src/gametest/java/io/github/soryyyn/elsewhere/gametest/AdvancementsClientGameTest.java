@@ -310,7 +310,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             end.setBlockAndUpdate(DESTABILIZER.below(2), block("create:basin").defaultBlockState());
-            ((BasinBlockEntity) end.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL));
+            ((BasinBlockEntity) end.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.COBBLESTONE, 16));
             end.setBlockAndUpdate(DESTABILIZER, PressureMachines.DESTABILIZER.defaultBlockState());
             destabilizer(s).fill(Held.BOTTOM, 10, false);
         });
@@ -319,14 +319,24 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         boolean before = has(server, "unstable");
 
         // Act
+        finish(context, server);
+        boolean stones = has(server, "unstable");
+        server.runOnServer(s -> ((BasinBlockEntity) s.getLevel(Level.END).getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(1, new ItemStack(Items.ENDER_PEARL)));
+        context.waitTicks(40);
+        finish(context, server);
+
+        // Assert
+        check(working, "a Destabilizer 4 blocks away pulls 16 cobblestone apart");
+        check(!before && !stones, "Unstable does not come from stones");
+        check(has(server, "unstable"), "it comes when a pearl is done");
+    }
+
+    /** The rest of a stroke, with the VU it needs. */
+    private static void finish(ClientGameTestContext context, TestServerContext server) {
         for (int topped = 0; topped < 2; topped++) {
             server.runOnServer(s -> destabilizer(s).fill(Held.BOTTOM, 10, false));
             context.waitTicks(35);
         }
-
-        // Assert
-        check(working, "a Destabilizer 4 blocks away pulls a pearl apart");
-        check(!before && has(server, "unstable"), "Unstable comes when it is done");
     }
 
     /** Two gondolas on Umbrite Cable go down to the bottom one after the other: first one in Super Glue, then one in Abyssal Glue. */

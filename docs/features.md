@@ -24,7 +24,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 100 mB of
   Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Destabilizing:
-  the pearl, the matter, and the machine at work over a Basin. Both machines stand there in 3D like Create's
+  what goes in, what comes out, and the machine at work over a Basin. Both machines stand there in 3D like Create's
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
@@ -423,14 +423,16 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
   (`DestabilizerBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
-  100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
+  100 mB of Unstable Matter in it. It also takes three stones, 16 in a stroke: cobblestone becomes End stone, stone becomes gravel and gravel
+  becomes sand. Gravel that stays in the Basin goes on to sand, unless the Basin's filter is set to gravel. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its
   progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at 10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
   full Basin alone. It has no gauge: frost grows on the hood as it fills, a level every 3 VU, and the thickest
-  only at a full 10, so one that is iced over and does nothing lacks a pearl. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
+  only at a full 10, so one that is iced over and does nothing lacks something to pull apart. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
   (`DestabilizerHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
-  `create_elsewhere:destabilizing` (`DestabilizingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
+  `create_elsewhere:destabilizing` (`DestabilizingRecipe`: ingredients, the items and fluids they become, and the time of a stroke), which JEI shows.
+  Worlds from 0.25.0 and before have it as `create_elsewhere:decompressor`: aliases in `PressureMachines` load it as this block.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
   an inventory, or the air when nothing is there. It runs on suction alone, from a line or a tank at its sides, and works anywhere.
@@ -530,7 +532,7 @@ others are vanilla's.
 | Lightless        | being in the Lightless                                                                  | `minecraft:location`                            |
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows 10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to 10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
-| Unstable         | a Destabilizer pulling a pearl apart, within 16 blocks. A goal.                         | `destabilized` (`DestabilizerBlockEntity`)      |
+| Unstable         | a Destabilizer making Unstable Matter, within 16 blocks. A goal.                        | `destabilized` (`DestabilizerBlockEntity`)      |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 
 `AdvancementsClientGameTest` earns each one the way a player would, checks it was not there before, and takes pictures
