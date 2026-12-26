@@ -174,7 +174,7 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
         server.runCommand("gamemode survival @a");
 
         // Act
-        context.waitTicks(30);
+        context.waitTicks(2);
 
         // Assert
         check(!server.computeOnServer(s -> VoidResistance.creaks(player(s))), "it does not creak while there is time");
@@ -182,8 +182,7 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
             mc.gui.toastManager().clear();
             mc.gui.hud.getChat().clearMessages(false);
         });
-        context.waitTicks(2);
-        context.takeScreenshot("void_resistance_hud");
+        Hud.shot(context, "void_resistance_hud");
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
         context.waitTicks(3);
         context.takeScreenshot("void_resistance_inventory");

@@ -3,16 +3,21 @@
   "package": "io.github.soryyyn.elsewhere.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ChunkMapAccessor",
     "ClientLevelAccessor",
     "FastClientTicksMixin",
     "FastServerTicksMixin",
+    "HiddenHudMixin",
     "HiddenWindowMixin",
+    "LoadBeforeTicksMixin",
+    "NoFrameCapMixin",
     "NoSwapMixin",
     "HeardSoundsMixin",
     "ParticleEngineAccessor",
     "QuietOptionsMixin",
     "QuitAfterTestsMixin",
-    "SilentSoundMixin"
+    "SilentSoundMixin",
+    "SmallFramesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

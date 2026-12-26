@@ -152,7 +152,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(name.equals("Home Base"), "it has the name that was typed: " + name);
         check(context.computeOnClient(mc -> mc.gui.screen() == null && ((VoidportBlockEntity) mc.level.getBlockEntity(site.at)).name().equals("Home Base")),
             "and the screen is closed and the client knows it");
-        context.takeScreenshot("voidport_goggles");
+        Hud.shot(context, "voidport_goggles");
         server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
     }
 
@@ -206,10 +206,6 @@ public class VoidportClientGameTest implements FabricClientGameTest {
             build(s, there, "End Base", 3, 10);
         });
         look(server, Level.OVERWORLD, here.at.offset(2, 0, -3), 35, 15);
-        context.runOnClient(mc -> {
-            if (!mc.gui.hud.isHidden())
-                mc.gui.hud.toggle();
-        });
         context.waitTicks(20);
 
         // Act

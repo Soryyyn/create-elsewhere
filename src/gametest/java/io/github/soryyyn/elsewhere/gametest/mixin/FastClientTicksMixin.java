@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.client.Minecraft;
 
 /**
- * The client ticks up to 100 times a second in the client game tests, or {@code -PtestTicks=<n>} times
+ * The client ticks up to 1000 times a second in the client game tests, or {@code -PtestTicks=<n>} times
  * ({@code create_elsewhere.testTicks}); {@code /tick rate} can only slow it down. {@link FastServerTicksMixin} does the same
  * for the server, which the tests keep in step with the client.
  */
