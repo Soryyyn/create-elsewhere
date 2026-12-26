@@ -119,7 +119,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             return;
         Direction side = Direction.from2DDataValue(random.nextInt(4));
         double along = (random.nextDouble() - 0.5) * 0.8;
-        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DecompressorRenderer.TRAVELS / 16, 0).relative(side, 0.49)
+        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DecompressorParts.TRAVELS / 16, 0).relative(side, 0.49)
             .relative(side.getClockWise(), along);
         level.addParticle(DepthsParticles.SNOW, at.x, at.y, at.z, 0, 0, 0);
     }

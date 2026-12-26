@@ -4,23 +4,19 @@ import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.transform.Affine;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.MovingTexture;
-import io.github.soryyyn.elsewhere.client.depths.pressure.GaugeRenderer;
+import io.github.soryyyn.elsewhere.client.depths.pressure.MovingParts;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.CardinalLighting;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /** The hood of a Decompressor, with as much frost on it as the block has filled. */
-public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity> {
+public final class DecompressorParts implements MovingParts<DecompressorBlockEntity> {
     private static final PartialModel PULLING = model("hood_pulling");
     private static final MovingTexture MATTER = MovingTexture.block("decompressor_pulling");
     /** The hood for each level of frost. */
@@ -33,19 +29,12 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
             HOODS[level] = model(level == 0 ? "hood" : "hood_frost_" + level);
     }
 
-    /** Loads the class, so the hood is known before the models load. */
-    static void init() {
-    }
-
     private static PartialModel model(String name) {
         return PartialModel.of(CreateElsewhere.asResource("block/decompressor/" + name));
     }
 
     @Override
-    public void extractRenderState(DecompressorBlockEntity decompressor, State state, float partialTick, Vec3 camera,
-        @Nullable CrumblingOverlay crumbling) {
-        CardinalLighting lighting = SmartBlockEntityRenderer.getCardinalLighting(SmartBlockEntityRenderer.extractBase(decompressor, state, crumbling));
-        state.parts.clear();
+    public void place(DecompressorBlockEntity decompressor, float partialTick, Stage stage) {
         float down = 0, shake = 0;
         int frost = 0;
         if (decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood) {
@@ -53,10 +42,7 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
             shake = hood.shake();
             frost = hood.frost();
         }
-        float time = AnimationTickHolder.getRenderTime(decompressor.getLevel());
-        int light = SmartBlockEntityRenderer.getLightCoords(decompressor.getLevel(), state.blockPos.below());
-        state.parts.add(hood(decompressor.getBlockState(), frost, down * TRAVELS / 16, shake, time).cardinalLighting(lighting).light(light)
-            .extractRenderState());
+        move(stage.part(hood(frost, shake), Direction.DOWN), down * TRAVELS / 16, shake, AnimationTickHolder.getRenderTime(decompressor.getLevel()));
     }
 
     /**
@@ -66,18 +52,24 @@ public class DecompressorRenderer extends GaugeRenderer<DecompressorBlockEntity>
      * @param pulled how much of its stroke is behind it, 0 while it does not pull
      */
     public static SuperByteBuffer hood(float down, float pulled, float time) {
-        return hood(PressureMachines.DECOMPRESSOR.defaultBlockState(), Frost.THICKEST, down, pulled > 0 ? DecompressorHood.shake(pulled) : 0, time);
+        float shake = pulled > 0 ? DecompressorHood.shake(pulled) : 0;
+        SuperByteBuffer hood = CachedBuffers.partial(hood(Frost.THICKEST, shake), PressureMachines.DECOMPRESSOR.defaultBlockState());
+        move(hood, down, shake, time);
+        return hood;
     }
 
-    private static SuperByteBuffer hood(BlockState decompressor, int frost, float down, float shake, float time) {
+    private static PartialModel hood(int frost, float shake) {
         if (shake > 0)
             MATTER.shows();
-        return CachedBuffers.partial(shake > 0 ? PULLING : HOODS[frost], decompressor)
-            .translate(shake / 16 * Mth.sin(time * 2.3F), -down, shake / 16 * Mth.sin(time * 2.9F + 1));
+        return shake > 0 ? PULLING : HOODS[frost];
+    }
+
+    private static void move(Affine<?> hood, float down, float shake, float time) {
+        hood.translate(shake / 16 * Mth.sin(time * 2.3F), -down, shake / 16 * Mth.sin(time * 2.9F + 1));
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean leaveBlock() {
         return true;
     }
 }

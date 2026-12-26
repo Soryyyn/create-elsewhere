@@ -1007,7 +1007,7 @@ def canister_rack():
 
 
 HOOD_RESTS, LEATHER_ENDS = 22, 29
-"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as CanisterPumpRenderer has them."""
+"""How high the hood's lip is when it is up, and where the leather above it ends in the head, as CanisterPumpParts has them."""
 
 
 def canister_pump():
@@ -1128,7 +1128,7 @@ def handwheel(out):
 
 
 DIAL_AT = 6.5
-"""How high the middle of the regulator's gauges is as it lies, as VacuumRegulatorRenderer has it."""
+"""How high the middle of the regulator's gauges is as it lies, as VacuumRegulatorParts has it."""
 
 
 def regulator():

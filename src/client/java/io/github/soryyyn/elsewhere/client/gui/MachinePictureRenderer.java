@@ -6,7 +6,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.foundation.gui.render.GuiBlockRenderer;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DecompressorRenderer;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DecompressorParts;
 import io.github.soryyyn.elsewhere.client.unstablematter.CloningChamberRenderer;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 /** Draws a {@link MachinePicture}, seen from where Create draws the machines on its JEI pages. */
 public class MachinePictureRenderer extends GuiBlockRenderer<MachinePicture> {
     /** Create's pages draw a Basin closer to its machine than the two blocks in the world, and so does ours: the hood has that much less to go. */
-    private static final float BASIN_BELOW = 1.65F, HOOD_FALLS = DecompressorRenderer.TRAVELS / 16 - (2 - BASIN_BELOW);
+    private static final float BASIN_BELOW = 1.65F, HOOD_FALLS = DecompressorParts.TRAVELS / 16 - (2 - BASIN_BELOW);
     private static final int PULLS = 50, RESTS = 24;
 
     @Override
@@ -45,7 +45,7 @@ public class MachinePictureRenderer extends GuiBlockRenderer<MachinePicture> {
         float time = AnimationTickHolder.getRenderTime(), at = time % (falls + PULLS + rises + RESTS), pulled = (at - falls) / PULLS;
         float down = at < falls ? Mth.square(at / falls) : pulled < 1 ? 1 : 1 - Mth.smoothstep(Math.min(1, (at - falls - PULLS) / rises));
         CachedBuffers.block(PressureMachines.DECOMPRESSOR.defaultBlockState()).submit(pose, collector);
-        DecompressorRenderer.hood(down * HOOD_FALLS, pulled > 0 && pulled < 1 ? pulled : 0, time).submit(pose, collector);
+        DecompressorParts.hood(down * HOOD_FALLS, pulled > 0 && pulled < 1 ? pulled : 0, time).submit(pose, collector);
         pose.translate(0, -BASIN_BELOW, 0);
         CachedBuffers.block(AllBlocks.BASIN.defaultBlockState()).submit(pose, collector);
     }

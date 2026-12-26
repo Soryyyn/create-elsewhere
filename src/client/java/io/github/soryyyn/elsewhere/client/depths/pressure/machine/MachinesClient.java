@@ -4,6 +4,7 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.dome.DomeBubbleRenderer;
 import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeGoggles;
 import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeRenderer;
+import io.github.soryyyn.elsewhere.client.depths.pressure.MovingParts;
 import io.github.soryyyn.elsewhere.client.gui.MachinePictureRenderer;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
@@ -20,8 +21,7 @@ public final class MachinesClient {
         BlockEntityRendererRegistry.register(PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY, CrystallizationChamberRenderer::new);
         BlockEntityBehaviour.addClient(PressureMachines.DECOMPRESSOR_ENTITY, DecompressorGoggles::new);
         BlockEntityBehaviour.addClient(PressureMachines.DECOMPRESSOR_ENTITY, DecompressorHood::new);
-        DecompressorRenderer.init();
-        BlockEntityRendererRegistry.register(PressureMachines.DECOMPRESSOR_ENTITY, context -> new DecompressorRenderer());
+        MovingParts.register(PressureMachines.DECOMPRESSOR_ENTITY, new DecompressorParts());
         BlockEntityBehaviour.addClient(PressureMachines.VOID_DOME_ENTITY, VoidDomeGoggles::new);
         VoidDomeRenderer.init();
         BlockEntityRendererRegistry.register(PressureMachines.VOID_DOME_ENTITY, context -> new VoidDomeRenderer());
