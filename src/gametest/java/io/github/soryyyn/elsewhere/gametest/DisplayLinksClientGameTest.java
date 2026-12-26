@@ -181,8 +181,6 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> {
             mc.gui.toastManager().clear();
             mc.gui.hud.getChat().clearMessages(false);
-            if (!mc.gui.hud.isHidden())
-                mc.gui.hud.toggle();
         });
         context.runOnClient(mc -> mc.gui.setScreen(new DisplayLinkScreen((DisplayLinkBlockEntity) mc.level.getBlockEntity(LINE.south()))));
         context.waitTicks(5);

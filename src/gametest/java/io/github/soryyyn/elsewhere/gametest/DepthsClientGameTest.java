@@ -61,8 +61,6 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         int distance = context.computeOnClient(mc -> mc.options.renderDistance().get());
         context.runOnClient(mc -> {
             mc.options.renderDistance().set(16);
-            if (!mc.gui.hud.isHidden())
-                mc.gui.hud.toggle();
         });
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -73,8 +71,6 @@ public class DepthsClientGameTest implements FabricClientGameTest {
         } finally {
             context.runOnClient(mc -> {
                 mc.options.renderDistance().set(distance);
-                if (mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
             });
         }
         if (!failures.isEmpty())

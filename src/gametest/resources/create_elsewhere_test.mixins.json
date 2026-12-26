@@ -7,6 +7,7 @@
     "ClientLevelAccessor",
     "FastClientTicksMixin",
     "FastServerTicksMixin",
+    "HiddenHudMixin",
     "HiddenWindowMixin",
     "LoadBeforeTicksMixin",
     "NoFrameCapMixin",

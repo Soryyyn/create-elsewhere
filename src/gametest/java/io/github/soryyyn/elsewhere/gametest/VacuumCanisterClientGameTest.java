@@ -229,7 +229,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             return state.is(PressureBlocks.VACUUM_CANISTER) ? tenths(holder(s, at).held().total()) + " " + state.getValue(VacuumCanisterBlock.FILL) + " " + state.getValue(VacuumCanisterBlock.FACING) : state.toString();
         });
         float client = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof PressureHolder canister ? canister.vu() : -1F);
-        context.takeScreenshot("vacuum_canister_stands");
+        Hud.shot(context, "vacuum_canister_stands");
         String picked = server.computeOnServer(s -> {
             player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             use(s, at, false);
@@ -361,7 +361,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             return said;
         });
         context.waitTicks(20);
-        context.takeScreenshot("canister_pump_empty");
+        Hud.shot(context, "canister_pump_empty");
 
         // Assert
         check(seen.get(0).equals("air | smooth_stone"), "a Canister Pump needs two blocks of room: " + seen.get(0));
@@ -572,7 +572,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         float vu = server.computeOnServer(s -> holder(s, corner).vu());
         String client = context.computeOnClient(mc -> mc.level.getBlockEntity(corner) instanceof CanisterRackBlockEntity rack
             ? rack.vu() + " " + rack.left() + " of " + rack.canisters() : "none");
-        context.takeScreenshot("canister_rack_together");
+        Hud.shot(context, "canister_rack_together");
         server.runOnServer(s -> s.overworld().removeBlock(corner, false));
         context.waitTicks(3);
         List<Float> split = server.computeOnServer(s -> List.of(holder(s, beside).vu(), holder(s, over).vu()));

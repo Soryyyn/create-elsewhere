@@ -62,7 +62,7 @@ cd "$(git rev-parse --show-toplevel)" && git push -q origin main && sha=$(git re
 
 Don't poll: wait for the task notification. Go on only on `success`. If it failed, stop: report the failing test
 from `gh run view <id> --log-failed | grep -E 'FAILED|Caused by|BUILD' | tail -20`, and get the screenshots with
-`gh run download <id> -n screenshots -D "$TMPDIR/ci-screenshots"`. Nothing is committed or tagged. If it was
+`gh run download <id> -p 'screenshots-*' -D "$TMPDIR/ci-screenshots"` (one folder for each of the four parts). Nothing is committed or tagged. If it was
 cancelled, a newer push to `main` replaced it: wait for that commit's run instead.
 
 ## 4. Bump, build, tag, publish

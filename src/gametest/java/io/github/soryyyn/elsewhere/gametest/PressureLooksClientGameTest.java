@@ -135,10 +135,6 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
                 s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
         });
         context.waitTicks(5);
-        context.runOnClient(mc -> {
-            mc.gui.hud.toggle();
-            mc.gui.hud.getChat().clearMessages(true);
-        });
         boolean openGl = context.computeOnClient(mc -> RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL"));
         check(BackendManager.isBackendOn() == openGl, "Flywheel draws the first pictures on OpenGL, and is off on Vulkan");
         shot(context, server, "pressure_row", FROM, TO);
