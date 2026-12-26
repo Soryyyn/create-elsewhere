@@ -36,6 +36,7 @@
       "io.github.soryyyn.elsewhere.gametest.DestabilizingClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.AdvancementsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndWeatherClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.LoadClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PlayWorldClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",
