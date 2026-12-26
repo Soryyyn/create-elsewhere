@@ -10,7 +10,7 @@ import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 
-/** The client side of the Condenser, the Crystallization Chamber, the Decompressor and the Void Dome. */
+/** The client side of the Condenser, the Crystallization Chamber, the Destabilizer and the Void Dome. */
 public final class MachinesClient {
     private MachinesClient() {
     }
@@ -19,9 +19,9 @@ public final class MachinesClient {
         BlockEntityBehaviour.addClient(PressureMachines.CONDENSER_ENTITY, CondenserGoggles::new);
         BlockEntityBehaviour.addClient(PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY, ChamberGoggles::new);
         BlockEntityRendererRegistry.register(PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY, CrystallizationChamberRenderer::new);
-        BlockEntityBehaviour.addClient(PressureMachines.DECOMPRESSOR_ENTITY, DecompressorGoggles::new);
-        BlockEntityBehaviour.addClient(PressureMachines.DECOMPRESSOR_ENTITY, DecompressorHood::new);
-        MovingParts.register(PressureMachines.DECOMPRESSOR_ENTITY, new DecompressorParts());
+        BlockEntityBehaviour.addClient(PressureMachines.DESTABILIZER_ENTITY, DestabilizerGoggles::new);
+        BlockEntityBehaviour.addClient(PressureMachines.DESTABILIZER_ENTITY, DestabilizerHood::new);
+        MovingParts.register(PressureMachines.DESTABILIZER_ENTITY, new DestabilizerParts());
         BlockEntityBehaviour.addClient(PressureMachines.VOID_DOME_ENTITY, VoidDomeGoggles::new);
         VoidDomeRenderer.init();
         BlockEntityRendererRegistry.register(PressureMachines.VOID_DOME_ENTITY, context -> new VoidDomeRenderer());

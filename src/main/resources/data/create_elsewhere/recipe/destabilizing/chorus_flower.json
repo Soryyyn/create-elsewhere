@@ -1,9 +1,0 @@
-{
-  "type": "create_elsewhere:destabilizing",
-  "ingredient": "#minecraft:saplings",
-  "results": [
-    {
-      "id": "minecraft:chorus_flower"
-    }
-  ]
-}

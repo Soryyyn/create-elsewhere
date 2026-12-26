@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_elsewhere:decompressor",
+          "name": "create_elsewhere:destabilizer",
           "modifier": {
             "type": "minecraft:copy_components",
             "source": "block_entity",
@@ -23,5 +23,5 @@
       ]
     }
   ],
-  "random_sequence": "create_elsewhere:blocks/decompressor"
+  "random_sequence": "create_elsewhere:blocks/destabilizer"
 }

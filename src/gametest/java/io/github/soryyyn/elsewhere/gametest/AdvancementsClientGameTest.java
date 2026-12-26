@@ -14,7 +14,7 @@ import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.Depth;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -65,7 +65,7 @@ import org.slf4j.Logger;
  * The advancement tab leads down the void, and each advancement comes with doing what it is for, through the game's own
  * workings, and not before: the End, mining Littorite, a chamber growing a shard, going under y 0, into the Lightless, a
  * Void Dome's bubble below -64, the Event Horizon, a lung from the bottom at 10 VU set down above the void, a
- * Decompressor pulling a pearl apart, and a contraption in Abyssal Glue at the bottom.
+ * Destabilizer pulling a pearl apart, and a contraption in Abyssal Glue at the bottom.
  */
 public class AdvancementsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -73,7 +73,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         "event_horizon", "rock_bottom", "unstable", "bring_everything");
     /** Out in the End between the main island and the outer ones, where nothing hangs and the dragon never comes. */
     private static final BlockPos BASE = new BlockPos(600, 60, 600);
-    private static final BlockPos CLUSTER = BASE.east(), CHAMBER = BASE.offset(-3, 0, 3), DECOMPRESSOR = BASE.offset(3, 0, 3);
+    private static final BlockPos CLUSTER = BASE.east(), CHAMBER = BASE.offset(-3, 0, 3), DESTABILIZER = BASE.offset(3, 0, 3);
     private static final BlockPos WEAK_LUNG = BASE.offset(-3, 0, -3), DEEP_LUNG = BASE.offset(-1, 0, -3), LUNG_PULLEY = BASE.offset(3, 8, -3);
     private static final BlockPos PUMPED_LUNG = BASE.offset(-5, 0, -3), SUNK_LUNG = new BlockPos(600, -500, 597);
     /** In the Lightless. */
@@ -309,24 +309,34 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         // Arrange
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            end.setBlockAndUpdate(DECOMPRESSOR.below(2), block("create:basin").defaultBlockState());
-            ((BasinBlockEntity) end.getBlockEntity(DECOMPRESSOR.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL));
-            end.setBlockAndUpdate(DECOMPRESSOR, PressureMachines.DECOMPRESSOR.defaultBlockState());
-            decompressor(s).fill(Held.BOTTOM, 10, false);
+            end.setBlockAndUpdate(DESTABILIZER.below(2), block("create:basin").defaultBlockState());
+            ((BasinBlockEntity) end.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+            end.setBlockAndUpdate(DESTABILIZER, PressureMachines.DESTABILIZER.defaultBlockState());
+            destabilizer(s).fill(Held.BOTTOM, 10, false);
         });
         context.waitTicks(40);
-        boolean working = server.computeOnServer(s -> decompressor(s).working());
+        boolean working = server.computeOnServer(s -> destabilizer(s).working());
         boolean before = has(server, "unstable");
 
         // Act
-        for (int topped = 0; topped < 2; topped++) {
-            server.runOnServer(s -> decompressor(s).fill(Held.BOTTOM, 10, false));
-            context.waitTicks(35);
-        }
+        finish(context, server);
+        boolean stones = has(server, "unstable");
+        server.runOnServer(s -> ((BasinBlockEntity) s.getLevel(Level.END).getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(1, new ItemStack(Items.ENDER_PEARL)));
+        context.waitTicks(40);
+        finish(context, server);
 
         // Assert
-        check(working, "a Decompressor 4 blocks away pulls a pearl apart");
-        check(!before && has(server, "unstable"), "Unstable comes when it is done");
+        check(working, "a Destabilizer 4 blocks away pulls 16 cobblestone apart");
+        check(!before && !stones, "Unstable does not come from stones");
+        check(has(server, "unstable"), "it comes when a pearl is done");
+    }
+
+    /** The rest of a stroke, with the VU it needs. */
+    private static void finish(ClientGameTestContext context, TestServerContext server) {
+        for (int topped = 0; topped < 2; topped++) {
+            server.runOnServer(s -> destabilizer(s).fill(Held.BOTTOM, 10, false));
+            context.waitTicks(35);
+        }
     }
 
     /** Two gondolas on Umbrite Cable go down to the bottom one after the other: first one in Super Glue, then one in Abyssal Glue. */
@@ -473,8 +483,8 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         return (CrystallizationChamberBlockEntity) server.getLevel(Level.END).getBlockEntity(CHAMBER);
     }
 
-    private static DecompressorBlockEntity decompressor(MinecraftServer server) {
-        return (DecompressorBlockEntity) server.getLevel(Level.END).getBlockEntity(DECOMPRESSOR);
+    private static DestabilizerBlockEntity destabilizer(MinecraftServer server) {
+        return (DestabilizerBlockEntity) server.getLevel(Level.END).getBlockEntity(DESTABILIZER);
     }
 
     /** Into the End there, in creative mode and flying, so the void neither kills nor drops the player. */

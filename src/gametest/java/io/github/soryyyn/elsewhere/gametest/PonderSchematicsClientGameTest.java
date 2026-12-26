@@ -69,7 +69,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
             new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
-            new Schematic("decompressor", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::decompressor),
+            new Schematic("destabilizer", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::destabilizer),
             new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
             new Schematic("foot_valve", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::footValve),
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
@@ -336,10 +336,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
     }
 
-    private static void decompressor(ServerLevel level, BlockPos origin) {
+    private static void destabilizer(ServerLevel level, BlockPos origin) {
         plate(level, origin, 5, null);
         level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.BASIN.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(1, 3, 2), PressureMachines.DECOMPRESSOR.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(1, 3, 2), PressureMachines.DESTABILIZER.defaultBlockState());
         for (int y = 1; y <= 3; y++)
             level.setBlockAndUpdate(origin.offset(4, y, 2), PressureBlocks.VACUUM_TANK.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(3, 3, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()

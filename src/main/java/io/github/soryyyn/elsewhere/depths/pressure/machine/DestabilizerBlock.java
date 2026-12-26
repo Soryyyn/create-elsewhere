@@ -6,18 +6,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** Pulls what lies in the Basin two blocks below it apart, at 10 VU, under a hood that slams down on the Basin. */
-public class DecompressorBlock extends Block implements IBE<DecompressorBlockEntity> {
-    public DecompressorBlock(Properties properties) {
+public class DestabilizerBlock extends Block implements IBE<DestabilizerBlockEntity> {
+    public DestabilizerBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    public Class<DecompressorBlockEntity> getBlockEntityClass() {
-        return DecompressorBlockEntity.class;
+    public Class<DestabilizerBlockEntity> getBlockEntityClass() {
+        return DestabilizerBlockEntity.class;
     }
 
     @Override
-    public BlockEntityType<? extends DecompressorBlockEntity> getBlockEntityType() {
-        return PressureMachines.DECOMPRESSOR_ENTITY;
+    public BlockEntityType<? extends DestabilizerBlockEntity> getBlockEntityType() {
+        return PressureMachines.DESTABILIZER_ENTITY;
     }
 }

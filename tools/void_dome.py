@@ -135,12 +135,7 @@ def gyroscope(sheet):
 
 TEXTS = {
     'block.{}.void_dome': 'Void Dome',
-    'block.{}.void_dome.tooltip.summary': 'Keeps the _void_ out of a _bubble_ round it. Nothing in there comes to harm from it, and nothing dropped is lost.',
-    'block.{}.void_dome.tooltip.condition1': 'While it turns',
-    'block.{}.void_dome.tooltip.behaviour1':
-        'Blows up the bubble: _3 blocks_ of radius at _16 RPM_, and _one more_ for every 16. When it stops, the bubble _shrinks slowly_.',
-    'block.{}.void_dome.tooltip.condition2': 'On a contraption',
-    'block.{}.void_dome.tooltip.behaviour2': 'Keeps the bubble it _left with_.',
+    'block.{}.void_dome.tooltip.summary': 'Keeps the _void_ out of a _bubble_ round it.',
     '{}.goggles.void_dome.radius': 'Bubble: %s blocks'}
 FACING = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'east': {'x': 90, 'y': 90}, 'west': {'x': 90, 'y': 270}}
 

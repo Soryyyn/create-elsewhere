@@ -8,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 /** One of our machines in 3D and at work, on a screen. As big as Create's Mechanical Mixer on its JEI page. */
 public record MachinePicture(Matrix3x2f pose, Machine machine, int x0, int y0, ScreenRectangle bounds) implements PictureInPictureRenderState {
     public enum Machine {
-        /** A Decompressor over a Basin. */
-        DECOMPRESSOR(80),
+        /** A Destabilizer over a Basin. */
+        DESTABILIZER(80),
         CLONING_CHAMBER(36);
 
         private static final int WIDTH = 30;

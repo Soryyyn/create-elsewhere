@@ -1,7 +1,7 @@
 # Progression
 
 The planned way from the edge of the End's islands down to the bottom of the void, agreed with the user on 2026-12-21.
-The Decompressor and the advancements are built. What is still open is at the end. `docs/features.md` describes what is built today.
+The Destabilizer and the advancements are built. What is still open is at the end. `docs/features.md` describes what is built today.
 
 ## The idea
 
@@ -22,7 +22,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
                             -> Umbrite shards, Umbrite Cable
  -320     4 Event Horizon   Hadalite, ruins
                             -> lungs come back at 10 VU
- home     5 Unstable        Decompressor: pearls + 10 VU
+ home     5 Unstable        Destabilizer: pearls + 10 VU
                             -> Unstable Matter
 ```
 
@@ -31,8 +31,8 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Hull Casing (an Iron Sheet on End Stone), Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
-| 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Decompressor, 10240 SU engines |
-| 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Decompressor: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning |
+| 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Destabilizer, 10240 SU engines |
+| 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Destabilizer: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
@@ -49,24 +49,24 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
   valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Hadalite Shards, 8 Driftsilver Ingots and a
   Void Lung. The line to the bottom is about 510 pieces, and 32 cables, of which 4 shards and a Lead make 4.
 
-## The Decompressor
+## The Destabilizer
 
 A machine over a Basin, joined to a vacuum line. Ender pearls go into the Basin, its hood slams down on it at 10 VU, and
 Unstable Matter is left in the Basin. Each stroke uses up some of the vacuum. No rotation, like the Condenser. It is made
 with Hadalite, so only a player who has reached the Event Horizon can build one. It replaced the Bell Jar on 2026-12-22.
 
-Built: a stroke makes 100 mB from a pearl in 5 seconds and uses up a lung's 1 VU. It pulls from a full 10 VU until the
+Built: a stroke makes 100 mB from a pearl in 5 seconds and uses up a lung's 1 VU. It also turns 16 cobblestone into End stone or 16 obsidian into Crying obsidian. It pulls from a full 10 VU until the
 gauge falls below 10, then waits until it is full again (`docs/features.md`, Negative pressure).
 
 ## What has to change
 
 1. **The dark matter is renamed Unstable Matter**, all the way. Done.
-2. **The Decompressor** is the only source of Unstable Matter. Built.
+2. **The Destabilizer** is the only source of Unstable Matter. Built.
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
    only from the ruins or from cloning, which needs Unstable Matter. Done.
 5. **Pumps never make pressure stronger than its source.** Condensers fill anything to 1 VU, and only lungs from the
-   bottom of the void reach 10, so a Decompressor needs somebody or something down there again and again. Many lungs from
+   bottom of the void reach 10, so a Destabilizer needs somebody or something down there again and again. Many lungs from
    one depth still fill a big Vacuum Tank. Done.
 6. **The lost machines go**, all but the Void Dome: the pressure machines took their place. The branch `archive/creatures` still
    has them. Done.
@@ -88,13 +88,13 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
 | Lightless        | reaching the Lightless                      |
 | Event Horizon    | reaching the Event Horizon                  |
 | Rock Bottom      | bringing a lung up from the bottom, at 10 VU |
-| Unstable         | making Unstable Matter with a Decompressor  |
+| Unstable         | making Unstable Matter with a Destabilizer  |
 | Bring Everything | a contraption with Abyssal Glue at the bottom |
 
 ## Decided along the way
 
 - Pumps push until the front pulls as hard as the pressure's source did, not only until both sides are even. So lungs from
   the bottom fill a tank to 10 VU and end up empty. At first pumps squeezed any weak pressure up to 10; then the
-  deep void was needed only once, for the Decompressor's Hadalite.
+  deep void was needed only once, for the Destabilizer's Hadalite.
 - The advancements are the nine above.
 - Stages after Unstable Matter are left open for now.

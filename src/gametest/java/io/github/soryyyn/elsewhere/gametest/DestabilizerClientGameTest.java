@@ -5,12 +5,12 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DecompressorHood;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerHood;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
@@ -30,12 +30,19 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -43,19 +50,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Decompressor a pump keeps at 10 VU turns three pearls in the Basin two blocks below it into 300 mB of Unstable
+ * A Destabilizer a pump keeps at 10 VU turns three pearls in the Basin two blocks below it into 300 mB of Unstable
  * Matter, a stroke and a lung's 1 VU each; a pump half as fast keeps it at work in long stretches; at 9 VU it
  * does not start, it waits with its hood down when its pressure drops and goes on when topped up; it leaves a full Basin
  * and what has no recipe alone, and lets go when its Basin is taken away; saved in the middle of a stroke, it goes on
  * there; mined, it keeps its pressure; placed on a Basin, it leaves the gap for its hood. Frost grows on its hood as it fills, the thickest only at a full 10 VU.
  */
-public class DecompressorClientGameTest implements FabricClientGameTest {
+public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(60, 160, 60);
     private static final BlockPos TANK = BASE, WORKS = BASE.east(4);
@@ -63,6 +71,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
     private static final BlockPos PLACED = BASE.south(20);
+    private static final BlockPos STONES = BASE.south(24).east(4), OLD = BASE.south(32);
     private static final int STROKE = 100;
 
     private final List<String> failures = new ArrayList<>();
@@ -84,6 +93,8 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             weak(context, server);
             waits(context, server);
             leavesAlone(context, server);
+            stones(context, server);
+            old(server);
             taken(context, server);
             saved(context, server);
             mined(server);
@@ -91,7 +102,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             placed(server);
         }
         if (!failures.isEmpty())
-            throw new AssertionError("Decompressor test failed: " + failures);
+            throw new AssertionError("Destabilizer test failed: " + failures);
     }
 
     /** Clicked on top of a Basin it leaves the gap for its hood, unless that place is taken. On anything else it goes where one clicks. */
@@ -115,22 +126,22 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> standsAt(s, stone)).equals(List.of(1)), "right on top of anything else: " + server.computeOnServer(s -> standsAt(s, stone)));
     }
 
-    /** A player clicks the top of the block at {@code at} with a Decompressor in hand. */
+    /** A player clicks the top of the block at {@code at} with a Destabilizer in hand. */
     private static void click(MinecraftServer server, BlockPos at) {
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         player.setGameMode(GameType.CREATIVE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PressureMachines.DECOMPRESSOR));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PressureMachines.DESTABILIZER));
         player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false)));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setGameMode(GameType.SPECTATOR);
     }
 
-    /** How far above {@code at} there are Decompressors. */
+    /** How far above {@code at} there are Destabilizers. */
     private static List<Integer> standsAt(MinecraftServer server, BlockPos at) {
-        return IntStream.rangeClosed(1, 3).filter(up -> server.overworld().getBlockState(at.above(up)).is(PressureMachines.DECOMPRESSOR)).boxed().toList();
+        return IntStream.rangeClosed(1, 3).filter(up -> server.overworld().getBlockState(at.above(up)).is(PressureMachines.DESTABILIZER)).boxed().toList();
     }
 
-    /** A tank at 10 VU, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */
+    /** A tank at 10 VU, a line, a pump turned at 128 RPM, a line and the Destabilizer: west to east. */
     private void works(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), WORKS, 3, -128));
@@ -192,7 +203,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             "at 9.4 VU its hood stays up: its pearls and pressure stay");
     }
 
-    /** A Decompressor on its own at 10 VU: half a stroke uses enough to drop it below 9.5. */
+    /** A Destabilizer on its own at 10 VU: half a stroke uses enough to drop it below 9.5. */
     private void waits(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> place(s.overworld(), WAITS, 10, new ItemStack(Items.ENDER_PEARL)));
@@ -219,7 +230,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         // Arrange
         server.runOnServer(s -> {
             place(s.overworld(), FULL, 10, new ItemStack(Items.ENDER_PEARL, 12));
-            place(s.overworld(), COBBLE, 10, new ItemStack(Items.COBBLESTONE, 4));
+            place(s.overworld(), COBBLE, 10, new ItemStack(Items.COBBLESTONE, 15));
         });
 
         // Act
@@ -234,7 +245,67 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         int made = server.computeOnServer(s -> matter(s, FULL)), left = server.computeOnServer(s -> pearls(s, FULL));
         check(made == 1000 && left == 2, "ten pearls fill the Basin and the other two stay: " + made + " mB, " + left + " pearls");
         check(server.computeOnServer(s -> !at(s, FULL).lowered()), "and the hood stays up over a full Basin");
-        check(server.computeOnServer(s -> !at(s, COBBLE).lowered() && at(s, COBBLE).pressure() == 10), "it does nothing to cobblestone");
+        check(server.computeOnServer(s -> !at(s, COBBLE).lowered() && at(s, COBBLE).pressure() == 10), "it does nothing to 15 cobblestone, one short of a stroke");
+    }
+
+    private void stones(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        List<Item> stones = List.of(Items.COBBLESTONE, Items.OBSIDIAN), become = List.of(Items.END_STONE, Items.CRYING_OBSIDIAN);
+        server.runOnServer(s -> {
+            for (int i = 0; i < stones.size(); i++)
+                line(s.overworld(), STONES.south(4 * i), new ItemStack(stones.get(i), 40), -128);
+        });
+
+        // Act
+        context.waitTicks(3 * STROKE + 30);
+
+        // Assert
+        for (int i = 0; i < stones.size(); i++) {
+            BlockPos at = STONES.south(4 * i);
+            Item stone = stones.get(i), becomes = become.get(i);
+            int left = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(stone)), made = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(becomes));
+            check(left == 8 && made == 32, "two strokes turn 32 of 40 " + stone + " into " + becomes + " and leave 8: " + left + ", " + made);
+            check(server.computeOnServer(s -> matter(s, at)) == 0, "and no Unstable Matter comes out of it");
+        }
+    }
+
+    /** What a world from before the rename has saved: the block, what is in it, its item, and the block in a schematic. */
+    private void old(TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> place(s.overworld(), OLD, 7.5F, ItemStack.EMPTY));
+        Identifier before = Identifier.parse("create_elsewhere:decompressor");
+        ItemStack mined = new ItemStack(PressureMachines.DESTABILIZER);
+        mined.set(ElsewhereDataComponents.STORED_PRESSURE, 7.5F);
+
+        // Act
+        BlockState block = server.computeOnServer(s -> BlockState.CODEC.parse(NbtOps.INSTANCE,
+            renamed(BlockState.CODEC.encodeStart(NbtOps.INSTANCE, PressureMachines.DESTABILIZER.defaultBlockState()).getOrThrow(), before)).getOrThrow());
+        BlockState schematic = server.computeOnServer(s -> NbtUtils.readBlockState(s.registryAccess().lookupOrThrow(Registries.BLOCK),
+            (CompoundTag) renamed(NbtUtils.writeBlockState(PressureMachines.DESTABILIZER.defaultBlockState()), before)));
+        BlockEntity machine = server.computeOnServer(s -> BlockEntity.loadStatic(OLD, block,
+            (CompoundTag) renamed(at(s, OLD).saveWithFullMetadata(s.registryAccess()), before), s.registryAccess()));
+        ItemStack item = server.computeOnServer(s -> {
+            RegistryOps<Tag> ops = s.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            return ItemStack.CODEC.parse(ops, renamed(ItemStack.CODEC.encodeStart(ops, mined).getOrThrow(), before)).getOrThrow();
+        });
+
+        // Assert
+        check(block.is(PressureMachines.DESTABILIZER) && schematic.is(PressureMachines.DESTABILIZER), "a Decompressor of an older world loads as a Destabilizer: " + block + ", " + schematic);
+        check(machine instanceof DestabilizerBlockEntity loaded && loaded.pressure() == 7.5F, "with its vacuum: " + machine);
+        check(ItemStack.isSameItemSameComponents(item, mined), "and so does its item: " + item);
+    }
+
+    /** The saved {@code tag}, an id or something with an id, with the Destabilizer's id as it was. */
+    private static Tag renamed(Tag tag, Identifier before) {
+        String now = BuiltInRegistries.BLOCK.getKey(PressureMachines.DESTABILIZER).toString();
+        if (tag.asString().filter(now::equals).isPresent())
+            return StringTag.valueOf(before.toString());
+        CompoundTag old = (CompoundTag) tag.copy();
+        List<String> ids = old.keySet().stream().filter(key -> old.getStringOr(key, "").equals(now)).toList();
+        if (ids.size() != 1)
+            throw new AssertionError("one id expected in " + tag);
+        old.putString(ids.getFirst(), before.toString());
+        return old;
     }
 
     private void taken(ClientGameTestContext context, TestServerContext server) {
@@ -284,14 +355,14 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         float placed = server.computeOnServer(s -> {
             ServerLevel level = s.overworld();
             level.destroyBlock(MINED, false);
-            level.setBlockAndUpdate(MINED, PressureMachines.DECOMPRESSOR.defaultBlockState());
+            level.setBlockAndUpdate(MINED, PressureMachines.DESTABILIZER.defaultBlockState());
             level.getBlockEntity(MINED).applyComponentsFromItemStack(drops.getFirst());
             return at(s, MINED).pressure();
         });
 
         // Assert
         float kept = drops.getFirst().getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F);
-        check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DECOMPRESSOR.asItem()) && kept == 7.5F,
+        check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DESTABILIZER.asItem()) && kept == 7.5F,
             "mined, it keeps its pressure on its item: " + drops);
         check(placed == 7.5F, "and has it again when placed: " + placed);
     }
@@ -311,39 +382,47 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
         // Assert
         for (int i = 0; i < fills.length; i++) {
             BlockPos at = FROST.east(2 * i);
-            int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DecompressorBlockEntity decompressor
-                && decompressor.getBehaviour(AnimationBehaviour.TYPE) instanceof DecompressorHood hood ? hood.frost() : -1);
+            int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DestabilizerBlockEntity destabilizer
+                && destabilizer.getBehaviour(AnimationBehaviour.TYPE) instanceof DestabilizerHood hood ? hood.frost() : -1);
             check(frost == levels[i], "at -" + fills[i] + " VU the frost on its hood is at level " + levels[i] + ": " + frost);
         }
     }
 
-    /** A full tank, a line, a pump turned so fast, a line and the Decompressor, west to east, with the Decompressor there. */
+    /** A full tank, a line, a pump turned so fast, a line and the Destabilizer, west to east, with the Destabilizer there. */
     private static void line(ServerLevel level, BlockPos at, int pearls, int rpm) {
+        line(level, at, new ItemStack(Items.ENDER_PEARL, pearls), rpm);
+    }
+
+    private static void line(ServerLevel level, BlockPos at, ItemStack items, int rpm) {
         BlockPos tank = at.west(4), pump = at.west(2);
         level.setBlockAndUpdate(tank, PressureBlocks.VACUUM_TANK.defaultBlockState());
         ((VacuumTankBlockEntity) level.getBlockEntity(tank)).fill(Held.BOTTOM, VacuumTankBlockEntity.SIZE * 10, false);
-        place(level, at, 10, new ItemStack(Items.ENDER_PEARL, pearls));
+        place(level, at, 10, items);
         for (BlockPos pipe : List.of(tank.east(), pump.east()))
             level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
         level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
         turn(level, pump, rpm);
     }
 
-    /** A Decompressor there, holding so much pressure, over a Basin with that in it. */
+    /** A Destabilizer there, holding so much pressure, over a Basin with that in it. */
     private static void place(ServerLevel level, BlockPos at, float pressure, ItemStack items) {
         level.setBlockAndUpdate(at.below(3), Blocks.SMOOTH_STONE.defaultBlockState());
         level.setBlockAndUpdate(at.below(2), block("create:basin").defaultBlockState());
-        level.setBlockAndUpdate(at, PressureMachines.DECOMPRESSOR.defaultBlockState());
+        level.setBlockAndUpdate(at, PressureMachines.DESTABILIZER.defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(at.below(2))).itemCapability.setItem(0, items);
-        ((DecompressorBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, pressure, false);
+        ((DestabilizerBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, pressure, false);
     }
 
-    private static DecompressorBlockEntity at(MinecraftServer server, BlockPos at) {
-        return (DecompressorBlockEntity) server.overworld().getBlockEntity(at);
+    private static DestabilizerBlockEntity at(MinecraftServer server, BlockPos at) {
+        return (DestabilizerBlockEntity) server.overworld().getBlockEntity(at);
+    }
+
+    private static BasinBlockEntity basin(MinecraftServer server, BlockPos at) {
+        return (BasinBlockEntity) server.overworld().getBlockEntity(at.below(2));
     }
 
     private static int pearls(MinecraftServer server, BlockPos at) {
-        return ((BasinBlockEntity) server.overworld().getBlockEntity(at.below(2))).itemCapability.countItem(Items.ENDER_PEARL);
+        return basin(server, at).itemCapability.countItem(Items.ENDER_PEARL);
     }
 
     /** The millibuckets of Unstable Matter in the Basin below, as a pipe finds them. */

@@ -5,7 +5,7 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,10 +15,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The hood of a Decompressor: it frosts over as the block fills, slams down on the Basin, shakes harder the longer it pulls
+ * The hood of a Destabilizer: it frosts over as the block fills, slams down on the Basin, shakes harder the longer it pulls
  * while the air rushes in at its rim, and lets go with steam all round.
  */
-public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity> {
+public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity> {
     /** Pixels it shakes as it starts to pull, and how many more at the end. */
     private static final float SHAKES = 0.12F, MORE = 0.5F;
     private static final int LANDING_JETS = 3, BLAST_JETS = 5, FLAKES = 12, SPECKS = 5;
@@ -26,8 +26,8 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
     private static final int SNOWS = 110;
     private float down, before, fell, rose, from;
 
-    public DecompressorHood(DecompressorBlockEntity decompressor) {
-        super(decompressor);
+    public DestabilizerHood(DestabilizerBlockEntity destabilizer) {
+        super(destabilizer);
     }
 
     /** From 0, up under the block, to 1, on the Basin. */
@@ -69,7 +69,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
         rose = 0;
         if (down >= 1)
             return;
-        fell = Math.min(1, fell + 1F / DecompressorBlockEntity.FALLS);
+        fell = Math.min(1, fell + 1F / DestabilizerBlockEntity.FALLS);
         down = Math.max(down, fell * fell);
         if (down >= 1)
             Gusts.ring(level, rim(), 0.4, LANDING_JETS, 0.1);
@@ -81,7 +81,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             fell = 0;
             blast(level);
         }
-        rose = Math.min(1, rose + 1F / DecompressorBlockEntity.RISES);
+        rose = Math.min(1, rose + 1F / DestabilizerBlockEntity.RISES);
         down = rose >= 1 ? 0 : from * (1 - Mth.smoothstep(rose));
         if (down == 0)
             rose = 0;
@@ -119,7 +119,7 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
             return;
         Direction side = Direction.from2DDataValue(random.nextInt(4));
         double along = (random.nextDouble() - 0.5) * 0.8;
-        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DecompressorParts.TRAVELS / 16, 0).relative(side, 0.49)
+        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DestabilizerParts.TRAVELS / 16, 0).relative(side, 0.49)
             .relative(side.getClockWise(), along);
         level.addParticle(DepthsParticles.SNOW, at.x, at.y, at.z, 0, 0, 0);
     }

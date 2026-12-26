@@ -9,23 +9,23 @@ All Rights Reserved. The models and textures in here are placeholders.
 - **Ponder.** The Cloning
   Chamber has three: taking samples (also on the Sampling Syringe), growing copies, and keeping it running. The pressure machines have one
   each: filling a Void Lung on a rope pulley, storing in a Vacuum Tank (and two joined into one), the engine and its strength, the
-  condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Decompressor
-  (`DecompressorScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
+  condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Destabilizer
+  (`DestabilizerScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
   its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
   engine and gets a cable (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   The Voidport's sends a package from one plate to another of End stone (`VoidportScenes`). Vacuum Canister, Canister Pump and Canister
   Rack share one: a canister is filled, emptied by hand and in a rack, and an arm brings it back (`CanisterScenes`).
-  Vacuum Line and Vacuum Pump have none, their tooltips are enough.
+  Vacuum Line and Vacuum Pump have none.
   The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Voidport in High Logistics, the Cloning Chamber, the
-  tank, the Decompressor and the three of the canister in Fluids. The Canister Pump and the rack are also among the arm's targets.
+  tank, the Destabilizer and the three of the canister in Fluids. The Canister Pump and the rack are also among the arm's targets.
   Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
 - **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 100 mB of
-  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Decompressing:
-  the pearl, the matter, and the machine at work over a Basin. Both machines stand there in 3D like Create's
-  (`MachinePictureRenderer`). Bulk Destabilizing: laid out like Create's pages for the fan. The JEI test runs only with JEI:
+  Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Destabilizing:
+  what goes in, what comes out, and the machine at work over a Basin. Both machines stand there in 3D like Create's
+  (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
   Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
@@ -45,8 +45,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  A Decompressor makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
-  it (see Stabilized Matter). An Encased Fan that blows through it makes End versions of items (see Bulk Destabilizing). It falls upward, in every
+  A Destabilizer makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
+  it (see Stabilized Matter). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -80,15 +80,6 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
   200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
-- **Bulk Destabilizing** (`Destabilizing`). An Encased Fan that blows through Unstable Matter, still or flowing, turns items into
-  their End version, as Create's fan does through water or fire. The matter is never used up. Cobblestone becomes End stone,
-  apples Chorus fruit, any sapling a Chorus flower, obsidian Crying obsidian, torches End rods, glass Tinted glass, feathers
-  Phantom membranes, and one snowball in ten an ender pearl (the others are lost). Each is a recipe of our own type,
-  `create_elsewhere:destabilizing` (`DestabilizingRecipe`), and a pack can add blocks and fluids that work like the matter in the tags
-  `create_elsewhere:fan_processing_catalysts/destabilizing`. What lies loose falls upward for 3 seconds once it has changed
-  (`DESTABILIZED_RISE_TICKS`, about 10 blocks in the open), so a belt or funnel above the stream catches it. On belts and Depots it
-  stays where it is. Mobs and players drift up in the stream and stay what they are, but a silverfish turns into an endermite
-  after 5 seconds (`SILVERFISH_CHANGE_TICKS`).
 
 ## The void
 
@@ -273,7 +264,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
   32 VU a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
   (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
-  Decompressor, so it does not come and go with each. From the second level icicles
+  Destabilizer, so it does not come and go with each. From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
   pressure, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a cable.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
@@ -304,14 +295,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   source of each part of its pressure pulled, in tenths of a VU (`Held`): 1 from a Condenser, the void's pull where it hung
   from a lung, and 10 from 9.5 VU on, where the gauge shows 10. A part only goes where it still pulls harder than what is
   there, the weakest first. So Condensers fill anything to 1 VU, lungs from y -320 to 6.6, and only lungs from the bottom
-  reach -10. Strong pressure tops up a holder that has weak pressure in it, and engines, chambers and Decompressors use up the
+  reach -10. Strong pressure tops up a holder that has weak pressure in it, and engines, chambers and Destabilizers use up the
   weakest first. Pressure saved before this counts as from the bottom, but in a Condenser. Like Create's pump it pumps to its front whichever way it turns, so pumps can mesh; a wrench turns it round.
-  Several holders on one side share alike (`share`): two Decompressors on a line fill side by side. A pump whose back its lines
+  Several holders on one side share alike (`share`): two Destabilizers on a line fill side by side. A pump whose back its lines
   reach takes on what it brings (`takeOn`), so pumps in a row carry pressure further than 64 pipes, as much as the slowest of them
   moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization
   Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
-  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not. A few small snowflakes fall off all that is frosted (`Frost.drift`, `SnowParticle`), fewest off a line, which is many blocks long. A Decompressor's hood drops them too, and throws some when it lets go.
+  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not. A few small snowflakes fall off all that is frosted (`Frost.drift`, `SnowParticle`), fewest off a line, which is many blocks long. A Destabilizer's hood drops them too, and throws some when it lets go.
 - **Vacuum Tank.** Size 8, so 8 lungs at 10 VU fill it to 10. It never fills by itself; pumps fill and
   empty it, and engines run on it. Tanks side by side join into one, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's
@@ -383,7 +374,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
   `MovingPartsRenderer` draws the same parts.
 - **Gauges** (`Gauge`). The needles of the lung, the tank and the regulator swing
-  after the pressure and tremble more the harder it pulls. From 8 VU on, lungs, tanks and Decompressors creak now
+  after the pressure and tremble more the harder it pulls. From 8 VU on, lungs, tanks and Destabilizers creak now
   and then.
 - **Cables** (`CableItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
   Used on one, a cable goes in, and the one that was in comes back: a **Littorite Cable** lets it down to the bottom of
@@ -399,7 +390,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Canister Pump, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
+  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
   under a Vacuum Line, on a Hull Casing. 5 Iron Sheets under a Vacuum Line make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
   an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
@@ -428,18 +419,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   pillar as the cycle goes, and stays full grown until the shards are taken. Mined, the bottom layer keeps the pillar's pressure (`stored_pressure`) and drops its dust, the
   dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
   industrial iron cage, with a cap under the pillar and one over it.
-- **Decompressor** (`DecompressorBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
+- **Destabilizer** (`DestabilizerBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
   of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
-  (`DecompressorBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
+  (`DestabilizerBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
-  100 mB of Unstable Matter in it. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
+  100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, 16 in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its
   progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at 10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a
   full Basin alone. It has no gauge: frost grows on the hood as it fills, a level every 3 VU, and the thickest
-  only at a full 10, so one that is iced over and does nothing lacks a pearl. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
-  (`DecompressorHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
-  `create_elsewhere:decompressing` (`DecompressingRecipe`: ingredients, fluids, and the time of a stroke), which JEI shows.
+  only at a full 10, so one that is iced over and does nothing lacks something to pull apart. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
+  (`DestabilizerHood`). Mined, it keeps its pressure (`stored_pressure`). What it makes is a recipe of its own type,
+  `create_elsewhere:destabilizing` (`DestabilizingRecipe`: ingredients, the items and fluids they become, and the time of a stroke), which JEI shows.
+  Worlds from 0.25.0 and before have it as `create_elsewhere:decompressor`: aliases in `PressureMachines` load it as this block.
   Made with Hadalite, so only a player who has been to the Event Horizon builds one.
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
   an inventory, or the air when nothing is there. It runs on suction alone, from a line or a tank at its sides, and works anywhere.
@@ -482,7 +474,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     placeholder. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
     on it, so a picture that moves on the sheet moves there too.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
-  what is missing to start, the VU its crystal needs too. Goggles on the Decompressor show its VU, and in gold what stops it: no Basin, or
+  what is missing to start, the VU its crystal needs too. Goggles on the Destabilizer show its VU, and in gold what stops it: no Basin, or
   not 10 VU.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.
 - **Texture sheets.** Every machine has one sheet with each side of the block as one picture (`tools/sides.py`), then what is behind the sides,
@@ -539,7 +531,7 @@ others are vanilla's.
 | Lightless        | being in the Lightless                                                                  | `minecraft:location`                            |
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and whose gauge still shows 10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped to 10 does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
-| Unstable         | a Decompressor pulling a pearl apart, within 16 blocks. A goal.                         | `decompressed` (`DecompressorBlockEntity`)      |
+| Unstable         | a Destabilizer making Unstable Matter, within 16 blocks. A goal.                        | `destabilized` (`DestabilizerBlockEntity`)      |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 
 `AdvancementsClientGameTest` earns each one the way a player would, checks it was not there before, and takes pictures
@@ -614,7 +606,7 @@ skill `minecraft-block-entity-preview` says when to use which.
 
 Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under
 `<item key>.tooltip.summary`, `.tooltip.condition1`, `.tooltip.behaviour1` and so on (`_word_` is highlighted), and
-the item is listed in `client/ElsewhereTooltips.java`. `TooltipClientGameTest` checks every one has a summary and no
+the item is listed in `client/ElsewhereTooltips.java`. A machine gets one short sentence, what it does. Ponder, goggles and JEI tell the rest. `TooltipClientGameTest` checks every one has a summary and no
 line is too wide.
 
 The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_elsewhere/ponder`.

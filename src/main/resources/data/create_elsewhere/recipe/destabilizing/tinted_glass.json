@@ -1,9 +1,0 @@
-{
-  "type": "create_elsewhere:destabilizing",
-  "ingredient": "minecraft:glass",
-  "results": [
-    {
-      "id": "minecraft:tinted_glass"
-    }
-  ]
-}

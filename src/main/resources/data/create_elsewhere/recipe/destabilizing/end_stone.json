@@ -1,9 +1,28 @@
 {
   "type": "create_elsewhere:destabilizing",
-  "ingredient": "minecraft:cobblestone",
+  "ingredients": [
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone"
+  ],
   "results": [
     {
-      "id": "minecraft:end_stone"
+      "id": "minecraft:end_stone",
+      "count": 16
     }
-  ]
+  ],
+  "processing_time": 100
 }

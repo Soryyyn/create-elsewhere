@@ -46,7 +46,7 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
     private static final List<String> MADE_OF_IT = List.of("condenser", "crystallization_chamber", "void_lung", "vacuum_pump", "vacuum_tank",
-        "atmospheric_engine", "decompressor", "mechanical_crafting/foot_valve", "void_dome");
+        "atmospheric_engine", "destabilizer", "mechanical_crafting/foot_valve", "void_dome");
 
     private final List<String> failures = new ArrayList<>();
 
