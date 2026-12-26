@@ -243,7 +243,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
                 CHAMBER, Direction.NORTH)) == 8, "a comparator reads half full as 8");
             check(server.computeOnServer(s -> chamber(s).batch() >= CloningChamberBlockEntity.MIN_BATCH
                 && chamber(s).batch() <= CloningChamberBlockEntity.MAX_BATCH), "it picked a batch of 3 to 6");
-            // enough for the biggest batch
             server.runOnServer(s -> chamber(s).tank().fill(500));
             waitUntil(context, server, s -> chamber(s).status() == CloningChamberBlockEntity.Status.GROWING, 40,
                 "with Unstable Matter it grows a batch");
@@ -265,8 +264,8 @@ public class CloningClientGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 List<Mob> out = copies(s, EntityTypes.COW);
                 check(out.size() == batch, "the whole batch came out at once: " + out.size() + " of " + batch);
-                check(chamber(s).tank().millibuckets() == 1500 - 250 * out.size(),
-                    "it used 250 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
+                check(chamber(s).tank().millibuckets() == 1500 - 100 * out.size(),
+                    "it used 100 mB a copy: " + chamber(s).tank().millibuckets() + " mB left");
                 check(out.stream().allMatch(Cloning::coagulates), "what the chamber grew leaves Stabilized Matter");
                 Mob copy = out.getFirst();
                 check(!copy.isBaby() && !((Animal) copy).canFallInLove(), "the copy is grown and does not breed");
@@ -503,6 +502,7 @@ public class CloningClientGameTest implements FabricClientGameTest {
         }, 400, "4 Stabilized Matter, a Nugget of Experience and 250 mB of water mix into 200 mB of Unstable Matter");
         check(server.computeOnServer(s -> basin(s).itemCapability.isEmpty()
             && basin(s).fluidCapability.getStack(2).isEmpty()), "nothing else is left in the basin");
+        check(200 / 4 < CloningChamberBlockEntity.COST_MB, "one Stabilized Matter, the most a copy leaves, gives back less than the copy cost");
     }
 
     private static int rolls(Mob copy, DamageSource source) {

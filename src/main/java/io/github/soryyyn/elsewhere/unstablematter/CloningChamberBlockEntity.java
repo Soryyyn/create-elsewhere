@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class CloningChamberBlockEntity extends SmartBlockEntity {
     public static final int CAPACITY_MB = 2000;
-    public static final int COST_MB = 250;
+    public static final int COST_MB = 100;
     /** How many copies a batch grows, picked at random for each. */
     public static final int MIN_BATCH = 3;
     public static final int MAX_BATCH = 6;
