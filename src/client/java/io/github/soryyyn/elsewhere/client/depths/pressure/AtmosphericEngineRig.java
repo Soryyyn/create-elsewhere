@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * (tools/pressure_models.py), and turned to the block's facing the way its blockstate turns the body.
  */
 final class AtmosphericEngineRig {
-    static final List<Part> PARTS = List.of(new Part(model("shaft"), true, false, false), new Part(model("head"), false, true, false),
+    static final PartialModel SHAFT = model("shaft");
+    static final List<Part> PARTS = List.of(new Part(SHAFT, true, false, false), new Part(model("head"), false, true, false),
         new Part(model("streaks_running"), false, false, true));
     static final MovingTexture STREAKS = MovingTexture.block("atmospheric_engine_running");
     /** The parts of a turn at which the head hits the bottom, and at which it starts back out. */

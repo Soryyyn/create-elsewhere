@@ -263,8 +263,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   kindled condenser, it runs and rests in turn. Its capacity changes with the step, as Create's boiler level does. Several engines can share one tank. Pipes do not
   join it. Put on a holder, or on the output of a lung, it has it at its back, however the player looks, unless they sneak. It does not start on a
   Crystallization Chamber, which gives nothing back. Goggles show the holder's VU and what it gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
-  slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Each hit thumps and
-  blows steam out of a side, louder the harder the holder pulls (`EngineStroke`).
+  slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Under Flywheel its shaft
+  is one of Create's rotating instances, so it stays in step with the shaft joined to it when the server lags. Each hit thumps quietly and
+  blows steam out of a side, louder the harder the holder pulls. Of many engines only the nearest is heard (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
   Joins pressure holders, pumps (at their two ends) and other vacuum lines, and nothing else, engines neither: not Create's pipes, not tanks or chests. Like Create's pipe, a lone one runs
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
