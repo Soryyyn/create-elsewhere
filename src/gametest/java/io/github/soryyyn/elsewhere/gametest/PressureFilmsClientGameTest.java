@@ -20,9 +20,12 @@ import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEnt
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
+import io.github.soryyyn.elsewhere.unstablematter.Cloning;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +45,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,6 +58,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -65,7 +72,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), FAN = station(14).above();
-    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -94,6 +101,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
+        films.put("matter", PressureFilmsClientGameTest::matter);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -110,6 +118,35 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                     film.accept(context, server);
             });
         }
+    }
+
+    /** The particles of Unstable Matter: specks, drips and an arc under a pool, and a copy that is hurt and dies. */
+    private static void matter(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, MATTER, new Vec3(3.7, 2.4, -0.5), new Vec3(3.8, 2.75, 2.5));
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (BlockPos at : BlockPos.betweenClosed(MATTER, MATTER.offset(6, 5, 6)))
+                level.setBlock(at, (at.getY() == MATTER.getY() + 5 || at.getY() == MATTER.getY() || at.getZ() == 6 ? Blocks.END_STONE_BRICKS
+                    : at.getY() == MATTER.getY() + 4 ? ElsewhereFluids.UNSTABLE_MATTER.defaultFluidState().createLegacyBlock().getBlock() : Blocks.AIR)
+                    .defaultBlockState(), Block.UPDATE_CLIENTS);
+            Pig pig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
+            pig.setNoAi(true);
+            pig.snapTo(MATTER.getX() + 5, MATTER.getY() + 1, MATTER.getZ() + 3.2, 120, 0);
+            Cloning.markCopy(pig);
+            level.addFreshEntity(pig);
+        });
+        Vec3 pool = Vec3.atLowerCornerOf(MATTER).add(0, 4.1, 0);
+        film(context, server, "matter", 170, (level, tick) -> {
+            if (tick % 3 == 0)
+                level.sendParticles(ElsewhereParticleTypes.UNSTABLE_MATTER_RISE, pool.x + 3.5, pool.y - 0.6, pool.z + 3, 1, 1.4, 0.2, 1, 0);
+            if (tick == 5 || tick == 80)
+                level.sendParticles(ElsewhereParticleTypes.UNSTABLE_MATTER_DRIP, pool.x + 2.2 + tick / 100.0, pool.y, pool.z + 1.6, 0, 0, 0, 0, 0);
+            if (tick == 25 || tick == 100)
+                level.sendParticles(ElsewhereParticleTypes.UNSTABLE_MATTER_ARC, pool.x + 2.8, pool.y, pool.z + 2, 0, 1.5, -0.8, 0.2, 1);
+            if (tick == 50 || tick == 75 || tick == 120)
+                level.getEntitiesOfClass(Pig.class, new AABB(MATTER).inflate(8))
+                    .forEach(pig -> pig.hurtServer(level, level.damageSources().generic(), tick == 120 ? 100 : 1));
+        });
     }
 
     /** What a fan blows through Unstable Matter falls up onto a belt. */

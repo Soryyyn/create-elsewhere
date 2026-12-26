@@ -1,6 +1,7 @@
 {
   "textures": [
-    "create_elsewhere:unstable_matter_bit_0",
-    "create_elsewhere:unstable_matter_bit_1"
+    "create_elsewhere:unstable_matter_core",
+    "create_elsewhere:unstable_matter_edge",
+    "create_elsewhere:unstable_matter_spot_pink"
   ]
 }

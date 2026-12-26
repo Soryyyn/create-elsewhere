@@ -55,7 +55,7 @@ public class UnstableMatterArcParticle extends UnstableMatterShapeParticle {
             Vec3 at = at(along);
             float wobble = Mth.sin(i * 2.4f) * 0.04f;
             squares.add(at.x + wobble / 2, at.y + wobble, at.z,
-                (0.45f + 0.75f * Mth.sin(Mth.PI * i / (BEADS - 1))) / 16, i % 3 == 0);
+                (0.6f + 0.8f * Mth.sin(Mth.PI * i / (BEADS - 1))) / 16, i % 7 == 3);
         }
     }
 
