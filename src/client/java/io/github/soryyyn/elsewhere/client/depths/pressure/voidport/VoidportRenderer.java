@@ -38,9 +38,9 @@ public class VoidportRenderer implements BlockEntityRenderer<VoidportBlockEntity
     private static final int NORTH = 0, EAST = 1, SOUTH = 2, WEST = 3, UP = 4, DOWN = 5;
     private static final float[][] NORMALS = {{0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
     /** Where the pictures lie on the tunnel's sheet, as tools/voidport.py puts them, and how big a sheet is. */
-    private static final float[] SIDE = {0, 0}, END = {16, 0}, TOP = {32, 0}, UNDER = {48, 0}, INNER = {0, 24}, TILE = {48, 24}, DOOR = {0, 44};
+    private static final float[] TOP = {0, 0}, SIDE = {16, 0}, END = {32, 0}, UNDER = {48, 0}, INNER = {0, 24}, DOOR = {0, 40};
     /** The piece of matter at rest and in three steps brighter, and the walls' inside in two steps of the light between the doors. */
-    private static final float[][] PIECES = {{16, 24}, {24, 24}, {32, 24}, {40, 24}}, LIT = {INNER, {16, 44}, {32, 44}};
+    private static final float[][] PIECES = {{16, 40}, {24, 40}, {32, 40}, {40, 40}}, LIT = {INNER, {16, 24}, {32, 24}};
     private static final float SHEET = 64;
     /** The lower left corner of the socket in a wall, seen from outside. */
     private static final float[] SOCKET = {5, 3};
@@ -161,7 +161,7 @@ public class VoidportRenderer implements BlockEntityRenderer<VoidportBlockEntity
         for (int i = 0; i < 8; i++) {
             for (int a = 0; a < 3; a++)
                 corner[a] = VoidportLook.corner(i, a);
-            piece(pose, buffer, i, corner, VoidportLook.side(i, 1) > 0 ? VoidportLook.PIECE : VoidportLook.WALL - LEVEL, light);
+            piece(pose, buffer, i, corner, VoidportLook.side(i, 1) > 0 ? VoidportLook.PIECE : VoidportLook.WALL - LEVEL, outside, light);
         }
         door(pose, buffer, frame.west(), false, light);
         door(pose, buffer, frame.east(), true, light);
@@ -182,33 +182,15 @@ public class VoidportRenderer implements BlockEntityRenderer<VoidportBlockEntity
         }, light, 0b111010);
     }
 
-    /** One of the eight, from its outer corner inward, so deep across the belt. It wears the same tile on every side. */
-    private static void piece(PoseStack.Pose pose, VertexConsumer buffer, int i, float[] corner, float deep, int light) {
-        float[] low = new float[3], high = new float[3], middle = new float[2];
+    /** One of the eight, from its outer corner inward, so deep across the belt. */
+    private static void piece(PoseStack.Pose pose, VertexConsumer buffer, int i, float[] corner, float deep, SideTexel outside, int light) {
+        float[] low = new float[3], high = new float[3];
         for (int a = 0; a < 3; a++) {
             float inner = corner[a] - VoidportLook.side(i, a) * (a == 2 ? deep : VoidportLook.PIECE);
             low[a] = Math.min(corner[a], inner);
             high[a] = Math.max(corner[a], inner);
         }
-        sides(pose, buffer, low, high, (side, x, y, z, out) -> {
-            onCube(side, i, x, y, z, corner, out);
-            onCube(side, i, (low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2, corner, middle);
-            out[0] += TILE[0] - (middle[0] > 4 ? 4 : 0);
-            out[1] += TILE[1] - (middle[1] > 4 ? 4 : 0);
-        }, light, 0b111111);
-    }
-
-    /** Which pixel of a side of the cube of 8 pixels that the pieces make is at that place on piece {@code i}. */
-    private static void onCube(int side, int i, float x, float y, float z, float[] corner, float[] out) {
-        float cx = inCube(i, 0, x, corner), cy = inCube(i, 1, y, corner), cz = inCube(i, 2, z, corner);
-        out[0] = side == NORTH ? 8 - cx : side == EAST ? 8 - cz : side == WEST ? cz : cx;
-        out[1] = side == UP ? cz : side == DOWN ? 8 - cz : 8 - cy;
-    }
-
-    /** Where a place on piece {@code i} is along that axis in the cube of 8 pixels that the pieces make. */
-    private static float inCube(int i, int axis, float at, float[] corner) {
-        float in = (corner[axis] - at) * VoidportLook.side(i, axis);
-        return VoidportLook.side(i, axis) > 0 ? 8 - in : in;
+        sides(pose, buffer, low, high, outside, light, 0b111111);
     }
 
     private static void outside(int side, float x, float y, float z, float[] out) {
