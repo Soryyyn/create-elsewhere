@@ -51,6 +51,7 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Deep in the Event Horizon, at a pressure of about 9.4, and above the void at the same place. */
     private static final BlockPos DEEP = new BlockPos(3000, -480, 0), ABOVE = new BlockPos(3000, 10, 0), PULLEY = new BlockPos(3020, -440, 0);
+    private static final BlockPos STEADY = new BlockPos(3030, 3, 8), LATE = STEADY.south(4);
     private static final BlockPos POINTING = DEEP.north(8), SIDES = ABOVE.offset(0, 0, 20);
 
     private final List<String> failures = new ArrayList<>();
@@ -72,6 +73,7 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
             output(context, server);
             setDown(server);
             hanging(context, server);
+            trips(context, server);
             looks(context, server);
         }
         if (!failures.isEmpty())
@@ -102,7 +104,7 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         float deep = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).pressure());
         float strained = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).strain());
         check(deep > 1.2F && deep < 2F, "in the void a lung empties, to about 1.5 VU in 5 seconds near the bottom: " + deep);
-        check(strained > 0.06F && strained < 0.1F, "and strains: " + strained);
+        check(strained > 0.024F && strained < 0.04F, "and strains: " + strained);
         List<Float> pointing = server.computeOnServer(s -> Arrays.stream(Direction.values())
             .map(output -> lung(s.getLevel(Level.END), POINTING.relative(output, 2)).pressure()).toList());
         check(pointing.stream().allMatch(pressure -> pressure > 1.2F && pressure < 2F), "whichever way its output points: " + pointing);
@@ -306,6 +308,50 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> turn(s.getLevel(Level.END), 0));
     }
 
+    /**
+     * Two lungs that Rope Pulleys let down to the bottom of the void from above it, and bring home: one at 128 RPM that turns round at
+     * once, and one at 256 RPM that hangs down there until it creaks.
+     */
+    private void trips(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            for (BlockPos pulley : List.of(STEADY, LATE)) {
+                for (int y = pulley.getY(); y > end.getMinY(); y--)
+                    end.setBlock(pulley.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+                ((CableItem.Holder) end.getBlockEntity(pulley)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
+                lung(end, pulley.below(), 0, 0);
+            }
+            turn(end, STEADY, -128);
+            turn(end, LATE, -256);
+        });
+        context.waitTicks(20);
+
+        // Act
+        boolean home = false;
+        for (int i = 0; i < 1200 && !home; i++) {
+            context.waitTicks(5);
+            home = server.computeOnServer(s -> {
+                ServerLevel end = s.getLevel(Level.END);
+                AbstractContraptionEntity steady = contraption(end, STEADY), late = contraption(end, LATE);
+                if (steady != null && steady.getY() < -500)
+                    turn(end, STEADY, 128);
+                if (late != null && late.getY() < -495)
+                    turn(end, LATE, hung(late).nbt().getFloatOr("Strain", 0) < 0.75F ? -1 : 256);
+                return steady == null && late == null;
+            });
+        }
+
+        // Assert
+        check(home, "both pulleys are back up");
+        for (BlockPos pulley : List.of(STEADY, LATE)) {
+            int needle = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(pulley.below()).is(PressureBlocks.VOID_LUNG)
+                ? s.getLevel(Level.END).getBlockState(pulley.below()).getValue(VoidLungBlock.VU) : -1);
+            check(needle == 10, (pulley == STEADY ? "a lung comes home from the bottom at 10 VU at 128 RPM: " : "and at 256 RPM when it is pulled up once it creaks: ") + needle);
+        }
+    }
+
     private void looks(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos row = ABOVE.east(20).above(110);
@@ -348,14 +394,22 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
     }
 
     private static void turn(ServerLevel end, int rpm) {
-        BlockPos motor = PULLEY.east();
+        turn(end, PULLEY, rpm);
+    }
+
+    private static void turn(ServerLevel end, BlockPos pulley, int rpm) {
+        BlockPos motor = pulley.east();
         if (!end.getBlockState(motor).is(block("create:creative_motor")))
             end.setBlockAndUpdate(motor, block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         ((CreativeMotorBlockEntity) end.getBlockEntity(motor)).generatedSpeed.setValue(rpm);
     }
 
     private static AbstractContraptionEntity contraption(Level level) {
-        if (!(level.getBlockEntity(PULLEY) instanceof PulleyBlockEntity rope))
+        return contraption(level, PULLEY);
+    }
+
+    private static AbstractContraptionEntity contraption(Level level, BlockPos pulley) {
+        if (!(level.getBlockEntity(pulley) instanceof PulleyBlockEntity rope))
             return null;
         Entity entity = rope.getAttachedContraption();
         return entity instanceof AbstractContraptionEntity hanging && !hanging.isRemoved() ? hanging : null;
@@ -364,7 +418,11 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
     /** The lung on the rope. */
     private static StructureBlockInfo hung(Level level) {
         AbstractContraptionEntity hanging = contraption(level);
-        return hanging == null ? null : hanging.getContraption().getBlocks().get(BlockPos.ZERO);
+        return hanging == null ? null : hung(hanging);
+    }
+
+    private static StructureBlockInfo hung(AbstractContraptionEntity hanging) {
+        return hanging.getContraption().getBlocks().get(BlockPos.ZERO);
     }
 
     private static Block block(String id) {

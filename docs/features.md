@@ -22,7 +22,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
   lightest violet (6A48C4; the fluid's own are too dark to read). Our Ponder texts mark what matters (`PaletteWords`):
   `_what to do or know_` is orange and italic, `*a block or item to use*` cyan, `!what stops it!` red and italic.
-- **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 250 mB of
+- **JEI.** With JEI installed, a page of our own. Cloning: one a mob, with the syringe full of its samples, 100 mB of
   Unstable Matter a copy, the chamber, and the mob drawn in Unstable Matter; a spawn egg's recipes lead to its page. Decompressing:
   the pearl, the matter, and the machine at work over a Basin. Both machines stand there in 3D like Create's
   (`MachinePictureRenderer`). Bulk Destabilizing: laid out like Create's pages for the fan. The JEI test runs only with JEI:
@@ -59,9 +59,9 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   lid and grows down (multi-block tanks too), a Spout shows it at the top, and so does the Cloning
   Chamber. In pipes nothing changes.
 - **Cloning Chamber.** One block, like a spawner. Use a syringe with 30 samples on it to set its mob (that empties
-  the syringe). Pipe Unstable Matter in from the top (only the top takes it, and shows the opening of a pipe; 2000 mB tank, 250 mB a copy); it
+  the syringe). Pipe Unstable Matter in from the top (only the top takes it, and shows the opening of a pipe; 2000 mB tank, 100 mB a copy); it
   needs no rotation. Like a spawner it lets copies out in batches, 3 to 6 at random: a batch takes 10 seconds
-  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Unstable Matter (750 to 1500 mB) in the tank first. The Unstable Matter shows inside
+  (`ElsewhereConfig.CHAMBER_BATCH_TICKS`) and needs its Unstable Matter (300 to 600 mB) in the tank first. The Unstable Matter shows inside
   at its level, hanging from the top, and grows down as it is piped in. When a batch
   is grown the Unstable Matter bubbles for 2 seconds, puffing violet out of the top, then it bursts, each with a sound of its own (`ElsewhereSounds`): Unstable Matter puffs and splashes out
   all round it, a ring of Unstable Matter lands on the ground, and the copies climb out dripping Unstable Matter, within 4 blocks, light or
@@ -78,7 +78,7 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
   into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Unstable Matter, so a copy of 250 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+  200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
 - **Bulk Destabilizing** (`Destabilizing`). An Encased Fan that blows through Unstable Matter, still or flowing, turns items into
   their End version, as Create's fan does through water or fire. The matter is never used up. Cobblestone becomes End stone,
   apples Chorus fruit, any sapling a Chorus flower, obsidian Crying obsidian, torches End rods, glass Tinted glass, feathers
@@ -242,7 +242,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Void Lung.** In the void the void empties it until it pulls as hard as the void where it hangs, wherever it is:
   placed, or hanging on a contraption (`LungMovement`). That takes 5 minutes divided by the pull: 30 seconds at the
   bottom, 5 minutes just under the islands. It keeps its pull when it rises or is brought home, so deeper is stronger.
-  In the void it also strains: it withstands 10 minutes divided by the pull, added up. From three quarters it creaks, faster and faster, from nine tenths it
+  In the void it also strains: it withstands 25 minutes divided by the pull, added up: two and a half minutes at the bottom. One that
+  hangs on a Rope Pulley comes home from there full at 128 RPM, and at 256 RPM still if it is pulled up once it creaks. From three quarters it creaks, faster and faster, from nine tenths it
   hisses and gives off frost, and then it implodes and is gone. In the near vacuum it leaves,
   water within 3 blocks freezes and whoever stands there freezes too. On a contraption `Strain` takes it off, with what no
   longer touches the rest; on the rope it leaves air. Out of the void its strain eases off within a minute. Specks of
@@ -394,7 +395,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
   Vacuum Tank, Canister Pump, Atmospheric Engine, Decompressor, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
-  under a Vacuum Line, on a Hull Casing. The Vacuum Canister is 5 Iron Sheets under a Vacuum Line. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
+  under a Vacuum Line, on a Hull Casing. 5 Iron Sheets under a Vacuum Line make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
   an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
   over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards

@@ -22,14 +22,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What a Void Lung holds, in VU from 0 to 10, and how strained it is, wherever it is: placed, or on a contraption. In the void it fills
- * to the void's pull where it hangs, the sooner the deeper, and it strains: it withstands 10 minutes divided by that pull, added up, and
+ * to the void's pull where it hangs, the sooner the deeper, and it strains: it withstands 25 minutes divided by that pull, added up, and
  * then it implodes. Out of the void its strain eases off.
  */
 public final class Lung {
     /** Ticks it takes to fill just under the islands; at a pull of 10 VU it is ten times sooner. */
     public static final int FILLS = 6000;
     /** Ticks it withstands at a pressure of 1. */
-    private static final int HOLDS = 12000;
+    private static final int HOLDS = 30000;
     /** Ticks in which all its strain eases off, out of the void. */
     private static final int EASES = 1200;
     /** How strained it is when it starts to creak, and when it starts to hiss. */

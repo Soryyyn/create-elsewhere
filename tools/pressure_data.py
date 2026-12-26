@@ -159,7 +159,7 @@ def recipes():
         'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
     shaped('vacuum_pump', ['S', 'P', 'H'], {'S': sheet, 'P': 'create:mechanical_pump', 'H': casing})
     shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
-    shaped('vacuum_canister', [' V ', 'S S', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet})
+    shaped('vacuum_canister', [' V ', 'S S', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet}, 2)
     shaped('canister_pump', [' V ', 'SLS', ' H '], {'V': f'{ID}:vacuum_line', 'S': sheet, 'L': 'minecraft:leather', 'H': casing})
     shaped('canister_rack', ['SSS', 'V V', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet}, 2)
     shaped('vacuum_regulator', [' W ', 'SVS', ' C '], {

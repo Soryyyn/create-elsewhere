@@ -40,8 +40,8 @@ Suggested:
 ## The lung (the user's)
 
 - It fills with negative pressure where it hangs: the deeper, the more.
-- The deeper it hangs, the shorter it may stay: 10 minutes divided by the pressure, so 10 minutes at 1, 2 at 5 and 1
-  at 10 (agreed).
+- The deeper it hangs, the shorter it may stay: 25 minutes divided by the pressure, so 25 minutes at 1, 5 at 5 and
+  two and a half at 10. It was 10 minutes at first, but then a lung on a pulley burst on its way up from the bottom.
 - If it stays longer, it implodes. Before that it creaks, and its gauge turns red (agreed).
 - Negative pressure is moved and stored by blocks of its own, which work like Create's but move only pressure, no fluid
   and no items: vacuum lines, vacuum pumps and a Vacuum Tank that works like a fluid tank.
@@ -67,7 +67,7 @@ Placeholder art, no crystals, names temporary. Numbers to tune by playing.
 - Pressure: 0 outside the End, 1 on the islands (y 0 and up), then evenly deeper to 10 at y -512.
 - The Void Lung fills in the void, below the islands, wherever it is: placed, or hanging on a contraption. At 10
   it is full in 30 seconds, just under the islands in 5 minutes. On the islands it does not fill, or nobody would dive.
-- Strain: in the void it may stay 10 minutes divided by the pressure, added up over the way down and up. From three
+- Strain: in the void it may stay 25 minutes divided by the pressure, added up over the way down and up. From three
   quarters it creaks, faster and faster, and from nine tenths it hisses. Then it implodes and is gone, with all it held.
   Out of the void its strain eases off within a minute. Setting it down in the void does not help.
 - Mined, it keeps its pressure, so it can be carried home.
@@ -76,7 +76,7 @@ Placeholder art, no crystals, names temporary. Numbers to tune by playing.
 - Goggles show how full a lung is and how strained.
 - It belongs to the blocks the void's pressure never breaks off a contraption.
 
-Open: since the time down is 10 minutes divided by the pressure, one trip fills it the same at any depth, only faster
+Open: since the time down is 25 minutes divided by the pressure, one trip fills it the same at any depth, only faster
 deeper. What else makes deeper worth more.
 
 ## The whole loop (being built, 2026-12-21)
@@ -126,7 +126,7 @@ it was), so deeper was only faster, never worth more. Decided:
   a whole VU and stops when the gauge falls to 0. It lets in a lung's 1 VU in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
 - Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to 10 (since changed: never harder than what the pressure came from); the condenser makes at most 1, as
-  hard as it gets at home. Strain stays as agreed: 10 minutes divided by the pull.
+  hard as it gets at home. Strain is 25 minutes divided by the pull.
 - **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the tank a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.
 - **Ponder scenes** for every pressure block, once it is reworked.

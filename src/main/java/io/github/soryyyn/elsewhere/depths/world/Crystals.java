@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Crystals {
     /** The share of the columns along the edge of an island that have Littorite under them. */
-    private static final double SHORE = 0.06;
+    private static final double SHORE = 0.12;
     /** How far in from the open void Littorite still hangs. */
     private static final double EDGE = 2.5;
     private static final double PELAGITE = 0.03;

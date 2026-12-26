@@ -128,7 +128,7 @@ final class CloningScenes {
         turnPump(scene, util);
         scene.world().propagatePipeChange(machine.pump);
         scene.overlay().showText(90)
-            .text("All it needs is Unstable Matter, pumped in _from the top_. Every copy takes _250 mB_")
+            .text("All it needs is Unstable Matter, pumped in _from the top_. Every copy takes _100 mB_")
             .pointAt(util.vector().topOf(chamber)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
