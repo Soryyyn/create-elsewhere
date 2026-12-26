@@ -22,6 +22,7 @@
     "UnstableCopyExperienceMixin",
     "UnstableCopyLootMixin",
     "UnstableCopyTraderMixin",
+    "UnstableCopyVoiceMixin",
     "LivingEntityFrostMixin",
     "LivingEntityVoidResistanceMixin",
     "MobEffectInstanceAccessor",

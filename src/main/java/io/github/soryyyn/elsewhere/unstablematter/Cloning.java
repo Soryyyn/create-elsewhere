@@ -42,6 +42,8 @@ public final class Cloning {
     /** Unstable Matter's violets, dark to light, and two of its streaks: Unstable Matter particles pick one of these at random. */
     public static final int[] UNSTABLE_MATTER_PALETTE = {0x2B195B, 0x341E6F, 0x3D2482, 0x52309E, UNSTABLE_MATTER_VIOLET, 0xF773DB, 0x8BDCF7};
     public static final float POKE_DAMAGE = 0.5f;
+    /** How much lower a copy sounds than its mob. The game plays nothing below a pitch of 0.5, and a mob's own goes down to 0.8. */
+    public static final float COPY_PITCH = 0.65f;
     /** The syringe's poke: "was poked to death by". */
     public static final ResourceKey<DamageType> POKE = ResourceKey.create(Registries.DAMAGE_TYPE,
         CreateElsewhere.asResource("sampling_syringe"));
