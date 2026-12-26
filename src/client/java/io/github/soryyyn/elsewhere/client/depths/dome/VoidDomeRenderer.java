@@ -120,7 +120,7 @@ public class VoidDomeRenderer implements BlockEntityRenderer<VoidDomeBlockEntity
             Dome dome = new Dome(MIDDLE, MIDDLE, state.radius, state.radius);
             float time = state.time * 0.05f;
             queue.submitCustomGeometry(poses, UnstableMatterRenderTypes.BLOCKS_OF_LIGHT, (pose, buffer) ->
-                new DomeBubbleRenderer.Shell(dome, List.of(dome), time, pose.pose().positiveZ(new Vector3f())).draw(pose, buffer));
+                BubbleSkin.of(dome, List.of(dome)).draw(pose, buffer, MIDDLE, time, pose.pose().positiveZ(new Vector3f()), box -> true));
         }
         if (state.glow == 0)
             return;

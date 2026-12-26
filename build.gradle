@@ -83,6 +83,14 @@ tasks.named("runClientGameTest") {
     if (project.hasProperty("films")) {
         jvmArgs "-Dcreate_elsewhere.films=${project.films}"
     }
+    // -Pload=all, or some of its scenes, measures what many machines cost (LoadClientGameTest)
+    if (project.hasProperty("load")) {
+        jvmArgs "-Dcreate_elsewhere.load=${project.load}"
+        // -Pprofile=<file>.jfr records where the time goes
+        if (project.hasProperty("profile")) {
+            jvmArgs "-Dcreate_elsewhere.profile=${project.profile}"
+        }
+    }
     // -PponderSchematics writes the Ponder schematics (PonderSchematicsClientGameTest) into the resources
     if (project.hasProperty("ponderSchematics")) {
         jvmArgs "-Dcreate_elsewhere.ponderSchematics=${project.projectDir}/src/main/resources/assets/create_elsewhere/ponder"

@@ -2,9 +2,8 @@ package io.github.soryyyn.elsewhere.client.depths.pressure;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
-import com.zurrtum.create.client.catnip.render.CachedBuffers;
-import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
+import com.zurrtum.create.client.flywheel.lib.transform.Affine;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
@@ -12,7 +11,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.Nullable;
 
@@ -88,13 +86,13 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
         return Mth.DEG_TO_RAD * (ZERO + STEP * Pressure.DEEPEST * pull + tremble);
     }
 
-    /** A part of a gauge on the side so many quarter turns from north, on a block or tank whose middle and front are that far in. */
-    static SuperByteBuffer on(PartialModel part, BlockState block, int quarter, float middle, float front) {
-        return CachedBuffers.partial(part, block).translate(middle, 0, middle).rotateY(Mth.HALF_PI * quarter).translate(-0.5F, 0, front - middle);
+    /** Puts a part of a gauge on the side so many quarter turns from north, on a block or tank whose middle is that far in. */
+    static Affine<?> on(Affine<?> part, int quarter, float middle) {
+        return part.translate(middle, 0, middle).rotateY(Mth.HALF_PI * quarter).translate(-0.5F, 0, -middle);
     }
 
     /** Points a needle, already on its side, where it stands. */
-    static SuperByteBuffer point(SuperByteBuffer needle, float turned) {
-        return needle.translate(0.5F, 0.5F, 0).rotateZ(turned).translate(-0.5F, -0.5F, 0);
+    static void point(Affine<?> needle, float turned) {
+        needle.translate(0.5F, 0.5F, 0).rotateZ(turned).translate(-0.5F, -0.5F, 0);
     }
 }

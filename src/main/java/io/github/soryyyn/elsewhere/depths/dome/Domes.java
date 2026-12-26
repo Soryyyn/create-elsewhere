@@ -39,6 +39,12 @@ public final class Domes {
             return middle.distanceToSqr(other.middle) <= far * far;
         }
 
+        /** Where it is between two ticks. It grows in whole ticks, which its blocks do not show. */
+        public Dome between(float partialTicks) {
+            Vec3 now = before.lerp(middle, partialTicks);
+            return new Dome(now, now, radius, radius);
+        }
+
         /** As it is between two ticks, seen from there. */
         public Dome from(Vec3 eye, float partialTicks) {
             Vec3 now = before.lerp(middle, partialTicks).subtract(eye);

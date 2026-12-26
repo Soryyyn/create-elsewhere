@@ -248,7 +248,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   water within 3 blocks freezes and whoever stands there freezes too. On a contraption `Strain` takes it off, with what no
   longer touches the rest; on the rope it leaves air. Out of the void its strain eases off within a minute. Specks of
   the void are drawn into it while it fills. It is a leather bellows between two iron plates: the harder it pulls, the narrower the
-  bellows are sucked in (`VoidLungRenderer`). Once it creaks the bellows, the plates and the glass of its gauge crack. All of it
+  bellows are sucked in (`VoidLungParts`). Once it creaks the bellows, the plates and the glass of its gauge crack. All of it
   shows on a contraption too.
   One plate is its output, the only side that lines, pumps and engines join (`PressureHolder.opensAt`), to fill it as well as to
   empty it; the other has its gauge. The void fills it whichever way it points. Put on a line, on an end of a pump or on the back
@@ -295,7 +295,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **Building it.** On a Rope Pulley's gondola one Deployer lays the line as it goes down, and another one above it uses cables on the line. It only uses one up where the line has none yet. A
     Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
   - The cable on the hose has the colours of its item and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
-    turns while it pulls, faster the more it pulls (`FootValveRenderer`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
+    turns while it pulls, faster the more it pulls (`FootValveParts`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes, any number with a cable: a lung's 10 VU a minute at 64 RPM, in
   proportion to the speed. **It never makes pressure stronger than what it came from.** Every holder remembers how hard the
@@ -322,7 +322,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`PressureBlocks.register`), and one that sets it down on its side keeps the VU in every block (`Share`). Goggles
   show the tank's pressure, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
-  the gauges of Create's boiler (`VacuumTankRenderer`, a plain block entity renderer).
+  the gauges of Create's boiler (`VacuumTankParts`).
 - **Creative Vacuum Tank.** A Vacuum Tank that is always full at 10 VU, however much is drawn from it. Creative only, no
   recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
 - **Vacuum Canister** (`VacuumCanisterItem`, `VacuumCanisterBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
@@ -377,7 +377,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
   Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
   compass and iron sheets.
-- **Gauges** (`Gauge`, `GaugeRenderer`). The needles of the lung, the tank and the regulator swing
+- **What moves on them** is drawn by Flywheel, like Create's own shafts (`MovingParts`). A machine says once where its parts are,
+  and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
+  `MovingPartsRenderer` draws the same parts.
+- **Gauges** (`Gauge`). The needles of the lung, the tank and the regulator swing
   after the pressure and tremble more the harder it pulls. From 8 VU on, lungs, tanks and Decompressors creak now
   and then.
 - **Cables** (`CableItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
@@ -493,7 +496,8 @@ void, and nothing dropped is lost.
 
 - The bubble is 3 blocks in radius at 16 RPM, and one more for every 16 RPM. It shrinks slowly when the rotation stops.
 - **Bubbles that touch or overlap are one** (`Domes.around`): walls only on the outside, none between them. They join and
-  part as they grow, shrink or move past each other.
+  part as they grow, shrink or move past each other. The walls are worked out once for as long as the domes stay the same
+  (`BubbleSkin`).
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
 - It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
@@ -581,6 +585,8 @@ bash gradlew runClientGameTest -PhiddenTests         # scripted test + screensho
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Cloning   # only the tests whose names contain these
 bash gradlew runClientGameTest -PhiddenTests -PtestTicks=20   # at the game's own speed instead of up to 100 ticks a second
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Load -Pload=all -PtestTicks=1000   # what many machines cost, ours beside Create's
+                                                                    # (-Pload=dome,tank: some of them; -Pprofile=out.jfr: a profile too)
 python3 -I tools/block_preview.py out.png create_elsewhere:cloning_chamber create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
 python3 -I tools/entity_preview.py out.png minecraft:bee minecraft:zombie            # draw entities, no game
