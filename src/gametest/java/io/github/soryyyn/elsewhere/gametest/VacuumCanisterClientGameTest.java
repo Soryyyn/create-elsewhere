@@ -214,7 +214,6 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         BlockPos at = next().at;
         server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(at.below(), Blocks.SMOOTH_STONE.defaultBlockState());
-            player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
         });
         look(server, at.offset(0, -1, 3), 180, 10);
 
@@ -222,6 +221,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             click(s, at.below(), canister(20, 70), false);
             clear(s);
+            player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
         });
         context.waitTicks(20);
         String block = server.computeOnServer(s -> {
@@ -330,7 +330,6 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             s.overworld().setBlockAndUpdate(at.below(), Blocks.SMOOTH_STONE.defaultBlockState());
             s.overworld().setBlockAndUpdate(at.above(), Blocks.SMOOTH_STONE.defaultBlockState());
-            player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
         });
         look(server, at.offset(0, 0, -3), 0, 0);
 
@@ -358,8 +357,11 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             said.add(halves(level, at) + " " + lies(s, at).size());
             click(s, at.below(), new ItemStack(PressureBlocks.CANISTER_PUMP), false);
             clear(s);
+            player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
             return said;
         });
+        // it fell while it was in survival
+        look(server, at.offset(0, 0, -3), 0, 0);
         context.waitTicks(20);
         Hud.shot(context, "canister_pump_empty");
 
@@ -561,7 +563,7 @@ public class VacuumCanisterClientGameTest implements FabricClientGameTest {
             rack(s.overworld(), apart, canister(8, Held.BOTTOM));
             player(s).setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
         });
-        look(server, corner.offset(0, -1, -3), 0, 0);
+        look(server, beside.offset(0, -1, -3), 0, 0);
         context.waitTicks(20);
 
         // Act
