@@ -84,10 +84,6 @@ public class PonderClientGameTest implements FabricClientGameTest {
             context.waitFor(mc -> ServerSpeedProvider.get() > 0.9f);
             context.runOnClient(mc -> playAll());
             paletteWords();
-            context.runOnClient(mc -> {
-                if (!mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
             for (Map.Entry<ItemLike, Integer> screen : SCREENS.entrySet()) {
                 Identifier component = BuiltInRegistries.ITEM.getKey(screen.getKey().asItem());
                 context.runOnClient(mc -> mc.gui.setScreen(PonderUI.of(component)));

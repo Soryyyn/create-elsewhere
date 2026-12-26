@@ -48,7 +48,6 @@ public class ShaftsClientGameTest implements FabricClientGameTest {
                 for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false"))
                     s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), command);
             });
-            context.runOnClient(mc -> mc.gui.hud.toggle());
             context.waitTicks(40);
             for (Joint joint : joints)
                 shot(context, server, joint, false);

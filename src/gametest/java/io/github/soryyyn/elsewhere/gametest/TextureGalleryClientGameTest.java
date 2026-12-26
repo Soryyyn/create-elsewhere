@@ -58,11 +58,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 player.onUpdateAbilities();
                 player.teleportTo(s.overworld(), 0.5, Y + 8.0, 34.5, Set.of(), 180, 24, true);
             });
-            context.runOnClient(mc -> {
-                // no hotbar or hand: only the blocks
-                if (!mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
             context.waitTicks(40);
             clearScreen(context);
             context.takeScreenshot("gallery_all");
@@ -78,10 +73,6 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 29.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
-            context.runOnClient(mc -> {
-                if (mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
         }
         LOGGER.info("Texture gallery done");
     }

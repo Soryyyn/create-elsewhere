@@ -104,10 +104,6 @@ public class CloningClientGameTest implements FabricClientGameTest {
             return;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
-            context.runOnClient(mc -> {
-                if (!mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
             for (String command : scene())
                 server.runCommand(command);
             context.waitTicks(5);

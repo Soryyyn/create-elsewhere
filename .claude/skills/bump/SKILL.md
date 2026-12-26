@@ -14,7 +14,7 @@ The tag is `v<version>+<minecraft_version>` (`v0.17.0+26.3`), the release title 
 under `## <version> - <date>`, newest first.
 
 The user's unfinished art sits uncommitted in the tree, so the jar comes from a clean worktree of the commit, never
-from the working tree. The tests run on GitHub Actions (`.github/workflows/tests.yml`) on every pull request and every push to `main`.
+from the working tree. The tests run on GitHub Actions (`.github/workflows/tests.yml`) on every pull request, and on `main` only when step 3 starts them.
 
 ## 1. Check
 
@@ -44,17 +44,16 @@ Write the notes from the commits since the last tag (read their bodies, and `doc
 Run the `unslop` skill over the notes. Then show the user the version, the tag and the notes, and **wait for their
 OK**. Apply their changes to the notes first. From here on it runs without asking.
 
-## 3. Wait for the tests on GitHub Actions
+## 3. Run the tests on GitHub Actions
 
-Push `main` (if it is ahead), then wait for the `Tests` run of that commit, in the background (Bash
-`run_in_background: true`, so it shows under `/tasks`). A push that only changes docs, skills or art sources runs
-no tests (the workflow's `paths-ignore`): then this starts a run by hand. A run takes about 12 minutes; one that
-already finished returns at once.
+Push `main` (if it is ahead), start the `Tests` run of that commit and wait for it, in the background (Bash
+`run_in_background: true`, so it shows under `/tasks`). A push to `main` starts none by itself. A run takes about
+8 minutes; if the commit already had one, this takes that one.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" && git push -q origin main && sha=$(git rev-parse HEAD) \
   && run() { gh run list --workflow tests.yml --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId'; } \
-  && for i in $(seq 15); do id=$(run); [ -n "$id" ] && break; sleep 2; done \
+  && id=$(run) \
   && { [ -n "$id" ] || { gh workflow run tests.yml --ref main \
        && for i in $(seq 30); do sleep 2; id=$(run); [ -n "$id" ] && break; done; }; } \
   && gh run watch "$id" --exit-status --interval 60 > /dev/null; gh run view "$id" --json conclusion,url -q '"\(.conclusion) \(.url)"'
@@ -62,8 +61,8 @@ cd "$(git rev-parse --show-toplevel)" && git push -q origin main && sha=$(git re
 
 Don't poll: wait for the task notification. Go on only on `success`. If it failed, stop: report the failing test
 from `gh run view <id> --log-failed | grep -E 'FAILED|Caused by|BUILD' | tail -20`, and get the screenshots with
-`gh run download <id> -n screenshots -D "$TMPDIR/ci-screenshots"`. Nothing is committed or tagged. If it was
-cancelled, a newer push to `main` replaced it: wait for that commit's run instead.
+`gh run download <id> -p 'screenshots-*' -D "$TMPDIR/ci-screenshots"` (one folder for each of the four parts). Nothing is committed or tagged. If it was
+cancelled, a newer run on `main` replaced it: wait for that one instead.
 
 ## 4. Bump, build, tag, publish
 

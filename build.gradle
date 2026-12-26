@@ -65,12 +65,16 @@ tasks.named("runClientGameTest") {
     if (project.hasProperty("onlyTest")) {
         jvmArgs "-Dcreate_elsewhere.onlyTest=${project.onlyTest}"
     }
+    // -PtestPart=2/4 runs the second of four parts of the test classes (GitHub Actions runs them side by side)
+    if (project.hasProperty("testPart")) {
+        jvmArgs "-Dcreate_elsewhere.testPart=${project.testPart}"
+    }
     if (project.hasProperty("hiddenTests")) {
         environment "SDL_MAC_BACKGROUND_APP", "1"
         jvmArgs "-Dcreate_elsewhere.hiddenTests=true"
     }
-    // Up to 100 ticks a second; -PtestTicks=20 for the game's own speed
-    jvmArgs "-Dcreate_elsewhere.testTicks=${project.findProperty("testTicks") ?: 100}"
+    // Up to 1000 ticks a second; -PtestTicks=20 for the game's own speed
+    jvmArgs "-Dcreate_elsewhere.testTicks=${project.findProperty("testTicks") ?: 1000}"
     // On GitHub Actions the network synchronizer can fail the tests (Fabric docs, "Automated Testing")
     if (System.getenv("CI")) {
         jvmArgs "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
