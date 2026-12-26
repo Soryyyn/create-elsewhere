@@ -16,7 +16,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   The Voidport's sends a package from one plate to another of End stone (`VoidportScenes`). Vacuum Canister, Canister Pump and Canister
   Rack share one: a canister is filled, emptied by hand and in a rack, and an arm brings it back (`CanisterScenes`).
-  Vacuum Line and Vacuum Pump have none, their tooltips are enough.
+  Vacuum Line and Vacuum Pump have none.
   The engine is in Create's Kinetic Sources tag, the dome in Kinetic Appliances, the Voidport in High Logistics, the Cloning Chamber, the
   tank, the Destabilizer and the three of the canister in Fluids. The Canister Pump and the rack are also among the arm's targets.
   Ponder text and goggle tooltips colour "Unstable Matter" like the fluid, in the palette's
@@ -606,7 +606,7 @@ skill `minecraft-block-entity-preview` says when to use which.
 
 Item descriptions work like Create's ("Hold [Shift] for Summary"): the text is in `en_us.json` under
 `<item key>.tooltip.summary`, `.tooltip.condition1`, `.tooltip.behaviour1` and so on (`_word_` is highlighted), and
-the item is listed in `client/ElsewhereTooltips.java`. `TooltipClientGameTest` checks every one has a summary and no
+the item is listed in `client/ElsewhereTooltips.java`. A machine gets one short sentence, what it does. Ponder, goggles and JEI tell the rest. `TooltipClientGameTest` checks every one has a summary and no
 line is too wide.
 
 The Ponder scenes are in `src/client/.../client/ponder`, their schematics in `assets/create_elsewhere/ponder`.
