@@ -21,6 +21,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereRecipes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTransfers;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
+import io.github.soryyyn.elsewhere.registry.MachineParts;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.fabricmc.api.ModInitializer;
@@ -44,6 +45,7 @@ public class CreateElsewhere implements ModInitializer {
         ElsewhereBlocks.register();
         DepthsBlocks.register();
         DepthsItems.register();
+        MachineParts.register();
         PressureBlocks.register();
         PressureMachines.register();
         ElsewhereDisplaySources.register();

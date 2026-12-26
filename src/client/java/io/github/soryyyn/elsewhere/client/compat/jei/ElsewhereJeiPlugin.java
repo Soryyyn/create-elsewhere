@@ -85,6 +85,17 @@ public class ElsewhereJeiPlugin implements IModPlugin {
             .count();
     }
 
+    /** For the game tests: opens the recipes that give {@code item}. The kinds of recipe there are, none before JEI is ready. */
+    public static List<String> showMaking(Item item) {
+        if (runtime == null)
+            return List.of();
+        IFocus<ItemStack> focus = runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT,
+            VanillaTypes.ITEM_STACK, new ItemStack(item));
+        runtime.getGuiRuntime().getRecipesGui().show(focus);
+        return runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get()
+            .map(category -> category.getRecipeType().getUid().toString()).toList();
+    }
+
     private static IRecipeType<?> type(String category) {
         return category.equals("destabilizing") ? DestabilizingCategory.TYPE : CloningCategory.TYPE;
     }

@@ -1,0 +1,13 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "heated",
+  "ingredients": [
+    "create_elsewhere:driftsilver_sheet",
+    "create_elsewhere:driftsilver_sheet"
+  ],
+  "results": [
+    {
+      "id": "create_elsewhere:driftsilver_ring"
+    }
+  ]
+}

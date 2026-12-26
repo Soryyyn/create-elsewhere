@@ -359,5 +359,16 @@
   "block.create_elsewhere.canister_rack.tooltip.summary": "Empties _Vacuum Canisters_ into your machines.",
   "create_elsewhere.goggles.canister_pump.no_pump": "Needs a Vacuum Pump on its line",
   "create_elsewhere.goggles.canister_rack.no_canister": "Needs a Vacuum Canister",
-  "create_elsewhere.goggles.canister_rack.left": "Canisters left: %s of %s"
+  "create_elsewhere.goggles.canister_rack.left": "Canisters left: %s of %s",
+  "item.create_elsewhere.bellows": "Bellows",
+  "item.create_elsewhere.incomplete_bellows": "Incomplete Bellows",
+  "item.create_elsewhere.sealed_piston": "Sealed Piston",
+  "item.create_elsewhere.copper_coil": "Copper Coil",
+  "item.create_elsewhere.vacuum_gauge": "Vacuum Gauge",
+  "item.create_elsewhere.iron_shutter": "Iron Shutter",
+  "item.create_elsewhere.driftsilver_sheet": "Driftsilver Sheet",
+  "item.create_elsewhere.driftsilver_ring": "Driftsilver Ring",
+  "item.create_elsewhere.polished_hadalite": "Polished Hadalite",
+  "item.create_elsewhere.matter_cell": "Matter Cell",
+  "item.create_elsewhere.incomplete_matter_cell": "Incomplete Matter Cell"
 }

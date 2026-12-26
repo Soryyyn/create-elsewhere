@@ -1,0 +1,10 @@
+{
+  "type": "create:deploying",
+  "target": "create:iron_sheet",
+  "ingredient": "minecraft:leather",
+  "results": [
+    {
+      "id": "create_elsewhere:sealed_piston"
+    }
+  ]
+}

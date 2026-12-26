@@ -296,9 +296,9 @@ def crystals():
     """The cables, and what the first crystal makes."""
     for name in CABLES:
         shaped(name + '_cable', [' S ', 'SLS', ' S '], {'S': name + '_shard', 'L': 'minecraft:lead'}, 'equipment', 4)
-    shaped('void_lung', [' I ', 'STS', ' H '], {'I': 'create:iron_sheet', 'S': 'littorite_shard', 'T': 'create:fluid_tank', 'H': 'hull_casing'})
-    shaped('atmospheric_engine', [' S ', 'IAI', ' H '], {
-        'S': 'littorite_shard', 'I': 'create:iron_sheet', 'A': 'create:andesite_alloy', 'H': 'hull_casing'})
+    shaped('void_lung', [' I ', 'SBS', ' H '], {'I': 'create:iron_sheet', 'S': 'littorite_shard', 'B': 'bellows', 'H': 'hull_casing'})
+    shaped('atmospheric_engine', [' S ', 'IPI', ' H '], {
+        'S': 'littorite_shard', 'I': 'create:iron_sheet', 'P': 'sealed_piston', 'H': 'hull_casing'})
 
 
 def unstable_matter():

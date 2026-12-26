@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "STS",
+    "FSF",
     "SCS",
     " V "
   ],
   "key": {
     "S": "create:iron_sheet",
-    "T": "minecraft:iron_trapdoor",
+    "F": "create_elsewhere:iron_shutter",
     "C": "create:chute",
     "V": "create_elsewhere:vacuum_line"
   },

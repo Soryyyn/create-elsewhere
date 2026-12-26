@@ -7,6 +7,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Word             | Meaning                                                                                                                                                                                |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Abyssal Glue     | Super Glue with Unstable Matter in it: what it glues holds against the pressure of the void.                                                                                                     |
+| Bellows          | The leather part of the Void Lung and the Canister Pump. A belt past Deployers and a Press makes it.                                                                                   |
 | Black Frost      | A weather of the End: mobs frozen in ice, ground as slippery as ice, and only warmth helps.                                                                                   |
 | Bucket of Unstable Matter  | A bucket full of Unstable Matter. Pour it out to place it.                                                                                                                                       |
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
@@ -22,8 +23,11 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Hadalite         | The crystal of the Event Horizon, mint. It grows on rocks and through the ruins.                                                                                                       |
 | Hull Casing      | The casing of the pressure machines: an Iron Sheet used on End Stone or Driftstone. The great chains under the islands are made of it too.                                             |
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
+| Iron Shutter     | Half an iron trapdoor: a flap of the Intake, a door of the Voidport.                                                                                                                   |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
+| Machine part     | An item that only goes into our machines: Bellows, Sealed Piston, Copper Coil, Vacuum Gauge, Iron Shutter, Driftsilver Sheet and Ring, Polished Hadalite, Matter Cell.                 |
+| Matter Cell      | A cage of Driftsilver with Unstable Matter in it. Part of the Voidport, the Foot Valve and the Cloning Chamber.                                                                        |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
 | Pressure Wind    | A weather of the End: gusts that throw who does not crouch.                                                                                                                            |
@@ -35,6 +39,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Canister Pump    | Fills Vacuum Canisters when a Vacuum Pump pumps into its line. Mechanical Arms bring and take them.                                                                                    |
 | Canister Rack    | Holds one Vacuum Canister for lines to draw from. Racks that touch are one tank.                                                                                                       |
 | Vacuum Tank      | A tank for negative pressure. Tanks side by side join into one, up to 3 by 3 wide; each block holds as much as 8 lungs. The creative one is always full at 10 VU.                      |
+| Vacuum Gauge     | A compass whose dial shows VU, with Pelagite Dust on it. Part of the Vacuum Regulator and the Vacuum Canister.                                                                         |
 | Vacuum Regulator | A valve in a vacuum line. The player sets how many VU go out at its front, never more than come in at its back. Set weaker, it lets air in.                                            |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it. Bubbles that touch are one.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. In the void it is emptied until it pulls as hard as the void there. One plate is its output, the other has its gauge.                              |

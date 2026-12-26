@@ -165,8 +165,8 @@ def data():
     write(f'assets/{ID}/items/void_dome.json', {'model': {'type': 'minecraft:composite', 'models': [
         {'type': 'minecraft:model', 'model': BLOCK + 'void_dome/block'},
         *({'type': 'minecraft:model', 'model': BLOCK + 'void_dome/' + part, **posed(*lean, RISEN)} for part, lean in LEANS.items())]}})
-    shaped('void_dome', ['DPD', 'DGD', 'SIS'], {
-        'I': 'hull_casing', 'S': 'create:shaft', 'D': 'driftsilver_ingot', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
+    shaped('void_dome', [' P ', 'RGR', 'SIS'], {
+        'I': 'hull_casing', 'S': 'create:shaft', 'R': 'driftsilver_ring', 'P': 'minecraft:ender_pearl', 'G': 'plumbglobe'})
     drops('void_dome')
     path = os.path.join(ROOT, f'assets/{ID}/lang/en_us.json')
     with open(path) as f:

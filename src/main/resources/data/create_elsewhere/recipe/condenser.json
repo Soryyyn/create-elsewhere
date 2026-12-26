@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " P ",
+    " C ",
     "SBS",
     " H "
   ],
   "key": {
     "S": "create:iron_sheet",
-    "P": "create:fluid_pipe",
+    "C": "create_elsewhere:copper_coil",
     "B": "create:basin",
     "H": "create_elsewhere:hull_casing"
   },

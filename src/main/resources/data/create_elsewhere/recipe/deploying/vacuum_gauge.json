@@ -1,0 +1,10 @@
+{
+  "type": "create:deploying",
+  "target": "minecraft:compass",
+  "ingredient": "create_elsewhere:pelagite_dust",
+  "results": [
+    {
+      "id": "create_elsewhere:vacuum_gauge"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "create:cutting",
+  "ingredient": "minecraft:iron_trapdoor",
+  "processing_time": 100,
+  "results": [
+    {
+      "id": "create_elsewhere:iron_shutter",
+      "count": 2
+    }
+  ]
+}

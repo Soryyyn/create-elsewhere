@@ -3,17 +3,17 @@
   "accept_mirrored": true,
   "key": {
     "V": "create_elsewhere:vacuum_line",
-    "D": "create_elsewhere:driftsilver_ingot",
-    "H": "create_elsewhere:hadalite_shard",
+    "D": "create_elsewhere:driftsilver_sheet",
+    "C": "create_elsewhere:matter_cell",
     "S": "create_elsewhere:stabilized_matter",
     "L": "create_elsewhere:void_lung",
     "I": "create_elsewhere:hull_casing"
   },
   "pattern": [
     " DVD ",
-    "DHSHD",
+    "DCSCD",
     "SSLSS",
-    "DHSHD",
+    "DCSCD",
     " DID "
   ],
   "result": {

@@ -67,8 +67,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   all round it, a ring of Unstable Matter lands on the ground, and the copies climb out dripping Unstable Matter, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.
-  Goggles show its mob, its Unstable Matter, the seconds until the next wave, or what it waits for; a comparator reads its Unstable Matter like a tank's. Broken, it keeps its mob (the Unstable Matter is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
-  mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
+  Goggles show its mob, its Unstable Matter, the seconds until the next wave, or what it waits for; a comparator reads its Unstable Matter like a tank's. Broken, it keeps its mob (the Unstable Matter is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 Matter
+  Cells, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Unstable copies.** What a Cloning Chamber grows, and what a sampled mob turns into. The mob in Unstable Matter: drawn with its own shape in a dark Unstable Matter texture with specks of colour, without its layers
   (armour, held items, wool). Same AI; a Chamber never grows babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. They sound like their mob, only lower (`Cloning.COPY_PITCH`), also a mob of
@@ -368,8 +368,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, a puff of steam hisses out from under the wheel about three times a second (`RegulatorGauge`).
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
-  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
-  compass and iron sheets.
+  Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum
+  Line, a Hand Crank, a Vacuum Gauge and iron sheets.
 - **What moves on them** is drawn by Flywheel, like Create's own shafts (`MovingParts`). A machine says once where its parts are,
   and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
   `MovingPartsRenderer` draws the same parts.
@@ -390,12 +390,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
-  under a Vacuum Line, on a Hull Casing. 5 Iron Sheets under a Vacuum Line make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
-  an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
-  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
-  round it, 8 Driftsilver Ingots, a Vacuum Line and a Hull Casing.
+  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. Most machines also need a part of
+  their own (see Machine parts). A Vacuum Line, 5 Iron Sheets and a Vacuum Gauge make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum
+  Lines make 2 Canister Racks. The Foot Valve is
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Matter Cells
+  round it, 8 Driftsilver Sheets, a Vacuum Line and a Hull Casing.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
@@ -453,7 +452,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
     than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
-  - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
+  - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with an Iron Sheet between 2 Iron Shutters over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
   Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
   - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
@@ -482,6 +481,30 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   `looks` has the cracks, the frost, the running and the creative look as layers over the sheet. All other blocks and items have an `.aseprite` next
   to their PNG too, but for Unstable Matter, which is painted in `UnstableMatter.aseprite`. `python3 -B tools/export_sheets.py [name ...]` writes the PNGs from them.
 
+## Machine parts
+
+Items that only go into our machines, as an Electron Tube goes into Create's (`MachineParts`). Each is something one can see on the
+machine it goes into, and one of Create's machines makes it.
+
+| Part              | Made by                                                                                                                           | Goes into                                     |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| Bellows           | Sequenced assembly on Leather, 2 rounds: a Deployer adds an iron nugget, a Deployer adds Leather, a Press                         | Void Lung, Canister Pump                      |
+| Sealed Piston     | A Deployer puts Leather on an Iron Sheet                                                                                          | Atmospheric Engine                            |
+| Copper Coil       | A Mechanical Saw cuts a Copper Sheet                                                                                              | Condenser                                     |
+| Vacuum Gauge      | A Deployer puts Pelagite Dust on a compass                                                                                        | Vacuum Regulator, Vacuum Canister             |
+| Iron Shutter      | A Mechanical Saw cuts an iron trapdoor into 2                                                                                     | Intake (2), Voidport (2)                      |
+| Driftsilver Sheet | A Press on a Driftsilver Ingot                                                                                                    | Foot Valve (8), Driftsilver Ring, Matter Cell |
+| Driftsilver Ring  | A Press over a heated Basin with 2 Driftsilver Sheets                                                                             | Void Dome (2)                                 |
+| Polished Hadalite | Sand Paper on a Hadalite Shard, by hand or in a Deployer                                                                          | Destabilizer, Matter Cell                     |
+| Matter Cell       | Sequenced assembly on a Driftsilver Sheet: a Deployer adds Polished Hadalite, a Spout fills in 250 mB of Unstable Matter, a Press | Voidport, Foot Valve (4), Cloning Chamber (2) |
+
+- Bellows and Matter Cells are half finished between two machines (Incomplete Bellows, Incomplete Matter Cell), with Create's
+  progress bar. Those two are not in the creative tab, as Create leaves its own out.
+- The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
+- Vacuum Lines, Vacuum Pumps, Vacuum Tanks, Canister Racks and Crystallization Chambers need no part.
+- The amounts are first guesses. Names, recipes, tags and the placeholder textures come from `tools/machine_parts.py`, the
+  machines' own recipes from the tools of the machines. The Cloning Chamber's is only in its JSON file.
+
 ## Void Dome
 
 A waist-high casing of the pressure machines' iron and steel with a well in its top, and a gyroscope that sleeps on it and rises
@@ -493,7 +516,7 @@ void, and nothing dropped is lost.
   part as they grow, shrink or move past each other. The walls are worked out once for as long as the domes stay the same
   (`BubbleSkin`).
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
-- It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
+- It is made of a Hull Casing, 2 Driftsilver Rings, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
 - Its model, texture, recipe and texts come from `tools/void_dome.py`.
 

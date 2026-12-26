@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "DPD",
-    "DGD",
+    " P ",
+    "RGR",
     "SIS"
   ],
   "key": {
     "I": "create_elsewhere:hull_casing",
     "S": "create:shaft",
-    "D": "create_elsewhere:driftsilver_ingot",
+    "R": "create_elsewhere:driftsilver_ring",
     "P": "minecraft:ender_pearl",
     "G": "create_elsewhere:plumbglobe"
   },

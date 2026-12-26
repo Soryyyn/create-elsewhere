@@ -3,16 +3,22 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.compat.jei.ElsewhereJeiPlugin;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import io.github.soryyyn.elsewhere.registry.MachineParts;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 
 /**
- * The JEI pages: cloning has one for every mob with a spawn egg but the bosses. A screenshot of it. Needs JEI: run
+ * The JEI pages: cloning has one for every mob with a spawn egg but the bosses, and every machine part has one that shows how it
+ * is made. A screenshot of each. Needs JEI: run
  * with {@code -Pwith_jei} (skipped without it).
  */
 public class JeiClientGameTest implements FabricClientGameTest {
@@ -50,6 +56,22 @@ public class JeiClientGameTest implements FabricClientGameTest {
             check(failures, mixing == 1, "one mixing recipe takes Stabilized Matter: " + mixing);
             context.waitTicks(20);
             context.takeScreenshot("jei_stabilized_matter");
+            Map<Item, String> made = new LinkedHashMap<>();
+            for (Item part : List.of(MachineParts.BELLOWS, MachineParts.MATTER_CELL))
+                made.put(part, "create:sequenced_assembly");
+            for (Item part : List.of(MachineParts.SEALED_PISTON, MachineParts.VACUUM_GAUGE))
+                made.put(part, "create:deploying");
+            for (Item part : List.of(MachineParts.COPPER_COIL, MachineParts.IRON_SHUTTER))
+                made.put(part, "create:sawing");
+            made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
+            made.put(MachineParts.DRIFTSILVER_RING, "create:packing");
+            made.put(MachineParts.POLISHED_HADALITE, "create:sandpaper_polishing");
+            made.forEach((part, kind) -> {
+                List<String> kinds = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part));
+                check(failures, kinds.contains(kind), "JEI shows how " + part + " is made, by " + kind + ": " + kinds);
+                context.waitTicks(20);
+                context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
+            });
         }
         if (!failures.isEmpty())
             throw new AssertionError("JEI test failed: " + failures);

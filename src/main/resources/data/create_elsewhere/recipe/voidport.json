@@ -3,15 +3,15 @@
   "category": "misc",
   "pattern": [
     " V ",
-    "STS",
-    "HMH"
+    "FTF",
+    "SMS"
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
     "S": "create:iron_sheet",
     "T": "create:andesite_tunnel",
-    "H": "create_elsewhere:hadalite_shard",
-    "M": "create_elsewhere:stabilized_matter"
+    "F": "create_elsewhere:iron_shutter",
+    "M": "create_elsewhere:matter_cell"
   },
   "result": {
     "id": "create_elsewhere:voidport",
