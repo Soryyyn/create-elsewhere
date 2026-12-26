@@ -51,18 +51,9 @@ public class JoinedDomesClientGameTest implements FabricClientGameTest {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamerule advance_time false", "gamerule spawn_mobs false", "elsewhere weather clear 100000", "gamemode spectator @a"))
                 server.runCommand(command);
-            context.runOnClient(mc -> {
-                if (!mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
             row(context, server);
             misty(context, server);
             lift(context, server);
-        } finally {
-            context.runOnClient(mc -> {
-                if (mc.gui.hud.isHidden())
-                    mc.gui.hud.toggle();
-            });
         }
         if (!failures.isEmpty())
             throw new AssertionError("Joined domes test failed: " + failures);

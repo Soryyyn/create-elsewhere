@@ -104,10 +104,6 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
-            context.runOnClient(mc -> {
-                mc.gui.hud.toggle();
-                mc.gui.hud.getChat().clearMessages(true);
-            });
             List<String> wanted = List.of(WANTED.split(","));
             films.forEach((name, film) -> {
                 if (WANTED.equals("all") || wanted.contains(name))
