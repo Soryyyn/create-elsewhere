@@ -120,6 +120,9 @@ LANG = {
     'subtitles.block.canister_pump.stroke': 'Canister Pump pumps',
     'subtitles.block.canister_pump.release': 'Canister Pump lets go',
     'subtitles.block.voidport.shut': 'Voidport slams shut',
+    'subtitles.block.voidport.strain': 'Voidport strains',
+    'subtitles.block.voidport.pull': 'Package comes apart',
+    'subtitles.block.voidport.build': 'Package comes together',
     'subtitles.block.voidport.thump': 'Voidport thumps',
     'subtitles.block.voidport.open': 'Voidport opens',
 }

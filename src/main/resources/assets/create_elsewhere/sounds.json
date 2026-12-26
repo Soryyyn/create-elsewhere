@@ -572,22 +572,47 @@
       "create_elsewhere:block/voidport/shut3"
     ]
   },
+  "block.voidport.strain": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.strain",
+    "sounds": [
+      "create_elsewhere:block/voidport/strain1",
+      "create_elsewhere:block/voidport/strain2",
+      "create_elsewhere:block/voidport/strain3",
+      "create_elsewhere:block/voidport/strain4"
+    ]
+  },
+  "block.voidport.pull": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.pull",
+    "sounds": [
+      "create_elsewhere:block/voidport/pull1",
+      "create_elsewhere:block/voidport/pull2",
+      "create_elsewhere:block/voidport/pull3"
+    ]
+  },
+  "block.voidport.build": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.build",
+    "sounds": [
+      "create_elsewhere:block/voidport/build1",
+      "create_elsewhere:block/voidport/build2",
+      "create_elsewhere:block/voidport/build3",
+      "create_elsewhere:block/voidport/build4"
+    ]
+  },
   "block.voidport.thump": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.thump",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.deplete",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/thump1",
+      "create_elsewhere:block/voidport/thump2",
+      "create_elsewhere:block/voidport/thump3",
+      "create_elsewhere:block/voidport/thump4"
     ]
   },
   "block.voidport.open": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.open",
     "sounds": [
-      {
-        "name": "minecraft:block.piston.extend",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/open1",
+      "create_elsewhere:block/voidport/open2",
+      "create_elsewhere:block/voidport/open3"
     ]
   },
   "block.vacuum_canister.fill": {
