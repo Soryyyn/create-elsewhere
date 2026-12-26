@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.dome.DomeBubbleRenderer;
+import io.github.soryyyn.elsewhere.client.depths.dome.BubbleSkin;
 import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.dome.Domes.Dome;
@@ -78,10 +78,8 @@ public class JoinedDomesClientGameTest implements FabricClientGameTest {
         for (List<Dome> domes : all) {
             // Act
             Walls walls = new Walls();
-            for (int i = 0; i < domes.size(); i++) {
-                Dome dome = domes.get(i);
-                new DomeBubbleRenderer.Shell(dome, domes.stream().filter(dome::meets).toList(), 0, null).draw(new PoseStack().last(), walls);
-            }
+            for (Dome dome : domes)
+                BubbleSkin.of(dome, domes).draw(new PoseStack().last(), walls, dome.middle(), 0, null, box -> true);
             long inside = walls.found.stream().filter(wall -> holds(domes, wall.at.add(wall.out.scale(0.05)))
                 && holds(domes, wall.at.subtract(wall.out.scale(0.05)))).count();
 

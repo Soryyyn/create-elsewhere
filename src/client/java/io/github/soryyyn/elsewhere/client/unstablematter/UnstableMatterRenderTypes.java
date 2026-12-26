@@ -43,7 +43,7 @@ public final class UnstableMatterRenderTypes {
         }
         return RenderType.create("create_elsewhere_" + name, RenderSetup.builder(RenderPipelines.register(plain.build()))
             .setOitPipelines(RenderPipelines.register(OitPipelineSet.builder(CreateElsewhere.ID + "/" + name, sorted).build()))
-            .sortOnUpload().createRenderSetup());
+            .createRenderSetup());
     }
 
     /** Registers the shaders: called once, before they load. */
