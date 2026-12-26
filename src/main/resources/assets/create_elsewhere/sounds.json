@@ -567,36 +567,37 @@
   "block.voidport.shut": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.shut",
     "sounds": [
-      {
-        "name": "minecraft:block.anvil.land",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/shut"
     ]
   },
-  "block.voidport.hiss": {
+  "block.voidport.strain": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.strain",
     "sounds": [
-      {
-        "name": "minecraft:block.fire.extinguish",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/strain"
+    ]
+  },
+  "block.voidport.pull": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.pull",
+    "sounds": [
+      "create_elsewhere:block/voidport/pull"
+    ]
+  },
+  "block.voidport.build": {
+    "subtitle": "create_elsewhere.subtitles.block.voidport.build",
+    "sounds": [
+      "create_elsewhere:block/voidport/build"
     ]
   },
   "block.voidport.thump": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.thump",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.deplete",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/thump"
     ]
   },
   "block.voidport.open": {
     "subtitle": "create_elsewhere.subtitles.block.voidport.open",
     "sounds": [
-      {
-        "name": "minecraft:block.piston.extend",
-        "type": "event"
-      }
+      "create_elsewhere:block/voidport/open"
     ]
   },
   "block.vacuum_canister.fill": {

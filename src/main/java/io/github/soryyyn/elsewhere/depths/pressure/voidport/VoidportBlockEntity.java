@@ -1,6 +1,5 @@
 package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
-import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -310,12 +309,15 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         if (act == Act.SENDS && tick == act.sucked)
             handOver();
         if (tick == act.shut) {
-            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.25F, 0.55F);
-            sound(ElsewhereSounds.VOIDPORT_HISS, 0.4F, 0.6F);
-        } else if (tick == act.knock1 || tick == act.knock2)
-            sound(ElsewhereSounds.CONTRAPTION_CREAK, 0.35F, tick == act.knock1 ? 0.8F : 0.65F);
-        else if (tick == act.sucked)
-            sound(ElsewhereSounds.VOIDPORT_THUMP, 0.45F, act == Act.SENDS ? 1.15F : 0.9F);
+            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.35F);
+            // these are cut to PULLS: the big creak falls on the first knock, the pull and the build end at sucked
+            sound(ElsewhereSounds.VOIDPORT_STRAIN, 0.2F);
+            if (act == Act.SENDS)
+                sound(ElsewhereSounds.VOIDPORT_PULL, 0.4F);
+            else
+                sound(ElsewhereSounds.VOIDPORT_BUILD, 0.6F);
+        } else if (tick == act.sucked)
+            sound(ElsewhereSounds.VOIDPORT_THUMP, act == Act.SENDS ? 0.45F : 0.27F);
         else if (tick == act.opens)
             opens();
         if (tick >= act.ends)
@@ -352,12 +354,11 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     private void opens() {
-        AllSoundEvents.STEAM.play(level, null, worldPosition, 0.7F, 0.55F);
-        sound(ElsewhereSounds.VOIDPORT_OPEN, 0.3F, 0.6F);
+        sound(ElsewhereSounds.VOIDPORT_OPEN, 0.4F);
     }
 
-    private void sound(SoundEvent sound, float volume, float pitch) {
-        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
+    private void sound(SoundEvent sound, float volume) {
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, 0.97F + level.getRandom().nextFloat() * 0.06F);
     }
 
     /** Whether something on the belt has to stop: in front of the doors, or else in the middle between them. */

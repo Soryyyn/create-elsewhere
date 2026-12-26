@@ -4,12 +4,25 @@
 
 Big moments (a comet's strike, a gust, a mob freezing) get sounds made with ElevenLabs, not vanilla sounds played
 lower. The user makes the takes in ElevenLabs' web app, four at a time, from prompts we write together. Every event gets
-three or four variants from those takes, so it never sounds the same twice. The one exception is a loop that
-plays without a break, such as the wind. Small things can keep vanilla sounds.
+three or four variants from those takes, so it never sounds the same twice. The exceptions are a loop that
+plays without a break, such as the wind, and the Voidport, where the user wanted only the best take for each moment
+(the game varies its pitch by 3%). Small things can keep vanilla sounds.
 
 ElevenLabs is on the free plan: its sounds may not be used commercially, and what is published has to name
 "elevenlabs.io" or "11.ai" in its title. The credit is in the mod's description (`fabric.mod.json`) and the README. Put it in
 every release's title and notes too.
+
+## Writing a prompt
+
+- One prompt is one sound. ElevenLabs advises making the parts of a longer event one by one and combining them, so ask
+  for a whoosh and a boom, not for an implosion with both. The game plays them together.
+- Use a take nearly as it is. The Voidport's first versions had takes laid over themselves and pitches changed by up to
+  20%, and the user found them weird.
+- Name a thing people have recorded: a submarine hull, an airlock, magnets. Do not explain what our machine does.
+- Say what is heard, not what is not.
+- Ask for 2 to 4 seconds, even if the game needs half a second, and cut it. The first take we asked to be 0.7 seconds
+  long was nearly silent for 0.3 of them.
+- Prompt influence at its default of 30%, and the model SFX v3 where it can be picked.
 
 ## Making a take into a sound
 

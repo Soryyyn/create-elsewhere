@@ -50,9 +50,14 @@ public final class ElsewhereSounds {
     public static final SoundEvent INTAKE_CLICK = register("block.intake.click");
     public static final SoundEvent INTAKE_SLAM = register("block.intake.slam");
     public static final SoundEvent INTAKE_SWALLOW = register("block.intake.swallow");
-    /** A Voidport: its doors as they shut, the hiss with that, what is between them as it goes or comes, and the doors as they open. */
+    /**
+     * A Voidport: its doors as they shut and as they give way, a package pulled apart and one built again,
+     * the thump as it is gone or there, and the doors as they open.
+     */
     public static final SoundEvent VOIDPORT_SHUT = register("block.voidport.shut");
-    public static final SoundEvent VOIDPORT_HISS = register("block.voidport.hiss");
+    public static final SoundEvent VOIDPORT_STRAIN = register("block.voidport.strain");
+    public static final SoundEvent VOIDPORT_PULL = register("block.voidport.pull");
+    public static final SoundEvent VOIDPORT_BUILD = register("block.voidport.build");
     public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
     public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
     /** A Vacuum Canister filled and emptied by hand, or run empty in a Canister Rack, and a Canister Pump that grips one, its strokes, and as it lets go. */
