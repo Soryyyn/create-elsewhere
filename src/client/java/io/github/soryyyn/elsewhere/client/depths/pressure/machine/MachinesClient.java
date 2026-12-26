@@ -4,8 +4,10 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.dome.DomeBubbleRenderer;
 import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeGoggles;
 import io.github.soryyyn.elsewhere.client.depths.dome.VoidDomeRenderer;
+import io.github.soryyyn.elsewhere.client.gui.MachinePictureRenderer;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 
 /** The client side of the Condenser, the Crystallization Chamber, the Decompressor and the Void Dome. */
 public final class MachinesClient {
@@ -24,5 +26,6 @@ public final class MachinesClient {
         VoidDomeRenderer.init();
         BlockEntityRendererRegistry.register(PressureMachines.VOID_DOME_ENTITY, context -> new VoidDomeRenderer());
         DomeBubbleRenderer.register();
+        PictureInPictureRendererRegistry.register(context -> new MachinePictureRenderer());
     }
 }

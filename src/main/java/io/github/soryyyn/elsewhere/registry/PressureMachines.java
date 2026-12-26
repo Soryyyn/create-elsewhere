@@ -17,12 +17,17 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.DecompressorBlockItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -43,7 +48,7 @@ public final class PressureMachines {
     public static final CrystallizationChamberBlock CRYSTALLIZATION_CHAMBER = block("crystallization_chamber", CrystallizationChamberBlock::new,
         iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false)
             .isRedstoneConductor((state, level, pos) -> false));
-    public static final DecompressorBlock DECOMPRESSOR = block("decompressor", DecompressorBlock::new, iron().noOcclusion());
+    public static final DecompressorBlock DECOMPRESSOR = block("decompressor", DecompressorBlock::new, iron().noOcclusion(), DecompressorBlockItem::new);
     public static final IntakeBlock INTAKE = block("intake", IntakeBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
     public static final VoidportBlock VOIDPORT = block("voidport", VoidportBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
@@ -76,8 +81,13 @@ public final class PressureMachines {
     }
 
     private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties) {
+        return block(name, factory, properties, BlockItem::new);
+    }
+
+    private static <T extends Block> T block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties,
+        BiFunction<Block, Item.Properties, BlockItem> item) {
         T block = ElsewhereBlocks.register(name, factory, properties);
-        ITEMS.add(ElsewhereItems.registerBlock(name, block));
+        ITEMS.add(ElsewhereItems.registerBlock(name, block, UnaryOperator.identity(), item));
         return block;
     }
 

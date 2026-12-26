@@ -37,7 +37,11 @@ public class DecompressorHood extends AnimationBehaviour<DecompressorBlockEntity
 
     /** Pixels it shakes now. */
     float shake() {
-        return down >= 1 && blockEntity.working() ? SHAKES + MORE * blockEntity.progress() : 0;
+        return down >= 1 && blockEntity.working() ? shake(blockEntity.progress()) : 0;
+    }
+
+    static float shake(float progress) {
+        return SHAKES + MORE * progress;
     }
 
     /** The frost on it: a level every 3 VU, the thickest only once it pulls hard enough for a stroke. */

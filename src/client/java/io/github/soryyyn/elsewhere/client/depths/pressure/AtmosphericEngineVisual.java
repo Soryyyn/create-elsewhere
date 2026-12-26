@@ -37,6 +37,8 @@ public class AtmosphericEngineVisual extends AbstractBlockEntityVisual<Atmospher
 
     @Override
     public void beginFrame(DynamicVisual.Context context) {
+        if (blockEntity.strength() > 0)
+            AtmosphericEngineRig.STREAKS.shows();
         animate();
     }
 

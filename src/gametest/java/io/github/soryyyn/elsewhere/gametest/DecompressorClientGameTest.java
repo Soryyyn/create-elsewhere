@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
@@ -17,6 +18,7 @@ import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -32,12 +34,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
@@ -45,7 +53,7 @@ import org.slf4j.Logger;
  * Matter, a stroke and a lung's 1 VU each; a pump half as fast keeps it at work in long stretches; at 9 VU it
  * does not start, it waits with its hood down when its pressure drops and goes on when topped up; it leaves a full Basin
  * and what has no recipe alone, and lets go when its Basin is taken away; saved in the middle of a stroke, it goes on
- * there; mined, it keeps its pressure. Frost grows on its hood as it fills, the thickest only at a full 10 VU.
+ * there; mined, it keeps its pressure; placed on a Basin, it leaves the gap for its hood. Frost grows on its hood as it fills, the thickest only at a full 10 VU.
  */
 public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -54,6 +62,7 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
     private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
+    private static final BlockPos PLACED = BASE.south(20);
     private static final int STROKE = 100;
 
     private final List<String> failures = new ArrayList<>();
@@ -79,9 +88,46 @@ public class DecompressorClientGameTest implements FabricClientGameTest {
             saved(context, server);
             mined(server);
             frosts(context, server);
+            placed(server);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Decompressor test failed: " + failures);
+    }
+
+    /** Clicked on top of a Basin it leaves the gap for its hood, unless that place is taken. On anything else it goes where one clicks. */
+    private void placed(TestServerContext server) {
+        // Arrange
+        BlockPos free = PLACED, blocked = PLACED.east(3), stone = PLACED.east(6);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (BlockPos basin : List.of(free, blocked))
+                level.setBlockAndUpdate(basin, AllBlocks.BASIN.defaultBlockState());
+            level.setBlockAndUpdate(blocked.above(2), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        });
+
+        // Act
+        server.runOnServer(s -> List.of(free, blocked, stone).forEach(at -> click(s, at)));
+
+        // Assert
+        check(server.computeOnServer(s -> standsAt(s, free)).equals(List.of(2)), "on a Basin it goes two blocks above it: " + server.computeOnServer(s -> standsAt(s, free)));
+        check(server.computeOnServer(s -> standsAt(s, blocked)).isEmpty(), "not at all if that place is taken: " + server.computeOnServer(s -> standsAt(s, blocked)));
+        check(server.computeOnServer(s -> standsAt(s, stone)).equals(List.of(1)), "right on top of anything else: " + server.computeOnServer(s -> standsAt(s, stone)));
+    }
+
+    /** A player clicks the top of the block at {@code at} with a Decompressor in hand. */
+    private static void click(MinecraftServer server, BlockPos at) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.setGameMode(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PressureMachines.DECOMPRESSOR));
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setGameMode(GameType.SPECTATOR);
+    }
+
+    /** How far above {@code at} there are Decompressors. */
+    private static List<Integer> standsAt(MinecraftServer server, BlockPos at) {
+        return IntStream.rangeClosed(1, 3).filter(up -> server.overworld().getBlockState(at.above(up)).is(PressureMachines.DECOMPRESSOR)).boxed().toList();
     }
 
     /** A tank at 10 VU, a line, a pump turned at 128 RPM, a line and the Decompressor: west to east. */

@@ -42,6 +42,8 @@ public class AtmosphericEngineRenderer implements BlockEntityRenderer<Atmospheri
         state.pressed = AtmosphericEngineRig.pressed(engine);
         int tint = KineticBlockEntityRenderer.getTintColor(engine);
         state.parts.clear();
+        if (engine.strength() > 0)
+            AtmosphericEngineRig.STREAKS.shows();
         for (Part part : AtmosphericEngineRig.PARTS)
             if (!part.running() || engine.strength() > 0)
                 state.parts.add(new Drawn(part, CachedBuffers.partial(part.model(), block).cardinalLighting(lighting)
