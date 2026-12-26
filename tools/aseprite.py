@@ -87,14 +87,14 @@ def change(under, seen, frost):
     return under[3] == 255 and frosted(under, seen, frost) or seen
 
 
-def write(path, looks, pictures, frost=()):
+def write(path, looks=None, pictures=(), frost=()):
     """path: the PNG without its ending. looks: how many ticks each look <path>_<look>.png shows a frame, 0 when it has only one.
     pictures: (name, x, y, wide, high), which become slices."""
     def read(name):
         with open(name + '.png', 'rb') as f:
             w, h, rows = decode(f.read())
         return [rows[i:i + w] for i in range(0, h, w)]
-    sheet = read(path)[0]
+    sheet, looks = read(path)[0], looks or {}
     size, frost = len(sheet), [hexc(c)[:3] for c in frost]
     pages = {look: [{(x, y): change(sheet[y][x], pixel, frost) for y, row in enumerate(page) for x, pixel in enumerate(row) if pixel != sheet[y][x]}
                     for page in read(f'{path}_{look}')] for look in looks}

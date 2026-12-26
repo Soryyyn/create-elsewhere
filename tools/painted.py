@@ -60,11 +60,12 @@ def turned(element, quarter):
 
 
 class Pic:
-    """A picture of w x h pixels; everything that paints gives the picture back."""
+    """A picture of w x h pixels; everything that paints gives the picture back. root: the one it was cut from."""
 
     def __init__(self, w, h, ramp=None, base=None, round=True, seed=1):
         self.w, self.h, self.ramp = w, h, ramp
         self.base = MIDDLE.get(id(ramp)) if base is None else base
+        self.root = self
         self.rows = [[CLEAR] * w for _ in range(h)]
         if ramp:
             for y in range(h):
@@ -148,12 +149,12 @@ class Pic:
     def turned(self):
         """Laid on its side, for the top of something that lies."""
         out = Pic(self.h, self.w)
-        out.rows = [[self.rows[y][x] for y in range(self.h)] for x in range(self.w)]
+        out.rows, out.root = [[self.rows[y][x] for y in range(self.h)] for x in range(self.w)], self.root
         return out
 
     def mirrored(self):
         out = Pic(self.w, self.h)
-        out.rows = [row[::-1] for row in self.rows]
+        out.rows, out.root = [row[::-1] for row in self.rows], self.root
         return out
 
     def triangle(self, y, high=2, ramp=STEEL):
@@ -167,7 +168,7 @@ class Pic:
     def copy(self, x0=0, y0=0, w=None, h=None):
         out = Pic(w or self.w, h or self.h)
         out.rows = [row[x0:x0 + out.w] for row in self.rows[y0:y0 + out.h]]
-        out.ramp, out.base = self.ramp, self.base
+        out.ramp, out.base, out.root = self.ramp, self.base, self.root
         return out
 
     def paste(self, other, x0, y0):
@@ -219,7 +220,7 @@ class Model:
         rows = tuple(map(tuple, pic.rows))
         if rows not in self.pictures:
             self.pictures.append(rows)
-        return {'pic': self.pictures.index(rows), 'size': (min(w, pic.w), min(h, pic.h))}
+        return {'pic': self.pictures.index(rows), 'size': (min(w, pic.w), min(h, pic.h)), 'root': pic.root}
 
     def box(self, start, end, side=None, top=None, bottom=None, turn=0, axis='y', middle=(8, 8, 8), **sides):
         """A box; side is the picture of every side not named on its own."""

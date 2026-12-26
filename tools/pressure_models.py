@@ -47,16 +47,33 @@ SIDES = ('north', 'east', 'south', 'west')
 
 
 class Sheet:
-    """The texture sheet of a machine, and the models that wear it. On a whole one the first model is the block, the others move."""
+    """The texture sheet of a machine, and the models that wear it. Unless show() says otherwise, the first model is the block and the
+    others are parts that move. block: whether there is such a first one, or only parts. whole: its sides lie on it whole."""
 
-    def __init__(self, machine, whole=False):
-        self.machine, self.whole, self.pictures, self.models = machine, whole, [], {}
+    def __init__(self, machine, block=True, whole=True):
+        self.machine, self.block, self.whole, self.pictures, self.models, self.shown = machine, block, whole, [], {}, []
 
     def model(self, name):
         out = Model()
         out.pictures = self.pictures
         self.models[name] = out
         return out
+
+    def show(self, label, *models, on=(), only=sides.SIDES, again=False, row=False):
+        """What the sheet shows next, under that name: models that belong together, each a name or (name, how much higher it is). on:
+        models that these always lie on. only: just these sides, the others follow later. again and row: see sides.Part. What is
+        never named comes last, again."""
+        self.shown.append((label, [(model, 0) if isinstance(model, str) else model for model in models], on, only, again, row))
+
+    def parts(self):
+        shown = self.shown or [(name, [(name, 0)], (), sides.SIDES, False, False) for name in self.models]
+        named = {name for _, models, _, only, *_ in shown for name, _ in models if only == sides.SIDES}
+        shown = shown + [(name, [(name, 0)], (), sides.SIDES, True, False) for name in self.models if name not in named]
+
+        def lifted(name, by):
+            return [{**element, **{end: [element[end][0], element[end][1] + by, element[end][2]] for end in ('from', 'to')}} for element in self.models[name].elements]
+        return [sides.Part(label, [(lifted(name, by), [element for other in on for element in self.models[other].elements]) for name, by in models], only, again, row)
+                for label, models, on, only, again, row in shown]
 
     def write(self, **twins):
         """Every model, the sheet, and for each twin a sheet changed by twin(picture, frame) or, given a pair, so many
@@ -76,9 +93,8 @@ class Sheet:
             for name in names:
                 write(f'models/block/{self.machine}/{name}_{twin}.json', {
                     'parent': f'{ID}:block/{self.machine}/{name}', 'textures': {'all': f'{ID}:block/{self.machine}_{twin}'}})
-        path = os.path.join(ASSETS, 'textures', 'block', self.machine)
-        if self.whole and (forced(self.machine) or not os.path.exists(path + '.aseprite')):
-            aseprite.write(path, ticks, self.names, RIME if any(twin.startswith('frost') for twin in twins) else ())
+        if self.whole:
+            source(self.machine, self.names, ticks, RIME if any(twin.startswith('frost') for twin in twins) else ())
 
     def packed(self, looks):
         """The pages of each look, the sheet itself being None: every picture on its own, the tallest first."""
@@ -86,7 +102,8 @@ class Sheet:
         for model in self.models.values():
             for element in model.elements:
                 for face in element['faces'].values():
-                    face['at'] = spots[face['pic']]
+                    (x, y), (w, h) = spots[face['pic']], face['size']
+                    face['uv'], face['rotation'] = (x, y, x + w, y + h), face.get('turned', 0)
         pages = {None: [rows]}
         for twin, frames in looks.items():
             pages[twin] = []
@@ -101,11 +118,18 @@ class Sheet:
     def in_sides(self, looks, worn):
         """The same with the sides whole. Only the models that wear a look have it on its pages, the others look as ever there."""
         frames = [(None, self.pictures)] + [(twin, pictures) for twin, pages in looks.items() for pictures in pages]
-
-        def pixels(model, picture):
-            wears = [pictures[picture] if twin in worn[model] else self.pictures[picture] for twin, pictures in frames]
-            return [list(zip(*rows)) for rows in zip(*wears)]
-        rows, self.names = sides.lay_out(self.models, pixels)
+        for name, model in self.models.items():
+            own = set()
+            for element in model.elements:
+                for side, face in element['faces'].items():
+                    if id(face) in own:
+                        face = element['faces'][side] = dict(face)
+                    own.add(id(face))
+                    if 'seen' not in face:
+                        face['wears'] = [i for i, (twin, _) in enumerate(frames) if twin is None or twin in worn[name]]
+                        layers = [pictures[face['pic']] if i in face['wears'] else self.pictures[face['pic']] for i, (_, pictures) in enumerate(frames)]
+                        face['seen'] = [list(zip(*rows)) for rows in zip(*layers)]
+        rows, self.names = sides.lay_out(self.parts(), self.block)
         pages = {}
         for i, (twin, _) in enumerate(frames):
             pages.setdefault(twin, []).append([[pixel[i] if pixel else CLEAR for pixel in row] for row in rows])
@@ -116,10 +140,9 @@ class Sheet:
         for element in model.elements:
             faces = {}
             for side, face in element['faces'].items():
-                (x, y), (w, h) = face['at'], face['size']
-                faces[side] = {'uv': [round(v, 4) for v in (x * k, y * k, (x + w) * k, (y + h) * k)], 'texture': '#all'}
-                if face.get('turned'):
-                    faces[side]['rotation'] = face['turned']
+                faces[side] = {'uv': [round(v * k, 4) for v in face['uv']], 'texture': '#all'}
+                if face['rotation']:
+                    faces[side]['rotation'] = face['rotation']
                 low, high = element['from'], element['to']
                 flush = {'down': low[1] == 0, 'up': high[1] == 16, 'north': low[2] == 0, 'south': high[2] == 16, 'west': low[0] == 0, 'east': high[0] == 16}
                 if model.culled and flush[side] and 'rotation' not in element:
@@ -163,6 +186,13 @@ def save(name, rows, ticks=0, of=None):
     if ticks:
         write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': ticks, 'interpolate': True}})
     print('wrote', name, f'{len(rows[0])}x{len(rows)}')
+
+
+def source(sheet, names, looks=None, frost=()):
+    """The file the sheet is painted in. See aseprite.write."""
+    path = os.path.join(ASSETS, 'textures', 'block', sheet)
+    if forced(sheet) or not os.path.exists(path + '.aseprite'):
+        aseprite.write(path, looks, names, frost)
 
 
 def item(machine, *parts):
@@ -269,7 +299,7 @@ HANGS = {2: ([(2, 1, 3), (3, 1, 1), (6, 1, 2)], [(1, 1, 1), (4, 1, 3)]),
 def icicles():
     """What hangs from a line that lies north, and from a pump's barrel, both sides of its wheel. Two of each for a line,
     so that a long one does not repeat."""
-    sheet = Sheet('icicles')
+    sheet = Sheet('icicles', block=False)
 
     def pair(model, x, y, z, *pics):
         for at, pic in zip((x, 16 - x), pics):
@@ -287,6 +317,9 @@ def icicles():
             barrel = sheet.model(f'pump_{level}')
             pair(barrel, 3.1, 3, 2, short(HANGS[level][0], 0), short(HANGS[level][1], 4))
             pair(barrel, 3.1, 3, 10, short(HANGS[level][1], 0), short(HANGS[level][0], 4))
+    for name in sheet.models:
+        if not name.endswith('_b'):
+            sheet.show(name.removesuffix('_a'), name)
     sheet.write()
 
 
@@ -333,7 +366,7 @@ RIM, FOLDS = (16, 4), (14, 9)
 
 
 def gauges():
-    sheet = Sheet('pressure_gauge')
+    sheet = Sheet('pressure_gauge', block=False)
     for size, name in NEEDLES.items():
         pic, low, high = hand(size)
         sheet.model(name).box(low, high, north=pic)
@@ -348,6 +381,9 @@ def gauges():
             one.pictures = sheet.pictures
             one.box((low[0], low[1] + y - 8, front - 0.05), (high[0], high[1] + y - 8, front - 0.05), turn=stands, axis='z', middle=(8, y, front), north=pic)
             at_rest.elements.append(turned(one.elements[0], quarter))
+    sheet.show('dial', 'dial_12')
+    for name in NEEDLES.values():
+        sheet.show(name, name)
     sheet.write()
 
 
@@ -358,7 +394,7 @@ GAUGES = {'vacuum_tank': (8, 0, -120), 'creative_vacuum_tank': (8, 0, 120)}
 def lung():
     """Two plates and the bellows between them, which reach half a pixel into both and which the vacuum sucks in: its output on
     top, its one gauge below. The item lies, so that its gauge shows in the inventory."""
-    sheet = Sheet('void_lung', whole=True)
+    sheet = Sheet('void_lung')
     under = Pic(*RIM, IRON, 5, round=False).edge().hoop(0, STEEL)
     over = Pic(*RIM, IRON, 5, round=False).edge().hoop(2, STEEL)
     for pic, y in ((under, 2), (over, 0)):
@@ -438,7 +474,8 @@ def condenser():
                     return pic
                 pic.put(x, y, blend(HOT, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
         return pic
-    sheet.write(cooking=(glowing, 16, [], 6))
+    sheet.show('condenser', 'body', 'coil', on=('body', 'coil'))
+    sheet.write(cooking=(glowing, 16, ['coil'], 6))
     hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
     hot['textures']['all'] = f'{ID}:block/condenser_cooking'
     for element in hot['elements']:
@@ -468,6 +505,7 @@ def chamber():
                 iron.square(0, 0, 3, trim(16, 3), lid(16), lid(16))
             if head:
                 iron.square(0, 13, 16, trim(16, 3), lid(16), lid(16))
+    caps.show('chamber', 'single')
     caps.write()
     panes.write()
     parts = []
@@ -486,7 +524,7 @@ OPENING = ('5677887765 6322222236 720....027 72......28 82......28 82......28 72
 
 def cloning():
     """A full block: an iron plate below and one above with the opening for a pipe, four posts, and glass between them."""
-    frame, panes = Sheet('cloning_chamber'), Sheet('cloning_chamber_glass')
+    frame, panes = Sheet('cloning_chamber', whole=False), Sheet('cloning_chamber_glass', whole=False)
     top = lid(16, panel=0)
     for y, row in enumerate(OPENING.split()):
         for x, key in enumerate(row):
@@ -572,6 +610,11 @@ def tank():
             if shape == 'single' and layer == 'whole':
                 gauge(out, 8, *GAUGES['vacuum_tank'][:2])
             states[f'bottom={str(bottom).lower()},shape={shape},top={str(top).lower()}'] = (f'{shape}_{layer}', {})
+    sheet.show('tank', 'single_whole')
+    sheet.show('wall', 'north_middle', again=True)
+    sheet.show('wall at the foot', 'north_bottom', only=('north',), again=True)
+    for shape in ('north_west', 'north', 'north_east', 'west', 'middle', 'east', 'south_west', 'south', 'south_east'):
+        sheet.show(f'cap {shape}', f'{shape}_whole', again=True, row='west' in shape)
     sheet.write(creative=(creative(caps), 1, list(sheet.models)))
     variants('vacuum_tank', states)
     item('vacuum_tank', 'vacuum_tank/single_whole', 'pressure_gauge/rest_vacuum_tank')
@@ -659,7 +702,7 @@ def pump():
 def line():
     """A ribbed hose out to each open side, a steel joint where it bends or branches, and a flange where it meets a holder,
     which VacuumLineModel puts on."""
-    sheet = Sheet('vacuum_line')
+    sheet = Sheet('vacuum_line', block=False)
     hose = Pic(6, 8, IRON, 5, round=False)
     for y in range(8):
         for x in range(6):
@@ -672,6 +715,8 @@ def line():
     both = sheet.model('item')
     both.square(5, 3, 13, Pic(6, 10).paste(hose, 0, 0).paste(hose.copy(0, 0, 6, 2), 0, 8), None, None)
     both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
+    for label, name in (('hose', 'arm'), ('joint', 'joint'), ('flange', 'rim')):
+        sheet.show(label, name)
     sheet.write(**frosts(['arm', 'joint', 'rim'], edge, flange, mouth(6, 4)))
     folder = os.path.join(ASSETS, 'models/block/vacuum_line')
     for level in (0, *FROST):
@@ -705,7 +750,7 @@ def line():
 def cables():
     """A cable that winds round a line once a block. Its lower half is turned along with the upper one, so that they meet."""
     for name in CABLES:
-        sheet = Sheet(f'{name}_cable')
+        sheet = Sheet(f'{name}_cable', block=False)
         for half, bottom in (('upper', 8), ('lower', 0)):
             sides = {}
             for quarter, side in enumerate(('north', 'west', 'south', 'east')):
@@ -716,6 +761,7 @@ def cables():
                         if 0 <= y < 8:
                             sides[side].put(x, y, tuple(CABLES[name][shade]))
             sheet.model(half).box((4.5, bottom, 4.5), (11.5, bottom + 8, 11.5), **sides)
+        sheet.show('cable', 'upper', 'lower')
         sheet.write()
         for half in ('upper', 'lower'):
             path = f'models/block/{name}_cable/{half}.json'
@@ -803,9 +849,7 @@ def engine():
             for x in range(pic.w):
                 pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, 3)
     sheet.model('head').rounded(3, 2, 8, 15, skirt, side, crown)
-    trail, thin = Pic(10, 5), Pic(2, 5)
-    runs = sheet.model('streaks')
-    runs.rounded(0.94, 2, 4, 9, trail.put(0, 0, RIME[0], 1), thin.put(0, 0, RIME[1], 1))
+    sheet.model('streaks').rounded(0.94, 2, 4, 9, Pic(10, 5), Pic(2, 5))
 
     def rushing(pic, frame):
         """Frost streaks that rush down the cylinder to the holder."""
@@ -819,6 +863,9 @@ def engine():
                 if y < pic.h and noise(i, 1, 5) > 0.2:
                     out.put(i, y, RIME[shade], 255 - 45 * k)
         return out
+    sheet.show('engine', 'body')
+    sheet.show('head', 'head')
+    sheet.show('streaks', 'streaks', on=['body'])
     sheet.write(running=(rushing, 8, ['streaks']))
     side, end = {'uv': [6, 0, 10, 8], 'texture': '#side'}, {'uv': [6, 6, 10, 10], 'texture': '#end'}
     write('models/block/atmospheric_engine/shaft.json', {
@@ -830,7 +877,7 @@ def engine():
 
 def decompressor():
     """Create's press turned round: a hood that comes down on the Basin two blocks below and pulls."""
-    sheet = Sheet('decompressor', whole=True)
+    sheet = Sheet('decompressor')
     body = sheet.model('body')
     body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
     body.square(1, 4, 13, Pic(14, 9, IRON, 6).hoop(0).hoop(7), None, lid(14, bolts=False, panel=0))
@@ -907,7 +954,11 @@ def canister():
     rail, over = trim(10, 2, STEEL), Pic(10, 10, STEEL, 5, round=False).edge(STEEL, 2, -1)
     for full in range(FULL + 1):
         model = sheet.model(f'canister_{full}')
-        model.box((1, 0, 1), (15, 11.5, 15), side, top, base, north=whole(level(full)))
+        front = whole(level(full))
+        model.box((1, 0, 1), (15, 11.5, 15), None, top, base, east=side, south=side, west=side)
+        # In five, so that the sheet has the front once and only the strip that differs for each level
+        for left, up, right, down in ((0, 0, 6, 11.5), (8, 0, 14, 11.5), (6, 0, 8, 2), (6, 9, 8, 11.5), (6, 2, 8, 9)):
+            model.box((15 - right, 11.5 - down, 1), (15 - left, 11.5 - up, 1), None, north=front.copy(left, up, right - left, math.ceil(down - up)))
         model.square(5, 11.5, 13.5, neck, shoulder).square(6, 13.5, 15, stem, mouthpiece)
         for x in (3, 11):
             for z in (3, 11):
@@ -919,6 +970,7 @@ def canister():
         racked = sheet.model(f'racked_{full}')
         for element in model.elements:
             racked.elements.append({**element, **{end: [1.6 + 0.8 * element[end][0], 2 + 0.8 * element[end][1], 1.6 + 0.8 * element[end][2]] for end in ('from', 'to')}})
+    sheet.show('canister', 'canister_0')
     sheet.write()
     variants('vacuum_canister', {f'facing={side},fill={full}': (f'canister_{full}', {'y': 90 * i} if i else {})
                           for i, side in enumerate(SIDES) for full in range(FULL + 1)})
@@ -1031,6 +1083,9 @@ def canister_pump():
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, -1], 'scale': [0.28, 0.28, 0.28]},
         'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]},
         'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.3, 0.3, 0.3]}}
+    sheet.show('pump', 'lower', ('upper', 16))
+    sheet.show('hood', 'hood')
+    sheet.show('leather', 'leather')
     sheet.write()
     variants('canister_pump', {f'facing={side},half={half}': (half, {'y': 90 * i} if i else {}) for i, side in enumerate(SIDES) for half in ('lower', 'upper')})
     item('canister_pump', 'canister_pump/item')
@@ -1106,6 +1161,10 @@ def regulator():
         one.box((at[0], at[1] + DIAL_AT - 8, -0.06), (to[0], to[1] + DIAL_AT - 8, -0.06), turn=-120, axis='z', middle=(8, DIAL_AT, 0), north=pic)
         one.box((7, DIAL_AT + 4, -0.03), (9, DIAL_AT + 6, -0.03), turn=120, axis='z', middle=(8, DIAL_AT, 0), north=mark)
         rest.elements += [turned(element, quarter) for element in one.elements]
+    sheet.show('regulator', 'lying')
+    sheet.show('wheel', 'wheel')
+    sheet.show('mark', 'mark')
+    sheet.show('needle', 'rest', again=True)
     sheet.write(**frosts(['lying', 'rising', 'sinking'], mouth(8, 4, STEEL)))
     states = {}
     for level in (0, *FROST):
@@ -1255,6 +1314,8 @@ def intake():
     faces = [face for model in sheet.models.values() for element in model.elements for face in element['faces'].values()]
     icy, dry = ({face['pic'] for face in faces if any(face['of'] is pic for pic in (*outside.values(), grate)) is out} for out in (False, True))
     assert not icy & dry
+    sheet.show('intake', *still)
+    sheet.show('flaps', 'flap_upper_tall', 'flap_lower_tall')
     sheet.write(**frosts(still + moving, levels=DUSTED, clean=[as_pic(sheet.pictures[i]) for i in dry]))
 
     parts = []

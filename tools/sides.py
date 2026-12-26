@@ -15,16 +15,48 @@ SEEN = {'up': lambda a, b: (a[0], a[2], b[0], b[2], b[1]),
 the block, and how near it is. These are also the game's own UVs for a face that has none."""
 HAIR = 0.05
 """Gaps and steps thinner than this only keep faces from flickering. Nobody sees through them."""
+STRETCHED = 0.25
+"""A picture so much smaller than its face is stretched over it."""
+
+
+class Part:
+    """What the sheet shows as one thing: the block itself or a part that moves. models: the elements of each model it is made of,
+    with those of others that it always lies on. only: the sides it shows here. again: a variant of what comes before it, whose faces lie where the same ones
+    already do. row: it starts a row of its own."""
+
+    def __init__(self, label, models, only=SIDES, again=False, row=False):
+        self.label, self.models, self.only, self.again, self.row = label, models, only, again, row
 
 
 class Face:
-    def __init__(self, own, element, side, pixels, solid):
-        self.own, self.side, self.solid = own, side, solid
+    def __init__(self, own, element, side, solid, boxes):
+        self.own, self.side, self.solid, self.boxes = own, side, solid, boxes
         self.box = element['from'], element['to']
         self.left, self.top, self.right, self.bottom, self.near = SEEN[side](*self.box)
-        across, down = own['size']
-        self.pixels = [row[:math.ceil(across - HAIR)] for row in pixels[:math.ceil(down - HAIR)]]
-        self.wide, self.high = (self.right - self.left) / across, (self.bottom - self.top) / down
+        self.across, self.down = own['size']
+        rows = [row[:math.ceil(self.across - HAIR)] for row in own['seen'][:math.ceil(self.down - HAIR)]]
+        self.x, self.y = 0, 0
+        for _ in range(own.get('turned', 0) // 90):
+            self.x, self.y = len(rows) - self.y - self.down, self.x
+            self.across, self.down, rows = self.down, self.across, clockwise(rows)
+        wide, high = self.right - self.left, self.bottom - self.top
+        if wide - self.across > STRETCHED:
+            count = math.ceil(wide - STRETCHED)
+            rows = [[row[int(self.x + (x + 0.5) * self.across / wide)] for x in range(count)] for row in rows]
+            self.x, self.across = 0, min(wide, count)
+        if high - self.down > STRETCHED:
+            count = math.ceil(high - STRETCHED)
+            rows = [rows[int(self.y + (y + 0.5) * self.down / high)] for y in range(count)]
+            self.y, self.down = 0, min(high, count)
+        self.pixels = rows
+        """As one sees them. The face itself starts at x, y on them and is across x down big."""
+        self.wide, self.high = wide / self.across, high / self.down
+        self.left_edge, self.top_edge = self.left - self.x * self.wide, self.top - self.y * self.high
+
+    def inward(self):
+        """Whether it looks at the middle of the block."""
+        out = self.near - SEEN[self.side]((8, 8, 8), (8, 8, 8))[4]
+        return out < 0 or out == 0 and self.side in SIDES[3:]
 
     def shows(self, boxes, touching):
         """For each of its pixels whether some of it is in the open: not under a box in front of it or, when touching, under one
@@ -34,8 +66,38 @@ class Face:
             left, top, right, bottom, near = SEEN[self.side](*box)
             if near > self.near + HAIR and (not touching or -SEEN[OPPOSITE[self.side]](*box)[4] < self.near + HAIR):
                 over.append((left, top, right, bottom))
-        return [[bare((self.left + x * self.wide, self.top + y * self.high, min(self.right, self.left + (x + 1) * self.wide),
-                       min(self.bottom, self.top + (y + 1) * self.high)), over) for x in range(len(row))] for y, row in enumerate(self.pixels)]
+        x0, y0 = self.left_edge, self.top_edge
+        return [[bare((max(self.left, x0 + x * self.wide), max(self.top, y0 + y * self.high), min(self.right, x0 + (x + 1) * self.wide),
+                       min(self.bottom, y0 + (y + 1) * self.high)), over) for x in range(len(row))] for y, row in enumerate(self.pixels)]
+
+    def place(self, spot):
+        """Gives the model's face its UVs. spot(x, y): where on the sheet a place on its pixels is."""
+        x0, y0, x1, y1 = self.x, self.y, self.x + self.across, self.y + self.down
+        ends = [spot(*corner) for corner in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        ways = [(quarter, ends[quarter] + ends[(quarter + 2) % 4]) for quarter in range(4)]
+        ways = [(quarter, uv) for quarter, uv in ways if ends[(quarter + 1) % 4] == (uv[2], uv[1])]
+        quarter, self.own['uv'] = next(((quarter, uv) for quarter, uv in ways if uv[0] < uv[2] and uv[1] < uv[3]), ways[0])
+        self.own['rotation'] = 90 * quarter
+
+
+def clockwise(rows):
+    return [list(row) for row in zip(*rows[::-1])]
+
+
+def ways(rows):
+    """The eight ways to lay a picture, turned and mirrored: its rows, and where on them a place on the picture goes."""
+    for mirrored in (False, True):
+        out, wide, high = [row[::-1] for row in rows] if mirrored else rows, len(rows[0]), len(rows)
+        spot = (lambda x, y, wide=wide: (wide - x, y)) if mirrored else (lambda x, y: (x, y))
+        for _ in range(4):
+            yield out, spot
+            spot = lambda x, y, before=spot, high=len(out): (high - before(x, y)[1], before(x, y)[0])
+            out = clockwise(out)
+
+
+def solid(element):
+    return 'rotation' not in element and all(b - a > HAIR for a, b in zip(element['from'], element['to'])) and all(
+        pixel[0][3] == 255 for face in element['faces'].values() for row in face['seen'] for pixel in row)
 
 
 def bare(spot, over):
@@ -47,16 +109,17 @@ def bare(spot, over):
     return any(not any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for box in over) for x, y in middles)
 
 
-def view(faces, boxes):
-    """One look at a side: the picture of what shows there, as {(x, y): pixel}, where on it each face is, and the faces that
-    did not fit in because something hides them. A face that starts at half a pixel gets a whole one, and all below it moves down."""
+def view(faces):
+    """One look at a side: the picture of what shows there, as {(x, y): pixel}, where on it each face is, and the faces that did
+    not fit in. Those are hidden by something, or lose to another that shows on the same pixel: the one behind, unless the one in
+    front is only a line. A face that starts at half a pixel gets a whole one, and all below it moves down."""
     seen = [face for face in faces if any(map(any, face.shows([other.box for other in faces if other.solid], False)))]
-    opened = {id(face): face.shows(boxes, True) for face in seen}
+    opened = {id(face): face.shows(face.boxes, True) for face in seen}
     seen.sort(key=lambda face: -face.near)
     moved = set(), set()
 
     def start(face):
-        return tuple(math.floor(at + 0.5) + sum(at > other - HAIR for other in later) for at, later in zip((face.left, face.top), moved))
+        return tuple(math.floor(at + 0.5) + sum(at > other - HAIR for other in later) for at, later in zip((face.left_edge, face.top_edge), moved))
 
     def placed():
         """The picture, or the two faces that both want a pixel."""
@@ -84,7 +147,8 @@ def view(faces, boxes):
                 moved[way].add(getattr(after, first))
                 break
         else:
-            seen.remove(clash[1])
+            thin = [min(face.across, face.down) <= 1 for face in clash]
+            seen.remove(clash[0] if thin == [True, False] else clash[1])
 
 
 def named(sides):
@@ -97,48 +161,90 @@ def named(sides):
 class Picture:
     """kind: 0 for a side of the block, 1 for what is behind one, 2 for a part that moves."""
 
-    def __init__(self, kind, part, depth, rows):
-        self.kind, self.part, self.depth, self.rows, self.names, self.faces = kind, part, depth, rows, {}, []
+    def __init__(self, kind, part, depth, rows, row):
+        self.kind, self.part, self.depth, self.rows, self.row, self.names, self.faces = kind, part, depth, rows, row, {}, []
         self.w, self.h = len(rows[0]), len(rows)
 
 
-def pictures(models, pixels):
-    """Every picture of a sheet, in the order they lie on it."""
-    out, placed = {}, set()
+class Laying:
+    """The pictures of a sheet as they come together."""
 
-    def add(depth, name, side, picture, corner, size, faces):
+    def __init__(self, block):
+        self.block, self.pictures, self.lying, self.same, self.done = block, {}, [], [], set()
+
+    def add(self, index, part, depth, name, side, picture, corner, size, faces):
         rows = tuple(tuple(picture.get((corner[0] + x, corner[1] + y)) for x in range(size[0])) for y in range(size[1]))
-        one = out.setdefault(rows, Picture(2 if i else min(depth, 1), i, depth, rows))
+        kind = 0 if self.block and index == 0 and depth == 0 else 1 if self.block and index == 0 else 2
+        one = self.pictures.setdefault(rows, Picture(kind, index, depth, rows, part.row))
         one.names.setdefault(name, []).append(side)
-        one.faces += [(face, x - corner[0], y - corner[1]) for face, (x, y) in faces]
+        for face, (x, y) in faces:
+            one.faces.append((face, x - corner[0], y - corner[1]))
+            self.lying.append((face, one, x - corner[0], y - corner[1]))
 
-    for i, (name, model) in enumerate(models.items()):
-        flat, turned = [], []
-        for element in model.elements:
-            thick = all(b - a > HAIR for a, b in zip(element['from'], element['to']))
-            looks = {side: pixels(name, face['pic']) for side, face in element['faces'].items()}
-            solid = thick and 'rotation' not in element and all(pixel[0][3] == 255 for rows in looks.values() for row in rows for pixel in row)
-            for side, face in element['faces'].items():
-                (turned if 'rotation' in element else flat).append((Face(face, element, side, looks[side], solid), element.get('name', name)))
-        boxes = [face.box for face, _ in flat if face.solid]
+    def lies_already(self, face, like=None):
+        """Whether the picture of a face is on the sheet: that of a whole other face or cut from the same drawing, maybe turned or
+        mirrored, with nothing over the pixels that show. If so, the face lies there too. like: only that face's will do."""
+        shown = [(x, y) for y, row in enumerate(face.shows(face.boxes, True)) for x, shows in enumerate(row) if shows]
+        for other, one, left, top in self.lying:
+            cut = face.own.get('root') is not None and face.own.get('root') is other.own.get('root')
+            if like and other is not like:
+                continue
+            for rows, spot in ways(face.pixels):
+                spare = len(other.pixels[0]) - len(rows[0]), len(other.pixels) - len(rows)
+                if min(spare) < 0 or max(spare) and not cut:
+                    continue
+                for dy in range(spare[1] + 1):
+                    for dx in range(spare[0] + 1):
+                        def alike(pixel, there):
+                            return there is not None and all(pixel[i] == there[i] for i in face.own['wears'])
+                        if not all(alike(pixel, there) for row, line in zip(rows, other.pixels[dy:]) for pixel, there in zip(row, line[dx:])):
+                            continue
+                        middles = [(x, y, spot(x + 0.5, y + 0.5)) for x, y in shown]
+                        if all(alike(face.pixels[y][x], one.rows[top + dy + int(b)][left + dx + int(a)]) for x, y, (a, b) in middles):
+                            self.same.append((face, one, lambda x, y, spot=spot, by=(left + dx, top + dy): (spot(x, y)[0] + by[0], spot(x, y)[1] + by[1])))
+                            return True
+        return False
+
+    def lay(self, index, part):
+        flat, turned, backs = [], [], []
+        name = '' if self.block and index == 0 else part.label
+        for elements, ground in part.models:
+            boxes = [(element['from'], element['to']) for element in elements + ground if solid(element)]
+            for element in elements:
+                faces = {side: Face(face, element, side, solid(element), boxes) for side, face in element['faces'].items()
+                         if side in part.only and id(face) not in self.done}
+                thin = any(b - a <= HAIR for a, b in zip(element['from'], element['to']))
+                for side, face in faces.items():
+                    if 'rotation' in element:
+                        turned.append((face, element.get('name', name)))
+                    elif thin and OPPOSITE[side] in faces and face.inward():
+                        backs.append((face, faces[OPPOSITE[side]]))
+                    else:
+                        flat.append(face)
+        self.done.update(id(face.own) for face in flat + [face for face, _ in turned + backs])
+        if part.again:
+            flat = [face for face in flat if not self.lies_already(face)]
+        self.sides(index, part, name, flat)
+        self.sides(index, part, name, [face for face, front in backs if not self.lies_already(face, front) and not (part.again and self.lies_already(face))])
+        for face, label in turned:
+            if self.lies_already(face):
+                continue
+            picture = {(x, y): pixel for y, row in enumerate(face.pixels) for x, pixel in enumerate(row)}
+            self.add(index, part, 0, label, None, picture, (0, 0), (len(face.pixels[0]), len(face.pixels)), [(face, (0, 0))])
+
+    def sides(self, index, part, name, flat):
         for side in SIDES:
-            faces, depth = [face for face, _ in flat if face.side == side and id(face.own) not in placed], 0
+            faces, depth = [face for face in flat if face.side == side], 0
             while faces:
-                picture, spots, left = view(faces, boxes)
+                picture, spots, left = view(faces)
                 xs, ys = [x for x, _ in picture], [y for _, y in picture]
                 low, high = [min(xs), min(ys)], [max(xs) + 1, max(ys) + 1]
-                if i == 0 and depth == 0:
+                if self.block and index == 0 and depth == 0:
                     low, high = [min(at, 0) for at in low], [max(at, 16) for at in high]
-                label = ' '.join(([name] if i else []) + (['inside'] if depth else []))
-                add(depth, label, side, picture, low, (high[0] - low[0], high[1] - low[1]),
-                    [(face, spots[id(face)]) for face in faces if id(face) in spots])
+                label = ' '.join(filter(None, (name, 'inside' if depth else '')))
+                self.add(index, part, depth, label, side, picture, low, (high[0] - low[0], high[1] - low[1]),
+                         [(face, spots[id(face)]) for face in faces if id(face) in spots])
                 faces, depth = left, depth + 1
-        for face, label in turned:
-            if id(face.own) not in placed:
-                picture = {(x, y): pixel for y, row in enumerate(face.pixels) for x, pixel in enumerate(row)}
-                add(0, label, None, picture, (0, 0), (len(face.pixels[0]), len(face.pixels)), [(face, (0, 0))])
-        placed.update(id(face.own) for face, _ in flat + turned)
-    return sorted(out.values(), key=lambda one: (one.part, one.depth))
 
 
 def shelves(ones, size, together):
@@ -146,8 +252,8 @@ def shelves(ones, size, together):
     moving parts start a row each, and so does a moving part that would not fit on the row whole, when they stay together."""
     spots, x, y, tall, last = [], 0, 0, 0, None
     for one in ones:
-        starts = together and last and (one.kind, one.part) != (last.kind, last.part) and (
-            one.kind != last.kind or x + sum(free(other.w) for other in ones if other.part == one.part) > size)
+        starts = last and (one.kind, one.part) != (last.kind, last.part) and (one.row or together and (
+            one.kind != last.kind or x + sum(free(other.w) for other in ones if other.part == one.part) > size))
         if x and (starts or x + one.w > size):
             x, y, tall = 0, y + tall, 0
         if x + one.w > size or y + one.h > size:
@@ -162,17 +268,24 @@ def free(length):
     return length if length % 16 == 0 else (length // 8 + 1) * 8
 
 
-def lay_out(models, pixels):
-    """Gives each face of the models its place on the sheet ('at'). pixels(model, picture): the rows of a picture as that model
-    wears it, a pixel being its colour in every look. Returns the sheet's rows of such pixels, None where it is empty, and its
-    pictures as (name, x, y, wide, high)."""
-    ones = pictures(models, pixels)
+def lay_out(parts, block=True):
+    """Gives each face its 'uv' in pixels of the sheet and its 'rotation'. A face comes with its 'size', the rows of its picture ('seen'),
+    a pixel being its colour in every look, and which looks its model 'wears'. block: whether the first part is the block itself.
+    Returns the sheet's rows of such pixels, None where it is empty, and its pictures as (name, x, y, wide, high)."""
+    laying = Laying(block)
+    for index, part in enumerate(parts):
+        laying.lay(index, part)
+    ones = sorted(laying.pictures.values(), key=lambda one: (one.part, one.depth))
     size, spots = next((size, spots) for size in (16, 32, 64, 128) for together in (True, False) if (spots := shelves(ones, size, together)))
-    rows, names = [[None] * size for _ in range(size)], []
+    rows, names, at = [[None] * size for _ in range(size)], [], {}
     for one, (left, top) in zip(ones, spots):
+        at[id(one)] = left, top
         for y, row in enumerate(one.rows):
             rows[top + y][left:left + one.w] = row
         for face, x, y in one.faces:
-            face.own['at'] = left + x, top + y
+            face.place(lambda a, b: (left + x + a, top + y + b))
         names.append((', '.join(' '.join(filter(None, (name, named(sides)))) for name, sides in one.names.items()), left, top, one.w, one.h))
+    for face, one, spot in laying.same:
+        left, top = at[id(one)]
+        face.place(lambda a, b: (left + spot(a, b)[0], top + spot(a, b)[1]))
     return rows, names
