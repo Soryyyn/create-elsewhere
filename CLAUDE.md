@@ -17,8 +17,9 @@ through its pull request. For 26.3, Create and Fabric APIs, builds and game test
   (`-PtestTicks=20` for normal speed), so wait in ticks, never in real time. Every test starts with hotbar, hand and
   chat hidden; `Hud.shot` takes a picture that has them. Screenshots land in
   `build/run/clientGameTest/screenshots`. The full suite runs on GitHub Actions on every pull
-  request and push to `main` (`.github/workflows/tests.yml`, about 8 minutes: `runServerSmoke`, where a dedicated
-  server boots with the mod and stops, and the client game tests split over four machines); `/bump` waits for it.
+  request, not on `main` (`.github/workflows/tests.yml`, about 8 minutes: `runServerSmoke`, where a dedicated
+  server boots with the mod and stops, and the client game tests split over four machines); `/bump` runs it on `main`
+  before a release.
 - **Names are temporary.** Every item and block name can still change. A rename goes all the way: the registry id,
   classes, fields, packages, file names (textures, `.aseprite`, models, blockstates, recipes), lang keys, data
   components and tags, tests, tools and docs (the glossary too). Search the old name before you finish; none of it
