@@ -33,6 +33,7 @@
       "io.github.soryyyn.elsewhere.gametest.CableReachClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PressureMachinesClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DecompressorClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.DestabilizingClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.AdvancementsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndWeatherClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",

@@ -36,6 +36,7 @@
   "create_elsewhere.goggles.cloning_chamber.bubbling": "Copies are coming out",
   "create_elsewhere.goggles.cloning_chamber.powered": "Stopped by redstone",
   "create_elsewhere.recipe.cloning": "Cloning",
+  "create_elsewhere.recipe.destabilizing": "Bulk Destabilizing",
   "create_elsewhere.recipe.cloning.copies": "%s to %s copies at a time, %s mB each",
   "create_elsewhere.sampling.sampled": "%s sample %s / %s",
   "create_elsewhere.sampling.copy": "An unstable copy has nothing to sample",

@@ -1,0 +1,10 @@
+{
+  "type": "create_elsewhere:destabilizing",
+  "ingredient": "minecraft:snowball",
+  "results": [
+    {
+      "chance": 0.1,
+      "id": "minecraft:ender_pearl"
+    }
+  ]
+}
