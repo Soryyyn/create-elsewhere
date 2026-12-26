@@ -585,9 +585,10 @@ bash gradlew build                                   # jar in build/libs
 bash gradlew runClient                               # play, with JEI (-Pno_jei: without)
 bash gradlew runClientGameTest -PhiddenTests         # scripted test + screenshots (build/run/clientGameTest/screenshots)
 bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Cloning   # only the tests whose names contain these
-bash gradlew runClientGameTest -PhiddenTests -PtestTicks=20   # at the game's own speed instead of up to 100 ticks a second
+bash gradlew runClientGameTest -PhiddenTests -PtestTicks=20   # at the game's own speed instead of up to 1000 ticks a second
+bash gradlew runClientGameTest -PhiddenTests -PtestPart=2/4   # every fourth test class from the second on, like one of GitHub's machines
 bash gradlew runClientGameTest -PhiddenTests -PponderSchematics -PonlyTest=PonderSchematics   # rebuild the Ponder schematics
-bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Load -Pload=all -PtestTicks=1000   # what many machines cost, ours beside Create's
+bash gradlew runClientGameTest -PhiddenTests -PonlyTest=Load -Pload=all   # what many machines cost, ours beside Create's
                                                                     # (-Pload=dome,tank: some of them; -Pprofile=out.jfr: a profile too)
 python3 -I tools/block_preview.py out.png create_elsewhere:cloning_chamber create:mechanical_press   # draw blocks, no game
 python3 -I tools/block_preview.py out.mp4 'create:block/cogwheel/shaftless@spin:y'      # a part moving
