@@ -2,8 +2,9 @@
 is made of while it comes out. Run: python3 -B -I tools/voidport.py [--force]
 
 VoidportRenderer draws the tunnel from boxes of its own, so its look is one sheet (voidport.png) with its pictures at fixed places
-(PLACES, the same numbers as in the renderer). The item's model stands still and takes its pictures from the same sheet, so a
-repainted sheet changes both. A sheet that is there is kept (it may have been repainted) unless --force."""
+(PLACES, the same numbers as in the renderer): the sides whole with the corner pieces on them, then what is inside, then what
+moves. The item's model stands still and takes its pictures from the same sheet, so a repainted sheet changes both. A sheet that
+is there is kept (it may have been repainted) unless --force."""
 import os
 import sys
 
@@ -12,8 +13,8 @@ import pressure_models as pm  # noqa: E402
 from painted import HOLE, IRON, STEEL, Pic, noise  # noqa: E402
 
 VOID, STREAK = pm.VOID, pm.STREAK
-PLACES = {'side': (0, 0), 'end': (16, 0), 'top': (32, 0), 'under': (48, 0), 'inner': (0, 24), 'piece': (16, 24), 'piece_1': (24, 24), 'piece_2': (32, 24),
-          'piece_3': (40, 24), 'tile': (48, 24), 'door': (0, 44), 'lit_1': (16, 44), 'lit_2': (32, 44)}
+PLACES = {'top': (0, 0), 'side': (16, 0), 'end': (32, 0), 'under': (48, 0), 'inner': (0, 24), 'lit_1': (16, 24), 'lit_2': (32, 24), 'door': (0, 40),
+          'piece': (16, 40), 'piece_1': (24, 40), 'piece_2': (32, 40), 'piece_3': (40, 40)}
 ROOF, TALL, SOCKET, CORNER, SUNK = 6, 21, (5, 7), 4, 0.5
 """The roof is 6 pixels thick; the walls reach 5 pixels below the block, round the belt's edge. In each wall is a socket for a piece of
 Stabilized Matter, its upper left corner there on the picture. A corner piece is 4 pixels each way, and the plates between the
@@ -37,11 +38,13 @@ def matter(w, h, seed, streaks=2):
 
 def drawn(rows, wash=None):
     """A picture drawn pixel by pixel: a digit is that tone of STEEL, a letter from "a" that tone of IRON, from "A" that one of COLD.
-    "#" is a hole, "%" its upper edge. wash(x, y): how many tones lighter a plate ("d" or "D") is there."""
+    "#" is a hole, "%" its upper edge, "." nothing. wash(x, y): how many tones lighter a plate ("d" or "D") is there."""
     out = Pic(len(rows[0]), len(rows))
     for y, row in enumerate(rows):
         assert len(row) == out.w, (y, row)
         for x, mark in enumerate(row):
+            if mark == '.':
+                continue
             if mark in '#%':
                 out.put(x, y, HOLE if mark == '#' else 0x08080A)
                 continue
@@ -75,14 +78,20 @@ def pictures():
                   '5555' + '55555555' + '5555',
                   '5555' + '22222222' + '5555'])
     end = drawn(['5' * 16, '5555' + '33333332' + '5555', '5555' + 'aaaaaaaa' + '5555', '5555' + 'dddddddd' + '5555', '3aaadddddddddaaa', '3455555555555541']
-                + ['25' + '#' * 12 + '51'] * 15, sheen(2))
+                + ['25' + '.' * 12 + '51'] * 15, sheen(2))
     top = drawn(['5' * 16, '5555' + '33333332' + '5555', '5555' + 'aaaaaaaa' + '5555', '5555' + 'dddddddd' + '5555',
                  '53aa' + '66666665' + 'aa52'] + ['53ad' + '6' + '%' * 6 + '4' + 'ad52'] + ['53ad' + '6' + '%#####' + '4' + 'ad52'] * 5 + ['53ad' + '54444443' + 'ad52']
                 + ['5555' + 'aaaaaaaa' + '5555', '5555' + 'dddddddd' + '5555', '5555' + '55555555' + '5555', '5555' + '22222222' + '5555'], sheen(1))
     inner = drawn(['a' * 16] + ['c%#ebbdbbdbbe%#c'] * 14 + ['b%#cbbbbbbbbc%#b'])
-    return {'side': side, 'end': end, 'top': top, 'under': Pic(16, 16, IRON, 2, round=False, seed=9), 'inner': inner,
+    foot = Pic(16, 16, IRON, 2, round=False, seed=9)
+    under = Pic(16, 16).paste(foot.copy(0, 0, 16, 2), 0, 0).paste(foot.copy(0, 14, 16, 2), 0, 14)
+    for picture in (side, end, top, under):
+        for x in (0, 12):
+            for y in (0, picture.h - 4):
+                picture.paste(drawn(['6554', '5752', '5422', '4221']), x, y)
+    return {'side': side, 'end': end, 'top': top, 'under': under, 'inner': inner,
             'piece': lump(0), 'piece_1': lump(1), 'piece_2': lump(2), 'piece_3': lump(3),
-            'tile': drawn(['6554', '5752', '5422', '4221']), 'door': door(), 'lit_1': lit(inner, 0), 'lit_2': lit(inner, 2)}
+            'door': door(), 'lit_1': lit(inner, 0), 'lit_2': lit(inner, 2)}
 
 
 def lump(bright):
@@ -126,12 +135,13 @@ def door():
 
 
 def sheet(name, places):
-    """64 by 64 pixels, with each picture where it belongs."""
+    """64 by 64 pixels, with each picture where it belongs. places: (name, (x, y), picture)."""
     rows = [[(0, 0, 0, 0)] * 64 for _ in range(64)]
-    for (x0, y0), picture in places:
+    for _, (x0, y0), picture in places:
         for y, row in enumerate(picture.rows):
             rows[y0 + y][x0:x0 + len(row)] = row
     pm.save(name, rows)
+    pm.source(name, [(label, *at, picture.w, picture.h) for label, at, picture in places])
 
 
 def turning():
@@ -148,7 +158,7 @@ def turning():
                         picture.put(x, y, (0, 0, 0, 0))
                     elif step and f < 3 and y == front - 1 and noise(x, f, 91 + step) > 0.55:
                         picture.put(x, y, STREAK[(x + f) % 4])
-            places.append(((12 * step, 12 * f), picture))
+            places.append((f'{("across", "along", "behind", "above", "below")[f]} {step}', (12 * step, 12 * f), picture))
     sheet('voidport_matter', places)
 
 
@@ -177,9 +187,8 @@ def model():
             for high in (False, True):
                 deep = c if high else 1.97
                 x, y, z = 16 - c if east else 0, 16 - c if high else 16 - TALL, 16 - deep if south else 0
-                out.append(box((x, y, z), (x + c, y + c, z + deep), north=face('tile', 0, 0, c, c), south=face('tile', 0, 0, c, c), up=face('tile', 0, 0, c, deep),
-                               down=face('tile', 0, 0, c, deep), east=face('tile', 0 if south else c - deep, 0, deep, c),
-                               west=face('tile', c - deep if south else 0, 0, deep, c)))
+                out.append(box((x, y, z), (x + c, y + c, z + deep), north=face('side', 12 - x, 12 - y, c, c), south=face('side', x, 12 - y, c, c), up=face('top', x, 0, c, deep),
+                               down=face('under', x, 0, c, deep), east=face('end', 16 - deep - z, 12 - y, deep, c), west=face('end', z, 12 - y, deep, c)))
     x, y = SOCKET
     out.append(box((x, 10 - y, s - 0.03), (x + 6, 16 - y, far + 0.03), north=face('piece', 0, 0, 6, 6), south=face('piece', 0, 0, 6, 6)))
     pm.write('models/block/voidport/item.json', {
@@ -188,7 +197,7 @@ def model():
 
 
 if __name__ == '__main__':
-    sheet('voidport', [(PLACES[name], picture) for name, picture in pictures().items()])
+    sheet('voidport', [(name, PLACES[name], picture) for name, picture in pictures().items()])
     turning()
     model()
     pm.write('blockstates/voidport.json', {'variants': {'': {'model': f'{pm.ID}:block/voidport/block'}}})
