@@ -121,10 +121,24 @@ def write(path, looks=None, pictures=(), frost=()):
     see_through = any(pixel[3] < 255 for cels in pages.values() for one in cels for pixel in one.values())
     amount, colours = palette({pixel for row in sheet for pixel in row if pixel[3] == 255} | {(*c, 255) for c in frost if see_through})
     slices = [chunk(0x2022, struct.pack('<III', 1, 0, 0) + text(name) + struct.pack('<IiiII', 0, *at)) for name, *at in pictures]
-    frames[0] = [chunk(0x2007, struct.pack('<HHI8x', 1, 0, 0)), colours, *layers, *slices, *frames[0]]
-    milliseconds = max(looks.values(), default=0) * 50 or 100
+    frames[0] = [colours, *layers, *slices, *frames[0]]
+    save(path, size, size, frames, amount, max(looks.values(), default=0) * 50 or 100)
+
+
+def write_film(path, high, ticks):
+    """path: the PNG without its ending, whose frames of that height lie one below the other, each shown for some ticks."""
+    with open(path + '.png', 'rb') as f:
+        w, h, rows = decode(f.read())
+    amount, colours = palette({pixel for row in rows for pixel in row})
+    frames = [[cel(0, {(x, y): pixel for y, row in enumerate(rows[top:top + high]) for x, pixel in enumerate(row)})] for top in range(0, h, high)]
+    frames[0] = [colours, layer('banner'), *frames[0]]
+    save(path, w, high, frames, amount, ticks * 50)
+
+
+def save(path, w, h, frames, amount, milliseconds):
+    frames[0].insert(0, chunk(0x2007, struct.pack('<HHI8x', 1, 0, 0)))
     body = b''.join(struct.pack('<IHHH2xI', sum(map(len, frame)) + 16, 0xF1FA, len(frame), milliseconds, len(frame)) + b''.join(frame) for frame in frames)
-    head = struct.pack('<IHHHHHIHIIB3xHBBhhHH84x', 128 + len(body), 0xA5E0, length, size, size, 32, 1, 100, 0, 0, 0, amount, 1, 1, 0, 0, 16, 16)
+    head = struct.pack('<IHHHHHIHIIB3xHBBhhHH84x', 128 + len(body), 0xA5E0, len(frames), w, h, 32, 1, 100, 0, 0, 0, amount, 1, 1, 0, 0, 16, 16)
     with open(path + '.aseprite', 'wb') as f:
         f.write(head + body)
     print('wrote', path.rsplit('/', 1)[-1] + '.aseprite')

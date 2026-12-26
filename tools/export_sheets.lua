@@ -27,7 +27,7 @@ local function length(layer)
 end
 
 if looks then looks.isVisible = false end
-save(name, 1)
+save(name, looks and 1 or #sprite.frames)
 if looks then
   looks.isVisible = true
   for _, look in ipairs(looks.layers) do

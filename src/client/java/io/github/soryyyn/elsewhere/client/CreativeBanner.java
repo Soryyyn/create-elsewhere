@@ -17,12 +17,13 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The banners in the mod's creative tab, one over each of its sections (ElsewhereCreativeTab), their titles lit from above. The row over a
  * section is kept empty for its banner (CreativeBannerPickerMixin) and the banner is drawn over it (CreativeBannerScreenMixin), scrolling
- * with it. Art: {@code textures/gui/creative_banner_<section>.png}, 162x18, its slot-like border painted in.
+ * with it. It moves while the mouse is on it. Art: {@code textures/gui/creative_banner_<section>.png}, its frames of 162x18 one below the
+ * other, their slot-like border painted in.
  */
 public final class CreativeBanner {
     private static final List<Banner> BANNERS = List.of(new Banner("vacuum", 0xFF6C95BE, 0xFFE4F6F8),
         new Banner("matter", 0xFF000000 | PaletteWords.UNSTABLE_MATTER, 0xFFF773DB), new Banner("below_void", 0xFF2F8D96, 0xFFA8EDD6));
-    private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18;
+    private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18, FRAMES = 16, TICKS_A_FRAME = 4;
     /** The row of each banner. */
     private static final List<Integer> ROWS = new ArrayList<>();
     /** The row the tab is scrolled to, kept as the item picker scrolls. */
@@ -52,23 +53,38 @@ public final class CreativeBanner {
     }
 
     /** Draws each banner over its row while that is in view, its title on the left. */
-    public static void draw(GuiGraphicsExtractor graphics, int left, int top) {
+    public static void draw(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
         for (int i = 0; i < ROWS.size(); i++) {
             int row = ROWS.get(i) - scrolledRow;
             if (row >= 0 && row < VISIBLE_ROWS)
-                BANNERS.get(i).draw(graphics, left + 8, top + 17 + row * HEIGHT);
+                BANNERS.get(i).draw(graphics, left + 8, top + 17 + row * HEIGHT, mouseX, mouseY);
         }
     }
 
-    private record Banner(Identifier texture, Component title, int dark, int light) {
+    private static final class Banner {
+        private final Identifier texture;
+        private final Component title;
+        private final int dark, light;
+        /** The tick at which it would have begun to move, had it never stood still, so that it goes on where it stopped. */
+        private int began;
+        private int moved;
+
         Banner(String section, int dark, int light) {
-            this(CreateElsewhere.asResource("textures/gui/creative_banner_" + section + ".png"),
-                Component.translatable("create_elsewhere.creative_banner." + section), dark, light);
+            texture = CreateElsewhere.asResource("textures/gui/creative_banner_" + section + ".png");
+            title = Component.translatable("create_elsewhere.creative_banner." + section);
+            this.dark = dark;
+            this.light = light;
         }
 
-        void draw(GuiGraphicsExtractor graphics, int x, int y) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
-            Font font = Minecraft.getInstance().font;
+        void draw(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (mouseX >= x && mouseX < x + WIDTH && mouseY >= y && mouseY < y + HEIGHT)
+                moved = minecraft.player.tickCount - began;
+            else
+                began = minecraft.player.tickCount - moved;
+            int frame = Math.floorMod(moved / TICKS_A_FRAME, FRAMES);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, frame * HEIGHT, WIDTH, HEIGHT, WIDTH, FRAMES * HEIGHT);
+            Font font = minecraft.font;
             int textX = x + 5;
             graphics.fill(x + 2, y + 2, textX + font.width(title) + 3, y + HEIGHT - 2, 0xAA000000);
             twoTone(graphics, font, title, textX, y + 5, dark, light);
