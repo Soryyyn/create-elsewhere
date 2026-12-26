@@ -309,7 +309,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         if (act == Act.SENDS && tick == act.sucked)
             handOver();
         if (tick == act.shut) {
-            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.5F, 1);
+            sound(ElsewhereSounds.VOIDPORT_SHUT, 0.45F, 1);
             // these are cut to PULLS: a creak at each knock, the pull and the build loudest at sucked
             sound(ElsewhereSounds.VOIDPORT_STRAIN, 0.2F, 1);
             sound(act == Act.SENDS ? ElsewhereSounds.VOIDPORT_PULL : ElsewhereSounds.VOIDPORT_BUILD, 0.4F, 1);
