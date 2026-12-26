@@ -4,7 +4,6 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.BeltHelper;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
-import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
@@ -48,7 +47,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -71,7 +69,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
-    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), FAN = station(14).above();
+    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
@@ -97,7 +95,6 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("regulator", PressureFilmsClientGameTest::regulator);
-        films.put("fan", PressureFilmsClientGameTest::fan);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
@@ -108,7 +105,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             server.runOnServer(s -> {
                 ServerLevel level = s.overworld();
-                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), FAN.offset(16, -2, 8)))
+                for (BlockPos floor : BlockPos.betweenClosed(ENGINE.offset(-8, -1, -8), RACKS.offset(12, -1, 8)))
                     level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             });
             context.waitTicks(20);
@@ -146,28 +143,6 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             if (tick == 50 || tick == 75 || tick == 120)
                 level.getEntitiesOfClass(Pig.class, new AABB(MATTER).inflate(8))
                     .forEach(pig -> pig.hurtServer(level, level.damageSources().generic(), tick == 120 ? 100 : 1));
-        });
-    }
-
-    /** What a fan blows through Unstable Matter falls up onto a belt. */
-    private static void fan(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, FAN, new Vec3(5.6, 2.6, 7.4), new Vec3(5, 1.3, 0.5));
-        List<Item> goods = List.of(Items.COBBLESTONE, Items.APPLE, Items.OBSIDIAN, Items.TORCH, Items.OAK_SAPLING, Items.GLASS, Items.FEATHER);
-        server.runOnServer(s -> {
-            ServerLevel level = s.overworld();
-            DestabilizingClientGameTest.stream(level, FAN, true);
-            DestabilizingClientGameTest.wall(level, FAN);
-            BlockPos start = FAN.offset(5, 3, 0), end = FAN.offset(10, 3, 0);
-            for (BlockPos shaft : List.of(start, end))
-                level.setBlockAndUpdate(shaft, block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            BeltConnectorItem.createBelts(level, start, end);
-            put(level, end.north(), block("create:creative_motor"), Direction.SOUTH);
-            ((CreativeMotorBlockEntity) level.getBlockEntity(end.north())).generatedSpeed.setValue(-32);
-        });
-        context.waitTicks(80);
-        film(context, server, "fan", 300, (level, tick) -> {
-            if (tick % 20 == 0 && tick / 20 < goods.size())
-                DestabilizingClientGameTest.drop(level, FAN, new ItemStack(goods.get(tick / 20)));
         });
     }
 

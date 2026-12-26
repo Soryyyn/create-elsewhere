@@ -1,9 +1,0 @@
-{
-  "type": "create_elsewhere:destabilizing",
-  "ingredient": "minecraft:cobblestone",
-  "results": [
-    {
-      "id": "minecraft:end_stone"
-    }
-  ]
-}
