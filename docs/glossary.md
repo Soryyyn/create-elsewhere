@@ -7,7 +7,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Word             | Meaning                                                                                                                                                                                |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Abyssal Glue     | Super Glue with Unstable Matter in it: what it glues holds against the pressure of the void.                                                                                                     |
-| Airtight Seal    | A ring of waxed dried kelp that keeps the air out. A Mixer makes it. Part of the Vacuum Line, the Condenser, the Atmospheric Engine, the Destabilizer, the Voidport and most other parts. |
+| Airtight Seal    | Two waxed rings of dried kelp. Keeps the air out. A Mixer makes it. Part of the Vacuum Line, the Condenser, the Atmospheric Engine, the Destabilizer, the Voidport and most other parts.  |
 | Black Frost      | A weather of the End: mobs frozen in ice, ground as slippery as ice, and only warmth helps.                                                                                   |
 | Bucket of Unstable Matter  | A bucket full of Unstable Matter. Pour it out to place it.                                                                                                                                       |
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |

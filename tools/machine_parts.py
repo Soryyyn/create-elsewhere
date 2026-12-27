@@ -69,22 +69,23 @@ def data():
 
 PICTURES = {
     'airtight_seal': '''
-a=0D0F0A b=1A1D13 c=2A2E1E d=3E4430 e=5A6146 f=7F8767 g=B4531C h=D56B2B i=EA8E16
+a=0B0A0D b=161519 c=222126 d=302F35 e=454449 f=636269 g=8B8C90 h=6E2F16 i=A34B1A j=D56B2B k=EA8E16 l=FAAB1C
+m=FFCE5D
 ................
-...........ddc..
-.......ddddefec.
-.....deffedcc.b.
-....deiihhdccbb.
-...deiaaaahdcbb.
-..deiabbbbcgcba.
-..ddha....cgba..
-.dedch....gcba..
-.dfdccghhgccba..
-decccccccccba...
-dc..dcccccbaa...
-.bdccbbbbbaa....
-.abbbaaaaa......
-..aaa...........
+................
+................
+....deeeeddc....
+..dfbaaaaaaacb..
+.dfbaaaaaaaaacb.
+.egfbaaaaaabdcb.
+.eggffeeeedddcb.
+..dffeeeedddcb..
+..jlmkkkkkkjih..
+.dflmkkkkkjjidb.
+.eggffeeeeddcba.
+..dffeeeeddcba..
+....bbbbbaaa....
+................
 ................''',
     'one_way_valve': '''
 a=383A4D b=5C6479 c=8694A6 d=B7C5CE e=E4EAE2 f=121019 g=0B0A0D h=302F35 i=3E1B1C j=5B2924 k=8C4631 l=B26247
