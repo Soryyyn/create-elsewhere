@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " V ",
-    "S S",
-    "SSS"
+    " O ",
+    "SIS",
+    " S "
   ],
   "key": {
-    "V": "create_elsewhere:vacuum_line",
+    "O": "create_elsewhere:one_way_valve",
+    "I": "create_elsewhere:leather_pressure_indicator",
     "S": "create:iron_sheet"
   },
   "result": {

@@ -2,19 +2,19 @@
   "type": "create:mechanical_crafting",
   "accept_mirrored": true,
   "key": {
-    "V": "create_elsewhere:vacuum_line",
-    "D": "create_elsewhere:driftsilver_ingot",
-    "H": "create_elsewhere:hadalite_shard",
+    "O": "create_elsewhere:one_way_valve",
+    "D": "create_elsewhere:driftsilver_sheet",
+    "C": "create_elsewhere:matter_cell",
     "S": "create_elsewhere:stabilized_matter",
     "L": "create_elsewhere:void_lung",
-    "I": "create_elsewhere:hull_casing"
+    "H": "create_elsewhere:hull_casing"
   },
   "pattern": [
-    " DVD ",
-    "DHSHD",
+    " DOD ",
+    "DCSCD",
     "SSLSS",
-    "DHSHD",
-    " DID "
+    "DCSCD",
+    " DHD "
   ],
   "result": {
     "count": 1,

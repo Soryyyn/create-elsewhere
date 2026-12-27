@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "STS",
+    "SOS",
     "SCS",
     " V "
   ],
   "key": {
     "S": "create:iron_sheet",
-    "T": "minecraft:iron_trapdoor",
+    "O": "create_elsewhere:one_way_valve",
     "C": "create:chute",
     "V": "create_elsewhere:vacuum_line"
   },

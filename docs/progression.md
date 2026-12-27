@@ -1,6 +1,7 @@
 # Progression
 
-The planned way from the edge of the End's islands down to the bottom of the void, agreed with the user on 2026-12-21.
+The planned way from the first vacuum at home down to the bottom of the void, agreed with the user on 2026-12-21. It began at the edge
+of the End's islands at first. Since 2026-12-27 it begins at home, as a Hull Casing can be made from deepslate.
 The Destabilizer and the advancements are built. What is still open is at the end. `docs/features.md` describes what is built today.
 
 ## The idea
@@ -12,7 +13,9 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 ## The ladder
 
 ```
- y > 0    1 Edge            Littorite, Condenser, first shards
+ home     0 Start           Hull Casing from deepslate, Condenser
+                            -> 1 VU, Vacuum Pump, Vacuum Tank, Intake
+ y > 0    1 Edge            Littorite, first shards
                             -> Void Lung, Atmospheric Engine, Littorite Cable
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
                             -> Void Dome, the ticket down
@@ -28,26 +31,33 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
-| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Hull Casing (an Iron Sheet on End Stone), Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
+| 0 Start          | the Overworld, and the Nether for the potion | already there                                | deepslate, dried kelp, honeycombs                   | Hull Casing (an Iron Sheet on deepslate), Condenser (1 VU from Potions of Slow Falling), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches one block, and the VU for the first shards |
+| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
 | 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Destabilizer, 10240 SU engines |
-| 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Destabilizer: Unstable Matter                                      | Abyssal Glue (any block can go down), cloning |
+| 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Destabilizer: Unstable Matter                                      | Abyssal Glue (any block can go down), Matter Cells for cloning, Voidports and the rig |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
+- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators are made of things from the overworld. Valves and indicators
+  take a Deployer, so the first Void Lung, Vacuum Pump and Vacuum Tank come after Create's brass. Driftsilver Sheets come from the Shallows.
+  Matter Cells take Unstable Matter, so the Cloning Chamber, the Voidport and the Foot Valve come after the Destabilizer. Stabilized Matter from the
+  ruins gives a little of it before that.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
   dust comes from the Lightless, so the first trip there takes a dome. The potion runs out as many times faster as VU pull,
   so it lasts minutes in the Lightless and less than one at the bottom.
 - **Crystals can be farmed at home.** Crushing Wheels turn a shard into 1 dust, half the time 2, and a Crystallization Chamber
   grows each into a shard again. The first dust still comes from its layer, and so does the VU to grow it.
+- **Stabilized Matter can be made at home.** Crushing Wheels grind End stone into End Stone Dust, and a mixer sets 100 mB of
+  Unstable Matter with 4 of it. A Voidport uses up one for every package, so a busy one needs a line of its own. Copies still leave it too.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
 - **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
   the line, and cables along it hold it down to the bottom, one for every 16 blocks. One valve at the bottom keeps ten engines at full strength. The
-  valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Hadalite Shards, 8 Driftsilver Ingots and a
-  Void Lung. The line to the bottom is about 510 pieces, and 32 cables, of which 4 shards and a Lead make 4.
+  valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Matter Cells, 8 Driftsilver Sheets and a
+  Void Lung. The line to the bottom is about 510 pieces, with 255 Airtight Seals in them (64 honeycombs), and 32 cables, of which 4 shards and a Lead make 4.
 
 ## The Destabilizer
 
@@ -61,10 +71,10 @@ gauge falls below 10, then waits until it is full again (`docs/features.md`, Neg
 ## What has to change
 
 1. **The dark matter is renamed Unstable Matter**, all the way. Done.
-2. **The Destabilizer** is the only source of Unstable Matter. Built.
+2. **The Destabilizer** is the main source of Unstable Matter. Built.
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
-   only from the ruins or from cloning, which needs Unstable Matter. Done.
+   only from the ruins or from Unstable Matter. Done.
 5. **Pumps never make pressure stronger than its source.** Condensers fill anything to 1 VU, and only lungs from the
    bottom of the void reach 10, so a Destabilizer needs somebody or something down there again and again. Many lungs from
    one depth still fill a big Vacuum Tank. Done.

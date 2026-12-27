@@ -26,11 +26,11 @@ public final class ElsewhereCreativeTab {
 
     /** The sections from top to bottom. */
     public static final List<Section> SECTIONS = List.of(
-        new Section("vacuum", Stream.of(List.of(DepthsBlocks.HULL_CASING), PressureBlocks.ITEMS, PressureMachines.ITEMS).<ItemLike>flatMap(List::stream)
+        new Section("vacuum", Stream.of(List.of(DepthsBlocks.HULL_CASING), PressureBlocks.ITEMS, PressureMachines.ITEMS, MachineParts.OF_VACUUM).<ItemLike>flatMap(List::stream)
             .filter(item -> item.asItem() != PressureMachines.VOID_DOME.asItem()).toList(), List.of()),
         new Section("matter", List.of(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER, ElsewhereItems.CLONING_CHAMBER,
-            ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER), List.of()),
-        new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, List.of(PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
+            ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.END_STONE_DUST, ElsewhereItems.STABILIZED_MATTER, MachineParts.MATTER_CELL), List.of()),
+        new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, List.of(MachineParts.DRIFTSILVER_SHEET, PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
             .<ItemLike>flatMap(List::stream).filter(item -> item.asItem() != DepthsBlocks.HULL_CASING.asItem()).toList(),
             List.of(VoidResistance.POTION, VoidResistance.LONG_POTION)));
 

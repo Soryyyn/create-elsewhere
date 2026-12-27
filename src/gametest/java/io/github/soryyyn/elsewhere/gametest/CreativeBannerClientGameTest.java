@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.mixin.AbstractContainerScreenAccessor;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
@@ -63,11 +64,11 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             }
             List<ItemStack> shown = items.stream().filter(stack -> !stack.isEmpty()).toList();
             Set<Item> missing = BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateElsewhere.ID))
-                .collect(Collectors.toSet());
+                .filter(item -> !(item instanceof SequencedAssemblyItem)).collect(Collectors.toSet());
             shown.forEach(stack -> missing.remove(stack.getItem()));
             check(failures, shown.stream().allMatch(one -> shown.stream()
                 .filter(stack -> ItemStack.isSameItemSameComponents(one, stack)).count() == 1), "no item is there twice: " + shown);
-            check(failures, missing.isEmpty(), "no item of the mod is missing: " + missing);
+            check(failures, missing.isEmpty(), "no item of the mod is missing but the half-finished ones: " + missing);
             check(failures, Stream.of(VoidResistance.POTION, VoidResistance.LONG_POTION).allMatch(potion -> shown.stream()
                 .anyMatch(stack -> stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(potion))),
                 "both Potions of Void Resistance are there");

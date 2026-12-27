@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "S",
+    "I",
     "T",
     "H"
   ],
   "key": {
-    "S": "create:iron_sheet",
+    "I": "create_elsewhere:leather_pressure_indicator",
     "T": "create:fluid_tank",
     "H": "create_elsewhere:hull_casing"
   },

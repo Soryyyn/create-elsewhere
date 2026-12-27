@@ -3,12 +3,12 @@
   "category": "misc",
   "pattern": [
     " V ",
-    "SCS",
+    "ECE",
     " H "
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
-    "S": "create:iron_sheet",
+    "E": "create_elsewhere:airtight_seal",
     "C": "create_elsewhere:hadalite_shard",
     "H": "create_elsewhere:hull_casing"
   },

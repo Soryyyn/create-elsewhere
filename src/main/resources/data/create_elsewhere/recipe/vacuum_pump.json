@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "S",
+    "O",
     "P",
     "H"
   ],
   "key": {
-    "S": "create:iron_sheet",
+    "O": "create_elsewhere:one_way_valve",
     "P": "create:mechanical_pump",
     "H": "create_elsewhere:hull_casing"
   },

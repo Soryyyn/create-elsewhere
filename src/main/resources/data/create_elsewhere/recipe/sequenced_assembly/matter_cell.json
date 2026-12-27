@@ -1,0 +1,45 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "create_elsewhere:driftsilver_sheet",
+  "transitional_item": {
+    "id": "create_elsewhere:incomplete_matter_cell"
+  },
+  "result": {
+    "id": "create_elsewhere:matter_cell"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "#c:glass_panes/colorless",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "create_elsewhere:airtight_seal",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredient": "$ingredient",
+      "result": "$result",
+      "fluid_ingredient": {
+        "type": "fluid_stack",
+        "amount": 20250,
+        "fluid": "create_elsewhere:unstable_matter"
+      }
+    },
+    {
+      "type": "create:pressing",
+      "ingredient": "$ingredient",
+      "results": [
+        "$result"
+      ]
+    }
+  ]
+}

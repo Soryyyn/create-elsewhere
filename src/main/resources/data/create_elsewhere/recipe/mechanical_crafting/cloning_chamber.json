@@ -3,7 +3,7 @@
   "accept_mirrored": true,
   "key": {
     "G": "create:framed_glass",
-    "P": "create:precision_mechanism",
+    "P": "create_elsewhere:matter_cell",
     "N": "minecraft:nether_star",
     "B": "create:brass_sheet",
     "C": "create:brass_casing"

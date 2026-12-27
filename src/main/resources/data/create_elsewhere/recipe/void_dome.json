@@ -9,7 +9,7 @@
   "key": {
     "I": "create_elsewhere:hull_casing",
     "S": "create:shaft",
-    "D": "create_elsewhere:driftsilver_ingot",
+    "D": "create_elsewhere:driftsilver_sheet",
     "P": "minecraft:ender_pearl",
     "G": "create_elsewhere:plumbglobe"
   },

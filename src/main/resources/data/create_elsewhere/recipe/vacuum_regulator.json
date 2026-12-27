@@ -4,13 +4,13 @@
   "pattern": [
     " W ",
     "SVS",
-    " C "
+    " I "
   ],
   "key": {
     "W": "create:hand_crank",
     "S": "create:iron_sheet",
     "V": "create_elsewhere:vacuum_line",
-    "C": "minecraft:compass"
+    "I": "create_elsewhere:leather_pressure_indicator"
   },
   "result": {
     "id": "create_elsewhere:vacuum_regulator",

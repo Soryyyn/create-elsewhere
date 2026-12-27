@@ -3,11 +3,11 @@
   "category": "misc",
   "pattern": [
     " P ",
-    "SBS",
+    "EBE",
     " H "
   ],
   "key": {
-    "S": "create:iron_sheet",
+    "E": "create_elsewhere:airtight_seal",
     "P": "create:fluid_pipe",
     "B": "create:basin",
     "H": "create_elsewhere:hull_casing"

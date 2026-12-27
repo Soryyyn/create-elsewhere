@@ -28,8 +28,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
-  Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
-  under the End, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
+  Vacuum (what makes, moves and uses vacuum, and the parts of it), Matter (Unstable Matter, cloning and the Matter Cell) and Below Void (the blocks,
+  crystals and materials under the End, the Driftsilver Sheet, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
 
@@ -45,8 +45,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  A Destabilizer makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
-  it (see Stabilized Matter). It falls upward, in every
+  A Destabilizer makes it, from ender pearls at 10 VU (see Negative pressure). End Stone Dust sets it into Stabilized Matter, and a
+  mixer turns that back into some of it (see Stabilized Matter). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -67,8 +67,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   all round it, a ring of Unstable Matter lands on the ground, and the copies climb out dripping Unstable Matter, within 4 blocks, light or
   dark. As a spawner, it waits while 6 copies of its mob are around and stops letting a batch out once there are 6. A
   redstone signal pauses it: nothing grows or comes out until the signal goes.
-  Goggles show its mob, its Unstable Matter, the seconds until the next wave, or what it waits for; a comparator reads its Unstable Matter like a tank's. Broken, it keeps its mob (the Unstable Matter is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 precision
-  mechanisms, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
+  Goggles show its mob, its Unstable Matter, the seconds until the next wave, or what it waits for; a comparator reads its Unstable Matter like a tank's. Broken, it keeps its mob (the Unstable Matter is lost). Hard to make: a mechanical crafter puts it together from 5 framed glass, 2 Matter
+  Cells, a nether star, 2 brass sheets and a brass casing (` GGG  / GPNPG /  BCB `).
 - **Unstable copies.** What a Cloning Chamber grows, and what a sampled mob turns into. The mob in Unstable Matter: drawn with its own shape in a dark Unstable Matter texture with specks of colour, without its layers
   (armour, held items, wool). Same AI; a Chamber never grows babies; they do not breed or trade. Half the drops (from any of their
   loot tables), a quarter of the experience. They sound like their mob, only lower (`Cloning.COPY_PITCH`), also a mob of
@@ -78,8 +78,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
-  into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+  into leave none: one big slime could give back more Unstable Matter than it cost. A mixer makes it as well: 4 End Stone Dust set 100 mB of
+  Unstable Matter into one, like cement, without heat. A mixer also turns 4, a Nugget of Experience and 250 mB of water back into
+  200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III, and one set with dust gives back half of what it took. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+- **End Stone Dust.** Crushing Wheels turn an End stone into 1, half the time 2, with the numbers of Create's Cinder Flour from Netherrack. A
+  Destabilizer makes End stone from cobblestone, so all that goes into a line for Stabilized Matter is cobblestone, ender pearls and 10 VU, wherever it stands.
 
 ## The void
 
@@ -368,8 +371,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, a puff of steam hisses out from under the wheel about three times a second (`RegulatorGauge`).
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
-  Crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum Line, a Hand Crank, a
-  compass and iron sheets.
+  Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with an Airtight Seal, a One-Way Valve and a
+  Leather Pressure Indicator, the regulator from a Vacuum Line, a Hand Crank, a Leather Pressure Indicator and 2 Iron Sheets.
 - **What moves on them** is drawn by Flywheel, like Create's own shafts (`MovingParts`). A machine says once where its parts are,
   and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
   `MovingPartsRenderer` draws the same parts.
@@ -386,16 +389,18 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumDisplaySource`): a line what it joins, a pump what it pumps from, a Vacuum Regulator what goes out at its front.
   On a Vacuum Line it can also read how deep the line goes with the Foot Valves at its end, and on a Rope Pulley where what
   hangs on it is, both as a y level (`DepthDisplaySource`). Both work on everything Create can write to and take a label.
-- **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on End Stone or
-  Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
-  Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
+- **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on deepslate (cobbled too),
+  End Stone or Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
+  Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure. With deepslate
+  a player can make the first vacuum before they have been to the End: the Condenser and all that moves and keeps vacuum take nothing from there.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. The Canister Pump has Leather between 2 Iron Sheets
-  under a Vacuum Line, on a Hull Casing. 5 Iron Sheets under a Vacuum Line make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum Lines make 2 Canister Racks. All three are placeholders. Void Lung: a Fluid Tank between 2 Littorite Shards,
-  an Iron Sheet over it, on a Hull Casing. Atmospheric Engine: a Littorite Shard
-  over Andesite Alloy between 2 Iron Sheets, on a Hull Casing. The Foot Valve is
-  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Hadalite Shards
-  round it, 8 Driftsilver Ingots, a Vacuum Line and a Hull Casing.
+  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
+  machine parts (below). Void Lung: a Fluid Tank between 2 Littorite Shards, a Leather Pressure Indicator over it, on a Hull Casing. Atmospheric
+  Engine: a Littorite Shard over Andesite Alloy between 2 Airtight Seals, on a Hull Casing. Canister Pump: a Leather Pressure Indicator between 2
+  Iron Sheets under a Vacuum Line, on a Hull Casing. A One-Way Valve, a Leather Pressure Indicator and 3 Iron Sheets make 2 Vacuum
+  Canisters. 6 Iron Sheets and 2 One-Way Valves make 2 Canister Racks. The Foot Valve is
+  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Matter Cells
+  round it, 8 Driftsilver Sheets, a One-Way Valve and a Hull Casing.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
@@ -453,7 +458,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
     than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
-  - Made of a Chute under an Iron Trapdoor between 4 Iron Sheets, on a Vacuum Line.
+  - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
   Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
   - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
@@ -470,8 +475,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`VoidportAir`).
   - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
     piece of belt in front of it.
-  - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Its recipe is a
-    placeholder. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
+  - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Made of an
+    Andesite Tunnel between 2 Airtight Seals under a Vacuum Line, on a Matter Cell between 2 Hadalite Shards. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
     on it, so a picture that moves on the sheet moves there too.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Destabilizer show its VU, and in gold what stops it: no Basin, or
@@ -481,6 +486,30 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   then the moving parts. Only the Cloning Chamber keeps its own. Paint in the `.aseprite` next to the sheet: its slices name the pictures, its group
   `looks` has the cracks, the frost, the running and the creative look as layers over the sheet. All other blocks and items have an `.aseprite` next
   to their PNG too, but for Unstable Matter, which is painted in `UnstableMatter.aseprite`. `python3 -B tools/export_sheets.py [name ...]` writes the PNGs from them.
+
+## Machine parts
+
+Items that only go into our machines and into each other, as an Electron Tube goes into Create's (`MachineParts`). Create's machines make
+them, and each goes into more than one of ours.
+
+| Part                       | Made by                                                                                                                                     | Goes into                                                                                                                            |
+|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Airtight Seal              | A Mixer makes 4 from 4 dried kelp and a honeycomb, without heat                                                                             | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
+| One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
+| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump                                                             |
+| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
+| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
+
+- A Mixer makes the seal, as a Press on a Basin would also pack the kelp and the honeycombs into blocks.
+- Valves, indicators and Matter Cells are half finished between two machines (Incomplete One-Way Valve, Incomplete Leather Pressure
+  Indicator, Incomplete Matter Cell), with Create's progress bar. Those three don't stack and are not in the creative tab, like Create's own.
+- What a part shows also goes into it: the valve's steel flap is the iron nugget, and the Matter Cell's window the glass pane. Any clear pane
+  will do, also Create's framed ones (`c:glass_panes/colorless`).
+- The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
+- No part takes a crystal, as it is open whether the crystals stay. So the Crystallization Chamber needs no part yet, and machines that took a shard
+  still do, except the Foot Valve.
+- The amounts are first guesses. Names, recipes, tags and the placeholder textures come from `tools/machine_parts.py`, the
+  machines' own recipes from the tools of the machines. The Cloning Chamber's is only in its JSON file.
 
 ## Void Dome
 
@@ -493,7 +522,7 @@ void, and nothing dropped is lost.
   part as they grow, shrink or move past each other. The walls are worked out once for as long as the domes stay the same
   (`BubbleSkin`).
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
-- It is made of a Hull Casing, 5 Driftsilver Ingots, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
+- It is made of a Hull Casing, 4 Driftsilver Sheets, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
 - Its model, texture, recipe and texts come from `tools/void_dome.py`.
 
@@ -555,7 +584,8 @@ of the tab.
   (`UnstableMatterFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/unstable_matter.gpl`, written by `tools/unstable_matter_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_unstable_matter.png`, vanilla's lava bucket with Unstable Matter in it, by the same tool. Stabilized Matter:
-  `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool.
+  `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool. End Stone Dust:
+  `textures/item/end_stone_dust.png`, a heap like the crystals' dusts in the colours of End stone, a placeholder from `tools/void_textures.py`.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banners: `textures/gui/creative_banner_{vacuum,matter,below_void}.png`, matter in the Unstable Matter palette, the others

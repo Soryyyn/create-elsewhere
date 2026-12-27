@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "minecraft:dried_kelp",
+    "minecraft:dried_kelp",
+    "minecraft:dried_kelp",
+    "minecraft:honeycomb"
+  ],
+  "results": [
+    {
+      "id": "create_elsewhere:airtight_seal",
+      "count": 4
+    }
+  ]
+}

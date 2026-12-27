@@ -1,0 +1,28 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "create:copper_sheet",
+  "transitional_item": {
+    "id": "create_elsewhere:incomplete_one_way_valve"
+  },
+  "result": {
+    "id": "create_elsewhere:one_way_valve"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "create_elsewhere:airtight_seal",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "#c:nuggets/iron",
+      "results": [
+        "$result"
+      ]
+    }
+  ]
+}
