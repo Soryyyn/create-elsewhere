@@ -73,8 +73,8 @@ public class JeiClientGameTest implements FabricClientGameTest {
 
         // Act & Assert
         made.forEach((part, kind) -> {
-            List<String> kinds = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part));
-            check(failures, kinds.contains(kind), "JEI shows how " + part + " is made, by " + kind + ": " + kinds);
+            int pages = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part, kind));
+            check(failures, pages == 1, "JEI shows how " + part + " is made, on a page of " + kind + ": " + pages);
             context.waitTicks(20);
             context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
         });

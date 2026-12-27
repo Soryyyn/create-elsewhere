@@ -11,6 +11,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -85,15 +86,21 @@ public class ElsewhereJeiPlugin implements IModPlugin {
             .count();
     }
 
-    /** For the game tests: opens the recipes that give {@code item}. The kinds of recipe there are, none before JEI is ready. */
-    public static List<String> showMaking(Item item) {
+    /** For the game tests: opens the recipes of a kind that give {@code item}. How many there are, -1 before JEI is ready. */
+    public static int showMaking(Item item, String kind) {
         if (runtime == null)
-            return List.of();
+            return -1;
         IFocus<ItemStack> focus = runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT,
             VanillaTypes.ITEM_STACK, new ItemStack(item));
-        runtime.getGuiRuntime().getRecipesGui().show(focus);
         return runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get()
-            .map(category -> category.getRecipeType().getUid().toString()).toList();
+            .filter(category -> category.getRecipeType().getUid().toString().equals(kind)).findFirst()
+            .map(category -> show(category, focus)).orElse(0);
+    }
+
+    private static <T> int show(IRecipeCategory<T> category, IFocus<ItemStack> focus) {
+        List<T> recipes = runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).limitFocus(List.of(focus)).get().toList();
+        runtime.getGuiRuntime().getRecipesGui().showRecipes(category, recipes, List.of(focus));
+        return recipes.size();
     }
 
     private static IRecipeType<?> type(String category) {
