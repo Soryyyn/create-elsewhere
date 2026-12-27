@@ -88,6 +88,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(20);
             indicator(context, server);
+            withoutLeather(context, server);
             matterCell(context, server);
             byOneMachine(context, server);
             sealsByMixer(context, server);
@@ -118,6 +119,25 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         check(left.stream().allMatch(ItemStack::isEmpty), "they take a leather, an Airtight Seal and an iron nugget: left " + left);
     }
 
+    /** The first Deployer has run empty, the others and the Press still have what they need. */
+    private void withoutLeather(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos belt = BASE.south(28);
+        server.runOnServer(s -> {
+            indicatorLine(s.overworld(), belt, 1);
+            hold(s.overworld(), belt.east(1).above(2), ItemStack.EMPTY);
+        });
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> drop(s.overworld(), belt, new ItemStack(AllItems.IRON_SHEET)));
+        context.waitTicks(400);
+
+        // Assert
+        ItemStack out = out(server, belt.east(6));
+        check(out.is(AllItems.IRON_SHEET), "an Iron Sheet that got no leather leaves the indicator belt as an Iron Sheet: " + out);
+    }
+
     private void matterCell(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos belt = BASE.south(10);
@@ -142,7 +162,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         record Step(String machine, Item of, Item held, Item part) {
         }
         List<Step> steps = List.of(
-            new Step("Deployer", AllItems.IRON_SHEET, MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE),
+            new Step("Deployer", MachineParts.AIRTIGHT_SEAL, AllItems.IRON_SHEET, MachineParts.ONE_WAY_VALVE),
             new Step("Mechanical Press", DepthsItems.DRIFTSILVER_INGOT, null, MachineParts.DRIFTSILVER_SHEET));
         BlockPos first = BASE.south(16);
         server.runOnServer(s -> {
@@ -279,6 +299,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             check(Language.getInstance().has(item.getDescriptionId()), id + " has a name");
             check(pictures.get(item).equals(id.withPrefix("item/").toString()), id + " has its own picture: " + pictures.get(item));
         }
+        check(Language.getInstance().has("tag.item.c.plates.driftsilver"), "the tag of Driftsilver Sheets has a name");
     }
 
     /** A belt to the east past leather, an Airtight Seal, an iron nugget and a Press, and a Depot at its end. Each Deployer holds what {@code many} need. */
@@ -307,9 +328,12 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at, AllBlocks.DEPLOYER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN)
             .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, false));
         motor(level, at.north());
-        DeployerBlockEntity deployer = (DeployerBlockEntity) level.getBlockEntity(at);
-        deployer.initHandler();
-        deployer.getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, held);
+        ((DeployerBlockEntity) level.getBlockEntity(at)).initHandler();
+        hold(level, at, held);
+    }
+
+    private static void hold(ServerLevel level, BlockPos deployer, ItemStack held) {
+        ((DeployerBlockEntity) level.getBlockEntity(deployer)).getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, held);
     }
 
     private static void press(ServerLevel level, BlockPos under) {

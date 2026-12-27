@@ -366,5 +366,6 @@
   "item.create_elsewhere.incomplete_leather_pressure_indicator": "Incomplete Leather Pressure Indicator",
   "item.create_elsewhere.driftsilver_sheet": "Driftsilver Sheet",
   "item.create_elsewhere.matter_cell": "Matter Cell",
-  "item.create_elsewhere.incomplete_matter_cell": "Incomplete Matter Cell"
+  "item.create_elsewhere.incomplete_matter_cell": "Incomplete Matter Cell",
+  "tag.item.c.plates.driftsilver": "Driftsilver Plates"
 }

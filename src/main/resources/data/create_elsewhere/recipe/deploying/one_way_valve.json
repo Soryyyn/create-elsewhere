@@ -1,7 +1,7 @@
 {
   "type": "create:deploying",
-  "target": "create:iron_sheet",
-  "ingredient": "create_elsewhere:airtight_seal",
+  "target": "create_elsewhere:airtight_seal",
+  "ingredient": "create:iron_sheet",
   "results": [
     {
       "id": "create_elsewhere:one_way_valve"

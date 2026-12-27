@@ -491,13 +491,12 @@ each goes into more than one of ours.
 | Part                       | Made by                                                                                                                               | Goes into                                                                          |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
 | Airtight Seal              | A Mixer makes 4 from 4 dried kelp and a honeycomb, without heat                                                                       | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2) |
-| One-Way Valve              | A Deployer puts an Airtight Seal on an Iron Sheet                                                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                |
+| One-Way Valve              | A Deployer puts an Iron Sheet on an Airtight Seal                                                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                |
 | Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                         | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump           |
 | Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                        | Void Dome (4), Foot Valve (8)                                                      |
 | Matter Cell                | Sequenced assembly on a Driftsilver Sheet: a Deployer adds an Airtight Seal, a Spout fills in 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                      |
 
 - A Mixer makes the seal, as a Press on a Basin would also pack the kelp and the honeycombs into blocks.
-- The indicator starts with leather, as an Airtight Seal on a bare Iron Sheet already makes a One-Way Valve.
 - Indicators and Matter Cells are half finished between two machines (Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with
   Create's progress bar. Those two don't stack and are not in the creative tab, like Create's own.
 - The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.

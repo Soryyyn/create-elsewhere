@@ -46,8 +46,8 @@ def recipes():
     sheet, seal = 'create:iron_sheet', f'{ID}:airtight_seal'
     # not in a Press: that would also pack the kelp and the honeycombs into blocks
     made('mixing', 'airtight_seal', 4, ingredients=['minecraft:dried_kelp'] * 4 + ['minecraft:honeycomb'])
-    made('deploying', 'one_way_valve', target=sheet, ingredient=seal)
-    # Leather goes first: a seal on a bare sheet already makes a One-Way Valve
+    # not a seal on a sheet: an indicator's belt would make valves once its leather runs out
+    made('deploying', 'one_way_valve', target=seal, ingredient=sheet)
     assembled('leather_pressure_indicator', sheet, adds('minecraft:leather'), adds(seal), adds('#c:nuggets/iron'), PRESSED)
     made('pressing', 'driftsilver_sheet', ingredient=f'{ID}:driftsilver_ingot')
     assembled('matter_cell', f'{ID}:driftsilver_sheet', adds(seal), fills(f'{ID}:unstable_matter', QUARTER_BUCKET), PRESSED)
@@ -63,7 +63,8 @@ def data():
     with open(path) as f:
         words = json.load(f)
     with open(path, 'w') as f:
-        json.dump({**words, **{f'item.{ID}.{name}': text for name, text in NAMES.items()}}, f, indent=2, ensure_ascii=False)
+        json.dump({**words, **{f'item.{ID}.{name}': text for name, text in NAMES.items()}, 'tag.item.c.plates.driftsilver': 'Driftsilver Plates'},
+                  f, indent=2, ensure_ascii=False)
         f.write('\n')
 
 
