@@ -69,135 +69,135 @@ def data():
 
 PICTURES = {
     'airtight_seal': '''
-a=0D0F0A b=1A1D13 c=2A2E1E d=3E4430 e=5A6146 f=7F8767 g=A7AE8C
-......bbbb......
-.....bgffeb.....
-..bbbbfaaebbbb..
-..bggffeeeeedb..
-..bgfdbbbbbcdb..
-.bbfdbaaaaabcbb.
-bgffba....abcedb
-bfafb......bdaea
-bfafb......beada
-beffbb....bbedca
-.bbfgebbbbeedba.
-..bfggfffeedca..
-..bdefeeeeddca..
-..aabbeaacbaaa..
-.....bdccca.....
-......aaaa......''',
+a=0D0F0A b=1A1D13 c=2A2E1E d=3E4430 e=5A6146 f=7F8767 g=B4531C h=D56B2B i=EA8E16
+................
+...........ddc..
+.......ddddefec.
+.....deffedcc.b.
+....deiihhdccbb.
+...deiaaaahdcbb.
+..deiabbbbcgcba.
+..ddha....cgba..
+.dedch....gcba..
+.dfdccghhgccba..
+decccccccccba...
+dc..dcccccbaa...
+.bdccbbbbbaa....
+.abbbaaaaa......
+..aaa...........
+................''',
     'one_way_valve': '''
-a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF
-......bbbb......
-.....bgffeb.....
-..bbbbfaaebbbb..
-..bggffeeeeedb..
-..bgfdbbbbbcdb..
-.bbfdbaaaaabcbb.
-bgffba....abcedb
-bfafb......bdaea
-bfafb......beada
-beffbb....bbedca
-.bbfgebbbbeedba.
-..bfggfffeedca..
-..bdefeeeeddca..
-..aabbeaacbaaa..
-.....bdccca.....
-......aaaa......''',
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=0D0F0A i=1A1D13 j=2A2E1E k=3E4430 l=B4531C
+m=D56B2B n=EA8E16
+...........bbb..
+..........bgfeb.
+.........jibfedb
+........bckibeda
+.......bcgggibda
+......bdcbbghia.
+.....bdgggbgbha.
+...bbbbccgbgba..
+..bgffebbgbba...
+.bgfhhfebgbba...
+bgfhnnhedbca....
+bfhniimhdcba....
+bfhmiilhdca.....
+beehllhddcb.....
+.bdehhddcb......
+..bbbbbbb.......''',
     'leather_pressure_indicator': '''
-a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=2B1410 i=4A2218 j=74391F k=A0582E l=C77F47
-m=E3A668 n=F6CC94
-.....bbbbbb.....
-...bbfgggfebb...
-..bgfbbbbbddeb..
-.bgfbaaaaaabdcb.
-.bffebaaaabddcb.
-.bbffggfeedccbb.
-..bbbdeeedcbbh..
-.ikmmjbbbbjlkjh.
-..ikmmnnmmlkjh..
-..hhijkkkjjihh..
-.ikmihhhhhhhkjh.
-..ikmmnnmmlkjh..
-.bbhijkkkjjihcb.
-bffbhhhhhhhhacda
-.bfgggfffeeddca.
-..aaaabbbbaaaa..''',
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=35170A i=51210C j=7F3919 k=A74E21 l=D0662E
+m=EE8E58 n=F9BE93 o=1A1D13 p=3E4430 q=D3BF9B r=F4E9CF s=E2323A t=9C1F2C
+......bbb.......
+.....bgdab......
+..bbbeecabbb....
+.bgffbaaacedb...
+.cgffffeeedda...
+.aceeeeddccba...
+.aooppooooooh...
+.jnnmmlllbbbbb..
+..hjkkkkbggfecb.
+.jnhhiibgrrrrsca
+.knnmmlbfrrrstca
+..hjkkkbfrrstqca
+.bihhiiberatqqca
+.bgfeedacrrqqqca
+..abccbaacccbba.
+....aaaa.aaaaa..''',
     'incomplete_leather_pressure_indicator': '''
-a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=2B1410 i=4A2218 j=74391F k=A0582E l=C77F47
-m=E3A668 n=F6CC94
-................
-................
-................
-.....iiiiii.....
-...iimnnnmlii...
-..imnjhhhhjkli..
-.ikmjhhhhhhhjkh.
-.ikmmjhhhhjkljh.
-..ikmmnnmmlkjh..
-..hhijkkkjjihh..
-.ikmihhhhhhhkjh.
-..ikmmnnmmlkjh..
-.bbhijkkkjjihcb.
-bffbhhhhhhhhacda
-.bfgggfffeeddca.
-..aaaabbbbaaaa..''',
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=35170A i=51210C j=7F3919 k=A74E21 l=D0662E
+m=EE8E58 n=F9BE93 o=1A1D13 p=3E4430
+......bbb.......
+.....bgdab......
+..bbbeecabbb....
+.bgffbaaacedb...
+.cgffffeeedda...
+.aceeeeddccba...
+.aooppooooooh...
+.jnnmmlllbbbbb..
+..hjkkkkbggfecb.
+.jnhhiibgbaaabca
+.knnmmlbfaaaabca
+..hjkkkbfaaeabca
+.bihhiibeaaaabca
+.bgfeedacbabbbca
+..abccbaacccbba.
+....aaaa.aaaaa..''',
     'driftsilver_sheet': '''
-a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF
+a=1C2450 b=26345F c=2F3F6B d=4A689A e=6C95BE f=90BCD7 g=AFD5E6 h=C6E5EF i=FFFFFF
 ................
-.........bb.....
-........beeb....
-......bbgfeeb...
-....bbeggffeeb..
-.bbbcdefggffeeb.
-bfgeccdefggffeea
-bfgfeccdefggffea
-bdfgfeccdefggfda
-.bdfgfeccdefgeca
-..bdfgfeccdedca.
-...bdfgfeddcaa..
-....bcdddcaa....
-.....aaaaa......
+................
+................
+..........dd....
+........ddiid...
+......ddhiigfd..
+....ddhhiigeffc.
+..ddhhhiigdffhec
+.dhhhhiigdffhedb
+.cihhiggeffhedb.
+..cihgggffddbb..
+...ciggfddbb....
+....ciddbb......
+.....bba........
 ................
 ................''',
     'matter_cell': '''
-a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF h=1C8F70 i=3CC886 j=78EFA4 k=BDFDC4 l=F4FFE4
-m=0F0C18 n=151026 o=1B1433 p=2B195B q=3D2482 r=52309E s=6A48C4 t=F773DB u=81F7B0 v=8BDCF7 w=F3AF7B
+a=26345F b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=C6E5EF g=FFFFFF h=0D0F0A i=1A1D13 j=2A2E1E k=3E4430 l=1B1433
+m=2B195B n=3D2482 o=52309E p=6A48C4 q=F773DB r=8BDCF7 s=F3AF7B
 ......bbbb......
-.....blkjib.....
-...bbfjihhcbb...
-..bgfebbbbcdeb..
-..bfeboqrqpbdb..
-.bgborgsrqpobda.
-.bfbqgsrqpoobca.
-.bfprsrqtponpca.
-.bepqrqppoonoca.
-.bdbpvqoonunbca.
-.bebopoonnnobca.
-..bebnownnmbda..
-..bfebbbaabdca..
-...beffeddcca...
-....aacccbaa....
-......aaaa......''',
+.....bgfdca.....
+.....bkjiha.....
+...bbcgfedcbb...
+.bggffeeeedddca.
+.bjggffeedddcha.
+.bgkjggfdcbhiaa.
+.bgpojjgciincba.
+..epgqnfcnmmda..
+..eonnnfcmnrda..
+..epnmofcmqmda..
+..eosnmecnmlca..
+..dfonnecmnmca..
+..bggfoecndcba..
+...abdfgdbaaa...
+.....aabaa......''',
     'incomplete_matter_cell': '''
-a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF h=073A44 i=1C8F70 j=3CC886 k=78EFA4 l=BDFDC4
-m=F4FFE4
-......bbbb......
-.....bmlkjb.....
-...bbfkjiicbb...
-..bgfebbbbcdeb..
-..bfeb....bddb..
-.bgb........bda.
-.bfb........bca.
-.bfc........cca.
-.bec...hh...bca.
-.bdb..hmlh..bca.
-.beb.hmlkjh.bca.
-..bebhlkjihbda..
-..bfebhjihbdca..
-...beffeddcca...
-....aacccbaa....
-......aaaa......'''}
+a=26345F b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=C6E5EF g=FFFFFF h=0D0F0A i=1A1D13 j=2A2E1E k=3E4430
+................
+................
+......kjji......
+...bbkhhhhibb...
+.bggffkjjidddca.
+.bjggffeedddcha.
+.bgkjggfdcbhiaa.
+.bg..jjgcii.cba.
+..e....fc...da..
+..e....fc...da..
+..e....fc...da..
+..e...cec...ca..
+..dfccdecbbbca..
+..bggfcecbdcba..
+...abdfgdbaaa...
+.....aabaa......'''}
 """Each picture's colours, a letter each, and its 16 rows of them. A dot is clear."""
 
 
