@@ -22,6 +22,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
+import io.github.soryyyn.elsewhere.registry.MachineParts;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import io.github.soryyyn.elsewhere.unstablematter.Cloning;
@@ -71,6 +72,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
+    private static final BlockPos BELLOWS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -99,6 +101,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
         films.put("matter", PressureFilmsClientGameTest::matter);
+        films.put("bellows", PressureFilmsClientGameTest::bellows);
+        films.put("cells", PressureFilmsClientGameTest::cells);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -144,6 +148,35 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 level.getEntitiesOfClass(Pig.class, new AABB(MATTER).inflate(8))
                     .forEach(pig -> pig.hurtServer(level, level.damageSources().generic(), tick == 120 ? 100 : 1));
         });
+    }
+
+    private static void bellows(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, BELLOWS, new Vec3(4.5, 2.9, 5), new Vec3(4.5, 1.2, 0.5));
+        server.runOnServer(s -> {
+            floor(s.overworld(), BELLOWS);
+            MachinePartsClientGameTest.bellowsLine(s.overworld(), BELLOWS, 3);
+        });
+        film(context, server, "bellows", 260, (level, tick) -> {
+            if (tick % 50 == 0 && tick < 150)
+                MachinePartsClientGameTest.drop(level, BELLOWS, new ItemStack(Items.LEATHER));
+        });
+    }
+
+    private static void cells(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, CELLS, new Vec3(3.5, 2.7, 4), new Vec3(3.5, 1.2, 0.5));
+        server.runOnServer(s -> {
+            floor(s.overworld(), CELLS);
+            MachinePartsClientGameTest.matterCellLine(s.overworld(), CELLS, 3);
+        });
+        film(context, server, "cells", 240, (level, tick) -> {
+            if (tick % 60 == 0 && tick < 180)
+                MachinePartsClientGameTest.drop(level, CELLS, new ItemStack(MachineParts.DRIFTSILVER_SHEET));
+        });
+    }
+
+    private static void floor(ServerLevel level, BlockPos at) {
+        for (BlockPos floor : BlockPos.betweenClosed(at.offset(-8, -1, -8), at.offset(16, -1, 8)))
+            level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /** One that was placed with its front to the tank, in the line of an Intake, and is turned down to 4 VU after three seconds. */

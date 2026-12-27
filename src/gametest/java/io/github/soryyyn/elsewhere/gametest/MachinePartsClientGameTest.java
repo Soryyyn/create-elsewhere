@@ -63,7 +63,7 @@ import org.slf4j.Logger;
 public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
-    private static final int RPM = 128;
+    private static final int RPM = 128, BUCKET = 81000;
 
     private final List<String> failures = new ArrayList<>();
 
@@ -111,17 +111,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
     private void matterCell(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos belt = BASE.south(10);
-        long bucket = 81000;
-        server.runOnServer(s -> {
-            ServerLevel level = s.overworld();
-            VacuumCanisterClientGameTest.belt(level, belt, belt.east(5), RPM / 2);
-            level.setBlockAndUpdate(belt.east(6), AllBlocks.DEPOT.defaultBlockState());
-            deployer(level, belt.east(1), new ItemStack(MachineParts.POLISHED_HADALITE));
-            level.setBlockAndUpdate(belt.east(3).above(2), AllBlocks.SPOUT.defaultBlockState());
-            SpoutBlockEntity spout = (SpoutBlockEntity) level.getBlockEntity(belt.east(3).above(2));
-            spout.tank.getPrimaryHandler().setFluid(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, (int) bucket));
-            press(level, belt.east(4));
-        });
+        server.runOnServer(s -> matterCellLine(s.overworld(), belt, 1));
         context.waitTicks(20);
 
         // Act
@@ -132,9 +122,9 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         halfFinished(seen, MachineParts.INCOMPLETE_MATTER_CELL, 3);
         ItemStack made = out(server, belt.east(6));
         check(made.is(MachineParts.MATTER_CELL) && made.getCount() == 1, "a belt past Deployer, Spout and Press makes a Matter Cell: " + made);
-        long poured = bucket - server.computeOnServer(s -> ((SpoutBlockEntity) s.overworld().getBlockEntity(belt.east(3).above(2)))
+        long poured = BUCKET - server.computeOnServer(s -> ((SpoutBlockEntity) s.overworld().getBlockEntity(belt.east(3).above(2)))
             .tank.getPrimaryHandler().getFluid().getAmount());
-        check(poured == bucket / 4, "it takes 250 mB of Unstable Matter: " + poured);
+        check(poured == BUCKET / 4, "it takes 250 mB of Unstable Matter: " + poured);
     }
 
     private void byOneMachine(ClientGameTestContext context, TestServerContext server) {
@@ -265,6 +255,17 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             deployer(level, belt.east(round + 2), new ItemStack(Items.LEATHER, many));
             press(level, belt.east(round + 3));
         }
+    }
+
+    /** A belt to the east past Polished Hadalite, a Spout with a bucket of Unstable Matter and a Press, and a Depot at its end. */
+    static void matterCellLine(ServerLevel level, BlockPos belt, int many) {
+        VacuumCanisterClientGameTest.belt(level, belt, belt.east(5), RPM / 2);
+        level.setBlockAndUpdate(belt.east(6), AllBlocks.DEPOT.defaultBlockState());
+        deployer(level, belt.east(1), new ItemStack(MachineParts.POLISHED_HADALITE, many));
+        level.setBlockAndUpdate(belt.east(3).above(2), AllBlocks.SPOUT.defaultBlockState());
+        ((SpoutBlockEntity) level.getBlockEntity(belt.east(3).above(2))).tank.getPrimaryHandler()
+            .setFluid(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, BUCKET));
+        press(level, belt.east(4));
     }
 
     private static void deployer(ServerLevel level, BlockPos under, ItemStack held) {
