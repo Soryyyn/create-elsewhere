@@ -66,7 +66,7 @@ public class JeiClientGameTest implements FabricClientGameTest {
         // Arrange
         Map<Item, String> made = new LinkedHashMap<>();
         made.put(MachineParts.AIRTIGHT_SEAL, "create:mixing");
-        made.put(MachineParts.ONE_WAY_VALVE, "create:deploying");
+        made.put(MachineParts.ONE_WAY_VALVE, "create:sequenced_assembly");
         made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
         made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
         made.put(MachineParts.MATTER_CELL, "create:sequenced_assembly");

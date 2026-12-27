@@ -491,17 +491,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 Items that only go into our machines and into each other, as an Electron Tube goes into Create's (`MachineParts`). Create's machines make
 them, and each goes into more than one of ours.
 
-| Part                       | Made by                                                                                                                               | Goes into                                                                                                                            |
-|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Airtight Seal              | A Mixer makes 4 from 4 dried kelp and a honeycomb, without heat                                                                       | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
-| One-Way Valve              | A Deployer puts a Copper Sheet on an Airtight Seal                                                                                    | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
-| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                         | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump                                                             |
-| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                        | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
-| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: a Deployer adds an Airtight Seal, a Spout fills in 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
+| Part                       | Made by                                                                                                                                     | Goes into                                                                                                                            |
+|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Airtight Seal              | A Mixer makes 4 from 4 dried kelp and a honeycomb, without heat                                                                             | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
+| One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
+| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump                                                             |
+| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
+| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
 
 - A Mixer makes the seal, as a Press on a Basin would also pack the kelp and the honeycombs into blocks.
-- Indicators and Matter Cells are half finished between two machines (Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with
-  Create's progress bar. Those two don't stack and are not in the creative tab, like Create's own.
+- Valves, indicators and Matter Cells are half finished between two machines (Incomplete One-Way Valve, Incomplete Leather Pressure
+  Indicator, Incomplete Matter Cell), with Create's progress bar. Those three don't stack and are not in the creative tab, like Create's own.
+- What a part shows also goes into it: the valve's steel flap is the iron nugget, and the Matter Cell's window the glass pane. Any clear pane
+  will do, also Create's framed ones (`c:glass_panes/colorless`).
 - The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
 - No part takes a crystal, as it is open whether the crystals stay. So the Crystallization Chamber needs no part yet, and machines that took a shard
   still do, except the Foot Valve.

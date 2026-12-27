@@ -13,6 +13,7 @@ public final class MachineParts {
     public static final Item MATTER_CELL = ElsewhereItems.register("matter_cell", Item::new);
 
     /** On their way through a sequenced assembly; Create keeps its own out of its creative tab too. */
+    public static final SequencedAssemblyItem INCOMPLETE_ONE_WAY_VALVE = halfFinished("incomplete_one_way_valve");
     public static final SequencedAssemblyItem INCOMPLETE_LEATHER_PRESSURE_INDICATOR = halfFinished("incomplete_leather_pressure_indicator");
     public static final SequencedAssemblyItem INCOMPLETE_MATTER_CELL = halfFinished("incomplete_matter_cell");
 

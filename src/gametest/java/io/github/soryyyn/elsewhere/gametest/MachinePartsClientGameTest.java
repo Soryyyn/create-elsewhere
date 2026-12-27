@@ -64,10 +64,10 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Create's machines make each machine part: Leather Pressure Indicators and Matter Cells go along a belt from machine to machine
- * and are half finished in between, the others take one machine. Every machine that is said to need a part needs it, and what the
- * part took the place of is no longer in its recipe. End stone goes the same way: Crushing Wheels make it dust, and a Mixer sets
- * Unstable Matter with that into Stabilized Matter.
+ * Create's machines make each machine part: One-Way Valves, Leather Pressure Indicators and Matter Cells go along a
+ * belt from machine to machine and are half finished in between, the others take one machine. Every machine that is
+ * said to need a part needs it, and what the part took the place of is no longer in its recipe. End stone goes the same
+ * way: Crushing Wheels make it dust, and a Mixer sets Unstable Matter with that into Stabilized Matter.
  */
 public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,7 +75,8 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final int RPM = 128, BUCKET = 81000;
     private static final List<Item> PARTS = List.of(MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE, MachineParts.LEATHER_PRESSURE_INDICATOR,
         MachineParts.DRIFTSILVER_SHEET, MachineParts.MATTER_CELL);
-    private static final List<Item> HALF_FINISHED = List.of(MachineParts.INCOMPLETE_LEATHER_PRESSURE_INDICATOR, MachineParts.INCOMPLETE_MATTER_CELL);
+    private static final List<Item> HALF_FINISHED = List.of(MachineParts.INCOMPLETE_ONE_WAY_VALVE, MachineParts.INCOMPLETE_LEATHER_PRESSURE_INDICATOR,
+        MachineParts.INCOMPLETE_MATTER_CELL);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -92,10 +93,11 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
                 player.teleportTo(s.overworld(), BASE.getX() + 0.5, BASE.getY(), BASE.getZ() + 0.5, Set.of(), 0, 0, true);
             });
             context.waitTicks(20);
+            valve(context, server);
             indicator(context, server);
             leatherDeployerStandsStill(context, server);
             matterCell(context, server);
-            byOneMachine(context, server);
+            sheetByPress(context, server);
             sealsByMixer(context, server);
             dustSetsMatter(context, server);
             endStoneLine(context, server);
@@ -106,6 +108,24 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         }
         if (!failures.isEmpty())
             throw new AssertionError("Machine parts test failed: " + failures);
+    }
+
+    private void valve(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos belt = BASE.south(46);
+        server.runOnServer(s -> valveLine(s.overworld(), belt, 1));
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> drop(s.overworld(), belt, new ItemStack(AllItems.COPPER_SHEET)));
+        Set<ItemStack> seen = watch(context, server, belt, 4, 400);
+
+        // Assert
+        halfFinished(seen, MachineParts.INCOMPLETE_ONE_WAY_VALVE, 2);
+        ItemStack made = out(server, belt.east(5));
+        check(made.is(MachineParts.ONE_WAY_VALVE) && made.getCount() == 1, "a belt past two Deployers makes a One-Way Valve: " + made);
+        List<ItemStack> left = hands(server, belt.east(1), belt.east(3));
+        check(left.stream().allMatch(ItemStack::isEmpty), "they take an Airtight Seal and an iron nugget: left " + left);
     }
 
     private void indicator(ClientGameTestContext context, TestServerContext server) {
@@ -123,7 +143,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         ItemStack made = out(server, belt.east(6));
         check(made.is(MachineParts.LEATHER_PRESSURE_INDICATOR) && made.getCount() == 1,
             "a belt past three Deployers and a Press makes a Leather Pressure Indicator: " + made);
-        List<ItemStack> left = server.computeOnServer(s -> IntStream.of(1, 2, 3).mapToObj(i -> hand(s.overworld(), belt.east(i).above(2)).copy()).toList());
+        List<ItemStack> left = hands(server, belt.east(1), belt.east(2), belt.east(3));
         check(left.stream().allMatch(ItemStack::isEmpty), "they take a leather, an Airtight Seal and an iron nugget: left " + left);
     }
 
@@ -154,51 +174,36 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
         // Act
         server.runOnServer(s -> drop(s.overworld(), belt, new ItemStack(MachineParts.DRIFTSILVER_SHEET)));
-        Set<ItemStack> seen = watch(context, server, belt, 5, 400);
+        Set<ItemStack> seen = watch(context, server, belt, 6, 600);
 
         // Assert
-        halfFinished(seen, MachineParts.INCOMPLETE_MATTER_CELL, 3);
-        ItemStack made = out(server, belt.east(6));
-        check(made.is(MachineParts.MATTER_CELL) && made.getCount() == 1, "a belt past Deployer, Spout and Press makes a Matter Cell: " + made);
-        long poured = BUCKET - server.computeOnServer(s -> ((SpoutBlockEntity) s.overworld().getBlockEntity(belt.east(3).above(2)))
+        halfFinished(seen, MachineParts.INCOMPLETE_MATTER_CELL, 4);
+        ItemStack made = out(server, belt.east(7));
+        check(made.is(MachineParts.MATTER_CELL) && made.getCount() == 1, "a belt past two Deployers, a Spout and a Press makes a Matter Cell: " + made);
+        List<ItemStack> left = hands(server, belt.east(1), belt.east(2));
+        check(left.stream().allMatch(ItemStack::isEmpty), "they take a glass pane and an Airtight Seal: left " + left);
+        long poured = BUCKET - server.computeOnServer(s -> ((SpoutBlockEntity) s.overworld().getBlockEntity(belt.east(4).above(2)))
             .tank.getPrimaryHandler().getFluid().getAmount());
         check(poured == BUCKET / 4, "it takes 250 mB of Unstable Matter: " + poured);
     }
 
-    private void byOneMachine(ClientGameTestContext context, TestServerContext server) {
+    private void sheetByPress(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        record Step(String machine, Item of, Item held, Item part) {
-        }
-        List<Step> steps = List.of(
-            new Step("Deployer", MachineParts.AIRTIGHT_SEAL, AllItems.COPPER_SHEET, MachineParts.ONE_WAY_VALVE),
-            new Step("Mechanical Press", DepthsItems.DRIFTSILVER_INGOT, null, MachineParts.DRIFTSILVER_SHEET));
-        BlockPos first = BASE.south(16);
+        BlockPos depot = BASE.south(16);
         server.runOnServer(s -> {
-            for (int i = 0; i < steps.size(); i++) {
-                BlockPos at = first.east(i * 3);
-                s.overworld().setBlockAndUpdate(at, AllBlocks.DEPOT.defaultBlockState());
-                if (steps.get(i).held == null)
-                    press(s.overworld(), at);
-                else
-                    deployer(s.overworld(), at, new ItemStack(steps.get(i).held));
-            }
+            s.overworld().setBlockAndUpdate(depot, AllBlocks.DEPOT.defaultBlockState());
+            press(s.overworld(), depot);
         });
         context.waitTicks(20);
 
         // Act
-        server.runOnServer(s -> {
-            for (int i = 0; i < steps.size(); i++)
-                ((DepotBlockEntity) s.overworld().getBlockEntity(first.east(i * 3))).setHeldItem(new TransportedItemStack(new ItemStack(steps.get(i).of)));
-        });
+        server.runOnServer(s -> ((DepotBlockEntity) s.overworld().getBlockEntity(depot))
+            .setHeldItem(new TransportedItemStack(new ItemStack(DepthsItems.DRIFTSILVER_INGOT))));
         context.waitTicks(300);
 
         // Assert
-        for (int i = 0; i < steps.size(); i++) {
-            Step step = steps.get(i);
-            ItemStack made = out(server, first.east(i * 3));
-            check(made.is(step.part) && made.getCount() == 1, "a " + step.machine + (step.held == null ? "" : " with " + step.held)
-                + " makes " + step.part + " of " + step.of + ": " + made);
-        }
+        ItemStack made = out(server, depot);
+        check(made.is(MachineParts.DRIFTSILVER_SHEET) && made.getCount() == 1, "a Mechanical Press makes a Driftsilver Sheet of a Driftsilver Ingot: " + made);
     }
 
     /** With as much kelp and honeycomb in the Basin as a Press would pack into blocks instead. */
@@ -358,6 +363,14 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         check(Language.getInstance().has("tag.item.c.plates.driftsilver"), "the tag of Driftsilver Sheets has a name");
     }
 
+    /** A belt to the east past an Airtight Seal and an iron nugget, and a Depot at its end. Each Deployer holds what {@code many} need. */
+    static void valveLine(ServerLevel level, BlockPos belt, int many) {
+        VacuumCanisterClientGameTest.belt(level, belt, belt.east(4), RPM / 2);
+        level.setBlockAndUpdate(belt.east(5), AllBlocks.DEPOT.defaultBlockState());
+        deployer(level, belt.east(1), new ItemStack(MachineParts.AIRTIGHT_SEAL, many));
+        deployer(level, belt.east(3), new ItemStack(Items.IRON_NUGGET, many));
+    }
+
     /** A belt to the east past leather, an Airtight Seal, an iron nugget and a Press, and a Depot at its end. Each Deployer holds what {@code many} need. */
     static void indicatorLine(ServerLevel level, BlockPos belt, int many) {
         VacuumCanisterClientGameTest.belt(level, belt, belt.east(5), RPM / 2);
@@ -368,15 +381,16 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         press(level, belt.east(4));
     }
 
-    /** A belt to the east past an Airtight Seal, a Spout with a bucket of Unstable Matter and a Press, and a Depot at its end. */
+    /** A belt to the east past a glass pane, an Airtight Seal, a Spout with a bucket of Unstable Matter and a Press, and a Depot at its end. */
     static void matterCellLine(ServerLevel level, BlockPos belt, int many) {
-        VacuumCanisterClientGameTest.belt(level, belt, belt.east(5), RPM / 2);
-        level.setBlockAndUpdate(belt.east(6), AllBlocks.DEPOT.defaultBlockState());
-        deployer(level, belt.east(1), new ItemStack(MachineParts.AIRTIGHT_SEAL, many));
-        level.setBlockAndUpdate(belt.east(3).above(2), AllBlocks.SPOUT.defaultBlockState());
-        ((SpoutBlockEntity) level.getBlockEntity(belt.east(3).above(2))).tank.getPrimaryHandler()
+        VacuumCanisterClientGameTest.belt(level, belt, belt.east(6), RPM / 2);
+        level.setBlockAndUpdate(belt.east(7), AllBlocks.DEPOT.defaultBlockState());
+        deployer(level, belt.east(1), new ItemStack(Items.GLASS_PANE, many));
+        deployer(level, belt.east(2), new ItemStack(MachineParts.AIRTIGHT_SEAL, many));
+        level.setBlockAndUpdate(belt.east(4).above(2), AllBlocks.SPOUT.defaultBlockState());
+        ((SpoutBlockEntity) level.getBlockEntity(belt.east(4).above(2))).tank.getPrimaryHandler()
             .setFluid(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, BUCKET));
-        press(level, belt.east(4));
+        press(level, belt.east(5));
     }
 
     /**
@@ -437,8 +451,10 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         ((CreativeMotorBlockEntity) level.getBlockEntity(at)).generatedSpeed.setValue(RPM);
     }
 
-    private static ItemStack hand(ServerLevel level, BlockPos deployer) {
-        return ((DeployerBlockEntity) level.getBlockEntity(deployer)).getPlayer().cast().getMainHandItem();
+    /** What the Deployers over these pieces of belt hold. */
+    private static List<ItemStack> hands(TestServerContext server, BlockPos... under) {
+        return server.computeOnServer(s -> Stream.of(under)
+            .map(at -> ((DeployerBlockEntity) s.overworld().getBlockEntity(at.above(2))).getPlayer().cast().getMainHandItem().copy()).toList());
     }
 
     static void drop(ServerLevel level, BlockPos onto, ItemStack stack) {

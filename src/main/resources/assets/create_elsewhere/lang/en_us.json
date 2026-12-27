@@ -369,5 +369,6 @@
   "item.create_elsewhere.driftsilver_sheet": "Driftsilver Sheet",
   "item.create_elsewhere.matter_cell": "Matter Cell",
   "item.create_elsewhere.incomplete_matter_cell": "Incomplete Matter Cell",
-  "tag.item.c.plates.driftsilver": "Driftsilver Plates"
+  "tag.item.c.plates.driftsilver": "Driftsilver Plates",
+  "item.create_elsewhere.incomplete_one_way_valve": "Incomplete One-Way Valve"
 }

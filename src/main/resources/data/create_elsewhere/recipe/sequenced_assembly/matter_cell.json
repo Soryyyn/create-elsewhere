@@ -11,6 +11,14 @@
     {
       "type": "create:deploying",
       "target": "$ingredient",
+      "ingredient": "#c:glass_panes/colorless",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
       "ingredient": "create_elsewhere:airtight_seal",
       "results": [
         "$result"

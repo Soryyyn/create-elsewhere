@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
-import com.zurrtum.create.content.kinetics.belt.BeltHelper;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
@@ -73,7 +72,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
-    private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0);
+    private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
+        VALVES = new BlockPos(820, -59, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -102,6 +102,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
         films.put("matter", PressureFilmsClientGameTest::matter);
+        films.put("valves", PressureFilmsClientGameTest::valves);
         films.put("indicators", PressureFilmsClientGameTest::indicators);
         films.put("cells", PressureFilmsClientGameTest::cells);
         films.put("dust", PressureFilmsClientGameTest::dust);
@@ -152,6 +153,18 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
+    private static void valves(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, VALVES, new Vec3(2.9, 2.6, 3.4), new Vec3(2.9, 1.3, 0.5));
+        server.runOnServer(s -> {
+            floor(s.overworld(), VALVES);
+            MachinePartsClientGameTest.valveLine(s.overworld(), VALVES, 3);
+        });
+        film(context, server, "valves", 200, (level, tick) -> {
+            if (tick % 50 == 0 && tick < 150)
+                MachinePartsClientGameTest.drop(level, VALVES, new ItemStack(AllItems.COPPER_SHEET));
+        });
+    }
+
     private static void indicators(ClientGameTestContext context, TestServerContext server) {
         look(context, server, INDICATORS, new Vec3(3.4, 3.4, 3.7), new Vec3(3.4, 1.2, 0.5));
         server.runOnServer(s -> {
@@ -165,7 +178,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void cells(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, CELLS, new Vec3(3.4, 3.4, 3.7), new Vec3(3.4, 1.2, 0.5));
+        look(context, server, CELLS, new Vec3(3.9, 3, 4.2), new Vec3(3.9, 1.3, 0.5));
         server.runOnServer(s -> {
             floor(s.overworld(), CELLS);
             MachinePartsClientGameTest.matterCellLine(s.overworld(), CELLS, 3);
