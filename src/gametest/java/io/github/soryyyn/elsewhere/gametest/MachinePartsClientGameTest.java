@@ -162,7 +162,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         record Step(String machine, Item of, Item held, Item part) {
         }
         List<Step> steps = List.of(
-            new Step("Deployer", MachineParts.AIRTIGHT_SEAL, AllItems.IRON_SHEET, MachineParts.ONE_WAY_VALVE),
+            new Step("Deployer", MachineParts.AIRTIGHT_SEAL, AllItems.COPPER_SHEET, MachineParts.ONE_WAY_VALVE),
             new Step("Mechanical Press", DepthsItems.DRIFTSILVER_INGOT, null, MachineParts.DRIFTSILVER_SHEET));
         BlockPos first = BASE.south(16);
         server.runOnServer(s -> {
