@@ -70,12 +70,12 @@ public class JeiClientGameTest implements FabricClientGameTest {
         made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
         made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
         made.put(MachineParts.MATTER_CELL, "create:sequenced_assembly");
-        context.getInput().setCursorPos(1, 1);
 
         // Act & Assert
         made.forEach((part, kind) -> {
             int pages = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part, kind));
             check(failures, pages == 1, "JEI shows how " + part + " is made, on a page of " + kind + ": " + pages);
+            context.getInput().setCursorPos(1, 1);
             context.waitTicks(20);
             context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
         });
