@@ -21,7 +21,7 @@ NAMES = {
     'littorite_block': 'Block of Littorite', 'littorite_cluster': 'Littorite Cluster'}
 
 ITEMS = {'raw_driftsilver': 'Raw Driftsilver', 'driftsilver_ingot': 'Driftsilver Ingot', 'umbrite_shard': 'Umbrite Shard',
-         'hadalite_shard': 'Hadalite Shard', 'abyssal_glue': 'Abyssal Glue',
+         'hadalite_shard': 'Hadalite Shard', 'abyssal_glue': 'Abyssal Glue', 'end_stone_dust': 'End Stone Dust',
          'pelagite_dust': 'Pelagite Dust', 'umbrite_dust': 'Umbrite Dust', 'hadalite_dust': 'Hadalite Dust',
          'littorite_shard': 'Littorite Shard', 'pelagite_shard': 'Pelagite Shard', 'littorite_dust': 'Littorite Dust',
          'littorite_cable': 'Littorite Cable', 'pelagite_cable': 'Pelagite Cable', 'umbrite_cable': 'Umbrite Cable'}
@@ -306,6 +306,12 @@ def unstable_matter():
     write('data/%s/recipe/filling/abyssal_glue.json' % ID, {
         'type': 'create:filling', 'ingredient': 'create:super_glue',
         'fluid_ingredient': {'type': 'fluid_stack', 'amount': 20250, 'fluid': ID + ':unstable_matter'}, 'result': {'id': ID + ':abyssal_glue'}})
+    dust = {'id': ID + ':end_stone_dust'}
+    write('data/%s/recipe/crushing/end_stone.json' % ID, {
+        'type': 'create:crushing', 'ingredient': 'minecraft:end_stone', 'processing_time': 250, 'results': [dust, {'chance': 0.5, **dust}]})
+    write('data/%s/recipe/mixing/stabilized_matter.json' % ID, {
+        'type': 'create:mixing', 'ingredients': [dust['id']] * 4,
+        'fluid_ingredients': [{'type': 'fluid_stack', 'amount': 8100, 'fluid': ID + ':unstable_matter'}], 'results': [{'id': ID + ':stabilized_matter'}]})
 
 
 def potions():
@@ -453,6 +459,7 @@ def names():
             'behaviour2': 'One cable lets it down _all the way_. Without one it stops at _y 0_.'}.items()})
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
+    lang['item.%s.end_stone_dust.tooltip.summary' % ID] = 'Mixed with _Unstable Matter_, it sets into _Stabilized Matter_.'
     lang['block.%s.hull_casing.tooltip.summary' % ID] = 'The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it.'
     lang['%s.goggles.cable' % ID] = '%s: down to y %s'
     lang['effect.%s.void_resistance' % ID] = 'Void Resistance'

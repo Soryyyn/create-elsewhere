@@ -45,8 +45,8 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
   give one instead of opening their trades. Crafted on a
   diagonal: copper nugget top right, glass bottle in the middle, copper sheet bottom left.
 - **Unstable Matter.** A dark-matter fluid from the End, almost black and violet, with specks of colour that slowly come and go in it.
-  A Destabilizer makes it, from ender pearls at 10 VU (see Negative pressure); a mixer turns Stabilized Matter back into some of
-  it (see Stabilized Matter). It falls upward, in every
+  A Destabilizer makes it, from ender pearls at 10 VU (see Negative pressure). End Stone Dust sets it into Stabilized Matter, and a
+  mixer turns that back into some of it (see Stabilized Matter). It falls upward, in every
   dimension (a bucket empties in the Nether too): poured out it rises, spreads out under a ceiling and pools against it
   up to the roof's edge. Under open sky (nothing solid above it, up to the top of the world) it flows up the same way,
   0.8 blocks a second, but each block of it, source or flowing, is gone 4 seconds after it appeared: a short column that
@@ -78,8 +78,11 @@ Create has no way to make spawners; this grows mobs the way a lab clones them, f
 - **Stabilized Matter.** A copy a Cloning Chamber grew has a 50% chance to leave one with its loot when it dies: 70%,
   85% and 100% with Looting I, II and III (loot table `entities/stabilized_matter`, which is not halved), unless it is a baby, the game rule for mob drops
   is off or it blows itself up, like a creeper (a second attachment, `create_elsewhere:coagulates`). The pieces a slime or magma cube splits
-  into leave none: one big slime could give back more Unstable Matter than it cost. A mixer turns 4, a Nugget of Experience and 250 mB of water into
-  200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+  into leave none: one big slime could give back more Unstable Matter than it cost. A mixer makes it as well: 4 End Stone Dust set 100 mB of
+  Unstable Matter into one, like cement, without heat. A mixer also turns 4, a Nugget of Experience and 250 mB of water back into
+  200 mB of Unstable Matter, so a copy of 100 mB gives back 25 on average, or 50 with Looting III, and one set with dust gives back half of what it took. Its rarity is uncommon (a yellow name), like the Heart of the Sea.
+- **End Stone Dust.** Crushing Wheels turn an End stone into 1, half the time 2, with the numbers of Create's Cinder Flour from Netherrack. A
+  Destabilizer makes End stone from cobblestone, so all that goes into a line for Stabilized Matter is cobblestone, ender pearls and 10 VU, wherever it stands.
 
 ## The void
 
@@ -578,7 +581,8 @@ of the tab.
   (`UnstableMatterFluidRenderHandler`), tanks and machines only the first. They are
   placeholders from vanilla's lava in `palettes/unstable_matter.gpl`, written by `tools/unstable_matter_textures.py` (keeps repainted ones). Bucket:
   `textures/item/bucket_of_unstable_matter.png`, vanilla's lava bucket with Unstable Matter in it, by the same tool. Stabilized Matter:
-  `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool.
+  `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool. End Stone Dust:
+  `textures/item/end_stone_dust.png`, a heap like the crystals' dusts in the colours of End stone, a placeholder from `tools/void_textures.py`.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banners: `textures/gui/creative_banner_{vacuum,matter,below_void}.png`, matter in the Unstable Matter palette, the others

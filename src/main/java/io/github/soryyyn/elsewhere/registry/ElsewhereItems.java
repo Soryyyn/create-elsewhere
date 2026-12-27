@@ -34,9 +34,10 @@ public final class ElsewhereItems {
             }
         });
 
-    /** Left by a dead unstable copy; mixes back into Unstable Matter. */
+    /** Left by a dead unstable copy, or Unstable Matter that End Stone Dust has set; mixes back into Unstable Matter. */
     public static final Item STABILIZED_MATTER = register("stabilized_matter",
         properties -> new Item(properties.rarity(Rarity.UNCOMMON)));
+    public static final Item END_STONE_DUST = register("end_stone_dust", Item::new);
 
     private ElsewhereItems() {
     }

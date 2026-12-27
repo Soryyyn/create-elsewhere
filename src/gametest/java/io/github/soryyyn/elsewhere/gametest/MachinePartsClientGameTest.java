@@ -4,11 +4,14 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
+import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
+import com.zurrtum.create.content.kinetics.crusher.CrushingRecipe;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
+import com.zurrtum.create.content.kinetics.mixer.MixingRecipe;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
@@ -20,6 +23,7 @@ import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.MachineParts;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -62,7 +66,8 @@ import org.slf4j.Logger;
 /**
  * Create's machines make each machine part: Leather Pressure Indicators and Matter Cells go along a belt from machine to machine
  * and are half finished in between, the others take one machine. Every machine that is said to need a part needs it, and what the
- * part took the place of is no longer in its recipe.
+ * part took the place of is no longer in its recipe. End stone goes the same way: Crushing Wheels make it dust, and a Mixer sets
+ * Unstable Matter with that into Stabilized Matter.
  */
 public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -92,6 +97,9 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             matterCell(context, server);
             byOneMachine(context, server);
             sealsByMixer(context, server);
+            dustSetsMatter(context, server);
+            endStoneLine(context, server);
+            dustNumbers(server);
             recipes(server);
             tabAndTags(server);
             namesAndPictures(context);
@@ -197,14 +205,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
     private void sealsByMixer(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos basin = BASE.south(22);
-        server.runOnServer(s -> {
-            ServerLevel level = s.overworld();
-            level.setBlockAndUpdate(basin.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(basin, AllBlocks.BASIN.defaultBlockState());
-            level.setBlockAndUpdate(basin.above(2), AllBlocks.MECHANICAL_MIXER.defaultBlockState());
-            level.setBlockAndUpdate(basin.above(2).east(), AllBlocks.COGWHEEL.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
-            motor(level, basin.above().east(), Direction.UP);
-        });
+        server.runOnServer(s -> mixer(s.overworld(), basin));
         context.waitTicks(20);
 
         // Act
@@ -217,13 +218,68 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         context.waitTicks(600);
 
         // Assert
-        List<ItemStack> mixed = server.computeOnServer(s -> {
-            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(basin);
-            return IntStream.range(0, full.itemCapability.getContainerSize()).mapToObj(full.itemCapability::getItem).filter(stack -> !stack.isEmpty())
-                .map(ItemStack::copy).toList();
-        });
+        List<ItemStack> mixed = inside(server, basin);
         check(!mixed.isEmpty() && mixed.stream().allMatch(stack -> stack.is(MachineParts.AIRTIGHT_SEAL)) && mixed.stream().mapToInt(ItemStack::getCount).sum() == 16,
             "a Mixer over a cold Basin makes 16 Airtight Seals of 16 dried kelp and 4 honeycombs: " + mixed);
+    }
+
+    private void dustSetsMatter(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos basin = BASE.south(34);
+        server.runOnServer(s -> mixer(s.overworld(), basin));
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> {
+            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(basin);
+            full.itemCapability.setItem(0, new ItemStack(ElsewhereItems.END_STONE_DUST, 9));
+            full.fluidCapability.setStack(2, new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, 250 * UnstableMatterTank.MB));
+            full.fluidCapability.markDirty();
+            full.notifyChangeOfContents();
+        });
+        context.waitTicks(300);
+
+        // Assert
+        List<ItemStack> mixed = inside(server, basin);
+        long matter = server.computeOnServer(s -> ((BasinBlockEntity) s.overworld().getBlockEntity(basin)).fluidCapability.getStack(2).getAmount());
+        check(sum(mixed, ElsewhereItems.STABILIZED_MATTER) == 2 && sum(mixed, ElsewhereItems.END_STONE_DUST) == 1 && mixed.size() == 2,
+            "a Mixer over a cold Basin makes 2 Stabilized Matter of 9 End Stone Dust and leaves 1: " + mixed);
+        check(matter == 50 * UnstableMatterTank.MB, "they take 200 of 250 mB of Unstable Matter: left " + matter / UnstableMatterTank.MB);
+    }
+
+    private void endStoneLine(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos at = BASE.south(40);
+        server.runOnServer(s -> stabilizedMatterLine(s.overworld(), at));
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> drop(s.overworld(), at.above(5), new ItemStack(Items.END_STONE, 8)));
+        context.waitTicks(600);
+
+        // Assert
+        List<ItemStack> made = server.computeOnServer(s -> Stream.concat(Stream.of(((DepotBlockEntity) s.overworld().getBlockEntity(at.east(10))).depotBehaviour.getHeldItemStack()),
+            ((BeltBlockEntity) s.overworld().getBlockEntity(at.east(8))).getControllerBE().getInventory().getTransportedItems().stream().map(item -> item.stack))
+            .map(ItemStack::copy).toList());
+        int matter = sum(made, ElsewhereItems.STABILIZED_MATTER);
+        check(matter >= 2 && matter <= 4 && made.stream().allMatch(stack -> stack.is(ElsewhereItems.STABILIZED_MATTER)),
+            "a line of belts, Crushing Wheels and a Mixer makes 2 to 4 Stabilized Matter of 8 End stone: " + made);
+    }
+
+    private void dustNumbers(TestServerContext server) {
+        // Act
+        CrushingRecipe dust = (CrushingRecipe) recipe(server, "create_elsewhere:crushing/end_stone");
+        CrushingRecipe flour = (CrushingRecipe) recipe(server, "create:crushing/netherrack");
+        MixingRecipe sets = (MixingRecipe) recipe(server, "create_elsewhere:mixing/stabilized_matter");
+        MixingRecipe turnsBack = (MixingRecipe) recipe(server, "create_elsewhere:mixing/unstable_matter");
+
+        // Assert
+        List<List<Number>> numbers = Stream.of(dust, flour).map(recipe -> Stream.concat(Stream.<Number>of(recipe.time()),
+            recipe.results().stream().flatMap(out -> Stream.<Number>of(out.count(), out.chance()))).toList()).toList();
+        check(numbers.get(0).equals(numbers.get(1)) && dust.results().stream().allMatch(out -> out.create().is(ElsewhereItems.END_STONE_DUST)),
+            "End stone crushes to dust with the numbers of Netherrack: " + numbers);
+        long takes = sets.fluidIngredients().getFirst().amount(), back = turnsBack.fluidResults().getFirst().getAmount() / 4;
+        check(back < takes, "a Stabilized Matter turned back gives less Unstable Matter than it takes to make one: " + back + " of " + takes);
     }
 
     private void recipes(TestServerContext server) {
@@ -251,8 +307,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
         for (Machine machine : machines) {
             // Act
-            List<Ingredient> slots = server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-                Identifier.parse("create_elsewhere:" + machine.recipe))).map(recipe -> slots(recipe.value())).orElse(List.of()));
+            List<Ingredient> slots = slots(recipe(server, "create_elsewhere:" + machine.recipe));
 
             // Assert
             machine.parts.forEach((part, count) -> check(count(slots, part) == count, machine.recipe + " needs " + count + " " + part + ": " + count(slots, part)));
@@ -268,6 +323,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(shown.containsAll(PARTS), "the creative tab shows all parts: " + PARTS);
+        check(shown.contains(ElsewhereItems.END_STONE_DUST), "and End Stone Dust");
         check(HALF_FINISHED.stream().noneMatch(shown::contains), "and no half-finished ones");
         check(HALF_FINISHED.stream().allMatch(item -> new ItemStack(item).getMaxStackSize() == 1), "which don't stack, like Create's");
         server.runOnServer(s -> {
@@ -279,7 +335,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
     private void namesAndPictures(ClientGameTestContext context) {
         // Arrange
-        List<Item> all = Stream.concat(PARTS.stream(), HALF_FINISHED.stream()).toList();
+        List<Item> all = Stream.of(PARTS, HALF_FINISHED, List.of(ElsewhereItems.END_STONE_DUST)).flatMap(List::stream).toList();
 
         // Act
         Map<Item, String> pictures = context.computeOnClient(mc -> {
@@ -321,6 +377,40 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         ((SpoutBlockEntity) level.getBlockEntity(belt.east(3).above(2))).tank.getPrimaryHandler()
             .setFluid(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, BUCKET));
         press(level, belt.east(4));
+    }
+
+    /**
+     * End stone rides in on the upper belt. Crushing Wheels drop its dust on the lower one, which feeds a Basin under a Mixer, and a pump
+     * brings that Unstable Matter from the tank beside it. Stabilized Matter leaves on the last belt, with a Depot at its end.
+     */
+    static void stabilizedMatterLine(ServerLevel level, BlockPos at) {
+        BlockPos between = at.offset(4, 3, 0), basin = at.offset(7, 1, 0), pipe = basin.north(), pump = pipe.east(), tank = pump.east();
+        VacuumCanisterClientGameTest.belt(level, at.offset(-4, 5, 0), at.offset(2, 5, 0), RPM / 2);
+        for (int side : new int[] {-1, 1}) {
+            BlockPos wheel = between.east(side);
+            level.setBlockAndUpdate(wheel, AllBlocks.CRUSHING_WHEEL.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            motor(level, wheel.north());
+            ((CreativeMotorBlockEntity) level.getBlockEntity(wheel.north())).generatedSpeed.setValue(RPM * side);
+        }
+        VacuumCanisterClientGameTest.belt(level, at.offset(2, 1, 0), basin.west(), RPM / 2);
+        mixer(level, basin);
+        VacuumCanisterClientGameTest.belt(level, at.east(8), at.east(9), RPM / 2);
+        level.setBlockAndUpdate(at.east(10), AllBlocks.DEPOT.defaultBlockState());
+
+        level.setBlockAndUpdate(tank, AllBlocks.FLUID_TANK.defaultBlockState());
+        ((FluidTankBlockEntity) level.getBlockEntity(tank)).getTankInventory().insert(new FluidStack(ElsewhereFluids.UNSTABLE_MATTER, 8 * BUCKET));
+        level.setBlockAndUpdate(pump, AllBlocks.MECHANICAL_PUMP.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
+        level.setBlockAndUpdate(pump.north(), AllBlocks.COGWHEEL.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        motor(level, pump.north().east(), Direction.WEST);
+        level.setBlockAndUpdate(pipe, AllBlocks.FLUID_PIPE.updateBlockState(AllBlocks.FLUID_PIPE.defaultBlockState(), Direction.SOUTH, null, level, pipe));
+    }
+
+    private static void mixer(ServerLevel level, BlockPos basin) {
+        level.setBlockAndUpdate(basin.below(), Blocks.SMOOTH_STONE.defaultBlockState());
+        level.setBlockAndUpdate(basin, AllBlocks.BASIN.defaultBlockState());
+        level.setBlockAndUpdate(basin.above(2), AllBlocks.MECHANICAL_MIXER.defaultBlockState());
+        level.setBlockAndUpdate(basin.above(2).north(), AllBlocks.COGWHEEL.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
+        motor(level, basin.above().north(), Direction.UP);
     }
 
     private static void deployer(ServerLevel level, BlockPos under, ItemStack held) {
@@ -374,6 +464,22 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         List<Integer> bars = seen.stream().filter(stack -> stack.is(item)).map(item::getBarWidth).toList();
         List<Integer> wanted = IntStream.range(1, steps).mapToObj(step -> Math.round(step * 13F / steps)).toList();
         check(bars.equals(wanted), item + " rides the belt with a bar that grows a step at a machine: " + bars + ", wanted " + wanted);
+    }
+
+    private static List<ItemStack> inside(TestServerContext server, BlockPos basin) {
+        return server.computeOnServer(s -> {
+            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(basin);
+            return IntStream.range(0, full.itemCapability.getContainerSize()).mapToObj(full.itemCapability::getItem).filter(stack -> !stack.isEmpty())
+                .map(ItemStack::copy).toList();
+        });
+    }
+
+    private static int sum(List<ItemStack> stacks, Item item) {
+        return stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static Recipe<?> recipe(TestServerContext server, String id) {
+        return server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id))).orElseThrow().value());
     }
 
     private static ItemStack out(TestServerContext server, BlockPos depot) {

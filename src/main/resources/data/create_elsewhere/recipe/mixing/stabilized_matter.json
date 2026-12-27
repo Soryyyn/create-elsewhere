@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "create_elsewhere:end_stone_dust",
+    "create_elsewhere:end_stone_dust",
+    "create_elsewhere:end_stone_dust",
+    "create_elsewhere:end_stone_dust"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 8100,
+      "fluid": "create_elsewhere:unstable_matter"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_elsewhere:stabilized_matter"
+    }
+  ]
+}

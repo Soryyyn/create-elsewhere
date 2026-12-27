@@ -73,7 +73,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
-    private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0);
+    private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -104,6 +104,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("matter", PressureFilmsClientGameTest::matter);
         films.put("indicators", PressureFilmsClientGameTest::indicators);
         films.put("cells", PressureFilmsClientGameTest::cells);
+        films.put("dust", PressureFilmsClientGameTest::dust);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -172,6 +173,20 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "cells", 240, (level, tick) -> {
             if (tick % 60 == 0 && tick < 180)
                 MachinePartsClientGameTest.drop(level, CELLS, new ItemStack(MachineParts.DRIFTSILVER_SHEET));
+        });
+    }
+
+    private static void dust(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, DUST, new Vec3(6.4, 4.6, 6.2), new Vec3(6.2, 2.6, 0.5));
+        server.runOnServer(s -> {
+            floor(s.overworld(), DUST);
+            for (BlockPos step : BlockPos.betweenClosed(DUST.offset(1, 0, -2), DUST.offset(9, 0, 0)))
+                s.overworld().setBlock(step, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            MachinePartsClientGameTest.stabilizedMatterLine(s.overworld(), DUST);
+        });
+        film(context, server, "dust", 300, (level, tick) -> {
+            if (tick % 15 == 0 && tick < 180)
+                MachinePartsClientGameTest.drop(level, DUST.above(5), new ItemStack(Items.END_STONE));
         });
     }
 

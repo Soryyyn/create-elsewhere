@@ -45,6 +45,8 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
   so it lasts minutes in the Lightless and less than one at the bottom.
 - **Crystals can be farmed at home.** Crushing Wheels turn a shard into 1 dust, half the time 2, and a Crystallization Chamber
   grows each into a shard again. The first dust still comes from its layer, and so does the VU to grow it.
+- **Stabilized Matter can be made at home.** Crushing Wheels grind End stone into End Stone Dust, and a mixer sets 100 mB of
+  Unstable Matter with 4 of it. A Voidport uses up one for every package, so a busy one needs a line of its own. Copies still leave it too.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
@@ -68,7 +70,7 @@ gauge falls below 10, then waits until it is full again (`docs/features.md`, Neg
 2. **The Destabilizer** is the main source of Unstable Matter. Built.
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
-   only from the ruins or from cloning, which needs Unstable Matter. Done.
+   only from the ruins or from Unstable Matter. Done.
 5. **Pumps never make pressure stronger than its source.** Condensers fill anything to 1 VU, and only lungs from the
    bottom of the void reach 10, so a Destabilizer needs somebody or something down there again and again. Many lungs from
    one depth still fill a big Vacuum Tank. Done.

@@ -52,6 +52,7 @@ STORED = SILVER[:2] + ramp(0x86AECF, 0x9CC5DC, 0xAFD5E6, 0xC0E1ED, 0xD8F1F6, 0xF
 CABLES = {'littorite': ramp(0x3E3266, 0x6A58A6, 0x8E7CC6, 0xAC9BDE, 0xC9BCEF, 0xE3DBFB),
          'pelagite': ramp(0x1B2F66, 0x2563B4, 0x3A8FD6, 0x63BBE8, 0x96DDF6, 0xC8F4FC),
          'umbrite': ramp(0x551620, 0xA53A24, 0xD15C2E, 0xEE8A3E, 0xF9B45A, 0xFFDA8A)}
+END_DUST = ramp(0x6B5A3C, 0x9A8D5C, 0xC2BA83, 0xDCE29C, 0xEEF6B4, 0xFBFDDC)
 GLUE = dict(zip('abcdefghi12345PC', ramp(0x0F0C18, 0x1B1433, 0x2B195B, 0x3D2482, 0x52309E, 0x6A48C4, 0x8E6FE0, 0xB9A4F4, 0xE2D8FF,
                                          0x2B353B, 0x4C5657, 0x768285, 0xBCC4C8, 0xEFF4F6, 0xF773DB, 0x8BDCF7)))
 CLEAR = (0, 0, 0, 0)
@@ -165,7 +166,7 @@ def main():
         save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
 
     for name, shades in (('block/driftsilver_block', STORED), ('item/raw_driftsilver', SILVER), ('item/driftsilver_ingot', SILVER),
-                         ('block/hull_casing', HULL)):
+                         ('item/end_stone_dust', END_DUST), ('block/hull_casing', HULL)):
         save(name, shaded(getattr(void_drawings, name.split('/')[1].upper()), shades))
     in_the_air()
     save('item/abyssal_glue', drawn(void_drawings.ABYSSAL_GLUE, GLUE))

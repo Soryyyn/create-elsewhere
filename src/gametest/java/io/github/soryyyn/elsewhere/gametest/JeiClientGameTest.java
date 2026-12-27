@@ -70,6 +70,8 @@ public class JeiClientGameTest implements FabricClientGameTest {
         made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
         made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
         made.put(MachineParts.MATTER_CELL, "create:sequenced_assembly");
+        made.put(ElsewhereItems.END_STONE_DUST, "create:crushing");
+        made.put(ElsewhereItems.STABILIZED_MATTER, "create:mixing");
 
         // Act & Assert
         made.forEach((part, kind) -> {
