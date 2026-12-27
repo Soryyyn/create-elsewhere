@@ -46,7 +46,7 @@ def recipes():
     sheet, seal = 'create:iron_sheet', f'{ID}:airtight_seal'
     # not in a Press: that would also pack the kelp and the honeycombs into blocks
     made('mixing', 'airtight_seal', 4, ingredients=['minecraft:dried_kelp'] * 4 + ['minecraft:honeycomb'])
-    # not a seal on a sheet: an indicator's belt would make valves once its leather runs out
+    # not a seal on a sheet: an indicator's belt would make valves whenever its leather Deployer stands still
     made('deploying', 'one_way_valve', target=seal, ingredient=sheet)
     assembled('leather_pressure_indicator', sheet, adds('minecraft:leather'), adds(seal), adds('#c:nuggets/iron'), PRESSED)
     made('pressing', 'driftsilver_sheet', ingredient=f'{ID}:driftsilver_ingot')

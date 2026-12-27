@@ -88,7 +88,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(20);
             indicator(context, server);
-            withoutLeather(context, server);
+            leatherDeployerStandsStill(context, server);
             matterCell(context, server);
             byOneMachine(context, server);
             sealsByMixer(context, server);
@@ -119,13 +119,13 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         check(left.stream().allMatch(ItemStack::isEmpty), "they take a leather, an Airtight Seal and an iron nugget: left " + left);
     }
 
-    /** The first Deployer has run empty, the others and the Press still have what they need. */
-    private void withoutLeather(ClientGameTestContext context, TestServerContext server) {
+    /** A Deployer that doesn't turn lets the bare sheet ride on to the one with Airtight Seals. */
+    private void leatherDeployerStandsStill(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos belt = BASE.south(28);
         server.runOnServer(s -> {
             indicatorLine(s.overworld(), belt, 1);
-            hold(s.overworld(), belt.east(1).above(2), ItemStack.EMPTY);
+            s.overworld().removeBlock(belt.east(1).above(2).north(), false);
         });
         context.waitTicks(20);
 
@@ -328,12 +328,9 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(at, AllBlocks.DEPLOYER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN)
             .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, false));
         motor(level, at.north());
-        ((DeployerBlockEntity) level.getBlockEntity(at)).initHandler();
-        hold(level, at, held);
-    }
-
-    private static void hold(ServerLevel level, BlockPos deployer, ItemStack held) {
-        ((DeployerBlockEntity) level.getBlockEntity(deployer)).getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, held);
+        DeployerBlockEntity deployer = (DeployerBlockEntity) level.getBlockEntity(at);
+        deployer.initHandler();
+        deployer.getPlayer().cast().setItemInHand(InteractionHand.MAIN_HAND, held);
     }
 
     private static void press(ServerLevel level, BlockPos under) {
