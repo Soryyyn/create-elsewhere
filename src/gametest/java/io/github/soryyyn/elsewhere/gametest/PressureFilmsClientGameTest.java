@@ -151,7 +151,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void bellows(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, BELLOWS, new Vec3(4.5, 2.9, 5), new Vec3(4.5, 1.2, 0.5));
+        look(context, server, BELLOWS, new Vec3(4.5, 3.8, 3.7), new Vec3(4.5, 1.3, 0.5));
         server.runOnServer(s -> {
             floor(s.overworld(), BELLOWS);
             MachinePartsClientGameTest.bellowsLine(s.overworld(), BELLOWS, 3);
@@ -163,7 +163,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void cells(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, CELLS, new Vec3(3.5, 2.7, 4), new Vec3(3.5, 1.2, 0.5));
+        look(context, server, CELLS, new Vec3(3.5, 3.3, 3), new Vec3(3.5, 1.3, 0.5));
         server.runOnServer(s -> {
             floor(s.overworld(), CELLS);
             MachinePartsClientGameTest.matterCellLine(s.overworld(), CELLS, 3);
