@@ -26,8 +26,6 @@
 - Every machine's tooltip is one short sentence.
 - Recipes may still change, and most of the art is still placeholder.
 
-Some sounds were made with ElevenLabs (elevenlabs.io).
-
 ## 0.25.0 - 2026-12-26
 
 **Joined Void Domes, and a fan that turns things into their End versions**

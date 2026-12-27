@@ -39,4 +39,4 @@ through its pull request. For 26.3, Create and Fabric APIs, builds and game test
 - The user repaints placeholders in Aseprite: keep the `.aseprite` next to the `.png`.
 - Placeholders are prototype art: the user replaces most of them later. Make one, render it, show it to the user. Don't
   look at it, critique it or iterate on it yourself first.
-- Sounds: `docs/sounds.md` says how ElevenLabs takes become sounds, and the credit a release owes ElevenLabs.
+- Sounds: `docs/sounds.md` says how ElevenLabs takes become sounds, and where ElevenLabs is credited.

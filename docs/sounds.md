@@ -9,8 +9,8 @@ plays without a break, such as the wind, and the Voidport, where the user wanted
 (the game varies its pitch by 3%). Small things can keep vanilla sounds.
 
 ElevenLabs is on the free plan: its sounds may not be used commercially, and what is published has to name
-"elevenlabs.io" or "11.ai" in its title. The credit is in the mod's description (`fabric.mod.json`) and the README. Put it in
-every release's title and notes too.
+"elevenlabs.io" or "11.ai" in its title. The README and the mod's description (`fabric.mod.json`) give the
+credit. The user wants it left out of release titles and notes.
 
 ## Writing a prompt
 
