@@ -36,9 +36,10 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
-- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators, which most vacuum machines need, are made of things from
-  the overworld. Driftsilver Sheets come from the Shallows. Matter Cells need a Destabilizer, so the Cloning Chamber, the Voidport and the Foot
-  Valve come after it.
+- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators are made of things from the overworld. Valves and indicators
+  take a Deployer, so the first Void Lung, Vacuum Pump and Vacuum Tank come after Create's brass. Driftsilver Sheets come from the Shallows.
+  Matter Cells take Unstable Matter, so the Cloning Chamber, the Voidport and the Foot Valve come after the Destabilizer. Stabilized Matter from the
+  ruins gives a little of it before that.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
   dust comes from the Lightless, so the first trip there takes a dome. The potion runs out as many times faster as VU pull,
   so it lasts minutes in the Lightless and less than one at the bottom.
@@ -50,7 +51,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
   the line, and cables along it hold it down to the bottom, one for every 16 blocks. One valve at the bottom keeps ten engines at full strength. The
   valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Matter Cells, 8 Driftsilver Sheets and a
-  Void Lung. The line to the bottom is about 510 pieces, and 32 cables, of which 4 shards and a Lead make 4.
+  Void Lung. The line to the bottom is about 510 pieces, with 255 Airtight Seals in them (64 honeycombs), and 32 cables, of which 4 shards and a Lead make 4.
 
 ## The Destabilizer
 
@@ -64,7 +65,7 @@ gauge falls below 10, then waits until it is full again (`docs/features.md`, Neg
 ## What has to change
 
 1. **The dark matter is renamed Unstable Matter**, all the way. Done.
-2. **The Destabilizer** is the only source of Unstable Matter. Built.
+2. **The Destabilizer** is the main source of Unstable Matter. Built.
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
    only from the ruins or from cloning, which needs Unstable Matter. Done.

@@ -4,7 +4,7 @@ import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import java.util.List;
 import net.minecraft.world.item.Item;
 
-/** What the machines are made of and nothing else, each made with one of Create's machines (tools/machine_parts.py). */
+/** Items that only go into the machines, made with Create's machines (tools/machine_parts.py). */
 public final class MachineParts {
     public static final Item AIRTIGHT_SEAL = ElsewhereItems.register("airtight_seal", Item::new);
     public static final Item ONE_WAY_VALVE = ElsewhereItems.register("one_way_valve", Item::new);
