@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.26.0 - 2026-12-27
+
+**Parts for the machines, End Stone Dust, and a start at home**
+
+- Our machines are now built from parts that Create's machines make. All of them except the Crystallization Chamber have a new recipe, so look them up in JEI.
+  - **Airtight Seal**: a Mixer makes 4 from 4 dried kelp and 1 honeycomb.
+  - **One-Way Valve**: Deployers add an Airtight Seal and an iron nugget to a Copper Sheet.
+  - **Leather Pressure Indicator**: Deployers add leather, an Airtight Seal and an iron nugget to an Iron Sheet. Then it goes under a Mechanical Press.
+  - **Driftsilver Sheet**: a Mechanical Press makes it from a Driftsilver Ingot.
+  - **Matter Cell**: Deployers add a glass pane and an Airtight Seal to a Driftsilver Sheet, and a Spout adds 250 mB of Unstable Matter. Then it goes under a Mechanical Press.
+- Crushing Wheels turn End stone into **End Stone Dust**. A Mixer makes 1 Stabilized Matter from 4 dust and 100 mB of Unstable Matter, so a busy Voidport no longer depends on killing copies from a Cloning Chamber.
+- An Iron Sheet now also turns deepslate and cobbled deepslate into **Hull Casing**. So you can build a Condenser, a Vacuum Pump, Vacuum Tanks, Vacuum Canisters and an Intake before you go to the End.
+- The Decompressor is now called **Destabilizer**. Decompressors in older worlds become Destabilizers and keep their vacuum. The Destabilizer also turns cobblestone into End stone and obsidian into Crying obsidian, 16 in a stroke.
+- Bulk Destabilizing is gone. A fan that blows through Unstable Matter does nothing special any more.
+- A **Void Lung** lasts 2.5 times as long in the void, which is two and a half minutes at the bottom.
+- A copy in the **Cloning Chamber** costs 100 mB of Unstable Matter instead of 250.
+- One craft makes 2 **Vacuum Canisters**.
+- There are twice as many **Littorite** clusters under the edges of the End islands. Only new chunks have them.
+- Our machines and Void Domes draw much faster. You notice it most with many machines or large domes. Moving parts now get the same shading as the blocks around them.
+- The **Voidport** has its own sounds. You can hear whether a package leaves or arrives.
+- The **Atmospheric Engine** is quieter, and its shaft lines up with the shafts attached to it.
+- Unstable copies sound a third lower than their mob. This works for mobs from other mods too.
+- The specks, drips and strands of Unstable Matter have new textures. The banners in the creative tab are redrawn and move while the mouse is on them.
+- Every machine's tooltip is one short sentence.
+- Recipes may still change, and most of the art is still placeholder.
+
+Some sounds were made with ElevenLabs (elevenlabs.io).
+
 ## 0.25.0 - 2026-12-26
 
 **Joined Void Domes, and a fan that turns things into their End versions**
