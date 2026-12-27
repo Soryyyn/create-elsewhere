@@ -9,38 +9,25 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aseprite
-from painted import COPPER, CREAM, CREAM_SHADE, IRON, NEEDLE, SOOT, STEEL
 from png_write import hexc, png
-from pressure_models import LEATHER, STREAK, VOID
 from void_data import ID, ROOT, flat_item, write
-from void_textures import CRYSTALS, SILVER
 
-NAMES = {'bellows': 'Bellows', 'incomplete_bellows': 'Incomplete Bellows', 'sealed_piston': 'Sealed Piston', 'copper_coil': 'Copper Coil',
-         'vacuum_gauge': 'Vacuum Gauge', 'iron_shutter': 'Iron Shutter', 'driftsilver_sheet': 'Driftsilver Sheet',
-         'driftsilver_ring': 'Driftsilver Ring', 'polished_hadalite': 'Polished Hadalite', 'matter_cell': 'Matter Cell',
-         'incomplete_matter_cell': 'Incomplete Matter Cell'}
+NAMES = {'airtight_seal': 'Airtight Seal', 'one_way_valve': 'One-Way Valve', 'leather_pressure_indicator': 'Leather Pressure Indicator',
+         'incomplete_leather_pressure_indicator': 'Incomplete Leather Pressure Indicator', 'driftsilver_sheet': 'Driftsilver Sheet',
+         'matter_cell': 'Matter Cell', 'incomplete_matter_cell': 'Incomplete Matter Cell'}
 QUARTER_BUCKET = 20250
 
 
-def result(name, count=1):
-    return {'id': f'{ID}:{name}', **({'count': count} if count > 1 else {})}
+def made(kind, name, count=1, **takes):
+    write(f'data/{ID}/recipe/{kind}/{name}.json', {
+        'type': f'create:{kind}', **takes, 'results': [{'id': f'{ID}:{name}', **({'count': count} if count > 1 else {})}]})
 
 
-def deployed(name, onto, item):
-    write(f'data/{ID}/recipe/deploying/{name}.json', {
-        'type': 'create:deploying', 'target': onto, 'ingredient': item, 'results': [result(name)]})
-
-
-def sawn(name, of, count=1):
-    write(f'data/{ID}/recipe/cutting/{name}.json', {
-        'type': 'create:cutting', 'ingredient': of, 'processing_time': 100, 'results': [result(name, count)]})
-
-
-def assembled(name, start, loops, *steps):
-    """Each step takes the unfinished part and gives it back; after the last round it is the part."""
+def assembled(name, start, *steps):
+    """Each step takes the unfinished part and gives it back; after the last one it is the part."""
     write(f'data/{ID}/recipe/sequenced_assembly/{name}.json', {
         'type': 'create:sequenced_assembly', 'ingredient': start, 'transitional_item': {'id': f'{ID}:incomplete_{name}'},
-        'result': result(name), **({'loops': loops} if loops > 1 else {}), 'sequence': list(steps)})
+        'result': {'id': f'{ID}:{name}'}, 'sequence': list(steps)})
 
 
 def adds(item):
@@ -56,20 +43,14 @@ PRESSED = {'type': 'create:pressing', 'ingredient': '$ingredient', 'results': ['
 
 
 def recipes():
-    assembled('bellows', 'minecraft:leather', 2, adds('#c:nuggets/iron'), adds('minecraft:leather'), PRESSED)
-    deployed('sealed_piston', 'create:iron_sheet', 'minecraft:leather')
-    sawn('copper_coil', 'create:copper_sheet')
-    deployed('vacuum_gauge', 'minecraft:compass', f'{ID}:pelagite_dust')
-    sawn('iron_shutter', 'minecraft:iron_trapdoor', 2)
-    write(f'data/{ID}/recipe/pressing/driftsilver_sheet.json', {
-        'type': 'create:pressing', 'ingredient': f'{ID}:driftsilver_ingot', 'results': [result('driftsilver_sheet')]})
-    write(f'data/{ID}/recipe/compacting/driftsilver_ring.json', {
-        'type': 'create:compacting', 'heat_requirement': 'heated', 'ingredients': [f'{ID}:driftsilver_sheet'] * 2,
-        'results': [result('driftsilver_ring')]})
-    write(f'data/{ID}/recipe/sandpaper_polishing/polished_hadalite.json', {
-        'type': 'create:sandpaper_polishing', 'ingredient': f'{ID}:hadalite_shard', 'result': result('polished_hadalite')})
-    assembled('matter_cell', f'{ID}:driftsilver_sheet', 1, adds(f'{ID}:polished_hadalite'),
-              fills(f'{ID}:unstable_matter', QUARTER_BUCKET), PRESSED)
+    sheet, seal = 'create:iron_sheet', f'{ID}:airtight_seal'
+    # not in a Press: that would also pack the kelp and the honeycombs into blocks
+    made('mixing', 'airtight_seal', 4, ingredients=['minecraft:dried_kelp'] * 4 + ['minecraft:honeycomb'])
+    made('deploying', 'one_way_valve', target=sheet, ingredient=seal)
+    # Leather goes first: a seal on a bare sheet already makes a One-Way Valve
+    assembled('leather_pressure_indicator', sheet, adds('minecraft:leather'), adds(seal), adds('#c:nuggets/iron'), PRESSED)
+    made('pressing', 'driftsilver_sheet', ingredient=f'{ID}:driftsilver_ingot')
+    assembled('matter_cell', f'{ID}:driftsilver_sheet', adds(seal), fills(f'{ID}:unstable_matter', QUARTER_BUCKET), PRESSED)
 
 
 def data():
@@ -86,208 +67,156 @@ def data():
         f.write('\n')
 
 
-COLOURS = {**dict(zip('klmnopq', IRON[1:8])), **dict(zip('rstuvwx', STEEL[1:])), **dict(zip('ABCDEF', LEATHER)),
-           **dict(zip('GHIJKLM', (COPPER[0], COPPER[1], COPPER[3], COPPER[5], COPPER[7], COPPER[8], COPPER[9]))),
-           **dict(zip('01234567', SILVER)), **dict(zip('NOPQRST', CRYSTALS['hadalite'])), **dict(zip('abcdef', (VOID[0], VOID[2], VOID[4], VOID[6], VOID[7], VOID[8]))),
-           'y': STREAK[0], 'z': STREAK[2], 'U': CREAM, 'V': CREAM_SHADE, 'W': NEEDLE, 'X': SOOT, 'Y': CRYSTALS['pelagite'][2]}
-"""The letters the pictures below are drawn in, each ramp from dark to light: k to q iron, r to x steel, A to F leather, G to M copper,
-0 to 7 driftsilver, N to T Hadalite, a to f Unstable Matter with y and z for its streaks, U and V a dial, W its needle, X soot and
-Y Pelagite. A dot is clear."""
 PICTURES = {
-    'bellows': '''
+    'airtight_seal': '''
+a=0D0F0A b=1A1D13 c=2A2E1E d=3E4430 e=5A6146 f=7F8767 g=A7AE8C
+......bbbb......
+.....bgffeb.....
+..bbbbfaaebbbb..
+..bggffeeeeedb..
+..bgfdbbbbbcdb..
+.bbfdbaaaaabcbb.
+bgffba....abcedb
+bfafb......bdaea
+bfafb......beada
+beffbb....bbedca
+.bbfgebbbbeedba.
+..bfggfffeedca..
+..bdefeeeeddca..
+..aabbeaacbaaa..
+.....bdccca.....
+......aaaa......''',
+    'one_way_valve': '''
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF
+......bbbb......
+.....bgffeb.....
+..bbbbfaaebbbb..
+..bggffeeeeedb..
+..bgfdbbbbbcdb..
+.bbfdbaaaaabcbb.
+bgffba....abcedb
+bfafb......bdaea
+bfafb......beada
+beffbb....bbedca
+.bbfgebbbbeedba.
+..bfggfffeedca..
+..bdefeeeeddca..
+..aabbeaacbaaa..
+.....bdccca.....
+......aaaa......''',
+    'leather_pressure_indicator': '''
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=2B1410 i=4A2218 j=74391F k=A0582E l=C77F47
+m=E3A668 n=F6CC94
+.....bbbbbb.....
+...bbfgggfebb...
+..bgfbbbbbddeb..
+.bgfbaaaaaabdcb.
+.bffebaaaabddcb.
+.bbffggfeedccbb.
+..bbbdeeedcbbh..
+.ikmmjbbbbjlkjh.
+..ikmmnnmmlkjh..
+..hhijkkkjjihh..
+.ikmihhhhhhhkjh.
+..ikmmnnmmlkjh..
+.bbhijkkkjjihcb.
+bffbhhhhhhhhacda
+.bfgggfffeeddca.
+..aaaabbbbaaaa..''',
+    'incomplete_leather_pressure_indicator': '''
+a=1E222B b=363B45 c=565D67 d=7E868F e=A9B1B7 f=D5DBDD g=FFFFFF h=2B1410 i=4A2218 j=74391F k=A0582E l=C77F47
+m=E3A668 n=F6CC94
 ................
-..kkkkkkkkkkkk..
-..kxwwvvvvuutk..
-..kuttttssssrk..
-..kkkkkkkkkkkk..
-...AFEEEEDDCA...
-..AFEEEEDDDCCA..
-...AABBBBBBAA...
-...AFEEEEDDCA...
-..AFEEEEDDDCCA..
-...AABBBBBBAA...
-...AFEEEEDDCA...
-..kkkkkkkkkkkk..
-..kwvvuuuuttsk..
-..kkkkkkkkkkkk..
-................''',
-    'incomplete_bellows': '''
 ................
 ................
-................
-................
-................
-................
-...AAAAAAAAAA...
-..AFFEEEEDDDCA..
-..AFEEEEDDDCCA..
-...AABBBBBBAA...
-...AFEEEEDDCA...
-..kkkkkkkkkkkk..
-..kwvvuuuuttsk..
-..kkkkkkkkkkkk..
-................
-................''',
-    'sealed_piston': '''
-................
-.....AAAAAA.....
-...AAFFEEEEAA...
-..AFFEEEEEDDDA..
-..AEEEEEEDDDCA..
-..kAAEEEDDDAAk..
-..kxwAAAAAAsrk..
-..kxwvvuuttsrk..
-..kwvvvuuttsrk..
-...kkvvuutkkk...
-.....kkkkkk.....
-......kwtk......
-......kvtk......
-......kvsk......
-......kkkk......
-................''',
-    'vacuum_gauge': '''
-................
-.....kkkkkk.....
-...kkxwwwvvkk...
-..kxwUUYUUUutk..
-..kwUYUUUUYUsk..
-.kxUUUUUUUUWVsk.
-.kwUUUUUUUWWVsk.
-.kwYUUUUUWWUYsk.
-.kvUUUUUWWUVVrk.
-.kvUUUUXXUUVVrk.
-..kuUUUXXUVVrk..
-..kutVVVVVVrrk..
-...kkttsssrkk...
-.....kkkkkk.....
-......kwtk......
-......kkkk......''',
-    'iron_shutter': '''
-................
-...kkkkkkkkkk...
-...kxwwwvvvuk...
-...kwkkkkkkuk...
-...kwvvuuttuk...
-...kvttsssrtk...
-...kvkkkkkktk...
-...kvvvuutttk...
-...kvttsssrtk...
-...kukkkkkktk...
-...kuvvuuttsk...
-...kuttsssrsk...
-...kukkkkkksk...
-...kuttttsssk...
-...kkkkkkkkkk...
-................''',
+.....iiiiii.....
+...iimnnnmlii...
+..imnjhhhhjkli..
+.ikmjhhhhhhhjkh.
+.ikmmjhhhhjkljh.
+..ikmmnnmmlkjh..
+..hhijkkkjjihh..
+.ikmihhhhhhhkjh.
+..ikmmnnmmlkjh..
+.bbhijkkkjjihcb.
+bffbhhhhhhhhacda
+.bfgggfffeeddca.
+..aaaabbbbaaaa..''',
     'driftsilver_sheet': '''
+a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF
 ................
-................
-................
-................
-........111.....
-.....1114641....
-..11146666641...
-.1766666666641..
-.15766666666641.
-..1576666665420.
-...15765542000..
-....1622000.....
-.....000........
-................
-................
-................''',
-    'driftsilver_ring': '''
-................
-.....000000.....
-...0077666500...
-..077641115540..
-..07610...0140..
-.0761......0140.
-.076........030.
-.061........030.
-.061........030.
-.051........020.
-.0540......0120.
-..0540...00120..
-..044333332210..
-...0033222100...
-.....000000.....
-................''',
-    'polished_hadalite': '''
-................
-................
-....NNNNNNNN....
-...NRSSSSRRQN...
-..NRSTTTSSRRQN..
-..NRRSSSSRRQQN..
-..NQSTTSSRRPPN..
-..NQSTSSSRRPPN..
-..NQSSSSRRRPPN..
-..NPRSRRRRQOPN..
-..NPQQQQQQQOON..
-...NPPPPPOOON...
-....NNNNNNNN....
-................
+.........bb.....
+........beeb....
+......bbgfeeb...
+....bbeggffeeb..
+.bbbcdefggffeeb.
+bfgeccdefggffeea
+bfgfeccdefggffea
+bdfgfeccdefggfda
+.bdfgfeccdefgeca
+..bdfgfeccdedca.
+...bdfgfeddcaa..
+....bcdddcaa....
+.....aaaaa......
 ................
 ................''',
     'matter_cell': '''
-................
-.0000......0000.
-.07600000000640.
-.06576666665430.
-.00600000000400.
-..060acddca040..
-..060cdeedb030..
-..050dyRSdc030..
-..050deQRzc030..
-..040cddedb020..
-..040acdcba020..
-.00300000000200.
-.06433333332230.
-.04300000000210.
-.0000......0000.
-................'''}
+a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF h=1C8F70 i=3CC886 j=78EFA4 k=BDFDC4 l=F4FFE4
+m=0F0C18 n=151026 o=1B1433 p=2B195B q=3D2482 r=52309E s=6A48C4 t=F773DB u=81F7B0 v=8BDCF7 w=F3AF7B
+......bbbb......
+.....blkjib.....
+...bbfjihhcbb...
+..bgfebbbbcdeb..
+..bfeboqrqpbdb..
+.bgborgsrqpobda.
+.bfbqgsrqpoobca.
+.bfprsrqtponpca.
+.bepqrqppoonoca.
+.bdbpvqoonunbca.
+.bebopoonnnobca.
+..bebnownnmbda..
+..bfebbbaabdca..
+...beffeddcca...
+....aacccbaa....
+......aaaa......''',
+    'incomplete_matter_cell': '''
+a=26345F b=3A5088 c=5B82B4 d=85B2D2 e=B0D7E8 f=DDF3F8 g=FFFFFF h=073A44 i=1C8F70 j=3CC886 k=78EFA4 l=BDFDC4
+m=F4FFE4
+......bbbb......
+.....bmlkjb.....
+...bbfkjiicbb...
+..bgfebbbbcdeb..
+..bfeb....bddb..
+.bgb........bda.
+.bfb........bca.
+.bfc........cca.
+.bec...hh...bca.
+.bdb..hmlh..bca.
+.beb.hmlkjh.bca.
+..bebhlkjihbda..
+..bfebhjihbdca..
+...beffeddcca...
+....aacccbaa....
+......aaaa......'''}
+"""Each picture's colours, a letter each, and its 16 rows of them. A dot is clear."""
 
 
-def rows_of(picture):
-    rows = picture.strip('\n').split('\n')
+def drawing(name):
+    lines = PICTURES[name].strip().split('\n')
+    colours = {'.': (0, 0, 0, 0), **{word[0]: hexc(int(word[2:], 16)) for line in lines if '=' in line for word in line.split()}}
+    rows = [line for line in lines if '=' not in line]
     if len(rows) != 16 or any(len(row) != 16 for row in rows):
-        raise ValueError(f'not 16 by 16: {[len(row) for row in rows]}')
-    return [list(row) for row in rows]
-
-
-def coil():
-    """A flat spiral, as on top of the Condenser: the pipe is two pixels wide, lit from the top left."""
-    turns = [(0, 0), (4, 0), (4, 4), (0, 4), (0, 1), (3, 1), (3, 3), (1, 3), (1, 2), (2, 2)]
-    pipe = set()
-    for (x0, y0), (x1, y1) in zip(turns, turns[1:]):
-        pipe |= {(x, y) for x in range(1 + 3 * min(x0, x1), 3 + 3 * max(x0, x1)) for y in range(1 + 3 * min(y0, y1), 3 + 3 * max(y0, y1))}
-    rows = [['G' if min(x, y) and max(x, y) < 15 or (0 < x < 15 or 0 < y < 15) else '.' for x in range(16)] for y in range(16)]
-    for x, y in pipe:
-        lit = ((x, y - 1) not in pipe) + ((x - 1, y) not in pipe) - ((x, y + 1) not in pipe) - ((x + 1, y) not in pipe)
-        rows[y][x] = 'IJKLM'[max(0, min(4, 2 + lit))]
-    return rows
-
-
-def started():
-    """The first step of a Matter Cell: a crystal on the sheet."""
-    rows = rows_of(PICTURES['driftsilver_sheet'])
-    for y, row in enumerate(('..NNN..', '.NTSRN.', 'NSTSRQN', 'NRSRQPN', '.NQQPN.', '..NNN..'), 4):
-        for x, letter in enumerate(row, 5):
-            if letter != '.':
-                rows[y][x] = letter
-    return rows
+        raise ValueError(f'{name} is not 16 by 16: {[len(row) for row in rows]}')
+    return [[colours[letter] for letter in row] for row in rows]
 
 
 def textures():
-    drawn = {**{name: rows_of(picture) for name, picture in PICTURES.items()}, 'copper_coil': coil(), 'incomplete_matter_cell': started()}
     for name in NAMES:
         path = os.path.join(ROOT, f'assets/{ID}/textures/item/{name}')
         if os.path.exists(path + '.png') and '--force' not in sys.argv:
             print('kept', name)
             continue
-        colours = {letter: colour if isinstance(colour, tuple) else hexc(colour) for letter, colour in COLOURS.items()}
-        png(path + '.png', [[colours[letter] if letter != '.' else (0, 0, 0, 0) for letter in row] for row in drawn[name]])
+        png(path + '.png', drawing(name))
         aseprite.write(path)
 
 

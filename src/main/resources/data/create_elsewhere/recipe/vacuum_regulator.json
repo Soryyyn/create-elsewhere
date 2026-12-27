@@ -4,13 +4,13 @@
   "pattern": [
     " W ",
     "SVS",
-    " G "
+    " I "
   ],
   "key": {
     "W": "create:hand_crank",
     "S": "create:iron_sheet",
     "V": "create_elsewhere:vacuum_line",
-    "G": "create_elsewhere:vacuum_gauge"
+    "I": "create_elsewhere:leather_pressure_indicator"
   },
   "result": {
     "id": "create_elsewhere:vacuum_regulator",

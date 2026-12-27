@@ -28,8 +28,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
-  Vacuum (what makes, moves and uses vacuum), Matter (Unstable Matter and cloning) and Below Void (the blocks, crystals and materials
-  under the End, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
+  Vacuum (what makes, moves and uses vacuum, and the parts of it), Matter (Unstable Matter, cloning and the Matter Cell) and Below Void (the blocks,
+  crystals and materials under the End, the Driftsilver Sheet, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
 
@@ -368,8 +368,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of what goes out, with a black
   mark at what it is set to. While it lets air in, a puff of steam hisses out from under the wheel about three times a second (`RegulatorGauge`).
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
-  Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with iron sheets, the regulator from a Vacuum
-  Line, a Hand Crank, a Vacuum Gauge and iron sheets.
+  Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with an Airtight Seal, a One-Way Valve and a
+  Leather Pressure Indicator, the regulator from a Vacuum Line, a Hand Crank, a Leather Pressure Indicator and 2 Iron Sheets.
 - **What moves on them** is drawn by Flywheel, like Create's own shafts (`MovingParts`). A machine says once where its parts are,
   and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
   `MovingPartsRenderer` draws the same parts.
@@ -390,11 +390,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. Most machines also need a part of
-  their own (see Machine parts). A Vacuum Line, 5 Iron Sheets and a Vacuum Gauge make 2 Vacuum Canisters. 6 Iron Sheets and 2 Vacuum
-  Lines make 2 Canister Racks. The Foot Valve is
+  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
+  machine parts (below). Void Lung: a Fluid Tank between 2 Littorite Shards, a Leather Pressure Indicator over it, on a Hull Casing. Atmospheric
+  Engine: a Littorite Shard over Andesite Alloy between 2 Airtight Seals, on a Hull Casing. Canister Pump: a Leather Pressure Indicator between 2
+  Iron Sheets under a Vacuum Line, on a Hull Casing. A One-Way Valve, a Leather Pressure Indicator and 3 Iron Sheets make 2 Vacuum
+  Canisters. 6 Iron Sheets and 2 One-Way Valves make 2 Canister Racks. The Foot Valve is
   the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Matter Cells
-  round it, 8 Driftsilver Sheets, a Vacuum Line and a Hull Casing.
+  round it, 8 Driftsilver Sheets, a One-Way Valve and a Hull Casing.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
@@ -452,7 +454,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Two flaps click open a step for each VU, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the number and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
     than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the harder it pulls (`IntakeFlaps`).
-  - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with an Iron Sheet between 2 Iron Shutters over it.
+  - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
   Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
   - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
@@ -469,8 +471,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     are dark while there is matter in it, glow while it works, and are empty without. Specks rush in at the doors (`VoidportAir`).
   - A mixin on Create's belts (`BeltInventoryVoidportMixin`) stops packages in front of it and turns them straight. Things get under it only along the belt, from a
     piece of belt in front of it.
-  - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Its recipe is a
-    placeholder. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
+  - Size 1. Mined, it keeps its pressure (`stored_pressure`) and forgets its name. Goggles show its name, its VU, its matter, and in gold what stops it. Made of an
+    Andesite Tunnel between 2 Airtight Seals under a Vacuum Line, on a Matter Cell between 2 Hadalite Shards. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
     on it, so a picture that moves on the sheet moves there too.
 - Goggles show the condenser's and the chamber's VU, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the VU its crystal needs too. Goggles on the Destabilizer show its VU, and in gold what stops it: no Basin, or
@@ -483,25 +485,24 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 
 ## Machine parts
 
-Items that only go into our machines, as an Electron Tube goes into Create's (`MachineParts`). Each is something one can see on the
-machine it goes into, and one of Create's machines makes it.
+Items that only go into our machines, as an Electron Tube goes into Create's (`MachineParts`). One of Create's machines makes each, and
+each goes into more than one of ours.
 
-| Part              | Made by                                                                                                                           | Goes into                                     |
-|-------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| Bellows           | Sequenced assembly on Leather, 2 rounds: a Deployer adds an iron nugget, a Deployer adds Leather, a Press                         | Void Lung, Canister Pump                      |
-| Sealed Piston     | A Deployer puts Leather on an Iron Sheet                                                                                          | Atmospheric Engine                            |
-| Copper Coil       | A Mechanical Saw cuts a Copper Sheet                                                                                              | Condenser                                     |
-| Vacuum Gauge      | A Deployer puts Pelagite Dust on a compass                                                                                        | Vacuum Regulator, Vacuum Canister             |
-| Iron Shutter      | A Mechanical Saw cuts an iron trapdoor into 2                                                                                     | Intake (2), Voidport (2)                      |
-| Driftsilver Sheet | A Press on a Driftsilver Ingot                                                                                                    | Foot Valve (8), Driftsilver Ring, Matter Cell |
-| Driftsilver Ring  | A Press over a heated Basin with 2 Driftsilver Sheets                                                                             | Void Dome (2)                                 |
-| Polished Hadalite | Sand Paper on a Hadalite Shard, by hand or in a Deployer                                                                          | Destabilizer, Matter Cell                     |
-| Matter Cell       | Sequenced assembly on a Driftsilver Sheet: a Deployer adds Polished Hadalite, a Spout fills in 250 mB of Unstable Matter, a Press | Voidport, Foot Valve (4), Cloning Chamber (2) |
+| Part                       | Made by                                                                                                                               | Goes into                                                                          |
+|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Airtight Seal              | A Mixer makes 4 from 4 dried kelp and a honeycomb, without heat                                                                       | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2) |
+| One-Way Valve              | A Deployer puts an Airtight Seal on an Iron Sheet                                                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                |
+| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                         | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump           |
+| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                        | Void Dome (4), Foot Valve (8)                                                      |
+| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: a Deployer adds an Airtight Seal, a Spout fills in 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                      |
 
-- Bellows and Matter Cells are half finished between two machines (Incomplete Bellows, Incomplete Matter Cell), with Create's
-  progress bar. Those two are not in the creative tab, as Create leaves its own out.
+- A Mixer makes the seal, as a Press on a Basin would also pack the kelp and the honeycombs into blocks.
+- The indicator starts with leather, as an Airtight Seal on a bare Iron Sheet already makes a One-Way Valve.
+- Indicators and Matter Cells are half finished between two machines (Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with
+  Create's progress bar. Those two don't stack and are not in the creative tab, like Create's own.
 - The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
-- Vacuum Lines, Vacuum Pumps, Vacuum Tanks, Canister Racks and Crystallization Chambers need no part.
+- No part takes a crystal, as it is open whether the crystals stay. So the Crystallization Chamber needs no part yet, and machines that took a shard
+  still do, except the Foot Valve.
 - The amounts are first guesses. Names, recipes, tags and the placeholder textures come from `tools/machine_parts.py`, the
   machines' own recipes from the tools of the machines. The Cloning Chamber's is only in its JSON file.
 
@@ -516,7 +517,7 @@ void, and nothing dropped is lost.
   part as they grow, shrink or move past each other. The walls are worked out once for as long as the domes stay the same
   (`BubbleSkin`).
 - **On contraptions** (`Domes.Movement`) it keeps the bubble it left with.
-- It is made of a Hull Casing, 2 Driftsilver Rings, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
+- It is made of a Hull Casing, 4 Driftsilver Sheets, an ender pearl, a Plumbglobe and 2 shafts, so it comes from the Shallows.
 - Goggles show the bubble's radius.
 - Its model, texture, recipe and texts come from `tools/void_dome.py`.
 

@@ -29,13 +29,16 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Hull Casing (an Iron Sheet on End Stone), Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
-| 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; Vacuum Gauges from Pelagite Dust, for Vacuum Canisters and Vacuum Regulators; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
+| 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
 | 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Destabilizer, 10240 SU engines |
 | 5 Unstable       | anywhere                  | 10 VU brought up                                               |                                                     | Destabilizer: Unstable Matter                                      | Abyssal Glue (any block can go down), Matter Cells for cloning, Voidports and the rig |
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
+- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators, which most vacuum machines need, are made of things from
+  the overworld. Driftsilver Sheets come from the Shallows. Matter Cells need a Destabilizer, so the Cloning Chamber, the Voidport and the Foot
+  Valve come after it.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
   dust comes from the Lightless, so the first trip there takes a dome. The potion runs out as many times faster as VU pull,
   so it lasts minutes in the Lightless and less than one at the bottom.

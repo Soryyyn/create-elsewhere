@@ -1,10 +1,10 @@
 {
   "type": "create:deploying",
   "target": "create:iron_sheet",
-  "ingredient": "minecraft:leather",
+  "ingredient": "create_elsewhere:airtight_seal",
   "results": [
     {
-      "id": "create_elsewhere:sealed_piston"
+      "id": "create_elsewhere:one_way_valve"
     }
   ]
 }

@@ -3,13 +3,13 @@
   "category": "misc",
   "pattern": [
     " V ",
-    "SBS",
+    "SIS",
     " H "
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
     "S": "create:iron_sheet",
-    "B": "create_elsewhere:bellows",
+    "I": "create_elsewhere:leather_pressure_indicator",
     "H": "create_elsewhere:hull_casing"
   },
   "result": {

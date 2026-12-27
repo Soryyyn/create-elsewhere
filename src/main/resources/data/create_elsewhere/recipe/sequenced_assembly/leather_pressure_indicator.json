@@ -1,18 +1,17 @@
 {
   "type": "create:sequenced_assembly",
-  "ingredient": "minecraft:leather",
+  "ingredient": "create:iron_sheet",
   "transitional_item": {
-    "id": "create_elsewhere:incomplete_bellows"
+    "id": "create_elsewhere:incomplete_leather_pressure_indicator"
   },
   "result": {
-    "id": "create_elsewhere:bellows"
+    "id": "create_elsewhere:leather_pressure_indicator"
   },
-  "loops": 2,
   "sequence": [
     {
       "type": "create:deploying",
       "target": "$ingredient",
-      "ingredient": "#c:nuggets/iron",
+      "ingredient": "minecraft:leather",
       "results": [
         "$result"
       ]
@@ -20,7 +19,15 @@
     {
       "type": "create:deploying",
       "target": "$ingredient",
-      "ingredient": "minecraft:leather",
+      "ingredient": "create_elsewhere:airtight_seal",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "#c:nuggets/iron",
       "results": [
         "$result"
       ]

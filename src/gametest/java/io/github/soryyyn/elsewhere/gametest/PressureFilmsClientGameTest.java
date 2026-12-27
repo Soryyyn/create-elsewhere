@@ -1,5 +1,6 @@
 package io.github.soryyyn.elsewhere.gametest;
 
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.BeltHelper;
@@ -72,7 +73,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
-    private static final BlockPos BELLOWS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0);
+    private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0);
     private static final int[] SPEEDS = {32, 64, 128, 256};
     private static final int EACH_SPEED = 80, FILLS = 100;
 
@@ -101,7 +102,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
         films.put("matter", PressureFilmsClientGameTest::matter);
-        films.put("bellows", PressureFilmsClientGameTest::bellows);
+        films.put("indicators", PressureFilmsClientGameTest::indicators);
         films.put("cells", PressureFilmsClientGameTest::cells);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
@@ -150,15 +151,15 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private static void bellows(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, BELLOWS, new Vec3(4.5, 3.8, 3.7), new Vec3(4.5, 1.3, 0.5));
+    private static void indicators(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, INDICATORS, new Vec3(3.5, 3.3, 3), new Vec3(3.5, 1.3, 0.5));
         server.runOnServer(s -> {
-            floor(s.overworld(), BELLOWS);
-            MachinePartsClientGameTest.bellowsLine(s.overworld(), BELLOWS, 3);
+            floor(s.overworld(), INDICATORS);
+            MachinePartsClientGameTest.indicatorLine(s.overworld(), INDICATORS, 3);
         });
-        film(context, server, "bellows", 260, (level, tick) -> {
-            if (tick % 50 == 0 && tick < 150)
-                MachinePartsClientGameTest.drop(level, BELLOWS, new ItemStack(Items.LEATHER));
+        film(context, server, "indicators", 240, (level, tick) -> {
+            if (tick % 60 == 0 && tick < 180)
+                MachinePartsClientGameTest.drop(level, INDICATORS, new ItemStack(AllItems.IRON_SHEET));
         });
     }
 

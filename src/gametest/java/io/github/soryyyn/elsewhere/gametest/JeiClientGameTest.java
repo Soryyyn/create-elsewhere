@@ -18,8 +18,7 @@ import org.slf4j.Logger;
 
 /**
  * The JEI pages: cloning has one for every mob with a spawn egg but the bosses, and every machine part has one that shows how it
- * is made. A screenshot of each. Needs JEI: run
- * with {@code -Pwith_jei} (skipped without it).
+ * is made. A screenshot of each. Needs JEI: run with {@code -Pwith_jei} (skipped without it).
  */
 public class JeiClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -66,15 +65,11 @@ public class JeiClientGameTest implements FabricClientGameTest {
     private static void machineParts(ClientGameTestContext context, List<String> failures) {
         // Arrange
         Map<Item, String> made = new LinkedHashMap<>();
-        for (Item part : List.of(MachineParts.BELLOWS, MachineParts.MATTER_CELL))
-            made.put(part, "create:sequenced_assembly");
-        for (Item part : List.of(MachineParts.SEALED_PISTON, MachineParts.VACUUM_GAUGE))
-            made.put(part, "create:deploying");
-        for (Item part : List.of(MachineParts.COPPER_COIL, MachineParts.IRON_SHUTTER))
-            made.put(part, "create:sawing");
+        made.put(MachineParts.AIRTIGHT_SEAL, "create:mixing");
+        made.put(MachineParts.ONE_WAY_VALVE, "create:deploying");
+        made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
         made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
-        made.put(MachineParts.DRIFTSILVER_RING, "create:packing");
-        made.put(MachineParts.POLISHED_HADALITE, "create:sandpaper_polishing");
+        made.put(MachineParts.MATTER_CELL, "create:sequenced_assembly");
 
         // Act & Assert
         made.forEach((part, kind) -> {

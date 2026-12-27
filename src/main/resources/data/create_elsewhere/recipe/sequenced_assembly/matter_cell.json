@@ -11,7 +11,7 @@
     {
       "type": "create:deploying",
       "target": "$ingredient",
-      "ingredient": "create_elsewhere:polished_hadalite",
+      "ingredient": "create_elsewhere:airtight_seal",
       "results": [
         "$result"
       ]

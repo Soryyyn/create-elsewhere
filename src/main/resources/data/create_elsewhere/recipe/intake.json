@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "FSF",
+    "SOS",
     "SCS",
     " V "
   ],
   "key": {
     "S": "create:iron_sheet",
-    "F": "create_elsewhere:iron_shutter",
+    "O": "create_elsewhere:one_way_valve",
     "C": "create:chute",
     "V": "create_elsewhere:vacuum_line"
   },

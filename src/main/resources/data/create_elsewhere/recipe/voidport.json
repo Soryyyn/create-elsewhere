@@ -3,14 +3,14 @@
   "category": "misc",
   "pattern": [
     " V ",
-    "FTF",
-    "SMS"
+    "ETE",
+    "CMC"
   ],
   "key": {
     "V": "create_elsewhere:vacuum_line",
-    "S": "create:iron_sheet",
+    "E": "create_elsewhere:airtight_seal",
     "T": "create:andesite_tunnel",
-    "F": "create_elsewhere:iron_shutter",
+    "C": "create_elsewhere:hadalite_shard",
     "M": "create_elsewhere:matter_cell"
   },
   "result": {

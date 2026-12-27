@@ -3,13 +3,13 @@
   "category": "misc",
   "pattern": [
     " I ",
-    "SBS",
+    "STS",
     " H "
   ],
   "key": {
-    "I": "create:iron_sheet",
+    "I": "create_elsewhere:leather_pressure_indicator",
     "S": "create_elsewhere:littorite_shard",
-    "B": "create_elsewhere:bellows",
+    "T": "create:fluid_tank",
     "H": "create_elsewhere:hull_casing"
   },
   "result": {

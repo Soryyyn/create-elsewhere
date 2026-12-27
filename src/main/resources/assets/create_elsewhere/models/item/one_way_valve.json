@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_elsewhere:item/vacuum_gauge"
+    "layer0": "create_elsewhere:item/one_way_valve"
   }
 }

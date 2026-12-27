@@ -1,7 +1,0 @@
-{
-  "type": "create:sandpaper_polishing",
-  "ingredient": "create_elsewhere:hadalite_shard",
-  "result": {
-    "id": "create_elsewhere:polished_hadalite"
-  }
-}

@@ -121,28 +121,26 @@ def crafted(name, pattern, key):
 
 def recipes():
     sheet, tank, casing = 'create:iron_sheet', 'create:fluid_tank', f'{ID}:hull_casing'
+    seal, valve, indicator, line = f'{ID}:airtight_seal', f'{ID}:one_way_valve', f'{ID}:leather_pressure_indicator', f'{ID}:vacuum_line'
     write(f'data/{ID}/recipe/vacuum_line.json', {
         'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-        'ingredients': ['create:fluid_pipe', 'create:fluid_pipe', sheet],
-        'result': {'id': f'{ID}:vacuum_line', 'count': 2}})
-    shaped('vacuum_pump', ['S', 'P', 'H'], {'S': sheet, 'P': 'create:mechanical_pump', 'H': casing})
-    shaped('vacuum_tank', ['S', 'T', 'H'], {'S': sheet, 'T': tank, 'H': casing})
-    shaped('vacuum_canister', [' V ', 'SGS', 'SSS'], {'V': f'{ID}:vacuum_line', 'G': f'{ID}:vacuum_gauge', 'S': sheet}, 2)
-    shaped('canister_pump', [' V ', 'SBS', ' H '], {'V': f'{ID}:vacuum_line', 'S': sheet, 'B': f'{ID}:bellows', 'H': casing})
-    shaped('canister_rack', ['SSS', 'V V', 'SSS'], {'V': f'{ID}:vacuum_line', 'S': sheet}, 2)
-    shaped('vacuum_regulator', [' W ', 'SVS', ' G '], {
-        'W': 'create:hand_crank', 'S': sheet, 'V': f'{ID}:vacuum_line', 'G': f'{ID}:vacuum_gauge'})
-    shaped('condenser', [' C ', 'SBS', ' H '], {'S': sheet, 'C': f'{ID}:copper_coil', 'B': 'create:basin', 'H': casing})
+        'ingredients': ['create:fluid_pipe', 'create:fluid_pipe', seal],
+        'result': {'id': line, 'count': 2}})
+    shaped('vacuum_pump', ['O', 'P', 'H'], {'O': valve, 'P': 'create:mechanical_pump', 'H': casing})
+    shaped('vacuum_tank', ['I', 'T', 'H'], {'I': indicator, 'T': tank, 'H': casing})
+    shaped('vacuum_canister', [' O ', 'SIS', ' S '], {'O': valve, 'I': indicator, 'S': sheet}, 2)
+    shaped('canister_pump', [' V ', 'SIS', ' H '], {'V': line, 'S': sheet, 'I': indicator, 'H': casing})
+    shaped('canister_rack', ['SSS', 'O O', 'SSS'], {'O': valve, 'S': sheet}, 2)
+    shaped('vacuum_regulator', [' W ', 'SVS', ' I '], {'W': 'create:hand_crank', 'S': sheet, 'V': line, 'I': indicator})
+    shaped('condenser', [' P ', 'EBE', ' H '], {'E': seal, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
-    shaped('destabilizer', [' V ', 'SCS', ' H '], {
-        'V': f'{ID}:vacuum_line', 'S': sheet, 'C': f'{ID}:polished_hadalite', 'H': casing})
-    crafted('foot_valve', [' DVD ', 'DCSCD', 'SSLSS', 'DCSCD', ' DID '], {
-        'V': f'{ID}:vacuum_line', 'D': f'{ID}:driftsilver_sheet', 'C': f'{ID}:matter_cell', 'S': f'{ID}:stabilized_matter',
-        'L': f'{ID}:void_lung', 'I': casing})
-    shaped('intake', ['FSF', 'SCS', ' V '], {
-        'S': sheet, 'F': f'{ID}:iron_shutter', 'C': 'create:chute', 'V': f'{ID}:vacuum_line'})
-    shaped('voidport', [' V ', 'FTF', 'SMS'], {
-        'V': f'{ID}:vacuum_line', 'S': sheet, 'T': 'create:andesite_tunnel', 'F': f'{ID}:iron_shutter', 'M': f'{ID}:matter_cell'})
+    shaped('destabilizer', [' V ', 'ECE', ' H '], {'V': line, 'E': seal, 'C': f'{ID}:hadalite_shard', 'H': casing})
+    crafted('foot_valve', [' DOD ', 'DCSCD', 'SSLSS', 'DCSCD', ' DHD '], {
+        'O': valve, 'D': f'{ID}:driftsilver_sheet', 'C': f'{ID}:matter_cell', 'S': f'{ID}:stabilized_matter',
+        'L': f'{ID}:void_lung', 'H': casing})
+    shaped('intake', ['SOS', 'SCS', ' V '], {'S': sheet, 'O': valve, 'C': 'create:chute', 'V': line})
+    shaped('voidport', [' V ', 'ETE', 'CMC'], {
+        'V': line, 'E': seal, 'T': 'create:andesite_tunnel', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
     write(f'data/{ID}/recipe/destabilizing/unstable_matter.json', {
         'type': f'{ID}:destabilizing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})

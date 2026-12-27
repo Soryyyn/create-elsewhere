@@ -6,27 +6,26 @@ import net.minecraft.world.item.Item;
 
 /** What the machines are made of and nothing else, each made with one of Create's machines (tools/machine_parts.py). */
 public final class MachineParts {
-    public static final Item BELLOWS = ElsewhereItems.register("bellows", Item::new);
-    public static final Item SEALED_PISTON = ElsewhereItems.register("sealed_piston", Item::new);
-    public static final Item COPPER_COIL = ElsewhereItems.register("copper_coil", Item::new);
-    public static final Item VACUUM_GAUGE = ElsewhereItems.register("vacuum_gauge", Item::new);
-    public static final Item IRON_SHUTTER = ElsewhereItems.register("iron_shutter", Item::new);
+    public static final Item AIRTIGHT_SEAL = ElsewhereItems.register("airtight_seal", Item::new);
+    public static final Item ONE_WAY_VALVE = ElsewhereItems.register("one_way_valve", Item::new);
+    public static final Item LEATHER_PRESSURE_INDICATOR = ElsewhereItems.register("leather_pressure_indicator", Item::new);
     public static final Item DRIFTSILVER_SHEET = ElsewhereItems.register("driftsilver_sheet", Item::new);
-    public static final Item DRIFTSILVER_RING = ElsewhereItems.register("driftsilver_ring", Item::new);
-    public static final Item POLISHED_HADALITE = ElsewhereItems.register("polished_hadalite", Item::new);
     public static final Item MATTER_CELL = ElsewhereItems.register("matter_cell", Item::new);
 
     /** On their way through a sequenced assembly; Create keeps its own out of its creative tab too. */
-    public static final SequencedAssemblyItem INCOMPLETE_BELLOWS = ElsewhereItems.register("incomplete_bellows", SequencedAssemblyItem::new);
-    public static final SequencedAssemblyItem INCOMPLETE_MATTER_CELL = ElsewhereItems.register("incomplete_matter_cell", SequencedAssemblyItem::new);
+    public static final SequencedAssemblyItem INCOMPLETE_LEATHER_PRESSURE_INDICATOR = halfFinished("incomplete_leather_pressure_indicator");
+    public static final SequencedAssemblyItem INCOMPLETE_MATTER_CELL = halfFinished("incomplete_matter_cell");
 
-    /** In the order of the creative tab: what the vacuum machines need, and what comes of the void's metal and crystal. */
-    public static final List<Item> OF_VACUUM = List.of(BELLOWS, SEALED_PISTON, COPPER_COIL, VACUUM_GAUGE, IRON_SHUTTER),
-        OF_THE_VOID = List.of(DRIFTSILVER_SHEET, DRIFTSILVER_RING, POLISHED_HADALITE);
+    /** In the order of the creative tab. */
+    public static final List<Item> OF_VACUUM = List.of(AIRTIGHT_SEAL, ONE_WAY_VALVE, LEATHER_PRESSURE_INDICATOR);
 
     private MachineParts() {
     }
 
     public static void register() {
+    }
+
+    private static SequencedAssemblyItem halfFinished(String name) {
+        return ElsewhereItems.register(name, properties -> new SequencedAssemblyItem(properties.stacksTo(1)));
     }
 }

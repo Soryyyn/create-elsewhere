@@ -3,11 +3,11 @@
   "category": "misc",
   "pattern": [
     "SSS",
-    "V V",
+    "O O",
     "SSS"
   ],
   "key": {
-    "V": "create_elsewhere:vacuum_line",
+    "O": "create_elsewhere:one_way_valve",
     "S": "create:iron_sheet"
   },
   "result": {

@@ -30,7 +30,7 @@ public final class ElsewhereCreativeTab {
             .filter(item -> item.asItem() != PressureMachines.VOID_DOME.asItem()).toList(), List.of()),
         new Section("matter", List.of(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER, ElsewhereItems.CLONING_CHAMBER,
             ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.STABILIZED_MATTER, MachineParts.MATTER_CELL), List.of()),
-        new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, MachineParts.OF_THE_VOID, List.of(PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
+        new Section("below_void", Stream.of(DepthsBlocks.ITEMS, DepthsItems.ITEMS, List.of(MachineParts.DRIFTSILVER_SHEET, PressureMachines.VOID_DOME, ElsewhereItems.ABYSSAL_GLUE))
             .<ItemLike>flatMap(List::stream).filter(item -> item.asItem() != DepthsBlocks.HULL_CASING.asItem()).toList(),
             List.of(VoidResistance.POTION, VoidResistance.LONG_POTION)));
 
