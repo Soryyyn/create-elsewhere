@@ -152,7 +152,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void indicators(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, INDICATORS, new Vec3(3.5, 3.3, 3), new Vec3(3.5, 1.3, 0.5));
+        look(context, server, INDICATORS, new Vec3(3.4, 3.4, 3.7), new Vec3(3.4, 1.2, 0.5));
         server.runOnServer(s -> {
             floor(s.overworld(), INDICATORS);
             MachinePartsClientGameTest.indicatorLine(s.overworld(), INDICATORS, 3);
@@ -164,7 +164,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     }
 
     private static void cells(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, CELLS, new Vec3(3.5, 3.3, 3), new Vec3(3.5, 1.3, 0.5));
+        look(context, server, CELLS, new Vec3(3.4, 3.4, 3.7), new Vec3(3.4, 1.2, 0.5));
         server.runOnServer(s -> {
             floor(s.overworld(), CELLS);
             MachinePartsClientGameTest.matterCellLine(s.overworld(), CELLS, 3);
