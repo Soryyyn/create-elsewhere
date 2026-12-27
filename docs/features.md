@@ -389,9 +389,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   (`VacuumDisplaySource`): a line what it joins, a pump what it pumps from, a Vacuum Regulator what goes out at its front.
   On a Vacuum Line it can also read how deep the line goes with the Foot Valves at its end, and on a Rope Pulley where what
   hangs on it is, both as a y level (`DepthDisplaySource`). Both work on everything Create can write to and take a label.
-- **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on End Stone or
-  Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
-  Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure.
+- **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on deepslate (cobbled too),
+  End Stone or Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
+  Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure. With deepslate
+  a player can make the first vacuum before they have been to the End: the Condenser and all that moves and keeps vacuum take nothing from there.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
   Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
   machine parts (below). Void Lung: a Fluid Tank between 2 Littorite Shards, a Leather Pressure Indicator over it, on a Hull Casing. Atmospheric

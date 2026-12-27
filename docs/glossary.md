@@ -22,7 +22,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Unstable copy       | A mob grown by the Cloning Chamber, or one that gave a sample, drawn in Unstable Matter. Half the drops, no breeding or trading, gives no samples.                                               |
 | Foot Valve       | The lower end of a rig: it pulls as hard as the void where it hangs, for ever.                                                                                                         |
 | Hadalite         | The crystal of the Event Horizon, mint. It grows on rocks and through the ruins.                                                                                                       |
-| Hull Casing      | The casing of the pressure machines: an Iron Sheet used on End Stone or Driftstone. The great chains under the islands are made of it too.                                             |
+| Hull Casing      | The casing of the pressure machines: an Iron Sheet used on deepslate, End Stone or Driftstone. The great chains under the islands are made of it too.                                  |
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
 | Leather Pressure Indicator | Leather that the vacuum sucks in, and a needle that shows how far. Part of the Void Lung, the Vacuum Tank, the Vacuum Regulator, the Vacuum Canister and the Canister Pump.            |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |

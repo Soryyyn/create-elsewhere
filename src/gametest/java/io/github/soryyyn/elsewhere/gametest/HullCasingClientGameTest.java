@@ -10,22 +10,28 @@ import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.logistics.depot.DepotBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
+import io.github.soryyyn.elsewhere.registry.MachineParts;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -38,15 +44,20 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * An Iron Sheet used on End Stone or Driftstone turns the block into a Hull Casing and is used up, by hand and by a
- * Deployer over a Depot; other stone stays as it is. The crafting recipe is gone, and one Hull Casing is part of each
- * pressure machine that is built round it.
+ * An Iron Sheet used on deepslate, End Stone or Driftstone turns the block into a Hull Casing and is used up, by hand and by
+ * a Deployer over a Depot; other stone stays as it is. The crafting recipe is gone, and one Hull Casing is part of each
+ * pressure machine that is built round it. What makes, moves and keeps the first vacuum takes nothing from the End.
  */
 public class HullCasingClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
+    private static final List<Block> STONES = List.of(Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.END_STONE, DepthsBlocks.DRIFTSTONE);
     private static final List<String> MADE_OF_IT = List.of("condenser", "crystallization_chamber", "void_lung", "vacuum_pump", "vacuum_tank",
         "atmospheric_engine", "destabilizer", "mechanical_crafting/foot_valve", "void_dome");
+    private static final List<String> BEFORE_THE_END = List.of("condenser", "vacuum_line", "vacuum_pump", "vacuum_tank", "vacuum_regulator",
+        "vacuum_canister", "canister_pump", "canister_rack", "intake");
+    private static final Set<Item> MADE_AT_HOME = Set.of(DepthsBlocks.HULL_CASING.asItem(), PressureBlocks.VACUUM_LINE.asItem(),
+        MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE, MachineParts.LEATHER_PRESSURE_INDICATOR);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -65,16 +76,17 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
             byHand(server);
             byDeployer(context, server);
             recipes(server);
+            beforeTheEnd(server);
         }
         if (!failures.isEmpty())
             throw new AssertionError("Hull Casing test failed: " + failures);
     }
 
     private void byHand(TestServerContext server) {
-        for (Block stone : List.of(Blocks.END_STONE, DepthsBlocks.DRIFTSTONE, Blocks.COBBLESTONE)) {
+        for (Block stone : Stream.concat(STONES.stream(), Stream.of(Blocks.COBBLESTONE)).toList()) {
             // Arrange
             BlockPos at = BASE.south(2);
-            boolean works = stone != Blocks.COBBLESTONE;
+            boolean works = STONES.contains(stone);
 
             // Act
             int left = server.computeOnServer(s -> {
@@ -94,7 +106,7 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
     }
 
     private void byDeployer(ClientGameTestContext context, TestServerContext server) {
-        for (Block stone : List.of(Blocks.END_STONE, DepthsBlocks.DRIFTSTONE)) {
+        for (Block stone : STONES) {
             // Arrange
             BlockPos depot = BASE.south(6), deployer = depot.above(2);
             server.runOnServer(s -> {
@@ -134,6 +146,18 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
         }
         check(server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream()
             .noneMatch(recipe -> recipe.id().identifier().getPath().equals("hull_casing"))), "it is not crafted on a table");
+    }
+
+    private void beforeTheEnd(TestServerContext server) {
+        for (String name : BEFORE_THE_END) {
+            // Act
+            List<Item> ours = server.computeOnServer(s -> slots(s.getRecipeManager().byKey(key(name)).orElseThrow().value()).stream()
+                .flatMap(Ingredient::items).map(Holder::value)
+                .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("create_elsewhere")).distinct().toList());
+
+            // Assert
+            check(!ours.isEmpty() && MADE_AT_HOME.containsAll(ours), name + " can be made before the End: of ours it takes " + ours);
+        }
     }
 
     /** What goes into each filled slot of the grid. Create's Mechanical Crafter recipes leave the placement info empty. */

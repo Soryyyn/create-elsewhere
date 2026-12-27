@@ -238,8 +238,9 @@ def materials():
             data['group'] = 'driftsilver_ingot'
         write('data/%s/recipe/%s.json' % (ID, name), data)
     write('data/%s/recipe/item_application/hull_casing.json' % ID, {
-        'type': 'create:item_application', 'target': ['minecraft:end_stone', ID + ':driftstone'], 'ingredient': 'create:iron_sheet',
-        'results': [{'id': ID + ':hull_casing'}]})
+        'type': 'create:item_application',
+        'target': ['minecraft:deepslate', 'minecraft:cobbled_deepslate', 'minecraft:end_stone', ID + ':driftstone'],
+        'ingredient': 'create:iron_sheet', 'results': [{'id': ID + ':hull_casing'}]})
 
 
 def dust(name, crystal, least, most, silk=False):
@@ -460,7 +461,7 @@ def names():
     for name in CRYSTALS:
         lang['item.%s.%s_dust.tooltip.summary' % (ID, name)] = 'Grows into a whole _%s Shard_ in a _Crystallization Chamber_.' % name.title()
     lang['item.%s.end_stone_dust.tooltip.summary' % ID] = 'Mixed with _Unstable Matter_, it sets into _Stabilized Matter_.'
-    lang['block.%s.hull_casing.tooltip.summary' % ID] = 'The casing of the vacuum machines. Use an _Iron Sheet_ on _End Stone_ or _Driftstone_ to make it.'
+    lang['block.%s.hull_casing.tooltip.summary' % ID] = 'The casing of the vacuum machines. Use an _Iron Sheet_ on _Deepslate_, _End Stone_ or _Driftstone_ to make it.'
     lang['%s.goggles.cable' % ID] = '%s: down to y %s'
     lang['effect.%s.void_resistance' % ID] = 'Void Resistance'
     lang.update({'item.minecraft.%s.effect.%s.void_resistance' % (item, ID): text % 'Void Resistance' for item, text in {

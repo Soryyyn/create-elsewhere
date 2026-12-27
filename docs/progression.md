@@ -1,6 +1,7 @@
 # Progression
 
-The planned way from the edge of the End's islands down to the bottom of the void, agreed with the user on 2026-12-21.
+The planned way from the first vacuum at home down to the bottom of the void, agreed with the user on 2026-12-21. It began at the edge
+of the End's islands at first. Since 2026-12-27 it begins at home, as a Hull Casing can be made from deepslate.
 The Destabilizer and the advancements are built. What is still open is at the end. `docs/features.md` describes what is built today.
 
 ## The idea
@@ -12,7 +13,9 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 ## The ladder
 
 ```
- y > 0    1 Edge            Littorite, Condenser, first shards
+ home     0 Start           Hull Casing from deepslate, Condenser
+                            -> 1 VU, Vacuum Pump, Vacuum Tank, Intake
+ y > 0    1 Edge            Littorite, first shards
                             -> Void Lung, Atmospheric Engine, Littorite Cable
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
                             -> Void Dome, the ticket down
@@ -28,7 +31,8 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
-| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Hull Casing (an Iron Sheet on End Stone), Condenser (1 VU from potions), Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
+| 0 Start          | the Overworld, and the Nether for the potion | already there                                | deepslate, dried kelp, honeycombs                   | Hull Casing (an Iron Sheet on deepslate), Condenser (1 VU from Potions of Slow Falling), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches one block, and the VU for the first shards |
+| 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
 | 4 Event Horizon  | -320 to -512              | the Umbrite Cable                                                 | Hadalite, ruins (Stabilized Matter, diamonds) | lungs at the bottom bring 10 VU: Hadalite shards                 | the Destabilizer, 10240 SU engines |

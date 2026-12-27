@@ -1,6 +1,8 @@
 {
   "type": "create:item_application",
   "target": [
+    "minecraft:deepslate",
+    "minecraft:cobbled_deepslate",
     "minecraft:end_stone",
     "create_elsewhere:driftstone"
   ],
