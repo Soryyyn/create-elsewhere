@@ -1,5 +1,5 @@
-"""The parts that only go into the machines, made with Create's machines: their names, items, recipes and the tags they are
-in, and placeholder textures with an .aseprite next to each.
+"""The parts that only go into the machines and into each other, made with Create's machines: their names, items, recipes
+and the tags they are in, and placeholder textures with an .aseprite next to each.
 
 Run: python3 -I tools/machine_parts.py (keeps a texture that is there; --force draws it anew)"""
 import json

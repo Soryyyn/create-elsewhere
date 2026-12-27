@@ -26,7 +26,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Leather Pressure Indicator | Leather that the vacuum sucks in, and a needle that shows how far. Part of the Void Lung, the Vacuum Tank, the Vacuum Regulator, the Vacuum Canister and the Canister Pump.            |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
-| Machine part     | An item that only goes into our machines: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                                    |
+| Machine part     | An item that only goes into our machines and other parts: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                    |
 | Matter Cell      | Unstable Matter shut in a frame of Driftsilver. Part of the Voidport, the Cloning Chamber and the Foot Valve.                                                                          |
 | One-Way Valve    | A piece of pipe that lets the air out and none back in. Part of the Vacuum Pump, the Vacuum Canister, the Canister Rack, the Intake and the Foot Valve.                                |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |

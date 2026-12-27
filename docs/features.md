@@ -485,8 +485,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 
 ## Machine parts
 
-Items that only go into our machines, as an Electron Tube goes into Create's (`MachineParts`). Create's machines make them, and each goes
-into more than one of ours.
+Items that only go into our machines and into each other, as an Electron Tube goes into Create's (`MachineParts`). Create's machines make
+them, and each goes into more than one of ours.
 
 | Part                       | Made by                                                                                                                               | Goes into                                                                                                                            |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
