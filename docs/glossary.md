@@ -27,7 +27,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
 | Machine part     | An item that only goes into our machines and other parts: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                    |
-| Matter Cell      | Unstable Matter shut in a frame of Driftsilver. Part of the Voidport, the Cloning Chamber and the Foot Valve.                                                                          |
+| Matter Cell      | A small canister of Driftsilver with Unstable Matter shut in it. Part of the Voidport, the Cloning Chamber and the Foot Valve.                                                         |
 | One-Way Valve    | A piece of copper pipe with a flap that lets the air out and none back in. Part of the Vacuum Pump, the Vacuum Canister, the Canister Rack, the Intake and the Foot Valve.             |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
