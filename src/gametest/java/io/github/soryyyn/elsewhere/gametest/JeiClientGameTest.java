@@ -56,26 +56,33 @@ public class JeiClientGameTest implements FabricClientGameTest {
             check(failures, mixing == 1, "one mixing recipe takes Stabilized Matter: " + mixing);
             context.waitTicks(20);
             context.takeScreenshot("jei_stabilized_matter");
-            Map<Item, String> made = new LinkedHashMap<>();
-            for (Item part : List.of(MachineParts.BELLOWS, MachineParts.MATTER_CELL))
-                made.put(part, "create:sequenced_assembly");
-            for (Item part : List.of(MachineParts.SEALED_PISTON, MachineParts.VACUUM_GAUGE))
-                made.put(part, "create:deploying");
-            for (Item part : List.of(MachineParts.COPPER_COIL, MachineParts.IRON_SHUTTER))
-                made.put(part, "create:sawing");
-            made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
-            made.put(MachineParts.DRIFTSILVER_RING, "create:packing");
-            made.put(MachineParts.POLISHED_HADALITE, "create:sandpaper_polishing");
-            made.forEach((part, kind) -> {
-                List<String> kinds = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part));
-                check(failures, kinds.contains(kind), "JEI shows how " + part + " is made, by " + kind + ": " + kinds);
-                context.waitTicks(20);
-                context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
-            });
+            machineParts(context, failures);
         }
         if (!failures.isEmpty())
             throw new AssertionError("JEI test failed: " + failures);
         LOGGER.info("JEI test passed");
+    }
+
+    private static void machineParts(ClientGameTestContext context, List<String> failures) {
+        // Arrange
+        Map<Item, String> made = new LinkedHashMap<>();
+        for (Item part : List.of(MachineParts.BELLOWS, MachineParts.MATTER_CELL))
+            made.put(part, "create:sequenced_assembly");
+        for (Item part : List.of(MachineParts.SEALED_PISTON, MachineParts.VACUUM_GAUGE))
+            made.put(part, "create:deploying");
+        for (Item part : List.of(MachineParts.COPPER_COIL, MachineParts.IRON_SHUTTER))
+            made.put(part, "create:sawing");
+        made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
+        made.put(MachineParts.DRIFTSILVER_RING, "create:packing");
+        made.put(MachineParts.POLISHED_HADALITE, "create:sandpaper_polishing");
+
+        // Act & Assert
+        made.forEach((part, kind) -> {
+            List<String> kinds = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(part));
+            check(failures, kinds.contains(kind), "JEI shows how " + part + " is made, by " + kind + ": " + kinds);
+            context.waitTicks(20);
+            context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
+        });
     }
 
     private static void check(List<String> failures, boolean ok, String what) {
