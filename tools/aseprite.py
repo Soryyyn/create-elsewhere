@@ -125,13 +125,13 @@ def write(path, looks=None, pictures=(), frost=()):
     save(path, size, size, frames, amount, max(looks.values(), default=0) * 50 or 100)
 
 
-def write_film(path, high, ticks):
-    """path: the PNG without its ending, whose frames of that height lie one below the other, each shown for some ticks."""
+def write_film(path, high, ticks, name='banner'):
+    """path: the PNG without its ending, whose frames of that height lie one below the other, each shown for some ticks. name: of its layer."""
     with open(path + '.png', 'rb') as f:
         w, h, rows = decode(f.read())
     amount, colours = palette({pixel for row in rows for pixel in row})
     frames = [[cel(0, {(x, y): pixel for y, row in enumerate(rows[top:top + high]) for x, pixel in enumerate(row)})] for top in range(0, h, high)]
-    frames[0] = [colours, layer('banner'), *frames[0]]
+    frames[0] = [colours, layer(name), *frames[0]]
     save(path, w, high, frames, amount, ticks * 50)
 
 
