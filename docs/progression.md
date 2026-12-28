@@ -31,7 +31,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
-| 0 Start          | the Overworld, and the Nether for the potion | already there                                | deepslate, dried kelp, honeycombs                   | Hull Casing (an Iron Sheet on deepslate), Condenser (1 VU from Potions of Slow Falling), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches one block, and the VU for the first shards |
+| 0 Start          | the Overworld, and the Nether for the potion | already there                                | deepslate, dried kelp, honey                        | Hull Casing (an Iron Sheet on deepslate), Condenser (1 VU from Potions of Slow Falling), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches one block, and the VU for the first shards |
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at 1 VU), Littorite Cable      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring 3 VU: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring 6 VU: Umbrite shards                         | Umbrite Cable                                                           |
@@ -57,7 +57,7 @@ ender pearls into Unstable Matter, which makes the otherworldly things.
 - **The rig** ends the trips with lungs, so it comes last and costs the most. A Foot Valve hangs at the end of a vacuum line, a gondola lays
   the line, and cables along it hold it down to the bottom, one for every 16 blocks. One valve at the bottom keeps ten engines at full strength. The
   valve carries the price: 21 Mechanical Crafters, 6 Stabilized Matter, 4 Matter Cells, 8 Driftsilver Sheets and a
-  Void Lung. The line to the bottom is about 510 pieces, with 255 Airtight Seals in them (64 honeycombs), and 32 cables, of which 4 shards and a Lead make 4.
+  Void Lung. The line to the bottom is about 510 pieces, with 255 Airtight Seals in them (16 buckets of Honey), and 32 cables, of which 4 shards and a Lead make 4.
 
 ## The Destabilizer
 

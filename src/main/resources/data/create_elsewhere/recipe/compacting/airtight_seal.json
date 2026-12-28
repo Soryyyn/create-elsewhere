@@ -1,0 +1,16 @@
+{
+  "type": "create:compacting",
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 20250,
+      "fluid": "create_elsewhere:liquid_rubber"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_elsewhere:airtight_seal",
+      "count": 2
+    }
+  ]
+}

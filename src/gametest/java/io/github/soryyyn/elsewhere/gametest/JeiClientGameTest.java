@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.client.compat.jei.ElsewhereJeiPlugin;
+import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.MachineParts;
@@ -18,8 +19,8 @@ import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 
 /**
- * The JEI pages: cloning has one for every mob with a spawn egg but the bosses, and every machine part has one that shows how it
- * is made. A screenshot of each. Needs JEI: run with {@code -Pwith_jei} (skipped without it).
+ * The JEI pages: cloning has one for every mob with a spawn egg but the bosses, and every machine part and Liquid Rubber have one
+ * that shows how they are made. A screenshot of each. Needs JEI: run with {@code -Pwith_jei} (skipped without it).
  */
 public class JeiClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -67,7 +68,7 @@ public class JeiClientGameTest implements FabricClientGameTest {
         // Arrange
         Map<Item, String> made = new LinkedHashMap<>();
         made.put(DepthsBlocks.HULL_CASING.asItem(), "create:item_application");
-        made.put(MachineParts.AIRTIGHT_SEAL, "create:mixing");
+        made.put(MachineParts.AIRTIGHT_SEAL, "create:packing");
         made.put(MachineParts.ONE_WAY_VALVE, "create:sequenced_assembly");
         made.put(MachineParts.LEATHER_PRESSURE_INDICATOR, "create:sequenced_assembly");
         made.put(MachineParts.DRIFTSILVER_SHEET, "create:pressing");
@@ -83,6 +84,10 @@ public class JeiClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             context.takeScreenshot("jei_" + BuiltInRegistries.ITEM.getKey(part).getPath());
         });
+        int rubber = context.computeOnClient(mc -> ElsewhereJeiPlugin.showMaking(ElsewhereFluids.LIQUID_RUBBER, "create:mixing"));
+        check(failures, rubber == 1, "JEI shows how Liquid Rubber is mixed: " + rubber);
+        context.waitTicks(20);
+        context.takeScreenshot("jei_liquid_rubber");
     }
 
     private static void check(List<String> failures, boolean ok, String what) {

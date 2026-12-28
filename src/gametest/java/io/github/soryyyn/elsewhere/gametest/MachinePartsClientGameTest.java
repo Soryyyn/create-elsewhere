@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
@@ -37,6 +38,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
@@ -46,8 +53,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -59,15 +68,19 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
  * Create's machines make each machine part: One-Way Valves, Leather Pressure Indicators and Matter Cells go along a
- * belt from machine to machine and are half finished in between, the others take one machine. Every machine that is
- * said to need a part needs it, and what the part took the place of is no longer in its recipe. End stone goes the same
- * way: Crushing Wheels make it dust, and a Mixer sets Unstable Matter with that into Stabilized Matter.
+ * belt from machine to machine and are half finished in between. A Mixer makes Liquid Rubber and a Press Airtight Seals of
+ * that; the sheet takes one machine. Every machine that is said to need a part needs it, and what the part took the place of
+ * is no longer in its recipe. End stone goes the same way: Crushing Wheels make it dust, and a Mixer sets Unstable Matter with
+ * that into Stabilized Matter.
  */
 public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -98,7 +111,8 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             leatherDeployerStandsStill(context, server);
             matterCell(context, server);
             sheetByPress(context, server);
-            sealsByMixer(context, server);
+            sealsOfRubber(context, server);
+            rubberPouredOut(context, server);
             dustSetsMatter(context, server);
             endStoneLine(context, server);
             dustNumbers(server);
@@ -206,26 +220,92 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         check(made.is(MachineParts.DRIFTSILVER_SHEET) && made.getCount() == 1, "a Mechanical Press makes a Driftsilver Sheet of a Driftsilver Ingot: " + made);
     }
 
-    /** With as much kelp and honeycomb in the Basin as a Press would pack into blocks instead. */
-    private void sealsByMixer(ClientGameTestContext context, TestServerContext server) {
+    /** The upper Basin pours what its Mixer makes into the one beside it, a block lower, which then gets a Press. */
+    private void sealsOfRubber(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        BlockPos basin = BASE.south(22);
-        server.runOnServer(s -> mixer(s.overworld(), basin));
-        context.waitTicks(20);
+        BlockPos mixed = BASE.offset(0, 1, 22), pressed = BASE.offset(1, 0, 22);
+        server.runOnServer(s -> {
+            mixer(s.overworld(), mixed);
+            s.overworld().setBlockAndUpdate(pressed, AllBlocks.BASIN.defaultBlockState());
+        });
+        context.waitTicks(40);
 
         // Act
         server.runOnServer(s -> {
-            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(basin);
-            full.itemCapability.setItem(0, new ItemStack(Items.DRIED_KELP, 16));
-            full.itemCapability.setItem(1, new ItemStack(Items.HONEYCOMB, 4));
+            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(mixed);
+            full.itemCapability.setItem(0, new ItemStack(Items.DRIED_KELP, 9));
+            full.fluidCapability.setStack(2, new FluidStack(AllFluids.HONEY, 750 * UnstableMatterTank.MB));
+            full.fluidCapability.markDirty();
             full.notifyChangeOfContents();
         });
+        context.waitTicks(400);
+
+        // Assert
+        List<ItemStack> kelp = inside(server, mixed);
+        check(sum(kelp, Items.DRIED_KELP) == 1 && kelp.size() == 1, "a Mixer over a cold Basin takes 8 of 9 dried kelp: left " + kelp);
+        check(poured(server, mixed, AllFluids.HONEY) == 250, "and 500 of 750 mB of Honey: left " + poured(server, mixed, AllFluids.HONEY));
+        check(poured(server, pressed, ElsewhereFluids.LIQUID_RUBBER) == 1000,
+            "it pours 1000 mB of Liquid Rubber into the Basin below: " + poured(server, pressed, ElsewhereFluids.LIQUID_RUBBER));
+        rubberPictures(context, server, pressed);
+
+        // Act
+        server.runOnServer(s -> press(s.overworld(), pressed));
         context.waitTicks(600);
 
         // Assert
-        List<ItemStack> mixed = inside(server, basin);
-        check(!mixed.isEmpty() && mixed.stream().allMatch(stack -> stack.is(MachineParts.AIRTIGHT_SEAL)) && mixed.stream().mapToInt(ItemStack::getCount).sum() == 16,
-            "a Mixer over a cold Basin makes 16 Airtight Seals of 16 dried kelp and 4 honeycombs: " + mixed);
+        List<ItemStack> seals = inside(server, pressed);
+        check(sum(seals, MachineParts.AIRTIGHT_SEAL) == 8 && seals.size() == 1, "a Press makes 8 Airtight Seals of that: " + seals);
+        check(poured(server, pressed, ElsewhereFluids.LIQUID_RUBBER) == 0, "and leaves no Liquid Rubber: " + poured(server, pressed, ElsewhereFluids.LIQUID_RUBBER));
+    }
+
+    /** The Basin, a Fluid Tank beside it and the bucket in the player's hand. */
+    private static void rubberPictures(ClientGameTestContext context, TestServerContext server, BlockPos basin) {
+        BlockPos tank = basin.east();
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(tank, AllBlocks.FLUID_TANK.defaultBlockState());
+            ((FluidTankBlockEntity) s.overworld().getBlockEntity(tank)).getTankInventory().insert(new FluidStack(ElsewhereFluids.LIQUID_RUBBER, 6 * BUCKET));
+            stand(s, basin.getX() + 1, basin.getY() + 1, basin.getZ() + 1.9, 180, 55);
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER));
+        });
+        context.waitTicks(20);
+        Hud.shot(context, "liquid_rubber");
+        server.runOnServer(s -> {
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            stand(s, BASE.getX() + 0.5, BASE.getY(), BASE.getZ() + 0.5, 0, 0);
+        });
+    }
+
+    private void rubberPouredOut(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos source = BASE.offset(-6, 0, 22);
+        server.runOnServer(s -> {
+            BlockPos.betweenClosed(source.offset(-5, -1, -5), source.offset(5, -1, 5))
+                .forEach(at -> s.overworld().setBlockAndUpdate(at, Blocks.SMOOTH_STONE.defaultBlockState()));
+            stand(s, source.getX() + 0.5, source.getY() + 3, source.getZ() + 6.5, 180, 35);
+        });
+        context.waitTicks(5);
+
+        // Act
+        boolean poured = server.computeOnServer(s -> ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER.emptyContents(null, s.overworld(), source, null));
+        context.waitTicks(200);
+        context.takeScreenshot("liquid_rubber_poured_out");
+        List<Integer> reach = server.computeOnServer(s -> IntStream.rangeClosed(0, 5).map(away -> s.overworld().getFluidState(source.east(away)).getAmount()).boxed().toList());
+        boolean water = server.computeOnServer(s -> s.overworld().getFluidState(source).is(FluidTags.WATER));
+        ItemStack back = server.computeOnServer(s -> {
+            BlockState state = s.overworld().getBlockState(source);
+            return state.getBlock() instanceof BucketPickup fluid ? fluid.pickupBlock(null, s.overworld(), source, state) : ItemStack.EMPTY;
+        });
+        long held = server.computeOnServer(s -> {
+            Storage<FluidVariant> bucket = ContainerItemContext.withConstant(new ItemStack(ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER)).find(FluidStorage.ITEM);
+            return bucket == null ? 0 : StorageUtil.simulateExtract(bucket, FluidVariant.of(ElsewhereFluids.LIQUID_RUBBER), BUCKET, null);
+        });
+
+        // Assert
+        check(poured && reach.equals(List.of(8, 6, 4, 2, 0, 0)), "Liquid Rubber poured out spreads 3 blocks, like Create's Honey: " + reach);
+        check(water, "one swims in it");
+        check(back.is(ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER), "a bucket takes it back: " + back);
+        check(held == BUCKET, "and Create's machines find a bucket of it in there: " + held);
+        server.runOnServer(s -> stand(s, BASE.getX() + 0.5, BASE.getY(), BASE.getZ() + 0.5, 0, 0));
     }
 
     private void dustSetsMatter(ClientGameTestContext context, TestServerContext server) {
@@ -328,7 +408,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(shown.containsAll(PARTS), "the creative tab shows all parts: " + PARTS);
-        check(shown.contains(ElsewhereItems.END_STONE_DUST), "and End Stone Dust");
+        check(shown.containsAll(List.of(ElsewhereItems.END_STONE_DUST, ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER)), "and End Stone Dust and the Bucket of Liquid Rubber");
         check(HALF_FINISHED.stream().noneMatch(shown::contains), "and no half-finished ones");
         check(HALF_FINISHED.stream().allMatch(item -> new ItemStack(item).getMaxStackSize() == 1), "which don't stack, like Create's");
         server.runOnServer(s -> {
@@ -340,7 +420,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
 
     private void namesAndPictures(ClientGameTestContext context) {
         // Arrange
-        List<Item> all = Stream.of(PARTS, HALF_FINISHED, List.of(ElsewhereItems.END_STONE_DUST)).flatMap(List::stream).toList();
+        List<Item> all = Stream.of(PARTS, HALF_FINISHED, List.of(ElsewhereItems.END_STONE_DUST, ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER)).flatMap(List::stream).toList();
 
         // Act
         Map<Item, String> pictures = context.computeOnClient(mc -> {
@@ -354,7 +434,15 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             return found;
         });
 
+        List<Integer> frames = context.computeOnClient(mc -> {
+            FluidModel rubber = mc.getModelManager().getFluidStateModelSet().get(ElsewhereFluids.LIQUID_RUBBER.defaultFluidState());
+            return Stream.of(rubber.stillMaterial(), rubber.flowingMaterial()).map(material -> material.sprite().contents().getUniqueFrames().size()).toList();
+        });
+
         // Assert
+        check(frames.equals(List.of(32, 32)), "Liquid Rubber moves, still and flowing: " + frames + " frames");
+        check(Language.getInstance().has(ElsewhereFluids.LIQUID_RUBBER_BLOCK.getDescriptionId()) && Language.getInstance().has("fluid.create_elsewhere.liquid_rubber"),
+            "Liquid Rubber has a name");
         for (Item item : all) {
             Identifier id = BuiltInRegistries.ITEM.getKey(item);
             check(Language.getInstance().has(item.getDescriptionId()), id + " has a name");
@@ -488,6 +576,25 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             return IntStream.range(0, full.itemCapability.getContainerSize()).mapToObj(full.itemCapability::getItem).filter(stack -> !stack.isEmpty())
                 .map(ItemStack::copy).toList();
         });
+    }
+
+    /** How many mB of a fluid are in a Basin. */
+    private static long poured(TestServerContext server, BlockPos basin, Fluid fluid) {
+        return server.computeOnServer(s -> {
+            BasinBlockEntity full = (BasinBlockEntity) s.overworld().getBlockEntity(basin);
+            return IntStream.range(0, full.fluidCapability.size()).mapToObj(full.fluidCapability::getStack).filter(stack -> stack.getFluid() == fluid)
+                .mapToLong(FluidStack::getAmount).sum() / UnstableMatterTank.MB;
+        });
+    }
+
+    private static ServerPlayer player(MinecraftServer s) {
+        return s.getPlayerList().getPlayers().getFirst();
+    }
+
+    private static void stand(MinecraftServer s, double x, double y, double z, float yaw, float pitch) {
+        player(s).getAbilities().flying = true;
+        player(s).onUpdateAbilities();
+        player(s).teleportTo(s.overworld(), x, y, z, Set.of(), yaw, pitch, true);
     }
 
     private static int sum(List<ItemStack> stacks, Item item) {
