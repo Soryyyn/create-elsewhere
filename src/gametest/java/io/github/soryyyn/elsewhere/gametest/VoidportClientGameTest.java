@@ -593,6 +593,11 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(ones.size() == 1 && holds(ones.getFirst(), 1) && twos.size() == 1 && holds(twos.getFirst(), 2), "each one package, the right one: " + ones + ", " + twos);
         check(server.computeOnServer(s -> one.on(s).pieces() == 4 && two.on(s).pieces() == 4 && one.on(s).act() == null && two.on(s).act() == null),
             "for one Stabilized Matter each");
+        // named alike, they would take the packages of the next two
+        server.runOnServer(s -> {
+            for (Site site : List.of(one, two))
+                site.level(s).destroyBlock(site.at, false);
+        });
     }
 
     /** The tunnel is over the first piece of its belt, so a package has to wait on the belt before that. */

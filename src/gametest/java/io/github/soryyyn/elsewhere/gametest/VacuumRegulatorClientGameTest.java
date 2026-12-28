@@ -180,6 +180,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             for (int i = 0; i < 3; i++)
                 tank(end(s), FALLS.offset(5, i, 0), 0);
         });
+        context.waitTicks(5);
         List<List<Integer>> seen = new ArrayList<>();
 
         // Act

@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
 import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
@@ -16,8 +17,12 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,6 +41,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -53,7 +59,9 @@ import org.slf4j.Logger;
  * is saved and opened again. A line or pump that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a
  * contraption turned on its side keeps its vacuum in every block, what lines change in a tank or lung is saved, and a tank that lost its
  * lowest block without notice comes together again. A creative one never runs empty and joins only its own kind. Takes a screenshot of a
- * 2x2x3 tank, a lone tank with two creative ones on it and a 3x3x3 tank (vacuum_tanks).
+ * 2x2x3 tank, a lone tank with two creative ones on it and a 3x3x3 tank (vacuum_tanks), and of what goggles show of a tank that a
+ * condenser filled (goggles_condenser), one from the bottom of the void (goggles_bottom) and a chamber that gets too strong vacuum
+ * (goggles_too_strong).
  */
 public class VacuumTankClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -62,7 +70,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         SHOT = TANK.east(20);
     private static final BlockPos TWICE = JOIN.east(10), LOOP = MINED.east(10), ORPHAN = MINED.east(6), PULLEY = new BlockPos(3416, 18, 6),
         TURNED = TANK.offset(-6, 0, 6), ACROSS = new BlockPos(3407, 10, -8), CREATIVE = TANK.offset(-6, 0, -8),
-        STACKS = TANK.offset(-6, 0, 10), APART = TANK.offset(2, 0, -8), CORNER = APART.south(3);
+        STACKS = TANK.offset(-6, 0, 10), APART = TANK.offset(2, 0, -8), CORNER = APART.south(3), SEEN = TANK.offset(19, 0, 9);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -96,6 +104,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             orphaned(context, server);
             creative(context, server);
             looks(context, server);
+            goggles(context, server);
             server.runOnServer(s -> box(end(s), ACROSS, 2, 2, 32));
             context.waitTicks(5);
             saved = server.computeOnServer(s -> tank(s, TANK).amount());
@@ -492,6 +501,51 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             return lines.stream().map(line -> line.getString().strip()).toList();
         });
         check(lone.equals(List.of("Vacuum Tank:", "Vacuum: 10", "60% left")), "and on a lone tank only its vacuum: " + lone);
+    }
+
+    private void goggles(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos filled = SEEN.east(2), bottom = SEEN.east(5), chamber = SEEN.east(9);
+        server.runOnServer(s -> {
+            ServerLevel end = end(s);
+            for (BlockPos at : BlockPos.betweenClosed(SEEN.offset(-1, -1, -1), SEEN.offset(10, -1, 4)))
+                end.setBlockAndUpdate(at, Blocks.SMOOTH_STONE.defaultBlockState());
+            end.setBlockAndUpdate(SEEN, PressureMachines.CONDENSER.defaultBlockState());
+            Vacuums.put(end, SEEN, CondenserBlockEntity.STRENGTH, 20);
+            tank(end, filled, 0);
+            tank(end, bottom, 48);
+            tank(end, chamber.west(2), 80);
+            end.setBlockAndUpdate(chamber, PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
+            CrystallizationChamberBlockEntity grows = (CrystallizationChamberBlockEntity) end.getBlockEntity(chamber);
+            grows.water().fill(CrystallizationChamberBlockEntity.WATER);
+            grows.add(new ItemStack(DepthsItems.UMBRITE_DUST));
+            for (BlockPos pump : List.of(SEEN.east(), chamber.west())) {
+                end.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
+                turn(end, pump, 256);
+            }
+            s.getPlayerList().getPlayers().getFirst().setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.getDefaultInstance());
+        });
+        server.runCommand("gamemode creative @a");
+
+        // Act
+        context.waitTicks(640);
+        shot(context, server, filled, "goggles_condenser");
+        shot(context, server, bottom, "goggles_bottom");
+        shot(context, server, chamber, "goggles_too_strong");
+        server.runCommand("gamemode spectator @a");
+
+        // Assert
+        String condensed = server.computeOnServer(s -> says(tank(s, filled)));
+        check(condensed.equals("25% of strength 1"), "a full condenser fills a quarter of a tank, with strength 1: " + condensed);
+        float refused = server.computeOnServer(s -> tank(s, chamber.west(2)).amount());
+        check(refused == 80, "a chamber with Umbrite Dust takes nothing of strength 10: " + refused);
+    }
+
+    /** What the player sees who stands before it with goggles on. */
+    private static void shot(ClientGameTestContext context, TestServerContext server, BlockPos at, String name) {
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(end(s), at.getX() + 0.5, at.getY(), at.getZ() + 3.5, Set.of(), 180, 20, true));
+        context.waitTicks(20);
+        Hud.shot(context, name);
     }
 
     private void reloaded(ClientGameTestContext context, TestServerContext server, float saved) {

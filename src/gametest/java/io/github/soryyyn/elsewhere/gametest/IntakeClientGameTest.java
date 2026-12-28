@@ -255,7 +255,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(frost == 4, "it frosts over a layer for each weight it moves: " + frost + " at " + corners);
         check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
         check(eight == 8 && walls, "with one mined, the others go on as a mouth of eight with walls round the hole: " + eight);
-        check(before - after < 10 * IntakeBlockEntity.SIZE && after < before, "the mined one takes its share with it, no more: " + before + " to " + after);
+        check(Math.abs(before - after - 10 * IntakeBlockEntity.SIZE) < 0.02, "the mined one takes its share with it, no more: " + before + " to " + after);
     }
 
     /** Five side by side with a barrel behind the last: in there, then that is full, then one stands behind another, and then neither. */

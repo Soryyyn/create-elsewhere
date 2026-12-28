@@ -267,7 +267,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
             end.setBlockAndUpdate(SUNK_LUNG, PressureBlocks.VOID_LUNG.defaultBlockState());
             end.getBlockEntity(SUNK_LUNG).applyComponentsFromItemStack(carried(9.9F, false));
         });
-        context.waitTicks(5);
+        context.waitTicks(20);
         ItemStack mined = server.computeOnServer(s -> Block.getDrops(s.getLevel(Level.END).getBlockState(SUNK_LUNG), s.getLevel(Level.END), SUNK_LUNG,
             s.getLevel(Level.END).getBlockEntity(SUNK_LUNG)).getFirst());
 
