@@ -40,8 +40,8 @@ has strength 10, and only strength 10 turns ender pearls into Unstable Matter, w
 
 - **The Void Dome needs no Unstable Matter.** Everything in it (Driftsilver, an ender pearl, a Plumbglobe, Hull Casing,
   a shaft) comes from above -64, where the void is not lethal yet.
-- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators are made of things from the overworld. Valves and indicators
-  take a Deployer, so the first Void Lung, Vacuum Pump and Vacuum Tank come after Create's brass. Driftsilver Sheets come from the Shallows.
+- **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators are made of things from the overworld. All three
+  take a Deployer, so vacuum comes after Create's brass. Driftsilver Sheets come from the Shallows.
   Matter Cells take Unstable Matter, so the Cloning Chamber, the Voidport and the Foot Valve come after the Destabilizer. Stabilized Matter from the
   ruins gives a little of it before that.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The

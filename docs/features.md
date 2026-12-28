@@ -28,7 +28,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
-  Vacuum (what makes, moves and uses vacuum, the parts of it and Liquid Rubber), Matter (Unstable Matter, cloning and the Matter Cell) and Below Void (the blocks,
+  Vacuum (what makes, moves and uses vacuum, and the parts of it), Matter (Unstable Matter, cloning and the Matter Cell) and Below Void (the blocks,
   crystals and materials under the End, the Driftsilver Sheet, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
@@ -507,19 +507,16 @@ them, and each goes into more than one of ours.
 
 | Part                       | Made by                                                                                                                                     | Goes into                                                                                                                            |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Airtight Seal              | A Press on a Basin makes 2 from 250 mB of Liquid Rubber                                                                                     | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
+| Airtight Seal              | Sequenced assembly on dried kelp: a Deployer adds dried kelp, a Spout 125 mB of Honey. Makes 2                                              | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
 | One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
 | Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump                                                             |
 | Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
 | Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
 
-- **Liquid Rubber** (`ElsewhereFluids.LIQUID_RUBBER`) is what seals are pressed from: a Mixer makes 500 mB from 4 dried kelp and 250 mB of Honey
-  (`c:honey`), without heat. A Basin under the Mixer can pour it straight into one under a Press, a block lower beside it. It is a slow, thick
-  fluid with a bucket, like Create's Honey and Chocolate, and does nothing special in the world.
-- Valves, indicators and Matter Cells are half finished between two machines (Incomplete One-Way Valve, Incomplete Leather Pressure
-  Indicator, Incomplete Matter Cell), with Create's progress bar. Those three don't stack and are not in the creative tab, like Create's own.
-- What a part shows also goes into it: the seal's orange band is the Honey, the valve's steel flap the iron nugget, and the Matter Cell's window
-  the glass pane. Any clear pane will do, also Create's framed ones (`c:glass_panes/colorless`).
+- Seals, valves, indicators and Matter Cells are half finished between two machines (Incomplete Airtight Seal, Incomplete One-Way Valve,
+  Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with Create's progress bar. Those four don't stack and are not in the creative tab, like Create's own.
+- What a part shows also goes into it: the seal's two rings are the dried kelp and its orange band the Honey (`c:honey`), the valve's steel flap
+  is the iron nugget, and the Matter Cell's window the glass pane. Any clear pane will do, also Create's framed ones (`c:glass_panes/colorless`).
 - The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
 - No part takes a crystal, as it is open whether the crystals stay. So the Crystallization Chamber needs no part yet, and machines that took a shard
   still do, except the Foot Valve.
@@ -601,8 +598,6 @@ of the tab.
   `textures/item/bucket_of_unstable_matter.png`, vanilla's lava bucket with Unstable Matter in it, by the same tool. Stabilized Matter:
   `textures/item/stabilized_matter.png`, a lumpy clot with one glowing edge in the Unstable Matter palette, by the same tool. End Stone Dust:
   `textures/item/end_stone_dust.png`, a heap like the crystals' dusts in the colours of End stone, a placeholder from `tools/void_textures.py`.
-- Liquid Rubber: `textures/block/liquid_rubber_still.png` (32 frames of 16x16), `liquid_rubber_flow.png` (32 frames of 32x32) and
-  `textures/item/bucket_of_liquid_rubber.png`, Create's Chocolate in the black of the Airtight Seal. Placeholders from `tools/machine_parts.py`.
 - Palette for painting (GIMP `.gpl`, Aseprite loads it): `palettes/unstable_matter.gpl` for Unstable Matter (vanilla slimes keep their
   colours).
 - Creative tab banners: `textures/gui/creative_banner_{vacuum,matter,below_void}.png`, matter in the Unstable Matter palette, the others
