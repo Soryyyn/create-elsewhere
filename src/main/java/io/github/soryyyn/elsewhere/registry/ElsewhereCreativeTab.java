@@ -26,8 +26,7 @@ public final class ElsewhereCreativeTab {
 
     /** The sections from top to bottom. */
     public static final List<Section> SECTIONS = List.of(
-        new Section("vacuum", Stream.of(List.of(DepthsBlocks.HULL_CASING), PressureBlocks.ITEMS, PressureMachines.ITEMS,
-            List.of(ElsewhereFluids.BUCKET_OF_LIQUID_RUBBER), MachineParts.OF_VACUUM).<ItemLike>flatMap(List::stream)
+        new Section("vacuum", Stream.of(List.of(DepthsBlocks.HULL_CASING), PressureBlocks.ITEMS, PressureMachines.ITEMS, MachineParts.OF_VACUUM).<ItemLike>flatMap(List::stream)
             .filter(item -> item.asItem() != PressureMachines.VOID_DOME.asItem()).toList(), List.of()),
         new Section("matter", List.of(ElsewhereFluids.BUCKET_OF_UNSTABLE_MATTER, ElsewhereItems.CLONING_CHAMBER,
             ElsewhereItems.SAMPLING_SYRINGE, ElsewhereItems.END_STONE_DUST, ElsewhereItems.STABILIZED_MATTER, MachineParts.MATTER_CELL), List.of()),
