@@ -18,6 +18,8 @@ public interface PressureHolder {
     int PER_SIZE = 10;
     /** Steps of a dial, as many as it has marks. */
     int DIAL = 10;
+    /** What a machine {@link #needs} that takes nothing now. */
+    int NONE = -1;
 
     /** What it holds. */
     Held held();
@@ -54,7 +56,7 @@ public interface PressureHolder {
         return strength == 0 ? List.of() : List.of(strength);
     }
 
-    /** The only strength it takes, 0 for any. */
+    /** The only strength it takes, 0 for any, {@link #NONE} for none now. */
     default int needs() {
         return 0;
     }

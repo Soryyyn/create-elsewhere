@@ -107,14 +107,14 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     public float drain(int strength, float most, boolean simulate) {
         if (strength == 0 || strength > set())
             return 0;
-        float left = simulate ? most : Math.min(most, spare()), wanted = left;
+        float wanted = simulate ? most : Math.min(most, spare()), given = 0;
         for (PressureHolder holder : behind())
             for (int from : holder.strengths())
-                if (left > 0 && Math.min(from, set()) == strength)
-                    left -= ask(holder, from, left, simulate);
+                if (given < wanted && Math.min(from, set()) == strength)
+                    given += ask(holder, from, wanted - given, simulate);
         if (!simulate)
-            count(wanted - left);
-        return wanted - left;
+            count(given);
+        return given;
     }
 
     private float ask(PressureHolder holder, int strength, float most, boolean simulate) {

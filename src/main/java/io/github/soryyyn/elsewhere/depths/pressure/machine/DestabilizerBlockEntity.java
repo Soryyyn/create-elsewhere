@@ -139,10 +139,9 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
             rise();
             return;
         }
-        float draw = DRAWS / pulling;
-        if (!pulls || held.amount() < draw)
+        if (!pulls)
             return;
-        held.take(draw);
+        held.take(Math.min(DRAWS / pulling, held.amount()));
         progress++;
         if (progress == pulling * 2 / 3)
             sound(ElsewhereSounds.CONTRAPTION_CREAK, 0.35F, 0.8F);

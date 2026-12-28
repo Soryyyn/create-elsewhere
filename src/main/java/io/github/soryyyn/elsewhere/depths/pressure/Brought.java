@@ -21,7 +21,7 @@ public final class Brought {
 
     /** What only comes to a machine that needs vacuum of that strength: the strongest of the others, 0 if there is none or the right one comes too. */
     public int wrongFor(int needs, long now) {
-        return needs == 0 || lately(needs, now) ? 0 : otherThan(needs, now);
+        return needs <= 0 || lately(needs, now) ? 0 : otherThan(needs, now);
     }
 
     /** The strongest of the others, 0 if there was none or only a regulator that is shut. */

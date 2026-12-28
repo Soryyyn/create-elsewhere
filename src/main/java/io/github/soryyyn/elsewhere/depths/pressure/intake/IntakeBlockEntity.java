@@ -184,8 +184,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         Held share = first.held.times(1D / mouths.size());
         first.held.clear();
         for (BlockPos mouth : mouths)
-            if (level.isLoaded(mouth) && level.getBlockEntity(mouth) instanceof IntakeBlockEntity part)
+            if (level.isLoaded(mouth) && level.getBlockEntity(mouth) instanceof IntakeBlockEntity part) {
                 part.held.addAll(share);
+                part.stale = true;
+            }
         mouths = wall = List.of(getBlockPos());
     }
 

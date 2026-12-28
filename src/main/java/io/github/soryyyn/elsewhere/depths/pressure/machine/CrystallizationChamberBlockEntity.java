@@ -167,7 +167,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
             sendData();
         }
         int needs = needs();
-        if (needs != 0 && !held.accepts(needs))
+        if (needs != NONE && !held.accepts(needs))
             held.clear();
         wrong = brought.wrongFor(needs, level.getGameTime());
         grow();
@@ -270,17 +270,12 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
         Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, dust);
     }
 
-    /** Of the crystal that grows, or else of the dust in it. Without dust it takes nothing. */
+    /** Of the crystal that grows, or else of the dust in it. */
     @Override
     public int needs() {
         CrystallizationChamberBlockEntity bottom = controller();
         Seed seed = bottom.growing == null ? Seed.of(bottom.hold.getItem(DUST)) : bottom.growing;
-        return seed == null ? 0 : seed.strength;
-    }
-
-    @Override
-    public boolean takes() {
-        return needs() != 0;
+        return seed == null ? NONE : seed.strength;
     }
 
     @Override
@@ -291,7 +286,7 @@ public class CrystallizationChamberBlockEntity extends SmartBlockEntity implemen
 
     /** Whether it holds vacuum of the strength it needs. */
     public boolean hasVacuum() {
-        return needs() != 0 && strength() == needs();
+        return needs() != NONE && strength() == needs();
     }
 
     /** The strength of vacuum that comes and that it can't use, 0 if none does. */
