@@ -2,11 +2,8 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.machine;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
-import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -14,15 +11,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The hood of a Destabilizer: it frosts over as the block fills, slams down on the Basin, shakes harder the longer it pulls
- * while the air rushes in at its rim, and lets go with steam all round.
+ * The hood of a Destabilizer: it slams down on the Basin, shakes harder the longer it pulls while the air rushes in at its rim, and
+ * lets go with steam all round.
  */
 public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity> {
     /** Pixels it shakes as it starts to pull, and how many more at the end. */
     private static final float SHAKES = 0.12F, MORE = 0.5F;
-    private static final int LANDING_JETS = 3, BLAST_JETS = 5, FLAKES = 12, SPECKS = 5;
-    /** With frost this thick, a flake would fall off it every tick. */
-    private static final int SNOWS = 110;
+    private static final int LANDING_JETS = 3, BLAST_JETS = 5, SPECKS = 5;
     private float down, before, fell, rose, from;
 
     public DestabilizerHood(DestabilizerBlockEntity destabilizer) {
@@ -43,12 +38,6 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         return SHAKES + MORE * progress;
     }
 
-    /** The frost on it: three levels as it gets what a stroke uses, the thickest once it has that and pulls. */
-    public int frost() {
-        float ready = Math.min(1, blockEntity.amount() / DestabilizerBlockEntity.DRAWS);
-        return blockEntity.pulls() ? Frost.THICKEST : Mth.ceil(ready * (Frost.THICKEST - 1));
-    }
-
     @Override
     public void tickAnimation() {
         before = down;
@@ -61,7 +50,6 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
             rise(level);
         if (shake() > 0)
             drawIn(level);
-        snow(level);
         Gusts.creak(level, getPos(), blockEntity.strength(), blockEntity.size());
     }
 
@@ -91,11 +79,6 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         RandomSource random = level.getRandom();
         Vec3 rim = rim();
         Gusts.ring(level, rim, 0.4, BLAST_JETS, 0.25);
-        for (int i = 0; i < FLAKES; i++) {
-            float angle = random.nextFloat() * Mth.TWO_PI, fast = 0.1F + random.nextFloat() * 0.15F;
-            level.addParticle(DepthsParticles.SNOW, rim.x + Mth.cos(angle) * 0.5, rim.y, rim.z + Mth.sin(angle) * 0.5,
-                Mth.cos(angle) * fast, 0.05, Mth.sin(angle) * fast);
-        }
         for (int i = 0; i < SPECKS; i++)
             level.addParticle(ElsewhereParticleTypes.UNSTABLE_MATTER_RISE, rim.x + (random.nextFloat() - 0.5) * 0.6, rim.y - 0.2,
                 rim.z + (random.nextFloat() - 0.5) * 0.6, 0, 0, 0);
@@ -110,18 +93,6 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         Vec3 rim = rim();
         level.addParticle(ParticleTypes.WHITE_SMOKE, rim.x + Mth.cos(angle) * away, rim.y + (random.nextFloat() - 0.3) * 0.5,
             rim.z + Mth.sin(angle) * away, -Mth.cos(angle) * 0.09, 0, -Mth.sin(angle) * 0.09);
-    }
-
-    /** Snow off a side of the hood, more the thicker its frost. */
-    private void snow(Level level) {
-        RandomSource random = level.getRandom();
-        if (random.nextInt(SNOWS) >= frost())
-            return;
-        Direction side = Direction.from2DDataValue(random.nextInt(4));
-        double along = (random.nextDouble() - 0.5) * 0.8;
-        Vec3 at = Vec3.atBottomCenterOf(getPos()).add(0, -0.2 - down * DestabilizerParts.TRAVELS / 16, 0).relative(side, 0.49)
-            .relative(side.getClockWise(), along);
-        level.addParticle(DepthsParticles.SNOW, at.x, at.y, at.z, 0, 0, 0);
     }
 
     /** The middle of the Basin's rim. */

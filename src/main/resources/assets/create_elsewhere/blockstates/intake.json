@@ -2,8 +2,7 @@
   "multipart": [
     {
       "when": {
-        "facing": "up",
-        "frost": "0"
+        "facing": "up"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core"
@@ -12,7 +11,6 @@
     {
       "when": {
         "facing": "up",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -22,7 +20,6 @@
     {
       "when": {
         "facing": "up",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -32,7 +29,6 @@
     {
       "when": {
         "facing": "up",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -42,7 +38,6 @@
     {
       "when": {
         "facing": "up",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -54,12 +49,10 @@
         "OR": [
           {
             "facing": "up",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "up",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -73,12 +66,10 @@
         "OR": [
           {
             "facing": "up",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "up",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -92,12 +83,10 @@
         "OR": [
           {
             "facing": "up",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "up",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -111,12 +100,10 @@
         "OR": [
           {
             "facing": "up",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "up",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -127,8 +114,7 @@
     },
     {
       "when": {
-        "facing": "down",
-        "frost": "0"
+        "facing": "down"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core",
@@ -138,7 +124,6 @@
     {
       "when": {
         "facing": "down",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -149,7 +134,6 @@
     {
       "when": {
         "facing": "down",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -160,7 +144,6 @@
     {
       "when": {
         "facing": "down",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -171,7 +154,6 @@
     {
       "when": {
         "facing": "down",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -184,12 +166,10 @@
         "OR": [
           {
             "facing": "down",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "down",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -204,12 +184,10 @@
         "OR": [
           {
             "facing": "down",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "down",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -224,12 +202,10 @@
         "OR": [
           {
             "facing": "down",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "down",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -244,12 +220,10 @@
         "OR": [
           {
             "facing": "down",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "down",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -261,8 +235,7 @@
     },
     {
       "when": {
-        "facing": "north",
-        "frost": "0"
+        "facing": "north"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core",
@@ -272,7 +245,6 @@
     {
       "when": {
         "facing": "north",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -283,7 +255,6 @@
     {
       "when": {
         "facing": "north",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -294,7 +265,6 @@
     {
       "when": {
         "facing": "north",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -305,7 +275,6 @@
     {
       "when": {
         "facing": "north",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -318,12 +287,10 @@
         "OR": [
           {
             "facing": "north",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "north",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -338,12 +305,10 @@
         "OR": [
           {
             "facing": "north",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "north",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -358,12 +323,10 @@
         "OR": [
           {
             "facing": "north",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "north",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -378,12 +341,10 @@
         "OR": [
           {
             "facing": "north",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "north",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -395,8 +356,7 @@
     },
     {
       "when": {
-        "facing": "east",
-        "frost": "0"
+        "facing": "east"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core",
@@ -407,7 +367,6 @@
     {
       "when": {
         "facing": "east",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -419,7 +378,6 @@
     {
       "when": {
         "facing": "east",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -431,7 +389,6 @@
     {
       "when": {
         "facing": "east",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -443,7 +400,6 @@
     {
       "when": {
         "facing": "east",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -457,12 +413,10 @@
         "OR": [
           {
             "facing": "east",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "east",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -478,12 +432,10 @@
         "OR": [
           {
             "facing": "east",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "east",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -499,12 +451,10 @@
         "OR": [
           {
             "facing": "east",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "east",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -520,12 +470,10 @@
         "OR": [
           {
             "facing": "east",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "east",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -538,8 +486,7 @@
     },
     {
       "when": {
-        "facing": "south",
-        "frost": "0"
+        "facing": "south"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core",
@@ -550,7 +497,6 @@
     {
       "when": {
         "facing": "south",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -562,7 +508,6 @@
     {
       "when": {
         "facing": "south",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -574,7 +519,6 @@
     {
       "when": {
         "facing": "south",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -586,7 +530,6 @@
     {
       "when": {
         "facing": "south",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -600,12 +543,10 @@
         "OR": [
           {
             "facing": "south",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "south",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -621,12 +562,10 @@
         "OR": [
           {
             "facing": "south",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "south",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -642,12 +581,10 @@
         "OR": [
           {
             "facing": "south",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "south",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -663,12 +600,10 @@
         "OR": [
           {
             "facing": "south",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "south",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -681,8 +616,7 @@
     },
     {
       "when": {
-        "facing": "west",
-        "frost": "0"
+        "facing": "west"
       },
       "apply": {
         "model": "create_elsewhere:block/intake/core",
@@ -693,7 +627,6 @@
     {
       "when": {
         "facing": "west",
-        "frost": "0",
         "upper": "false"
       },
       "apply": {
@@ -705,7 +638,6 @@
     {
       "when": {
         "facing": "west",
-        "frost": "0",
         "lower": "false"
       },
       "apply": {
@@ -717,7 +649,6 @@
     {
       "when": {
         "facing": "west",
-        "frost": "0",
         "left": "false"
       },
       "apply": {
@@ -729,7 +660,6 @@
     {
       "when": {
         "facing": "west",
-        "frost": "0",
         "right": "false"
       },
       "apply": {
@@ -743,12 +673,10 @@
         "OR": [
           {
             "facing": "west",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "west",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -764,12 +692,10 @@
         "OR": [
           {
             "facing": "west",
-            "frost": "0",
             "upper": "false"
           },
           {
             "facing": "west",
-            "frost": "0",
             "right": "false"
           }
         ]
@@ -785,12 +711,10 @@
         "OR": [
           {
             "facing": "west",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "west",
-            "frost": "0",
             "left": "false"
           }
         ]
@@ -806,3306 +730,16 @@
         "OR": [
           {
             "facing": "west",
-            "frost": "0",
             "lower": "false"
           },
           {
             "facing": "west",
-            "frost": "0",
             "right": "false"
           }
         ]
       },
       "apply": {
         "model": "create_elsewhere:block/intake/lower_right",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1"
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "1"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "1",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "1",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "1",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "1",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "1",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "1",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "1",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "1",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_1",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2"
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "2"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "2",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "2",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "2",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "2",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "2",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "2",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "2",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "2",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_2",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3"
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "3"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "3",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "3",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "3",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "3",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "3",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "3",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "3",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "3",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_3",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4"
-      }
-    },
-    {
-      "when": {
-        "facing": "up",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4"
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "up",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "up",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4"
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "down",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "down",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "down",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4",
-        "x": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "north",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "north",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4",
-        "x": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "east",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "east",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4",
-        "x": 90,
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "south",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "south",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "4"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/core_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "4",
-        "upper": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "4",
-        "lower": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "4",
-        "left": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/left_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "frost": "4",
-        "right": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/right_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_left_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "4",
-            "upper": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/upper_right_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "4",
-            "left": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_left_frost_4",
-        "x": 90,
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "OR": [
-          {
-            "facing": "west",
-            "frost": "4",
-            "lower": "false"
-          },
-          {
-            "facing": "west",
-            "frost": "4",
-            "right": "false"
-          }
-        ]
-      },
-      "apply": {
-        "model": "create_elsewhere:block/intake/lower_right_frost_4",
         "x": 90,
         "y": 270
       }

@@ -74,18 +74,10 @@ final class DestabilizerScenes {
         scene.overlay().showText(110)
             .text("It needs no rotation, but vacuum of strength _10_: pumped in, from the _bottom of the void_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        for (int full = 1; full <= 9; full++) {
-            scene.idle(12);
-            fill(scene, destabilizer, full);
-        }
-        scene.idle(12);
+        scene.idle(120);
         fill(scene, destabilizer, 10);
         scene.world().modifyBlockEntityNBT(util.select().position(destabilizer), DestabilizerBlockEntity.class, nbt -> nbt.putBoolean("Pulls", true));
         scene.idle(10);
-        scene.overlay().showText(80)
-            .text("Its hood _frosts over_ as it fills. Iced over, it is ready")
-            .pointAt(util.vector().blockSurface(destabilizer.below(), Direction.WEST)).placeNearTarget().attachKeyFrame();
-        scene.idle(90);
 
         ItemStack pearls = new ItemStack(Items.ENDER_PEARL, PEARLS);
         scene.overlay().showControls(util.vector().topOf(basin), Pointing.RIGHT, 40).withItem(pearls);

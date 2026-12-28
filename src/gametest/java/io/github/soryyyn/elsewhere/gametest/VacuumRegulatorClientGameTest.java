@@ -136,7 +136,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Act
         float filled = held(server, TANK.east(4)), back = held(server, TANK);
-        int strength = holds(server, TANK.east(4)), frost = frost(server, TANK.east(3)), behind = frost(server, TANK.east()), itself = frost(server, TANK.east(2));
+        int strength = holds(server, TANK.east(4)), frost = frost(server, TANK.east(3)), behind = frost(server, TANK.east());
         set(server, TANK, 2);
         context.waitTicks(60);
         float stays = held(server, TANK.east(4)), kept = held(server, TANK);
@@ -148,8 +148,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         // Assert
         check(near(filled, 130 * VacuumRegulatorBlockEntity.RATE, 0.15F), "a tank at its front fills as fast as from a pump at 256 RPM: " + filled);
         check(strength == 6 && near(filled + back, 80, 0.01F), "with strength 6, and as much as goes in comes out: " + strength + ", " + filled + " + " + back);
-        check(frost == 2 && behind == 4 && itself == 4, "the line at its front has the frost of strength 6, the one at its back and itself that of 10: "
-            + frost + ", " + behind + ", " + itself);
+        check(frost == 2 && behind == 3, "the line at its front has the frost of strength 6, the one at its back that of 10: " + frost + ", " + behind);
         check(near(stays, filled, 0.1F) && near(kept, back, 0.1F), "set to 2, that tank keeps what it holds and gets no more: " + filled + " to " + stays
             + ", " + back + " to " + kept);
         check(weaker == 2 && near(again, 60 * VacuumRegulatorBlockEntity.RATE, 0.15F), "once it is empty, strength 2 goes in: " + again + " of strength " + weaker);

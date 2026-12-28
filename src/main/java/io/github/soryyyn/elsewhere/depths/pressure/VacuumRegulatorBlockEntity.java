@@ -211,8 +211,6 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
             hissed = now;
         was = set();
         push(to);
-        if (now % Frost.STEP == 0)
-            Frost.settle(level, worldPosition, in);
         boolean hissing = now - hissed < HISSES;
         changed |= in != wasIn || out != wasOut;
         if (hissing != hisses || changed && now % TELLS == 0) {

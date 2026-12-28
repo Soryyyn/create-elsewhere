@@ -10,7 +10,6 @@ import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Shows how strong the vacuum in a line is. The line runs straight through it, so it is a piece of the run ({@link LineRun}). It is
  * built, put down and turned as Create's gauges are, with their two properties: the side its dial looks to, away from its plate, and which
- * of the two ways across that the line takes. It frosts over with the line ({@link Frost}).
+ * of the two ways across that the line takes.
  */
 public class VacuumGaugeBlock extends Block implements IBE<VacuumGaugeBlockEntity>, IWrenchable, TransformableBlock {
     public static final EnumProperty<Direction> FACING = DirectionalAxisKineticBlock.FACING;
@@ -37,12 +36,12 @@ public class VacuumGaugeBlock extends Block implements IBE<VacuumGaugeBlockEntit
 
     public VacuumGaugeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(ALONG_FIRST, false).setValue(Frost.LEVEL, 0));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(ALONG_FIRST, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(FACING, ALONG_FIRST, Frost.LEVEL));
+        super.createBlockStateDefinition(builder.add(FACING, ALONG_FIRST));
     }
 
     /** The way the line runs through it. */
@@ -91,11 +90,6 @@ public class VacuumGaugeBlock extends Block implements IBE<VacuumGaugeBlockEntit
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return GaugeBlock.GAUGE.get(state.getValue(FACING), state.getValue(ALONG_FIRST));
-    }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        Frost.drift(state, level, pos, random);
     }
 
     @Override

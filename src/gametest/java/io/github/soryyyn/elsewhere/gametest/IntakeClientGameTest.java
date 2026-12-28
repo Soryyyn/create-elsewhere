@@ -4,7 +4,6 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeFlaps;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
@@ -235,7 +234,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
 
         // Act
         float corners = server.computeOnServer(s -> intake(s.overworld(), corner).pulls()), size = server.computeOnServer(s -> intake(s.overworld(), corner).vessel().size());
-        int frost = server.computeOnServer(s -> s.overworld().getBlockState(corner).getValue(Frost.LEVEL));
+        boolean open = server.computeOnServer(s -> s.overworld().getBlockState(corner).getValue(IntakeBlock.OPEN));
         int step = context.computeOnClient(client -> flaps(client.level.getBlockEntity(corner)).step());
         context.takeScreenshot(TestScreenshotOptions.of("intake_wide").withSize(1280, 720).disableCounterPrefix());
         server.runOnServer(s -> drop(s.overworld(), Vec3.atCenterOf(corner.east(3)), new ItemStack(Items.EMERALD)));
@@ -252,7 +251,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         // Assert
         check(corners == 10 && size == 9 * IntakeBlockEntity.SIZE, "nine side by side are one mouth that one tank feeds: strength " + corners + ", size " + size);
         check(step == 10, "its flaps stand open a step for each strength: " + step + " at " + corners);
-        check(frost == 4, "it frosts over a layer for each weight it moves: " + frost + " at " + corners);
+        check(open, "while it draws, things can go in as far as its bars");
         check(count(behind, Items.EMERALD) == 1, "each passes on what comes in at it: " + behind);
         check(eight == 8 && walls, "with one mined, the others go on as a mouth of eight with walls round the hole: " + eight);
         check(Math.abs(before - after - 10 * IntakeBlockEntity.SIZE) < 0.02, "the mined one takes its share with it, no more: " + before + " to " + after);

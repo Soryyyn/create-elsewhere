@@ -2,7 +2,6 @@ package io.github.soryyyn.elsewhere.depths.pressure.intake;
 
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.WrenchableDirectionalBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.Map;
@@ -38,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class IntakeBlock extends WrenchableDirectionalBlock implements IBE<IntakeBlockEntity> {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    /** Whether it draws, so that things go in as far as the bars. */
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     /** Whether another Intake joins it there, so there is no wall between them: by the side of a mouth that faces up, the way it is drawn. */
     public static final Map<Direction, BooleanProperty> JOINS = Map.of(Direction.SOUTH, BooleanProperty.create("upper"), Direction.NORTH,
         BooleanProperty.create("lower"), Direction.EAST, BooleanProperty.create("left"), Direction.WEST, BooleanProperty.create("right"));
@@ -47,16 +48,16 @@ public class IntakeBlock extends WrenchableDirectionalBlock implements IBE<Intak
 
     public IntakeBlock(Properties properties) {
         super(properties);
-        BlockState alone = defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, false).setValue(Frost.LEVEL, 0);
+        BlockState alone = defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, false).setValue(OPEN, false);
         for (BooleanProperty joins : JOINS.values())
             alone = alone.setValue(joins, false);
         registerDefaultState(alone);
-        open = getShapeForEachState(IntakeBlock::open, POWERED, Frost.LEVEL);
+        open = getShapeForEachState(IntakeBlock::open, POWERED, OPEN);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(POWERED, Frost.LEVEL));
+        super.createBlockStateDefinition(builder.add(POWERED, OPEN));
         JOINS.values().forEach(builder::add);
     }
 
@@ -146,14 +147,8 @@ public class IntakeBlock extends WrenchableDirectionalBlock implements IBE<Intak
     }
 
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        Frost.drift(state, level, pos, state.getValue(FACING), state.getValue(Frost.LEVEL) / 2, random);
-    }
-
-    /** Once it draws and its flaps are open, things go in as far as the bars. */
-    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(POWERED) || state.getValue(Frost.LEVEL) == 0 ? Shapes.block() : open.apply(state);
+        return state.getValue(POWERED) || !state.getValue(OPEN) ? Shapes.block() : open.apply(state);
     }
 
     private static VoxelShape open(BlockState state) {

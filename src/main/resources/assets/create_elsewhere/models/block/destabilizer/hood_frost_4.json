@@ -1,6 +1,0 @@
-{
-  "parent": "create_elsewhere:block/destabilizer/hood",
-  "textures": {
-    "all": "create_elsewhere:block/destabilizer_frost_4"
-  }
-}

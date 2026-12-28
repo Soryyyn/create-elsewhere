@@ -2,7 +2,7 @@
 their detail painted (painted.py). Run: python3 -I tools/pressure_models.py [--force [sheet ...]]
 
 A machine has one texture sheet for all its parts (textures/block/<machine>.png), and twins of that sheet for its other
-states: lines, pumps and the Destabilizer's hood with four levels of frost, a cracked lung, a glowing coil. A sheet that is
+states: lines and pumps with three levels of frost, a cracked lung, a glowing coil. A sheet that is
 there is kept (it may have been repainted) unless --force. Changing a box or a picture moves the sheet's pictures, so that needs --force.
 --force void_lung destabilizer draws only those sheets anew.
 
@@ -36,10 +36,8 @@ STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
 LACQUER = [0x35121F, 0x541A29, 0x752530, 0x953439, 0xB34A45, 0xCB6653, 0xDC8568]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
-FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62), 4: (0.12, 0.44, 0.74)}
+FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
-DUSTED = {1: (0.72, 0.92, 0.35), 2: (0.62, 0.92, 0.4), 3: (0.54, 0.85, 0.45), 4: (0.46, 0.78, 0.5)}
-"""The same for the Intake, which has a level for each weight it draws in and must not ice over."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
@@ -251,11 +249,10 @@ def matter(w, h, frame=0, frames=8, streaks=2):
     return out
 
 
-def rime(level, *bare, levels=FROST, clean=()):
+def rime(level, *bare):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
-    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges. None on a dial, which must stay
-    readable, nor on the clean ones."""
-    shows, on_bare, lies = levels[level]
+    the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
+    shows, on_bare, lies = FROST[level]
 
     def patch(x, y):
         """Noise that changes over three pixels, so frost comes in patches and not in specks."""
@@ -264,8 +261,6 @@ def rime(level, *bare, levels=FROST, clean=()):
         return low * (1 - v) + (noise(i, j + 1, 31) * (1 - u) + noise(i + 1, j + 1, 31) * u) * v
 
     def frosted(pic, _frame):
-        if pic.rows == dial(12).rows or any(pic.rows == other.rows for other in clean):
-            return pic
         out, dusted = pic.copy(), any(pic.rows == other.rows for other in bare)
         shades = [sum(px[:3]) for row in pic.rows for px in row if px[3]]
         low, high = min(shades, default=0), max(shades, default=1)
@@ -284,9 +279,9 @@ def rime(level, *bare, levels=FROST, clean=()):
     return frosted
 
 
-def frosts(models, *bare, levels=FROST, clean=()):
+def frosts(models, *bare):
     """The twins of a sheet for every level of frost, worn by those models."""
-    return {f'frost_{level}': (rime(level, *bare, levels=levels, clean=clean), 1, models) for level in levels}
+    return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
 
 
 def drips(w, *each):
@@ -301,8 +296,7 @@ def drips(w, *each):
 
 
 HANGS = {2: ([(2, 1, 3), (3, 1, 1), (6, 1, 2)], [(1, 1, 1), (4, 1, 3)]),
-         3: ([(0, 1, 2), (2, 2, 4), (5, 1, 1), (6, 1, 3)], [(1, 1, 3), (2, 1, 1), (4, 2, 4), (7, 1, 2)]),
-         4: ([(0, 1, 3), (1, 2, 5), (4, 1, 2), (5, 1, 4), (7, 1, 3)], [(0, 2, 4), (2, 1, 2), (3, 1, 5), (5, 2, 4), (7, 1, 1)])}
+         3: ([(0, 1, 2), (2, 2, 4), (5, 1, 1), (6, 1, 3)], [(1, 1, 3), (2, 1, 1), (4, 2, 4), (7, 1, 2)])}
 """The icicles along half a block of line at each level of frost that has some, for one side of it and for the other."""
 
 
@@ -906,11 +900,9 @@ def destabilizer():
     body.display = hood.display = in_slot(0.55, 1)
     seen = window.copy()
 
-    def iced(level, behind):
-        """Frost on all but the window, which must stay clear."""
-        return lambda pic, frame: rime(level)(pic, frame).paste(behind(frame), 3, 1) if pic.rows == seen.rows else rime(level)(pic, frame)
-    sheet.write(pulling=(iced(4, lambda frame: matter(8, 2, frame)), 8, ['hood']),
-                **{f'frost_{level}': (iced(level, lambda _: pane), 1, ['hood']) for level in FROST})
+    def pulling(pic, frame):
+        return pic.copy().paste(matter(8, 2, frame), 3, 1) if pic.rows == seen.rows else pic
+    sheet.write(pulling=(pulling, 8, ['hood']))
     variants('destabilizer', {'': ('body', {})})
     item('destabilizer', 'destabilizer/body', 'destabilizer/hood')
 
@@ -1178,15 +1170,13 @@ def regulator():
     sheet.show('wheel', 'wheel')
     sheet.show('mark', 'mark')
     sheet.show('needle', 'rest', again=True)
-    sheet.write(**frosts(['lying', 'rising', 'sinking'], mouth(8, 4, STEEL)))
+    sheet.write()
     states = {}
-    for level in (0, *FROST):
-        name = f'_frost_{level}' if level else ''
-        for i, looks in enumerate(SIDES):
-            turn = {'y': 90 * i} if i else {}
-            states[f'facing={looks},frost={level}'] = ('lying' + name, turn)
-            states[f'facing=up,frost={level},wheel={looks}'] = ('rising' + name, turn)
-            states[f'facing=down,frost={level},wheel={looks}'] = ('sinking' + name, turn)
+    for i, looks in enumerate(SIDES):
+        turn = {'y': 90 * i} if i else {}
+        states[f'facing={looks}'] = ('lying', turn)
+        states[f'facing=up,wheel={looks}'] = ('rising', turn)
+        states[f'facing=down,wheel={looks}'] = ('sinking', turn)
     variants('vacuum_regulator', states)
     item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
 
@@ -1245,21 +1235,20 @@ def vacuum_gauge():
     sheet.show('gauge', 'body', 'head', on=('body', 'head'))
     sheet.show('on a wall', 'wall', again=True)
     sheet.show('needle', 'needle')
-    sheet.write(**frosts(['body', 'wall', 'head'], pipe, clean=(face, knob)))
+    sheet.write()
     parts = []
     walls = {('east', 'false'): {}, ('north', 'false'): {'x': 90, 'y': 270}, ('south', 'false'): {'x': 90, 'y': 90}, ('west', 'false'): {'y': 180},
              ('east', 'true'): {'x': 90}, ('west', 'true'): {'x': 90, 'y': 180}, ('north', 'true'): {'y': 270}, ('south', 'true'): {'y': 90}}
-    for level in (0, *FROST):
-        def apply(when, model, turn):
-            parts.append({'when': {'AND': [when, {'frost': str(level)}]}, 'apply': {
-                'model': f'{ID}:block/vacuum_gauge/{model}' + (f'_frost_{level}' if level else ''), **turn}})
-        for along, way in (('false', {}), ('true', {'y': 90})):
-            apply({'facing': 'up', 'axis_along_first': along}, 'body', way)
-            apply({'facing': 'down', 'axis_along_first': along}, 'body', {'x': 180, **way})
-        for (looks, along), turn in walls.items():
-            apply({'facing': looks, 'axis_along_first': along}, 'wall', turn)
-        for i, looks in enumerate(('east', 'south', 'west', 'north')):
-            apply({'OR': [{'facing': looks}, {'facing': 'up|down', 'axis_along_first': ('false', 'true')[i % 2]}]}, 'head', {'y': 90 * i} if i else {})
+    def apply(when, model, turn):
+        parts.append({'when': when, 'apply': {'model': f'{ID}:block/vacuum_gauge/{model}', **turn}})
+
+    for along, way in (('false', {}), ('true', {'y': 90})):
+        apply({'facing': 'up', 'axis_along_first': along}, 'body', way)
+        apply({'facing': 'down', 'axis_along_first': along}, 'body', {'x': 180, **way})
+    for (looks, along), turn in walls.items():
+        apply({'facing': looks, 'axis_along_first': along}, 'wall', turn)
+    for i, looks in enumerate(('east', 'south', 'west', 'north')):
+        apply({'OR': [{'facing': looks}, {'facing': 'up|down', 'axis_along_first': ('false', 'true')[i % 2]}]}, 'head', {'y': 90 * i} if i else {})
     write('blockstates/vacuum_gauge.json', {'multipart': parts})
     item('vacuum_gauge', 'vacuum_gauge/item')
 
@@ -1309,7 +1298,7 @@ def lying(model, low, high, stands, **faces):
     cut = {}
     for side, pic in faces.items():
         x, y, w, h = spots[side]
-        cut[side] = {**model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h), 'of': pic}
+        cut[side] = model.face(pic.copy(int(x), int(y), math.ceil(w), math.ceil(h)), w, h)
     if stands:
         low, high = (x0, 16 - z1, y0), (x1, 16 - z0, y1)
         cut = {LYING[side][0]: dict(face, turned=LYING[side][1]) for side, face in cut.items()}
@@ -1388,7 +1377,6 @@ def intake():
     for tall, reach in (('', 6), ('_tall', 8)):
         for upper in (True, False):
             flap(sheet.model(f'flap_{"upper" if upper else "lower"}{tall}'), upper, reach, True)
-    moving = [name for name in sheet.models if name not in still]
     whole = sheet.model('item')
     core(whole, False)
     for name in walls:
@@ -1397,25 +1385,21 @@ def intake():
         corner(whole, high, wide, False)
     for upper in (True, False):
         flap(whole, upper, 6, False)
-    faces = [face for model in sheet.models.values() for element in model.elements for face in element['faces'].values()]
-    icy, dry = ({face['pic'] for face in faces if any(face['of'] is pic for pic in (*outside.values(), grate)) is out} for out in (False, True))
-    assert not icy & dry
     sheet.show('intake', *still)
     sheet.show('flaps', 'flap_upper_tall', 'flap_lower_tall')
-    sheet.write(**frosts(still + moving, levels=DUSTED, clean=[as_pic(sheet.pictures[i]) for i in dry]))
+    sheet.write()
 
     parts = []
-    for level in (0, *FROST):
-        for facing, turn in UPRIGHT.items():
-            when = {'facing': facing, 'frost': str(level)}
+    for facing, turn in UPRIGHT.items():
+        when = {'facing': facing}
 
-            def part(name, asks):
-                parts.append({'when': asks, 'apply': {'model': f'{ID}:block/intake/{name}' + (f'_frost_{level}' if level else ''), **turn}})
-            part('core', when)
-            for name in walls:
-                part(name, {**when, name: 'false'})
-            for high, wide in corners:
-                part(f'{high}_{wide}', {'OR': [{**when, high: 'false'}, {**when, wide: 'false'}]})
+        def part(name, asks):
+            parts.append({'when': asks, 'apply': {'model': f'{ID}:block/intake/{name}', **turn}})
+        part('core', when)
+        for name in walls:
+            part(name, {**when, name: 'false'})
+        for high, wide in corners:
+            part(f'{high}_{wide}', {'OR': [{**when, high: 'false'}, {**when, wide: 'false'}]})
     write('blockstates/intake.json', {'multipart': parts})
     item('intake', 'intake/item')
 

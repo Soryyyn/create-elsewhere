@@ -2,11 +2,9 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllBlocks;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerGoggles;
-import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerHood;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -72,7 +70,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final BlockPos TANK = BASE, WORKS = BASE.east(4);
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
     private static final BlockPos OTHER = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
-    private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
+    private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7);
     private static final BlockPos PLACED = BASE.south(20), OTHERS = BASE.south(36).east(6);
     private static final BlockPos STONES = BASE.south(24).east(4), HALF = BASE.south(24).east(14), OLD = BASE.south(32);
     private static final int STROKE = 100;
@@ -103,7 +101,6 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             taken(context, server);
             saved(context, server);
             mined(server);
-            frosts(context, server);
             placed(server);
         }
         if (!failures.isEmpty())
@@ -435,27 +432,6 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DESTABILIZER.asItem()) && new Held.Stored(10, 7.5).equals(kept),
             "mined, it keeps its vacuum on its item: " + drops);
         check(placed == 7.5F, "and has it again when placed: " + placed);
-    }
-
-    private void frosts(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        float[] fills = {0, 0.2F, 0.5F, 0.9F, 1};
-        int[] levels = {0, 1, 2, 3, 4};
-        server.runOnServer(s -> {
-            for (int i = 0; i < fills.length; i++)
-                place(s.overworld(), FROST.east(2 * i), fills[i], ItemStack.EMPTY);
-        });
-
-        // Act
-        context.waitTicks(20);
-
-        // Assert
-        for (int i = 0; i < fills.length; i++) {
-            BlockPos at = FROST.east(2 * i);
-            int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DestabilizerBlockEntity destabilizer
-                && destabilizer.getBehaviour(AnimationBehaviour.TYPE) instanceof DestabilizerHood hood ? hood.frost() : -1);
-            check(frost == levels[i], "with " + fills[i] + " of what a stroke uses the frost on its hood is at level " + levels[i] + ": " + frost);
-        }
     }
 
     /** A full tank, a line, a pump turned so fast, a line and the Destabilizer, west to east, with the Destabilizer there. */

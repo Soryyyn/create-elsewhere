@@ -13,11 +13,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The frost on a vacuum line and on what sits in one, from none (0) to iced over (4): the stronger the vacuum in it, the thicker, whether
+ * The frost on vacuum lines and pumps, from none (0) to thick (3): the stronger the vacuum in it, the thicker, whether
  * that moves or not. It grows and melts one level at a time.
  */
 public final class Frost {
-    public static final int THICKEST = 4;
+    public static final int THICKEST = 3;
     public static final IntegerProperty LEVEL = IntegerProperty.create("frost", 0, THICKEST);
     /** Ticks a level takes to grow. */
     public static final int STEP = 20;
@@ -31,9 +31,9 @@ public final class Frost {
     private Frost() {
     }
 
-    /** The level that vacuum of that strength gets to: 1 and 2 leave it bare, and from there on every two are a level. */
+    /** The level that vacuum of that strength gets to: 1 and 2 leave it bare, and from there on every three are a level. */
     public static int of(int strength) {
-        return (strength - 1) / 2;
+        return strength / 3;
     }
 
     /** Every {@link #STEP}: lets the frost there grow or melt towards what vacuum of that strength gets to. */
@@ -50,13 +50,8 @@ public final class Frost {
 
     /** Snow that sinks off it, more the thicker the frost. */
     public static void drift(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        drift(state, level, pos, Direction.from2DDataValue(random.nextInt(4)), state.getValue(LEVEL), random);
-    }
-
-    /** The same off one side of it, for so much frost. */
-    public static void drift(BlockState state, Level level, BlockPos pos, Direction side, int frost, RandomSource random) {
-        if (random.nextInt(FLAKES) < frost)
-            snow(state, level, pos, side, random);
+        if (random.nextInt(FLAKES) < state.getValue(LEVEL))
+            snow(state, level, pos, Direction.from2DDataValue(random.nextInt(4)), random);
     }
 
     /** A flake that comes off that side of it. */
