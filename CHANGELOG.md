@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.27.0 - 2026-12-28
+
+**Vacuum with a strength, and a gauge to read it**
+
+- Make a backup of your world before you update. Tanks, lungs, canisters and machines from older worlds are converted when they load. We tested the conversion with old save data, but not yet with a real older world.
+- Vacuum no longer has a unit. Everything that holds it has a strength from 1 to 10 and a percentage left. Goggles say "Vacuum: 10" and "60% left".
+  - Using vacuum lowers only the percentage, so a machine runs at full strength until its tank is empty.
+  - The depth sets the strength. Strength 10 starts at about y -484. The Condenser always makes strength 1.
+  - A tank, lung or canister holds one strength at a time. Once it is empty, it can take another strength.
+  - The Destabilizer and the Voidport need strength 10, and each crystal needs a strength of its own. Goggles say when the vacuum is too weak or too strong. A Vacuum Regulator makes it weaker.
+  - The Atmospheric Engine and the Intake take any strength and do more with a higher one.
+- The new **Vacuum Gauge** goes into a Vacuum Line and shows how strong the vacuum in it is. Comparators and Display Links can read it. You craft it from a Leather Pressure Indicator and a Hull Casing.
+- Vacuum Lines and Vacuum Pumps frost over by how strong the vacuum in them is, also when nothing moves. None of our other machines frost over any more.
+- The **Airtight Seal** has a new recipe. A Deployer puts dried kelp on dried kelp and a Spout adds 125 mB of honey, which makes 2 seals. So you need a Deployer before you can build the vacuum machines.
+- The **Destabilizer** takes 1 cobblestone or 1 obsidian in a stroke, not 16.
+- The **Atmospheric Engine** thumps at the same volume at every strength.
+- The Destabilizer, the Voidport and the Canister Pump fit into their inventory slots. The Vacuum Line and the Vacuum Pump are shown lying down there, like Create's pipe and pump.
+- Recipes and amounts of vacuum may still change, and most of the art is still placeholder.
+
 ## 0.26.0 - 2026-12-27
 
 **Parts for the machines, End Stone Dust, and a start at home**
