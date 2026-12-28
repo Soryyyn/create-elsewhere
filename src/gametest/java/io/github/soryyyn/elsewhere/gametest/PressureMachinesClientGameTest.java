@@ -220,7 +220,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         // Assert
         check(nothing.contains("Needs vacuum 6") && !nothing.contains("too"), "Umbrite Dust needs vacuum of strength 6: " + nothing);
         check(weak.contains("Vacuum too weak"), "goggles say that strength 3 is too weak for it: " + weak);
-        check(strong.lines().anyMatch(line -> line.strip().equals("Vacuum too strong")), "and that strength 10 is too strong: " + strong);
+        check(strong.endsWith("Vacuum too strong]"), "and that strength 10 is too strong: " + strong);
         check(server.computeOnServer(s -> chamber(s, BARE).amount() == 0 && chamber(s, BARE).growing() == null
             && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "neither goes in, and nothing grows");
 
