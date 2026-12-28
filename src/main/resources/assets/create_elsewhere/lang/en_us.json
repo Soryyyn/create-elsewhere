@@ -365,13 +365,11 @@
   "item.create_elsewhere.airtight_seal": "Airtight Seal",
   "item.create_elsewhere.one_way_valve": "One-Way Valve",
   "item.create_elsewhere.leather_pressure_indicator": "Leather Pressure Indicator",
+  "item.create_elsewhere.incomplete_airtight_seal": "Incomplete Airtight Seal",
   "item.create_elsewhere.incomplete_leather_pressure_indicator": "Incomplete Leather Pressure Indicator",
   "item.create_elsewhere.driftsilver_sheet": "Driftsilver Sheet",
   "item.create_elsewhere.matter_cell": "Matter Cell",
   "item.create_elsewhere.incomplete_matter_cell": "Incomplete Matter Cell",
   "tag.item.c.plates.driftsilver": "Driftsilver Plates",
-  "item.create_elsewhere.incomplete_one_way_valve": "Incomplete One-Way Valve",
-  "item.create_elsewhere.bucket_of_liquid_rubber": "Bucket of Liquid Rubber",
-  "block.create_elsewhere.liquid_rubber": "Liquid Rubber",
-  "fluid.create_elsewhere.liquid_rubber": "Liquid Rubber"
+  "item.create_elsewhere.incomplete_one_way_valve": "Incomplete One-Way Valve"
 }
