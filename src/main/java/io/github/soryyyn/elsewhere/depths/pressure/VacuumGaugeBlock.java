@@ -10,7 +10,6 @@ import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -92,11 +91,6 @@ public class VacuumGaugeBlock extends Block implements IBE<VacuumGaugeBlockEntit
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return GaugeBlock.GAUGE.get(state.getValue(FACING), state.getValue(ALONG_FIRST));
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        Frost.grow(state, level, pos);
     }
 
     @Override

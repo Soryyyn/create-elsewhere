@@ -186,7 +186,19 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
         String shown = goggles(context, gauge);
         check(shown.endsWith("Vacuum: 7"), "goggles show the strength alone, nothing in that line holds any: " + shown);
         List<Integer> frosts = server.computeOnServer(s -> List.of(end(s).getBlockState(line).getValue(Frost.LEVEL), end(s).getBlockState(gauge).getValue(Frost.LEVEL)));
-        check(frosts.getFirst() > 0 && frosts.getFirst().equals(frosts.getLast()), "it frosts over with the line beside it: " + frosts);
+        check(frosts.equals(List.of(3, 3)), "it frosts over with the line beside it: " + frosts);
+
+        // Act
+        server.runOnServer(s -> PressureHolder.at(end(s), end).fill(7, 80, false));
+        context.waitTicks(100);
+
+        // Assert
+        int blocked = server.computeOnServer(s -> end(s).getBlockState(line).getValue(Frost.LEVEL));
+        check(strength(server, gauge) == 7 && blocked == 3, "once the tank at the end is full it still shows what the pumps bring, and the frost stays: "
+            + strength(server, gauge) + ", " + blocked);
+
+        // Act
+        server.runOnServer(s -> PressureHolder.at(end(s), end).drain(7, 80, false));
 
         // Act
         server.runOnServer(s -> PressureHolder.at(end(s), PUMPED).drain(7, 80, false));

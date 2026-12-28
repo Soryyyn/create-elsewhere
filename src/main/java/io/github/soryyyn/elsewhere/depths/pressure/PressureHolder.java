@@ -121,6 +121,11 @@ public interface PressureHolder {
         return this;
     }
 
+    /** The strongest that can be taken out of them, 0 if nothing can. */
+    static int strongest(List<PressureHolder> holders) {
+        return holders.stream().filter(PressureHolder::gives).flatMap(holder -> holder.strengths().stream()).max(Integer::compare).orElse(0);
+    }
+
     /** So full as goggles show it: 0 only when it is empty. */
     static int percent(float full) {
         return full > 0 ? Math.max(1, Math.round(full * 100)) : 0;

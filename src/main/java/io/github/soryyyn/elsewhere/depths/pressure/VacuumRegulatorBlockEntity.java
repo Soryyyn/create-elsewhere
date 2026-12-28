@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -21,13 +20,10 @@ import net.minecraft.world.level.storage.ValueOutput;
  * comes from by itself, a wrench has the last word.
  */
 public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements PressureHolder {
-    private static final int MINUTE = 1200;
     /** What it lets through a tick: as much as a pump at 256 RPM, so no pump before it has to wait for it. */
     public static final float RATE = VacuumPumpBlockEntity.PER_RPM * 256;
     /** How much of each strength it holds at its back: what goes through in 3 seconds. */
     private static final float INLET = RATE * 60;
-    /** Too little a minute for its lines to show. */
-    private static final float SLACK = 0.01F;
     /** Ticks between two times it tells players what it does, while that changes, and how long it hisses once it is turned down. */
     private static final int TELLS = 4, HISSES = 20;
     private final Passing inlet = new Passing(() -> INLET, this::setChanged);
@@ -43,8 +39,8 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     /** The strongest that comes in and goes out, and what it was set to a tick ago. */
     private int in, out, was = -1;
     private boolean hisses;
-    /** Let through in this tick, and since it last told its lines, and what that comes to a minute, evened out. */
-    private float through, moved, perMinute;
+    /** Let through in this tick. */
+    private float through;
 
     public VacuumRegulatorBlockEntity(BlockPos pos, BlockState state) {
         super(PressureBlocks.VACUUM_REGULATOR_ENTITY, pos, state);
@@ -134,7 +130,6 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
     private void count(float amount) {
         through = RATE - spare() + amount;
         counted = level.getGameTime();
-        moved += amount;
     }
 
     /** What it takes from: what a pump put in goes first. */
@@ -217,7 +212,7 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
         was = set();
         push(to);
         if (now % Frost.STEP == 0)
-            frost();
+            Frost.settle(level, worldPosition, in);
         boolean hissing = now - hissed < HISSES;
         changed |= in != wasIn || out != wasOut;
         if (hissing != hisses || changed && now % TELLS == 0) {
@@ -246,33 +241,15 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
             settle();
             return back.feeds().isEmpty();
         }
-        int behind = strongest(from), ahead = strongest(to);
+        int behind = PressureHolder.strongest(from), ahead = PressureHolder.strongest(to);
         if (behind == 0 && ahead == 0)
             return false;
         settle();
         return ahead != behind ? ahead > behind : amount(to) > amount(from);
     }
 
-    private static int strongest(List<PressureHolder> holders) {
-        return holders.stream().filter(PressureHolder::gives).flatMap(holder -> holder.strengths().stream()).max(Integer::compare).orElse(0);
-    }
-
     private static double amount(List<PressureHolder> holders) {
         return holders.stream().filter(PressureHolder::gives).mapToDouble(PressureHolder::amount).sum();
-    }
-
-    private void frost() {
-        perMinute = (perMinute + moved * MINUTE / Frost.STEP) / 2;
-        moved = 0;
-        if (perMinute < SLACK)
-            perMinute = 0;
-        int frost = getBlockState().getValue(Frost.LEVEL), next = Frost.next(frost, perMinute);
-        if (perMinute > 0 || frost > 0) {
-            VacuumPumpBlockEntity.tell(level, back, worldPosition, comesIn(), perMinute, false);
-            VacuumPumpBlockEntity.tell(level, front, worldPosition, goesOut(), perMinute, true);
-        }
-        if (next != frost)
-            level.setBlock(worldPosition, getBlockState().setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);
     }
 
     @Override

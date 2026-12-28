@@ -69,7 +69,7 @@ final class FootValveScenes {
         scene.world().setKineticSpeed(util.select().position(pump), SPEED);
         scene.world().setKineticSpeed(util.select().position(4, 15, 2), -SPEED);
         scene.world().setKineticSpeed(util.select().position(5, 14, 2), SPEED / 2f);
-        PressureScenes.frost(scene, util, true, 110, cold);
+        PressureScenes.frost(scene, util, 10, 110, cold);
         scene.overlay().showText(100)
             .text("A *Vacuum Pump* brings that up to your machines. _No more carrying lungs_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().blockSurface(pump, Direction.WEST)).placeNearTarget().attachKeyFrame();

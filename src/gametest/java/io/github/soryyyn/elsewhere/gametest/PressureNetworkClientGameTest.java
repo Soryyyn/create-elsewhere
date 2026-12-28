@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -48,14 +49,14 @@ import org.slf4j.Logger;
 /**
  * Vacuum goes from a tank through pipes and a pump into a lung, whichever way the pump turns, and back when it is
  * turned round, but never into vacuum of another strength; an engine runs only on the holder at its back, as strong as that until it is
- * empty; the more goes through a line, the thicker its frost; vacuum lines do not join Create's; a mined tank keeps what it holds, and
+ * empty; the stronger the vacuum in a line, the thicker its frost, also while nothing moves; vacuum lines do not join Create's; a mined tank keeps what it holds, and
  * those of older worlds get a strength; a pipe wears a flange where it meets a holder.
  */
 public class PressureNetworkClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Above the void, where a lung does not fill by itself. */
     private static final BlockPos LINE = new BlockPos(3200, 10, 0), ENGINE = LINE.south(6), JOIN = LINE.south(12), MINED = LINE.south(18), SHARED = LINE.north(10),
-        APART = LINE.south(24), MIXED = LINE.south(30), OLD = LINE.south(36);
+        APART = LINE.south(24), MIXED = LINE.south(30), OLD = LINE.south(36), FROSTED = LINE.north(20);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -73,6 +74,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             pumped(context, server);
             shared(context, server);
+            frosted(context, server);
             engine(context, server);
             join(context, server);
             mined(context, server);
@@ -115,7 +117,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.DIAL));
         check(shown == 5, "a tank that is 49% full shows 5 of 10 on its gauge: " + shown);
         int[] frost = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
-        check(Arrays.equals(frost, new int[] {2, 2, 2}), "the pipes it pumps through and the pump have the second level of frost: "
+        check(Arrays.equals(frost, new int[] {4, 4, 4}), "the pipes at both its ends and the pump ice over with vacuum of strength 10: "
             + Arrays.toString(frost));
         List<Integer> strengths = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east(5)).strengths(s.getLevel(Level.END)));
         float full = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).full(s.getLevel(Level.END)));
@@ -145,8 +147,8 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         context.waitTicks(80);
 
         // Assert
-        int[] thawed = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
-        check(Arrays.equals(thawed, new int[3]), "and they and the pump thaw once it stops: " + Arrays.toString(thawed));
+        int[] rests = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
+        check(Arrays.equals(rests, new int[] {4, 4, 4}), "and they and the pump stay iced over once it stops: " + Arrays.toString(rests));
 
         // Act
         server.runOnServer(s -> {
@@ -154,10 +156,6 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             turn(s.getLevel(Level.END), LINE.east(3), -256);
         });
         context.waitTicks(130);
-
-        // Assert
-        int[] iced = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
-        check(Arrays.equals(iced, new int[] {4, 4, 4}), "at 256 RPM they ice over: " + Arrays.toString(iced));
 
         // Act
         server.runOnServer(s -> {
@@ -214,10 +212,49 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         context.waitTicks(130);
 
         // Assert
-        int[] frost = frost(server, SHARED.east(), other.east(), SHARED.offset(4, 0, 2));
-        check(Arrays.equals(frost, new int[] {2, 2, 3}), "a line that carries what two pumps move has more frost than theirs: "
-            + Arrays.toString(frost));
-        check(Frost.next(2, 6) == 2 && Frost.next(2, 5) == 1, "a flow that drops a little leaves the frost, one that halves melts it");
+        float brought = server.computeOnServer(s -> lung(s.getLevel(Level.END), SHARED.offset(5, 0, 2)).amount());
+        check(brought > 1.9F && brought < 2.4F, "two pumps at 64 RPM bring twice as much as one: " + brought);
+    }
+
+    /** Lines at rest: a tank of each of some strengths with a line of three on it. */
+    private void frosted(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        int[] strengths = {1, 2, 3, 5, 7, 9, 10};
+        server.runOnServer(s -> {
+            for (int i = 0; i < strengths.length; i++) {
+                ServerLevel end = s.getLevel(Level.END);
+                BlockPos tank = FROSTED.east(2 * i);
+                tank(end, tank, 0);
+                Vacuums.put(end, tank, strengths[i], 80);
+                pipes(end, tank.south(), tank.south(2), tank.south(3));
+            }
+        });
+        BlockPos strong = FROSTED.east(2 * (strengths.length - 1));
+
+        // Act
+        context.waitTicks(110);
+        int[] near = frost(server, at(strengths.length, 1)), far = frost(server, at(strengths.length, 3));
+        server.runOnServer(s -> {
+            ServerLevel end = s.getLevel(Level.END);
+            end.setBlockAndUpdate(strong.south(4), Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), end, strong.south(4)));
+        });
+        context.waitTicks(100);
+        int added = frost(server, strong.south(4))[0], still = frost(server, strong.south(3))[0];
+        server.runOnServer(s -> tank(s.getLevel(Level.END), strong).drain(80));
+        context.waitTicks(30);
+        int melts = frost(server, strong.south(3))[0];
+        context.waitTicks(230);
+        int gone = frost(server, strong.south(3))[0];
+
+        // Assert
+        check(Arrays.equals(near, new int[] {0, 0, 1, 2, 3, 4, 4}) && Arrays.equals(near, far),
+            "strong vacuum that rests frosts a line over, all of it, weak leaves it bare: " + Arrays.toString(near) + ", " + Arrays.toString(far));
+        check(added == 4 && still == 4, "a piece added to it frosts over too, and the rest stays as it is: " + added + ", " + still);
+        check(melts >= 3 && gone == 0, "it melts slowly once the tank is empty: " + melts + ", " + gone);
+    }
+
+    private static BlockPos[] at(int count, int along) {
+        return IntStream.range(0, count).mapToObj(i -> FROSTED.east(2 * i).south(along)).toArray(BlockPos[]::new);
     }
 
     /** An engine with a full tank at its back, and one with only a pipe from such a tank there. */

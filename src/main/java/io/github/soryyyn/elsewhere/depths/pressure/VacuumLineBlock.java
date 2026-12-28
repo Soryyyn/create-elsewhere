@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Carries negative pressure between pressure holders and pumps, and nothing else, engines neither: it never joins Create's fluid
  * pipes or anything that holds fluid or items. Like Create's pipe it is always open at two ends at least, so a lone one
- * runs straight. While pumps move pressure through it, it frosts over ({@link Frost}). A cable along it holds it in the void and
+ * runs straight. Strong vacuum in it frosts it over ({@link Frost}). A cable along it holds it in the void and
  * lets pressure go further ({@link LineCable}).
  */
 public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchable {
@@ -99,10 +99,9 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
         return level.isLoaded(there) && isOpenAt(level.getBlockState(pos), side) && isOpenAt(level.getBlockState(there), side.getOpposite());
     }
 
-    /** Only the void strains it, and only a cable has to be followed. */
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level instanceof ServerLevel server && (level.dimension() == Level.END || cable(state) != LineCable.NONE) ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).hang(server) : null;
+        return level instanceof ServerLevel server ? (in, pos, there, line) -> ((VacuumLineBlockEntity) line).tick(server) : null;
     }
 
     @Override
@@ -119,11 +118,6 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new VacuumLineBlockEntity(pos, state);
-    }
-
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        Frost.grow(state, level, pos);
     }
 
     @Override

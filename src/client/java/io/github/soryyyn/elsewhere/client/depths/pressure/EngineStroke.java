@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Each time an Atmospheric Engine's piston hits the bottom: a thump and a gust out of its side, bigger the stronger its vacuum is.
+ * Each time an Atmospheric Engine's piston hits the bottom: a thump and a gust out of its side, the same at every strength.
  * All engines strike at almost the same time, so only the nearest to the player is heard, not a sum of them all.
  */
 public class EngineStroke extends AnimationBehaviour<AtmosphericEngineBlockEntity> {
@@ -76,10 +76,9 @@ public class EngineStroke extends AnimationBehaviour<AtmosphericEngineBlockEntit
 
     private void thump(Level level) {
         Vec3 middle = Vec3.atCenterOf(getPos());
-        float loud = blockEntity.strength() / 10F, pitch = level.getRandom().nextFloat() * 0.1F;
-        AllSoundEvents.STEAM.playAt(level, middle, 0.01F + 0.03F * loud, 1.1F - 0.3F * loud + pitch, false);
-        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.02F + 0.05F * loud,
-            0.75F - 0.25F * loud + pitch, false);
+        float pitch = level.getRandom().nextFloat() * 0.1F;
+        AllSoundEvents.STEAM.playAt(level, middle, 0.025F, 0.95F + pitch, false);
+        level.playLocalSound(middle.x, middle.y, middle.z, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.045F, 0.62F + pitch, false);
     }
 
     private void blow(Level level, Direction facing, Direction side) {

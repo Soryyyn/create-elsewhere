@@ -244,7 +244,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **How pressure shows.** Never as a fluid. A lung has a gauge at one end and a tank one on each side: a round
   cream dial in an industrial iron case, its red needle from empty at the lower left to full at the lower right (`DIAL`,
   0 to 10). Past that is a red wedge: a lung's needle goes there when it strains. A tank bigger than one block
-  has one gauge on each side, in the middle at the bottom, like Create's boiler. Pipes frost over while pressure moves through them.
+  has one gauge on each side, in the middle at the bottom, like Create's boiler. Strong vacuum frosts pipes over.
 - **Void Lung.** In the void it fills with vacuum of the strength of its depth, wherever it is: placed, or hanging on a
   contraption (`LungMovement`). That takes 5 minutes divided by the void's pull: 30 seconds at the bottom, 5 minutes just under the
   islands. Raised or brought home it keeps its strength and its amount, so deeper is stronger. Lowered to a depth with
@@ -271,15 +271,15 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Crystallization Chamber, which gives nothing back. Goggles show the strength of the holder's vacuum and what the engine gives. It is one big piston in an iron cylinder: once a turn of the shaft the air
   slams it in and it creeps back out (`AtmosphericEngineRig`, the same for Flywheel and without it). Under Flywheel its shaft
   is one of Create's rotating instances, so it stays in step with the shaft joined to it when the server lags. Each hit thumps quietly and
-  blows steam out of a side, louder the stronger the vacuum is. Of many engines only the nearest is heard (`EngineStroke`).
+  blows steam out of a side, the same at every strength. Of many engines only the nearest is heard (`EngineStroke`).
 - **Vacuum Line.** 6 pixels across, a pixel thinner all round than Create's pipe, so the two are told apart.
   Joins pressure holders, pumps (at their two ends) and other vacuum lines, and nothing else, engines neither: not Create's pipes, not tanks or chests. Like Create's pipe, a lone one runs
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
-  wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The more pressure goes through
-  it, the thicker the frost on it and the more snow drifts off it (`Frost`): four levels, from any flow at all, 8, 16 and
-  32 a minute, which a pump reaches at 32, 64, 128 and 256 RPM. What several pumps move through one line adds up
-  (`VacuumLineBlockEntity`). Frost grows and melts a level a second, by what went through in the last 5 seconds, a stroke of the
-  Destabilizer, so it does not come and go with each. From the second level icicles
+  wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The stronger the vacuum in
+  it, the thicker the frost on it and the more snow drifts off it (`Frost`), whether the vacuum moves or not. Strength 1 and 2 leave
+  it bare, and from 3, 5, 7 and 9 it has one of four levels. A line with vacuum of more than one strength goes by the strongest.
+  Frost grows a level a second and melts one every 3 seconds, so it stays while a canister at the end is swapped. One look a second does for a
+  whole line (`VacuumLineBlockEntity`). From the second level icicles
   hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
   vacuum, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a cable.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
@@ -315,7 +315,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   moves. Set down by hand it lies as Create's does, but never so that it pumps into a condenser or out of a Crystallization
   Chamber, where nothing would move. 4 stress units per RPM. It looks the pipes up
   again once a second, or when something beside it changes, and never loads a chunk for it. A slim barrel, its cog's teeth reaching the block's edge to mesh with
-  cogwheels. While it pumps the barrel frosts over as the pipes do, by what it moves itself, its cog not. A few small snowflakes fall off all that is frosted (`Frost.drift`, `SnowParticle`), fewest off a line, which is many blocks long. A Destabilizer's hood drops them too, and throws some when it lets go.
+  cogwheels. The barrel frosts over as the pipes do, by the strongest vacuum at either end, also while it stands still. Its cog does not. A few small snowflakes fall off all that is frosted (`Frost.drift`, `SnowParticle`), fewest off a line, which is many blocks long. A Destabilizer's hood drops them too, and throws some when it lets go.
 - **Vacuum Tank.** Size 8, so 8 full lungs fill it. It never fills by itself; pumps fill and
   empty it, and engines run on it. Tanks side by side join into one, standing up, as Create's Fluid Tanks do
   (`IMultiBlockEntityContainer`, `ConnectivityHandler`): square, 1 to 3 wide, as tall as a fluid tank may be (Create's
@@ -384,7 +384,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Vacuum Gauge** (`VacuumGaugeBlockEntity`). Shows how strong the vacuum in a line is, as Create's gauges show speed and stress. The line runs
   straight through it. Its needle goes from 0 to 10 over a cream dial that ends in red, and falls to 0 when the line has none left. It looks every
   half a second. If the line joins vacuum of more than one strength it shows the strongest. In a line that joins nothing, such as one from pump to pump, it shows
-  what the pumps move (`Flows`).
+  what the pumps bring (`Flows`).
   A comparator reads the strength, 10 gives a signal of 10. Goggles show what they show on the line.
   It is built, placed and turned like Create's gauges: on a floor or a ceiling it has a dial on both sides, on a wall one that looks away from it. Put on
   a line it goes on with it and looks to the player. It frosts over with the line, the dial stays clear. A hanging line holds at it, as at a pump.
