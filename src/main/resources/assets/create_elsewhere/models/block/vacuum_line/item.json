@@ -4,6 +4,25 @@
     "particle": "create:block/industrial_iron_block",
     "all": "create_elsewhere:block/vacuum_line"
   },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        135,
+        90
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  },
   "elements": [
     {
       "from": [

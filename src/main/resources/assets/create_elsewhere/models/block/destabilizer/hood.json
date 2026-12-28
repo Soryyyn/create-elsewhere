@@ -4,6 +4,25 @@
     "particle": "create:block/industrial_iron_block",
     "all": "create_elsewhere:block/destabilizer"
   },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    }
+  },
   "elements": [
     {
       "from": [

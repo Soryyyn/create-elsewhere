@@ -192,7 +192,8 @@ def model():
     x, y = SOCKET
     out.append(box((x, 10 - y, s - 0.03), (x + 6, 16 - y, far + 0.03), north=face('piece', 0, 0, 6, 6), south=face('piece', 0, 0, 6, 6)))
     pm.write('models/block/voidport/item.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/voidport'}, 'elements': out})
+        'parent': 'minecraft:block/block', 'textures': {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/voidport'},
+        'display': pm.in_slot(0.54, 1.15), 'elements': out})
     pm.write('models/block/voidport/block.json', {'textures': {'particle': pm.PARTICLE}})
 
 

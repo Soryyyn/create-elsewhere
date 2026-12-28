@@ -158,6 +158,16 @@ Model.culled = False
 Model.display = None
 
 
+def in_slot(scale, up):
+    """How an inventory slot shows a machine taller than a block: smaller, and moved up so many pixels to its middle. The game cuts
+    off what reaches out of the slot. Every part of an item needs the same."""
+    return {'gui': {'rotation': [30, 225, 0], 'translation': [0, up, 0], 'scale': [scale] * 3}}
+
+
+LAID_DOWN = {'gui': {'rotation': [30, 135, 90], 'translation': [0, 0, 0], 'scale': [0.625] * 3}}
+"""An upright model lying down in an inventory slot, at the angle of Create's pipe and pump."""
+
+
 def as_pic(rows):
     out = Pic(len(rows[0]), len(rows))
     out.rows = [list(row) for row in rows]
@@ -686,6 +696,7 @@ def pump():
     cog = wheel(sheet.model('cog'), 6.5, 9.5)
     upright = sheet.model('cog_upright')
     upright.elements = list(cog.elements)
+    out.display = upright.display = LAID_DOWN
     sheet.write(**frosts(['body'], mouth(6, 4)))
     path = os.path.join(ASSETS, 'models/block/vacuum_pump/cog.json')
     laid = json.load(open(path))
@@ -713,6 +724,7 @@ def line():
     flange, edge = mouth(8, 4, STEEL), trim(8, 3, STEEL)
     sheet.model('rim').square(4, 13, 16.02, edge, flange, flange)
     both = sheet.model('item')
+    both.display = LAID_DOWN
     both.square(5, 3, 13, Pic(6, 10).paste(hose, 0, 0).paste(hose.copy(0, 0, 6, 2), 0, 8), None, None)
     both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
     for label, name in (('hose', 'arm'), ('joint', 'joint'), ('flange', 'rim')):
@@ -891,6 +903,7 @@ def destabilizer():
     hood.square(1, -5, 1, window, lid(14, bolts=False, panel=0), under)
     hood.square(4, 1, 2.5, trim(8, 2, STEEL), lid(8, STEEL, bolts=False, panel=0))
     hood.square(6, 2, 14, Pic(4, 12, STEEL, 5))
+    body.display = hood.display = in_slot(0.55, 1)
     seen = window.copy()
 
     def iced(level, behind):
@@ -1077,7 +1090,7 @@ def canister_pump():
     whole = hood(upper(lower(sheet.model('item')), 16), HOOD_RESTS)
     whole.square(3, HOOD_RESTS + 5, LEATHER_ENDS, folds.copy(0, 0, 10, 2))
     whole.display = {
-        'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.9, 0], 'scale': [0.42, 0.42, 0.42]},
+        **in_slot(0.4, -2.8),
         'ground': {'translation': [0, 1.5, 0], 'scale': [0.2, 0.2, 0.2]},
         'fixed': {'translation': [0, -3.2, 0], 'scale': [0.4, 0.4, 0.4]},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, -1], 'scale': [0.28, 0.28, 0.28]},
