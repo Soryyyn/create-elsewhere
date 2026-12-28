@@ -7,9 +7,8 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Word             | Meaning                                                                                                                                                                                |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Abyssal Glue     | Super Glue with Unstable Matter in it: what it glues holds against the pressure of the void.                                                                                                     |
-| Airtight Seal    | Two rings of rubber. Keeps the air out. A Press makes it from Liquid Rubber. Part of the Vacuum Line, the Condenser, the Atmospheric Engine, the Destabilizer, the Voidport and most other parts.  |
+| Airtight Seal    | Two rings of dried kelp with Honey between them. Keeps the air out. Part of the Vacuum Line, the Condenser, the Atmospheric Engine, the Destabilizer, the Voidport and most other parts.  |
 | Black Frost      | A weather of the End: mobs frozen in ice, ground as slippery as ice, and only warmth helps.                                                                                   |
-| Bucket of Liquid Rubber | A bucket full of Liquid Rubber. Pour it out to place it.                                                                                                                               |
 | Bucket of Unstable Matter  | A bucket full of Unstable Matter. Pour it out to place it.                                                                                                                                       |
 | Cloning Chamber  | A block that grows unstable copies of one mob, from a full Sampling Syringe and Unstable Matter.                                                                                                    |
 | Stabilized Matter | Unstable Matter that has set. Half the copies grown in a Cloning Chamber leave one when they die, and a mixer makes it with End Stone Dust. A mixer also turns it back.               |
@@ -26,7 +25,6 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Hull Casing      | The casing of the pressure machines: an Iron Sheet used on deepslate, End Stone or Driftstone. The great chains under the islands are made of it too.                                  |
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
 | Leather Pressure Indicator | Leather that the vacuum sucks in, and a needle that shows how far. Part of the Void Lung, the Vacuum Tank, the Vacuum Regulator, the Vacuum Gauge, the Vacuum Canister and the Canister Pump. |
-| Liquid Rubber    | A slow, black fluid that a Mixer makes from dried kelp and Honey. A Press makes Airtight Seals from it.                                                                                |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
 | Machine part     | An item that only goes into our machines and other parts: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                    |

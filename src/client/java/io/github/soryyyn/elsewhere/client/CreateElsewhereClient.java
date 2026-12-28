@@ -52,9 +52,6 @@ public class CreateElsewhereClient implements ClientModInitializer {
         // it falls upward: drawn hanging from the top of its block
         net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(ElsewhereFluids.UNSTABLE_MATTER,
             ElsewhereFluids.FLOWING_UNSTABLE_MATTER, unstableMatter, new io.github.soryyyn.elsewhere.client.fluid.UnstableMatterFluidRenderHandler());
-        AllFluidConfigs.model(ElsewhereFluids.LIQUID_RUBBER);
-        // one sees as far in it as in Create's Chocolate
-        AllFluidConfigs.fog(ElsewhereFluids.LIQUID_RUBBER, net.minecraft.util.ARGB.vector3fFromRGB24(0x161519), () -> 3);
         net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(
             io.github.soryyyn.elsewhere.client.unstablematter.SyringeFill.ID,
             io.github.soryyyn.elsewhere.client.unstablematter.SyringeFill.MAP_CODEC);

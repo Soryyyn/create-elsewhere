@@ -1,0 +1,31 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": "minecraft:dried_kelp",
+  "transitional_item": {
+    "id": "create_elsewhere:incomplete_airtight_seal"
+  },
+  "result": {
+    "id": "create_elsewhere:airtight_seal",
+    "count": 2
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "target": "$ingredient",
+      "ingredient": "minecraft:dried_kelp",
+      "results": [
+        "$result"
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredient": "$ingredient",
+      "result": "$result",
+      "fluid_ingredient": {
+        "type": "fluid_tag",
+        "amount": 10125,
+        "fluid_tag": "#c:honey"
+      }
+    }
+  ]
+}

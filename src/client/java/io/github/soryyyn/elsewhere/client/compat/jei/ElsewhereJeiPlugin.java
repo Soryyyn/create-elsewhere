@@ -9,7 +9,6 @@ import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.helpers.IPlatformFluidHelper;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -21,7 +20,6 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -92,26 +90,14 @@ public class ElsewhereJeiPlugin implements IModPlugin {
     public static int showMaking(Item item, String kind) {
         if (runtime == null)
             return -1;
-        return showMaking(runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, new ItemStack(item)), kind);
-    }
-
-    /** For the game tests: the same for a fluid. */
-    public static int showMaking(Fluid fluid, String kind) {
-        return runtime == null ? -1 : showMaking(making(runtime.getJeiHelpers().getPlatformFluidHelper(), fluid), kind);
-    }
-
-    private static <T> IFocus<T> making(IPlatformFluidHelper<T> fluids, Fluid fluid) {
-        return runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, fluids.getFluidIngredientType(),
-            fluids.create(fluid.builtInRegistryHolder(), fluids.bucketVolume()));
-    }
-
-    private static int showMaking(IFocus<?> focus, String kind) {
+        IFocus<ItemStack> focus = runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT,
+            VanillaTypes.ITEM_STACK, new ItemStack(item));
         return runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get()
             .filter(category -> category.getRecipeType().getUid().toString().equals(kind)).findFirst()
             .map(category -> show(category, focus)).orElse(0);
     }
 
-    private static <T> int show(IRecipeCategory<T> category, IFocus<?> focus) {
+    private static <T> int show(IRecipeCategory<T> category, IFocus<ItemStack> focus) {
         List<T> recipes = runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).limitFocus(List.of(focus)).get().toList();
         runtime.getGuiRuntime().getRecipesGui().showRecipes(category, recipes, List.of(focus));
         return recipes.size();
