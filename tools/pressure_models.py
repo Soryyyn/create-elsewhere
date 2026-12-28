@@ -164,6 +164,10 @@ def in_slot(scale, up):
     return {'gui': {'rotation': [30, 225, 0], 'translation': [0, up, 0], 'scale': [scale] * 3}}
 
 
+LAID_DOWN = {'gui': {'rotation': [30, 135, 90], 'translation': [0, 0, 0], 'scale': [0.625] * 3}}
+"""An upright model lying down in an inventory slot, at the angle of Create's pipe and pump."""
+
+
 def as_pic(rows):
     out = Pic(len(rows[0]), len(rows))
     out.rows = [list(row) for row in rows]
@@ -692,6 +696,7 @@ def pump():
     cog = wheel(sheet.model('cog'), 6.5, 9.5)
     upright = sheet.model('cog_upright')
     upright.elements = list(cog.elements)
+    out.display = upright.display = LAID_DOWN
     sheet.write(**frosts(['body'], mouth(6, 4)))
     path = os.path.join(ASSETS, 'models/block/vacuum_pump/cog.json')
     laid = json.load(open(path))
@@ -719,6 +724,7 @@ def line():
     flange, edge = mouth(8, 4, STEEL), trim(8, 3, STEEL)
     sheet.model('rim').square(4, 13, 16.02, edge, flange, flange)
     both = sheet.model('item')
+    both.display = LAID_DOWN
     both.square(5, 3, 13, Pic(6, 10).paste(hose, 0, 0).paste(hose.copy(0, 0, 6, 2), 0, 8), None, None)
     both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
     for label, name in (('hose', 'arm'), ('joint', 'joint'), ('flange', 'rim')):
