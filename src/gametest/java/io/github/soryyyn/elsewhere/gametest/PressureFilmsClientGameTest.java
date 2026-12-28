@@ -208,7 +208,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             level.setBlock(floor, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    /** One that was placed with its front to the tank, in the line of an Intake, and is turned down to 4 VU after three seconds. */
+    /** One that was placed with its front to the tank, in the line of an Intake, and is turned down to 4 after three seconds. */
     private static void regulator(ClientGameTestContext context, TestServerContext server) {
         look(context, server, REGULATOR, new Vec3(0.5, 2.6, -3.2), new Vec3(0.5, 0.4, 0.5));
         server.runOnServer(s -> {
@@ -462,7 +462,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             throw new AssertionError("line, pump, regulator and Intake iced over: " + frosts);
     }
 
-    /** Films a holder's needle from 0 to 10 VU, and a while there. */
+    /** Films a holder's needle from empty to full, and a while there. */
     private static void fills(ClientGameTestContext context, TestServerContext server, String name, BlockPos at) {
         film(context, server, name, FILLS + 40, (level, tick) -> {
             PressureHolder holder = holder(level, at);

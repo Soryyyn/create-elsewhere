@@ -8,6 +8,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
@@ -50,8 +51,8 @@ import org.slf4j.Logger;
  * dead. Runs only with {@code -PplayWorld=<name>}; the world is saved under that name with the other test worlds.
  * <p>
  * On a platform out over the void: lungs from empty to full and one strained, tanks from empty to full, a pump
- * filling a lung from a tank, an engine on a full tank and one on a lung at 3 VU (weaker, and a step weaker
- * every 30 seconds until it stops), condensers on a kindled and a seething burner, a Crystallization Chamber
+ * filling a lung from a tank, an engine on a full tank and one on a lung with vacuum of strength 3 (weaker,
+ * and at a standstill after a minute and a half), condensers on a kindled and a seething burner, a Crystallization Chamber
  * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite Cable and a lung on each (their
  * motors at 0 RPM), and chests with everything the mod has and Create's tools.
  */
@@ -171,9 +172,10 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         drive(end, at.east());
     }
 
-    /** An engine on a lung at 3 VU: strength 3 of 10, for a minute and a half. */
+    /** An engine on a lung with a little vacuum of strength 3. */
     private static void weakEngine(ServerLevel end, BlockPos at) {
-        lung(end, at, Direction.EAST, 3, 0);
+        lung(end, at, Direction.EAST, 0, 0);
+        Vacuums.put(end, at, 3, 3);
         drive(end, at.east());
     }
 
@@ -242,11 +244,11 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         CrystallizationChamberBlockEntity pillar = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(4, 0, 11));
         pillar.water().fill(3 * CrystallizationChamberBlockEntity.WATER);
         pillar.add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-        pillar.fill(Held.BOTTOM, 20, false);
+        pillar.fill(Seed.UMBRITE.strength, 20, false);
         CrystallizationChamberBlockEntity single = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(7, 0, 11));
         single.water().fill(CrystallizationChamberBlockEntity.WATER);
         single.add(new ItemStack(DepthsItems.LITTORITE_DUST));
-        single.fill(Held.BOTTOM, 2, false);
+        single.fill(Seed.LITTORITE.strength, 2, false);
     }
 
     private static ItemStack potions(int count) {
@@ -255,19 +257,16 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         return potion;
     }
 
-    private static void lung(ServerLevel end, BlockPos at, Direction output, float pressure, float strain) {
+    private static void lung(ServerLevel end, BlockPos at, Direction output, float amount, float strain) {
         end.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
-        ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
-        carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressure);
+        ItemStack carried = Vacuums.item(PressureBlocks.VOID_LUNG, Held.BOTTOM, amount);
         carried.set(ElsewhereDataComponents.LUNG_STRAIN, strain);
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }
 
-    private static void tank(ServerLevel end, BlockPos at, float pressure) {
+    private static void tank(ServerLevel end, BlockPos at, float amount) {
         end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
-        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_TANK);
-        carried.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
-        end.getBlockEntity(at).applyComponentsFromItemStack(carried);
+        Vacuums.put(end, at, Held.BOTTOM, amount);
     }
 
     private static void pipes(ServerLevel end, BlockPos... at) {

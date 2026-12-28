@@ -15,7 +15,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -45,7 +44,7 @@ import org.slf4j.Logger;
 
 /**
  * The pressure machines at work in one row, west to east: an engine on a tank, a pump that draws from the tank for a
- * Destabilizer over a Basin, a condenser over a burner and lungs at 0, -5, -8 and 10 VU. Screenshots (pressure_*) of the
+ * Destabilizer over a Basin, a condenser over a burner and lungs from empty to full. Screenshots (pressure_*) of the
  * row and of each machine with Flywheel, and one without. {@link PressureFilmsClientGameTest} films them one by one.
  */
 public class PressureLooksClientGameTest implements FabricClientGameTest {
@@ -99,13 +98,11 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(CONDENSER, PressureMachines.CONDENSER.defaultBlockState());
         ((CondenserBlockEntity) level.getBlockEntity(CONDENSER)).addPotion(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
 
-        float[] pressures = {0, 5, 8, 10};
-        for (int i = 0; i < pressures.length; i++) {
+        float[] amounts = {0, 5, 8, 10};
+        for (int i = 0; i < amounts.length; i++) {
             BlockPos lung = LUNGS.offset(i % 2, i / 2, 0);
             put(level, lung, PressureBlocks.VOID_LUNG, Direction.NORTH);
-            ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
-            carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressures[i]);
-            level.getBlockEntity(lung).applyComponentsFromItemStack(carried);
+            Vacuums.put(level, lung, Held.BOTTOM, amounts[i]);
         }
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().flying = true;

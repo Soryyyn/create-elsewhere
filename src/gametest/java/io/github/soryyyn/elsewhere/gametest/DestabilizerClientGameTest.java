@@ -5,6 +5,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerGoggles;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.DestabilizerHood;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -36,6 +37,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
@@ -57,11 +59,12 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Destabilizer a pump keeps at 10 VU turns three pearls in the Basin two blocks below it into 300 mB of Unstable
- * Matter, a stroke and a lung's 1 VU each; a pump half as fast keeps it at work in long stretches; at 9 VU it
- * does not start, it waits with its hood down when its pressure drops and goes on when topped up; it leaves a full Basin
- * and what has no recipe alone, and lets go when its Basin is taken away; saved in the middle of a stroke, it goes on
- * there; mined, it keeps its pressure; placed on a Basin, it leaves the gap for its hood. Frost grows on its hood as it fills, the thickest only at a full 10 VU.
+ * A Destabilizer that a pump feeds with vacuum from the bottom of the void turns three pearls in the Basin two blocks below it into
+ * 300 mB of Unstable Matter, with a tenth of a lung a stroke; a pump half as fast keeps it at work in long stretches; vacuum of any other
+ * strength stays out of it, and goggles say so; without enough for a stroke it does not start, it waits with its hood down when it runs
+ * empty and goes on when topped up; it leaves a full Basin and what has no recipe alone, and lets go when its Basin is taken away; saved in
+ * the middle of a stroke, it goes on there; mined, it keeps its vacuum; placed on a Basin, it leaves the gap for its hood. Frost grows on
+ * its hood until it has enough for a stroke.
  */
 public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -70,7 +73,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
     private static final BlockPos OTHER = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
-    private static final BlockPos PLACED = BASE.south(20);
+    private static final BlockPos PLACED = BASE.south(20), OTHERS = BASE.south(36).east(6);
     private static final BlockPos STONES = BASE.south(24).east(4), HALF = BASE.south(24).east(14), OLD = BASE.south(32);
     private static final int STROKE = 100;
 
@@ -91,6 +94,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             works(context, server);
             slowly(context, server);
             weak(context, server);
+            others(context, server);
             waits(context, server);
             leavesAlone(context, server);
             stones(context, server);
@@ -142,17 +146,17 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         return IntStream.rangeClosed(1, 3).filter(up -> server.overworld().getBlockState(at.above(up)).is(PressureMachines.DESTABILIZER)).boxed().toList();
     }
 
-    /** A tank at 10 VU, a line, a pump turned at 128 RPM, a line and the Destabilizer: west to east. */
+    /** A full tank, a line, a pump turned at 128 RPM, a line and the Destabilizer: west to east. */
     private void works(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), WORKS, 3, -128));
-        float before = server.computeOnServer(s -> tank(s).pressure() + at(s, WORKS).pressure());
+        float before = server.computeOnServer(s -> tank(s, TANK).amount() + at(s, WORKS).amount());
 
         // Act
         context.waitTicks(50);
 
         // Assert
-        check(server.computeOnServer(s -> at(s, WORKS).working()), "at 10 VU its hood is down on the Basin and pulls");
+        check(server.computeOnServer(s -> at(s, WORKS).working()), "with vacuum from the bottom its hood is down on the Basin and pulls");
         check(server.computeOnServer(s -> matter(s, WORKS)) == 0, "nothing comes out before the stroke ends");
 
         // Act
@@ -163,59 +167,104 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         check(made == 300, "three pearls become 300 mB of Unstable Matter in 15 seconds: " + made);
         check(server.computeOnServer(s -> pearls(s, WORKS)) == 0, "and all three pearls are used up");
         check(server.computeOnServer(s -> !at(s, WORKS).lowered()), "and the hood stays up over a Basin without pearls");
-        float drawn = before - server.computeOnServer(s -> tank(s).pressure() + at(s, WORKS).pressure());
-        check(drawn > 2.95F && drawn < 3.05F, "each pearl draws a lung's 1 VU, 3 in all: " + drawn);
+        float drawn = before - server.computeOnServer(s -> tank(s, TANK).amount() + at(s, WORKS).amount());
+        check(drawn > 2.95F && drawn < 3.05F, "each pearl uses a tenth of a lung, 3 in all: " + drawn);
     }
 
-    /** The same line at 64 RPM, which brings a little less than a stroke draws, from 9.7 VU on. */
+    /** The same line at 64 RPM, which brings a little less than a stroke draws, from an empty one on. */
     private void slowly(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> line(s.overworld(), SLOW, 5, -64));
         context.waitTicks(5);
-        server.runOnServer(s -> at(s, SLOW).drain(0.3F));
+        server.runOnServer(s -> at(s, SLOW).drain(10));
 
         // Act
-        int changes = 0, low = 0;
-        boolean before = true;
-        for (int tick = 0; tick < 240; tick++) {
+        int changes = 0;
+        boolean before = false;
+        for (int tick = 0; tick < 400; tick++) {
             context.waitTicks(1);
             boolean pulls = server.computeOnServer(s -> at(s, SLOW).pulls());
-            int needle = server.computeOnServer(s -> PressureHolder.needle(at(s, SLOW).vu()));
             changes += pulls == before ? 0 : 1;
-            low += pulls && needle < 10 ? 1 : 0;
             before = pulls;
         }
 
         // Assert
-        check(changes <= 4, "at 64 RPM it does not stop and start every tick: " + changes + " changes in 12 seconds");
-        check(low == 0, "it is at 9.5 VU or more whenever it pulls: " + low + " ticks lower");
+        check(changes > 0 && changes <= 4, "at 64 RPM it does not stop and start every tick: " + changes + " changes in 20 seconds");
         check(server.computeOnServer(s -> matter(s, SLOW)) >= 100, "and Unstable Matter comes out");
     }
 
     private void weak(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        server.runOnServer(s -> place(s.overworld(), WEAK, 9.4F, new ItemStack(Items.ENDER_PEARL, 2)));
+        server.runOnServer(s -> place(s.overworld(), WEAK, 0.9F, new ItemStack(Items.ENDER_PEARL, 2)));
 
         // Act
         context.waitTicks(40);
 
         // Assert
-        check(server.computeOnServer(s -> !at(s, WEAK).lowered() && pearls(s, WEAK) == 2 && at(s, WEAK).pressure() == 9.4F),
-            "at 9.4 VU its hood stays up: its pearls and pressure stay");
+        check(server.computeOnServer(s -> !at(s, WEAK).lowered() && pearls(s, WEAK) == 2 && at(s, WEAK).amount() == 0.9F),
+            "with less than a stroke uses its hood stays up: its pearls and vacuum stay");
     }
 
-    /** A Destabilizer on its own at 10 VU: half a stroke uses enough to drop it below 9.5. */
-    private void waits(ClientGameTestContext context, TestServerContext server) {
+    /** Lines that bring it vacuum of strength 9, and of strength 9 and 10. */
+    private void others(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        server.runOnServer(s -> place(s.overworld(), WAITS, 10, new ItemStack(Items.ENDER_PEARL)));
+        BlockPos both = OTHERS.south(4), second = both.west(3).south();
+        server.runOnServer(s -> {
+            for (BlockPos at : List.of(OTHERS, both)) {
+                line(s.overworld(), at, 1, -128);
+                at(s, at).held().clear();
+                tank(s, at.west(4)).held().clear();
+                tank(s, at.west(4)).fill(9, 80, false);
+            }
+            s.overworld().setBlockAndUpdate(second, PressureBlocks.VACUUM_TANK.defaultBlockState());
+            tank(s, second).fill(10, 80, false);
+            s.overworld().setBlockAndUpdate(both.west(3), Block.updateFromNeighbourShapes(PressureBlocks.VACUUM_LINE.defaultBlockState(), s.overworld(), both.west(3)));
+        });
 
         // Act
-        context.waitTicks(120);
+        context.waitTicks(60);
+        String goggles = goggles(context, OTHERS);
+        float kept = server.computeOnServer(s -> tank(s, OTHERS.west(4)).amount());
+        boolean still = server.computeOnServer(s -> at(s, OTHERS).amount() == 0 && !at(s, OTHERS).lowered());
+        int starts = 0;
+        boolean before = true;
+        for (int tick = 0; tick < 100; tick++) {
+            context.waitTicks(1);
+            boolean pulls = server.computeOnServer(s -> at(s, both).pulls());
+            starts += pulls == before ? 0 : 1;
+            before = pulls;
+        }
+
+        // Assert
+        check(still && kept == 80, "vacuum of strength 9 stays on its line, and its hood stays up: " + kept);
+        check(goggles.contains("Needs vacuum 10") && goggles.contains("Vacuum too weak"), "goggles say why: " + goggles);
+        int made = server.computeOnServer(s -> matter(s, both));
+        float weak = server.computeOnServer(s -> tank(s, both.west(4)).amount());
+        check(starts == 0 && made == 100 && weak == 80, "with strength 10 on the same line it takes only that and never stops: " + starts + " times, " + made + " mB, " + weak + " of the 9 left");
+    }
+
+    private static String goggles(ClientGameTestContext context, BlockPos at) {
+        return context.computeOnClient(client -> {
+            List<Component> lines = new ArrayList<>();
+            new DestabilizerGoggles((DestabilizerBlockEntity) client.level.getBlockEntity(at)).addToGoggleTooltip(lines, false);
+            return lines.stream().map(Component::getString).toList().toString();
+        });
+    }
+
+    /** A Destabilizer on its own with enough for one stroke, that loses half of it once it pulls. */
+    private void waits(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> place(s.overworld(), WAITS, 1, new ItemStack(Items.ENDER_PEARL)));
+        context.waitTicks(20);
+
+        // Act
+        server.runOnServer(s -> at(s, WAITS).drain(0.5F));
+        context.waitTicks(100);
 
         // Assert
         float progress = server.computeOnServer(s -> at(s, WAITS).progress());
         check(server.computeOnServer(s -> at(s, WAITS).lowered() && !at(s, WAITS).pulls()) && progress > 0.45F && progress < 0.56F,
-            "alone, it pulls half a stroke and waits with its hood down once it drops below 9.5: " + progress);
+            "alone, it pulls half a stroke and waits with its hood down once it is empty: " + progress);
         check(server.computeOnServer(s -> matter(s, WAITS)) == 0, "and nothing comes out yet");
 
         // Act
@@ -246,7 +295,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         int made = server.computeOnServer(s -> matter(s, FULL)), left = server.computeOnServer(s -> pearls(s, FULL));
         check(made == 1000 && left == 2, "ten pearls fill the Basin and the other two stay: " + made + " mB, " + left + " pearls");
         check(server.computeOnServer(s -> !at(s, FULL).lowered()), "and the hood stays up over a full Basin");
-        check(server.computeOnServer(s -> !at(s, OTHER).lowered() && at(s, OTHER).pressure() == 10), "it does nothing to stone, which has no recipe");
+        check(server.computeOnServer(s -> !at(s, OTHER).lowered() && at(s, OTHER).amount() == 10), "it does nothing to stone, which has no recipe");
     }
 
     private void stones(ClientGameTestContext context, TestServerContext server) {
@@ -270,24 +319,24 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** A tank with vacuum from the bottom of the void in it, its gauge at 5. */
+    /** A tank with vacuum from the bottom of the void in it, half full. */
     private void halfFull(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         BlockPos tank = HALF.west(4);
-        float gauge = server.computeOnServer(s -> {
+        float full = server.computeOnServer(s -> {
             line(s.overworld(), HALF, new ItemStack(Items.COBBLESTONE, 64), -128);
             PressureHolder holder = PressureHolder.at(s.overworld(), tank);
             holder.drain(holder.capacity() / 2);
-            return holder.vu();
+            return holder.full();
         });
 
         // Act
-        context.waitTicks(41 * STROKE + 60);
+        context.waitTicks(51 * STROKE + 60);
 
         // Assert
         int made = server.computeOnServer(s -> basin(s, HALF).itemCapability.countItem(Items.END_STONE));
-        float left = server.computeOnServer(s -> PressureHolder.at(s.overworld(), tank).pressure());
-        check(gauge == 5 && made == 40 && left < 0.01F, "a pump brings all 40 VU of a tank at " + gauge + " to it at 10, for 40 strokes: " + made + ", " + left + " left");
+        float left = server.computeOnServer(s -> PressureHolder.at(s.overworld(), tank).amount());
+        check(full == 0.5F && made == 50 && left < 0.01F, "a half full tank is as strong as a full one: all 40 in it make 40 strokes, and what it held itself 10: " + made + ", " + left + " left");
     }
 
     /** What a world from before the rename has saved: the block, what is in it, its item, and the block in a schematic. */
@@ -312,7 +361,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(block.is(PressureMachines.DESTABILIZER) && schematic.is(PressureMachines.DESTABILIZER), "a Decompressor of an older world loads as a Destabilizer: " + block + ", " + schematic);
-        check(machine instanceof DestabilizerBlockEntity loaded && loaded.pressure() == 7.5F, "with its vacuum: " + machine);
+        check(machine instanceof DestabilizerBlockEntity loaded && loaded.amount() == 7.5F, "with its vacuum: " + machine);
         check(ItemStack.isSameItemSameComponents(item, mined), "and so does its item: " + item);
     }
 
@@ -378,20 +427,20 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             level.destroyBlock(MINED, false);
             level.setBlockAndUpdate(MINED, PressureMachines.DESTABILIZER.defaultBlockState());
             level.getBlockEntity(MINED).applyComponentsFromItemStack(drops.getFirst());
-            return at(s, MINED).pressure();
+            return at(s, MINED).amount();
         });
 
         // Assert
-        float kept = drops.getFirst().getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F);
-        check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DESTABILIZER.asItem()) && kept == 7.5F,
-            "mined, it keeps its pressure on its item: " + drops);
+        Held.Stored kept = drops.getFirst().get(ElsewhereDataComponents.STORED_VACUUM);
+        check(drops.size() == 1 && drops.getFirst().is(PressureMachines.DESTABILIZER.asItem()) && new Held.Stored(10, 7.5).equals(kept),
+            "mined, it keeps its vacuum on its item: " + drops);
         check(placed == 7.5F, "and has it again when placed: " + placed);
     }
 
     private void frosts(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        float[] fills = {0, 2, 5, 8, 9.7F, 10};
-        int[] levels = {0, 1, 2, 3, 3, 4};
+        float[] fills = {0, 0.2F, 0.5F, 0.9F, 1};
+        int[] levels = {0, 1, 2, 3, 4};
         server.runOnServer(s -> {
             for (int i = 0; i < fills.length; i++)
                 place(s.overworld(), FROST.east(2 * i), fills[i], ItemStack.EMPTY);
@@ -405,7 +454,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             BlockPos at = FROST.east(2 * i);
             int frost = context.computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof DestabilizerBlockEntity destabilizer
                 && destabilizer.getBehaviour(AnimationBehaviour.TYPE) instanceof DestabilizerHood hood ? hood.frost() : -1);
-            check(frost == levels[i], "at -" + fills[i] + " VU the frost on its hood is at level " + levels[i] + ": " + frost);
+            check(frost == levels[i], "with " + fills[i] + " of what a stroke uses the frost on its hood is at level " + levels[i] + ": " + frost);
         }
     }
 
@@ -425,13 +474,13 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         turn(level, pump, rpm);
     }
 
-    /** A Destabilizer there, holding so much pressure, over a Basin with that in it. */
-    private static void place(ServerLevel level, BlockPos at, float pressure, ItemStack items) {
+    /** A Destabilizer there, holding so much vacuum, over a Basin with that in it. */
+    private static void place(ServerLevel level, BlockPos at, float amount, ItemStack items) {
         level.setBlockAndUpdate(at.below(3), Blocks.SMOOTH_STONE.defaultBlockState());
         level.setBlockAndUpdate(at.below(2), block("create:basin").defaultBlockState());
         level.setBlockAndUpdate(at, PressureMachines.DESTABILIZER.defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(at.below(2))).itemCapability.setItem(0, items);
-        ((DestabilizerBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, pressure, false);
+        ((DestabilizerBlockEntity) level.getBlockEntity(at)).fill(Held.BOTTOM, amount, false);
     }
 
     private static DestabilizerBlockEntity at(MinecraftServer server, BlockPos at) {
@@ -456,8 +505,8 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         return (int) (droplets / 81);
     }
 
-    private static VacuumTankBlockEntity tank(MinecraftServer server) {
-        return (VacuumTankBlockEntity) server.overworld().getBlockEntity(TANK);
+    private static VacuumTankBlockEntity tank(MinecraftServer server, BlockPos at) {
+        return (VacuumTankBlockEntity) server.overworld().getBlockEntity(at);
     }
 
     /**

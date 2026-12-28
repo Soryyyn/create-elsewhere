@@ -80,7 +80,7 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     /** Set down or placed here: whether it was brought back up from the bottom, still full, to y 0 or higher in the End. */
     void broughtUp() {
         if (level instanceof ServerLevel server && lung.fromBottom && server.dimension() == Level.END && !Pressure.inVoid(server, worldPosition.getY())
-            && PressureHolder.dial(full()) == PressureHolder.DIAL)
+            && strength() == Held.BOTTOM && PressureHolder.dial(full()) == PressureHolder.DIAL)
             ElsewhereTriggers.LUNG_BROUGHT_UP.triggerNear(server, Vec3.atCenterOf(worldPosition), 32);
     }
 

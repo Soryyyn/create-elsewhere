@@ -4,7 +4,6 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.Anim
 import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import net.minecraft.core.Direction;
@@ -44,9 +43,10 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         return SHAKES + MORE * progress;
     }
 
-    /** The frost on it: a level every third of what it can hold, the thickest only once that is enough for a stroke. */
+    /** The frost on it: three levels as it gets what a stroke uses, the thickest once it has that and pulls. */
     public int frost() {
-        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.dial(blockEntity.full()) + 2) / 3);
+        float ready = Math.min(1, blockEntity.amount() / DestabilizerBlockEntity.DRAWS);
+        return blockEntity.pulls() ? Frost.THICKEST : Mth.ceil(ready * (Frost.THICKEST - 1));
     }
 
     @Override

@@ -6,6 +6,8 @@ import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.CableItem;
+import io.github.soryyyn.elsewhere.depths.Depth;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
@@ -19,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -46,10 +49,13 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.slf4j.Logger;
 
-/** A Void Lung fills and strains in the void, eases off above it, implodes, and joins lines, pumps and Atmospheric Engines at its output. */
+/**
+ * A Void Lung fills with vacuum of the strength of its depth and strains in the void, eases off above it, implodes, and joins lines, pumps
+ * and Atmospheric Engines at its output. Pulled deeper, what it holds gets stronger and less; raised, it keeps both.
+ */
 public class VoidLungClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    /** Deep in the Event Horizon, at a pressure of about 9.4, and above the void at the same place. */
+    /** Deep in the Event Horizon, where the void pulls with 9.4, strength 9, and above the void at the same place. */
     private static final BlockPos DEEP = new BlockPos(3000, -480, 0), ABOVE = new BlockPos(3000, 10, 0), PULLEY = new BlockPos(3020, -440, 0);
     private static final BlockPos STEADY = new BlockPos(3030, 3, 8), LATE = STEADY.south(4);
     private static final BlockPos POINTING = DEEP.north(8), SIDES = ABOVE.offset(0, 0, 20);
@@ -85,9 +91,11 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             lung(end, DEEP, 0, 0);
-            lung(end, DEEP.west(2), 9.3F, 0);
-            end.setBlockAndUpdate(DEEP.west(4), PressureBlocks.VOID_LUNG.defaultBlockState());
-            ((PressureHolder) end.getBlockEntity(DEEP.west(4))).fill(10, 1, false);
+            lung(end, DEEP.west(2), 0, 0);
+            Vacuums.put(end, DEEP.west(2), 3, 9);
+            lung(end, DEEP.west(4), 4, 0);
+            lung(end, DEEP.west(6), 0, 0);
+            Vacuums.put(end, DEEP.west(6), 9, 9.5);
             lung(end, DEEP.east(2), 0, 0.99F);
             end.setBlockAndUpdate(DEEP.east(3).below(), Blocks.STONE.defaultBlockState());
             end.setBlockAndUpdate(DEEP.east(3), Blocks.WATER.defaultBlockState());
@@ -101,29 +109,36 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         context.waitTicks(100);
 
         // Assert
-        float deep = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).pressure());
+        float deep = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).amount());
         float strained = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).strain());
-        check(deep > 1.2F && deep < 2F, "in the void a lung empties, to about 1.5 VU in 5 seconds near the bottom: " + deep);
+        check(deep > 1.2F && deep < 2F, "in the void a lung fills, with about 1.5 of 10 in 5 seconds near the bottom: " + deep);
         check(strained > 0.024F && strained < 0.04F, "and strains: " + strained);
         List<Float> pointing = server.computeOnServer(s -> Arrays.stream(Direction.values())
-            .map(output -> lung(s.getLevel(Level.END), POINTING.relative(output, 2)).pressure()).toList());
-        check(pointing.stream().allMatch(pressure -> pressure > 1.2F && pressure < 2F), "whichever way its output points: " + pointing);
-        List<Integer> strengths = server.computeOnServer(s -> ((PressureHolder) s.getLevel(Level.END).getBlockEntity(DEEP.west(4))).held().strengths());
-        check(strengths.equals(List.of(94)), "what a lung brought down from higher up pulls as hard as the void there too: " + strengths);
-        float most = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP.west(2)).pressure());
-        float there = server.computeOnServer(s -> Pressure.at(s.getLevel(Level.END), DEEP.getY()));
-        check(Math.abs(most - there) < 0.01F, "until it pulls as hard as the void where it hangs, 9.4 VU at y -480: " + most);
+            .map(output -> lung(s.getLevel(Level.END), POINTING.relative(output, 2)).amount()).toList());
+        check(pointing.stream().allMatch(amount -> amount > 1.2F && amount < 2F), "whichever way its output points: " + pointing);
+        int strength = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP).strength());
+        List<Integer> depths = server.computeOnServer(s -> IntStream.of(-1, -128, -320, -480, (int) Depth.BOTTOM)
+            .mapToObj(y -> Pressure.strength(Pressure.at(s.getLevel(Level.END), y))).toList());
+        check(strength == 9 && depths.equals(List.of(1, 3, 6, 9, 10)), "of the strength of its depth, in whole numbers from 1 just under the islands to 10 at the bottom: "
+            + strength + ", " + depths);
+        VoidLungBlockEntity sunk = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP.west(2)));
+        check(sunk.strength() == 9 && Math.abs(sunk.amount() - 3 - deep) < 0.05F, "9 of strength 3 brought down there become 3 of strength 9, and it fills on: "
+            + sunk.amount() + " of strength " + sunk.strength());
+        VoidLungBlockEntity raised = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP.west(4)));
+        check(raised.strength() == 10 && raised.amount() == 4, "raised from the bottom it keeps strength and amount: " + raised.amount() + " of strength " + raised.strength());
+        float most = server.computeOnServer(s -> lung(s.getLevel(Level.END), DEEP.west(6)).amount());
+        check(most == 10, "it fills until it is full: " + most);
         check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(DEEP.east(2)).isAir()), "a lung strained to the end implodes and is gone");
         check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(DEEP.east(3)).is(Blocks.FROSTED_ICE)),
             "and the water beside it freezes");
-        float above = server.computeOnServer(s -> lung(s.getLevel(Level.END), ABOVE).pressure());
+        float above = server.computeOnServer(s -> lung(s.getLevel(Level.END), ABOVE).amount());
         check(above == 0, "above the void a lung does not fill: " + above);
         float eased = server.computeOnServer(s -> lung(s.getLevel(Level.END), ABOVE.east(2)).strain());
         check(eased > 0.38F && eased < 0.45F, "above the void its strain eases off, all of it in a minute: " + eased);
         List<ItemStack> drops = server.computeOnServer(s -> Block.getDrops(s.getLevel(Level.END).getBlockState(DEEP), s.getLevel(Level.END), DEEP,
             s.getLevel(Level.END).getBlockEntity(DEEP)));
-        float kept = drops.isEmpty() ? -1 : drops.getFirst().getOrDefault(ElsewhereDataComponents.LUNG_PRESSURE, 0F);
-        check(Math.abs(kept - deep) < 0.01F, "mined, it keeps its pressure: " + kept);
+        Held.Stored kept = drops.isEmpty() ? null : drops.getFirst().get(ElsewhereDataComponents.STORED_VACUUM);
+        check(kept != null && kept.strength() == 9 && Math.abs(kept.amount() - deep) < 0.1F, "mined, it keeps its vacuum: " + kept);
     }
 
     private void engine(ClientGameTestContext context, TestServerContext server) {
@@ -131,11 +146,13 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         BlockPos weak = ABOVE.east(10), strong = weak.south(3), between = weak.south(6), faint = weak.south(9);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            lung(end, weak.west(), Direction.EAST, 1, 0);
-            lung(end, strong.west(), Direction.EAST, 6.6F, 0);
-            lung(end, between.west(), Direction.EAST, 6.2F, 0);
-            lung(end, faint.west(), Direction.EAST, 0.8F, 0);
-            for (BlockPos engine : List.of(weak, strong, between, faint))
+            List<BlockPos> engines = List.of(weak, strong, between, faint);
+            List<Held.Stored> hold = List.of(new Held.Stored(1, 1), new Held.Stored(7, 6.6), new Held.Stored(6, 0.5), new Held.Stored(10, 0.2));
+            for (int i = 0; i < engines.size(); i++) {
+                lung(end, engines.get(i).west(), Direction.EAST, 0, 0);
+                Vacuums.put(end, engines.get(i).west(), hold.get(i).strength(), hold.get(i).amount());
+            }
+            for (BlockPos engine : engines)
                 end.setBlockAndUpdate(engine, PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         });
 
@@ -144,19 +161,19 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
 
         // Assert
         float speed = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(weak)).getSpeed());
-        float left = server.computeOnServer(s -> lung(s.getLevel(Level.END), weak.west()).pressure());
-        check(speed == AtmosphericEngineBlockEntity.SPEED, "an engine on a lung at 1 VU turns at 64 RPM: " + speed);
-        check(left < 0.95F && left > 0.92F, "and lets air into it, 1 VU in 30 seconds: " + left);
+        float left = server.computeOnServer(s -> lung(s.getLevel(Level.END), weak.west()).amount());
+        check(speed == AtmosphericEngineBlockEntity.SPEED, "an engine on a lung at strength 1 turns at 64 RPM: " + speed);
+        check(left < 0.95F && left > 0.92F, "and uses 1 of its 10 in 30 seconds: " + left);
         int[] strengths = server.computeOnServer(s -> List.of(weak, strong, between).stream()
             .mapToInt(at -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(at)).strength()).toArray());
-        check(Arrays.equals(strengths, new int[] {1, 7, 6}), "it is as strong as its lung's gauge shows: 1 VU 1, 6.5 VU 7, 6.1 VU 6: "
+        check(Arrays.equals(strengths, new int[] {1, 7, 6}), "it is as strong as its lung's vacuum, however little is left: "
             + Arrays.toString(strengths));
         float capacity = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(strong)).calculateAddedStressCapacity());
         check(capacity == 16 * 7, "and gives 16 SU an RPM for each: " + capacity);
         float still = server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) s.getLevel(Level.END).getBlockEntity(faint)).getSpeed());
-        check(still == 0, "it does not start on a lung under a whole VU, -0.8: " + still);
-        check(server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(strong.west()).getValue(VoidLungBlock.VU)) == 7,
-            "a lung's gauge shows its VU: " + server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(strong.west()).getValue(VoidLungBlock.VU)));
+        check(still == 0, "it does not start on less than it uses in ten seconds: " + still);
+        int dial = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(between.west()).getValue(VoidLungBlock.DIAL));
+        check(dial == 0 || dial == 1, "a lung's gauge shows how much is left, not how strong it is: " + dial);
     }
 
     /** A lung with a line on each side, one with an engine on each, and one that a line passes on a closed side before it gets to the output. */
@@ -199,8 +216,8 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         // Assert
         List<Direction> turned = server.computeOnServer(s -> joined(s.getLevel(Level.END)));
         check(turned.equals(List.of(Direction.EAST)), "a wrench on its top turns the output round, and the lines follow: " + turned);
-        float kept = server.computeOnServer(s -> lung(s.getLevel(Level.END), SIDES).pressure());
-        check(kept == 5, "it keeps its pressure while it is turned: " + kept);
+        float kept = server.computeOnServer(s -> lung(s.getLevel(Level.END), SIDES).amount());
+        check(kept == 5, "it keeps its vacuum while it is turned: " + kept);
     }
 
     /** The sides of the lung at SIDES whose line joins it. */
@@ -276,7 +293,8 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
             ServerLevel end = s.getLevel(Level.END);
             end.setBlockAndUpdate(PULLEY, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
             ((CableItem.Holder) end.getBlockEntity(PULLEY)).create_elsewhere$cable(new ItemStack(DepthsItems.UMBRITE_CABLE));
-            lung(end, PULLEY.below(), Direction.SOUTH, 0.7F, 0);
+            lung(end, PULLEY.below(), Direction.SOUTH, 0, 0);
+            Vacuums.put(end, PULLEY.below(), 1, 7);
             turn(end, -64);
         });
 
@@ -286,10 +304,11 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         context.waitTicks(80);
 
         // Assert
-        float filled = server.computeOnServer(s -> hung(s.getLevel(Level.END)) == null ? -1 : hung(s.getLevel(Level.END)).nbt().getFloatOr("Pressure", -1));
-        check(filled > 2F, "on a rope pulley in the void a lung empties too: " + filled);
-        int shown = context.computeOnClient(mc -> hung(mc.level) == null ? -1 : hung(mc.level).state().getValue(VoidLungBlock.VU));
-        check(shown >= 2, "and the contraption shows its VU, on the client too: " + shown);
+        float filled = server.computeOnServer(s -> hung(s.getLevel(Level.END)) == null ? -1 : hung(s.getLevel(Level.END)).nbt().getFloatOr("PressureAmount", -1));
+        int hangs = server.computeOnServer(s -> hung(s.getLevel(Level.END)) == null ? -1 : hung(s.getLevel(Level.END)).nbt().getIntOr("PressureStrength", -1));
+        check(filled > 2F && hangs >= 8, "on a rope pulley in the void a lung fills too, with the strength of where it hangs: " + filled + " of strength " + hangs);
+        int shown = context.computeOnClient(mc -> hung(mc.level) == null ? -1 : hung(mc.level).state().getValue(VoidLungBlock.DIAL));
+        check(shown >= 2, "and the contraption shows how full it is, on the client too: " + shown);
         check(context.computeOnClient(mc -> hung(mc.level) != null && hung(mc.level).state().getValue(VoidLungBlock.FACING) == Direction.SOUTH),
             "with its output where it was");
 
@@ -347,8 +366,10 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         check(home, "both pulleys are back up");
         for (BlockPos pulley : List.of(STEADY, LATE)) {
             int needle = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(pulley.below()).is(PressureBlocks.VOID_LUNG)
-                ? s.getLevel(Level.END).getBlockState(pulley.below()).getValue(VoidLungBlock.VU) : -1);
-            check(needle == 10, (pulley == STEADY ? "a lung comes home from the bottom at 10 VU at 128 RPM: " : "and at 256 RPM when it is pulled up once it creaks: ") + needle);
+                ? s.getLevel(Level.END).getBlockState(pulley.below()).getValue(VoidLungBlock.DIAL) : -1);
+            int strength = server.computeOnServer(s -> PressureHolder.at(s.getLevel(Level.END), pulley.below()) instanceof PressureHolder lung ? lung.strength() : -1);
+            check(needle == 10 && strength == 10, (pulley == STEADY ? "a lung comes home from the bottom full and at strength 10 at 128 RPM: " : "and at 256 RPM when it is pulled up once it creaks: ")
+                + needle + ", " + strength);
         }
     }
 
@@ -377,14 +398,14 @@ public class VoidLungClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static void lung(ServerLevel end, BlockPos at, float pressure, float strain) {
-        lung(end, at, Direction.UP, pressure, strain);
+    private static void lung(ServerLevel end, BlockPos at, float amount, float strain) {
+        lung(end, at, Direction.UP, amount, strain);
     }
 
-    private static void lung(ServerLevel end, BlockPos at, Direction output, float pressure, float strain) {
+    /** With vacuum from the bottom of the void. */
+    private static void lung(ServerLevel end, BlockPos at, Direction output, float amount, float strain) {
         end.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(VoidLungBlock.FACING, output));
-        ItemStack carried = new ItemStack(PressureBlocks.VOID_LUNG);
-        carried.set(ElsewhereDataComponents.LUNG_PRESSURE, pressure);
+        ItemStack carried = Vacuums.item(PressureBlocks.VOID_LUNG, Held.BOTTOM, amount);
         carried.set(ElsewhereDataComponents.LUNG_STRAIN, strain);
         end.getBlockEntity(at).applyComponentsFromItemStack(carried);
     }
