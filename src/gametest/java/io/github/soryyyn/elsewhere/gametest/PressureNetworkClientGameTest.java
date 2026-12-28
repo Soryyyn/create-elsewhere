@@ -78,6 +78,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             mined(context, server);
             apart(context, server);
             mixed(context, server);
+            emptied(context, server);
             older(server);
             looks(context, server);
         }
@@ -361,6 +362,24 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
             + ran.stream().distinct().toList());
         float weak = amount(server, MIXED);
         check(weak == 80, "what doesn't fit the tank it runs on stays where it is: " + weak);
+    }
+
+    /** The same line with only a little left of strength 1, and its tank emptied again and again while the pump runs, at odd ticks and at even ones. */
+    private void emptied(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos to = MIXED.offset(4, 0, 1);
+        server.runOnServer(s -> tank(s.getLevel(Level.END), MIXED).drain(79));
+        List<Integer> got = new ArrayList<>();
+
+        // Act
+        for (int i = 0; i < 8; i++) {
+            server.runOnServer(s -> tank(s.getLevel(Level.END), to).drain(80));
+            context.waitTicks(4 + i % 2);
+            got.add(server.computeOnServer(s -> tank(s.getLevel(Level.END), to).strength()));
+        }
+
+        // Assert
+        check(got.stream().distinct().toList().equals(List.of(10)), "a tank that runs empty on it gets strength 10 each time, never the little there is of strength 1: " + got);
     }
 
     /** What worlds from before 0.27 saved: parts of different strength, on the block and on its item, and before that only how much. */
