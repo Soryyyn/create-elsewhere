@@ -158,6 +158,12 @@ Model.culled = False
 Model.display = None
 
 
+def in_slot(scale, up):
+    """How an inventory slot shows a machine taller than a block: smaller, and moved up so many pixels to its middle. The game cuts
+    off what reaches out of the slot. Every part of an item needs the same."""
+    return {'gui': {'rotation': [30, 225, 0], 'translation': [0, up, 0], 'scale': [scale] * 3}}
+
+
 def as_pic(rows):
     out = Pic(len(rows[0]), len(rows))
     out.rows = [list(row) for row in rows]
@@ -891,6 +897,7 @@ def destabilizer():
     hood.square(1, -5, 1, window, lid(14, bolts=False, panel=0), under)
     hood.square(4, 1, 2.5, trim(8, 2, STEEL), lid(8, STEEL, bolts=False, panel=0))
     hood.square(6, 2, 14, Pic(4, 12, STEEL, 5))
+    body.display = hood.display = in_slot(0.55, 1)
     seen = window.copy()
 
     def iced(level, behind):
@@ -1077,7 +1084,7 @@ def canister_pump():
     whole = hood(upper(lower(sheet.model('item')), 16), HOOD_RESTS)
     whole.square(3, HOOD_RESTS + 5, LEATHER_ENDS, folds.copy(0, 0, 10, 2))
     whole.display = {
-        'gui': {'rotation': [30, 225, 0], 'translation': [0, -2.9, 0], 'scale': [0.42, 0.42, 0.42]},
+        **in_slot(0.4, -2.8),
         'ground': {'translation': [0, 1.5, 0], 'scale': [0.2, 0.2, 0.2]},
         'fixed': {'translation': [0, -3.2, 0], 'scale': [0.4, 0.4, 0.4]},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, -1], 'scale': [0.28, 0.28, 0.28]},

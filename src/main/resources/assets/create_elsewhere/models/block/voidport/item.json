@@ -4,6 +4,25 @@
     "particle": "create:block/industrial_iron_block",
     "all": "create_elsewhere:block/voidport"
   },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        1.15,
+        0
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    }
+  },
   "elements": [
     {
       "from": [

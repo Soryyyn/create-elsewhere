@@ -23,18 +23,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
 /**
  * The banners in the mod's creative tab: the row over each section is left empty for its banner and the items start on the next, with
- * no gap between them. Every item of the mod is there once. Other tabs are left as they are. Screenshots: creative_banner,
+ * no gap between them. Every item of the mod is there once and fits its slot. Other tabs are left as they are. Screenshots: creative_banner,
  * creative_middle, creative_end, creative_still, creative_moving. A banner moves only while the mouse is on it.
  */
 public class CreativeBannerClientGameTest implements FabricClientGameTest {
@@ -72,6 +75,8 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, Stream.of(VoidResistance.POTION, VoidResistance.LONG_POTION).allMatch(potion -> shown.stream()
                 .anyMatch(stack -> stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(potion))),
                 "both Potions of Void Resistance are there");
+            List<String> cut = cutOff(context);
+            check(failures, cut.isEmpty(), "every item of the mod fits its slot: " + cut);
             context.takeScreenshot("creative_banner");
             context.runOnClient(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().scrollTo(0.35F));
             context.waitTicks(2);
@@ -97,6 +102,19 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty())
             throw new AssertionError("Creative banner test failed: " + failures);
         LOGGER.info("Creative banner test passed");
+    }
+
+    /** The items of the mod that reach out of their slot, which cuts them off, and where they end about its middle, in pixels. */
+    private static List<String> cutOff(ClientGameTestContext context) {
+        return context.computeOnClient(mc -> BuiltInRegistries.ITEM.stream()
+            .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateElsewhere.ID)).flatMap(item -> {
+                ItemStackRenderState shown = new ItemStackRenderState();
+                mc.getItemModelResolver().updateForTopItem(shown, new ItemStack(item), ItemDisplayContext.GUI, mc.level, null, 0);
+                AABB box = shown.getModelBoundingBox();
+                boolean fits = Stream.of(-box.minX, box.maxX, -box.minY, box.maxY).allMatch(end -> end <= 0.501);
+                return fits ? Stream.empty() : Stream.of("%s x %.1f to %.1f, y %.1f to %.1f".formatted(BuiltInRegistries.ITEM.getKey(item).getPath(),
+                    box.minX * 16, box.maxX * 16, box.minY * 16, box.maxY * 16));
+            }).toList());
     }
 
     /** The top left corner of the row the first banner is in, in the window. */
