@@ -323,8 +323,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
 - **Vacuum Canister** (`VacuumCanisterItem`, `VacuumCanisterBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
   - A click with it on a tank, a machine or a standing canister empties it into that. An empty one fills from it, and so does any while
-    sneaking. Both follow the rule of every pump: only what pulls harder than what is there goes over, so a canister at 5 VU gives nothing to
-    a tank at 7. It takes no time.
+    sneaking. Both follow the rule of every pump. What counts is how hard its source pulled, not how full the canister is. A canister half full
+    of vacuum from the bottom of the void still tops up a tank at 7 VU, but one filled by Condensers does not. It takes no time.
   - Anywhere else it is set down. A line, a pump or an engine joins its valve, on top. An empty hand picks it up again; it needs no pickaxe.
     The gauge on its front shows how full it is, in the world (`FILL`) and on the item (`CanisterFill`).
   - Empty ones stack to 16. One that holds anything does not stack, so a package takes 9 of them.
@@ -428,7 +428,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
   (`DestabilizerBlockItem`). It needs no shaft: pumps keep it at 10 VU through vacuum lines. Its size is 1, like a lung, and it never fills by itself. At a full 10 VU its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws a lung's 1 VU and turns one ender pearl in the Basin into
-  100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, 16 in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
+  100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, one in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it falls to 9.5 VU (`PressureHolder.needle`), it waits with its hood down, keeping its
   progress, until it is full again (`pulls`), so a slow pump works in long stretches instead of stuttering. Alone at 10 it
   gets half a stroke done, so a pump has to keep it there. It lets go when the Basin is taken away or emptied, and leaves a

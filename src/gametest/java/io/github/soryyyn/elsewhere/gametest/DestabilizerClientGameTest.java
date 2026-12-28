@@ -68,10 +68,10 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
     private static final BlockPos BASE = new BlockPos(60, 160, 60);
     private static final BlockPos TANK = BASE, WORKS = BASE.east(4);
     private static final BlockPos WEAK = BASE.south(4), WAITS = BASE.south(4).east(3), FULL = BASE.south(4).east(6);
-    private static final BlockPos COBBLE = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
+    private static final BlockPos OTHER = BASE.south(8).east(1), MINED = BASE.south(8).east(4), TAKEN = BASE.south(8).east(7);
     private static final BlockPos SLOW = BASE.south(12).east(4), SAVED = BASE.south(12).east(7), FROST = BASE.south(16);
     private static final BlockPos PLACED = BASE.south(20);
-    private static final BlockPos STONES = BASE.south(24).east(4), OLD = BASE.south(32);
+    private static final BlockPos STONES = BASE.south(24).east(4), HALF = BASE.south(24).east(14), OLD = BASE.south(32);
     private static final int STROKE = 100;
 
     private final List<String> failures = new ArrayList<>();
@@ -94,6 +94,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             waits(context, server);
             leavesAlone(context, server);
             stones(context, server);
+            halfFull(context, server);
             old(server);
             taken(context, server);
             saved(context, server);
@@ -230,7 +231,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         // Arrange
         server.runOnServer(s -> {
             place(s.overworld(), FULL, 10, new ItemStack(Items.ENDER_PEARL, 12));
-            place(s.overworld(), COBBLE, 10, new ItemStack(Items.COBBLESTONE, 15));
+            place(s.overworld(), OTHER, 10, new ItemStack(Items.STONE, 16));
         });
 
         // Act
@@ -245,7 +246,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         int made = server.computeOnServer(s -> matter(s, FULL)), left = server.computeOnServer(s -> pearls(s, FULL));
         check(made == 1000 && left == 2, "ten pearls fill the Basin and the other two stay: " + made + " mB, " + left + " pearls");
         check(server.computeOnServer(s -> !at(s, FULL).lowered()), "and the hood stays up over a full Basin");
-        check(server.computeOnServer(s -> !at(s, COBBLE).lowered() && at(s, COBBLE).pressure() == 10), "it does nothing to 15 cobblestone, one short of a stroke");
+        check(server.computeOnServer(s -> !at(s, OTHER).lowered() && at(s, OTHER).pressure() == 10), "it does nothing to stone, which has no recipe");
     }
 
     private void stones(ClientGameTestContext context, TestServerContext server) {
@@ -253,7 +254,7 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
         List<Item> stones = List.of(Items.COBBLESTONE, Items.OBSIDIAN), become = List.of(Items.END_STONE, Items.CRYING_OBSIDIAN);
         server.runOnServer(s -> {
             for (int i = 0; i < stones.size(); i++)
-                line(s.overworld(), STONES.south(4 * i), new ItemStack(stones.get(i), 40), -128);
+                line(s.overworld(), STONES.south(4 * i), new ItemStack(stones.get(i), 5), -128);
         });
 
         // Act
@@ -264,9 +265,29 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
             BlockPos at = STONES.south(4 * i);
             Item stone = stones.get(i), becomes = become.get(i);
             int left = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(stone)), made = server.computeOnServer(s -> basin(s, at).itemCapability.countItem(becomes));
-            check(left == 8 && made == 32, "two strokes turn 32 of 40 " + stone + " into " + becomes + " and leave 8: " + left + ", " + made);
+            check(left == 2 && made == 3, "three strokes turn three of five " + stone + " into " + becomes + ", one each: " + left + ", " + made);
             check(server.computeOnServer(s -> matter(s, at)) == 0, "and no Unstable Matter comes out of it");
         }
+    }
+
+    /** A tank with vacuum from the bottom of the void in it, its gauge at 5. */
+    private void halfFull(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        BlockPos tank = HALF.west(4);
+        float gauge = server.computeOnServer(s -> {
+            line(s.overworld(), HALF, new ItemStack(Items.COBBLESTONE, 64), -128);
+            PressureHolder holder = PressureHolder.at(s.overworld(), tank);
+            holder.drain(holder.capacity() / 2);
+            return holder.vu();
+        });
+
+        // Act
+        context.waitTicks(41 * STROKE + 60);
+
+        // Assert
+        int made = server.computeOnServer(s -> basin(s, HALF).itemCapability.countItem(Items.END_STONE));
+        float left = server.computeOnServer(s -> PressureHolder.at(s.overworld(), tank).pressure());
+        check(gauge == 5 && made == 40 && left < 0.01F, "a pump brings all 40 VU of a tank at " + gauge + " to it at 10, for 40 strokes: " + made + ", " + left + " left");
     }
 
     /** What a world from before the rename has saved: the block, what is in it, its item, and the block in a schematic. */

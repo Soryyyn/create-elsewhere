@@ -310,7 +310,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
             end.setBlockAndUpdate(DESTABILIZER.below(2), block("create:basin").defaultBlockState());
-            ((BasinBlockEntity) end.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+            ((BasinBlockEntity) end.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.COBBLESTONE));
             end.setBlockAndUpdate(DESTABILIZER, PressureMachines.DESTABILIZER.defaultBlockState());
             destabilizer(s).fill(Held.BOTTOM, 10, false);
         });
@@ -326,7 +326,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         finish(context, server);
 
         // Assert
-        check(working, "a Destabilizer 4 blocks away pulls 16 cobblestone apart");
+        check(working, "a Destabilizer 4 blocks away pulls a cobblestone apart");
         check(!before && !stones, "Unstable does not come from stones");
         check(has(server, "unstable"), "it comes when a pearl is done");
     }
