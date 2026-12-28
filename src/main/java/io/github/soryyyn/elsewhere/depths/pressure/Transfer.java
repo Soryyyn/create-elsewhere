@@ -17,9 +17,9 @@ public final class Transfer {
      * Moves up to most, never more than both sides can, and says how much. Holders on one side share alike.
      *
      * @param passing what was on its way already, which goes first, and keeps what could not be passed on
-     * @param time    of the game: each tick another strength goes first, so that none takes all of a pump's speed
+     * @param turn    counts up: at 0 the strength there is most of goes first, then each tick another, so that none takes all of a pump's speed
      */
-    public static float move(@Nullable Passing passing, List<PressureHolder> from, List<PressureHolder> to, float most, long time) {
+    public static float move(@Nullable Passing passing, List<PressureHolder> from, List<PressureHolder> to, float most, long turn) {
         NavigableMap<Integer, Float> there = new TreeMap<>();
         List<PressureHolder> sources = new ArrayList<>(from);
         if (passing != null)
@@ -33,7 +33,7 @@ public final class Transfer {
         int plenty = plenty(there);
         List<PressureHolder> open = to.stream().filter(PressureHolder::takesAny).toList();
         List<Integer> strengths = new ArrayList<>(there.keySet());
-        Collections.rotate(strengths, (int) (time % strengths.size()));
+        Collections.rotate(strengths, -strengths.indexOf(plenty) - (int) (turn % strengths.size()));
         float left = most;
         for (int strength : strengths)
             if (left > 0)

@@ -26,6 +26,8 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     private LineRun back = LineRun.NONE, front = LineRun.NONE;
     private long looked, told;
     private boolean stale = true;
+    /** Ticks it has moved something without a break. A pump after it would else fill what is empty with whatever happens to come first. */
+    private int turn;
     /** What a pump before it put in at its back, a tick's worth at most. */
     private final Passing passing = new Passing(this::rate, this::setChanged);
     /** Vacuum moved since it last told its lines, and in each of the last steps before that: a stroke of a Destabilizer takes 5. */
@@ -61,7 +63,9 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
             back = LineRun.reach(level, worldPosition, facing.getOpposite());
             front = LineRun.reach(level, worldPosition, facing);
         }
-        moved += move(rate());
+        float now = move(rate());
+        turn = now > 0 ? turn + 1 : 0;
+        moved += now;
     }
 
     /** What it pumps from. */
@@ -118,7 +122,7 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
                 to.add(next.passing());
             else if (level.isLoaded(place) && level.getBlockEntity(place) instanceof VacuumRegulatorBlockEntity next)
                 to.add(next.inlet());
-        return Transfer.move(passing, from, to, most, level.getGameTime());
+        return Transfer.move(passing, from, to, most, turn);
     }
 
     @Override
