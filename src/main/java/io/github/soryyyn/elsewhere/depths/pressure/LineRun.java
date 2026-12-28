@@ -75,6 +75,12 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return vessels(level).stream().flatMap(holder -> holder.strengths().stream()).distinct().sorted().toList();
     }
 
+    /** The strongest of them, 0 if there is no vacuum in it. */
+    public int strongest(Level level) {
+        List<Integer> strengths = strengths(level);
+        return strengths.isEmpty() ? 0 : strengths.getLast();
+    }
+
     /** How full what it joins is, from 0 to 1, as if it were one holder. */
     public float full(Level level) {
         float amount = 0, capacity = 0;

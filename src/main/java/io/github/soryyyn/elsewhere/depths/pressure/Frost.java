@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -14,18 +13,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The frost on a vacuum line or pump, from none (0) to iced over (4): the more vacuum it moves, the thicker. It grows
- * and melts one level at a time, a second each.
+ * The frost on a vacuum line and on what sits in one, from none (0) to iced over (4): the stronger the vacuum in it, the thicker, whether
+ * that moves or not. It grows and melts one level at a time.
  */
 public final class Frost {
     public static final int THICKEST = 4;
     public static final IntegerProperty LEVEL = IntegerProperty.create("frost", 0, THICKEST);
-    /** Ticks a level takes to grow or melt. */
+    /** Ticks a level takes to grow. */
     public static final int STEP = 20;
-    /** How much a minute each level needs: a pump alone reaches them at up to 51, at 64, at 128 and at 256 RPM. */
-    private static final float[] NEEDS = {0, 0.1F, 8, 16, 32};
-    /** A level only melts below this part of what it needs, so a flow that wavers leaves the frost alone. */
-    private static final float KEEPS = 0.7F;
+    /** How many times as long it takes to melt, so a line keeps most of it while the canister at its end is swapped. */
+    private static final int MELTS = 3;
     /** A block sheds a flake about every so many looks of the game at it, for each level of frost. */
     private static final int FLAKES = 20;
     /** How far off the block a flake starts. */
@@ -34,20 +31,21 @@ public final class Frost {
     private Frost() {
     }
 
-    /** The level a step later, while so much a minute goes through. */
-    public static int next(int level, float perMinute) {
-        if (level < THICKEST && perMinute >= NEEDS[level + 1])
-            return level + 1;
-        return level > 0 && perMinute < NEEDS[level] * KEEPS ? level - 1 : level;
+    /** The level that vacuum of that strength gets to: 1 and 2 leave it bare, and from there on every two are a level. */
+    public static int of(int strength) {
+        return (strength - 1) / 2;
     }
 
-    /** Lets the frost on a piece of a run grow or melt after what goes through it. */
-    static void grow(BlockState state, ServerLevel level, BlockPos pos) {
-        int frost = state.getValue(LEVEL), next = next(frost, level.getBlockEntity(pos) instanceof LinePiece piece ? piece.flows().perMinute() : 0);
+    /** Every {@link #STEP}: lets the frost there grow or melt towards what vacuum of that strength gets to. */
+    static void settle(Level level, BlockPos pos, int strength) {
+        BlockState state = level.getBlockState(pos);
+        int frost = state.getValue(LEVEL), most = of(strength), next = frost;
+        if (frost < most)
+            next++;
+        else if (frost > most && level.getGameTime() / STEP % MELTS == 0)
+            next--;
         if (next != frost)
             level.setBlock(pos, state.setValue(LEVEL, next), Block.UPDATE_CLIENTS);
-        if (next > 0)
-            level.scheduleTick(pos, state.getBlock(), STEP);
     }
 
     /** Snow that sinks off it, more the thicker the frost. */

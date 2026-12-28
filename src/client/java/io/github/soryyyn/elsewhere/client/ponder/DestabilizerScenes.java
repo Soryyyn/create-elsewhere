@@ -70,7 +70,7 @@ final class DestabilizerScenes {
         scene.world().showSection(util.select().fromTo(3, 1, 3, 3, 3, 4), Direction.DOWN);
         scene.idle(15);
         turn(scene, util, SPEED);
-        PressureScenes.frost(scene, util, true, 100, line, pump);
+        PressureScenes.frost(scene, util, 10, 100, line, pump);
         scene.overlay().showText(110)
             .text("It needs no rotation, but vacuum of strength _10_: pumped in, from the _bottom of the void_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
@@ -81,7 +81,6 @@ final class DestabilizerScenes {
         scene.idle(12);
         fill(scene, destabilizer, 10);
         scene.world().modifyBlockEntityNBT(util.select().position(destabilizer), DestabilizerBlockEntity.class, nbt -> nbt.putBoolean("Pulls", true));
-        PressureScenes.frost(scene, util, false, 0, line, pump);
         scene.idle(10);
         scene.overlay().showText(80)
             .text("Its hood _frosts over_ as it fills. Iced over, it is ready")
@@ -96,7 +95,7 @@ final class DestabilizerScenes {
             .text("Drop pearls into the Basin...")
             .colored(PonderPalette.INPUT).pointAt(basinSide).placeNearTarget().attachKeyFrame();
         scene.idle(65);
-        PressureScenes.frost(scene, util, true, 3 * STROKE, line, pump);
+        PressureScenes.frost(scene, util, 10, 3 * STROKE, line, pump);
         scene.overlay().showText(80)
             .text("...and the hood _slams down_. Each pearl becomes _100 mB_ of Unstable Matter")
             .pointAt(basinSide).placeNearTarget();
@@ -107,7 +106,6 @@ final class DestabilizerScenes {
         stroke(scene, util, destabilizer, basin, 2);
         // the rest at once, unseen under the hood: a Basin with less in it looks empty from here
         stroke(scene, util, destabilizer, basin, PEARLS);
-        PressureScenes.frost(scene, util, false, 0, line, pump);
         turn(scene, util, 0);
 
         scene.overlay().showControls(util.vector().topOf(basin), Pointing.RIGHT, 50).rightClick().withItem(new ItemStack(Items.BUCKET));

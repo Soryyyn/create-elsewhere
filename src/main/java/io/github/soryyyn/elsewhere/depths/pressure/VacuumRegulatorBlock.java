@@ -23,7 +23,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /**
  * Sits in a vacuum line and lets vacuum through no stronger than set on it with Create's value box: from its back to its front. Its
- * wheel is on top, or, where the line runs up and down, on the side the player stood on. While vacuum goes through, it frosts over
+ * wheel is on top, or, where the line runs up and down, on the side the player stood on. It frosts over with the line at its back
  * ({@link Frost}).
  */
 public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements IBE<VacuumRegulatorBlockEntity> {

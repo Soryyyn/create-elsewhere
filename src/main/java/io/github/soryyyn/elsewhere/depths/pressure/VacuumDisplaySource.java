@@ -15,7 +15,7 @@ public abstract class VacuumDisplaySource extends NumericSingleLineDisplaySource
     public static class Strength extends VacuumDisplaySource {
         @Override
         String shows(Level level, LineRun run) {
-            return String.valueOf(run.strengths(level).stream().max(Integer::compare).orElse(0));
+            return String.valueOf(run.strongest(level));
         }
 
         @Override

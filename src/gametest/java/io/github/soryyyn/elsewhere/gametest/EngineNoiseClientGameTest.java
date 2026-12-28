@@ -14,9 +14,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-/** Many Atmospheric Engines side by side thump like one. */
+/** Many Atmospheric Engines side by side thump like one, and one on weak vacuum as loud as one on strong. */
 public class EngineNoiseClientGameTest implements FabricClientGameTest {
-    private static final BlockPos TANK = new BlockPos(0, -58, 0);
+    private static final BlockPos TANK = new BlockPos(0, -58, 0), WEAK = new BlockPos(80, -58, 0);
     private static final int HIGH = 3, TURNS = 5;
     /** At 64 RPM. */
     private static final double TICKS_A_TURN = 18.75;
@@ -45,7 +45,28 @@ public class EngineNoiseClientGameTest implements FabricClientGameTest {
             for (Played thump : thumps)
                 if (thump.at().distanceTo(nearest) > 1.1)
                     throw new AssertionError("A thump came from " + thump.at() + ", the nearest engine is at " + nearest);
+
+            // Arrange
+            server.runOnServer(s -> {
+                ServerLevel level = s.overworld();
+                level.setBlockAndUpdate(WEAK, PressureBlocks.VACUUM_TANK.defaultBlockState());
+                Vacuums.put(level, WEAK, 1, 80);
+                level.setBlockAndUpdate(WEAK.east(), PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+                s.getPlayerList().getPlayers().getFirst().teleportTo(level, WEAK.getX() + 4.5, WEAK.getY(), 0.5, Set.of(), 90, 0, true);
+            });
+            context.waitTicks(60);
+            HeardSounds.CLIENT.clear();
+            // Act
+            context.waitTicks((int) (TURNS * TICKS_A_TURN));
+            // Assert
+            List<Float> strong = volumes(thumps), weak = volumes(HeardSounds.CLIENT.stream().filter(played -> played.sound().toString().equals("create:steam")).toList());
+            if (weak.size() != 1 || !weak.equals(strong))
+                throw new AssertionError("On vacuum of strength 1 it thumps as loud as on 10: " + weak + ", " + strong);
         }
+    }
+
+    private static List<Float> volumes(List<Played> thumps) {
+        return thumps.stream().map(Played::volume).distinct().toList();
     }
 
     private static void build(ServerLevel level) {

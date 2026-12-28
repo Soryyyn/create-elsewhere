@@ -163,12 +163,11 @@ final class VoidportScenes {
     /** It fills up. */
     private static void fill(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos voidport) {
         BlockPos line = voidport.above(), pump = line.south();
-        PressureScenes.frost(scene, util, true, 50, line, pump);
+        PressureScenes.frost(scene, util, 10, 50, line, pump);
         for (int full = 1; full <= 10; full++) {
             scene.idle(5);
             holds(scene, voidport, full);
         }
-        PressureScenes.frost(scene, util, false, 0, line, pump);
     }
 
     private static void holds(CreateSceneBuilder scene, BlockPos voidport, int amount) {

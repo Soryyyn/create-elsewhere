@@ -17,7 +17,8 @@
     "QuietOptionsMixin",
     "QuitAfterTestsMixin",
     "SilentSoundMixin",
-    "SmallFramesMixin"
+    "SmallFramesMixin",
+    "SoundVolumeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

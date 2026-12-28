@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.ObjIntConsumer;
 import java.util.stream.Stream;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -75,8 +76,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
         VALVES = new BlockPos(820, -59, 0);
-    private static final int[] SPEEDS = {32, 64, 128, 256};
-    private static final int EACH_SPEED = 80, FILLS = 100;
+    private static final int[] STRENGTHS = {1, 4, 7, 10};
+    private static final int FILLS = 100;
 
     private static BlockPos station(int number) {
         return new BlockPos(APART * number, -59, 0);
@@ -300,20 +301,24 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** Its pump goes from 32 to 256 RPM while both ice over. */
+    /** Four lines at rest, each with a pump that stands still, behind one another: vacuum of strength 10 in front, then 7, 4 and 1. */
     private static void line(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, ICING, new Vec3(0.9, 1.1, 2.7), new Vec3(1, 0.75, 0.5));
+        look(context, server, ICING, new Vec3(2.6, 5, 5), new Vec3(2.6, 0, -0.5));
         server.runOnServer(s -> {
-            pump(s.overworld(), ICING, ICING.offset(2, 3, 0), 0);
-            lines(s.overworld(), ICING.east(), ICING.east(2), ICING.offset(2, 1, 0), ICING.offset(2, 2, 0));
+            for (int i = 0; i < STRENGTHS.length; i++) {
+                BlockPos tank = ICING.offset(0, 0, 2 * i - 4);
+                put(s.overworld(), tank, PressureBlocks.VACUUM_TANK);
+                holder(s.overworld(), tank).fill(STRENGTHS[i], 80, false);
+                lines(s.overworld(), tank.east(), tank.east(2), tank.east(3));
+                s.overworld().setBlockAndUpdate(tank.east(4), PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
+            }
         });
-        film(context, server, "line", SPEEDS.length * EACH_SPEED + 20, (level, tick) -> {
-            if (tick % EACH_SPEED == 0 && tick / EACH_SPEED < SPEEDS.length)
-                motor(level, ICING).generatedSpeed.setValue(SPEEDS[tick / EACH_SPEED]);
+        film(context, server, "line", 140, (level, tick) -> {
         });
-        int frost = server.computeOnServer(s -> s.overworld().getBlockState(ICING.east()).getValue(Frost.LEVEL));
-        if (frost != Frost.THICKEST)
-            throw new AssertionError("the line iced over by the end of its film: " + frost);
+        List<Integer> frosts = server.computeOnServer(s -> IntStream.range(0, STRENGTHS.length)
+            .mapToObj(i -> s.overworld().getBlockState(ICING.offset(1, 0, 2 * i - 4)).getValue(Frost.LEVEL)).toList());
+        if (!frosts.equals(List.of(0, 1, 3, 4)))
+            throw new AssertionError("the stronger the vacuum, the thicker the frost at the end of the film: " + frosts);
     }
 
     private static void lung(ClientGameTestContext context, TestServerContext server) {

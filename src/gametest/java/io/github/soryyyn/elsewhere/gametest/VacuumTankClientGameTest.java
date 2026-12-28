@@ -9,7 +9,6 @@ import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.TankGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -318,9 +317,8 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         int[] reached = server.computeOnServer(s -> new int[] {LineRun.of(end(s), pump.below()).holders().size(), LineRun.of(end(s), pump.above()).holders().size()});
         check(speed != 0 && reached[0] == 1 && reached[1] == 1, "a turned pump reaches the same tank at both ends: " + speed + " RPM, "
             + reached[0] + " and " + reached[1]);
-        int frost = server.computeOnServer(s -> end(s).getBlockState(pump).getValue(Frost.LEVEL));
         float pressure = server.computeOnServer(s -> tank(s, LOOP).amount());
-        check(frost == 0 && pressure == 120, "and moves nothing from the tank into itself: " + pressure + ", frost " + frost);
+        check(pressure == 120, "and moves nothing from the tank into itself: " + pressure);
     }
 
     /** A rope pulley over a full 1x1x2 tank lowers it and pulls it up again. It touches only the top block. */

@@ -4,6 +4,7 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
@@ -15,12 +16,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** A vacuum line. Goggles on it show what the run it is part of holds; the pumps on that run tell it what they move. */
+/** A vacuum line. Goggles on it show what the run it is part of holds, and its frost how strong that is. */
 public class VacuumLineBlockEntity extends SmartBlockEntity implements LinePiece {
     private final Flows flows = new Flows(this);
     /** How close it is to caving in, from 0 to 1, while it is the furthest from what holds its {@link Stretch}. */
     private float strain;
-    private long looked, followed, strained;
+    private long looked, followed, strained, frosted;
     private ItemStack tied = ItemStack.EMPTY;
     private @Nullable BlockPos knot;
 
@@ -32,8 +33,33 @@ public class VacuumLineBlockEntity extends SmartBlockEntity implements LinePiece
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
     }
 
-    /** Each tick, in the End or with a cable round it. */
-    void hang(ServerLevel in) {
+    void tick(ServerLevel in) {
+        if (in.getGameTime() - frosted >= Frost.STEP)
+            frost(in);
+        hang(in);
+    }
+
+    /** Lets the frost grow or melt on every piece of its run that is due. From then on they are due together, so one look does for the whole line. */
+    private void frost(ServerLevel in) {
+        LineRun run = LineRun.of(in, worldPosition);
+        int strength = run.strongest(in);
+        long now = in.getGameTime(), others = 0;
+        List<VacuumLineBlockEntity> due = new ArrayList<>();
+        for (BlockPos pipe : run.pipes())
+            if (in.getBlockEntity(pipe) instanceof VacuumLineBlockEntity line) {
+                if (now - line.frosted >= Frost.STEP)
+                    due.add(line);
+                else
+                    others = Math.max(others, line.frosted);
+            }
+        for (VacuumLineBlockEntity line : due) {
+            line.frosted = others == 0 ? now : others;
+            Frost.settle(in, line.worldPosition, strength);
+        }
+    }
+
+    /** In the void it needs a cable, and where it has one that has to be followed. */
+    private void hang(ServerLevel in) {
         long now = in.getGameTime();
         if (!tied.isEmpty()) {
             if (now - followed >= LineCable.LOOKS) {

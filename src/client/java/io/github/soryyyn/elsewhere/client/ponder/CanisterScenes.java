@@ -166,12 +166,11 @@ final class CanisterScenes {
     private static void fill(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pump, BlockPos... cold) {
         stands(scene, pump, 0, true);
         scene.idle(CanisterPumpBlockEntity.FALLS);
-        PressureScenes.frost(scene, util, true, FULL * 3, cold);
+        PressureScenes.frost(scene, util, 10, FULL * 3, cold);
         for (int holds = 1; holds <= FULL; holds++) {
             scene.idle(3);
             stands(scene, pump, holds, true);
         }
-        PressureScenes.frost(scene, util, false, 0, cold);
         scene.idle(5);
         stands(scene, pump, FULL, false);
     }

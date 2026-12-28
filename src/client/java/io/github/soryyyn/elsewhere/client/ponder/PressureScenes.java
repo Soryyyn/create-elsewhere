@@ -170,7 +170,7 @@ final class PressureScenes {
         BlockPos tank = util.grid().at(2, 1, 3), pump = util.grid().at(4, 1, 3), engine = util.grid().at(1, 1, 3);
         List<BlockPos> lungs = List.of(util.grid().at(5, 1, 2), util.grid().at(6, 1, 3), util.grid().at(5, 2, 2),
             util.grid().at(6, 2, 3));
-        BlockPos[] cold = {util.grid().at(5, 1, 3), util.grid().at(5, 2, 3), util.grid().at(3, 1, 3), pump};
+        BlockPos[] cold = {util.grid().at(5, 1, 3), util.grid().at(5, 2, 3), util.grid().at(3, 1, 3), pump}, emptied = {cold[0], cold[1]};
 
         scene.world().showSection(util.select().position(tank), Direction.DOWN);
         scene.idle(20);
@@ -191,7 +191,7 @@ final class PressureScenes {
         scene.world().showSection(util.select().fromTo(4, 1, 4, 4, 1, 6), Direction.DOWN);
         scene.idle(15);
         turnPump(scene, util, pump, 3, SPEED);
-        frost(scene, util, true, 130, cold);
+        frost(scene, util, 10, 130, cold);
         scene.overlay().showText(110)
             .text("Pump lungs into it. It holds as much as _8 lungs_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
@@ -204,7 +204,7 @@ final class PressureScenes {
                 needle(scene, tank, dial(held, 1));
             }
         scene.idle(10);
-        frost(scene, util, false, 0, cold);
+        frost(scene, util, 0, 0, emptied);
 
         scene.overlay().showText(100)
             .text("Four fill it _halfway_, and its vacuum is _as strong_ as it was in the lungs")
@@ -516,11 +516,11 @@ final class PressureScenes {
         told.store(key, ItemStack.OPTIONAL_CODEC, scene.world().getHolderLookupProvider().createSerializationContext(NbtOps.INSTANCE), stack);
     }
 
-    /** Frosts the pipes and pump, or thaws them, and lets snow drift off them for so many ticks. */
-    static void frost(CreateSceneBuilder scene, SceneBuildingUtil util, boolean frosted, int ticks, BlockPos... cold) {
+    /** Frosts the pipes and pump as vacuum of that strength does, 0 thaws them, and lets snow drift off them for so many ticks. */
+    static void frost(CreateSceneBuilder scene, SceneBuildingUtil util, int strength, int ticks, BlockPos... cold) {
         for (BlockPos at : cold) {
-            scene.world().modifyBlock(at, state -> state.setValue(Frost.LEVEL, frosted ? 2 : 0), false);
-            if (frosted)
+            scene.world().modifyBlock(at, state -> state.setValue(Frost.LEVEL, Frost.of(strength)), false);
+            if (ticks > 0)
                 scene.effects().emitParticles(util.vector().centerOf(at), snow(0.3), 0.05f, ticks);
         }
     }

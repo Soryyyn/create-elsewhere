@@ -14,7 +14,7 @@ public class VacuumGaugeBlockEntity extends SmartBlockEntity implements LinePiec
     /** Ticks between two looks. */
     public static final int LOOKS = 10;
     private final Flows flows = new Flows(this);
-    private int strength;
+    private int strength, looks;
 
     public VacuumGaugeBlockEntity(BlockPos pos, BlockState state) {
         super(PressureBlocks.VACUUM_GAUGE_ENTITY, pos, state);
@@ -30,7 +30,9 @@ public class VacuumGaugeBlockEntity extends SmartBlockEntity implements LinePiec
         super.lazyTick();
         if (level == null || level.isClientSide())
             return;
-        int strongest = LineRun.of(level, worldPosition).strengths(level).stream().mapToInt(Integer::intValue).max().orElse(0);
+        int strongest = LineRun.of(level, worldPosition).strongest(level);
+        if (++looks % (Frost.STEP / LOOKS) == 0)
+            Frost.settle(level, worldPosition, strongest);
         if (strongest == strength)
             return;
         strength = strongest;

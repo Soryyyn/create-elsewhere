@@ -31,7 +31,7 @@ final class RegulatorScenes {
         scene.showBasePlate();
         scene.idle(10);
         BlockPos regulator = util.grid().at(3, 1, 3), tank = util.grid().at(6, 1, 3), intake = util.grid().at(0, 1, 3);
-        BlockPos[] cold = {regulator.west(), regulator.west(2), regulator.east(), regulator.east(2)};
+        BlockPos[] ahead = {regulator.west(), regulator.west(2)}, behind = {regulator.east(), regulator.east(2)};
         Selection regulatorAt = util.select().position(regulator), front = util.select().fromTo(regulator.west(), regulator.west(2)),
             back = util.select().fromTo(regulator.east(), regulator.east(2));
         Vec3 wheel = util.vector().topOf(regulator), tankTop = util.vector().topOf(tank);
@@ -54,14 +54,13 @@ final class RegulatorScenes {
         scene.idle(5);
         scene.world().showSection(util.select().position(intake), Direction.DOWN);
         scene.idle(15);
-        PressureScenes.frost(scene, util, true, 60, cold);
+        PressureScenes.frost(scene, util, 10, 110, ahead);
+        PressureScenes.frost(scene, util, 10, 110, behind);
         scene.overlay().showText(100)
             .text("At first it changes _nothing_: strength 10 goes in, strength _10_ comes out")
             .pointAt(wheel).attachKeyFrame();
         comesOut(scene, regulator, intake, 10, false);
-        scene.idle(60);
-        PressureScenes.frost(scene, util, false, 0, cold);
-        scene.idle(50);
+        scene.idle(110);
 
         scene.overlay().showFilterSlotInput(wheel, Direction.UP, 90);
         scene.overlay().showControls(wheel, Pointing.DOWN, 60).rightClick();
@@ -72,6 +71,7 @@ final class RegulatorScenes {
         scene.idle(45);
         scene.world().modifyBlockEntity(regulator, VacuumRegulatorBlockEntity.class, be -> be.set(SET));
         comesOut(scene, regulator, intake, SET, true);
+        PressureScenes.frost(scene, util, SET, 0, ahead);
         scene.idle(20);
         comesOut(scene, regulator, intake, SET, false);
         scene.idle(38);

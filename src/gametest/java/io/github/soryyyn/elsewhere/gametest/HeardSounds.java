@@ -12,7 +12,7 @@ public final class HeardSounds {
     public record Heard(SoundEvent sound, float pitch) {
     }
 
-    public record Played(Identifier sound, Vec3 at) {
+    public record Played(Identifier sound, Vec3 at, float volume) {
     }
 
     /** What the server had played at a place. */

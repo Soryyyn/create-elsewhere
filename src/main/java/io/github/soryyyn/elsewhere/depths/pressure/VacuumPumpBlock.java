@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Moves negative pressure from its back to its front through vacuum lines, turned like a cogwheel. A wrench turns it
- * round. While it moves pressure its body frosts over ({@link Frost}), its cog not.
+ * round. Its body frosts over with the lines at it ({@link Frost}), its cog not.
  */
 public class VacuumPumpBlock extends DirectionalKineticBlock implements ICogWheel, IBE<VacuumPumpBlockEntity> {
     /** As wide as its flanges, which are slimmer than Create's pump's. */
