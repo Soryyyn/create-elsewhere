@@ -18,6 +18,7 @@
     "create_elsewhere:vacuum_canister",
     "create_elsewhere:canister_pump",
     "create_elsewhere:canister_rack",
+    "create_elsewhere:vacuum_gauge",
     "create_elsewhere:driftstone",
     "create_elsewhere:driftstone_bricks",
     "create_elsewhere:dark_driftstone",

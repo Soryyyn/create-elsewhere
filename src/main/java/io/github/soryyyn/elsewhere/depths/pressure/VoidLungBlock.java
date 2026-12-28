@@ -49,7 +49,7 @@ public class VoidLungBlock extends WrenchableDirectionalBlock implements IBE<Voi
 
     /** Whether what is on that side of a lung would take its output there. */
     private static boolean joins(BlockState beside, Direction side) {
-        return beside.getBlock() instanceof VacuumLineBlock
+        return beside.getBlock() instanceof VacuumLineBlock || beside.getBlock() instanceof VacuumGaugeBlock && VacuumGaugeBlock.line(beside) == side.getAxis()
             || beside.getBlock() instanceof VacuumPumpBlock && beside.getValue(VacuumPumpBlock.FACING).getAxis() == side.getAxis()
             || beside.getBlock() instanceof AtmosphericEngineBlock && beside.getValue(AtmosphericEngineBlock.FACING) == side;
     }

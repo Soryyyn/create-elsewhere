@@ -17,6 +17,8 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -79,6 +81,7 @@ public final class PressureBlocks {
     public static final CanisterRackBlock CANISTER_RACK = block("canister_rack", CanisterRackBlock::new, metal().noOcclusion());
     public static final VacuumRegulatorBlock VACUUM_REGULATOR = block("vacuum_regulator", VacuumRegulatorBlock::new,
         metal().noOcclusion());
+    public static final VacuumGaugeBlock VACUUM_GAUGE = block("vacuum_gauge", VacuumGaugeBlock::new, metal().noOcclusion());
 
     public static final BlockEntityType<VoidLungBlockEntity> VOID_LUNG_ENTITY =
         entity("void_lung", VoidLungBlockEntity::new, VOID_LUNG);
@@ -104,6 +107,8 @@ public final class PressureBlocks {
         entity("canister_rack", CanisterRackBlockEntity::new, CANISTER_RACK);
     public static final BlockEntityType<VacuumRegulatorBlockEntity> VACUUM_REGULATOR_ENTITY =
         entity("vacuum_regulator", VacuumRegulatorBlockEntity::new, VACUUM_REGULATOR);
+    public static final BlockEntityType<VacuumGaugeBlockEntity> VACUUM_GAUGE_ENTITY =
+        entity("vacuum_gauge", VacuumGaugeBlockEntity::new, VACUUM_GAUGE);
 
     private PressureBlocks() {
     }

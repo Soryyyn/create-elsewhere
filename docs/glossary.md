@@ -25,7 +25,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Hadalite         | The crystal of the Event Horizon, mint. It grows on rocks and through the ruins.                                                                                                       |
 | Hull Casing      | The casing of the pressure machines: an Iron Sheet used on deepslate, End Stone or Driftstone. The great chains under the islands are made of it too.                                  |
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
-| Leather Pressure Indicator | Leather that the vacuum sucks in, and a needle that shows how far. Part of the Void Lung, the Vacuum Tank, the Vacuum Regulator, the Vacuum Canister and the Canister Pump.            |
+| Leather Pressure Indicator | Leather that the vacuum sucks in, and a needle that shows how far. Part of the Void Lung, the Vacuum Tank, the Vacuum Regulator, the Vacuum Gauge, the Vacuum Canister and the Canister Pump. |
 | Liquid Rubber    | A slow, black fluid that a Mixer makes from dried kelp and Honey. A Press makes Airtight Seals from it.                                                                                |
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
@@ -43,6 +43,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Canister Pump    | Fills Vacuum Canisters when a Vacuum Pump pumps into its line. Mechanical Arms bring and take them.                                                                                    |
 | Canister Rack    | Holds one Vacuum Canister for lines to draw from. Racks that touch work as one, and each canister keeps its own vacuum.                                                                |
 | Vacuum Tank      | A tank for vacuum. Tanks side by side join into one, up to 3 by 3 wide, unless they hold vacuum of different strengths; each block holds as much as 8 lungs. The creative one has strength 10 and never runs out.|
+| Vacuum Gauge     | Sits in a vacuum line and shows how strong the vacuum in it is, from 0 to 10. A comparator reads it too.                                                                               |
 | Vacuum Regulator | A valve in a vacuum line that makes vacuum weaker, never stronger. The player sets the strength that goes out at its front. What needs weak vacuum gets it through one.                |
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it. Bubbles that touch are one.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. The void fills it with vacuum of the strength of its depth. One plate is its output, the other has its gauge.                                    |

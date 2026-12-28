@@ -3,9 +3,11 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
@@ -37,6 +39,15 @@ public final class Frost {
         if (level < THICKEST && perMinute >= NEEDS[level + 1])
             return level + 1;
         return level > 0 && perMinute < NEEDS[level] * KEEPS ? level - 1 : level;
+    }
+
+    /** Lets the frost on a piece of a run grow or melt after what goes through it. */
+    static void grow(BlockState state, ServerLevel level, BlockPos pos) {
+        int frost = state.getValue(LEVEL), next = next(frost, level.getBlockEntity(pos) instanceof LinePiece piece ? piece.flows().perMinute() : 0);
+        if (next != frost)
+            level.setBlock(pos, state.setValue(LEVEL, next), Block.UPDATE_CLIENTS);
+        if (next > 0)
+            level.scheduleTick(pos, state.getBlock(), STEP);
     }
 
     /** Snow that sinks off it, more the thicker the frost. */

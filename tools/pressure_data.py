@@ -8,7 +8,7 @@ ID = 'create_elsewhere'
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources')
 NAMES = {
     'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
-    'vacuum_regulator': 'Vacuum Regulator',
+    'vacuum_regulator': 'Vacuum Regulator', 'vacuum_gauge': 'Vacuum Gauge',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'destabilizer': 'Destabilizer', 'foot_valve': 'Foot Valve',
     'intake': 'Intake', 'voidport': 'Voidport'}
@@ -23,6 +23,7 @@ TEXTS = {
     'atmospheric_engine': 'Turns _vacuum_ into _rotation_.',
     'vacuum_line': 'Carries _vacuum_ between machines. Long ones need _cables_.',
     'vacuum_regulator': 'Makes strong vacuum _weaker_ for your machines.',
+    'vacuum_gauge': 'Shows how strong a line\'s _vacuum_ is.',
     'vacuum_pump': 'Uses _rotation_ to pump _vacuum_ from its _back_ to its _front_.',
     'vacuum_tank': 'Stores _vacuum_. Side by side they make _one big tank_.',
     'vacuum_canister': 'Carries _vacuum_ to your tanks and machines.',
@@ -135,6 +136,7 @@ def recipes():
     shaped('canister_pump', [' V ', 'SIS', ' H '], {'V': line, 'S': sheet, 'I': indicator, 'H': casing})
     shaped('canister_rack', ['SSS', 'O O', 'SSS'], {'O': valve, 'S': sheet}, 2)
     shaped('vacuum_regulator', [' W ', 'SVS', ' I '], {'W': 'create:hand_crank', 'S': sheet, 'V': line, 'I': indicator})
+    shaped('vacuum_gauge', ['I', 'H'], {'I': indicator, 'H': casing})
     shaped('condenser', [' P ', 'EBE', ' H '], {'E': seal, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
     shaped('destabilizer', [' V ', 'ECE', ' H '], {'V': line, 'E': seal, 'C': f'{ID}:hadalite_shard', 'H': casing})

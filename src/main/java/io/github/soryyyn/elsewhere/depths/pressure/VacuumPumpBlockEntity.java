@@ -4,6 +4,7 @@ import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -35,6 +36,8 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
     private final float[] steps = new float[5];
     /** What that comes to a minute, evened out, and what its frost goes by: quick to grow, slow to melt. */
     private float evened, perMinute;
+    /** The strongest it moved since it last told its lines, and how strong it told them. */
+    private int strongest, strength;
 
     public VacuumPumpBlockEntity(BlockPos pos, BlockState state) {
         super(PressureBlocks.VACUUM_PUMP_ENTITY, pos, state);
@@ -96,21 +99,24 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
         float all = 0;
         for (float step : steps)
             all += step;
+        if (strongest > 0 || all == 0)
+            strength = strongest;
+        strongest = 0;
         perMinute = Math.max(evened, all / steps.length);
         int frost = getBlockState().getValue(Frost.LEVEL), next = Frost.next(frost, perMinute);
         if (perMinute > 0 || frost > 0) {
-            tell(level, back, worldPosition, perMinute, false);
-            tell(level, front, worldPosition, perMinute, true);
+            tell(level, back, worldPosition, strength, perMinute, false);
+            tell(level, front, worldPosition, strength, perMinute, true);
         }
         if (next != frost)
             level.setBlock(worldPosition, getBlockState().setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);
     }
 
-    /** Tells the lines of a run what the pump or regulator there moves. */
-    static void tell(Level level, LineRun run, BlockPos pump, float perMinute, boolean into) {
+    /** Tells the pieces of a run what the pump or regulator there moves. */
+    static void tell(Level level, LineRun run, BlockPos pump, int strength, float perMinute, boolean into) {
         for (BlockPos pipe : run.pipes())
-            if (level.getBlockEntity(pipe) instanceof VacuumLineBlockEntity line)
-                line.flow(pump, perMinute, into);
+            if (level.getBlockEntity(pipe) instanceof LinePiece piece)
+                piece.flows().hear(pump, strength, perMinute, into);
     }
 
     /** Moves up to most from its back to its front, and says how much. */
@@ -122,7 +128,11 @@ public class VacuumPumpBlockEntity extends KineticBlockEntity {
                 to.add(next.passing());
             else if (level.isLoaded(place) && level.getBlockEntity(place) instanceof VacuumRegulatorBlockEntity next)
                 to.add(next.inlet());
-        return Transfer.move(passing, from, to, most, turn);
+        int there = Stream.concat(from.stream(), Stream.of(passing)).flatMap(holder -> holder.strengths().stream()).max(Integer::compare).orElse(0);
+        float moved = Transfer.move(passing, from, to, most, turn);
+        if (moved > 0)
+            strongest = Math.max(strongest, there);
+        return moved;
     }
 
     @Override

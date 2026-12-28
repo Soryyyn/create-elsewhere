@@ -378,5 +378,7 @@
   "create_elsewhere.goggles.vacuum.strong": "Vacuum too strong",
   "create_elsewhere.display_source.vacuum_left": "Vacuum left",
   "create_elsewhere.gui.vacuum_regulator.vacuum": "Strength",
-  "create_elsewhere.goggles.canister_pump.other": "Canister holds another strength"
+  "create_elsewhere.goggles.canister_pump.other": "Canister holds another strength",
+  "block.create_elsewhere.vacuum_gauge": "Vacuum Gauge",
+  "block.create_elsewhere.vacuum_gauge.tooltip.summary": "Shows how strong a line's _vacuum_ is."
 }
