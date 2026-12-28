@@ -42,7 +42,7 @@ LANG = {
     'goggles.vacuum.none': 'No vacuum',
     'goggles.vacuum.needs': 'Needs vacuum %s',
     'goggles.vacuum.weak': 'Vacuum too weak',
-    'goggles.vacuum.strong': 'Vacuum too strong: needs a Regulator',
+    'goggles.vacuum.strong': 'Vacuum too strong',
     'display_source.vacuum': 'Vacuum strength',
     'display_source.vacuum_left': 'Vacuum left',
     'display_source.depth': 'Depth (y level)',

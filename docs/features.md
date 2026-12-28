@@ -237,7 +237,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     On a pipe they show its run, all holders it joins without a pump between (`LineRun`). Where those have more than one strength they list
     them, without a percentage. A pipe or a pump that reaches several blocks of one tank counts it once (`PressureHolder.vessel`).
   - Machines that need one strength (Destabilizer, Voidport, Crystallization Chamber) take only that. Goggles then say what they need,
-    "Vacuum too weak", or "Vacuum too strong: needs a Regulator". Engines and Intakes take any.
+    "Vacuum too weak" or "Vacuum too strong". Engines and Intakes take any.
   - Worlds from 0.26.0 and before saved how hard a holder pulled, and how much of what strength was in it. It gets the strength of the largest part,
     and stays as full as it was, measured against what that strength could fill it to before (`Held.convert`), at most
     full. The same goes for items.

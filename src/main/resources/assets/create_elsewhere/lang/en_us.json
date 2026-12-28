@@ -375,7 +375,7 @@
   "create_elsewhere.goggles.vacuum.none": "No vacuum",
   "create_elsewhere.goggles.vacuum.needs": "Needs vacuum %s",
   "create_elsewhere.goggles.vacuum.weak": "Vacuum too weak",
-  "create_elsewhere.goggles.vacuum.strong": "Vacuum too strong: needs a Regulator",
+  "create_elsewhere.goggles.vacuum.strong": "Vacuum too strong",
   "create_elsewhere.display_source.vacuum_left": "Vacuum left",
   "create_elsewhere.gui.vacuum_regulator.vacuum": "Strength",
   "create_elsewhere.goggles.canister_pump.other": "Canister holds another strength"
