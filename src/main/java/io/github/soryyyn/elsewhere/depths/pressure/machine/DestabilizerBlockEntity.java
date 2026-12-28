@@ -6,8 +6,8 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinInput;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.recipe.RecipeFinder;
+import io.github.soryyyn.elsewhere.depths.pressure.Brought;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -32,21 +32,25 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Pulls what lies in the Basin two blocks below it apart, only at 10 VU. Each stroke its hood slams down on the Basin,
- * pulls, which draws a lung's 1 VU, and lets go. Once its gauge shows less than -10 it waits, hood down, until it is back
- * at a full 10. It never fills by itself; pumps keep it at 10. Mined, its item keeps its pressure.
+ * Pulls what lies in the Basin two blocks below it apart, only with vacuum as strong as at the bottom of the void. Each stroke its hood
+ * slams down on the Basin, pulls, and lets go. Once it is empty it waits, hood down, until there is enough for a stroke again. It never
+ * fills by itself, pumps do that. Mined, its item keeps what it holds.
  */
 public class DestabilizerBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
-    /** Pressure a stroke draws: what a lung at 1 VU holds. */
+    /** Vacuum a stroke uses: a tenth of what a lung holds. */
     public static final float DRAWS = 1;
     /** Ticks the hood takes down to the Basin and back up. A stroke pulls for the rest of its recipe's time. */
     public static final int FALLS = 6, RISES = 20;
     /** Ticks between looks into the Basin. */
     private static final int LOOKS = 10;
+    /** What adding tick by tick may leave out. */
+    private static final float SLACK = 1E-3F;
     private static final String PRESSURE = "Pressure";
     private static final Object RECIPES = new Object();
     private final Held held = new Held();
+    private final Brought brought = new Brought();
+    private int wrong;
     private int progress, pulling, moving;
     private boolean pulls, lowered;
     private @Nullable DestabilizingRecipe recipe;
@@ -69,8 +73,8 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
     }
 
     /**
-     * Whether it pulls hard enough: from a full 10 VU until its gauge falls below 10, then not before it is full again. A
-     * pump slower than a stroke draws would otherwise hold it on the edge, stopping and starting every tick.
+     * Whether it has vacuum to work with: from enough for a stroke until it is empty. A pump slower than a stroke draws would otherwise
+     * hold it on the edge, stopping and starting every tick.
      */
     public boolean pulls() {
         return pulls;
@@ -106,7 +110,10 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
         else if (!lowered && moving == 0 && pulls && (arrives || level.getGameTime() % LOOKS == 0))
             lower();
         boolean pulled = pulls;
-        pulls = pulls ? PressureHolder.needle(vu()) == (int) Pressure.DEEPEST : reaches(Pressure.DEEPEST);
+        if (!held.accepts(needs()))
+            held.clear();
+        wrong = brought.wrongFor(needs(), level.getGameTime());
+        pulls = pulls ? !held.isEmpty() : held.amount() >= DRAWS - SLACK;
         setChanged();
         if (pulls != pulled || level.getGameTime() % 10 == 0)
             sendData();
@@ -133,7 +140,7 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
             return;
         }
         float draw = DRAWS / pulling;
-        if (!pulls || pressure() < draw)
+        if (!pulls || held.amount() < draw)
             return;
         held.take(draw);
         progress++;
@@ -184,6 +191,22 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
         return SIZE;
     }
 
+    @Override
+    public int needs() {
+        return Held.BOTTOM;
+    }
+
+    @Override
+    public void brought(int strength) {
+        if (level != null)
+            brought.bring(strength, level.getGameTime());
+    }
+
+    /** The strength of vacuum that comes and that it can't use, 0 if none does. */
+    public int wrong() {
+        return wrong;
+    }
+
     /** Its hood hangs a block below it. */
     @Override
     protected AABB createRenderBoundingBox() {
@@ -195,6 +218,8 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
         super.write(view, clientPacket);
         held.write(view, PRESSURE);
         view.putBoolean("Pulls", pulls);
+        if (clientPacket)
+            view.putInt("Wrong", wrong);
         view.putBoolean("Lowered", lowered);
         view.putInt("Moving", moving);
         view.putInt("Progress", progress);
@@ -204,7 +229,8 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, PRESSURE, Held.BOTTOM);
+        held.read(view, PRESSURE, Held.BOTTOM, capacity());
+        wrong = view.getIntOr("Wrong", 0);
         pulls = view.getBooleanOr("Pulls", false);
         lowered = view.getBooleanOr("Lowered", false);
         moving = view.getIntOr("Moving", 0);
@@ -215,13 +241,13 @@ public class DestabilizerBlockEntity extends SmartBlockEntity implements Pressur
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM, capacity());
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        held.write(components);
     }
 
     @Override

@@ -259,7 +259,7 @@ def dust(name, crystal, least, most, silk=False):
 
 def crushed(name, crystal, shards):
     """Crushing Wheels give a dust a shard and half the time a second, as Create's do for amethyst. A Crystallization Chamber grows a shard
-    from a dust, so with both a crystal is farmed for its VU."""
+    from a dust, so with both a crystal is farmed for vacuum of its strength."""
     dusts = {'id': '%s:%s_dust' % (ID, crystal)}
     if shards > 1:
         dusts['count'] = shards

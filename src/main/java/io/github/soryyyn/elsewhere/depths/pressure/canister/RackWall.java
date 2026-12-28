@@ -7,19 +7,24 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Canister Racks that touch, whatever shape they make: one tank, as big as the canisters in them. Nothing fills it. What is drawn from it comes out of
- * one canister after another, so the empty ones can go while the others still give.
+ * Canister Racks that touch, whatever shape they make: one holder, as big as the canisters in them. Nothing fills it. What is drawn from it comes out of
+ * one canister after another, so the empty ones can go while the others still give. Canisters of different strength stay apart: each
+ * gives only to what takes its strength.
  */
 final class RackWall implements PressureHolder {
     /** The lowest first. */
     private final List<CanisterRackBlockEntity> racks;
+    /** What an engine there runs on: the strength of the emptiest canister, and all there is of that. */
     private final Held held = new Held();
+    private final NavigableMap<Integer, Double> amounts = new TreeMap<>();
     private int canisters, left;
     private boolean counted;
 
@@ -64,15 +69,25 @@ final class RackWall implements PressureHolder {
             return;
         counted = true;
         held.clear();
+        amounts.clear();
         canisters = left = 0;
         for (CanisterRackBlockEntity rack : racks) {
             if (rack.canister().isEmpty())
                 continue;
             canisters++;
-            if (rack.holds().total() > 0)
-                left++;
-            held.addAll(rack.holds());
+            if (rack.holds().isEmpty())
+                continue;
+            left++;
+            amounts.merge(rack.holds().strength(), rack.holds().amount(), Double::sum);
         }
+        if (emptiest(0) instanceof CanisterRackBlockEntity rack)
+            held.add(rack.holds().strength(), amounts.get(rack.holds().strength()));
+    }
+
+    /** The rack with the emptiest canister that still holds vacuum of that strength, or of any for 0. */
+    private @Nullable CanisterRackBlockEntity emptiest(int strength) {
+        return racks.stream().filter(rack -> !rack.holds().isEmpty() && (strength == 0 || rack.holds().strength() == strength))
+            .min(Comparator.comparingDouble(rack -> rack.holds().amount())).orElse(null);
     }
 
     int canisters() {
@@ -93,6 +108,18 @@ final class RackWall implements PressureHolder {
     }
 
     @Override
+    public List<Integer> strengths() {
+        count();
+        return List.copyOf(amounts.keySet());
+    }
+
+    @Override
+    public float amount() {
+        count();
+        return (float) amounts.values().stream().mapToDouble(Double::doubleValue).sum();
+    }
+
+    @Override
     public float size() {
         return canisters() * VacuumCanisterItem.SIZE;
     }
@@ -107,24 +134,16 @@ final class RackWall implements PressureHolder {
     public void setChanged() {
     }
 
-    /** Out of the emptiest canister with any of that, then the next. */
+    /** Out of the emptiest canister of that strength, then the next. */
     @Override
     public float drain(int strength, float most, boolean simulate) {
-        float given = Math.min(most, (float) held().of(strength));
+        count();
+        float given = Math.min(most, amounts.getOrDefault(strength, 0D).floatValue());
         if (simulate)
             return given;
         float due = given;
-        while (due > 0 && racks.stream().filter(rack -> rack.holds().of(strength) > 0)
-            .min(Comparator.comparingDouble(rack -> rack.holds().total())).orElse(null) instanceof CanisterRackBlockEntity rack)
+        while (due > 0 && emptiest(strength) instanceof CanisterRackBlockEntity rack)
             due -= rack.give(strength, due);
         return given - due;
-    }
-
-    @Override
-    public float drain(float most) {
-        float given = 0;
-        for (int strength : held().strengths())
-            given += drain(strength, most - given, false);
-        return given;
     }
 }

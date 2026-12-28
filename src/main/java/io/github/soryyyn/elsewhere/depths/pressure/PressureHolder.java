@@ -1,92 +1,110 @@
 package io.github.soryyyn.elsewhere.depths.pressure;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-
-import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What holds negative pressure: a Void Lung, a Vacuum Tank, a Vacuum Canister or a rack of them, the condenser, the
- * Crystallization Chamber, a Destabilizer. Players see it in VU, how hard it pulls: 0 is the air around it, -10 the bottom of the void. What it holds
- * is its VU times its size, so a lung (size 1) at 10 VU holds 10 and a tank (size 8) at 10 holds 80. Pumps move
- * it from holder to holder through vacuum lines, and never make it stronger than its source; engines and crystallization
- * chambers use it up.
+ * What holds vacuum: a Void Lung, a Vacuum Tank, a Vacuum Canister or a rack of them, the condenser, the Crystallization Chamber, a
+ * Destabilizer. Like a battery it has a strength, 1 to 10, which stays as long as anything is in it, and an amount, which goes down as
+ * it is used. Pumps move it from holder to holder through vacuum lines, and vacuum of another strength goes in only once a holder is
+ * empty; engines and machines use it up.
  */
 public interface PressureHolder {
-    /** What it holds, and how strong the sources of it were. */
-    Held held();
+    /** How much a holder of size 1, a Void Lung, holds. */
+    int PER_SIZE = 10;
+    /** Steps of a dial, as many as it has marks. */
+    int DIAL = 10;
 
-    /** How much it holds now: its VU times its size. */
-    default float pressure() {
-        return (float) vessel().held().total();
-    }
+    /** What it holds. */
+    Held held();
 
     /** How big it is: a Void Lung is 1. */
     float size();
 
-    /** The most it can hold: its size at the bottom of the void. */
-    default float capacity() {
-        return size() * Pressure.DEEPEST;
-    }
-
     void setChanged();
 
-    /**
-     * Puts up to so much of that strength in, while it pulls less hard than that, and says how much it took. Nothing changes when
-     * simulating.
-     */
+    /** From 1 to 10, 0 when it is empty. */
+    default int strength() {
+        return vessel().held().strength();
+    }
+
+    /** How much it holds now. */
+    default float amount() {
+        return (float) vessel().held().amount();
+    }
+
+    /** The most it can hold, the same at any strength. */
+    default float capacity() {
+        return size() * PER_SIZE;
+    }
+
+    /** How full it is, from 0 to 1. */
+    default float full() {
+        float capacity = vessel().capacity();
+        return capacity > 0 ? Mth.clamp(amount() / capacity, 0, 1) : 0;
+    }
+
+    /** The strengths of what it holds: only racks and regulators can have more than one. */
+    default List<Integer> strengths() {
+        int strength = strength();
+        return strength == 0 ? List.of() : List.of(strength);
+    }
+
+    /** The only strength it takes, 0 for any. */
+    default int needs() {
+        return 0;
+    }
+
+    /** Whether it would take any strength now. */
+    default boolean takesAny() {
+        return takes() && needs() == 0 && strength() == 0;
+    }
+
+    /** Told of each strength that something has for it, whether it takes that or not. 0 comes from a regulator that is shut. */
+    default void brought(int strength) {
+    }
+
+    /** Puts up to so much of that strength in, and says how much it took. Nothing changes when simulating. */
     default float fill(int strength, float most, boolean simulate) {
         PressureHolder vessel = vessel();
-        double room = Held.pull(strength) * vessel.size() - vessel.held().total();
-        if (!takes())
+        vessel.brought(strength);
+        Held held = vessel.held();
+        if (strength == 0 || !takes() || vessel.needs() != 0 && vessel.needs() != strength || !held.accepts(strength))
             return 0;
-        if (room <= 0) {
-            vessel.sated();
-            return 0;
-        }
-        float taken = Math.min(most, (float) room);
-        if (!simulate) {
-            vessel.held().add(strength, taken);
+        float taken = Mth.clamp((float) (vessel.capacity() - held.amount()), 0, most);
+        if (!simulate && taken > 0) {
+            held.add(strength, taken);
             vessel.setChanged();
         }
         return taken;
     }
 
-    /** Told whenever something would fill it that pulls no harder than it does itself by now. */
-    default void sated() {
-    }
-
-    /** Takes up to so much of that strength out, and says how much it gave. Nothing changes when simulating. */
+    /** Takes up to so much of that strength out, and says how much it gave. Nothing changes when simulating: then it says how much is there. */
     default float drain(int strength, float most, boolean simulate) {
         PressureHolder vessel = vessel();
-        float given = gives() ? Math.min(most, (float) vessel.held().of(strength)) : 0;
+        float given = gives() && strength != 0 && vessel.strength() == strength ? Math.min(most, vessel.amount()) : 0;
         if (!simulate && given > 0) {
-            vessel.held().take(strength, given);
-            vessel.setChanged();
-        }
-        return given;
-    }
-
-    /** Takes up to so much out, the weakest first, and says how much it gave. */
-    default float drain(float most) {
-        PressureHolder vessel = vessel();
-        float given = gives() ? Math.min(most, pressure()) : 0;
-        if (given > 0) {
             vessel.held().take(given);
             vessel.setChanged();
         }
         return given;
     }
 
-    /** Whether pumps can ever put pressure in: not into a condenser. */
+    /** Takes up to so much of its {@link #strength} out, and says how much it gave. */
+    default float drain(float most) {
+        return drain(vessel().held().strength(), most, false);
+    }
+
+    /** Whether anything can ever put vacuum in: not into a condenser. */
     default boolean takes() {
         return true;
     }
 
-    /** Whether pumps and engines can ever take pressure out: not out of a Crystallization Chamber. */
+    /** Whether pumps and engines can ever take vacuum out: not out of a Crystallization Chamber. */
     default boolean gives() {
         return true;
     }
@@ -101,28 +119,14 @@ public interface PressureHolder {
         return this;
     }
 
-    /** How hard it pulls, in VU. */
-    default float vu() {
-        return vu(pressure(), size());
+    /** So full as goggles show it: 0 only when it is empty. */
+    static int percent(float full) {
+        return full > 0 ? Math.max(1, Math.round(full * 100)) : 0;
     }
 
-    static float vu(float pressure, float size) {
-        return size > 0 ? pressure / size : 0;
-    }
-
-    /** Whether it pulls as hard as so many VU, as goggles show it: what adds up tick by tick ends a hair short. */
-    default boolean reaches(float vu) {
-        return vu() >= vu - 0.05F;
-    }
-
-    /** A VU as goggles show it, with one decimal. */
-    static String shown(float vu) {
-        return String.format(Locale.ROOT, "%.1f", vu);
-    }
-
-    /** Where a gauge's needle stands for a VU: 0 to 10, a step for each whole VU. */
-    static int needle(float vu) {
-        return Mth.clamp(Math.round(vu), 0, (int) Pressure.DEEPEST);
+    /** Where the needle of a dial stands when a holder is so full. */
+    static int dial(float full) {
+        return Mth.clamp(Math.round(full * DIAL), 0, DIAL);
     }
 
     /** The vessel of the holder at that place, so every block of a tank is the same holder. None where nothing is loaded. */

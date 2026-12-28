@@ -44,9 +44,9 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         return SHAKES + MORE * progress;
     }
 
-    /** The frost on it: a level every 3 VU, the thickest only once it pulls hard enough for a stroke. */
+    /** The frost on it: a level every third of what it can hold, the thickest only once that is enough for a stroke. */
     public int frost() {
-        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.needle(blockEntity.vu()) + 2) / 3);
+        return blockEntity.pulls() ? Frost.THICKEST : Math.min(Frost.THICKEST - 1, (PressureHolder.dial(blockEntity.full()) + 2) / 3);
     }
 
     @Override
@@ -62,7 +62,7 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         if (shake() > 0)
             drawIn(level);
         snow(level);
-        Gusts.creak(level, getPos(), blockEntity.vu(), blockEntity.size());
+        Gusts.creak(level, getPos(), blockEntity.strength(), blockEntity.size());
     }
 
     private void fall(Level level) {

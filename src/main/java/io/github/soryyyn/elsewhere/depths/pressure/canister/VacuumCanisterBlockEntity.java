@@ -3,7 +3,6 @@ package io.github.soryyyn.elsewhere.depths.pressure.canister;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
@@ -62,11 +61,11 @@ public class VacuumCanisterBlockEntity extends SmartBlockEntity implements Press
         if (level == null || level.isClientSide())
             return;
         BlockState state = getBlockState();
-        int fill = Math.round(vu() / Pressure.DEEPEST * VacuumCanisterBlock.FULL);
+        int fill = Math.round(full() * VacuumCanisterBlock.FULL);
         if (state.getValue(VacuumCanisterBlock.FILL) != fill)
             level.setBlock(worldPosition, state.setValue(VacuumCanisterBlock.FILL, fill), Block.UPDATE_CLIENTS);
-        if (level.getGameTime() % 10 == 0 && held.total() != told) {
-            told = held.total();
+        if (level.getGameTime() % 10 == 0 && held.amount() != told) {
+            told = held.amount();
             sendData();
         }
     }
@@ -80,13 +79,13 @@ public class VacuumCanisterBlockEntity extends SmartBlockEntity implements Press
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, PRESSURE, Held.BOTTOM);
+        held.read(view, PRESSURE, Held.BOTTOM, VacuumCanisterItem.CAPACITY);
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM, VacuumCanisterItem.CAPACITY);
         // what isn't read here stays on the block, and an emptied canister would never stack again
         components.get(DataComponents.MAX_STACK_SIZE);
     }
@@ -96,7 +95,7 @@ public class VacuumCanisterBlockEntity extends SmartBlockEntity implements Press
         super.collectImplicitComponents(components);
         if (!VacuumCanisterItem.holds(held))
             return;
-        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        held.write(components);
         components.set(DataComponents.MAX_STACK_SIZE, 1);
     }
 

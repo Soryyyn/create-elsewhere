@@ -17,8 +17,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pulls as hard as the void where it hangs, and is emptied again as fast as a Void Lung there ({@link Lung#FILLS}), for ever and without
- * strain: at the bottom that is 20 VU a minute. Out of the void it holds nothing. The cube of Stabilized Matter in it turns while it pulls.
+ * Fills with vacuum of the strength of its depth for ever and without strain, the faster the deeper: at the bottom with 20 a minute.
+ * Out of the void it holds nothing. The cube of Stabilized Matter in it turns while it pulls.
  */
 public class FootValveBlockEntity extends SmartBlockEntity implements PressureHolder {
     private static final int SENDS = 10;
@@ -68,12 +68,12 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
         }
         int y = worldPosition.getY();
         float pull = Pressure.inVoid(server, y) ? Pressure.at(server, y) : 0;
-        int strength = Held.strength(pull);
+        int strength = Pressure.strength(pull);
         // a contraption may have brought it here from another depth
-        if (pull == 0 || held.strengths().stream().anyMatch(other -> other != strength))
+        if (pull == 0 || !held.accepts(strength))
             held.clear();
-        float room = pull - pressure();
-        if (room > 0) {
+        float room = capacity() - amount();
+        if (pull > 0 && room > 0) {
             float drawn = Math.min(room, pull * pull / Lung.FILLS);
             held.add(strength, drawn);
             pulled += drawn;
@@ -82,8 +82,8 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
         if (server.getGameTime() % SENDS == 0) {
             float now = pulled * Lung.FILLS / (Pressure.DEEPEST * Pressure.DEEPEST * SENDS);
             pulled = 0;
-            if (Math.abs(sent - pressure()) > 0.02F || Math.abs(pulls - now) > 0.02F || pulls > 0 && now == 0) {
-                sent = pressure();
+            if (Math.abs(sent - amount()) > 0.02F || Math.abs(pulls - now) > 0.02F || pulls > 0 && now == 0) {
+                sent = amount();
                 pulls = now;
                 sendData();
             }
@@ -127,7 +127,7 @@ public class FootValveBlockEntity extends SmartBlockEntity implements PressureHo
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, "Held", Held.BOTTOM);
+        held.read(view, "Held", Held.BOTTOM, capacity());
         pulls = view.getFloatOr("Pulls", 0);
     }
 }

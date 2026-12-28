@@ -13,7 +13,6 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
@@ -123,7 +122,7 @@ final class IntakeScenes {
         scene.overlay().showControls(wheel, Pointing.DOWN, 40).rightClick();
         scene.idle(7);
         scene.overlay().showText(130)
-            .text("Each _VU_ reaches _one block_ farther and moves _heavier_ things. _4 VU_ tear leaves loose...")
+            .text("With each step of _strength_ it reaches _one block_ farther and moves _heavier_ things. _4_ tears leaves loose...")
             .pointAt(util.vector().topOf(before.getFirst())).attachKeyFrame();
         pull(scene, regulator, 3, 4, 2, intake);
         scene.overlay().showOutline(PonderPalette.GREEN, intake, util.select().fromTo(1, 1, 4, 4, 1, 4), 90);
@@ -135,7 +134,7 @@ final class IntakeScenes {
         }
         scene.idle(60);
         scene.overlay().showText(80)
-            .text("..._6_ drag monsters off, and _8_ move players and sand")
+            .text("..._6_ drags monsters off, and _8_ moves players and sand")
             .pointAt(mouth).attachKeyFrame();
         ElementLink<EntityElement> zombie = scene.world().createEntity(level -> {
             LivingEntity mob = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.LOAD);
@@ -192,25 +191,22 @@ final class IntakeScenes {
         scene.markAsFinished();
     }
 
-    /** Fills the blocks of one mouth, so that it pulls that hard. */
-    static void fill(CreateSceneBuilder scene, float vu, BlockPos... mouth) {
+    /** Fills the blocks of one mouth with vacuum of that strength. */
+    static void fill(CreateSceneBuilder scene, int strength, BlockPos... mouth) {
         for (BlockPos pos : mouth)
             scene.world().modifyBlockEntity(pos, IntakeBlockEntity.class, be -> {
                 be.held().clear();
                 if (be.leads() == be)
-                    be.held().add(Held.BOTTOM, vu * be.size());
+                    be.held().add(strength, be.capacity());
             });
     }
 
-    /** Turns the regulator from one VU to another. The mouth follows, and frosts over. */
+    /** Turns the regulator from one strength to another. The mouth follows, and frosts over. */
     private static void pull(CreateSceneBuilder scene, BlockPos regulator, int from, int to, int frost, BlockPos... mouth) {
         scene.world().modifyBlockEntity(regulator, VacuumRegulatorBlockEntity.class, be -> be.set(to));
-        for (int vu = Math.min(from + 1, to); vu <= to; vu++) {
-            int now = vu;
-            PressureScenes.tell(scene, regulator, nbt -> nbt.putFloat("Out", now));
-            fill(scene, vu, mouth);
-            scene.idle(5);
-        }
+        PressureScenes.tell(scene, regulator, nbt -> nbt.putInt("Out", to));
+        fill(scene, to, mouth);
+        scene.idle(5 * Math.max(1, to - from));
         for (BlockPos pos : mouth)
             scene.world().modifyBlock(pos, state -> state.setValue(Frost.LEVEL, frost), false);
     }

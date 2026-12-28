@@ -25,7 +25,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-/** What a Destabilizer pulls apart in the Basin under it, at 10 VU: items into fluids, other items or both. {@code time} is one whole stroke of it. */
+/** What a Destabilizer pulls apart in the Basin under it: items into fluids, other items or both. {@code time} is one whole stroke of it. */
 public record DestabilizingRecipe(int time, List<ProcessingOutput> results, List<FluidStack> fluidResults, List<SizedIngredient> ingredients)
     implements BasinRecipe, TimedRecipe {
     private static final int MOST_INGREDIENTS = 9, MOST_RESULTS = 4, MOST_FLUID_RESULTS = 2;

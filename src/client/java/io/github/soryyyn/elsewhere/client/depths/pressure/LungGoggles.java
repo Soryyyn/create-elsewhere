@@ -4,13 +4,12 @@ import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Void Lung: the VU it pulls, and how strained it is, once it is. */
+/** Goggles on a Void Lung: what it holds, and how strained it is, once it is. */
 public class LungGoggles extends TooltipBehaviour<VoidLungBlockEntity> implements IHaveGoggleInformation {
     public LungGoggles(VoidLungBlockEntity lung) {
         super(lung);
@@ -23,7 +22,7 @@ public class LungGoggles extends TooltipBehaviour<VoidLungBlockEntity> implement
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
-        lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
+        VacuumGoggles.stored(tooltip, blockEntity);
         float strain = blockEntity.strain();
         if (strain > 0)
             lang().translate("goggles.void_lung.strain", Math.round(strain * 100))

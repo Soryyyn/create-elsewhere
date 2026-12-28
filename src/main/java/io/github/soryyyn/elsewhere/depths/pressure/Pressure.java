@@ -5,11 +5,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 /**
- * How hard the void pulls, in VU counted up from 0: 1 just under the islands, then evenly more down to 10 at the bottom.
- * A Void Lung hanging there is emptied until it pulls as hard. Outside the End there is none.
+ * How hard the void pulls: 1 just under the islands, then evenly more down to 10 at the bottom. What hangs there gets vacuum of that
+ * strength, in whole numbers. Outside the End there is none.
  */
 public final class Pressure {
     public static final float DEEPEST = 10;
+
+    /** From here on it is as strong as at the bottom: only the last block of the void pulls exactly that hard. */
+    private static final float BOTTOM = DEEPEST - 0.5F;
 
     private Pressure() {
     }
@@ -18,6 +21,11 @@ public final class Pressure {
         if (level.dimension() != Level.END)
             return 0;
         return 1 + (DEEPEST - 1) * Mth.clamp((float) (y / Depth.BOTTOM), 0, 1);
+    }
+
+    /** The strength of the vacuum where the void pulls so hard: whole numbers, each from the depth where it is reached. */
+    public static int strength(float pull) {
+        return pull >= BOTTOM ? Held.BOTTOM : (int) pull;
     }
 
     /** Below the islands. */

@@ -55,7 +55,7 @@ public class VoidportAir extends AnimationBehaviour<VoidportBlockEntity> {
         act = does;
         now = tick;
         if (level instanceof ClientLevel)
-            Gusts.creak(level, getPos(), blockEntity.vu(), blockEntity.size());
+            Gusts.creak(level, getPos(), blockEntity.strength(), blockEntity.size());
     }
 
     private void blow(Level level, Act act, int tick) {

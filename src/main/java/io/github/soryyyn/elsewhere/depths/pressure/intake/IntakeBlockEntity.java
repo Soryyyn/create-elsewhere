@@ -7,13 +7,16 @@ import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase.InterfaceProvider;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
+import io.github.soryyyn.elsewhere.depths.pressure.Brought;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.Transfer;
 import io.github.soryyyn.elsewhere.mixin.ExperienceOrbAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
@@ -40,14 +43,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws in what is loose, the heavier the harder it pulls ({@link Weight}). Intakes side by side that face the same way are one wide
- * mouth: the first of them holds the pressure for all and does the work. What any of them swallows goes into whatever stands at the back of
+ * Draws in what is loose, the heavier the stronger its vacuum is ({@link Weight}). Intakes side by side that face the same way are one wide
+ * mouth: the first of them holds the vacuum for all and does the work. What any of them swallows goes into whatever stands at the back of
  * one of them.
  */
 public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolder {
-    /** How much each block of a mouth holds: so little that it does what a Regulator is turned to within seconds. */
+    /** A quarter of a Void Lung for each block of a mouth. */
     public static final float SIZE = 0.25F;
-    /** What each block of the mouth uses up a tick while something flies: 1 VU of a lung a minute. */
+    /** What each block of the mouth uses up a tick while something flies: 1 a minute. */
     private static final float USES = 1F / 1200;
     /** What each block of the mouth draws a tick from a holder that touches any of them. */
     private static final float SIPS = 0.04F;
@@ -62,6 +65,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private static final int TELLS = 4, POINTS_PER_NUGGET = 3;
 
     private final Held held = new Held();
+    private final Brought brought = new Brought();
     private final Wind wind = new Wind();
     private final TornBlocks torn = new TornBlocks();
     private InvManipulationBehaviour behind;
@@ -72,8 +76,9 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     private @Nullable Draught draught;
     /** When it looked last, when this block last had no room for something, and when any of its mouth had none. */
     private int ticks, looked = -LOOKS, filled, choked = -STAYS_FULL;
-    private float open, told;
-    private int gulps, experience;
+    private float open;
+    /** What goggles showed when it last told the players near it. */
+    private int told, gulps, experience;
 
     public IntakeBlockEntity(BlockPos pos, BlockState state) {
         super(PressureMachines.INTAKE_ENTITY, pos, state);
@@ -111,6 +116,12 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return leads();
     }
 
+    @Override
+    public void brought(int strength) {
+        if (level != null)
+            brought.bring(strength, level.getGameTime());
+    }
+
     /** The one of its mouth that works for all of them. */
     public IntakeBlockEntity leads() {
         if (level != null)
@@ -130,10 +141,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return leads().draught;
     }
 
-    /** How hard it draws, in VU: as hard as it pulls, as far as it is open. */
+    /** How hard it draws: as its vacuum is strong, as far as it is open. */
     public float pulls() {
         IntakeBlockEntity first = leads();
-        return first.vu() * first.open;
+        return first.strength() * first.open;
     }
 
     /** How many things this block has swallowed. */
@@ -197,8 +208,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
         boolean shut = mouths.stream().anyMatch(mouth -> level.getBlockState(mouth).getValueOrElse(IntakeBlock.POWERED, false));
         open = Mth.clamp(open + (shut ? -SHUTS : OPENS), 0, 1);
-        if (!level.isClientSide())
+        if (!level.isClientSide()) {
             sip();
+            follow();
+        }
         float pulls = pulls();
         look(pulls);
         boolean works = draught != null && !draught.isEmpty(), used = works && wind.blow(level, draught, pulls, torn::has, this::swallow);
@@ -221,9 +234,9 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
         if (ticks % Frost.STEP == 0)
             frost(server, works ? Weight.heaviest(pulls) : null);
-        float vu = vu();
-        if (vu != told && ticks % TELLS == 0) {
-            told = vu;
+        int shows = strength() * 1000 + PressureHolder.percent(full());
+        if (shows != told && ticks % TELLS == 0) {
+            told = shows;
             sendData();
         }
     }
@@ -272,7 +285,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
                 part.mouths = together;
                 part.wall = wall;
                 part.looked = -LOOKS;
-                part.told = Float.NaN;
+                part.told = -1;
                 all.addAll(part.held);
                 part.held.clear();
             }
@@ -280,22 +293,29 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
             return;
         first.held.addAll(all);
         first.open = widest;
-        first.held.take(Math.max(0, all.total() - first.capacity()));
+        first.held.take(Math.max(0, all.amount() - first.capacity()));
         first.setChanged();
     }
 
-    /** Draws from the holders that touch it, until they pull as hard as each other. */
+    /** Draws from the holders that touch it, until it is full. */
     private void sip() {
+        List<PressureHolder> touching = new ArrayList<>();
         for (BlockPos mouth : mouths)
             for (Direction side : Direction.values())
                 if (side.getAxis() != facing().getAxis() && PressureHolder.at(level, mouth.relative(side), side.getOpposite()) instanceof PressureHolder from
-                    && from != this && from.gives()) {
-                    float both = PressureHolder.vu(pressure() + from.pressure(), size() + from.size());
-                    float left = Math.min(SIPS * mouths.size(), both * size() - pressure());
-                    for (int strength : from.held().strengths())
-                        if (left > 0)
-                            left -= fill(strength, from.drain(strength, fill(strength, left, true), false), false);
-                }
+                    && from != this && from.gives() && !touching.contains(from))
+                    touching.add(from);
+        Transfer.move(null, touching, List.of(this), SIPS * mouths.size(), level.getGameTime());
+    }
+
+    /** Lets go of what it holds once only vacuum of another strength comes, or a regulator is shut, so it does at once what that is turned to. */
+    private void follow() {
+        long now = level.getGameTime();
+        int strength = strength();
+        if (strength != 0 && !brought.lately(strength, now) && (brought.lately(0, now) || brought.otherThan(strength, now) != 0)) {
+            held.clear();
+            setChanged();
+        }
     }
 
     private void look(float pulls) {
@@ -495,7 +515,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, "Pressure", Held.BOTTOM);
+        held.read(view, "Pressure", Held.BOTTOM, WIDEST * SIZE * PER_SIZE);
         experience = view.getIntOr("Experience", 0);
         if (!clientPacket)
             return;

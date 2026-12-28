@@ -21,24 +21,24 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
- * Holds negative pressure that pumps bring it, like a tank holds fluid. It never fills by itself. Tanks side by side
+ * Holds vacuum that pumps bring it, like a tank holds fluid. It never fills by itself. Tanks side by side
  * join into one, as Create's Fluid Tanks do ({@link VacuumTankBlockEntity}).
  */
 public class VacuumTankBlock extends Block implements IBE<VacuumTankBlockEntity> {
-    /** Where its gauge's needle stands: how hard its tank pulls, in whole VU. */
-    public static final IntegerProperty VU = IntegerProperty.create("vu", 0, (int) Pressure.DEEPEST);
+    /** Where its gauge's needle stands: how full its tank is, in tenths. */
+    public static final IntegerProperty DIAL = IntegerProperty.create("dial", 0, PressureHolder.DIAL);
     /** Whether it is the top or the bottom layer of its tank, which have the flanges. A block on its own is both. */
     public static final BooleanProperty TOP = BooleanProperty.create("top"), BOTTOM = BooleanProperty.create("bottom");
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
 
     public VacuumTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(VU, 0).setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.SINGLE));
+        registerDefaultState(defaultBlockState().setValue(DIAL, 0).setValue(TOP, true).setValue(BOTTOM, true).setValue(SHAPE, Shape.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(VU, TOP, BOTTOM, SHAPE);
+        builder.add(DIAL, TOP, BOTTOM, SHAPE);
     }
 
     /** It joins the tanks beside it on its first tick, after a placed item has given it what it held. */

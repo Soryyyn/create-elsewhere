@@ -64,18 +64,24 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return !holders.isEmpty() || pumps.stream().anyMatch(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity);
     }
 
-    /** How hard what it joins pulls, in VU, as if it were one vessel. With no holder on it that is what a pump makes at a regulator's back. */
-    public float vu(Level level) {
+    /** The strengths of what it joins, the weakest first. With no holder on it that is what a pump brings a regulator's back. */
+    public List<Integer> strengths(Level level) {
         if (holders.isEmpty())
-            return (float) pumps.stream().mapToDouble(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity next ? next.comesIn() : 0).max().orElse(0);
-        float pressure = 0, size = 0;
-        Set<PressureHolder> counted = new HashSet<>();
-        for (BlockPos place : holders)
-            if (PressureHolder.at(level, place) instanceof PressureHolder holder && counted.add(holder)) {
-                pressure += holder.pressure();
-                size += holder.size();
-            }
-        return PressureHolder.vu(pressure, size);
+            return pumps.stream().map(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity next ? next.comesIn() : 0)
+                .filter(strength -> strength > 0).distinct().sorted().toList();
+        return vessels(level).stream().flatMap(holder -> holder.strengths().stream()).distinct().sorted().toList();
+    }
+
+    /** How full what it joins is, from 0 to 1, as if it were one holder. */
+    public float full(Level level) {
+        float amount = 0, capacity = 0;
+        for (PressureHolder holder : vessels(level)) {
+            if (holder.size() == 0)
+                continue;
+            amount += holder.amount();
+            capacity += holder.capacity();
+        }
+        return capacity == 0 ? 0 : Math.min(1, amount / capacity);
     }
 
     /** How far down it goes. */

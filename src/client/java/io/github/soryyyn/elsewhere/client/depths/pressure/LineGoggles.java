@@ -6,7 +6,6 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.Toolti
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 /**
- * Goggles on a vacuum line: how hard what its run joins pulls, in VU. In the void also how far down it goes, which tells where a piece is
+ * Goggles on a vacuum line: the vacuum of what its run joins. In the void also how far down it goes, which tells where a piece is
  * gone, and where it is about to cave in for want of a cable. Nothing while there is nothing to tell.
  */
 public class LineGoggles extends TooltipBehaviour<VacuumLineBlockEntity> implements IHaveGoggleInformation {
@@ -43,7 +42,7 @@ public class LineGoggles extends TooltipBehaviour<VacuumLineBlockEntity> impleme
             return false;
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
         if (holds)
-            lang().translate("goggles.pressure", PressureHolder.shown(run.vu(level))).forGoggles(tooltip, 1);
+            VacuumGoggles.stored(tooltip, run.strengths(level), run.full(level));
         if (Pressure.inVoid(level, run.lowest()))
             lang().translate("goggles.vacuum_line.depth", run.lowest()).forGoggles(tooltip, 1);
         weak.ifPresent(pos -> lang().translate("goggles.vacuum_line.weak", pos.getY()).style(ChatFormatting.RED).forGoggles(tooltip, 1));

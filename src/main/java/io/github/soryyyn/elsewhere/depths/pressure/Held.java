@@ -4,12 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.netty.buffer.ByteBuf;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.NavigableMap;
 import java.util.Optional;
-import java.util.TreeMap;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
@@ -20,146 +17,155 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * What a holder holds, by how hard its source pulled: 1 VU from a condenser, 10 from a lung at the bottom of the void. A pump puts each
- * part only where it pulls harder than what is there ({@link PressureHolder#fill}), so pumps gather weak pressure but never make it
- * stronger. Whatever uses pressure up takes the weakest first.
+ * What a holder holds: vacuum of one strength, 1 just under the islands to 10 from the bottom of the void, and so much of it. As with a
+ * battery, using it up lowers only the amount. Vacuum of another strength goes in only once it is empty.
  */
 public final class Held {
-    /** So much of it, from a source that pulled so many tenths of a VU. */
+    /** So much of that strength, as an item keeps it. */
+    public record Stored(int strength, double amount) {
+        public static final Codec<Stored> CODEC = RecordCodecBuilder.create(stored -> stored.group(
+            Codec.intRange(1, BOTTOM).fieldOf("strength").forGetter(Stored::strength),
+            Codec.DOUBLE.fieldOf("amount").forGetter(Stored::amount)).apply(stored, Stored::new));
+        public static final StreamCodec<ByteBuf, Stored> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Stored::strength, ByteBufCodecs.DOUBLE, Stored::amount, Stored::new);
+    }
+
+    /** How worlds from before 0.27 saved it: some of each strength, in tenths, that added up to the pull. */
     public record Part(int strength, double amount) {
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(part -> part.group(
-            Codec.intRange(1, BOTTOM).fieldOf("strength").forGetter(Part::strength),
+            Codec.intRange(1, BOTTOM * PART_STEPS).fieldOf("strength").forGetter(Part::strength),
             Codec.DOUBLE.fieldOf("amount").forGetter(Part::amount)).apply(part, Part::new));
         public static final StreamCodec<ByteBuf, Part> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, Part::strength, ByteBufCodecs.DOUBLE, Part::amount, Part::new);
     }
 
-    /** Strengths are whole tenths of a VU, what goggles show. */
-    private static final int PER_VU = 10;
-    public static final int BOTTOM = (int) Pressure.DEEPEST * PER_VU;
+    /** The strength of what the bottom of the void gives. Nothing is stronger. */
+    public static final int BOTTOM = 10;
+    private static final int PART_STEPS = 10;
     private static final Codec<List<Part>> PARTS = Part.CODEC.listOf();
-    private static final String FROM = "From";
+    private static final String STRENGTH = "Strength", AMOUNT = "Amount", FROM = "From";
     /** What adding and taking tick by tick leaves over. */
     private static final double DREGS = 1E-6;
-    /** Floats are too coarse for a big tank: what a slow pump moves a tick would be rounded away beside the thousands it holds. */
-    private final NavigableMap<Integer, Double> parts = new TreeMap<>();
+    private int strength;
+    /** A float is too coarse for a big tank: what a slow pump moves a tick would be rounded away beside the thousands it holds. */
+    private double amount;
 
-    /** How strong what a source makes is that pulls so many VU. Where gauges already show -10, it is the bottom of the void. */
-    public static int strength(float pull) {
-        return PressureHolder.needle(pull) == (int) Pressure.DEEPEST ? BOTTOM : Math.max(1, Math.round(pull * PER_VU));
+    /** From 1 to 10, 0 when it is empty. */
+    public int strength() {
+        return strength;
     }
 
-    /** The hardest that something so strong can make a holder pull, in VU. */
-    static float pull(int strength) {
-        return strength / (float) PER_VU;
+    public double amount() {
+        return amount;
     }
 
-    public double total() {
-        double total = 0;
-        for (double amount : parts.values())
-            total += amount;
-        return total;
+    public boolean isEmpty() {
+        return amount == 0;
     }
 
-    public double of(int strength) {
-        return parts.getOrDefault(strength, 0D);
-    }
-
-    /** How strong its parts are, the weakest first. */
-    public List<Integer> strengths() {
-        return List.copyOf(parts.keySet());
+    /** Whether vacuum of that strength can go in with what is there. */
+    public boolean accepts(int strength) {
+        return isEmpty() || this.strength == strength;
     }
 
     public void add(int strength, double amount) {
-        if (amount > 0)
-            parts.merge(strength, amount, Double::sum);
+        if (amount > 0 && accepts(strength))
+            set(strength, this.amount + amount);
     }
 
-    void take(int strength, double amount) {
-        parts.computeIfPresent(strength, (same, there) -> there - amount > DREGS ? there - amount : null);
-    }
-
-    /** Uses up so much of it, the weakest first. */
     public void take(double amount) {
-        for (int strength : strengths()) {
-            double part = Math.min(amount, of(strength));
-            take(strength, part);
-            amount -= part;
-            if (amount <= 0)
-                return;
-        }
+        set(strength, this.amount - amount);
     }
 
-    /** The void pulls on all of it at least so hard. */
+    private void set(int strength, double amount) {
+        this.amount = amount > DREGS ? amount : 0;
+        this.strength = this.amount == 0 ? 0 : strength;
+    }
+
+    /** The void pulls on it at least so hard: what is weaker shrinks as it gets stronger, so nothing is gained. */
     void deepen(int strength) {
-        Map<Integer, Double> weaker = parts.headMap(strength);
-        if (weaker.isEmpty())
-            return;
-        double amount = 0;
-        for (double part : weaker.values())
-            amount += part;
-        weaker.clear();
-        add(strength, amount);
+        if (!isEmpty() && this.strength < strength)
+            set(strength, amount * this.strength / strength);
     }
 
     public void addAll(Held other) {
-        other.parts.forEach(this::add);
+        add(other.strength, other.amount);
     }
 
     public void clear() {
-        parts.clear();
+        set(0, 0);
     }
 
     public Held times(double factor) {
         Held some = new Held();
-        parts.forEach((strength, amount) -> some.add(strength, amount * factor));
+        some.add(strength, amount * factor);
         return some;
     }
 
-    private List<Part> parts() {
-        List<Part> list = new ArrayList<>();
-        parts.forEach((strength, amount) -> list.add(new Part(strength, amount)));
-        return List.copyOf(list);
-    }
-
-    /** From what was saved. What was saved before pressure remembered its source is taken to be this strong. */
-    private void read(double total, Optional<List<Part>> from, int before) {
-        parts.clear();
-        from.ifPresentOrElse(list -> list.forEach(part -> add(part.strength, part.amount)), () -> add(before, total));
+    /** From what an older world saved. What it saved without its parts is taken to be of that strength. */
+    private void convert(double total, Optional<List<Part>> parts, int before, float capacity) {
+        int largest = parts.flatMap(list -> list.stream().max(Comparator.comparingDouble(Part::amount)))
+            .map(part -> Math.max(1, Math.round(part.strength / (float) PART_STEPS))).orElse(before);
+        clear();
+        add(largest, Math.min(capacity, total * BOTTOM / largest));
     }
 
     public void write(ValueOutput view, String key) {
-        view.putDouble(key, total());
-        view.store(key + FROM, PARTS, parts());
+        view.putInt(key + STRENGTH, strength);
+        view.putDouble(key + AMOUNT, amount);
     }
 
-    public void read(ValueInput view, String key, int before) {
-        read(view.getDoubleOr(key, 0), view.read(key + FROM, PARTS), before);
+    /**
+     * @param before   the strength of what was saved before it was known
+     * @param capacity the most its holder can hold
+     */
+    public void read(ValueInput view, String key, int before, float capacity) {
+        Optional<Integer> saved = view.getInt(key + STRENGTH);
+        if (saved.isPresent())
+            set(saved.get(), view.getDoubleOr(key + AMOUNT, 0));
+        else
+            convert(view.getDoubleOr(key, 0), view.read(key + FROM, PARTS), before, capacity);
     }
 
     public static void discard(ValueOutput view, String key) {
-        view.discard(key);
-        view.discard(key + FROM);
+        view.discard(key + STRENGTH);
+        view.discard(key + AMOUNT);
     }
 
     void write(CompoundTag saved, String key) {
-        saved.putDouble(key, total());
-        saved.store(key + FROM, PARTS, parts());
+        saved.putInt(key + STRENGTH, strength);
+        saved.putDouble(key + AMOUNT, amount);
+        saved.remove(key);
+        saved.remove(key + FROM);
     }
 
-    void read(CompoundTag saved, String key) {
-        read(saved.getDoubleOr(key, 0), saved.read(key + FROM, PARTS), BOTTOM);
+    void read(CompoundTag saved, String key, float capacity) {
+        Optional<Integer> now = saved.getInt(key + STRENGTH);
+        if (now.isPresent())
+            set(now.get(), saved.getDoubleOr(key + AMOUNT, 0));
+        else
+            convert(saved.getDoubleOr(key, 0), saved.read(key + FROM, PARTS), BOTTOM, capacity);
     }
 
-    /** Onto an item, with the total as the component that its tooltip shows. */
-    public void write(DataComponentMap.Builder components, DataComponentType<Float> total) {
-        if (parts.isEmpty())
-            return;
-        components.set(total, (float) total());
-        components.set(ElsewhereDataComponents.PRESSURE_FROM, parts());
+    /** Onto an item. */
+    public void write(DataComponentMap.Builder components) {
+        if (!isEmpty())
+            components.set(ElsewhereDataComponents.STORED_VACUUM, new Stored(strength, amount));
     }
 
-    public void read(DataComponentGetter components, DataComponentType<Float> total, int before) {
-        read(components.getOrDefault(total, 0F), Optional.ofNullable(components.get(ElsewhereDataComponents.PRESSURE_FROM)), before);
+    /**
+     * From an item.
+     *
+     * @param total how one from before 0.27 kept how much it held
+     */
+    public void read(DataComponentGetter components, DataComponentType<Float> total, int before, float capacity) {
+        Stored stored = components.get(ElsewhereDataComponents.STORED_VACUUM);
+        // all are read each time: what isn't stays on the block, and an emptied one would never stack again
+        float old = components.getOrDefault(total, 0F);
+        Optional<List<Part>> parts = Optional.ofNullable(components.get(ElsewhereDataComponents.PRESSURE_FROM));
+        if (stored != null)
+            set(stored.strength, stored.amount);
+        else
+            convert(old, parts, before, capacity);
     }
 }

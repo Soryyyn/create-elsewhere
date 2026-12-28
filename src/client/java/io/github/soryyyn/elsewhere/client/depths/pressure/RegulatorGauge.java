@@ -10,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A regulator's gauge shows what goes out. Its wheel turns after what it is set to, and steam puffs out from under it while it lets air in. */
+/** A regulator's gauge shows how strong what goes out is. Its wheel turns after what it is set to, and steam puffs out from under it when it is turned down. */
 public class RegulatorGauge extends Gauge {
     /** The part of the way it still has to go that the wheel turns in a tick. */
     private static final float TURNS = 0.35F;
@@ -26,7 +26,7 @@ public class RegulatorGauge extends Gauge {
     }
 
     @Override
-    protected float vu(PressureHolder vessel) {
+    protected float shows(PressureHolder vessel) {
         return regulator.goesOut();
     }
 
@@ -44,7 +44,7 @@ public class RegulatorGauge extends Gauge {
             hissed = 0;
     }
 
-    /** The VU its wheel stands at now. */
+    /** The strength its wheel stands at now. */
     float set(float partialTick) {
         return Float.isNaN(set) ? regulator.set() : Mth.lerp(partialTick, setBefore, set);
     }
