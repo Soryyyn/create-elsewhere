@@ -24,6 +24,7 @@
       "io.github.soryyyn.elsewhere.gametest.PressureCombosClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumTankClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumRegulatorClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.VacuumGaugeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.IntakeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndWeatherClientGameTest",

@@ -48,6 +48,9 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorGauge::new);
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_REGULATOR_ENTITY, RegulatorValue::new);
         MovingParts.register(PressureBlocks.VACUUM_REGULATOR_ENTITY, new VacuumRegulatorParts());
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_GAUGE_ENTITY, LineGoggles::new);
+        BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_GAUGE_ENTITY, LineGauge::new);
+        MovingParts.register(PressureBlocks.VACUUM_GAUGE_ENTITY, new VacuumGaugeParts());
         ElsewhereDisplaySources.VACUUM.attachRender = new SingleLineDisplaySourceRender();
         ElsewhereDisplaySources.DEPTH.attachRender = new SingleLineDisplaySourceRender();
         BlockEntityBehaviour.addClient(PressureBlocks.VACUUM_LINE_ENTITY, LineGoggles::new);

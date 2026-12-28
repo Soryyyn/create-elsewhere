@@ -268,8 +268,8 @@ public class VacuumRegulatorBlockEntity extends SmartBlockEntity implements Pres
             perMinute = 0;
         int frost = getBlockState().getValue(Frost.LEVEL), next = Frost.next(frost, perMinute);
         if (perMinute > 0 || frost > 0) {
-            VacuumPumpBlockEntity.tell(level, back, worldPosition, perMinute, false);
-            VacuumPumpBlockEntity.tell(level, front, worldPosition, perMinute, true);
+            VacuumPumpBlockEntity.tell(level, back, worldPosition, comesIn(), perMinute, false);
+            VacuumPumpBlockEntity.tell(level, front, worldPosition, goesOut(), perMinute, true);
         }
         if (next != frost)
             level.setBlock(worldPosition, getBlockState().setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);

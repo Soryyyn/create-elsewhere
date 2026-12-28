@@ -123,12 +123,7 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        int frost = state.getValue(Frost.LEVEL);
-        int next = Frost.next(frost, level.getBlockEntity(pos) instanceof VacuumLineBlockEntity line ? line.perMinute() : 0);
-        if (next != frost)
-            level.setBlock(pos, state.setValue(Frost.LEVEL, next), Block.UPDATE_CLIENTS);
-        if (next > 0)
-            level.scheduleTick(pos, this, Frost.STEP);
+        Frost.grow(state, level, pos);
     }
 
     @Override
@@ -143,7 +138,10 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
         return false;
     }
 
+    /** Whether a run goes on through that block on that side: a line, or a gauge in one. */
     public static boolean isOpenAt(BlockState state, Direction side) {
+        if (state.getBlock() instanceof VacuumGaugeBlock)
+            return VacuumGaugeBlock.line(state) == side.getAxis();
         return state.getBlock() instanceof VacuumLineBlock && state.getValue(PROPERTY_BY_DIRECTION.get(side));
     }
 
@@ -151,6 +149,8 @@ public class VacuumLineBlock extends PipeBlock implements EntityBlock, IWrenchab
     public static boolean canConnectTo(BlockGetter level, BlockPos neighbourPos, BlockState neighbour, Direction side) {
         if (neighbour.getBlock() instanceof VacuumLineBlock)
             return true;
+        if (neighbour.getBlock() instanceof VacuumGaugeBlock)
+            return VacuumGaugeBlock.line(neighbour) == side.getAxis();
         if (neighbour.getBlock() instanceof VacuumPumpBlock)
             return neighbour.getValue(VacuumPumpBlock.FACING).getAxis() == side.getAxis();
         if (neighbour.getBlock() instanceof VacuumRegulatorBlock)

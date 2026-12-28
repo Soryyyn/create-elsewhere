@@ -10,9 +10,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
- * A run of vacuum lines: the holders it joins, the pipes on the way, the pumps whose backs it ends at, which take on what
+ * A run of vacuum lines: the holders it joins, the pipes and gauges on the way, the pumps whose backs it ends at, which take on what
  * is pumped into it, and those whose fronts it ends at, which pump into it. It never goes through a pump, nor into chunks that are not
  * loaded. It ends after {@link #PIPES} pipes, but those with a cable round them ({@link LineCable}) don't count.
  */
@@ -64,11 +65,13 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return !holders.isEmpty() || pumps.stream().anyMatch(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity);
     }
 
-    /** The strengths of what it joins, the weakest first. With no holder on it that is what a pump brings a regulator's back. */
+    /** The strengths of what it joins, the weakest first. With no holder on it that is what a pump brings a regulator's back, or another pump. */
     public List<Integer> strengths(Level level) {
-        if (holders.isEmpty())
-            return pumps.stream().map(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity next ? next.comesIn() : 0)
-                .filter(strength -> strength > 0).distinct().sorted().toList();
+        if (holders.isEmpty()) {
+            Stream<Integer> brought = pumps.stream().map(pos -> level.getBlockEntity(pos) instanceof VacuumRegulatorBlockEntity next ? next.comesIn() : 0);
+            Stream<Integer> passes = !pipes.isEmpty() && level.getBlockEntity(pipes.getFirst()) instanceof LinePiece piece ? piece.flows().strengths().stream() : Stream.empty();
+            return Stream.concat(brought, passes).filter(strength -> strength > 0).distinct().sorted().toList();
+        }
         return vessels(level).stream().flatMap(holder -> holder.strengths().stream()).distinct().sorted().toList();
     }
 

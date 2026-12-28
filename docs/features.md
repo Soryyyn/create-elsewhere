@@ -381,13 +381,21 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   a pump and its back they show what the pump makes there. It is a
   full block of industrial iron with a red handwheel on top, which turns once round from 0 to 10, and on both sides a gauge of the strength that goes out, with a black
   mark at what it is set to. For a second after it is turned down, steam hisses out from under the wheel (`RegulatorGauge`).
+- **Vacuum Gauge** (`VacuumGaugeBlockEntity`). Shows how strong the vacuum in a line is, as Create's gauges show speed and stress. The line runs
+  straight through it. Its needle goes from 0 to 10 over a cream dial that ends in red, and falls to 0 when the line has none left. It looks every
+  half a second. If the line joins vacuum of more than one strength it shows the strongest. In a line that joins nothing, such as one from pump to pump, it shows
+  what the pumps move (`Flows`).
+  A comparator reads the strength, 10 gives a signal of 10. Goggles show what they show on the line.
+  It is built, placed and turned like Create's gauges: on a floor or a ceiling it has a dial on both sides, on a wall one that looks away from it. Put on
+  a line it goes on with it and looks to the player. It frosts over with the line, the dial stays clear. A hanging line holds at it, as at a pump.
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
   Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with an Airtight Seal, a One-Way Valve and a
-  Leather Pressure Indicator, the regulator from a Vacuum Line, a Hand Crank, a Leather Pressure Indicator and 2 Iron Sheets.
+  Leather Pressure Indicator, the regulator from a Vacuum Line, a Hand Crank, a Leather Pressure Indicator and 2 Iron Sheets,
+  the gauge from a Leather Pressure Indicator on a Hull Casing.
 - **What moves on them** is drawn by Flywheel, like Create's own shafts (`MovingParts`). A machine says once where its parts are,
   and only a part that has moved is sent to the graphics card again. In Ponder, and where there is no Flywheel,
   `MovingPartsRenderer` draws the same parts.
-- **Gauges** (`Gauge`). The needles of the lung, the tank and the regulator swing
+- **Gauges** (`Gauge`). The needles of the lung, the tank, the regulator and the Vacuum Gauge swing
   after what they show and tremble more the stronger the vacuum is. From strength 9 on, lungs, tanks and Destabilizers creak now
   and then.
 - **Cables** (`CableItem`). In the End a Rope Pulley, or an Elevator Pulley, lets its rope down only to y 0.
@@ -397,7 +405,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   keeps its cable (`PulleyBlockEntityCableMixin`), also on a contraption, drops it when broken, and goggles show it. Out of the
   End a cable changes nothing. A pulley needs only one, however deep it goes. On a vacuum line each holds 16 pieces (see the rig). 4 shards round a Lead make 4.
 - **Display Links** (`ElsewhereDisplaySources`). On anything with vacuum, a Display Link reads its strength or how much is left
-  (`VacuumDisplaySource`): of a line what it joins, of a pump what it pumps from, of a Vacuum Regulator only the strength at its front.
+  (`VacuumDisplaySource`): of a line or a Vacuum Gauge what the line joins, of a pump what it pumps from, of a Vacuum Regulator only the strength at its front.
   On a Vacuum Line it can also read how deep the line goes with the Foot Valves at its end, and on a Rope Pulley where what
   hangs on it is, both as a y level (`DepthDisplaySource`). Both work on everything Create can write to and take a label.
 - **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on deepslate (cobbled too),
@@ -405,7 +413,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure. With deepslate
   a player can make the first vacuum before they have been to the End: the Condenser and all that moves and keeps vacuum take nothing from there.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
+  Vacuum Tank, Vacuum Gauge, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
   machine parts (below). Void Lung: a Fluid Tank between 2 Littorite Shards, a Leather Pressure Indicator over it, on a Hull Casing. Atmospheric
   Engine: a Littorite Shard over Andesite Alloy between 2 Airtight Seals, on a Hull Casing. Canister Pump: a Leather Pressure Indicator between 2
   Iron Sheets under a Vacuum Line, on a Hull Casing. A One-Way Valve, a Leather Pressure Indicator and 3 Iron Sheets make 2 Vacuum
@@ -509,7 +517,7 @@ them, and each goes into more than one of ours.
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | Airtight Seal              | Sequenced assembly on dried kelp: a Deployer adds dried kelp, a Spout 125 mB of Honey. Makes 2                                              | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
 | One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
-| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Canister, Canister Pump                                                             |
+| Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Gauge, Vacuum Canister, Canister Pump                                               |
 | Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
 | Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
 

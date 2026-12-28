@@ -1191,6 +1191,79 @@ def regulator():
     item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
 
 
+FAN = [0xD8CDB0, 0xD8CDB0, 0xD8CDB0, 0xCFC09B, 0xC9A07A, 0xBE6A58, 0xA83A3E]
+"""The Vacuum Gauge's dial from 0 to 10. No blue, so that it stands out from the ice on a line."""
+PIVOT, RESTS = 5.75, 10
+"""Where its needle turns, from the bottom and from the right of the dial, and how it points at 0, as VacuumGaugeParts has it."""
+
+
+def fan():
+    """A dial like that of Create's gauges: colours in a quarter circle round a needle that turns in its corner."""
+    out = Pic(8, 8).rect(0, 0, 8, 8, 0x1B1A22).rect(1, 1, 7, 7, 0x24232C)
+    for y in range(6):
+        for x in range(6):
+            left, up = 5.5 - x, 5.5 - y
+            if max(left, up) > 2:
+                out.put(1 + x, 1 + y, FAN[int(math.degrees(math.atan2(up, left)) / 90 * len(FAN))])
+    return out
+
+
+def vacuum_gauge():
+    """In the shape of Create's gauges: a housing on a plate, the line right through it from north to south, and a dial on every side that
+    shows. "wall" is the same with its plate on the west side. The dial and its needle are those of the east side."""
+    sheet = Sheet('vacuum_gauge')
+    plate, long, short = lid(16, STEEL, bolts=False).copy(1, 0, 14, 16), trim(16, 2, STEEL), trim(14, 2, STEEL)
+    side = Pic(14, 12, IRON, 5, round=False, seed=4).edge().corners(0, STEEL)
+    top = Pic(12, 14, IRON, 5, round=False, seed=7).edge().inset(2).corners(0, STEEL)
+    end = Pic(12, 12, IRON, 5, round=False, seed=9).edge().corners(0, STEEL)
+    pipe, stub = mouth(8, 4, STEEL), trim(8, 1, STEEL)
+    face, frame = fan(), Pic(10, 10, STEEL, 4, round=False, seed=2).edge(STEEL)
+    lit, rim, dark = (Pic(2, 10, STEEL, tone, round=False) for tone in (6, 3, 2))
+    knob, ink = Pic(1, 1).rect(0, 0, 1, 1, STEEL[5]), Pic(5, 1).rect(0, 0, 5, 1, SOOT)
+
+    def pipes(model):
+        for z in (0, 15):
+            model.box((4, 4, z), (12, 12, z + 1), None, stub, stub, north=pipe, south=pipe, east=stub.turned(), west=stub.turned())
+        return model
+
+    body = sheet.model('body')
+    body.box((1, 0, 0), (15, 2, 16), None, plate, plate, north=short, south=short, east=long, west=long)
+    pipes(body.box((2, 2, 1), (14, 14, 15), None, top, None, north=end, south=end, east=side, west=side))
+    wall = sheet.model('wall')
+    wall.box((0, 1, 0), (2, 15, 16), None, long.turned(), long.turned(), north=short.turned(), south=short.turned(), east=plate.turned(), west=plate.turned())
+    pipes(wall.box((2, 2, 1), (14, 14, 15), None, side.turned(), side.turned(), north=end, south=end, east=top.turned()))
+    head = sheet.model('head')
+    head.box((14, 3, 3), (16, 13, 13), None, lit, dark, north=rim, south=rim, east=frame)
+    head.box((16.05, 4, 4), (16.05, 12, 12), east=face)
+    head.box((15.5, PIVOT - 0.55, PIVOT - 0.55), (16.6, PIVOT + 0.55, PIVOT + 0.55), knob, knob, knob)
+    needle, resting = sheet.model('needle'), Model()
+    resting.pictures = needle.pictures
+    for model, turn in ((needle, 0), (resting, -RESTS)):
+        model.box((15.75, PIVOT - 0.5, PIVOT), (16.45, PIVOT + 0.5, PIVOT + 5), None, ink.turned(), ink.turned(), turn, 'x', (16, PIVOT, PIVOT), east=ink, west=ink)
+    whole = sheet.model('item')
+    whole.elements += body.elements + [turned(element, quarter) for quarter in (0, 2) for element in head.elements + resting.elements]
+    sheet.show('gauge', 'body', 'head', on=('body', 'head'))
+    sheet.show('on a wall', 'wall', again=True)
+    sheet.show('needle', 'needle')
+    sheet.write(**frosts(['body', 'wall', 'head'], pipe, clean=(face, knob)))
+    parts = []
+    walls = {('east', 'false'): {}, ('north', 'false'): {'x': 90, 'y': 270}, ('south', 'false'): {'x': 90, 'y': 90}, ('west', 'false'): {'y': 180},
+             ('east', 'true'): {'x': 90}, ('west', 'true'): {'x': 90, 'y': 180}, ('north', 'true'): {'y': 270}, ('south', 'true'): {'y': 90}}
+    for level in (0, *FROST):
+        def apply(when, model, turn):
+            parts.append({'when': {'AND': [when, {'frost': str(level)}]}, 'apply': {
+                'model': f'{ID}:block/vacuum_gauge/{model}' + (f'_frost_{level}' if level else ''), **turn}})
+        for along, way in (('false', {}), ('true', {'y': 90})):
+            apply({'facing': 'up', 'axis_along_first': along}, 'body', way)
+            apply({'facing': 'down', 'axis_along_first': along}, 'body', {'x': 180, **way})
+        for (looks, along), turn in walls.items():
+            apply({'facing': looks, 'axis_along_first': along}, 'wall', turn)
+        for i, looks in enumerate(('east', 'south', 'west', 'north')):
+            apply({'OR': [{'facing': looks}, {'facing': 'up|down', 'axis_along_first': ('false', 'true')[i % 2]}]}, 'head', {'y': 90 * i} if i else {})
+    write('blockstates/vacuum_gauge.json', {'multipart': parts})
+    item('vacuum_gauge', 'vacuum_gauge/item')
+
+
 def relief(rows, wear=(), rivets=()):
     """A picture 16 wide from how high each spot stands: a digit is iron that high, a letter steel, "#" a hole and "." nothing. Lit
     from the top left. wear: where it is worn lighter or darker (x, y, wide, tones); rivets: (x, y)."""
@@ -1348,5 +1421,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, destabilizer, canister, canister_pump, canister_rack, regulator, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, destabilizer, canister, canister_pump, canister_rack, regulator, vacuum_gauge, intake):
         make()

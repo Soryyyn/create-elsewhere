@@ -98,7 +98,7 @@ final class Stretch {
 
     private static boolean isHeld(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!Pressure.inVoid(level, pos.getY()) || VacuumLineBlock.cable(state) != LineCable.NONE)
+        if (!Pressure.inVoid(level, pos.getY()) || !(state.getBlock() instanceof VacuumLineBlock) || VacuumLineBlock.cable(state) != LineCable.NONE)
             return true;
         for (Direction side : Direction.values())
             if (VacuumLineBlock.isOpenAt(state, side) && !VacuumLineBlock.joins(level, pos, side))

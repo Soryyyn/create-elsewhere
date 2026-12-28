@@ -18,7 +18,7 @@ public final class ElsewhereDisplaySources {
     /** Every block whose goggles show how strong its vacuum is, and the pump. */
     public static final List<Block> PULLING = List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP, PressureBlocks.VACUUM_TANK,
         PressureBlocks.CREATIVE_VACUUM_TANK, PressureBlocks.VACUUM_CANISTER, PressureBlocks.CANISTER_PUMP, PressureBlocks.CANISTER_RACK,
-        PressureBlocks.VACUUM_REGULATOR, PressureBlocks.VOID_LUNG, PressureBlocks.FOOT_VALVE,
+        PressureBlocks.VACUUM_REGULATOR, PressureBlocks.VACUUM_GAUGE, PressureBlocks.VOID_LUNG, PressureBlocks.FOOT_VALVE,
         PressureMachines.CONDENSER, PressureMachines.CRYSTALLIZATION_CHAMBER, PressureMachines.DESTABILIZER, PressureMachines.INTAKE,
         PressureMachines.VOIDPORT);
 

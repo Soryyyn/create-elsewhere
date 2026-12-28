@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/vacuum_gauge"
+  },
+  "elements": [
+    {
+      "from": [
+        15.75,
+        5.25,
+        5.75
+      ],
+      "to": [
+        16.45,
+        6.25,
+        10.75
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            8.625,
+            4.125
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            8.625,
+            4.125
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            4.0,
+            7.0875,
+            4.625
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            4.0,
+            7.0875,
+            4.625
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

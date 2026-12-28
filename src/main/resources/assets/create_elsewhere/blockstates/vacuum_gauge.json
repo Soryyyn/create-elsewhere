@@ -1,0 +1,1509 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "west"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "0"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_1"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_1",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_1"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "west"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "1"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_2"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_2",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_2"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "west"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "2"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_3"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_3",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_3"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "west"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_4"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "up",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "down",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/body_frost_4",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "false"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south",
+            "axis_along_first": "true"
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/wall_frost_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_4"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "west"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "false"
+              }
+            ]
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "up|down",
+                "axis_along_first": "true"
+              }
+            ]
+          },
+          {
+            "frost": "4"
+          }
+        ]
+      },
+      "apply": {
+        "model": "create_elsewhere:block/vacuum_gauge/head_frost_4",
+        "y": 270
+      }
+    }
+  ]
+}

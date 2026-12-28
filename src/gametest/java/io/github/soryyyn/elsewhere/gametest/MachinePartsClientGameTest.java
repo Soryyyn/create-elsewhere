@@ -298,6 +298,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             new Machine("canister_pump", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of(Items.LEATHER)),
             new Machine("canister_rack", Map.of(MachineParts.ONE_WAY_VALVE, 2), List.of(PressureBlocks.VACUUM_LINE.asItem())),
             new Machine("vacuum_regulator", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of(Items.COMPASS)),
+            new Machine("vacuum_gauge", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of()),
             new Machine("condenser", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
             new Machine("destabilizer", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
             new Machine("intake", Map.of(MachineParts.ONE_WAY_VALVE, 1), List.of(Items.IRON_TRAPDOOR)),

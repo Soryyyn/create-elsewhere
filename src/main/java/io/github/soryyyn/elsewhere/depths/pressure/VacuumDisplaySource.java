@@ -45,6 +45,7 @@ public abstract class VacuumDisplaySource extends NumericSingleLineDisplaySource
         Level level = context.level();
         return switch (level.getBlockEntity(context.getSourcePos())) {
             case VacuumLineBlockEntity line -> Component.literal(shows(level, LineRun.of(level, line.getBlockPos())));
+            case VacuumGaugeBlockEntity gauge -> Component.literal(shows(level, LineRun.of(level, gauge.getBlockPos())));
             case VacuumPumpBlockEntity pump -> Component.literal(shows(level, pump.back()));
             case PressureHolder holder -> Component.literal(shows(holder));
             case null, default -> ZERO.copy();

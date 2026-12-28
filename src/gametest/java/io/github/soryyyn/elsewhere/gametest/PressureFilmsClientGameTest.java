@@ -13,6 +13,7 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
@@ -70,7 +71,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
-    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9);
+    private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), GAUGES = new BlockPos(860, -59, 0);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
         VALVES = new BlockPos(820, -59, 0);
@@ -98,6 +99,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("regulator", PressureFilmsClientGameTest::regulator);
+        films.put("gauge", PressureFilmsClientGameTest::gauge);
         films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("valve", PressureFilmsClientGameTest::valve);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
@@ -222,6 +224,30 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "regulator", 200, (level, tick) -> {
             if (tick == 60)
                 ((VacuumRegulatorBlockEntity) level.getBlockEntity(REGULATOR)).set(4);
+        });
+    }
+
+    /** One before and one behind a regulator that is set to 4. The tank at the start is filled after a second and is empty four seconds later. */
+    private static void gauge(ClientGameTestContext context, TestServerContext server) {
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            floor(level, GAUGES);
+            put(level, GAUGES, PressureBlocks.VACUUM_TANK);
+            for (int east : new int[] {2, 4})
+                level.setBlockAndUpdate(GAUGES.east(east), PressureBlocks.VACUUM_GAUGE.defaultBlockState().setValue(VacuumGaugeBlock.ALONG_FIRST, true));
+            put(level, GAUGES.east(3), PressureBlocks.VACUUM_REGULATOR, Direction.EAST);
+            ((VacuumRegulatorBlockEntity) level.getBlockEntity(GAUGES.east(3))).set(4);
+            lines(level, GAUGES.east(), GAUGES.east(5));
+        });
+        look(context, server, GAUGES, new Vec3(2.9, 1.5, 3.6), new Vec3(3.05, 0.55, 0.5));
+        film(context, server, "gauge", 160, (level, tick) -> {
+            PressureHolder tank = holder(level, GAUGES);
+            if (tick == 20)
+                tank.fill(Held.BOTTOM, 80, false);
+            if (tick > 20 && tick < 100)
+                tank.drain(Held.BOTTOM, 1, false);
+            if (tick == 100)
+                tank.drain(Held.BOTTOM, 80, false);
         });
     }
 
