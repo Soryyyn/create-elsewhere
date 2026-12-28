@@ -43,7 +43,7 @@ public class DestabilizerHood extends AnimationBehaviour<DestabilizerBlockEntity
         return SHAKES + MORE * progress;
     }
 
-    /** The frost on it: three levels as it gets what a stroke uses, the thickest once it has that and pulls. */
+    /** The frost on it: two levels as it gets what a stroke uses, the thickest once it has that and pulls. */
     public int frost() {
         float ready = Math.min(1, blockEntity.amount() / DestabilizerBlockEntity.DRAWS);
         return blockEntity.pulls() ? Frost.THICKEST : Mth.ceil(ready * (Frost.THICKEST - 1));

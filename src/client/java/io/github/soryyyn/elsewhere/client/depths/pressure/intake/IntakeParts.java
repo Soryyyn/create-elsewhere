@@ -6,9 +6,9 @@ import com.zurrtum.create.client.flywheel.lib.transform.Affine;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.depths.pressure.MovingParts;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.Weight;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,7 +20,7 @@ final class IntakeParts implements MovingParts<IntakeBlockEntity> {
     private static final float HINGE = 14F / 16, WALL = 2F / 16;
 
     private static PartialModel[] models(String flap) {
-        PartialModel[] models = new PartialModel[Frost.THICKEST + 1];
+        PartialModel[] models = new PartialModel[Weight.values().length + 1];
         for (int frost = 0; frost < models.length; frost++)
             models[frost] = PartialModel.of(CreateElsewhere.asResource("block/intake/flap_" + flap + (frost > 0 ? "_frost_" + frost : "")));
         return models;
@@ -32,7 +32,7 @@ final class IntakeParts implements MovingParts<IntakeBlockEntity> {
         Direction facing = block.getValue(IntakeBlock.FACING);
         float time = AnimationTickHolder.getRenderTime(intake.getLevel());
         float angle = Mth.DEG_TO_RAD * (intake.getBehaviour(AnimationBehaviour.TYPE) instanceof IntakeFlaps flaps ? flaps.angle(partialTick, time) : 0);
-        int frost = block.getValue(Frost.LEVEL);
+        int frost = block.getValue(IntakeBlock.FROST);
         boolean above = block.getValue(IntakeBlock.JOINS.get(Direction.SOUTH)), below = block.getValue(IntakeBlock.JOINS.get(Direction.NORTH));
         open(stage.part((above ? TALL_UPPER : UPPER)[frost], facing), facing, above ? 1 : 1 - WALL, -angle);
         open(stage.part((below ? TALL_LOWER : LOWER)[frost], facing), facing, below ? 0 : WALL, angle);

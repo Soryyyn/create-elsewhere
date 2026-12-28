@@ -1,6 +1,0 @@
-{
-  "parent": "create_elsewhere:block/vacuum_gauge/head",
-  "textures": {
-    "all": "create_elsewhere:block/vacuum_gauge_frost_3"
-  }
-}

@@ -117,7 +117,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         int shown = server.computeOnServer(s -> s.getLevel(Level.END).getBlockState(LINE).getValue(VacuumTankBlock.DIAL));
         check(shown == 5, "a tank that is 49% full shows 5 of 10 on its gauge: " + shown);
         int[] frost = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
-        check(Arrays.equals(frost, new int[] {4, 4, 4}), "the pipes at both its ends and the pump ice over with vacuum of strength 10: "
+        check(Arrays.equals(frost, new int[] {3, 3, 3}), "the pipes at both its ends and the pump ice over with vacuum of strength 10: "
             + Arrays.toString(frost));
         List<Integer> strengths = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east(5)).strengths(s.getLevel(Level.END)));
         float full = server.computeOnServer(s -> LineRun.of(s.getLevel(Level.END), LINE.east()).full(s.getLevel(Level.END)));
@@ -148,7 +148,7 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
 
         // Assert
         int[] rests = frost(server, LINE.east(), LINE.east(3), LINE.east(5));
-        check(Arrays.equals(rests, new int[] {4, 4, 4}), "and they and the pump stay iced over once it stops: " + Arrays.toString(rests));
+        check(Arrays.equals(rests, new int[] {3, 3, 3}), "and they and the pump stay iced over once it stops: " + Arrays.toString(rests));
 
         // Act
         server.runOnServer(s -> {
@@ -247,10 +247,10 @@ public class PressureNetworkClientGameTest implements FabricClientGameTest {
         int gone = frost(server, strong.south(3))[0];
 
         // Assert
-        check(Arrays.equals(near, new int[] {0, 0, 1, 2, 3, 4, 4}) && Arrays.equals(near, far),
+        check(Arrays.equals(near, new int[] {0, 0, 1, 1, 2, 3, 3}) && Arrays.equals(near, far),
             "strong vacuum that rests frosts a line over, all of it, weak leaves it bare: " + Arrays.toString(near) + ", " + Arrays.toString(far));
-        check(added == 4 && still == 4, "a piece added to it frosts over too, and the rest stays as it is: " + added + ", " + still);
-        check(melts >= 3 && gone == 0, "it melts slowly once the tank is empty: " + melts + ", " + gone);
+        check(added == 3 && still == 3, "a piece added to it frosts over too, and the rest stays as it is: " + added + ", " + still);
+        check(melts >= 2 && gone == 0, "it melts slowly once the tank is empty: " + melts + ", " + gone);
     }
 
     private static BlockPos[] at(int count, int along) {

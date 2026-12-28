@@ -1,6 +1,0 @@
-{
-  "parent": "create_elsewhere:block/vacuum_regulator/rising",
-  "textures": {
-    "all": "create_elsewhere:block/vacuum_regulator_frost_1"
-  }
-}

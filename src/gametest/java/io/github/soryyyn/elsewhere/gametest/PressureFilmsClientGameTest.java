@@ -17,6 +17,8 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.Weight;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
@@ -317,7 +319,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
         List<Integer> frosts = server.computeOnServer(s -> IntStream.range(0, STRENGTHS.length)
             .mapToObj(i -> s.overworld().getBlockState(ICING.offset(1, 0, 2 * i - 4)).getValue(Frost.LEVEL)).toList());
-        if (!frosts.equals(List.of(0, 1, 3, 4)))
+        if (!frosts.equals(List.of(0, 1, 2, 3)))
             throw new AssertionError("the stronger the vacuum, the thicker the frost at the end of the film: " + frosts);
     }
 
@@ -470,7 +472,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
     }
 
-    /** Every machine that frosts over, iced as thick as it gets: lines, a pump, a regulator and an Intake. */
+    /** Frost as thick as it gets on lines, a pump and an Intake, and none on the regulator between them. */
     private static void snow(ClientGameTestContext context, TestServerContext server) {
         look(context, server, SNOW, new Vec3(0.2, 0.5, 5.3), new Vec3(0.2, -0.2, 0.5));
         server.runOnServer(s -> {
@@ -487,10 +489,11 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         context.waitTicks(180);
         film(context, server, "snow", 160, (level, tick) -> {
         });
-        List<Integer> frosts = server.computeOnServer(s -> Stream.of(SNOW.west(2), SNOW, SNOW.east(2), SNOW.offset(-3, -1, 0))
+        List<Integer> frosts = server.computeOnServer(s -> Stream.of(SNOW.west(2), SNOW, SNOW.east(3))
             .map(at -> s.overworld().getBlockState(at).getValue(Frost.LEVEL)).toList());
-        if (!frosts.stream().allMatch(frost -> frost == Frost.THICKEST))
-            throw new AssertionError("line, pump, regulator and Intake iced over: " + frosts);
+        int front = server.computeOnServer(s -> s.overworld().getBlockState(SNOW.offset(-3, -1, 0)).getValue(IntakeBlock.FROST));
+        if (!frosts.stream().allMatch(frost -> frost == Frost.THICKEST) || front != Weight.values().length)
+            throw new AssertionError("lines, pump and Intake frosted over: " + frosts + ", " + front);
     }
 
     /** Films a holder's needle from empty to full, and a while there. */

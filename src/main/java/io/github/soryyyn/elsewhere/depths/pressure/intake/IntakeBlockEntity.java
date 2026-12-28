@@ -338,10 +338,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         int most = heaviest == null ? 0 : heaviest.ordinal() + 1;
         for (BlockPos mouth : mouths) {
             BlockState state = server.getBlockState(mouth);
-            if (!(state.getBlock() instanceof IntakeBlock) || state.getValue(Frost.LEVEL) == most)
+            if (!(state.getBlock() instanceof IntakeBlock) || state.getValue(IntakeBlock.FROST) == most)
                 continue;
-            int frost = state.getValue(Frost.LEVEL);
-            server.setBlock(mouth, state.setValue(Frost.LEVEL, frost + Integer.signum(most - frost)), Block.UPDATE_CLIENTS);
+            int frost = state.getValue(IntakeBlock.FROST);
+            server.setBlock(mouth, state.setValue(IntakeBlock.FROST, frost + Integer.signum(most - frost)), Block.UPDATE_CLIENTS);
         }
     }
 

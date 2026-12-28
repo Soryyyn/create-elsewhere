@@ -12,7 +12,6 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import io.github.soryyyn.elsewhere.depths.DepthsParticles;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
@@ -158,7 +157,7 @@ final class IntakeScenes {
         scene.world().showSection(util.select().position(lever), Direction.DOWN);
         scene.idle(15);
         scene.world().toggleRedstonePower(util.select().position(lever));
-        scene.world().modifyBlock(intake, state -> state.setValue(IntakeBlock.POWERED, true).setValue(Frost.LEVEL, 0), false);
+        scene.world().modifyBlock(intake, state -> state.setValue(IntakeBlock.POWERED, true).setValue(IntakeBlock.FROST, 0), false);
         scene.effects().indicateRedstone(lever);
         scene.overlay().showText(80)
             .text("A _redstone signal_ slams it shut, and it !lets go!")
@@ -208,7 +207,7 @@ final class IntakeScenes {
         fill(scene, to, mouth);
         scene.idle(5 * Math.max(1, to - from));
         for (BlockPos pos : mouth)
-            scene.world().modifyBlock(pos, state -> state.setValue(Frost.LEVEL, frost), false);
+            scene.world().modifyBlock(pos, state -> state.setValue(IntakeBlock.FROST, frost), false);
     }
 
     /** Moves something there from where it is, faster and faster, and waits until it is there. */

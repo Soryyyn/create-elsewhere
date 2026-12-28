@@ -439,8 +439,8 @@ public class DestabilizerClientGameTest implements FabricClientGameTest {
 
     private void frosts(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        float[] fills = {0, 0.2F, 0.5F, 0.9F, 1};
-        int[] levels = {0, 1, 2, 3, 4};
+        float[] fills = {0, 0.2F, 0.9F, 1};
+        int[] levels = {0, 1, 2, 3};
         server.runOnServer(s -> {
             for (int i = 0; i < fills.length; i++)
                 place(s.overworld(), FROST.east(2 * i), fills[i], ItemStack.EMPTY);

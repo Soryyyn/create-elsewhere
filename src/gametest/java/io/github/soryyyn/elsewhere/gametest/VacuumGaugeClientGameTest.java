@@ -185,8 +185,8 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
         check(strength(server, gauge) == 7, "and it shows how strong that is: " + strength(server, gauge));
         String shown = goggles(context, gauge);
         check(shown.endsWith("Vacuum: 7"), "goggles show the strength alone, nothing in that line holds any: " + shown);
-        List<Integer> frosts = server.computeOnServer(s -> List.of(end(s).getBlockState(line).getValue(Frost.LEVEL), end(s).getBlockState(gauge).getValue(Frost.LEVEL)));
-        check(frosts.equals(List.of(3, 3)), "it frosts over with the line beside it: " + frosts);
+        int frost = server.computeOnServer(s -> end(s).getBlockState(line).getValue(Frost.LEVEL));
+        check(frost == 2, "the line beside it frosts over: " + frost);
 
         // Act
         server.runOnServer(s -> PressureHolder.at(end(s), end).fill(7, 80, false));
@@ -194,7 +194,7 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
 
         // Assert
         int blocked = server.computeOnServer(s -> end(s).getBlockState(line).getValue(Frost.LEVEL));
-        check(strength(server, gauge) == 7 && blocked == 3, "once the tank at the end is full it still shows what the pumps bring, and the frost stays: "
+        check(strength(server, gauge) == 7 && blocked == 2, "once the tank at the end is full it still shows what the pumps bring, and the frost stays: "
             + strength(server, gauge) + ", " + blocked);
 
         // Act
@@ -206,7 +206,7 @@ public class VacuumGaugeClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(strength(server, gauge) == 0, "when nothing comes any more it falls to 0: " + strength(server, gauge));
-        check(server.computeOnServer(s -> end(s).getBlockState(gauge).getValue(Frost.LEVEL)) == 0, "and its frost melts");
+        check(server.computeOnServer(s -> end(s).getBlockState(line).getValue(Frost.LEVEL)) == 0, "and the frost beside it melts");
     }
 
     private void placed(TestServerContext server) {

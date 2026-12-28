@@ -4,7 +4,6 @@ import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeFlaps;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
@@ -235,7 +234,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
 
         // Act
         float corners = server.computeOnServer(s -> intake(s.overworld(), corner).pulls()), size = server.computeOnServer(s -> intake(s.overworld(), corner).vessel().size());
-        int frost = server.computeOnServer(s -> s.overworld().getBlockState(corner).getValue(Frost.LEVEL));
+        int frost = server.computeOnServer(s -> s.overworld().getBlockState(corner).getValue(IntakeBlock.FROST));
         int step = context.computeOnClient(client -> flaps(client.level.getBlockEntity(corner)).step());
         context.takeScreenshot(TestScreenshotOptions.of("intake_wide").withSize(1280, 720).disableCounterPrefix());
         server.runOnServer(s -> drop(s.overworld(), Vec3.atCenterOf(corner.east(3)), new ItemStack(Items.EMERALD)));

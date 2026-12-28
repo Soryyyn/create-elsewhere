@@ -9,7 +9,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -23,8 +22,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /**
  * Sits in a vacuum line and lets vacuum through no stronger than set on it with Create's value box: from its back to its front. Its
- * wheel is on top, or, where the line runs up and down, on the side the player stood on. It frosts over with the line at its back
- * ({@link Frost}).
+ * wheel is on top, or, where the line runs up and down, on the side the player stood on.
  */
 public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements IBE<VacuumRegulatorBlockEntity> {
     /** The side its wheel is on where the line through it runs up and down. */
@@ -32,22 +30,17 @@ public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements 
 
     public VacuumRegulatorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WHEEL, Direction.NORTH).setValue(Frost.LEVEL, 0));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WHEEL, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(WHEEL, Frost.LEVEL));
+        super.createBlockStateDefinition(builder.add(WHEEL));
     }
 
     /** The side its wheel is on. */
     public static Direction wheel(BlockState state) {
         return state.getValue(FACING).getAxis().isVertical() ? state.getValue(WHEEL) : Direction.UP;
-    }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        Frost.drift(state, level, pos, random);
     }
 
     /** As the pump: along the line beside it nearest to where the player looks, its front towards the player, away when sneaking. */

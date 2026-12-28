@@ -277,10 +277,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   straight. A ribbed hose, with a flange where it meets a holder, as Create's pipe
   wears a rim at a tank (`VacuumLineModel`, a Create wrapper model that looks at the neighbour). The stronger the vacuum in
   it, the thicker the frost on it and the more snow drifts off it (`Frost`), whether the vacuum moves or not. Strength 1 and 2 leave
-  it bare, and from 3, 5, 7 and 9 it has one of four levels. A line with vacuum of more than one strength goes by the strongest.
+  it bare, and from 3, 6 and 9 it has one of three levels. A line with vacuum of more than one strength goes by the strongest.
   Frost grows a level a second and melts one every 3 seconds, so it stays while a canister at the end is swapped. One look a second does for a
   whole line (`VacuumLineBlockEntity`). From the second level icicles
-  hang from a line that lies flat, from the third from a pump that does too, longer with every level. Goggles show its run's
+  hang from a line that lies flat, at the third longer ones, and from a pump that lies too. Nothing else in a line frosts over. Goggles show its run's
   vacuum, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a cable.
 - **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
   - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 with vacuum of the strength of its depth. What is taken out
@@ -387,7 +387,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   what the pumps bring (`Flows`).
   A comparator reads the strength, 10 gives a signal of 10. Goggles show what they show on the line.
   It is built, placed and turned like Create's gauges: on a floor or a ceiling it has a dial on both sides, on a wall one that looks away from it. Put on
-  a line it goes on with it and looks to the player. It frosts over with the line, the dial stays clear. A hanging line holds at it, as at a pump.
+  a line it goes on with it and looks to the player. A hanging line holds at it, as at a pump.
 - All of them are Create's industrial iron and withstand the void's pressure, the canister in an orange lacquer.
   Line, pump and tank are crafted from Create's fluid pipe, mechanical pump and fluid tank with an Airtight Seal, a One-Way Valve and a
   Leather Pressure Indicator, the regulator from a Vacuum Line, a Hand Crank, a Leather Pressure Indicator and 2 Iron Sheets,
@@ -452,7 +452,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   When it runs empty in the middle of a stroke it waits with its hood down, keeping its
   progress, until it has enough for a whole stroke again (`pulls`), so a slow pump works in long stretches instead of stuttering. Full, it does ten strokes. It lets go when the Basin is taken away or emptied, and leaves a
   full Basin alone. It has no gauge: frost grows on the hood until it has enough for a stroke, and the thickest
-  only while it pulls, so one that is iced over and does nothing lacks something to pull apart. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
+  only while it pulls, so one that is frosted all over and does nothing lacks something to pull apart. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
   (`DestabilizerHood`). Mined, it keeps its vacuum (`stored_vacuum`). What it makes is a recipe of its own type,
   `create_elsewhere:destabilizing` (`DestabilizingRecipe`: ingredients, the items and fluids they become, and the time of a stroke), which JEI shows.
   Worlds from 0.25.0 and before have it as `create_elsewhere:decompressor`: aliases in `PressureMachines` load it as this block.
