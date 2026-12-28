@@ -17,8 +17,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.Weight;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
@@ -472,7 +470,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
     }
 
-    /** Frost as thick as it gets on lines, a pump and an Intake, and none on the regulator between them. */
+    /** Frost as thick as it gets on lines and a pump, and none on the Intake and the regulator between them. */
     private static void snow(ClientGameTestContext context, TestServerContext server) {
         look(context, server, SNOW, new Vec3(0.2, 0.5, 5.3), new Vec3(0.2, -0.2, 0.5));
         server.runOnServer(s -> {
@@ -491,9 +489,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
         List<Integer> frosts = server.computeOnServer(s -> Stream.of(SNOW.west(2), SNOW, SNOW.east(3))
             .map(at -> s.overworld().getBlockState(at).getValue(Frost.LEVEL)).toList());
-        int front = server.computeOnServer(s -> s.overworld().getBlockState(SNOW.offset(-3, -1, 0)).getValue(IntakeBlock.FROST));
-        if (!frosts.stream().allMatch(frost -> frost == Frost.THICKEST) || front != Weight.values().length)
-            throw new AssertionError("lines, pump and Intake frosted over: " + frosts + ", " + front);
+        if (!frosts.stream().allMatch(frost -> frost == Frost.THICKEST))
+            throw new AssertionError("lines and pump frosted over: " + frosts);
     }
 
     /** Films a holder's needle from empty to full, and a while there. */

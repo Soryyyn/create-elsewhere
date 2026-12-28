@@ -50,13 +50,8 @@ public final class Frost {
 
     /** Snow that sinks off it, more the thicker the frost. */
     public static void drift(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        drift(state, level, pos, Direction.from2DDataValue(random.nextInt(4)), state.getValue(LEVEL), random);
-    }
-
-    /** The same off one side of it, for so much frost. */
-    public static void drift(BlockState state, Level level, BlockPos pos, Direction side, int frost, RandomSource random) {
-        if (random.nextInt(FLAKES) < frost)
-            snow(state, level, pos, side, random);
+        if (random.nextInt(FLAKES) < state.getValue(LEVEL))
+            snow(state, level, pos, Direction.from2DDataValue(random.nextInt(4)), random);
     }
 
     /** A flake that comes off that side of it. */

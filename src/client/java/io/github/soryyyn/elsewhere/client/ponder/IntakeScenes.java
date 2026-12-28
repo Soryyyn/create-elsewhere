@@ -85,7 +85,7 @@ final class IntakeScenes {
         scene.overlay().showText(90)
             .text("It runs on _vacuum_ alone, from a tank or a line _at its sides_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(line)).placeNearTarget().attachKeyFrame();
-        pull(scene, regulator, 0, 3, 1, intake);
+        pull(scene, regulator, 0, 3, intake);
         scene.effects().emitParticles(mouth, dust(), 0.8f, 800);
         scene.idle(80);
 
@@ -123,7 +123,7 @@ final class IntakeScenes {
         scene.overlay().showText(130)
             .text("With each step of _strength_ it reaches _one block_ farther and moves _heavier_ things. _4_ tears leaves loose...")
             .pointAt(util.vector().topOf(before.getFirst())).attachKeyFrame();
-        pull(scene, regulator, 3, 4, 2, intake);
+        pull(scene, regulator, 3, 4, intake);
         scene.overlay().showOutline(PonderPalette.GREEN, intake, util.select().fromTo(1, 1, 4, 4, 1, 4), 90);
         scene.idle(45);
         List<ItemStack> drops = List.of(new ItemStack(Items.STICK), new ItemStack(Items.OAK_SAPLING));
@@ -142,7 +142,7 @@ final class IntakeScenes {
             return mob;
         });
         scene.idle(15);
-        pull(scene, regulator, 4, 6, 3, intake);
+        pull(scene, regulator, 4, 6, intake);
         scene.world().removeItemsFromBelt(beltEnd);
         scene.idle(5);
         draw(scene, zombie, util.vector().of(4.7, 1, 4.5), DRAGS);
@@ -157,7 +157,7 @@ final class IntakeScenes {
         scene.world().showSection(util.select().position(lever), Direction.DOWN);
         scene.idle(15);
         scene.world().toggleRedstonePower(util.select().position(lever));
-        scene.world().modifyBlock(intake, state -> state.setValue(IntakeBlock.POWERED, true).setValue(IntakeBlock.FROST, 0), false);
+        scene.world().modifyBlock(intake, state -> state.setValue(IntakeBlock.POWERED, true), false);
         scene.effects().indicateRedstone(lever);
         scene.overlay().showText(80)
             .text("A _redstone signal_ slams it shut, and it !lets go!")
@@ -176,7 +176,7 @@ final class IntakeScenes {
         scene.world().modifyBlock(second, state -> state.setValue(IntakeBlock.JOINS.get(Direction.WEST), true), false);
         scene.world().modifyBlock(intake, state -> state.setValue(IntakeBlock.JOINS.get(Direction.EAST), true), false);
         scene.idle(2);
-        pull(scene, regulator, 6, 6, 3, second, intake);
+        pull(scene, regulator, 6, 6, second, intake);
         scene.overlay().showText(90)
             .text("Side by side, Intakes join into _one wide mouth_. _One line_ and _one output_ are enough for all")
             .pointAt(util.vector().of(5, 1.5, 4)).placeNearTarget().attachKeyFrame();
@@ -200,14 +200,12 @@ final class IntakeScenes {
             });
     }
 
-    /** Turns the regulator from one strength to another. The mouth follows, and frosts over. */
-    private static void pull(CreateSceneBuilder scene, BlockPos regulator, int from, int to, int frost, BlockPos... mouth) {
+    /** Turns the regulator from one strength to another. The mouth follows. */
+    private static void pull(CreateSceneBuilder scene, BlockPos regulator, int from, int to, BlockPos... mouth) {
         scene.world().modifyBlockEntity(regulator, VacuumRegulatorBlockEntity.class, be -> be.set(to));
         PressureScenes.tell(scene, regulator, nbt -> nbt.putInt("Out", to));
         fill(scene, to, mouth);
         scene.idle(5 * Math.max(1, to - from));
-        for (BlockPos pos : mouth)
-            scene.world().modifyBlock(pos, state -> state.setValue(IntakeBlock.FROST, frost), false);
     }
 
     /** Moves something there from where it is, faster and faster, and waits until it is there. */

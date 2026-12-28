@@ -8,7 +8,6 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase.InterfaceProvider;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import io.github.soryyyn.elsewhere.depths.pressure.Brought;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.Transfer;
@@ -234,8 +233,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
             held.take(USES * mouths.size());
             setChanged();
         }
-        if (ticks % Frost.STEP == 0)
-            frost(server, works ? Weight.heaviest(pulls) : null);
+        if (ticks % LOOKS == 0)
+            setOpen(server, works);
         int shows = strength() * 1000 + PressureHolder.percent(full());
         if (shows != told && ticks % TELLS == 0) {
             told = shows;
@@ -333,15 +332,11 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
             outputs = nearest(wall).filter(IntakeBlockEntity::hasOutput).map(IntakeBlockEntity::getBlockPos).toList();
     }
 
-    /** It frosts over the harder it pulls: a layer for each weight it moves. */
-    private void frost(ServerLevel server, @Nullable Weight heaviest) {
-        int most = heaviest == null ? 0 : heaviest.ordinal() + 1;
+    private void setOpen(ServerLevel server, boolean open) {
         for (BlockPos mouth : mouths) {
             BlockState state = server.getBlockState(mouth);
-            if (!(state.getBlock() instanceof IntakeBlock) || state.getValue(IntakeBlock.FROST) == most)
-                continue;
-            int frost = state.getValue(IntakeBlock.FROST);
-            server.setBlock(mouth, state.setValue(IntakeBlock.FROST, frost + Integer.signum(most - frost)), Block.UPDATE_CLIENTS);
+            if (state.getBlock() instanceof IntakeBlock && state.getValue(IntakeBlock.OPEN) != open)
+                server.setBlock(mouth, state.setValue(IntakeBlock.OPEN, open), Block.UPDATE_CLIENTS);
         }
     }
 

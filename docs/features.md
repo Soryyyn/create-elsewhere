@@ -451,8 +451,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, one in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it runs empty in the middle of a stroke it waits with its hood down, keeping its
   progress, until it has enough for a whole stroke again (`pulls`), so a slow pump works in long stretches instead of stuttering. Full, it does ten strokes. It lets go when the Basin is taken away or emptied, and leaves a
-  full Basin alone. It has no gauge: frost grows on the hood until it has enough for a stroke, and the thickest
-  only while it pulls, so one that is frosted all over and does nothing lacks something to pull apart. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
+  full Basin alone. It has no gauge, goggles show its vacuum. While it pulls, the hood shakes harder and harder, and air rushes in at its rim
   (`DestabilizerHood`). Mined, it keeps its vacuum (`stored_vacuum`). What it makes is a recipe of its own type,
   `create_elsewhere:destabilizing` (`DestabilizingRecipe`: ingredients, the items and fluids they become, and the time of a stroke), which JEI shows.
   Worlds from 0.25.0 and before have it as `create_elsewhere:decompressor`: aliases in `PressureMachines` load it as this block.
@@ -477,8 +476,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
     falls, sand and leaves as blocks again.
   - Two flaps click open a step for each strength, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
-    gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Frost dusts its front and flaps a layer for each weight, lighter
-    than on lines and pumps. Its sides and back stay bare. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
+    gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
   - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
   Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
