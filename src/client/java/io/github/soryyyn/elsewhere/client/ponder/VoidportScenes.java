@@ -61,7 +61,7 @@ final class VoidportScenes {
         feed(scene, util, 0);
         scene.idle(10);
         scene.overlay().showText(90)
-            .text("It needs a full _10 VU_, from a *Vacuum Line* on its _roof_")
+            .text("It needs vacuum of strength _10_, from a *Vacuum Line* on its _roof_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().blockSurface(sends.above(), Direction.WEST)).placeNearTarget().attachKeyFrame();
         fill(scene, util, sends);
         scene.idle(40);
@@ -110,7 +110,7 @@ final class VoidportScenes {
         PressureScenes.tell(scene, sends, nbt -> nbt.putBoolean("Waits", true));
         scene.idle(20);
         scene.overlay().showText(110)
-            .text("Without matter, or with less than _10 VU_ at either end, the next package _waits in front_")
+            .text("Without matter, or without vacuum of strength _10_ at either end, the next package _waits in front_")
             .colored(PonderPalette.RED).pointAt(util.vector().topOf(1, 1, 2)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         scene.world().removeItemsFromBelt(util.grid().at(5, 1, 2));
@@ -160,21 +160,21 @@ final class VoidportScenes {
         scene.world().setKineticSpeed(util.select().position(x + 2, 3, 3), -speed(x));
     }
 
-    /** What it holds goes from nothing to 10 VU. */
+    /** It fills up. */
     private static void fill(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos voidport) {
         BlockPos line = voidport.above(), pump = line.south();
         PressureScenes.frost(scene, util, true, 50, line, pump);
-        for (int vu = 1; vu <= 10; vu++) {
+        for (int full = 1; full <= 10; full++) {
             scene.idle(5);
-            holds(scene, voidport, vu);
+            holds(scene, voidport, full);
         }
         PressureScenes.frost(scene, util, false, 0, line, pump);
     }
 
-    private static void holds(CreateSceneBuilder scene, BlockPos voidport, float vu) {
+    private static void holds(CreateSceneBuilder scene, BlockPos voidport, int amount) {
         scene.world().modifyBlockEntity(voidport, VoidportBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, vu * VoidportBlockEntity.SIZE);
+            be.held().add(Held.BOTTOM, amount);
         });
     }
 

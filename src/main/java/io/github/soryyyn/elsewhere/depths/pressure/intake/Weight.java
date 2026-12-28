@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
-/** How hard an Intake has to pull to move something. */
+/** How strong the vacuum of an Intake has to be to move something. */
 public enum Weight {
     /** Items and experience. */
     ITEMS(1),
@@ -33,22 +33,19 @@ public enum Weight {
     /** Players, golems, minecarts and boats, sand and gravel. */
     HEAVY(8);
 
-    /** What an Intake may fall short by: goggles show it as that VU already. */
-    static final float SHORT = 0.05F;
     /** How much room a creature takes up at most to be small, and to be no more than big, in blocks. */
     private static final double SMALL_BULK = 0.35, BIG_BULK = 2;
-    /** Without the minus. */
-    public final int vu;
+    public final int strength;
 
-    Weight(int vu) {
-        this.vu = vu;
+    Weight(int strength) {
+        this.strength = strength;
     }
 
     public boolean moves(float pulls) {
-        return pulls >= vu - SHORT;
+        return pulls >= strength;
     }
 
-    /** The heaviest that moves at so many VU, none if nothing does. */
+    /** The heaviest that moves at that strength, none if nothing does. */
     public static @Nullable Weight heaviest(float pulls) {
         Weight heaviest = null;
         for (Weight weight : values())

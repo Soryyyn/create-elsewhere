@@ -28,7 +28,7 @@ public final class PressureClient {
     public static void register() {
         BlockEntityBehaviour.addClient(PressureBlocks.VOID_LUNG_ENTITY, LungGoggles::new);
         BlockEntityBehaviour.addClient(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, EngineGoggles::new);
-        BlockEntityBehaviour.addClient(PressureBlocks.VOID_LUNG_ENTITY, lung -> new Gauge(lung, VoidLungBlock.VU, true));
+        BlockEntityBehaviour.addClient(PressureBlocks.VOID_LUNG_ENTITY, lung -> new Gauge(lung, VoidLungBlock.DIAL, true));
         BlockEntityBehaviour.addClient(PressureBlocks.ATMOSPHERIC_ENGINE_ENTITY, EngineStroke::new);
         EngineStroke.register();
         Gauge.init();
@@ -64,7 +64,7 @@ public final class PressureClient {
 
     private static <T extends VacuumTankBlockEntity> void tank(BlockEntityType<T> type) {
         BlockEntityBehaviour.addClient(type, TankGoggles::new);
-        BlockEntityBehaviour.addClient(type, tank -> new Gauge(tank, VacuumTankBlock.VU, true));
+        BlockEntityBehaviour.addClient(type, tank -> new Gauge(tank, VacuumTankBlock.DIAL, true));
         MovingParts.register(type, new VacuumTankParts());
     }
 }

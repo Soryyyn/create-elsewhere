@@ -26,10 +26,22 @@ public final class ElsewhereDataComponents {
     private ElsewhereDataComponents() {
     }
 
-    /** What a Void Lung holds, and how strained it is, kept on its item when it is mined. */
+    /** The vacuum a holder holds, kept on its item when it is mined. */
+    public static final DataComponentType<Held.Stored> STORED_VACUUM = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_vacuum"),
+        DataComponentType.<Held.Stored>builder().persistent(Held.Stored.CODEC).networkSynchronized(Held.Stored.STREAM_CODEC).build());
+    /** How items from before 0.27 kept it: a Void Lung, any other holder, and how much came from sources of which strength. Only read. */
     public static final DataComponentType<Float> LUNG_PRESSURE = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_pressure"),
         DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
+    public static final DataComponentType<Float> STORED_PRESSURE = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_pressure"),
+        DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
+    public static final DataComponentType<List<Held.Part>> PRESSURE_FROM = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("pressure_from"),
+        DataComponentType.<List<Held.Part>>builder().persistent(Held.Part.CODEC.listOf())
+            .networkSynchronized(Held.Part.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
+    /** How strained a mined Void Lung is. */
     public static final DataComponentType<Float> LUNG_STRAIN = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_strain"),
         DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
@@ -37,15 +49,6 @@ public final class ElsewhereDataComponents {
     public static final DataComponentType<Boolean> LUNG_FROM_BOTTOM = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("lung_from_bottom"),
         DataComponentType.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
-    /** How strong the sources of what a mined holder holds were, and how much of it is from each. */
-    public static final DataComponentType<List<Held.Part>> PRESSURE_FROM = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("pressure_from"),
-        DataComponentType.<List<Held.Part>>builder().persistent(Held.Part.CODEC.listOf())
-            .networkSynchronized(Held.Part.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
-    /** What a Vacuum Tank holds, kept on its item when it is mined. */
-    public static final DataComponentType<Float> STORED_PRESSURE = Registry.register(
-        BuiltInRegistries.DATA_COMPONENT_TYPE, CreateElsewhere.asResource("stored_pressure"),
-        DataComponentType.<Float>builder().persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
 
     public static void register() {
     }

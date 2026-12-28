@@ -26,7 +26,7 @@ public class RegulatorValue extends ScrollValueBehaviour<VacuumRegulatorBlockEnt
 
     @Override
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hit) {
-        return new ValueSettingsBoard(label, (int) Pressure.DEEPEST, 1, ImmutableList.of(Component.literal("VU")),
+        return new ValueSettingsBoard(label, (int) Pressure.DEEPEST, 1, ImmutableList.of(Component.translatable("create_elsewhere.gui.vacuum_regulator.vacuum")),
             new ValueSettingsFormatter(settings -> Component.literal(String.valueOf(settings.value()))));
     }
 

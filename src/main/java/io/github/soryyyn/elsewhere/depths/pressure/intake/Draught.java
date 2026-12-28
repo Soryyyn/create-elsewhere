@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The air a mouth draws in: a straight beam before each of its blocks, one block long for each whole VU, up to the first wall. What
+ * The air a mouth draws in: a straight beam before each of its blocks, one block long for each whole strength, up to the first wall. What
  * stands beside it is left alone.
  */
 public final class Draught {
@@ -48,12 +48,12 @@ public final class Draught {
     private final List<BlockPos> leaves = new ArrayList<>(), sand = new ArrayList<>();
     private AABB bounds;
 
-    public Draught(Level level, List<BlockPos> mouths, Direction facing, float vu) {
+    public Draught(Level level, List<BlockPos> mouths, Direction facing, float pulls) {
         this.level = level;
         this.facing = facing;
         mouth = Vec3.atCenterOf(mouths.getFirst());
         inwards = Vec3.atLowerCornerOf(facing.getOpposite().getUnitVec3i());
-        reach = Mth.floor(vu + Weight.SHORT);
+        reach = Mth.floor(pulls);
         bounds = new AABB(mouths.getFirst());
         List<BlockPos> open = new ArrayList<>(mouths);
         for (int way = 0; way < reach; way++)

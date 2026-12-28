@@ -1,16 +1,16 @@
 package io.github.soryyyn.elsewhere.depths.pressure.canister;
 
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Prediction;
@@ -22,12 +22,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A bucket for vacuum. On a tank, a machine or a standing canister it empties into that, and fills from it when it is empty or its holder
- * sneaks, by the rule of every pump: only where it pulls harder than what is there. On anything else it is set down.
+ * sneaks, by the rule of every pump: vacuum of another strength goes in only where there is none. On anything else it is set down.
  */
 public class VacuumCanisterItem extends BlockItem {
     /** It holds as much as so many Void Lungs. */
     public static final int SIZE = 4;
-    public static final float CAPACITY = SIZE * Pressure.DEEPEST;
+    public static final float CAPACITY = SIZE * PressureHolder.PER_SIZE;
     /** Less than this is what rounding leaves over: a canister with that is empty. */
     private static final float DREGS = 1E-3F;
     private static final int BAR = 13, BAR_COLOR = 0xA9C4DE;
@@ -37,12 +37,17 @@ public class VacuumCanisterItem extends BlockItem {
     }
 
     static boolean holds(Held held) {
-        return held.total() > DREGS;
+        return held.amount() > DREGS;
+    }
+
+    /** The strength of what it holds, none when it is empty. */
+    public static List<Integer> strengths(ItemStack canister) {
+        return new Carried(canister).strengths();
     }
 
     /** How full it is, from 0 to 1. */
     public static float full(ItemStack canister) {
-        return Mth.clamp(canister.getOrDefault(ElsewhereDataComponents.STORED_PRESSURE, 0F) / CAPACITY, 0, 1);
+        return new Carried(canister).full();
     }
 
     @Override
@@ -71,14 +76,15 @@ public class VacuumCanisterItem extends BlockItem {
         return InteractionResult.SUCCESS;
     }
 
-    /** Lets as much go from one into the other as pulls harder than what is there, the weakest first, and says how much. */
+    /** Lets as much go from one into the other as that takes, and says how much. Of more than one strength, what there is most of. */
     private static float pour(PressureHolder from, PressureHolder into) {
-        float poured = 0;
-        for (int strength : from.held().strengths()) {
+        Comparator<Integer> most = Comparator.comparingDouble(strength -> from.drain(strength, Float.MAX_VALUE, true));
+        for (int strength : from.strengths().stream().sorted(most.reversed()).toList()) {
             float goes = into.fill(strength, from.drain(strength, Float.MAX_VALUE, true), true);
-            poured += into.fill(strength, from.drain(strength, goes, false), false);
+            if (goes > 0)
+                return into.fill(strength, from.drain(strength, goes, false), false);
         }
-        return poured;
+        return 0;
     }
 
     @Override
@@ -103,7 +109,7 @@ public class VacuumCanisterItem extends BlockItem {
 
         Carried(ItemStack canister) {
             this.canister = canister;
-            held.read(canister, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+            held.read(canister, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM, CAPACITY);
         }
 
         @Override
@@ -118,14 +124,16 @@ public class VacuumCanisterItem extends BlockItem {
 
         @Override
         public void setChanged() {
+            canister.remove(ElsewhereDataComponents.STORED_PRESSURE);
+            canister.remove(ElsewhereDataComponents.PRESSURE_FROM);
             if (holds(held)) {
                 DataComponentMap.Builder holds = DataComponentMap.builder();
-                held.write(holds, ElsewhereDataComponents.STORED_PRESSURE);
+                held.write(holds);
                 canister.applyComponents(holds.set(DataComponents.MAX_STACK_SIZE, 1).build());
                 return;
             }
-            canister.remove(ElsewhereDataComponents.STORED_PRESSURE);
-            canister.remove(ElsewhereDataComponents.PRESSURE_FROM);
+            held.clear();
+            canister.remove(ElsewhereDataComponents.STORED_VACUUM);
             canister.set(DataComponents.MAX_STACK_SIZE, canister.getItem().getDefaultMaxStackSize());
         }
     }

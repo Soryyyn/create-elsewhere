@@ -14,12 +14,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.Nullable;
 
-/** The needle of a holder's gauges: it swings after the pressure, and trembles the more the harder the holder pulls. */
+/** The needle of a holder's gauges: it swings after how full the holder is, and trembles the more the stronger its vacuum is. */
 public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     public static final BehaviourType<Gauge> TYPE = new BehaviourType<>("gauge");
     /** The needle on a small dial, and on the big one of a tank or a lung. */
     static final PartialModel NEEDLE = model("needle_8"), LONG_NEEDLE = model("needle_12"), DIAL = model("dial_12");
-    /** Where the needle points at 0 VU and how far it turns a VU, clockwise from up, as tools/pressure_models.py paints the dials. */
+    /** Where the needle points at 0 and how far it turns for each mark, clockwise from up, as tools/pressure_models.py paints the dials. */
     static final float ZERO = -120, STEP = 24;
     /** The part of the way it still has to go that the needle swings in a tick, and the most degrees it trembles. */
     private static final float SWINGS = 0.2F, TREMBLES = 4;
@@ -27,10 +27,11 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     private final @Nullable IntegerProperty shows;
     private final boolean creaks;
     private float now = Float.NaN, before;
+    private int strength;
 
     /**
      * @param shows  the block's own step of its gauge, if it has one: on a contraption and in Ponder only that changes
-     * @param creaks whether the block is a hull that creaks under the pressure
+     * @param creaks whether the block is a hull that creaks under strong vacuum
      */
     public <T extends SmartBlockEntity & PressureHolder> Gauge(T holder, @Nullable IntegerProperty shows, boolean creaks) {
         super(holder);
@@ -55,7 +56,8 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
     @Override
     public void tick() {
         PressureHolder vessel = holder.vessel();
-        float target = Mth.clamp(vu(vessel), 0, Pressure.DEEPEST);
+        float target = Mth.clamp(shows(vessel), 0, PressureHolder.DIAL);
+        strength = vessel.strength();
         int step = shows == null ? 0 : blockEntity.getBlockState().getValue(shows);
         if (shows != null && Math.abs(target - step) >= 1)
             target = step;
@@ -65,25 +67,26 @@ public class Gauge extends BlockEntityBehaviour<SmartBlockEntity> {
         now += (target - now) * SWINGS;
         Level level = getLevel();
         if (creaks && vessel == holder && level != null)
-            Gusts.creak(level, getPos(), target, holder.size());
+            Gusts.creak(level, getPos(), strength, holder.size());
     }
 
-    /** What it shows of that vessel. */
-    protected float vu(PressureHolder vessel) {
-        return vessel.vu();
+    /** The mark it points at for that vessel. */
+    protected float shows(PressureHolder vessel) {
+        return vessel.full() * PressureHolder.DIAL;
     }
 
-    /** How hard that holder's gauges show it pulls now, from 0 to 1 at the bottom of the void. */
-    static float pull(SmartBlockEntity holder, float partialTick) {
+    /** How far round the needle of that holder's gauges stands now, from 0 to 1. */
+    static float turned(SmartBlockEntity holder, float partialTick) {
         Gauge gauge = holder.getBehaviour(TYPE);
-        return gauge == null || Float.isNaN(gauge.now) ? 0 : Mth.lerp(partialTick, gauge.before, gauge.now) / Pressure.DEEPEST;
+        return gauge == null || Float.isNaN(gauge.now) ? 0 : Mth.lerp(partialTick, gauge.before, gauge.now) / PressureHolder.DIAL;
     }
 
     /** Where the needle of that holder's gauges stands now, in radians clockwise from up. */
     static float needle(SmartBlockEntity holder, float partialTick) {
-        float time = AnimationTickHolder.getRenderTime(holder.getLevel()), pull = pull(holder, partialTick);
-        float tremble = TREMBLES * pull * pull * pull * Mth.sin(time * 1.9F) * Mth.sin(time * 0.73F + 1);
-        return Mth.DEG_TO_RAD * (ZERO + STEP * Pressure.DEEPEST * pull + tremble);
+        Gauge gauge = holder.getBehaviour(TYPE);
+        float time = AnimationTickHolder.getRenderTime(holder.getLevel()), hard = gauge == null ? 0 : gauge.strength / Pressure.DEEPEST;
+        float tremble = TREMBLES * hard * hard * hard * Mth.sin(time * 1.9F) * Mth.sin(time * 0.73F + 1);
+        return Mth.DEG_TO_RAD * (ZERO + STEP * PressureHolder.DIAL * turned(holder, partialTick) + tremble);
     }
 
     /** Puts a part of a gauge on the side so many quarter turns from north, on a block or tank whose middle is that far in. */

@@ -8,10 +8,11 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity.Phase;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -26,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class CanisterScenes {
     private static final int SPEED = 64, ARM = 48;
-    /** Lungs at 10 VU that a canister carries, in VU. */
-    private static final int FULL = 40;
+    /** What a canister carries. */
+    private static final int FULL = VacuumCanisterItem.SIZE * PressureHolder.PER_SIZE;
     /** Ticks an arm takes to a block, and to look for the next one. */
     private static final int REACHES = 24, LOOKS = 20;
 
@@ -86,7 +87,7 @@ final class CanisterScenes {
         fill(scene, util, pump, line, feeds);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("At _10 VU_ it lets go. A full canister carries _40 VU_")
+            .text("Once it is _full_, it lets go. A canister carries as much as _4 lungs_")
             .colored(PonderPalette.OUTPUT).pointAt(pumpSide).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showControls(util.vector().blockSurface(pump, Direction.NORTH), Pointing.RIGHT, 30).rightClick();
@@ -117,7 +118,7 @@ final class CanisterScenes {
         }
         scene.idle(10);
         scene.overlay().showOutlineWithText(util.select().fromTo(rack, rack.offset(1, 1, 0)), 100)
-            .text("Racks that touch are _one tank_. One *Vacuum Line*, on top or below, is enough for all")
+            .text("Racks that touch _work together_. One *Vacuum Line*, on top or below, is enough for all")
             .colored(PonderPalette.GREEN).pointAt(util.vector().blockSurface(rack.above(), Direction.WEST)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
 
@@ -189,7 +190,7 @@ final class CanisterScenes {
         scene.world().modifyBlock(rack, state -> state.setValue(CanisterRackBlock.CANISTER, fill >= 0).setValue(CanisterRackBlock.FILL, Math.max(0, fill)), false);
     }
 
-    /** One that holds so many VU from the bottom of the void. */
+    /** One that holds so much from the bottom of the void. */
     private static ItemStack canister(int holds) {
         ItemStack canister = new ItemStack(PressureBlocks.VACUUM_CANISTER);
         if (holds == 0)
@@ -197,7 +198,7 @@ final class CanisterScenes {
         Held held = new Held();
         held.add(Held.BOTTOM, holds);
         DataComponentMap.Builder components = DataComponentMap.builder();
-        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        held.write(components);
         canister.applyComponents(components.build());
         return canister;
     }

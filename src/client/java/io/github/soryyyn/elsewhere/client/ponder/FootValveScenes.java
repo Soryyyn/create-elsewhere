@@ -56,7 +56,7 @@ final class FootValveScenes {
             .pointAt(valveSide).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(90)
-            .text("It pulls as hard as the void around it: _10 VU_ at the bottom")
+            .text("The deeper it is, the _stronger its vacuum_: _10_ at the bottom")
             .pointAt(valveSide).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -73,9 +73,9 @@ final class FootValveScenes {
         scene.overlay().showText(100)
             .text("A *Vacuum Pump* brings that up to your machines. _No more carrying lungs_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().blockSurface(pump, Direction.WEST)).placeNearTarget().attachKeyFrame();
-        for (int vu = 1; vu <= 10; vu++) {
+        for (int full = 1; full <= 10; full++) {
             scene.idle(10);
-            PressureScenes.needle(scene, tank, vu);
+            PressureScenes.needle(scene, tank, full);
         }
         scene.idle(10);
 

@@ -28,10 +28,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A block of a Vacuum Tank. Side by side they join into one tank as Create's Fluid Tanks do: square, 1 to 3 wide, and as
- * tall as a fluid tank may be. Each block adds {@link #SIZE}, so a bigger tank holds more, it does not pull harder. The
- * tank's controller, its lowest north-west block, holds the whole tank's pressure, and every block of it passes what
- * lines, pumps and engines ask of it on to the controller. Tanks that join add up what they hold; a block that leaves
- * the tank, split off or mined, takes its share, so the VU stays. Mined, its item keeps that share, and does not stack.
+ * tall as a fluid tank may be. Each block adds {@link #SIZE}, so a bigger tank holds more, not stronger vacuum. The
+ * tank's controller, its lowest north-west block, holds all of it, and every block of it passes what
+ * lines, pumps and engines ask of it on to the controller. Tanks that join add up what they hold, and those that hold vacuum of
+ * different strength don't join; a block that leaves the tank, split off or mined, takes its share. Mined, its item keeps that share,
+ * and does not stack.
  */
 public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureHolder, IMultiBlockEntityContainer {
     public static final int SIZE = 8;
@@ -79,7 +80,7 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
         return width * width * height;
     }
 
-    /** What this block holds of its tank's pressure: all of it on its own. */
+    /** What this block holds of what its tank holds: all of it on its own. */
     private Held share() {
         VacuumTankBlockEntity tank = getControllerBE();
         return tank == null ? held : tank.held.times(1D / tank.blocks());
@@ -118,11 +119,11 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
                 ConnectivityHandler.formMulti(this);
         }
         BlockState state = getBlockState();
-        int needle = PressureHolder.needle(vu());
-        if (state.getValue(VacuumTankBlock.VU) != needle)
-            level.setBlock(worldPosition, state.setValue(VacuumTankBlock.VU, needle), Block.UPDATE_CLIENTS);
-        if (level.getGameTime() % 10 == 0 && held.total() != told) {
-            told = held.total();
+        int dial = PressureHolder.dial(full());
+        if (state.getValue(VacuumTankBlock.DIAL) != dial)
+            level.setBlock(worldPosition, state.setValue(VacuumTankBlock.DIAL, dial), Block.UPDATE_CLIENTS);
+        if (level.getGameTime() % 10 == 0 && held.amount() != told) {
+            told = held.amount();
             sendData();
         }
     }
@@ -303,15 +304,15 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
         super.read(view, clientPacket);
         BlockPos controllerBefore = controller;
         int widthBefore = width, heightBefore = height;
-        held.read(view, PRESSURE, Held.BOTTOM);
         updateConnectivity = view.getBooleanOr("Uninitialized", false);
         lastKnownPos = view.read("LastKnownPos", BlockPos.CODEC).orElse(null);
         controller = view.read("Controller", BlockPos.CODEC).orElse(null);
         width = isController() ? view.getIntOr("Width", 1) : 1;
         height = isController() ? view.getIntOr("Height", 1) : 1;
-        // Create sets a tank it turned on its side down as single blocks, and only one of them held the pressure
+        held.read(view, PRESSURE, Held.BOTTOM, SIZE * blocks() * PER_SIZE);
+        // Create sets a tank it turned on its side down as single blocks, and only one of them held it all
         if (level instanceof ServerLevel && lastKnownPos != null && !lastKnownPos.equals(worldPosition)) {
-            held.read(view, SHARE, Held.BOTTOM);
+            held.read(view, SHARE, Held.BOTTOM, SIZE * PER_SIZE);
             controller = null;
             width = 1;
             height = 1;
@@ -323,7 +324,7 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM, SIZE * PER_SIZE);
         // what isn't read here stays on the block, and an emptied tank would never stack again
         components.get(DataComponents.MAX_STACK_SIZE);
     }
@@ -332,8 +333,8 @@ public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureH
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         Held share = share();
-        share.write(components, ElsewhereDataComponents.STORED_PRESSURE);
-        if (share.total() > 0)
+        share.write(components);
+        if (!share.isEmpty())
             components.set(DataComponents.MAX_STACK_SIZE, 1);
     }
 

@@ -9,7 +9,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -23,8 +22,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /**
- * Sits in a vacuum line and lets only so many VU on, as set on it with Create's value box: from its back to its front. Its wheel is on top,
- * or, where the line runs up and down, on the side the player stood on. While pressure goes through, it frosts over ({@link Frost}).
+ * Sits in a vacuum line and lets vacuum through no stronger than set on it with Create's value box: from its back to its front. Its
+ * wheel is on top, or, where the line runs up and down, on the side the player stood on. While vacuum goes through, it frosts over
+ * ({@link Frost}).
  */
 public class VacuumRegulatorBlock extends WrenchableDirectionalBlock implements IBE<VacuumRegulatorBlockEntity> {
     /** The side its wheel is on where the line through it runs up and down. */

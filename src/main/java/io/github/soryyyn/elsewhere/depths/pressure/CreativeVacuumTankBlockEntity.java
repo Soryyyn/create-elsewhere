@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Always full of what the bottom of the void gives, however much is drawn from it, as Create's Creative Fluid Tank is of its fluid.
- * Nothing pulls harder than it does, so pumps bring it nothing.
+ * Being full, it takes nothing.
  */
 public class CreativeVacuumTankBlockEntity extends VacuumTankBlockEntity {
     public CreativeVacuumTankBlockEntity(BlockPos pos, BlockState state) {

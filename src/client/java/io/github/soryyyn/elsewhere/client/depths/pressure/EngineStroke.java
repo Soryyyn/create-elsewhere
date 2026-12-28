@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Each time an Atmospheric Engine's piston hits the bottom: a thump and a gust out of its side, bigger the harder its holder pulls.
+ * Each time an Atmospheric Engine's piston hits the bottom: a thump and a gust out of its side, bigger the stronger its vacuum is.
  * All engines strike at almost the same time, so only the nearest to the player is heard, not a sum of them all.
  */
 public class EngineStroke extends AnimationBehaviour<AtmosphericEngineBlockEntity> {

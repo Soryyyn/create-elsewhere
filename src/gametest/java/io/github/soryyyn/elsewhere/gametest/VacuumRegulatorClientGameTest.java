@@ -13,7 +13,9 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -47,10 +49,10 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A regulator holds what its front reaches at the VU it is set to, on a line with nothing on it and on one with a tank: it lets the
- * tank at its back pull, never harder than that pulls itself, and lets air in when it is set weaker. It keeps to that while the
- * tank at its back runs empty. A pump may pump straight into it, and an engine sit right on it. The player sets it with Create's value
- * box. However they stood when they placed it, it turns its back to where the vacuum comes from, until a wrench turns it.
+ * What comes in at a regulator's back comes out at its front at the strength it is set to, one for one, or as it comes in where that is
+ * weaker. It keeps nothing at its front, so a turned one gives the new strength at once. It keeps to that until the tank at its back is
+ * empty. A pump may pump straight into it, and an engine sit right on it. The player sets it with Create's value box. However they stood
+ * when they placed it, it turns its back to where the vacuum comes from, until a wrench turns it.
  */
 public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -99,108 +101,101 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             pipes(end(s), BARE.east(3), BARE.east(4));
         });
         context.waitTicks(30);
-        float closed = vu(server, BARE.east(4)), before = held(server, BARE);
+        List<Integer> closed = strengths(server, BARE.east(4));
 
         // Act
         set(server, BARE, 10);
-        context.waitTicks(30);
-        float halfway = vu(server, BARE.east(4));
-        context.waitTicks(40);
-        float open = vu(server, BARE.east(4)), taken = before - held(server, BARE);
+        context.waitTicks(5);
+        List<Integer> open = strengths(server, BARE.east(4));
         set(server, BARE, 4);
-        context.waitTicks(50);
-        float four = vu(server, BARE.east(4)), after = held(server, BARE);
+        context.waitTicks(5);
+        List<Integer> four = strengths(server, BARE.east(4));
         set(server, BARE, 0);
-        context.waitTicks(40);
-        float none = vu(server, BARE.east(4)), left = held(server, BARE);
+        context.waitTicks(5);
+        List<Integer> none = strengths(server, BARE.east(4));
 
         // Assert
-        check(closed == 0 && before == 80, "set to 0, it lets nothing through: " + closed + ", " + before);
-        check(near(halfway, 5, 0.6F), "a line with nothing on it is halfway to 10 VU after a second and a half: " + halfway);
-        check(near(open, 80 / 8.2F, 0.01F), "and there after three, as far as a single tank goes that gives a fifth of a VU away: " + open);
-        check(near(taken, 1.95F, 0.01F), "which takes a fifth of a lung from the tank at its back: " + taken);
-        check(near(four, 4, 0.05F), "set to 4, the line comes down to that: " + four);
-        check(near(none, 0, 0.05F), "and set to 0, to nothing: " + none);
-        check(after == before - taken && left == after, "the air it lets in never reaches the tank at its back: " + after + ", " + left);
+        check(closed.isEmpty() && none.isEmpty(), "set to 0, it lets nothing through: " + closed + ", " + none);
+        check(open.equals(List.of(10)) && four.equals(List.of(4)), "the line at its front has the strength it is set to at once: " + open + ", " + four);
+        check(held(server, BARE) == 80, "a line with nothing on it takes nothing from the tank at its back: " + held(server, BARE));
     }
 
     /** The same with a tank at its front. */
     private void withTank(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
-            run(end(s), TANK, 80, 10);
+            run(end(s), TANK, 80, 6);
             pipes(end(s), TANK.east(3));
             tank(end(s), TANK.east(4), 0);
         });
         context.waitTicks(130);
 
         // Act
-        float filled = held(server, TANK.east(4)), front = held(server, TANK.east(2)), back = held(server, TANK);
-        int frost = server.computeOnServer(s -> end(s).getBlockState(TANK.east(3)).getValue(Frost.LEVEL));
-        set(server, TANK, 0);
+        float filled = held(server, TANK.east(4)), back = held(server, TANK);
+        int strength = holds(server, TANK.east(4)), frost = server.computeOnServer(s -> end(s).getBlockState(TANK.east(3)).getValue(Frost.LEVEL));
+        set(server, TANK, 2);
         context.waitTicks(60);
-        float emptier = held(server, TANK.east(4)), kept = held(server, TANK);
+        float stays = held(server, TANK.east(4)), kept = held(server, TANK);
+        server.runOnServer(s -> PressureHolder.at(end(s), TANK.east(4)).drain(80));
+        context.waitTicks(60);
+        float again = held(server, TANK.east(4));
+        int weaker = holds(server, TANK.east(4));
 
         // Assert
-        check(near(filled + front, 130 * VacuumRegulatorBlockEntity.RATE, 0.15F), "a tank at its front fills as fast as from a pump at 256 RPM: " + filled);
-        check(near(filled + front + back, 80, 0.01F), "and nothing is lost on the way: " + filled + " + " + front + " + " + back);
+        check(near(filled, 130 * VacuumRegulatorBlockEntity.RATE, 0.15F), "a tank at its front fills as fast as from a pump at 256 RPM: " + filled);
+        check(strength == 6 && near(filled + back, 80, 0.01F), "with strength 6, and as much as goes in comes out: " + strength + ", " + filled + " + " + back);
         check(frost == 4, "its lines ice over as that pump's do: " + frost);
-        check(near(filled - emptier, 60 * VacuumRegulatorBlockEntity.RATE, 0.15F), "set to 0, it lets go of the tank's as fast: " + filled + " to " + emptier);
-        check(near(kept, back, 0.1F), "and leaves the one at its back alone: " + back + " to " + kept);
+        check(near(stays, filled, 0.1F) && near(kept, back, 0.1F), "set to 2, that tank keeps what it holds and gets no more: " + filled + " to " + stays
+            + ", " + back + " to " + kept);
+        check(weaker == 2 && near(again, 60 * VacuumRegulatorBlockEntity.RATE, 0.15F), "once it is empty, strength 2 goes in: " + again + " of strength " + weaker);
     }
 
-    /** What comes in pulls less than what it is set to, and then less than what is at its front. */
+    /** What comes in is weaker than what it is set to. */
     private void tooWeak(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
             run(end(s), WEAK, 24, 8);
-            pipes(end(s), WEAK.east(3), WEAK.east(4));
+            Vacuums.put(end(s), WEAK, 3, 24);
+            pipes(end(s), WEAK.east(3));
+            tank(end(s), WEAK.east(4), 0);
         });
 
         // Act
         context.waitTicks(80);
-        float weak = vu(server, WEAK.east(4)), source = vu(server, WEAK.east());
-        server.runOnServer(s -> PressureHolder.at(end(s), WEAK).drain(16));
-        context.waitTicks(40);
-        float still = vu(server, WEAK.east(4)), weaker = held(server, WEAK);
+        int weak = holds(server, WEAK.east(4));
+        String goggles = goggles(context, WEAK.east(REGULATOR));
 
         // Assert
-        check(near(weak, source, 0.01F) && near(weak, 2.93F, 0.05F), "set to 8 behind a tank at 3, it gives what that has: " + weak + " of " + source);
-        check(near(still, weak, 0.001F), "once the tank pulls less, nothing runs back: " + still);
-        check(near(weaker, 24 - 16 - 0.59F, 0.02F), "nor does it fill that: " + weaker);
+        check(weak == 3, "set to 8 behind a tank at strength 3, it never makes that stronger: " + weak);
+        check(goggles.contains("Vacuum: 3") && goggles.contains("Only 3 comes in"), "and goggles say so: " + goggles);
     }
 
-    /** A tank at 10 VU that runs empty: a pump draws on the line behind the regulator all the time. */
+    /** A tank at strength 10 that runs empty: a pump draws on the line behind the regulator all the time. */
     private void falls(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
-            run(end(s), FALLS, 80, 4);
+            run(end(s), FALLS, 6, 4);
             pipes(end(s), FALLS.east(3));
             pump(end(s), FALLS.east(4), 128);
             for (int i = 0; i < 3; i++)
                 tank(end(s), FALLS.offset(5, i, 0), 0);
         });
-        context.waitTicks(60);
-        float worst = 0, tank = 10, last = 0, most = 0;
-        int after = 0;
+        context.waitTicks(5);
+        List<List<Integer>> seen = new ArrayList<>();
 
         // Act
-        for (int i = 0; i < 140 && tank > 2; i++) {
-            context.waitTicks(20);
-            server.runOnServer(s -> PressureHolder.at(end(s), FALLS).drain(0.3F));
-            tank = vu(server, FALLS.east());
-            last = vu(server, FALLS.east(3));
-            if (tank > 4.1F)
-                worst = Math.max(worst, Math.abs(last - 4));
-            else if (tank < 3.9F) {
-                most = Math.max(most, Math.abs(tank - last));
-                after++;
-            }
+        for (int i = 0; i < 100 && held(server, FALLS) > 0; i++) {
+            seen.add(strengths(server, FALLS.east(3)));
+            context.waitTicks(10);
         }
+        context.waitTicks(20);
 
         // Assert
-        check(worst < 0.2F, "while the tank at its back falls from 10 to 4 VU, the line at its front stays at 4, give or take " + worst);
-        check(tank <= 2 && after > 5 && most < 0.3F, "from there on they fall together, " + most + " VU apart at most: " + tank + ", " + last);
+        float moved = held(server, FALLS.east(5));
+        check(seen.size() > 5 && seen.stream().distinct().toList().equals(List.of(List.of(4))), "until the tank at its back is empty, the line at its front has strength 4: "
+            + seen);
+        check(strengths(server, FALLS.east(3)).isEmpty(), "then it has none: " + strengths(server, FALLS.east(3)));
+        check(near(moved, 6, 0.1F) && holds(server, FALLS.east(5)) == 4, "all of it is in the tank behind the pump, at strength 4: " + moved);
     }
 
     /** A tank, a pump and a line that ends at the regulator, with nothing between them to hold anything. */
@@ -216,15 +211,16 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
 
         // Act
         context.waitTicks(120);
-        float six = vu(server, PUMPED.east(5)), left = held(server, PUMPED);
+        List<Integer> six = strengths(server, PUMPED.east(5));
+        float left = held(server, PUMPED);
         context.waitTicks(20);
 
         // Assert
-        check(near(six, 6, 0.05F), "a pump that pumps straight into a regulator feeds it: " + six);
-        check(near(80 - left, 2 + 1.2F, 0.05F), "until its back is full, a fifth of a lung: " + (80 - left));
+        check(six.equals(List.of(6)), "a pump that pumps straight into a regulator feeds it: " + six);
+        check(near(80 - left, 2, 0.05F), "until its back is full, a fifth of a lung: " + (80 - left));
         check(held(server, PUMPED) == left, "then the pump stands idle");
-        float before = vu(server, PUMPED.east(2)), seen = context.computeOnClient(client -> LineRun.of(client.level, PUMPED.east(2)).vu(client.level));
-        check(near(before, 10, 0.05F) && near(seen, before, 0.05F), "goggles on the line between them show what the pump makes there: " + before + ", " + seen);
+        List<Integer> before = strengths(server, PUMPED.east(2)), shown = context.computeOnClient(client -> LineRun.of(client.level, PUMPED.east(2)).strengths(client.level));
+        check(before.equals(List.of(10)) && shown.equals(before), "goggles on the line between them show what the pump brings: " + before + ", " + shown);
         boolean joined = server.computeOnServer(s -> VacuumLineBlock.isOpenAt(end(s).getBlockState(PUMPED.east(2)), Direction.EAST)
             && VacuumLineBlock.isOpenAt(end(s).getBlockState(PUMPED.east(4)), Direction.WEST));
         check(joined, "lines join it at both ends");
@@ -239,20 +235,24 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         });
 
         // Act
-        context.waitTicks(100);
+        context.waitTicks(30);
         int seven = strength(server, RUNS.east(3));
+        float before = held(server, RUNS);
         set(server, RUNS, 2);
-        context.waitTicks(80);
+        context.waitTicks(20);
         int two = strength(server, RUNS.east(3));
+        context.waitTicks(580);
+        float used = before - held(server, RUNS);
         set(server, RUNS, 0);
-        context.waitTicks(60);
+        context.waitTicks(20);
         int none = strength(server, RUNS.east(3));
 
         // Assert
-        check(seven == 7 && two == 2 && none == 0, "an engine on it is as strong as it is set: " + seven + ", " + two + ", " + none);
+        check(seven == 7 && two == 2 && none == 0, "an engine on it is as strong as it is set, within a second: " + seven + ", " + two + ", " + none);
+        check(near(used, 1, 0.02F), "and uses 2 a minute of what is at its back, however weak it is set: " + used);
     }
 
-    /** One that lets pressure down, with its wheel to the south, and lines at its ends and beside it. */
+    /** One that lets vacuum down, with its wheel to the south, and lines at its ends and beside it. */
     private void stands(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -268,8 +268,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         context.waitTicks(60);
 
         // Assert
-        float down = vu(server, STANDS.below());
-        check(near(down, 5, 0.05F), "one that stands works as one that lies: " + down);
+        List<Integer> down = strengths(server, STANDS.below());
+        check(down.equals(List.of(5)), "one that stands works as one that lies: " + down);
         List<BlockPos> beside = server.computeOnServer(s -> LineRun.of(end(s), STANDS.east()).holders());
         check(beside.isEmpty(), "a line at its side does not join it: " + beside);
     }
@@ -313,15 +313,18 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             // Act
             server.runOnServer(s -> place(end(s), PLACED.east(REGULATOR), yaw));
             context.waitTicks(80);
-            float ten = vu(server, PLACED.east(4)), left = held(server, PLACED);
+            List<Integer> ten = strengths(server, PLACED.east(4));
             set(server, PLACED, 4);
-            context.waitTicks(60);
-            float four = vu(server, PLACED.east(4));
+            context.waitTicks(5);
+            List<Integer> four = strengths(server, PLACED.east(4));
+            boolean hissed = hisses(server, PLACED);
+            context.waitTicks(30);
 
             // Assert
-            check(near(ten, 80 / 8.2F, 0.05F), "placed by a player who looks to " + yaw + ", it lets the tank pull on the line behind it: " + ten);
-            check(near(four, 4, 0.05F) && !hisses(server, PLACED), "turned down to 4 the line follows, then it is quiet: " + four);
-            check(near(held(server, PLACED), left, 0.001F), "and the tank keeps what it has: " + left + ", " + held(server, PLACED));
+            check(ten.equals(List.of(10)), "placed by a player who looks to " + yaw + ", it lets the tank pull on the line behind it: " + ten);
+            check(four.equals(List.of(4)), "turned down to 4 the line follows: " + four);
+            check(hissed && !hisses(server, PLACED), "for a moment it hisses, then it is quiet");
+            check(held(server, PLACED) == 80, "and the tank keeps what it has: " + held(server, PLACED));
         }
         server.runCommand("gamemode spectator @a");
     }
@@ -349,10 +352,10 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         context.waitTicks(120);
 
         // Assert
-        float four = vu(server, LATER.east(4)), six = vu(server, FED.east(5));
+        List<Integer> four = strengths(server, LATER.east(4)), six = strengths(server, FED.east(5));
         check(waits == Direction.WEST, "with no vacuum anywhere it stays as it was placed: " + waits);
-        check(near(four, 4, 0.05F) && held(server, LATER) > 79, "once a tank stands at its front it turns round: " + four + ", " + held(server, LATER));
-        check(near(six, 6, 0.05F), "and once a pump pumps towards it: " + six);
+        check(four.equals(List.of(4)) && held(server, LATER) == 80, "once a tank stands at its front it turns round: " + four + ", " + held(server, LATER));
+        check(six.equals(List.of(6)), "and once a pump pumps towards it: " + six);
     }
 
     /** What pulls alike on both sides, a tank that runs dry, and a machine that holds vacuum but gives none. */
@@ -366,7 +369,8 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
             pipes(end(s), DRY.east(3));
             tank(end(s), DRY.east(4), 40);
             end(s).setBlockAndUpdate(GROWS.east(), PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
-            PressureHolder.at(end(s), GROWS.east()).fill(Held.BOTTOM, 10, false);
+            ((CrystallizationChamberBlockEntity) end(s).getBlockEntity(GROWS.east())).add(new ItemStack(DepthsItems.UMBRITE_DUST));
+            PressureHolder.at(end(s), GROWS.east()).fill(Seed.UMBRITE.strength, 10, false);
             regulator(end(s), GROWS.east(REGULATOR), Direction.WEST, 10);
         });
         context.waitTicks(30);
@@ -384,7 +388,7 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         check(front(server, DRY.east(REGULATOR)) == Direction.EAST, "one that let vacuum through stays as it is when its tank runs dry");
         check(front(server, GROWS.east(REGULATOR)) == Direction.WEST, "a chamber at its front gives no vacuum, so it is no source");
         String dry = goggles(context, DRY.east(REGULATOR));
-        check(dry.contains("Only 0.0 VU comes in"), "goggles say when nothing comes in: " + dry);
+        check(dry.contains("No vacuum"), "goggles say when nothing comes in: " + dry);
     }
 
     private void wrenched(ClientGameTestContext context, TestServerContext server) {
@@ -453,13 +457,13 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         int set = server.computeOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(HAND.east(REGULATOR))).set());
         check(at != null, "holding the use button on its gauge opens Create's value box");
         check(set == 4, "letting go at 4 sets it to that: " + set);
-        float shown = context.computeOnClient(client -> ((VacuumRegulatorBlockEntity) client.level.getBlockEntity(HAND.east(REGULATOR))).goesOut());
-        check(near(shown, 4, 0.05F), "and its gauge shows what goes out: " + shown);
+        int shown = context.computeOnClient(client -> ((VacuumRegulatorBlockEntity) client.level.getBlockEntity(HAND.east(REGULATOR))).goesOut());
+        check(shown == 4, "and its gauge shows what goes out: " + shown);
     }
 
     /** From west to east a tank that holds so much, a line and the regulator. */
-    private static void run(ServerLevel end, BlockPos at, float pressure, int set) {
-        tank(end, at, pressure);
+    private static void run(ServerLevel end, BlockPos at, float amount, int set) {
+        tank(end, at, amount);
         pipes(end, at.east());
         regulator(end, at.east(REGULATOR), Direction.EAST, set);
     }
@@ -500,27 +504,31 @@ public class VacuumRegulatorClientGameTest implements FabricClientGameTest {
         });
     }
 
-    private static void set(TestServerContext server, BlockPos run, int vu) {
-        server.runOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).set(vu));
+    private static void set(TestServerContext server, BlockPos run, int strength) {
+        server.runOnServer(s -> ((VacuumRegulatorBlockEntity) end(s).getBlockEntity(run.east(REGULATOR))).set(strength));
     }
 
-    private static float vu(TestServerContext server, BlockPos line) {
-        return server.computeOnServer(s -> LineRun.of(end(s), line).vu(end(s)));
+    private static List<Integer> strengths(TestServerContext server, BlockPos line) {
+        return server.computeOnServer(s -> LineRun.of(end(s), line).strengths(end(s)));
     }
 
     private static float held(TestServerContext server, BlockPos holder) {
-        return server.computeOnServer(s -> PressureHolder.at(end(s), holder).pressure());
+        return server.computeOnServer(s -> PressureHolder.at(end(s), holder).amount());
+    }
+
+    /** The strength of what it holds. */
+    private static int holds(TestServerContext server, BlockPos holder) {
+        return server.computeOnServer(s -> PressureHolder.at(end(s), holder).strength());
     }
 
     private static int strength(TestServerContext server, BlockPos engine) {
         return server.computeOnServer(s -> ((AtmosphericEngineBlockEntity) end(s).getBlockEntity(engine)).strength());
     }
 
-    private static void tank(ServerLevel end, BlockPos at, float pressure) {
+    /** Of vacuum from the bottom of the void. */
+    private static void tank(ServerLevel end, BlockPos at, float amount) {
         end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
-        ItemStack carried = new ItemStack(PressureBlocks.VACUUM_TANK);
-        carried.set(ElsewhereDataComponents.STORED_PRESSURE, pressure);
-        end.getBlockEntity(at).applyComponentsFromItemStack(carried);
+        Vacuums.put(end, at, Held.BOTTOM, amount);
     }
 
     /** Joined to what is there already, as a player's are. */

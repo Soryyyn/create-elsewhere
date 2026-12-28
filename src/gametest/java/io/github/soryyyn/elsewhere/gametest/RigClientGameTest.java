@@ -15,6 +15,7 @@ import io.github.soryyyn.elsewhere.ElsewhereConfig;
 import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineCable;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -176,7 +177,7 @@ public class RigClientGameTest implements FabricClientGameTest {
         long pieces = server.computeOnServer(s -> IntStream.range(0, 100).filter(i -> end(s).getBlockState(FAR.east(i)).getValue(VacuumLineBlock.CABLE) != LineCable.NONE).count());
 
         // Assert
-        check(plain == 1, "a plain line of 100 doesn't carry pressure to its other end: " + plain + " holder");
+        check(plain == 1, "a plain line of 100 doesn't carry vacuum to its other end: " + plain + " holder");
         check(pieces == 48, "along a line that lies flat 3 cables wind round 48 pieces too: " + pieces);
         check(wound.holders().size() == 2 && wound.pipes().size() == 100, "with those, it carries it: " + wound.holders().size() + " holders, "
             + wound.pipes().size() + " pieces");
@@ -196,7 +197,7 @@ public class RigClientGameTest implements FabricClientGameTest {
                 valve(end(s), valve).held().clear();
         });
         context.waitTicks(120);
-        float deep = server.computeOnServer(s -> valve(end(s), VALVE).pressure()), shallow = server.computeOnServer(s -> valve(end(s), SHALLOW).pressure());
+        float deep = server.computeOnServer(s -> valve(end(s), VALVE).amount()), shallow = server.computeOnServer(s -> valve(end(s), SHALLOW).amount());
         float early = turned(context);
         context.waitTicks(700);
         float late = turned(context);
@@ -204,11 +205,12 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Assert
         float pull = 1 + 9 * 500 / 512F, high = 1 + 9 * 100 / 512F;
-        check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 VU a minute: " + deep * 10);
+        check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 a minute, two lungs: " + deep * 10);
         check(Math.abs(shallow * 10 - high * high / 5) < 0.4F, "at y -100 only " + high * high / 5 + ": " + shallow * 10);
-        check(Math.abs(server.computeOnServer(s -> valve(end(s), VALVE).vu()) - pull) < 0.05F, "it pulls as hard as the void there");
+        List<Integer> strengths = server.computeOnServer(s -> List.of(valve(end(s), VALVE).strength(), valve(end(s), SHALLOW).strength()));
+        check(strengths.equals(List.of(10, 2)), "its vacuum is as strong as the void there, " + pull + " and " + high + " in whole numbers: " + strengths);
         check(early > 360 && Math.abs(turned(context) - late) < 0.5F, "the cube in it turns while it pulls, and stands still when it is full: " + early + ", " + late);
-        check(server.computeOnServer(s -> valve(end(s), HOME).pressure()) == 0, "above the void it holds nothing");
+        check(server.computeOnServer(s -> valve(end(s), HOME).amount()) == 0, "above the void it holds nothing");
         check(server.computeOnServer(s -> !valve(end(s), VALVE).takes()), "nothing can be pumped into it");
     }
 
@@ -299,9 +301,9 @@ public class RigClientGameTest implements FabricClientGameTest {
         context.waitTicks(CAVES_IN + 200);
 
         // Assert
-        double brought = server.computeOnServer(s -> ((PressureHolder) end(s).getBlockEntity(top.above(2))).held().total());
+        float brought = server.computeOnServer(s -> ((PressureHolder) end(s).getBlockEntity(top.above(2))).amount());
         check(missing(server, top, length).isEmpty(), "it holds: missing " + missing(server, top, length));
-        check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " VU of a lung in " + (CAVES_IN + 200) + " ticks");
+        check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " in " + (CAVES_IN + 200) + " ticks");
     }
 
     /** A string from home to the bottom, with Umbrite Cables along it. */
@@ -327,10 +329,10 @@ public class RigClientGameTest implements FabricClientGameTest {
 
         // Assert
         PressureHolder home = server.computeOnServer(s -> (PressureHolder) end(s).getBlockEntity(DEEP.above(2)));
-        LOGGER.info("RIG {} pieces brought {} VU of a lung, the tank at {}", length, home.held().total(), home.vu());
+        LOGGER.info("RIG {} pieces brought {} of strength {}", length, home.amount(), home.strength());
         check(left == 64 - (length + 15) / 16, "all of it can be wound from the top, a cable for every 16 of " + length + " pieces: " + left + " of 64 left");
         check(missing(server, DEEP, length).isEmpty(), "a string to the bottom holds: " + missing(server, DEEP, length));
-        check(home.held().total() > 9, "and brings what its valve pulls up to a pump at home: " + home.held().total() + " VU of a lung in " + (CAVES_IN + 200) + " ticks");
+        check(home.amount() > 9 && home.strength() == Held.BOTTOM, "and brings what its valve pulls up to a pump at home: " + home.amount() + " of strength " + home.strength() + " in " + (CAVES_IN + 200) + " ticks");
     }
 
     private void recipes(TestServerContext server) {

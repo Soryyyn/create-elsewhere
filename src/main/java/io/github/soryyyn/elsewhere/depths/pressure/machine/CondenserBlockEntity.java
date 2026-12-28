@@ -33,18 +33,20 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Cooks a Potion of Slow Falling over heat until nothing is left in the pot but thin air, a minute a potion, twice as
- * fast seething. Two potions pull 1 VU, as hard as it gets at home; pumps and engines take it out.
+ * fast seething. That makes the weakest vacuum there is, as strong as it gets at home; two potions fill it, and pumps and engines take
+ * it out.
  */
 public class CondenserBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 2;
-    /** As hard as it pulls when full: a kitchen makes no stronger vacuum than this. */
-    public static final float MOST = 1;
-    private static final int STRENGTH = Held.strength(MOST);
+    /** Of what it makes: a kitchen makes no stronger vacuum than this. */
+    public static final int STRENGTH = 1;
+    /** What one potion makes: half of what it holds. */
+    public static final float POTION_MAKES = SIZE * PER_SIZE / 2;
     /**
      * How much has to be drawn before a full one cooks on. Else one that a slow pump draws from would cook all the time, and burn
      * whole potions for the little that fits.
      */
-    private static final float SLACK = 0.08F;
+    private static final float SLACK = 0.8F;
     /** Ticks a potion takes over kindled heat. */
     public static final int COOKS = 1200;
     public static final int POTION = 0, BOTTLES = 1;
@@ -122,13 +124,13 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
             return;
         int heat = heat();
         ItemStack bottles = pot.getItem(BOTTLES);
-        full = pressure() >= SIZE * MOST - (full ? SLACK : 0);
+        full = amount() >= capacity() - (full ? SLACK : 0);
         boolean cooks = heat > 0 && hasPotion() && !full && !bottlesFull();
         if (cooks) {
             int step = Math.min(heat, COOKS - progress);
             progress += step;
-            held.add(STRENGTH, Math.min(step / (double) COOKS, SIZE * MOST - held.total()));
-            full = pressure() >= SIZE * MOST;
+            held.add(STRENGTH, Math.min(step * (double) POTION_MAKES / COOKS, capacity() - held.amount()));
+            full = amount() >= capacity();
             if (level.getGameTime() % 80 == 0)
                 level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.5F, 0.6F);
             if (progress >= COOKS) {
@@ -189,7 +191,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, PRESSURE, STRENGTH);
+        held.read(view, PRESSURE, STRENGTH, capacity());
         progress = view.getIntOr("Progress", 0);
         cooking = view.getBooleanOr("Cooking", false);
         pot.getItems().replaceAll(stack -> ItemStack.EMPTY);
@@ -199,13 +201,13 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, STRENGTH);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, STRENGTH, capacity());
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        held.write(components);
     }
 
     @Override

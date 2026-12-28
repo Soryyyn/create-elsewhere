@@ -10,7 +10,6 @@ import com.zurrtum.create.content.redstone.nixieTube.NixieTubeBlockEntity;
 import com.zurrtum.create.content.trains.display.FlapDisplayBlock;
 import com.zurrtum.create.content.trains.display.FlapDisplayBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
@@ -64,7 +63,6 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
     private static final BlockPos TUBES = new BlockPos(498, 39, 2), SIGN = new BlockPos(502, 39, 2), LECTERN = new BlockPos(504, 39, 2);
     private static final BlockPos MOUTH = new BlockPos(495, 39, 1);
     private static final int WIDE = 5, READ = 25;
-    private static final float PULL = 1.7F;
 
     private final List<String> failures = new ArrayList<>();
 
@@ -137,24 +135,27 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
             tank = server.computeOnServer(s -> DisplaySource.getAll(end(s), TANK)), pulley = server.computeOnServer(s -> DisplaySource.getAll(end(s), PULLEY));
 
         // Assert
-        check(line.equals(List.of(ElsewhereDisplaySources.VACUUM, ElsewhereDisplaySources.DEPTH)), "a Vacuum Line can show its VU and how deep it goes: " + names(line));
-        check(pump.equals(List.of(ElsewhereDisplaySources.VACUUM)) && tank.equals(pump), "a Vacuum Pump and a Vacuum Tank their VU: " + names(pump) + names(tank));
+        check(line.equals(List.of(ElsewhereDisplaySources.VACUUM, ElsewhereDisplaySources.VACUUM_LEFT, ElsewhereDisplaySources.DEPTH)),
+            "a Vacuum Line can show how strong its vacuum is, how much is left and how deep it goes: " + names(line));
+        check(pump.equals(List.of(ElsewhereDisplaySources.VACUUM, ElsewhereDisplaySources.VACUUM_LEFT)) && tank.equals(pump),
+            "a Vacuum Pump and a Vacuum Tank how strong and how much: " + names(pump) + names(tank));
         check(pulley.equals(List.of(ElsewhereDisplaySources.DEPTH)), "and a Rope Pulley how deep what hangs on it is: " + names(pulley));
     }
 
     private void reads(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
-            ((PressureHolder) end(s).getBlockEntity(TANK)).fill(50, 80, false);
-            ((PressureHolder) end(s).getBlockEntity(MOUTH)).vessel().held().add(50, 2.5F);
-            // so high up a valve takes minutes to get as empty as the void round it
-            ((FootValveBlockEntity) end(s).getBlockEntity(VALVE)).held().add(Held.strength(PULL), PULL);
+            ((PressureHolder) end(s).getBlockEntity(TANK)).fill(5, 80, false);
+            ((PressureHolder) end(s).getBlockEntity(MOUTH)).vessel().held().add(5, 2.5F);
+            // so high up a valve takes minutes to fill
+            ((FootValveBlockEntity) end(s).getBlockEntity(VALVE)).held().add(1, 1.7F);
         });
 
         // Act
         server.runOnServer(s -> {
             ServerLevel end = end(s);
             link(end, TANK.above(), Direction.WEST, ElsewhereDisplaySources.VACUUM, BOARD, 0, "Tank");
+            link(end, TANK.above(), Direction.EAST, ElsewhereDisplaySources.VACUUM_LEFT, SIGN, 0, "Left");
             link(end, LINE, Direction.SOUTH, ElsewhereDisplaySources.VACUUM, BOARD, 1, "Line");
             link(end, LINE, Direction.WEST, ElsewhereDisplaySources.DEPTH, BOARD, 2, "Valve y");
             link(end, PULLEY, Direction.UP, ElsewhereDisplaySources.DEPTH, BOARD, 3, "Gondola y");
@@ -168,13 +169,14 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
 
         // Assert
         List<String> board = board(server);
-        check(board.equals(List.of("Tank 5.0 VU", "Line 1.7 VU", "Valve y -41", "Gondola y 42")), "the Display Board shows all four: " + board);
+        check(board.equals(List.of("Tank 5", "Line 1", "Valve y -41", "Gondola y 42")), "the Display Board shows all four: " + board);
         String tubes = server.computeOnServer(s -> ((NixieTubeBlockEntity) end(s).getBlockEntity(TUBES)).getFullText().getString());
-        check(tubes.equals("1.7 VU"), "Nixie Tubes show what the pump pumps from: " + tubes);
+        check(tubes.equals("1"), "Nixie Tubes show what the pump pumps from: " + tubes);
         List<String> sign = server.computeOnServer(s -> ((SignBlockEntity) end(s).getBlockEntity(SIGN)).getText(SignTextSlot.FRONT).getMessages(false).stream()
             .map(Component::getString).toList());
+        check(sign.getFirst().equals("Left 50%"), "and of a tank with 80 of 160 that half is left: " + sign);
         check(sign.get(1).equals("Valve -41"), "a sign shows how deep the valve hangs: " + sign);
-        check(sign.get(2).equals("Low 5.0 VU") && sign.get(3).equals("High 5.0 VU"), "every block of an Intake's mouth shows what the whole mouth has: " + sign);
+        check(sign.get(2).equals("Low 5") && sign.get(3).equals("High 5"), "every block of an Intake's mouth shows what the whole mouth has: " + sign);
         check(lectern(server).equals("42"), "a book on a Lectern where the gondola is: " + lectern(server));
 
         // Act
@@ -189,7 +191,7 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
         context.waitTicks(READ);
 
         // Assert
-        check(board(server).get(1).equals("Line 1.7 VU"), "closing the link's screen changes nothing: " + board(server));
+        check(board(server).get(1).equals("Line 1"), "closing the link's screen changes nothing: " + board(server));
     }
 
     private void follows(ClientGameTestContext context, TestServerContext server) {
@@ -219,8 +221,8 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
 
         // Assert
         List<String> board = board(server);
-        check(board.get(1).equals("Line 0.0 VU") && board.get(2).equals("Valve y -9"), "a line that is cut pulls nothing, and ends at the cut: " + board);
-        check(board.getFirst().equals("Tank 5.0 VU"), "the tank stays as it was: " + board);
+        check(board.get(1).equals("Line 0") && board.get(2).equals("Valve y -9"), "a line that is cut has no vacuum, and ends at the cut: " + board);
+        check(board.getFirst().equals("Tank 5"), "the tank stays as it was: " + board);
     }
 
     private static void link(ServerLevel end, BlockPos from, Direction side, DisplaySource source, BlockPos to, int line, String label) {

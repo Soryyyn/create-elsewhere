@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A regulator's wheel, which turns once round from 0 to 10 VU, and on both gauges the needle and a black mark at what it is set to. */
+/** A regulator's wheel, which turns once round from 0 to 10, and on both gauges the needle and a black mark at what it is set to. */
 final class VacuumRegulatorParts implements MovingParts<VacuumRegulatorBlockEntity> {
     private static final PartialModel WHEEL = model("wheel"), MARK = model("mark");
     /** From the block's middle to the middle of its gauges, away from the wheel, as tools/pressure_models.py has it. */

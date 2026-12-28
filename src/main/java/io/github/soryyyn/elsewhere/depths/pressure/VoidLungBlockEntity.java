@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** A placed Void Lung. Mined, its item keeps its pressure and its strain. */
+/** A placed Void Lung. Mined, its item keeps what it holds and its strain. */
 public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHolder, TransformableBlockEntity {
     private final Lung lung = new Lung();
 
@@ -39,7 +39,7 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
 
     @Override
     public float size() {
-        return 1;
+        return Lung.SIZE;
     }
 
     /** Only its output, at the end its block faces. */
@@ -77,10 +77,10 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
         broughtUp();
     }
 
-    /** Set down or placed here: whether it was brought back up from the bottom, still pulling 10 VU, to y 0 or higher in the End. */
+    /** Set down or placed here: whether it was brought back up from the bottom, still full, to y 0 or higher in the End. */
     void broughtUp() {
         if (level instanceof ServerLevel server && lung.fromBottom && server.dimension() == Level.END && !Pressure.inVoid(server, worldPosition.getY())
-            && PressureHolder.needle(vu()) == (int) Pressure.DEEPEST)
+            && strength() == Held.BOTTOM && PressureHolder.dial(full()) == PressureHolder.DIAL)
             ElsewhereTriggers.LUNG_BROUGHT_UP.triggerNear(server, Vec3.atCenterOf(worldPosition), 32);
     }
 
@@ -99,7 +99,7 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        lung.held.read(components, ElsewhereDataComponents.LUNG_PRESSURE, Held.BOTTOM);
+        lung.held.read(components, ElsewhereDataComponents.LUNG_PRESSURE, Held.BOTTOM, capacity());
         lung.strain = components.getOrDefault(ElsewhereDataComponents.LUNG_STRAIN, 0F);
         lung.fromBottom = components.getOrDefault(ElsewhereDataComponents.LUNG_FROM_BOTTOM, false);
     }
@@ -107,8 +107,8 @@ public class VoidLungBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        lung.held.write(components, ElsewhereDataComponents.LUNG_PRESSURE);
-        if (lung.pressure() > 0 && lung.fromBottom)
+        lung.held.write(components);
+        if (!lung.held.isEmpty() && lung.fromBottom)
             components.set(ElsewhereDataComponents.LUNG_FROM_BOTTOM, true);
         if (lung.strain > 0)
             components.set(ElsewhereDataComponents.LUNG_STRAIN, lung.strain);

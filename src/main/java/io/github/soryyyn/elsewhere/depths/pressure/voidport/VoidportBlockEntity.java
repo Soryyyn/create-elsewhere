@@ -3,8 +3,8 @@ package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.Brought;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBelt.Coming;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -32,14 +32,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A tunnel over a belt that takes a package apart and puts it together again in another one, wherever that is. A package goes to the
- * tunnel whose name its address matches; every other one rides through. Both ends need a full 10 VU, and the one that gets it a piece of
+ * tunnel whose name its address matches; every other one rides through. Both ends need vacuum as strong as at the bottom of the void, and the one that gets it a piece of
  * Stabilized Matter. The other end is spoken for before the package is taken off the belt, so it waits in front as long as it can't go.
  * One that has lost its other end waits in the middle. It is set aside when another package comes out here: two tunnels that each hold a
  * package for the other would wait for ever.
  */
 public class VoidportBlockEntity extends SmartBlockEntity implements PressureHolder {
     public static final float SIZE = 1;
-    /** Pressure each end draws for a package: what a lung at 1 VU holds. */
+    /** Vacuum each end uses for a package: a tenth of what a lung holds. */
     public static final float DRAWS = 1;
     /** Letters of a name, as many as a Frogport's has. */
     public static final int LONGEST = 25;
@@ -47,8 +47,12 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     private static final int SILENT = 2;
     /** Ticks a client's clock may be off by before it is put right: a jump would show. */
     private static final int OFF_BY = 4;
+    /** What drawing tick by tick may leave out. */
+    private static final float SLACK = 1E-3F;
     private static final String PRESSURE = "Pressure";
     private final Held held = new Held();
+    private final Brought brought = new Brought();
+    private int wrong;
     private final Matter matter = new Matter();
     private String name = "";
     private @Nullable Act act;
@@ -170,9 +174,12 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         }
         if (act != null)
             setChanged();
-        int vu = Math.round(vu() * 10);
-        if (changed || vu != shown && ticked % 10 == 0) {
-            shown = vu;
+        if (!held.accepts(needs()))
+            held.clear();
+        wrong = brought.wrongFor(needs(), ticked);
+        int shows = Math.round(amount() * 10) * 100 + wrong;
+        if (changed || shows != shown && ticked % 10 == 0) {
+            shown = shows;
             sync();
         }
     }
@@ -190,7 +197,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         String address = next == null ? "" : next.address();
         boolean idle = act == null && from == null && inside.isEmpty() && aside.isEmpty(), another = !address.equals(stopped);
         if (idle)
-            if (next == null || !reaches(Pressure.DEEPEST))
+            if (next == null || !hasVacuum())
                 to = null;
             else if (another || !joined())
                 to = find(server, address);
@@ -237,7 +244,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** Whether it can get a package right now. */
     private boolean takes(long now) {
-        if (act != null || from != null || to != null || !inside.isEmpty() || !aside.isEmpty() || pieces() == 0 || !live(now) || !reaches(Pressure.DEEPEST))
+        if (act != null || from != null || to != null || !inside.isEmpty() || !aside.isEmpty() || pieces() == 0 || !live(now) || !hasVacuum())
             return false;
         VoidportBelt belt = belt();
         return belt != null && belt.way() != 0 && !belt.stuck(waiting());
@@ -296,7 +303,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         }
         tick++;
         if (tick > act.shut && tick <= act.sucked)
-            held.take(Math.min(DRAWS / Act.PULLS, held.total()));
+            held.take(Math.min(DRAWS / Act.PULLS, held.amount()));
         if (act == Act.SENDS && tick == act.shut - 1) {
             VoidportBelt belt = belt();
             inside = belt == null ? ItemStack.EMPTY : belt.take(stopped);
@@ -400,6 +407,27 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     }
 
     @Override
+    public int needs() {
+        return Held.BOTTOM;
+    }
+
+    @Override
+    public void brought(int strength) {
+        if (level != null)
+            brought.bring(strength, level.getGameTime());
+    }
+
+    /** Whether it holds enough for a package. */
+    public boolean hasVacuum() {
+        return held.amount() >= DRAWS - SLACK;
+    }
+
+    /** The strength of vacuum that comes and that it can't use, 0 if none does. */
+    public int wrong() {
+        return wrong;
+    }
+
+    @Override
     public boolean opensAt(Direction side) {
         return side == Direction.UP;
     }
@@ -426,12 +454,14 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
         view.putString("Stopped", stopped);
         view.putBoolean("Waits", waits);
         view.putBoolean("Expects", expects);
+        view.putInt("Wrong", wrong);
     }
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        held.read(view, PRESSURE, Held.BOTTOM);
+        held.read(view, PRESSURE, Held.BOTTOM, capacity());
+        wrong = view.getIntOr("Wrong", 0);
         name = view.getStringOr("Name", "");
         Act before = act;
         act = view.read("Act", Act.CODEC).orElse(null);
@@ -450,13 +480,13 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM);
+        held.read(components, ElsewhereDataComponents.STORED_PRESSURE, Held.BOTTOM, capacity());
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        held.write(components, ElsewhereDataComponents.STORED_PRESSURE);
+        held.write(components);
     }
 
     @Override

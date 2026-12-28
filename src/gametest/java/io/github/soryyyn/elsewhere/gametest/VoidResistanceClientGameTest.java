@@ -166,7 +166,7 @@ public class VoidResistanceClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> List.of(dome, dome.below()).forEach(pos -> s.getLevel(Level.END).setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
     }
 
-    /** At y -300 the void pulls at 6.27 VU: 1,600 ticks last 255, the last 200 of them creaking. */
+    /** At y -300 the void pulls 6.27 of 10: 1,600 ticks last 255, the last 200 of them creaking. */
     private void protects(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         stand(context, server, Level.END, -300);

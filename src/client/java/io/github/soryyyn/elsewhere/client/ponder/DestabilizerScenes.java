@@ -72,11 +72,11 @@ final class DestabilizerScenes {
         turn(scene, util, SPEED);
         PressureScenes.frost(scene, util, true, 100, line, pump);
         scene.overlay().showText(110)
-            .text("It needs no rotation, but a full _10 VU_: pumped in, from the _bottom of the void_")
+            .text("It needs no rotation, but vacuum of strength _10_: pumped in, from the _bottom of the void_")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(pump)).placeNearTarget().attachKeyFrame();
-        for (int vu = 1; vu <= 9; vu++) {
+        for (int full = 1; full <= 9; full++) {
             scene.idle(12);
-            fill(scene, destabilizer, vu);
+            fill(scene, destabilizer, full);
         }
         scene.idle(12);
         fill(scene, destabilizer, 10);
@@ -124,10 +124,10 @@ final class DestabilizerScenes {
         scene.world().setKineticSpeed(util.select().position(3, 0, 5), -speed / 2);
     }
 
-    private static void fill(CreateSceneBuilder scene, BlockPos destabilizer, int vu) {
+    private static void fill(CreateSceneBuilder scene, BlockPos destabilizer, int amount) {
         scene.world().modifyBlockEntity(destabilizer, DestabilizerBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, vu * DestabilizerBlockEntity.SIZE);
+            be.held().add(Held.BOTTOM, amount);
         });
     }
 

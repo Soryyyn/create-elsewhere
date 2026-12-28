@@ -15,14 +15,15 @@ import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportNameScreen;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
 import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -59,11 +60,11 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Voidport in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for 1 VU at
- * each end and one Stabilized Matter there; what is addressed to nobody or to the tunnel itself rides through; it waits in front as long
- * as the other end has no matter, no 10 VU, no moving belt, no room or is not loaded, and goes then; broken, saved or unloaded in the
+ * A Voidport in the Overworld takes a package apart and one in the End, called as its address says, puts it together again, for a tenth of
+ * its vacuum at each end and one Stabilized Matter there; what is addressed to nobody or to the tunnel itself rides through; it waits in front as long
+ * as the other end has no matter, no vacuum, no moving belt, no room or is not loaded, and goes then; broken, saved or unloaded in the
  * middle, nothing is lost; two that hold a package for each other both get theirs;
- * of two with one name each gets one; a tank, a pump and a line bring one to 10 VU. A name is typed in, matter goes in by hand and by belts.
+ * of two with one name each gets one; a tank, a pump and a line fill one, but only with vacuum of strength 10. A name is typed in, matter goes in by hand and by belts.
  */
 public class VoidportClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -238,8 +239,8 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(boxes.size() == 1 && PackageItem.getAddress(boxes.getFirst()).equals("End Base") && holds(boxes.getFirst(), 7),
             "one package came with its address and what is in it: " + boxes);
         check(server.computeOnServer(s -> there.on(s).pieces()) == 2, "it used up one Stabilized Matter");
-        float[] vu = server.computeOnServer(s -> new float[] {here.on(s).vu(), there.on(s).vu()});
-        check(Math.abs(vu[0] - 9) < 0.02F && Math.abs(vu[1] - 9) < 0.02F, "and 1 VU at each end: " + vu[0] + ", " + vu[1]);
+        float[] left = server.computeOnServer(s -> new float[] {here.on(s).amount(), there.on(s).amount()});
+        check(Math.abs(left[0] - 9) < 0.02F && Math.abs(left[1] - 9) < 0.02F, "and a tenth of the vacuum at each end: " + left[0] + ", " + left[1]);
         check(server.computeOnServer(s -> here.on(s).act() == null && there.on(s).act() == null && here.on(s).inside().isEmpty()
             && there.on(s).inside().isEmpty()), "and both rest again");
         look(server, Level.OVERWORLD, BASE.offset(1, 1, -4), 10, 25);
@@ -270,7 +271,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(rests && took.equals(List.of(1, 2, 3)), "packages for nobody, without an address and for the tunnel itself ride through: " + took);
         check(server.computeOnServer(s -> items(s, site).size()) == 4 && server.computeOnServer(s -> items(s, site).stream()
             .filter(item -> item.stack.is(Items.COBBLESTONE)).count()) == 1, "and anything else goes in as well");
-        check(server.computeOnServer(s -> site.on(s).pieces() == 3 && site.on(s).vu() == 10), "and nothing is used up");
+        check(server.computeOnServer(s -> site.on(s).pieces() == 3 && site.on(s).amount() == 10), "and nothing is used up");
     }
 
     private void waitsForMatter(ClientGameTestContext context, TestServerContext server) {
@@ -301,8 +302,8 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         // Arrange
         Site here = next(), there = next();
         server.runOnServer(s -> {
-            build(s, here, "", 0, 9.8F);
-            build(s, there, "Slack", 5, 9.8F);
+            build(s, here, "", 0, 0.9F);
+            build(s, there, "Slack", 5, 0.9F);
         });
         context.waitTicks(5);
         server.runOnServer(s -> send(s, here, "Slack", new ItemStack(Items.DIAMOND, 2)));
@@ -317,9 +318,9 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         int came = until(context, server, s -> past(s, there) == 1);
 
         // Assert
-        check(neither, "at 9.8 VU at both ends the package waits in front");
-        check(one, "and at 10 VU at only its own end too");
-        check(came >= 0, "and goes once both are at 10 VU: " + came);
+        check(neither, "with too little vacuum for a package at both ends it waits in front");
+        check(one, "and with enough at only its own end too");
+        check(came >= 0, "and goes once both have enough: " + came);
     }
 
     private void waitsForTheBelt(ClientGameTestContext context, TestServerContext server) {
@@ -592,6 +593,11 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(ones.size() == 1 && holds(ones.getFirst(), 1) && twos.size() == 1 && holds(twos.getFirst(), 2), "each one package, the right one: " + ones + ", " + twos);
         check(server.computeOnServer(s -> one.on(s).pieces() == 4 && two.on(s).pieces() == 4 && one.on(s).act() == null && two.on(s).act() == null),
             "for one Stabilized Matter each");
+        // named alike, they would take the packages of the next two
+        server.runOnServer(s -> {
+            for (Site site : List.of(one, two))
+                site.level(s).destroyBlock(site.at, false);
+        });
     }
 
     /** The tunnel is over the first piece of its belt, so a package has to wait on the belt before that. */
@@ -628,7 +634,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         check(came >= 0, "and goes from there: " + came);
     }
 
-    /** A tank at 10 VU, a line, a pump turned at 128 RPM and a line, as one has them at home. */
+    /** A tank, a line, a pump turned at 128 RPM and a line, as one has them at home. At first there is vacuum of strength 9 in the tank, then of 10. */
     private void onALine(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         Site here = next(), there = next();
@@ -638,7 +644,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
             ServerLevel level = here.level(s);
             BlockPos top = here.at.above(), pump = top.west(1), tank = top.west(3);
             level.setBlockAndUpdate(tank, PressureBlocks.VACUUM_TANK.defaultBlockState());
-            ((VacuumTankBlockEntity) level.getBlockEntity(tank)).fill(Held.BOTTOM, VacuumTankBlockEntity.SIZE * 10, false);
+            PressureHolder.at(level, tank).fill(9, 80, false);
             for (BlockPos pipe : List.of(top, tank.east()))
                 level.setBlockAndUpdate(pipe, PressureBlocks.VACUUM_LINE.defaultBlockState());
             level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
@@ -648,7 +654,14 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         });
 
         // Act
-        int full = until(context, server, 6 * THROUGH, s -> here.on(s).reaches(10));
+        context.waitTicks(200);
+        float[] weak = server.computeOnServer(s -> new float[] {here.on(s).amount(), here.on(s).wrong(), PressureHolder.at(here.level(s), here.at.above().west(3)).amount()});
+        server.runOnServer(s -> {
+            PressureHolder tank = PressureHolder.at(here.level(s), here.at.above().west(3));
+            tank.held().clear();
+            tank.fill(Held.BOTTOM, 80, false);
+        });
+        int full = until(context, server, 6 * THROUGH, s -> here.on(s).amount() > 9.99F);
         for (int i = 0; i < 3; i++) {
             server.runOnServer(s -> send(s, here, "Lined", new ItemStack(Items.DIAMOND)));
             context.waitTicks(20);
@@ -664,7 +677,8 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("voidport_line");
 
         // Assert
-        check(full >= 0, "a pump at 128 RPM brings it from nothing to 10 VU through a line: " + full + " ticks");
+        check(weak[0] == 0 && weak[1] == 9 && weak[2] == 80, "vacuum of strength 9 stays in its tank, and the Voidport knows it is too weak: " + Arrays.toString(weak));
+        check(full >= 0, "a pump at 128 RPM fills it through a line: " + full + " ticks");
         check(server.computeOnServer(s -> past(s, there)) == 3, "and keeps it at work: three packages in " + came + " ticks");
     }
 
@@ -675,14 +689,14 @@ public class VoidportClientGameTest implements FabricClientGameTest {
     }
 
     /** One over the middle of a running belt that ends at a wall, so that nothing falls off. */
-    private static void build(MinecraftServer server, Site site, String name, int matter, float vu) {
+    private static void build(MinecraftServer server, Site site, String name, int matter, float amount) {
         ServerLevel level = site.level(server);
         Direction along = Direction.get(Direction.AxisDirection.POSITIVE, site.axis);
         BlockPos from = site.at.below().relative(along, -HALF), to = site.at.below().relative(along, HALF);
         belt(level, from, to);
         for (BlockPos end : List.of(from.relative(along, -1), to.relative(along)))
             level.setBlockAndUpdate(end, Blocks.SMOOTH_STONE.defaultBlockState());
-        place(level, site.at, name, matter, vu);
+        place(level, site.at, name, matter, amount);
     }
 
     private static void belt(ServerLevel level, BlockPos from, BlockPos to) {
@@ -702,10 +716,10 @@ public class VoidportClientGameTest implements FabricClientGameTest {
         ((CreativeMotorBlockEntity) site.level(server).getBlockEntity(at)).generatedSpeed.setValue(rpm);
     }
 
-    private static void place(ServerLevel level, BlockPos at, String name, int matter, float vu) {
+    private static void place(ServerLevel level, BlockPos at, String name, int matter, float amount) {
         level.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureMachines.VOIDPORT.defaultBlockState(), level, at));
         VoidportBlockEntity voidport = (VoidportBlockEntity) level.getBlockEntity(at);
-        voidport.fill(Held.BOTTOM, vu, false);
+        voidport.fill(Held.BOTTOM, amount, false);
         if (matter > 0)
             voidport.matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER, matter));
         voidport.setName(name);

@@ -8,6 +8,7 @@
     "AllHandleGlueMixin",
     "BeltInventoryVoidportMixin",
     "BiomeFilterDepthsMixin",
+    "ConnectivityHandlerVacuumTankMixin",
     "ContraptionCollidersMixin",
     "ContraptionGlueMixin",
     "ContraptionCableMixin",

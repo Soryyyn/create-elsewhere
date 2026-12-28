@@ -89,13 +89,18 @@ public class CanisterRackBlockEntity extends SmartBlockEntity implements Pressur
     }
 
     @Override
-    public float drain(int strength, float most, boolean simulate) {
-        return wall().drain(strength, most, simulate);
+    public List<Integer> strengths() {
+        return wall().strengths();
     }
 
     @Override
-    public float drain(float most) {
-        return wall().drain(most);
+    public float amount() {
+        return wall().amount();
+    }
+
+    @Override
+    public float drain(int strength, float most, boolean simulate) {
+        return wall().drain(strength, most, simulate);
     }
 
     @Override
@@ -144,8 +149,8 @@ public class CanisterRackBlockEntity extends SmartBlockEntity implements Pressur
             .setValue(CanisterRackBlock.FILL, Math.round(VacuumCanisterItem.full(canister()) * VacuumCanisterBlock.FULL));
         if (shown != state)
             level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS);
-        if (level.getGameTime() % 10 == 0 && holds().total() != told) {
-            told = holds().total();
+        if (level.getGameTime() % 10 == 0 && holds().amount() != told) {
+            told = holds().amount();
             sendData();
         }
     }

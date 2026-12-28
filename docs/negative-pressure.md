@@ -3,6 +3,8 @@
 The idea: negative pressure from the void is a resource the player brings home. Numbers are first guesses. Each part says
 whose idea it is: the user's, or a suggestion still to be agreed.
 
+This is the old plan. Since 2026-12-28 vacuum has a strength from 1 to 10 and an amount, and no unit. `docs/features.md` describes it.
+
 ## Pressure (the user's)
 
 The deeper, the higher the negative pressure. At the very bottom of the void it is 10.
@@ -106,24 +108,24 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
   glow read as a purple liquid, and the user did not want that (2026-12-21). It shows as a gauge on each side and frosted
   pipes while a pump pumps. Frost rising up the lungs and tanks read as dirt, and the lungs and tanks looked
   alike: now the lung is a round vessel with a lifting lug, the tank a drum between flanges, and the gauge one
-  clean dial from 0 to 10 VU. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
-- **Units:** players see pressure in VU, like Create's SU. Replaced the same day, see below.
+  clean dial from 0 to 10. Since 2026-12-23 the lung is a bellows between two plates, with one output and one gauge.
 
 ## Made clear (the user's answers, 2026-12-21)
 
 After play-testing the user found it unclear how the pipes, the pressure, the engine and the lung work, and the blocks
-looked unfinished. "Pressure" meant two things (the void's 1 to 10, how fast a lung filled, and VU 0 to 1, how full
+looked unfinished. "Pressure" meant two things (the void's 1 to 10, how fast a lung filled, and 0 to 1, how full
 it was), so deeper was only faster, never worth more. Decided:
 
-- **One number: VU, 0 to 10** (called atm, 0 to -10, until 2026-12-24)**.** The void pulls 1 VU just under the islands and 10 at the bottom. A lung is emptied
-  until it pulls as hard as the void where it hangs, and keeps it. Deeper is stronger. What a holder holds is its VU
+- **One number, 0 to 10** (changed since to a strength and an amount)**.** The void pulls with 1 just under the
+  islands and 10 at the bottom. A lung is emptied
+  until it pulls as hard as the void where it hangs, and keeps it. Deeper is stronger. What a holder holds is that number
   times its size (a lung 1, a tank 8).
-- **Each crystal grows only at its layer's VU:** Littorite 1, Pelagite 3, Umbrite 6, Hadalite 10, what a lung brings
+- **Each crystal grows only at its layer's strength:** Littorite 1, Pelagite 3, Umbrite 6, Hadalite 10, what a lung brings
   from the deepest place the crystal grows.
 - **Piston engine**, Newcomen's atmospheric engine: air pushes a piston into the vacuum, once for each turn of the shaft. It
   runs on the holder at its back, like Create's steam engine on its tank.
-- **Its power grows with VU**, like a boiler's level: 16 SU an RPM for each VU its holder's gauge shows. It starts at
-  a whole VU and stops when the gauge falls to 0. It lets in a lung's 1 VU in
+- **Its power grows with the strength**, like a boiler's level: 16 SU an RPM for each step its holder's gauge shows. It starts at
+  1 and stops when the gauge falls to 0. It lets in a tenth of what a lung holds in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
 - Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to 10 (since changed: never harder than what the pressure came from); the condenser makes at most 1, as
   hard as it gets at home. Strain is 25 minutes divided by the pull.

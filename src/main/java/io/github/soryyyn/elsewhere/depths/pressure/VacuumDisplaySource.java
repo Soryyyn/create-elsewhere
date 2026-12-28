@@ -3,26 +3,51 @@ package io.github.soryyyn.elsewhere.depths.pressure;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import io.github.soryyyn.elsewhere.CreateElsewhere;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
 
-/** A Display Link's reading of how hard a block pulls, in VU, as goggles show it. A line shows what it joins, a pump what it pumps from. */
-public class VacuumDisplaySource extends NumericSingleLineDisplaySource {
-    @Override
-    protected MutableComponent provideLine(DisplayLinkContext context, DisplayTargetStats stats) {
-        return Component.translatable(CreateElsewhere.ID + ".display_source.vacuum.vu", PressureHolder.shown(vu(context.level(), context.getSourcePos())));
+/**
+ * A Display Link's reading of a holder's vacuum, as goggles show it: how strong it is, or how full the holder is of it. A line shows what
+ * it joins, a pump what it pumps from. Where there is more than one strength, the strongest.
+ */
+public abstract class VacuumDisplaySource extends NumericSingleLineDisplaySource {
+    public static class Strength extends VacuumDisplaySource {
+        @Override
+        String shows(Level level, LineRun run) {
+            return String.valueOf(run.strengths(level).stream().max(Integer::compare).orElse(0));
+        }
+
+        @Override
+        String shows(PressureHolder holder) {
+            return String.valueOf(holder.strength());
+        }
     }
 
-    private static float vu(Level level, BlockPos pos) {
-        return switch (level.getBlockEntity(pos)) {
-            case VacuumLineBlockEntity line -> LineRun.of(level, line.getBlockPos()).vu(level);
-            case VacuumPumpBlockEntity pump -> pump.back().vu(level);
-            case VacuumRegulatorBlockEntity regulator -> regulator.goesOut();
-            case PressureHolder holder -> holder.vu();
-            case null, default -> 0;
+    public static class Left extends VacuumDisplaySource {
+        @Override
+        String shows(Level level, LineRun run) {
+            return PressureHolder.percent(run.full(level)) + "%";
+        }
+
+        @Override
+        String shows(PressureHolder holder) {
+            return PressureHolder.percent(holder.full()) + "%";
+        }
+    }
+
+    abstract String shows(Level level, LineRun run);
+
+    abstract String shows(PressureHolder holder);
+
+    @Override
+    protected MutableComponent provideLine(DisplayLinkContext context, DisplayTargetStats stats) {
+        Level level = context.level();
+        return switch (level.getBlockEntity(context.getSourcePos())) {
+            case VacuumLineBlockEntity line -> Component.literal(shows(level, LineRun.of(level, line.getBlockPos())));
+            case VacuumPumpBlockEntity pump -> Component.literal(shows(level, pump.back()));
+            case PressureHolder holder -> Component.literal(shows(holder));
+            case null, default -> ZERO.copy();
         };
     }
 

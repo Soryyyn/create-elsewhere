@@ -2,7 +2,7 @@ package io.github.soryyyn.elsewhere.client.depths.pressure.machine;
 
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.client.depths.pressure.VacuumGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import java.util.List;
@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-/** Goggles on a Crystallization Chamber: its water and pressure, what grows in it, and what it is missing to start. */
+/** Goggles on a Crystallization Chamber: its water and vacuum, what grows in it, and what it is missing to start. */
 public class ChamberGoggles extends TooltipBehaviour<CrystallizationChamberBlockEntity> implements IHaveGoggleInformation {
     public ChamberGoggles(CrystallizationChamberBlockEntity chamber) {
         super(chamber);
@@ -23,26 +23,21 @@ public class ChamberGoggles extends TooltipBehaviour<CrystallizationChamberBlock
         CondenserGoggles.lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
         CondenserGoggles.lang().translate("goggles.crystallization_chamber.water", blockEntity.water().millibuckets(),
             CrystallizationChamberBlockEntity.WATER * height).forGoggles(tooltip, 1);
-        CondenserGoggles.lang().translate("goggles.pressure", PressureHolder.shown(blockEntity.vu())).forGoggles(tooltip, 1);
+        VacuumGoggles.held(tooltip, blockEntity, blockEntity.hasVacuum());
         Seed growing = blockEntity.growing();
         if (growing != null) {
             CondenserGoggles.lang().translate("goggles.crystallization_chamber.growing", growing.shard().map(item -> item.getName(item.getDefaultInstance())).orElse(Component.empty()),
                 Math.round(blockEntity.progress() * 100)).forGoggles(tooltip, 1);
-            if (!blockEntity.pulls(growing))
-                needsVu(tooltip, growing);
+            if (!blockEntity.hasVacuum())
+                VacuumGoggles.needs(tooltip, blockEntity, blockEntity.wrong());
             return true;
         }
         String missing = missing(height);
-        Seed seed = Seed.of(blockEntity.hold().getItem(CrystallizationChamberBlockEntity.DUST));
         if (missing != null)
             CondenserGoggles.lang().translate("goggles.crystallization_chamber." + missing, height).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        else if (seed != null && !blockEntity.pulls(seed))
-            needsVu(tooltip, seed);
+        else if (!blockEntity.hasVacuum())
+            VacuumGoggles.needs(tooltip, blockEntity, blockEntity.wrong());
         return true;
-    }
-
-    private static void needsVu(List<Component> tooltip, Seed seed) {
-        CondenserGoggles.lang().translate("goggles.crystallization_chamber.no_pressure", seed.vu).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
     }
 
     /** What the pillar needs before it starts a cycle, if anything. */

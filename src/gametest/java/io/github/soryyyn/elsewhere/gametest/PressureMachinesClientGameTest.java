@@ -4,11 +4,12 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import io.github.soryyyn.elsewhere.client.depths.pressure.machine.ChamberGoggles;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -45,9 +46,9 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Condenser turns Slow Falling into pressure over heat, twice as fast seething and not at all cold; a
- * Crystallization Chamber pillar grows a shard a layer from dust, water and pressure, and not without pressure; a sixth
- * chamber starts a pillar of its own. Mined, both keep their pressure, and explosions can destroy our blocks.
+ * A Condenser turns Slow Falling into vacuum of strength 1 over heat, twice as fast seething and not at all cold; a
+ * Crystallization Chamber pillar grows a shard a layer from dust, water and vacuum, but only of its dust's own strength; a sixth
+ * chamber starts a pillar of its own. Mined, both keep their vacuum, and explosions can destroy our blocks.
  */
 public class PressureMachinesClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -72,7 +73,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             condenser(context, server);
             chamber(context, server);
-            noPressure(context, server);
+            otherStrength(context, server);
             sixth(context, server);
             looks(context, server);
             mined(context, server);
@@ -101,28 +102,28 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         context.waitTicks(300);
 
         // Assert
-        float kindled = server.computeOnServer(s -> condenser(s, KINDLED).pressure());
-        float seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
-        float cold = server.computeOnServer(s -> condenser(s, COLD).pressure());
-        check(kindled > 0.22F && kindled < 0.26F, "a potion a hopper put in a kindled condenser is a quarter cooked in 15 seconds: " + kindled);
-        check(seething > 0.47F && seething < 0.51F, "seething, it makes twice as much: " + seething);
+        float kindled = server.computeOnServer(s -> condenser(s, KINDLED).amount());
+        float seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
+        float cold = server.computeOnServer(s -> condenser(s, COLD).amount());
+        check(kindled > 2.2F && kindled < 2.6F, "a potion a hopper put in a kindled condenser is a quarter cooked in 15 seconds: " + kindled);
+        check(seething > 4.7F && seething < 5.1F, "seething, it makes twice as much: " + seething);
         check(cold == 0, "with no heat it makes nothing: " + cold);
 
         // Act
         context.waitTicks(320);
 
         // Assert
-        seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
-        check(Math.abs(seething - 1) < 0.01F, "seething, a potion is cooked in 30 seconds, and pulls 0.5 VU in the pot: " + seething);
+        seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
+        check(Math.abs(seething - 10) < 0.1F, "seething, a potion is cooked in 30 seconds and makes 10, half of what the pot holds: " + seething);
         check(server.computeOnServer(s -> condenser(s, SEETHING).pot().getItem(CondenserBlockEntity.BOTTLES).is(Items.GLASS_BOTTLE)),
             "and its bottle comes back");
         check(server.computeOnServer(s -> !condenser(s, SEETHING).hasPotion()), "and the potion is used up");
-        kindled = server.computeOnServer(s -> condenser(s, KINDLED).pressure());
-        check(kindled > 0.49F && kindled < 0.54F, "kindled, it is half done after 30 seconds: " + kindled);
-        float filled = server.computeOnServer(s -> condenser(s, SEETHING).fill(Held.BOTTOM, 1, false));
-        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(5));
-        check(filled == 0, "pressure cannot be put into a condenser: " + filled);
-        check(Math.abs(drained - 1) < 0.01F, "and what it holds can be taken out: " + drained);
+        kindled = server.computeOnServer(s -> condenser(s, KINDLED).amount());
+        check(kindled > 4.9F && kindled < 5.4F, "kindled, it is half done after 30 seconds: " + kindled);
+        float filled = server.computeOnServer(s -> condenser(s, SEETHING).fill(1, 1, false));
+        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(1, 50, false));
+        check(filled == 0, "vacuum cannot be put into a condenser: " + filled);
+        check(Math.abs(drained - 10) < 0.1F, "and what it holds can be taken out, at strength 1: " + drained);
 
         // Act
         server.runOnServer(s -> {
@@ -133,7 +134,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
         // Assert
         String blocked = goggles(context, SEETHING);
-        seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
+        seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
         check(seething == 0 && blocked.contains("Full of empty bottles") && !blocked.contains("Cooking"),
             "with no room for its bottle it waits, and goggles say so: " + seething + " " + blocked);
 
@@ -143,8 +144,8 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
         // Assert
         String cooks = goggles(context, SEETHING);
-        seething = server.computeOnServer(s -> condenser(s, SEETHING).pressure());
-        check(seething > 0.04F && cooks.contains("Cooking"), "once they are taken out it cooks on: " + seething + " " + cooks);
+        seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
+        check(seething > 0.4F && cooks.contains("Cooking"), "once they are taken out it cooks on: " + seething + " " + cooks);
     }
 
     private static String goggles(ClientGameTestContext context, BlockPos at) {
@@ -166,7 +167,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             chamber(s, PILLAR.above(2)).water().fill(3 * CrystallizationChamberBlockEntity.WATER);
             chamber(s, PILLAR.above()).add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-            chamber(s, PILLAR).fill(Held.BOTTOM, 14, false);
+            chamber(s, PILLAR).fill(Seed.UMBRITE.strength, 14, false);
         });
 
         // Act
@@ -174,11 +175,11 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(server.computeOnServer(s -> chamber(s, PILLAR.above(2)).height()) == 3, "three chambers on each other make one pillar of 3");
-        check(server.computeOnServer(s -> chamber(s, PILLAR).growing() != null), "with water, dust and pressure a pillar grows");
+        check(server.computeOnServer(s -> chamber(s, PILLAR).growing() != null), "with water, dust and vacuum a pillar grows");
         float progress = server.computeOnServer(s -> chamber(s, PILLAR).progress());
         check(progress > 0.08F && progress < 0.11F, "a tenth of a cycle in 12 seconds: " + progress);
-        float pressure = server.computeOnServer(s -> chamber(s, PILLAR).pressure());
-        check(pressure > 13.83F && pressure < 13.87F, "using half of a lung's 1 VU a layer each cycle: " + pressure);
+        float pressure = server.computeOnServer(s -> chamber(s, PILLAR).amount());
+        check(pressure > 13.83F && pressure < 13.87F, "using a twentieth of a lung a layer each cycle: " + pressure);
         check(server.computeOnServer(s -> chamber(s, PILLAR).hold().getItem(CrystallizationChamberBlockEntity.DUST).isEmpty()),
             "it takes a dust a layer");
 
@@ -205,21 +206,48 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         check(taken > 0, "a hopper under it takes the shards out: " + taken);
     }
 
-    private void noPressure(ClientGameTestContext context, TestServerContext server) {
+    private void otherStrength(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
             place(s.overworld(), BARE);
             chamber(s, BARE).water().fill(CrystallizationChamberBlockEntity.WATER);
             chamber(s, BARE).add(new ItemStack(DepthsItems.UMBRITE_DUST));
-            chamber(s, BARE).fill(Held.BOTTOM, 6, false);
         });
 
         // Act
-        context.waitTicks(100);
+        String nothing = brought(context, server, 0), weak = brought(context, server, 3), strong = brought(context, server, 10);
 
         // Assert
-        check(server.computeOnServer(s -> chamber(s, BARE).growing() == null
-            && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "at 3 VU a chamber grows no Umbrite, which needs -6");
+        check(nothing.contains("Needs vacuum 6") && !nothing.contains("too"), "Umbrite Dust needs vacuum of strength 6: " + nothing);
+        check(weak.contains("Vacuum too weak"), "goggles say that strength 3 is too weak for it: " + weak);
+        check(strong.endsWith("Vacuum too strong]"), "and that strength 10 is too strong: " + strong);
+        check(server.computeOnServer(s -> chamber(s, BARE).amount() == 0 && chamber(s, BARE).growing() == null
+            && chamber(s, BARE).hold().getItem(CrystallizationChamberBlockEntity.DUST).getCount() == 1), "neither goes in, and nothing grows");
+
+        // Act
+        float right = server.computeOnServer(s -> chamber(s, BARE).fill(6, 0.1F, false));
+        server.runOnServer(s -> chamber(s, BARE).hold().setItem(CrystallizationChamberBlockEntity.DUST, new ItemStack(DepthsItems.PELAGITE_DUST)));
+        context.waitTicks(2);
+        float left = server.computeOnServer(s -> chamber(s, BARE).amount());
+        float other = server.computeOnServer(s -> chamber(s, BARE).fill(3, 1, false));
+
+        // Assert
+        check(right == 0.1F, "vacuum of strength 6 goes in: " + right);
+        check(left == 0 && other == 1, "with Pelagite Dust instead, that goes and strength 3 fits: " + left + " left, " + other + " taken");
+    }
+
+    /** What goggles say of the bare chamber after something had vacuum of that strength for it for a while. */
+    private static String brought(ClientGameTestContext context, TestServerContext server, int strength) {
+        for (int i = 0; i < 40; i++) {
+            if (strength > 0)
+                server.runOnServer(s -> chamber(s, BARE).fill(strength, 1, false));
+            context.waitTick();
+        }
+        return context.computeOnClient(client -> {
+            List<Component> lines = new ArrayList<>();
+            new ChamberGoggles((CrystallizationChamberBlockEntity) client.level.getBlockEntity(BARE)).addToGoggleTooltip(lines, false);
+            return lines.stream().map(Component::getString).toList().toString();
+        });
     }
 
     private void sixth(ClientGameTestContext context, TestServerContext server) {
@@ -265,25 +293,25 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             place(s.overworld(), GROWS);
             chamber(s, GROWS).water().fill(CrystallizationChamberBlockEntity.WATER);
             chamber(s, GROWS).add(new ItemStack(DepthsItems.LITTORITE_DUST, 3));
-            chamber(s, GROWS).fill(Held.BOTTOM, 5, false);
+            chamber(s, GROWS).fill(Seed.LITTORITE.strength, 5, false);
         });
         context.waitTicks(10);
         boolean growing = server.computeOnServer(s -> chamber(s, GROWS).growing() != null);
 
         // Act
-        float chamberHeld = server.computeOnServer(s -> chamber(s, GROWS).pressure());
+        float chamberHeld = server.computeOnServer(s -> chamber(s, GROWS).amount());
         float chamberPlaced = server.computeOnServer(s -> minedAndPlaced(s.overworld(), GROWS));
         int dust = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(GROWS).inflate(1.5)).stream()
             .filter(item -> item.getItem().is(DepthsItems.LITTORITE_DUST)).mapToInt(item -> item.getItem().getCount()).sum());
-        float condenserHeld = server.computeOnServer(s -> condenser(s, KINDLED).pressure());
+        float condenserHeld = server.computeOnServer(s -> condenser(s, KINDLED).amount());
         float condenserPlaced = server.computeOnServer(s -> minedAndPlaced(s.overworld(), KINDLED));
 
         // Assert
         check(growing, "a chamber with 3 Littorite Dust grows before it is mined");
-        check(chamberHeld > 4 && chamberPlaced == chamberHeld, "mined and placed again it has its pressure: " + chamberHeld + ", " + chamberPlaced);
+        check(chamberHeld > 4 && chamberPlaced == chamberHeld, "mined and placed again it has its vacuum: " + chamberHeld + ", " + chamberPlaced);
         check(dust == 3, "and all 3 dust drop, the one growing too: " + dust);
-        check(condenserHeld > 0.5F && condenserPlaced == condenserHeld,
-            "a condenser mined and placed again has its pressure: " + condenserHeld + ", " + condenserPlaced);
+        check(condenserHeld > 5 && condenserPlaced == condenserHeld,
+            "a condenser mined and placed again has its vacuum: " + condenserHeld + ", " + condenserPlaced);
     }
 
     private void blownUp(TestServerContext server) {
@@ -305,14 +333,14 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withParameter(LootContextParams.EXPLOSION_RADIUS, explosionRadius));
     }
 
-    /** Mines the holder there, places its item again and says what pressure it has then. */
+    /** Mines the holder there, places its item again and says how much it holds then. */
     private static float minedAndPlaced(ServerLevel level, BlockPos at) {
         BlockState state = level.getBlockState(at);
         ItemStack item = Block.getDrops(state, level, at, level.getBlockEntity(at)).getFirst();
         level.destroyBlock(at, false);
         level.setBlockAndUpdate(at, state);
         level.getBlockEntity(at).applyComponentsFromItemStack(item);
-        return ((PressureHolder) level.getBlockEntity(at)).pressure();
+        return ((PressureHolder) level.getBlockEntity(at)).amount();
     }
 
     private static ItemStack thinAir() {
