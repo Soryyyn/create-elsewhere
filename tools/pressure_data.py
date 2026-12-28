@@ -146,8 +146,8 @@ def recipes():
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
     for block, becomes in (('cobblestone', 'end_stone'), ('obsidian', 'crying_obsidian')):
         write(f'data/{ID}/recipe/destabilizing/{becomes}.json', {
-            'type': f'{ID}:destabilizing', 'ingredients': [f'minecraft:{block}'] * 16,
-            'results': [{'id': f'minecraft:{becomes}', 'count': 16}], 'processing_time': 100})
+            'type': f'{ID}:destabilizing', 'ingredients': [f'minecraft:{block}'],
+            'results': [{'id': f'minecraft:{becomes}'}], 'processing_time': 100})
 
 
 def loot(name):
