@@ -17,6 +17,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsBlocks;
+import io.github.soryyyn.elsewhere.gametest.VoidportClientGameTest.Site;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
@@ -65,12 +66,12 @@ import org.slf4j.Logger;
  * The advancement tab leads down the void, and each advancement comes with doing what it is for, through the game's own
  * workings, and not before: the End, mining Littorite, a chamber growing a shard, going under y 0, into the Lightless, a
  * Void Dome's bubble below -64, the Event Horizon, a full lung from the bottom set down above the void, a
- * Destabilizer pulling a pearl apart, and a contraption in Abyssal Glue at the bottom.
+ * Destabilizer pulling a pearl apart, a package that comes out of a Voidport, and a contraption in Abyssal Glue at the bottom.
  */
 public class AdvancementsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<String> NAMES = List.of("root", "over_the_edge", "seed_crystal", "under_the_world", "air_pocket", "lightless",
-        "event_horizon", "rock_bottom", "unstable", "bring_everything");
+        "event_horizon", "rock_bottom", "unstable", "handle_with_care", "bring_everything");
     /** Out in the End between the main island and the outer ones, where nothing hangs and the dragon never comes. */
     private static final BlockPos BASE = new BlockPos(600, 60, 600);
     private static final BlockPos CLUSTER = BASE.east(), CHAMBER = BASE.offset(-3, 0, 3), DESTABILIZER = BASE.offset(3, 0, 3);
@@ -101,6 +102,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
             standIn(context, server, "event_horizon", BASE.getX(), -420, BASE.getZ());
             rockBottom(context, server);
             unstable(context, server);
+            handleWithCare(context, server);
             bringEverything(context, server);
             screen(context, server);
         }
@@ -109,7 +111,7 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         LOGGER.info("Advancements test passed");
     }
 
-    /** All ten are in the mod's own tab, with their texts. */
+    /** All eleven are in the mod's own tab, with their texts. */
     private void texts(MinecraftServer server) {
         // Arrange
         List<AdvancementHolder> ours = server.getAdvancements().getAllAdvancements().stream()
@@ -329,6 +331,28 @@ public class AdvancementsClientGameTest implements FabricClientGameTest {
         check(working, "a Destabilizer 4 blocks away pulls a cobblestone apart");
         check(!before && !stones, "Unstable does not come from stones");
         check(has(server, "unstable"), "it comes when a pearl is done");
+    }
+
+    /** A package goes from one belt to another through two Voidports, both within 16 blocks. */
+    private void handleWithCare(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        Site here = new Site(Level.END, BASE.offset(0, 1, 8), Direction.Axis.X), there = new Site(Level.END, BASE.offset(0, 1, 11), Direction.Axis.X);
+        server.runOnServer(s -> {
+            VoidportClientGameTest.build(s, here, "Here", 0, 10);
+            VoidportClientGameTest.build(s, there, "There", 0, 10);
+        });
+        context.waitTicks(40);
+        server.runOnServer(s -> VoidportClientGameTest.send(s, here, "There", new ItemStack(Items.DIAMOND)));
+        context.waitTicks(100);
+        boolean waits = server.computeOnServer(s -> here.on(s).waits()), before = has(server, "handle_with_care");
+
+        // Act
+        server.runOnServer(s -> there.on(s).matter().setItem(0, new ItemStack(ElsewhereItems.STABILIZED_MATTER)));
+        context.waitTicks(250);
+
+        // Assert
+        check(waits && !before, "Handle with Care is not there while the package waits");
+        check(has(server, "handle_with_care"), "it comes when the package is out at the other end");
     }
 
     /** The rest of a stroke, with the vacuum it needs. */

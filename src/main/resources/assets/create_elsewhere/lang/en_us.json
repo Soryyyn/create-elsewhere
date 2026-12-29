@@ -293,6 +293,8 @@
   "advancements.create_elsewhere.rock_bottom.description": "Bring a full Void Lung back up from the bottom.",
   "advancements.create_elsewhere.unstable.title": "Unstable",
   "advancements.create_elsewhere.unstable.description": "Pull an ender pearl apart into Unstable Matter with a Destabilizer.",
+  "advancements.create_elsewhere.handle_with_care.title": "Handle with Care",
+  "advancements.create_elsewhere.handle_with_care.description": "Send a package from one Voidport to another.",
   "advancements.create_elsewhere.bring_everything.title": "Bring Everything",
   "advancements.create_elsewhere.bring_everything.description": "Take a contraption in Abyssal Glue all the way to the bottom.",
   "block.create_elsewhere.destabilizer": "Destabilizer",

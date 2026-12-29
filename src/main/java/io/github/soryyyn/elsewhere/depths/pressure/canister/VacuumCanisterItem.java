@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.depths.pressure.canister;
 
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumHolderItem;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import java.util.Comparator;
@@ -14,7 +15,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
@@ -24,16 +24,15 @@ import net.minecraft.world.phys.Vec3;
  * A bucket for vacuum. On a tank, a machine or a standing canister it empties into that, and fills from it when it is empty or its holder
  * sneaks, by the rule of every pump: vacuum of another strength goes in only where there is none. On anything else it is set down.
  */
-public class VacuumCanisterItem extends BlockItem {
+public class VacuumCanisterItem extends VacuumHolderItem {
     /** It holds as much as so many Void Lungs. */
     public static final int SIZE = 4;
     public static final float CAPACITY = SIZE * PressureHolder.PER_SIZE;
     /** Less than this is what rounding leaves over: a canister with that is empty. */
     private static final float DREGS = 1E-3F;
-    private static final int BAR = 13, BAR_COLOR = 0xA9C4DE;
 
     public VacuumCanisterItem(Block block, Properties properties) {
-        super(block, properties);
+        super(block, properties, CAPACITY);
     }
 
     static boolean holds(Held held) {
@@ -85,21 +84,6 @@ public class VacuumCanisterItem extends BlockItem {
                 return into.fill(strength, from.drain(strength, goes, false), false);
         }
         return 0;
-    }
-
-    @Override
-    public boolean isBarVisible(ItemStack canister) {
-        return full(canister) > 0;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack canister) {
-        return Math.max(1, Math.round(BAR * full(canister)));
-    }
-
-    @Override
-    public int getBarColor(ItemStack canister) {
-        return BAR_COLOR;
     }
 
     /** What one canister holds as an item. Whatever goes in or out is on the item at once. */

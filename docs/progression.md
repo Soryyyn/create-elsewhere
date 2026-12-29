@@ -99,6 +99,7 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
 | Event Horizon    | reaching the Event Horizon                  |
 | Rock Bottom      | bringing a full lung up from the bottom      |
 | Unstable         | making Unstable Matter with a Destabilizer  |
+| Handle with Care | a package that comes out of a Voidport       |
 | Bring Everything | a contraption with Abyssal Glue at the bottom |
 
 ## Decided along the way
@@ -108,5 +109,5 @@ Built: what grants each, and their triggers, are in `docs/features.md` (Advancem
   follow. Machines that need weak vacuum get it through a Vacuum Regulator.
 - Pumps move vacuum until the front is full, so lungs from the bottom end up empty. At first pumps squeezed any weak vacuum up to 10; then the
   deep void was needed only once, for the Destabilizer's Hadalite.
-- The advancements are the nine above.
+- The advancements are the ones above.
 - Stages after Unstable Matter are left open for now.

@@ -324,13 +324,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold. Tanks with vacuum of different strength stay
   apart, as Create's do with two liquids: they join once one of them is empty and a block is placed beside it. A block that leaves the tank, mined or split off, takes its
   share (what the tank holds divided by its blocks), so every part is as full as the whole was. Mined, it keeps that share
-  (`stored_vacuum`), and as long as it holds any it does not stack, so a package takes 9 of them. A contraption that takes one block of a tank takes all of it, as with Create's tanks
+  (`stored_vacuum`), and as long as it holds any it does not stack, so a package takes 9 of them, and a bar on the item shows how full it is (`VacuumHolderItem`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps each block's share (`Share`). Goggles
   show the tank's vacuum, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumTankParts`).
 - **Creative Vacuum Tank.** A Vacuum Tank that is always full at strength 10, however much is drawn from it. Creative only, no
-  recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
+  recipe. It joins only its own kind, and pumps bring it nothing. It has the purple and the bright band of Create's Creative Fluid Tank.
 - **Vacuum Canister** (`VacuumCanisterItem`, `VacuumCanisterBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
   - A click with it on a tank, a machine or a standing canister empties it into that. An empty one fills from it, and so does any while
     sneaking. Both follow the rule of every pump: vacuum goes only where there is none or some of the same strength. A canister filled at the
@@ -580,6 +580,7 @@ others are vanilla's.
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and is still full of vacuum of strength 10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped full does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
 | Unstable         | a Destabilizer making Unstable Matter, within 16 blocks. A goal.                        | `destabilized` (`DestabilizerBlockEntity`)      |
+| Handle with Care | a package coming out of the Voidport it was sent to, within 16 blocks. A goal.                 | `package_arrived` (`VoidportBlockEntity`)       |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 
 `AdvancementsClientGameTest` earns each one the way a player would, checks it was not there before, and takes pictures

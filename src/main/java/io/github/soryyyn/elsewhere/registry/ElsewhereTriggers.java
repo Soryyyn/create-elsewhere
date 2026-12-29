@@ -15,6 +15,8 @@ public final class ElsewhereTriggers {
     public static final ElsewhereTrigger LUNG_BROUGHT_UP = register("lung_brought_up");
     /** A Destabilizer made Unstable Matter, for players within 16 blocks. */
     public static final ElsewhereTrigger DESTABILIZED = register("destabilized");
+    /** A package came out of the Voidport it was sent to, for players within 16 blocks. */
+    public static final ElsewhereTrigger PACKAGE_ARRIVED = register("package_arrived");
     /** A contraption with Abyssal Glue in it is at the bottom of the void, for players on it or within 32 blocks. */
     public static final ElsewhereTrigger GLUE_AT_BOTTOM = register("glue_at_bottom");
 
