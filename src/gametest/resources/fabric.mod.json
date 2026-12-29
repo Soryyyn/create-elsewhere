@@ -39,6 +39,7 @@
       "io.github.soryyyn.elsewhere.gametest.AdvancementsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumCanisterClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.LoadClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.PlacingClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderSchematicsClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PlayWorldClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.PonderClientGameTest",

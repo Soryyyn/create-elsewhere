@@ -63,7 +63,8 @@ final class MovingPartsRenderer<T extends BlockEntity> implements BlockEntityRen
         @Override
         public Affine<?> part(PartialModel model, int x, int y, int z) {
             finish();
-            int light = x == 0 && y == 0 && z == 0 ? lightCoords : SmartBlockEntityRenderer.getLightCoords(level, blockPos.offset(x, y, z));
+            int light = level == null || x == 0 && y == 0 && z == 0 ? lightCoords
+                : SmartBlockEntityRenderer.getLightCoords(level, MovingParts.lit(level, blockPos, blockPos.offset(x, y, z)));
             return moving = CachedBuffers.partial(model, block).cardinalLighting(SmartBlockEntityRenderer.getCardinalLighting(level)).light(light);
         }
 

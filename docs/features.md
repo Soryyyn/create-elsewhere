@@ -445,8 +445,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
   industrial iron cage, with a cap under the pillar and one over it.
 - **Destabilizer** (`DestabilizerBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
-  of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
-  (`DestabilizerBlockItem`). It needs no shaft, only vacuum of strength 10 through a vacuum line, and takes no other. Its size is 1, like a lung, and it never fills by itself. Once it has enough for a stroke its hood slams down on the Basin, pulls, and lets
+  of air between them, and is placed by the rules of Create's Mechanical Mixer: on top of a Basin, a level belt or a Depot it leaves that gap by
+  itself, it never goes right on a Basin, nor a Basin right under it (`BasinBlockMixin`), and it may stand on any other block. It needs no shaft, only vacuum of strength 10 through a vacuum line, and takes no other. Its size is 1, like a lung, and it never fills by itself. Once it has enough for a stroke its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws 1, a tenth of what it can hold, and turns one ender pearl in the Basin into
   100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, one in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it runs empty in the middle of a stroke it waits with its hood down, keeping its
@@ -479,7 +479,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
   - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
-  Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
+  Voidport, however far away and in any dimension. It takes a Vacuum Line on its roof. Like Create's Belt Tunnels it goes only on a level
+  belt, and drops when that is gone.
   - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
     name its address matches, by Create's own rules for a Frogport (`VoidportNames`, saved with the world). Every other package rides through
     with the doors open, and so does one that has arrived where it is addressed to. Without a name it sends but gets nothing.

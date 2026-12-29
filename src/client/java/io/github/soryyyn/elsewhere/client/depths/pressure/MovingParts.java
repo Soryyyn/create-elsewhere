@@ -4,8 +4,10 @@ import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.flywheel.lib.transform.Affine;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -33,6 +35,11 @@ public interface MovingParts<T extends BlockEntity> {
         if (facing == Direction.DOWN)
             return part.rotateXCentered(Mth.PI);
         return facing == Direction.UP ? part : part.rotateYCentered(north(facing)).rotateXCentered(-Mth.HALF_PI);
+    }
+
+    /** Whose light a part gets that hangs in the block at {@code there}: the machine's if that is solid, since there is none in it. */
+    static BlockPos lit(BlockGetter level, BlockPos machine, BlockPos there) {
+        return level.getBlockState(there).isSolidRender() ? machine : there;
     }
 
     /** How far round from the north that side is. */
