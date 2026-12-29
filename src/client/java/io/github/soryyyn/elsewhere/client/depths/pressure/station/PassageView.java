@@ -7,7 +7,7 @@ import com.zurrtum.create.content.trains.entity.Train;
 import io.github.soryyyn.elsewhere.depths.pressure.station.PassagePayload;
 import io.github.soryyyn.elsewhere.depths.pressure.station.Step;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,28 +18,28 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The trains on their way from one Unstable Station to another, as this client sees them. Something grabs the train, thud after thud, ever
- * faster: each slams it into its springs and a wave of specks into it, and lifts chips off the ground. Then all goes still and floats, and
- * within one tick the train is gone. Its outline hangs in the air until a blow scatters it. At the other station the outline comes first,
- * and with the blow the train is there and drops onto its springs.
+ * The trains on their way from one Unstable Station to another, as this client sees them. The train rocks a little on its rails while specks of
+ * Unstable Matter gather round it and slowly sink into it. Once all are in, it is gone from one moment to the next like an enderman, and specks stay
+ * behind where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands.
  */
 public final class PassageView {
-    /** The ticks at which the train is grabbed. */
-    private static final int[] THUDS = {1, 14, 25, 34, 41, 46};
-    private static final int STILL = 48;
-    /** The blow that scatters the outline, a little before the server takes the train away, and the tick at which the train is gone before that. */
-    private static final int BLOWS = Step.LEAVES.ticks - 2, GONE = BLOWS - HungChip.RUSHES;
-    /** How fast what floats rises, in blocks a tick, and how far above the rails a train is when it goes and when it comes. */
-    static final double FLOATS = 0.045, RISES = 0.7;
-    /** Ticks an outline takes until the train is in it, and then until the train is down on its springs. */
-    private static final int FORMS = 16, FALLS = 4;
+    /** The ticks in which the specks come, and from which on they sink in. */
+    private static final int COME = 34, SINK = 30;
+    /** The tick at which the train goes, a little before the server takes it away: its sound and its specks come right then on every client. */
+    private static final int GOES = Step.LEAVES.ticks - 2;
+    /** The ticks the swelling sound takes at its pitch: it ends as the train goes. */
+    private static final int SWELL = 40;
+    /** Ticks from the first sight of the empty track until the train comes. */
+    private static final int CLOSES_IN = 24;
     /** Ticks an arrived train is still looked after: longer than it shakes, for wagons that this client gets late. */
     private static final int LINGERS = 80;
     /** By train. Flywheel asks from threads of its own. */
@@ -60,9 +60,9 @@ public final class PassageView {
     private static void begin(@Nullable ClientLevel level, PassagePayload payload) {
         Passing before = RUNNING.get(payload.train());
         if (before != null && before.step == Step.LEAVES && payload.step() == Step.BETWEEN && level != null)
-            before.goes(level);
+            before.blink(level);
         else if (before != null)
-            before.air = HungChip.Air.FALLS;
+            before.stays = before.step == Step.LEAVES;
         if (payload.step() != Step.OVER)
             RUNNING.put(payload.train(), new Passing(payload.step(), payload.tick()));
         else if (before != null && before.step != Step.ARRIVES)
@@ -72,19 +72,13 @@ public final class PassageView {
     /** Whether that is a wagon, or someone in one, that is gone already or not there yet. */
     public static boolean hides(Entity entity) {
         Passing passing = of(entity);
-        return passing != null && (passing.gone || passing.step == Step.BETWEEN || passing.step == Step.ARRIVES && !passing.isThere(wagon(entity)));
+        return passing != null && !passing.isThere();
     }
 
-    /** How far a wagon, or someone in one, is shaken off the place where it stands. */
+    /** How far a wagon, or someone in one, is rocked off the place where it stands. */
     public static Vec3 shift(Entity entity, float partialTick) {
         Passing passing = of(entity);
         return passing == null ? Vec3.ZERO : passing.shift(wagon(entity), partialTick);
-    }
-
-    /** How far the eye of someone in a wagon goes up and down with it: only as the wagon floats and drops, without the shakes. */
-    public static double lift(Entity entity, float partialTick) {
-        Passing passing = of(entity);
-        return passing == null ? 0 : passing.lift(wagon(entity), partialTick);
     }
 
     private static @Nullable Passing of(Entity entity) {
@@ -105,15 +99,15 @@ public final class PassageView {
     }
 
     private static final class Passing {
+        private static final WagonSwarm.Timing CLOSING_IN = new WagonSwarm.Timing(1, 3, CLOSES_IN - 9, 6);
         private final Step step;
         private int tick;
         /** The wagons as they were last seen, by their place in the train. They still know where they stood once they are gone. */
         private final Map<Integer, CarriageContraptionEntity> seen = new ConcurrentHashMap<>();
-        private volatile HungChip.Air air = HungChip.Air.SHAKES;
-        private volatile boolean gone;
-        private boolean blown;
-        /** The tick at which each wagon was first seen here. */
-        private final Map<Integer, Integer> came = new ConcurrentHashMap<>();
+        /** The ticks at which a wagon was first seen here, and at which the train went or came: before that, never. */
+        private volatile int came = Integer.MAX_VALUE, blinked = Integer.MAX_VALUE;
+        /** It doesn't go after all. */
+        private volatile boolean stays;
 
         Passing(Step step, int tick) {
             this.step = step;
@@ -122,7 +116,7 @@ public final class PassageView {
 
         boolean tick(ClientLevel level, UUID id) {
             // someone who rides along sees it only once their screen has the other dimension
-            if (step == Step.ARRIVES && came.isEmpty() && Minecraft.getInstance().gui.screen() instanceof LevelLoadingScreen)
+            if (step == Step.ARRIVES && seen.isEmpty() && Minecraft.getInstance().gui.screen() instanceof LevelLoadingScreen)
                 return true;
             tick++;
             Train train = Create.RAILWAYS.trains.get(id);
@@ -138,82 +132,54 @@ public final class PassageView {
         }
 
         private void leaves(ClientLevel level, Train train) {
-            if (tick >= GONE || tick > STILL && seen.values().stream().anyMatch(Entity::isRemoved))
-                vanishes(level);
-            if (tick >= BLOWS)
-                goes(level);
-            if (gone)
+            if (tick >= GOES || tick > COME && seen.values().stream().anyMatch(Entity::isRemoved))
+                blink(level);
+            if (blinked <= tick)
                 return;
             each(level, train, seen::put);
-            for (int i = 0; i < THUDS.length; i++) {
-                int left = THUDS[i] - tick;
-                float hard = (i + 1F) / THUDS.length;
-                if (left > 0 && i > 0)
-                    seen.values().forEach(wagon -> WagonBurst.rush(level, wagon, left, hard));
-                else if (left == 0) {
-                    seen.values().forEach(wagon -> WagonBurst.lift(level, wagon, (int) (30 * hard), () -> air));
-                    WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_SHUT, 0.4F + 0.6F * hard, 0.45F + 0.35F * hard);
-                }
+            if (tick <= COME) {
+                int left = GOES - tick;
+                WagonSwarm.Timing timing = new WagonSwarm.Timing(SINK - tick, 16, left - 14, 14);
+                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 1F / COME, 0.4, 2.6, timing, () -> stays));
             }
-            // the swell of both ends with the sound: at this speed that is when all goes still
-            if (tick == 1)
-                WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_STRAIN, 0.5F, 0.72F);
-            if (tick == 10)
-                WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_PULL, 0.9F, 0.92F);
-            if (tick == STILL)
-                air = HungChip.Air.FLOATS;
+            if (tick == 6)
+                sound(level, ElsewhereSounds.VOIDPORT_STRAIN, 0.3F, 0.7F);
+            if (tick == GOES - SWELL)
+                sound(level, ElsewhereSounds.VOIDPORT_PULL, 0.5F, 0.9F);
         }
 
-        private void vanishes(ClientLevel level) {
-            if (gone)
+        /** The train goes, or it comes. */
+        void blink(ClientLevel level) {
+            if (blinked <= tick)
                 return;
+            blinked = tick;
             seen.values().removeIf(wagon -> wagon.level() != level);
-            seen.values().forEach(wagon -> WagonBurst.outline(level, wagon, shift(wagon, 0), false, HungChip.RUSHES));
-            WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_SHUT, 0.8F, 1.6F);
-            air = HungChip.Air.RUSHES_IN;
-            gone = true;
-        }
-
-        void goes(ClientLevel level) {
-            vanishes(level);
-            if (blown)
-                return;
-            blown = true;
-            seen.values().forEach(wagon -> WagonBurst.blow(level, wagon));
-            blow(level);
-        }
-
-        private void blow(ClientLevel level) {
-            WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_THUMP, 2, 0.55F);
-            WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_THUMP, 1, 0.85F);
+            seen.values().forEach(wagon -> WagonSwarm.leave(level, wagon));
+            sound(level, SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.6F);
         }
 
         private void arrives(ClientLevel level, Train train) {
-            boolean first = came.isEmpty();
-            each(level, train, (index, wagon) -> {
-                seen.put(index, wagon);
-                if (came.putIfAbsent(index, tick) == null)
-                    WagonBurst.outline(level, wagon, shift(wagon, 0), true, FORMS);
-                int since = tick - came.get(index) - FORMS;
-                if (since == 0)
-                    WagonBurst.blow(level, wagon);
-                else if (since == FALLS)
-                    WagonBurst.kick(level, wagon);
-            });
-            if (came.isEmpty())
+            each(level, train, seen::put);
+            if (seen.isEmpty())
                 return;
-            int since = tick - Collections.min(came.values()) - FORMS;
-            if (first)
-                WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_PULL, 0.8F, 2);
-            else if (since == 0)
-                blow(level);
-            else if (since == FALLS)
-                WagonBurst.sound(level, seen.values(), ElsewhereSounds.VOIDPORT_SHUT, 1, 0.6F);
+            if (came > tick) {
+                came = tick;
+                sound(level, ElsewhereSounds.VOIDPORT_PULL, 0.4F, 1.5F);
+            }
+            if (tick < came + 4)
+                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 0.2F, 1.2, 3.2, CLOSING_IN, () -> stays));
+            if (tick == came + CLOSES_IN)
+                blink(level);
         }
 
-        boolean isThere(CarriageContraptionEntity wagon) {
-            Integer since = came.get(wagon.carriageIndex);
-            return since != null && tick >= since + FORMS;
+        /** Whether the train is seen: until it goes, or from when it came on. */
+        boolean isThere() {
+            return switch (step) {
+                case LEAVES -> tick < blinked;
+                case BETWEEN -> false;
+                case ARRIVES -> tick >= blinked;
+                case OVER -> true;
+            };
         }
 
         private static void each(ClientLevel level, Train train, BiConsumer<Integer, CarriageContraptionEntity> does) {
@@ -225,56 +191,24 @@ public final class PassageView {
             }
         }
 
-        double lift(CarriageContraptionEntity wagon, float partialTick) {
-            double at = tick + partialTick;
-            return switch (step) {
-                case LEAVES -> RISES * floats(wagon, at);
-                case BETWEEN -> RISES;
-                case ARRIVES -> Math.max(0, drops(sinceBlow(wagon, at)));
-                case OVER -> 0;
-            };
-        }
-
-        /** From 0 to 1 while a wagon that is about to go floats up. */
-        private static double floats(CarriageContraptionEntity wagon, double at) {
-            return ease(Math.min(at, GONE), STILL + wagon.carriageIndex * 0.8, GONE + 2);
-        }
-
-        private double sinceBlow(CarriageContraptionEntity wagon, double at) {
-            return at - came.getOrDefault(wagon.carriageIndex, tick) - FORMS;
-        }
-
-        /** How far off the rails a wagon is, that long after it came: down into its springs and up again. */
-        private static double drops(double since) {
-            double falls = Mth.clamp(since / FALLS, 0, 1);
-            return RISES - (RISES + 0.27) * falls * falls + 0.35 * ease(since, FALLS, FALLS + 4) - 0.08 * ease(since, FALLS + 4, FALLS + 9);
+        /** From the wagon closest to the listener: one for each would add up. */
+        private void sound(ClientLevel level, SoundEvent sound, float volume, float pitch) {
+            Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
+            seen.values().stream().map(wagon -> wagon.getBoundingBox().getCenter()).min(Comparator.comparingDouble(ear::distanceToSqr)).ifPresent(at ->
+                level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch, false));
         }
 
         Vec3 shift(CarriageContraptionEntity wagon, float partialTick) {
-            double at = tick + partialTick, up, shaken;
-            if (step == Step.LEAVES) {
-                double grabbed = Math.min(at, STILL), last = 0;
-                up = -0.1 * ease(grabbed, 0, STILL);
-                shaken = 0;
-                for (int i = 0; i < THUDS.length && THUDS[i] <= grabbed; i++) {
-                    double since = grabbed - THUDS[i], hard = (i + 1.0) / THUDS.length;
-                    up -= (0.07 + 0.2 * hard) * (since < 1.5 ? since / 1.5 : Math.exp((1.5 - since) / 3));
-                    shaken = Mth.lerp(ease(since, 0, 1), last, hard) * (0.5 + 0.5 * Math.exp(-since / 4));
-                    last = shaken;
-                }
-                up += (RISES - up) * floats(wagon, at);
-                shaken *= 1 - ease(at, STILL, STILL + 2);
-            } else if (step == Step.ARRIVES) {
-                double since = sinceBlow(wagon, at), left = 1 - Mth.clamp((since - FALLS) / 20, 0, 1);
-                up = drops(since);
-                shaken = since < FALLS ? 0 : left * left * left;
+            double at = tick + partialTick, far;
+            if (step == Step.LEAVES)
+                far = 0.05 * ease(at, 0, 14) * (1 + ease(at, SINK, GOES));
+            else if (step == Step.ARRIVES && isThere()) {
+                at -= blinked;
+                far = 0.1 * Math.exp(-at / 7);
             } else
                 return Vec3.ZERO;
-            double phase = at * 2.4 + wagon.carriageIndex * 1.3;
-            Direction along = wagon.getInitialOrientation().getCounterClockWise();
-            return wagon.applyRotation(along.getUnitVec3().scale(0.19 * shaken * Math.sin(phase))
-                .add(along.getClockWise().getUnitVec3().scale(0.26 * shaken * Math.sin(phase * 0.8)))
-                .add(0, 0.1 * shaken * Math.cos(phase * 1.4) + up, 0), partialTick);
+            Vec3 along = wagon.getInitialOrientation().getCounterClockWise().getUnitVec3();
+            return wagon.applyRotation(along.scale(far * Math.sin(at * 0.95)), partialTick);
         }
     }
 }

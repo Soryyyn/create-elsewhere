@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * A train that an Unstable Station sends or gets is not seen while only its outline is there, nor is anyone in it ({@link PassageView}). Here
+ * A train that an Unstable Station sends or gets is not seen before it is there and once it is gone, nor is anyone in it ({@link PassageView}). Here
  * and not in the dispatcher, because vanilla draws the wagon a player sits in whatever the dispatcher says.
  */
 @Mixin(LevelExtractor.class)

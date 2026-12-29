@@ -21,7 +21,6 @@
     "LevelRendererMistMixin",
     "FrustumMistMixin",
     "CameraMistMixin",
-    "CameraPassageMixin",
     "SuperGlueSelectionHandlerMixin",
     "LivingEntityRendererUnstableMatterMixin",
     "LivingEntityRenderStateUnstableMatterMixin",

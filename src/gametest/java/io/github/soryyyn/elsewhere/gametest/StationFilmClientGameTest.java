@@ -75,13 +75,13 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
             schedule(server);
             for (int tick = 0; tick < 600 && !server.computeOnServer(s -> Rails.at() < MEADOW.getX() + 14); tick++)
                 context.waitTick();
-            film(context, "leaves", 160, tick -> {
+            film(context, "leaves", 185, tick -> {
             });
 
             context.waitTicks(150);
             back(context, server);
             look(context, server, Level.END, ISLAND);
-            film(context, "arrives", 160, tick -> {
+            film(context, "arrives", 175, tick -> {
                 if (tick == 5)
                     schedule(server);
             });
@@ -96,7 +96,7 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
                 ((CarriageContraptionEntity) train().carriages.getFirst().anyAvailableEntity()).addSittingPassenger(player(s), 1);
             });
             context.waitTicks(40);
-            film(context, "rides", 145, tick -> {
+            film(context, "rides", 185, tick -> {
                 if (tick == 5)
                     schedule(server);
             });

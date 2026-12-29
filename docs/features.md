@@ -510,10 +510,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     Goggles say which. The station pays when the train leaves, not before.
   - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
     comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
-  - **The crossing** (`PassageView`, `WagonBurst`) takes three and a half seconds. Something grabs the train in six thuds that come faster and faster. Each one slams
-    it into its springs, drives a wave of specks into it and lifts chips off the ground (`HungChip`). Then nothing shakes or sounds for half a second, and the train
-    and the chips float up. Within one tick the train is gone. Its outline stays in the air (`OutlineSpeck`) until a blow scatters it. At the other station the
-    outline forms first. With the blow the train is in it and drops onto its springs. Riders see it from their seat. The sounds are the Voidport's.
+  - **The crossing** (`PassageView`) takes a little over four seconds to leave. The train rocks slightly back and forth on its rails while specks of Unstable Matter
+    swerve all around it (`WagonSwarm`, `SwarmSpeck`) and slowly sink into it. Then it is gone at once like an enderman, with an enderman's sound, only deeper, and
+    specks hang where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands. Riders see it from their
+    seat. The sounds before it goes are the Voidport's.
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
