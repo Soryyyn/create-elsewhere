@@ -28,7 +28,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
 | Machine part     | An item that only goes into our machines and other parts: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                    |
-| Matter Cell      | A small canister of Driftsilver with Unstable Matter shut in it. Part of the Voidport, the Cloning Chamber and the Foot Valve.                                                         |
+| Matter Cell      | A small canister of Driftsilver with Unstable Matter shut in it. Part of the Voidport, the Unstable Station, the Cloning Chamber and the Foot Valve.                                                         |
 | One-Way Valve    | A piece of copper pipe with a flap that lets the air out and none back in. Part of the Vacuum Pump, the Vacuum Canister, the Canister Rack, the Intake and the Foot Valve.             |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
@@ -46,6 +46,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Void Dome        | Keeps the void out of a bubble of blocks round it, while a shaft turns it. Bubbles that touch are one.                                                                                                             |
 | Void Lung        | A bellows between two iron plates. The void fills it with vacuum of the strength of its depth. One plate is its output, the other has its gauge.                                    |
 | Void Resistance  | An effect, brewed from Umbrite Dust: the void does no harm, but the deeper one is, the faster it runs out.                                                                            |
+| Unstable Station | A Train Station that sends a train to another Unstable Station by its name, in any dimension, for vacuum of strength 10 and one Stabilized Matter a wagon.                              |
 | Voidport         | A tunnel over a belt that takes a package apart with vacuum of strength 10 and builds it again in the Voidport it is addressed to, for one Stabilized Matter there.                    |
 | cable            | Of Littorite, Pelagite or Umbrite. One in a Rope Pulley lets its rope down to the bottom of the next layer. One on a Vacuum Line winds round 16 pieces and holds them in the void. |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |

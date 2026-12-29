@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllDisplaySources;
 import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.zurrtum.create.api.registry.CreateRegistries;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
@@ -20,7 +21,7 @@ public final class ElsewhereDisplaySources {
         PressureBlocks.CREATIVE_VACUUM_TANK, PressureBlocks.VACUUM_CANISTER, PressureBlocks.CANISTER_PUMP, PressureBlocks.CANISTER_RACK,
         PressureBlocks.VACUUM_REGULATOR, PressureBlocks.VACUUM_GAUGE, PressureBlocks.VOID_LUNG, PressureBlocks.FOOT_VALVE,
         PressureMachines.CONDENSER, PressureMachines.CRYSTALLIZATION_CHAMBER, PressureMachines.DESTABILIZER, PressureMachines.INTAKE,
-        PressureMachines.VOIDPORT);
+        PressureMachines.VOIDPORT, PressureMachines.UNSTABLE_STATION);
 
     private ElsewhereDisplaySources() {
     }
@@ -31,6 +32,8 @@ public final class ElsewhereDisplaySources {
             if (block != PressureBlocks.VACUUM_REGULATOR)
                 DisplaySource.BY_BLOCK.add(block, VACUUM_LEFT);
         }
+        DisplaySource.BY_BLOCK.add(PressureMachines.UNSTABLE_STATION, AllDisplaySources.STATION_SUMMARY);
+        DisplaySource.BY_BLOCK.add(PressureMachines.UNSTABLE_STATION, AllDisplaySources.TRAIN_STATUS);
         DisplaySource.BY_BLOCK.add(PressureBlocks.VACUUM_LINE, DEPTH);
         DisplaySource.BY_BLOCK.add(AllBlocks.ROPE_PULLEY, DEPTH);
     }

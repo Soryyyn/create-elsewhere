@@ -5,10 +5,10 @@ import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Brought;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
+import io.github.soryyyn.elsewhere.depths.pressure.MatterSlot;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBelt.Coming;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
-import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +54,10 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     private final Held held = new Held();
     private final Brought brought = new Brought();
     private int wrong;
-    private final Matter matter = new Matter();
+    private final MatterSlot matter = new MatterSlot(() -> {
+        changed = true;
+        setChanged();
+    });
     private String name = "";
     private @Nullable Act act;
     private int tick;
@@ -87,7 +89,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** The pieces of Stabilized Matter in it. */
     public int pieces() {
-        return matter.getItem(0).getCount();
+        return matter.pieces();
     }
 
     public String name() {
@@ -380,7 +382,7 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
 
     /** Puts in as many pieces as fit and says how many that were. */
     int load(ItemStack stack) {
-        return stack.getCount() - matter.addItem(stack.copy()).getCount();
+        return matter.load(stack);
     }
 
     /** Takes all pieces out, but not while one of them is spoken for. */
@@ -497,41 +499,5 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
     public void removeComponentsFromTag(ValueOutput output) {
         super.removeComponentsFromTag(output);
         Held.discard(output, PRESSURE);
-    }
-
-    /** The Stabilized Matter in it. Belts, chutes and arms put it in, only a hand takes it out. */
-    private class Matter extends SimpleContainer implements WorldlyContainer {
-        private static final int[] SLOTS = {0};
-
-        Matter() {
-            super(1);
-        }
-
-        @Override
-        public boolean canPlaceItem(int slot, ItemStack stack) {
-            return stack.is(ElsewhereItems.STABILIZED_MATTER);
-        }
-
-        @Override
-        public int[] getSlotsForFace(Direction side) {
-            return SLOTS;
-        }
-
-        @Override
-        public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-            return canPlaceItem(slot, stack);
-        }
-
-        @Override
-        public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-            return false;
-        }
-
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            changed = true;
-            VoidportBlockEntity.this.setChanged();
-        }
     }
 }

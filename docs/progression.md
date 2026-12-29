@@ -42,7 +42,7 @@ has strength 10, and only strength 10 turns ender pearls into Unstable Matter, w
   a shaft) comes from above -64, where the void is not lethal yet.
 - **Machine parts.** Airtight Seals, One-Way Valves and Leather Pressure Indicators are made of things from the overworld. All three
   take a Deployer, so vacuum comes after Create's brass. Driftsilver Sheets come from the Shallows.
-  Matter Cells take Unstable Matter, so the Cloning Chamber, the Voidport and the Foot Valve come after the Destabilizer. Stabilized Matter from the
+  Matter Cells take Unstable Matter, so the Cloning Chamber, the Voidport, the Unstable Station and the Foot Valve come after the Destabilizer. Stabilized Matter from the
   ruins gives a little of it before that.
 - **The Potion of Void Resistance** is the way down without a dome, for a short time: an Awkward Potion and Umbrite Dust. The
   dust comes from the Lightless, so the first trip there takes a dome. The potion runs out faster by as many times as
@@ -50,7 +50,7 @@ has strength 10, and only strength 10 turns ender pearls into Unstable Matter, w
 - **Crystals can be farmed at home.** Crushing Wheels turn a shard into 1 dust, half the time 2, and a Crystallization Chamber
   grows each into a shard again. The first dust still comes from its layer, and so does the vacuum to grow it.
 - **Stabilized Matter can be made at home.** Crushing Wheels grind End stone into End Stone Dust, and a mixer sets 100 mB of
-  Unstable Matter with 4 of it. A Voidport uses up one for every package, so a busy one needs a line of its own. Copies still leave it too.
+  Unstable Matter with 4 of it. A Voidport uses up one for every package and an Unstable Station one for every wagon, so a busy one needs a line of its own. Copies still leave it too.
 - **Gondolas** below -64 are built from void blocks, which withstand the void's pressure. Abyssal Glue, made with Unstable
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.

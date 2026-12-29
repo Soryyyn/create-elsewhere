@@ -503,6 +503,25 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Size 1. Mined, it keeps its vacuum (`stored_vacuum`) and forgets its name. Goggles show its name, its vacuum, its matter, and in gold what stops it. Made of an
     Andesite Tunnel between 2 Airtight Seals under a Vacuum Line, on a Matter Cell between 2 Hadalite Shards. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
     on it, so a picture that moves on the sheet moves there too.
+- **Unstable Station** (`UnstableStationBlockEntity`). It is Create's Train Station and does everything that one does. It also sends a train to another Unstable
+  Station, in any dimension, so a railway can go to the End and back.
+  - **A schedule sends the train.** "Teleport to Unstable Station" is its own schedule entry and holds the name of the station the train goes to
+    (`TeleportInstruction`). The box suggests the names of Unstable Stations, and a * stands for any letters. The train drives to the nearest Unstable Station on its
+    tracks and is sent from there. It then continues with its next entry on the tracks at the other station.
+  - **What it costs.** The station the train leaves from pays 4 of its vacuum of strength 10 and one Stabilized Matter for each wagon. A station holds 40, enough for
+    ten wagons. A longer train takes all 40. The other station needs nothing, so nobody has to be there. Matter goes in by hand, or from a belt, hopper, funnel or
+    arm.
+  - **It waits** while vacuum or matter is missing, no Unstable Station has that name, or the track behind the other one has no room for the whole train (`Wait`).
+    Goggles say which. The station pays when the train leaves, not before.
+  - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
+    comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
+  - **The crossing** (`PassageView`) takes a little over four seconds to leave. The train rocks slightly back and forth on its rails while specks of Unstable Matter
+    swerve all around it (`WagonSwarm`, `SwarmSpeck`) and slowly sink into it. Then it is gone at once like an enderman, with an enderman's sound, only deeper, and
+    specks hang where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands. Riders see it from their
+    seat. The sounds before it goes are the Voidport's.
+  - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
+    someone takes a train's schedule before it leaves, the train stays.
+  - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
 - Goggles show the condenser's and the chamber's vacuum, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the strength its crystal needs too. Goggles on the Destabilizer show its vacuum, and in gold what stops it: no Basin, or
   no vacuum of strength 10.
@@ -519,11 +538,11 @@ them, and each goes into more than one of ours.
 
 | Part                       | Made by                                                                                                                                     | Goes into                                                                                                                            |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| Airtight Seal              | Sequenced assembly on dried kelp: a Deployer adds dried kelp, a Spout 125 mB of Honey. Makes 2                                              | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), and the valve, the indicator and the Matter Cell |
+| Airtight Seal              | Sequenced assembly on dried kelp: a Deployer adds dried kelp, a Spout 125 mB of Honey. Makes 2                                              | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), Unstable Station (2), and the valve, the indicator and the Matter Cell |
 | One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
 | Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Gauge, Vacuum Canister, Canister Pump                                               |
 | Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
-| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Cloning Chamber (2), Foot Valve (4)                                                                                        |
+| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Unstable Station, Cloning Chamber (2), Foot Valve (4)                                                                                        |
 
 - Seals, valves, indicators and Matter Cells are half finished between two machines (Incomplete Airtight Seal, Incomplete One-Way Valve,
   Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with Create's progress bar. Those four don't stack and are not in the creative tab, like Create's own.

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "ETE",
+    "CMC"
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "E": "create_elsewhere:airtight_seal",
+    "T": "create:track_station",
+    "C": "create_elsewhere:hadalite_shard",
+    "M": "create_elsewhere:matter_cell"
+  },
+  "result": {
+    "id": "create_elsewhere:unstable_station",
+    "count": 1
+  }
+}
