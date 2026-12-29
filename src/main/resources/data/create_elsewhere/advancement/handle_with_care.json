@@ -1,0 +1,25 @@
+{
+  "parent": "create_elsewhere:unstable",
+  "criteria": {
+    "handle_with_care": {
+      "trigger": "create_elsewhere:package_arrived"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create_elsewhere:voidport"
+    },
+    "title": {
+      "translate": "advancements.create_elsewhere.handle_with_care.title"
+    },
+    "description": {
+      "translate": "advancements.create_elsewhere.handle_with_care.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "handle_with_care"
+    ]
+  ]
+}

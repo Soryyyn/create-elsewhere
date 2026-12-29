@@ -324,13 +324,13 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   it, so lines, pumps and engines work on any block of it. Tanks that join add up what they hold. Tanks with vacuum of different strength stay
   apart, as Create's do with two liquids: they join once one of them is empty and a block is placed beside it. A block that leaves the tank, mined or split off, takes its
   share (what the tank holds divided by its blocks), so every part is as full as the whole was. Mined, it keeps that share
-  (`stored_vacuum`), and as long as it holds any it does not stack, so a package takes 9 of them. A contraption that takes one block of a tank takes all of it, as with Create's tanks
+  (`stored_vacuum`), and as long as it holds any it does not stack, so a package takes 9 of them, and a bar on the item shows how full it is (`VacuumHolderItem`). A contraption that takes one block of a tank takes all of it, as with Create's tanks
   (`PressureBlocks.register`), and one that sets it down on its side keeps each block's share (`Share`). Goggles
   show the tank's vacuum, and its size (e.g. 2x2x3) once it is more than one block. A lone one is a ribbed iron tank with a gauge on each side. In a bigger tank each block shows its part of it
   (`SHAPE`, `TOP`, `BOTTOM`), and its controller draws one gauge on each side, in the middle of its lowest blocks, like
   the gauges of Create's boiler (`VacuumTankParts`).
 - **Creative Vacuum Tank.** A Vacuum Tank that is always full at strength 10, however much is drawn from it. Creative only, no
-  recipe. It joins only its own kind, and pumps bring it nothing. Placeholder art in the purple of Create's creative blocks.
+  recipe. It joins only its own kind, and pumps bring it nothing. It has the purple and the bright band of Create's Creative Fluid Tank.
 - **Vacuum Canister** (`VacuumCanisterItem`, `VacuumCanisterBlockEntity`). The bucket for vacuum: size 4, so it carries as much as 4 lungs.
   - A click with it on a tank, a machine or a standing canister empties it into that. An empty one fills from it, and so does any while
     sneaking. Both follow the rule of every pump: vacuum goes only where there is none or some of the same strength. A canister filled at the
@@ -445,8 +445,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   dust of a crystal still growing too, and its shards; its water is lost. Its size is 2. Glass in an
   industrial iron cage, with a cap under the pillar and one over it.
 - **Destabilizer** (`DestabilizerBlockEntity`). The machine that makes Unstable Matter. It hangs over a Basin with a block
-  of air between them, like Create's Mechanical Press, and like it leaves that gap by itself when placed on top of a Basin
-  (`DestabilizerBlockItem`). It needs no shaft, only vacuum of strength 10 through a vacuum line, and takes no other. Its size is 1, like a lung, and it never fills by itself. Once it has enough for a stroke its hood slams down on the Basin, pulls, and lets
+  of air between them, and is placed by the rules of Create's Mechanical Mixer: on top of a Basin, a level belt or a Depot it leaves that gap by
+  itself, it never goes right on a Basin, nor a Basin right under it (`BasinBlockMixin`), and it may stand on any other block. It needs no shaft, only vacuum of strength 10 through a vacuum line, and takes no other. Its size is 1, like a lung, and it never fills by itself. Once it has enough for a stroke its hood slams down on the Basin, pulls, and lets
   go with a blast of steam; one stroke takes 5 seconds, draws 1, a tenth of what it can hold, and turns one ender pearl in the Basin into
   100 mB of Unstable Matter in it. It also turns cobblestone into End stone and obsidian into Crying obsidian, one in a stroke. Hoppers, funnels, filters and pipes work on the Basin as with Create's own machines.
   When it runs empty in the middle of a stroke it waits with its hood down, keeping its
@@ -484,7 +484,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     With none aboard, things fall out of its open back. Contraption Controls shut it, redstone does not. Set down again, it is as open as it was.
   - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
-  Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
+  Voidport, however far away and in any dimension. It takes a Vacuum Line on its roof. Like Create's Belt Tunnels it goes only on a level
+  belt, and drops when that is gone.
   - **Names link them.** A click opens the screen for its name (`VoidportNameScreen`), up to 25 letters. A package goes to the Voidport whose
     name its address matches, by Create's own rules for a Frogport (`VoidportNames`, saved with the world). Every other package rides through
     with the doors open, and so does one that has arrived where it is addressed to. Without a name it sends but gets nothing.
@@ -584,6 +585,7 @@ others are vanilla's.
 | Event Horizon    | being in the Event Horizon. A goal.                                                     | `minecraft:location`                            |
 | Rock Bottom      | a Void Lung that was at the bottom (`lung_from_bottom`) and is still full of vacuum of strength 10, set down by a contraption or placed at y 0 or higher in the End, within 32 blocks. One only pumped full does not count. | `lung_brought_up` (`VoidLungBlock.setPlacedBy`, `VoidLungBlockEntity.transform`) |
 | Unstable         | a Destabilizer making Unstable Matter, within 16 blocks. A goal.                        | `destabilized` (`DestabilizerBlockEntity`)      |
+| Handle with Care | a package coming out of the Voidport it was sent to, within 16 blocks. A goal.                 | `package_arrived` (`VoidportBlockEntity`)       |
 | Bring Everything | a contraption with Abyssal Glue in it below y -480 in the End, riding it or within 32 blocks. A challenge. | `glue_at_bottom` (`Strain`)          |
 
 `AdvancementsClientGameTest` earns each one the way a player would, checks it was not there before, and takes pictures

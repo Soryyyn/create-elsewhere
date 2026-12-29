@@ -1,7 +1,10 @@
 package io.github.soryyyn.elsewhere.depths.pressure.voidport;
 
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.kinetics.belt.BeltBlock;
+import com.zurrtum.create.content.kinetics.belt.BeltSlope;
 import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.NeighborUpdateListeningBlock;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -38,8 +41,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** A steel tunnel over a belt with a door at each end, along the belt, and with a Vacuum Line on its roof. */
-public class VoidportBlock extends Block implements IBE<VoidportBlockEntity>, ItemInventoryProvider<VoidportBlockEntity> {
+/**
+ * A steel tunnel over a belt with a door at each end, along the belt, and with a Vacuum Line on its roof. Like Create's Belt Tunnels it stands
+ * only on a level belt, and drops when that is gone.
+ */
+public class VoidportBlock extends Block implements IBE<VoidportBlockEntity>, ItemInventoryProvider<VoidportBlockEntity>, NeighborUpdateListeningBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     private static final VoxelShape ALONG_X = Shapes.or(box(0, -5, 0, 16, 16, 2), box(0, -5, 14, 16, 16, 16), box(0, 10, 0, 16, 16, 16));
     private static final VoxelShape ALONG_Z = Shapes.or(box(0, -5, 0, 2, 16, 16), box(14, -5, 0, 16, 16, 16), box(0, 10, 0, 16, 16, 16));
@@ -66,6 +72,18 @@ public class VoidportBlock extends Block implements IBE<VoidportBlockEntity>, It
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction side, BlockPos besidePos,
         BlockState beside, RandomSource random) {
         return side == Direction.DOWN ? along(state, beside) : state;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(AllBlocks.BELT) && below.getValue(BeltBlock.SLOPE) == BeltSlope.HORIZONTAL;
+    }
+
+    @Override
+    public void neighborUpdate(BlockState state, Level level, BlockPos pos, Block source, BlockPos from, boolean moved) {
+        if (!level.isClientSide() && from.equals(pos.below()) && !canSurvive(state, level, pos))
+            level.destroyBlock(pos, true);
     }
 
     private static BlockState along(BlockState state, BlockState below) {

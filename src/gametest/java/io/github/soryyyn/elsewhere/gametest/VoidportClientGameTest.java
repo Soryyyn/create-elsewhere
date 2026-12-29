@@ -74,7 +74,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
     private static final int THROUGH = 200;
 
     /** A Voidport over the middle of a belt with that way along it. */
-    private record Site(ResourceKey<Level> dimension, BlockPos at, Direction.Axis axis) {
+    record Site(ResourceKey<Level> dimension, BlockPos at, Direction.Axis axis) {
         ServerLevel level(MinecraftServer server) {
             return server.getLevel(dimension);
         }
@@ -689,7 +689,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
     }
 
     /** One over the middle of a running belt that ends at a wall, so that nothing falls off. */
-    private static void build(MinecraftServer server, Site site, String name, int matter, float amount) {
+    static void build(MinecraftServer server, Site site, String name, int matter, float amount) {
         ServerLevel level = site.level(server);
         Direction along = Direction.get(Direction.AxisDirection.POSITIVE, site.axis);
         BlockPos from = site.at.below().relative(along, -HALF), to = site.at.below().relative(along, HALF);
@@ -726,7 +726,7 @@ public class VoidportClientGameTest implements FabricClientGameTest {
     }
 
     /** Puts a package with that address and that in it on the belt's first piece. */
-    private static void send(MinecraftServer server, Site site, String address, ItemStack what) {
+    static void send(MinecraftServer server, Site site, String address, ItemStack what) {
         ItemStack box = PackageItem.containing(List.of(what));
         PackageItem.addAddress(box, address);
         put(server, site, box);

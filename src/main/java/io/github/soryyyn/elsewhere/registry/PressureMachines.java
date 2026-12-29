@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.registry;
 
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.api.stress.BlockStressValues;
+import com.zurrtum.create.content.processing.AssemblyOperatorBlockItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
@@ -19,7 +20,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -50,7 +50,7 @@ public final class PressureMachines {
     public static final CrystallizationChamberBlock CRYSTALLIZATION_CHAMBER = block("crystallization_chamber", CrystallizationChamberBlock::new,
         iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false)
             .isRedstoneConductor((state, level, pos) -> false));
-    public static final DestabilizerBlock DESTABILIZER = block("destabilizer", DestabilizerBlock::new, iron().noOcclusion(), DestabilizerBlockItem::new);
+    public static final DestabilizerBlock DESTABILIZER = block("destabilizer", DestabilizerBlock::new, iron().noOcclusion(), AssemblyOperatorBlockItem::new);
     public static final IntakeBlock INTAKE = block("intake", IntakeBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
     public static final VoidportBlock VOIDPORT = block("voidport", VoidportBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)

@@ -10,6 +10,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBelt.Coming;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
+import io.github.soryyyn.elsewhere.registry.ElsewhereTriggers;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -300,6 +302,8 @@ public class VoidportBlockEntity extends SmartBlockEntity implements PressureHol
                 return;
             inside = ItemStack.EMPTY;
             putDown = true;
+            if (act == Act.GETS && level instanceof ServerLevel server)
+                ElsewhereTriggers.PACKAGE_ARRIVED.triggerNear(server, Vec3.atCenterOf(worldPosition), 16);
         }
         tick++;
         if (tick > act.shut && tick <= act.sucked)
