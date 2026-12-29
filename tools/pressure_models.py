@@ -1154,19 +1154,21 @@ DIAL_AT = 6.5
 def regulator():
     """An iron housing in the line with a steel plate at its output, a big gauge on both sides and a handwheel on top."""
     sheet = Sheet('vacuum_regulator')
-    side = Pic(14, 13, IRON, 5, round=False, seed=4).edge()
-    for x in (1, 12):
+    side = Pic(12, 13, IRON, 5, round=False, seed=4).edge()
+    for x in (1, 10):
         for y in (2, 6, 10):
             side.bolt(x, y, STEEL)
-    top, base = Pic(14, 14, IRON, 5, round=False, seed=7).edge(), Pic(14, 14, IRON, 4, round=False, seed=8).edge().inset(2).corners(1)
-    end = Pic(14, 13, IRON, 5, round=False, seed=9).edge().corners(1).paste(mouth(8, 4, STEEL), 3, 1)
+    top, base = Pic(14, 12, IRON, 5, round=False, seed=7).edge(), Pic(14, 12, IRON, 4, round=False, seed=8).edge().inset(2).corners(1)
+    end = Pic(14, 13, IRON, 5, round=False, seed=9).edge().corners(1)
+    inlet, collar = mouth(8, 4, STEEL), trim(8, 2, STEEL)
     plate = Pic(16, 14, STEEL, 4, round=False, seed=10).edge(STEEL).corners(1, STEEL).paste(mouth(8, 4, IRON), 4, 2)
     behind = Pic(16, 14, STEEL, 3, round=False, seed=10).edge(STEEL)
     face, over, rim = dial(12), Pic(16, 12, STEEL, 3, round=False), Pic(16, 12, STEEL, 5, round=False)
     low, high = DIAL_AT - 6 + 0.02, DIAL_AT + 6 - 0.02
     for way in ('lying', 'rising', 'sinking'):
         out = sheet.model(way)
-        laid(out, way, (1, 0, 2), (15, 13, 16), None, end, top, base, side)
+        laid(out, way, (1, 0, 2), (15, 13, 14), None, end, top, base, side)
+        laid(out, way, (4, 4, 14), (12, 12, 16), None, inlet, collar, collar, collar.turned())
         laid(out, way, (0, 0, 0), (16, 14, 2), plate, behind, trim(16, 2, STEEL), trim(16, 2, STEEL), trim(2, 14, STEEL))
         laid(out, way, (0, low, 2 + 0.02), (16, high, 14 - 0.02), over, over, rim, rim, None, face)
         laid(out, way, (6.5, 13, 6.5), (9.5, 14, 9.5), *[Pic(3, 1, STEEL, 3, round=False)] * 2, None, None, Pic(3, 1, STEEL, 3, round=False))
