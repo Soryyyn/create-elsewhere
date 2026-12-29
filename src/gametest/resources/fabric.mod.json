@@ -10,6 +10,7 @@
       "io.github.soryyyn.elsewhere.gametest.TooltipClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CreativeBannerClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidportClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.UnstableStationClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.UnstableMatterFallsUpClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VoidResistanceClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.JoinedDomesClientGameTest",
