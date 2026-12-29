@@ -2,18 +2,36 @@
   "variants": {
     "": [
       {
-        "model": "create_elsewhere:block/driftstone"
+        "model": "create_elsewhere:block/driftstone",
+        "y": 0
       },
       {
-        "model": "create_elsewhere:block/driftstone_mirrored"
+        "model": "create_elsewhere:block/driftstone",
+        "y": 90
       },
       {
         "model": "create_elsewhere:block/driftstone",
         "y": 180
       },
       {
+        "model": "create_elsewhere:block/driftstone",
+        "y": 270
+      },
+      {
+        "model": "create_elsewhere:block/driftstone_mirrored",
+        "y": 0
+      },
+      {
+        "model": "create_elsewhere:block/driftstone_mirrored",
+        "y": 90
+      },
+      {
         "model": "create_elsewhere:block/driftstone_mirrored",
         "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/driftstone_mirrored",
+        "y": 270
       }
     ]
   }

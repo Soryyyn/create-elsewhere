@@ -45,7 +45,7 @@ CRYSTAL_WALLS = {'littorite': ramp(0x74659E, 0x8A7CB9, 0xA597D0, 0xBBB0E0, 0xCCC
                  'pelagite': ramp(0x2559A0, 0x2C71BF, 0x3A8FD6, 0x56ADE2, 0x79C4EC, 0x9BD4F0),
                  'umbrite': ramp(0x94412C, 0xB8502E, 0xDA6B33, 0xEE8A3E, 0xF5A751, 0xFAC072),
                  'hadalite': ramp(0x0E5552, 0x116E62, 0x1C8F70, 0x32B67F, 0x5BD093, 0x89DAA9)}
-HULL = ramp(0x2A2930, 0x35343A, 0x403F43, 0x494848, 0x535253, 0x636163, 0x78777F, 0x999CA3)
+HULL = ramp(0x1C1A22, 0x27262C, 0x34343B, 0x3F4047, 0x4E5058, 0x656973, 0x858C97, 0xC9D5DE)
 SILVER = ramp(0x2F3F6B, 0x4A689A, 0x6C95BE, 0x90BCD7, 0xAFD5E6, 0xC6E5EF, 0xE4F6F8, 0xFFFFFF)
 # seen as a wall, the items' contrast is too loud
 STORED = SILVER[:2] + ramp(0x86AECF, 0x9CC5DC, 0xAFD5E6, 0xC0E1ED, 0xD8F1F6, 0xF4FDFD)
@@ -122,28 +122,45 @@ def in_the_air():
         save('particle/wind_chip_%d' % i, [[hexc(*grey[c]) if grey[c] else CLEAR for c in row] for row in picture])
 
 
-def blocks():
-    """What islands and rocks are made of, and what grows and was built there."""
+def stones():
+    for rock, ramp_ in (('driftstone', STONE), ('dark_driftstone', DEEP), ('tidestone', TIDE)):
+        for name in (rock, rock + '_bricks'):
+            for suffix in ('', '_other' if name == 'tidestone' else '_2', '_3', '_4'):
+                save('block/' + name + suffix, shaded(getattr(void_drawings, (name + suffix).upper()), ramp_))
+        if rock != 'driftstone':
+            save('block/' + rock + '_top', shaded(getattr(void_drawings, rock.upper() + '_TOP'), ramp_))
     stone = shaded(void_drawings.DRIFTSTONE, STONE)
-    save('block/driftstone', stone)
-    save('block/driftstone_bricks', shaded(void_drawings.DRIFTSTONE_BRICKS, STONE))
-    for name, shades in (('dark_driftstone', DEEP), ('dark_driftstone_top', DEEP), ('dark_driftstone_bricks', DEEP),
-                         ('tidestone', TIDE), ('tidestone_top', TIDE), ('tidestone_other', TIDE), ('tidestone_bricks', TIDE)):
-        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
-    for name, shades in (('undermoss', MOSS), ('plumbwood_leaves', LEAF), ('plumbwood_log', BARK),
-                         ('plumbwood_log_top', [BARK[1], BARK[3]] + WOOD[:6]), ('plumbwood_planks', WOOD)):
-        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
-    save('block/plumbwood_leaves_glow', shaded(void_drawings.PLUMBWOOD_LEAVES_GLOW, MOSS))
-    fringe = shaded(void_drawings.MOSS_FRINGE, MOSS)
-    shadow = [[STONE[0] if below[3] else CLEAR for below in row] for row in fringe[1:]] + [[CLEAR] * 16]
-    save('block/undermoss_side', over(over(stone, shadow), fringe))
-    save('block/undermoss_strands', shaded(void_drawings.MOSS_STRANDS, MOSS))
-    save('block/undermoss_glow', shaded(void_drawings.MOSS_GLOW, MOSS[:6] + [MOSS[6], hexc(0xE4FFF2)]))
     ore = over(stone, drawn(void_drawings.DRIFTSILVER, {**dict(zip('stuvw', NUGGET)), 'r': STONE[1]}))
     save('block/driftsilver_ore', ore)
     save('block/driftsilver_ore_glow', brightest(ore, NUGGET, 4))
     metal = {**{str(i): hexc(c) for i, c in enumerate(PLATE[:10])}, **{letter: hexc(c) for letter, c in zip('ABCDEFGH', STEEL)}}
     save('block/umbrite_lamp', drawn(void_drawings.UMBRITE_LAMP, {**metal, **dict(zip('tuvwxyz', CRYSTALS['umbrite']))}))
+
+
+def blocks():
+    stones()
+    plants()
+
+
+def plants():
+    for name, shades in (('plumbvine', MOSS), ('plumbvine_plant', MOSS), ('plumbvine_berries', PINK), ('plumbvine_plant_berries', PINK),
+                         ('plumbglobe', PINK), ('plumbglobe_bottom', PINK), ('plumbglobe_calyx', MOSS), ('plumbglobe_crown', MOSS)):
+        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
+
+    stone = shaded(void_drawings.DRIFTSTONE, STONE)
+    end = [BARK[1], BARK[3]] + WOOD[:6]
+    for name, shades in (('undermoss', MOSS), ('plumbwood_leaves', LEAF), ('plumbwood_log', BARK),
+                         ('plumbwood_log_2', BARK), ('plumbwood_log_top', end), ('plumbwood_log_top_2', end),
+                         ('plumbwood_planks', WOOD), ('plumbwood_planks_2', WOOD), ('plumbwood_planks_3', WOOD), ('plumbwood_planks_4', WOOD),
+                         ('plumbwood_fence', WOOD), ('plumbwood_rail', WOOD)):
+        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
+    save('block/plumbwood_leaves_glow', shaded(void_drawings.PLUMBWOOD_LEAVES_GLOW, MOSS))
+    for suffix in ('', '_2', '_3', '_4'):
+        fringe = shaded(getattr(void_drawings, 'MOSS_FRINGE' + suffix), MOSS)
+        shadow = [[STONE[0] if below[3] else CLEAR for below in row] for row in fringe[1:]] + [[CLEAR] * 16]
+        save('block/undermoss_side' + suffix, over(over(stone, shadow), fringe))
+    save('block/undermoss_strands', shaded(void_drawings.MOSS_STRANDS, MOSS))
+    save('block/undermoss_glow', shaded(void_drawings.MOSS_GLOW, MOSS[:6] + [MOSS[6], hexc(0xE4FFF2)]))
 
 
 def crystals():
@@ -161,10 +178,6 @@ def crystals():
 
 def main():
     blocks()
-    for name, shades in (('plumbvine', MOSS), ('plumbvine_plant', MOSS), ('plumbvine_berries', PINK), ('plumbvine_plant_berries', PINK),
-                         ('plumbglobe', PINK), ('plumbglobe_bottom', PINK), ('plumbglobe_calyx', MOSS), ('plumbglobe_crown', MOSS)):
-        save('block/' + name, shaded(getattr(void_drawings, name.upper()), shades))
-
     for name, shades in (('block/driftsilver_block', STORED), ('item/raw_driftsilver', SILVER), ('item/driftsilver_ingot', SILVER),
                          ('item/end_stone_dust', END_DUST), ('block/hull_casing', HULL)):
         save(name, shaded(getattr(void_drawings, name.split('/')[1].upper()), shades))

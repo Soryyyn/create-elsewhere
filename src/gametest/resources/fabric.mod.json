@@ -28,6 +28,7 @@
       "io.github.soryyyn.elsewhere.gametest.VacuumRegulatorClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.VacuumGaugeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.IntakeClientGameTest",
+      "io.github.soryyyn.elsewhere.gametest.MovingIntakeClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.CloningClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.EndWeatherClientGameTest",
       "io.github.soryyyn.elsewhere.gametest.DisplayLinksClientGameTest",

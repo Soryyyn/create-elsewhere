@@ -2,6 +2,7 @@ package io.github.soryyyn.elsewhere.gametest;
 
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -40,6 +41,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -75,7 +77,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), GAUGES = new BlockPos(860, -59, 0);
     private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
-        VALVES = new BlockPos(820, -59, 0);
+        VALVES = new BlockPos(820, -59, 0), TRACK = new BlockPos(920, -60, 0);
     private static final int[] STRENGTHS = {1, 4, 7, 10};
     private static final int FILLS = 100;
 
@@ -109,6 +111,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("indicators", PressureFilmsClientGameTest::indicators);
         films.put("cells", PressureFilmsClientGameTest::cells);
         films.put("dust", PressureFilmsClientGameTest::dust);
+        films.put("train", PressureFilmsClientGameTest::train);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamemode spectator @a", "time set noon", "gamerule advance_time false", "gamerule spawn_mobs false"))
@@ -507,6 +510,57 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         BlockEntity later = BlockEntity.loadStatic(CHAMBER, level.getBlockState(CHAMBER), saved, level.registryAccess());
         level.setBlockEntity(later);
         ((SmartBlockEntity) later).sendData();
+    }
+
+    /** A train with a wall of nine Intakes strips the trees beside its track. */
+    private static void train(ClientGameTestContext context, TestServerContext server) {
+        look(context, server, TRACK, new Vec3(20, 9, 1), new Vec3(4, 2.5, 4.5));
+        Rails.lay(context, server, TRACK, 90);
+        BlockPos bogey = TRACK.offset(1, 1, 0), mouth = bogey.offset(2, 1, 2);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int x = 16; x < 80; x += 6)
+                tree(level, TRACK.offset(x, 0, 10));
+            for (int x = 0; x <= 6; x += 6)
+                level.setBlockAndUpdate(bogey.east(x), block("create:small_bogey").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+            for (BlockPos at : BlockPos.betweenClosed(bogey.offset(-1, 1, -1), bogey.offset(7, 1, 1)))
+                put(level, at, block("create:railway_casing"));
+            for (BlockPos at : BlockPos.betweenClosed(bogey.offset(5, 2, -1), bogey.offset(7, 4, 1)))
+                put(level, at, at.getY() == bogey.getY() + 4 || at.getX() != bogey.getX() + 6 && at.getZ() != 0 || at.getY() == bogey.getY() + 2
+                    ? block("create:industrial_iron_block") : at.getX() == bogey.getX() + 5 || at.getX() == bogey.getX() + 6 && at.getZ() == 0 ? Blocks.AIR : block("create:framed_glass"));
+            level.setBlockAndUpdate(bogey.offset(6, 2, 0), block("create:controls").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            for (BlockPos at : BlockPos.betweenClosed(bogey.offset(-1, 2, -1), bogey.offset(3, 3, 0)))
+                level.setBlockAndUpdate(at, block("create:item_vault").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+            for (BlockPos at : BlockPos.betweenClosed(mouth.offset(-2, 1, -1), mouth.offset(-1, 2, 0)))
+                put(level, at, PressureBlocks.VACUUM_TANK);
+            for (BlockPos at : BlockPos.betweenClosed(mouth, mouth.offset(2, 2, 0)))
+                put(level, at, PressureMachines.INTAKE, Direction.SOUTH);
+            level.addFreshEntity(new SuperGlueEntity(level, SuperGlueEntity.span(bogey.offset(-1, 0, -1), bogey.offset(7, 4, 2))));
+        });
+        context.waitTicks(40);
+        server.runOnServer(s -> {
+            holder(s.overworld(), mouth.offset(-1, 1, 0)).fill(Held.BOTTOM, 1000, false);
+            String trouble = Rails.assemble(s.overworld(), TRACK);
+            if (!trouble.isEmpty())
+                throw new IllegalStateException(trouble);
+        });
+        context.waitTicks(90);
+        film(context, server, "train", 240, (level, tick) -> {
+            Rails.drive(0.2);
+            Vec3 at = new Vec3(Rails.at() + 12.5, TRACK.getY() + 9, TRACK.getZ() + 7);
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> mc.player.snapTo(at.x, at.y, at.z, 97, 37));
+        });
+    }
+
+    private static void tree(ServerLevel level, BlockPos at) {
+        for (BlockPos leaf : BlockPos.betweenClosed(at.offset(-2, 2, -2), at.offset(2, 5, 2))) {
+            int out = leaf.distManhattan(at.atY(leaf.getY()));
+            if (leaf.getY() < at.getY() + 4 ? out < 4 : out < 2)
+                level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 1), Block.UPDATE_CLIENTS);
+        }
+        for (int y = 0; y < 4; y++)
+            put(level, at.above(y), Blocks.OAK_LOG);
     }
 
     /** Taking a picture waits a tick. */

@@ -159,22 +159,42 @@ def cube(name):
     item(name, BLOCK + name)
 
 
-def pillar(name):
-    column = {'end': BLOCK + name + '_top', 'side': BLOCK + name}
-    model(name, {'parent': 'minecraft:block/cube_column', 'textures': column})
-    model(name + '_horizontal', {'parent': 'minecraft:block/cube_column_horizontal', 'textures': column})
-    state(name, {'variants': {
-        'axis=y': {'model': BLOCK + name},
-        'axis=x': {'model': BLOCK + name + '_horizontal', 'x': 90, 'y': 90},
-        'axis=z': {'model': BLOCK + name + '_horizontal', 'x': 90}}})
-    item(name, BLOCK + name)
+def stones():
+    for rock in ('driftstone', 'dark_driftstone', 'tidestone'):
+        bricks = rock + '_bricks'
+        # Rotating a brick block would turn the courses on the floor as well.
+        choices = []
+        for suffix in ('', '_2', '_3', '_4'):
+            part = bricks + suffix
+            model(part, {'parent': 'minecraft:block/cube_all', 'textures': {'all': BLOCK + part}})
+            choices.append({'model': BLOCK + part})
+        state(bricks, {'variants': {'': choices}})
+        item(bricks, BLOCK + bricks)
 
-
-def turned(name, twin, parent, textures, first, **others):
-    """A second look and half turns, as vanilla does with its stone and deepslate, so that a wall does not repeat."""
-    model(name + twin, {'parent': 'minecraft:block/' + parent, 'textures': textures})
-    mixed = [{'model': BLOCK + name + suffix, **({'y': y} if y else {})} for y in (0, 180) for suffix in ('', twin)]
-    state(name, {'variants': {first: mixed, **others}})
+        column = rock != 'driftstone'
+        sides = [BLOCK + rock + suffix for suffix in ('', '_other' if rock == 'tidestone' else '_2', '_3', '_4')]
+        end = BLOCK + rock + '_top' if column else sides[0]
+        compass = ('north', 'east', 'south', 'west')
+        textures = {'particle': sides[0], 'up': end, 'down': end, **dict(zip(compass, sides))}
+        model(rock, {'parent': 'minecraft:block/cube', 'textures': textures})
+        if rock == 'tidestone':
+            other = {**textures, **dict(zip(compass, sides[1:] + sides[:1]))}
+            model('tidestone_other', {'parent': 'minecraft:block/cube', 'textures': other})
+            choices = [{'model': BLOCK + rock + suffix, 'y': y} for y in (0, 180) for suffix in ('', '_other')]
+        else:
+            model(rock + '_mirrored', {'parent': 'minecraft:block/cube_mirrored', 'textures': textures})
+            choices = [{'model': BLOCK + rock + suffix, 'y': y} for suffix in ('', '_mirrored') for y in (0, 90, 180, 270)]
+        variants = {'axis=y' if column else '': choices}
+        if column:
+            horizontal = []
+            for suffix, side in zip(('', '_2', '_3', '_4'), sides):
+                part = rock + '_horizontal' + suffix
+                model(part, {'parent': 'minecraft:block/cube_column_horizontal', 'textures': {'end': end, 'side': side}})
+                horizontal.append({'model': BLOCK + part, 'x': 90})
+            variants['axis=z'] = horizontal
+            variants['axis=x'] = [dict(part, y=90) for part in horizontal]
+        state(rock, {'variants': variants})
+        item(rock, BLOCK + rock)
 
 
 def cluster(name):
@@ -191,7 +211,7 @@ def cluster(name):
     flat_item(name, BLOCK + name)
 
 
-def like_oak(part, *models):
+def like_oak(part):
     """Vanilla's oak block of that kind, in Plumbwood."""
     name = 'plumbwood_' + part
     with zipfile.ZipFile(JAR) as jar:
@@ -200,10 +220,9 @@ def like_oak(part, *models):
             return json.loads(text.replace('minecraft:block/oak_planks', BLOCK + 'plumbwood_planks')
                               .replace('minecraft:block/oak_' + part, BLOCK + name).replace('minecraft:oak_' + part, ID + ':' + name)
                               .replace('minecraft:blocks/oak_' + part, ID + ':blocks/' + name))
-        for suffix in models:
-            model(name + suffix, taken('assets/minecraft/models/block/oak_%s%s.json' % (part, suffix)))
-        state(name, taken('assets/minecraft/blockstates/oak_%s.json' % part))
-        item(name, BLOCK + name + ('_inventory' if '_inventory' in models else ''))
+        if part == 'fence':
+            state(name, taken('assets/minecraft/blockstates/oak_fence.json'))
+        item(name, BLOCK + name + ('_inventory' if part == 'fence' else ''))
         write('data/%s/loot_table/blocks/%s.json' % (ID, name), taken('data/minecraft/loot_table/blocks/oak_%s.json' % part))
 
 
@@ -343,8 +362,13 @@ def chests():
 
 
 def undermoss():
-    textures = {'top': BLOCK + 'driftstone', 'side': BLOCK + 'undermoss_side', 'bottom': BLOCK + 'undermoss', 'particle': BLOCK + 'undermoss'}
-    plain = [box('#top', ('up',)), box('#side', SIDES[2:]), box('#bottom', ('down',), shade=False)]
+    textures = {'top': BLOCK + 'driftstone', 'bottom': BLOCK + 'undermoss', 'particle': BLOCK + 'undermoss'}
+    for side, suffix in zip(SIDES[2:], ('', '_2', '_3', '_4')):
+        textures[side] = BLOCK + 'undermoss_side' + suffix
+    sides = box('#side', SIDES[2:])
+    for side, face in sides['faces'].items():
+        face['texture'] = '#' + side
+    plain = [box('#top', ('up',)), sides, box('#bottom', ('down',), shade=False)]
     model('undermoss', {'parent': 'minecraft:block/block', 'textures': {**textures, 'glow': BLOCK + 'undermoss_glow'},
                         'elements': plain + [box('#glow', ('down',), shade=False, light_emission=15)]})
     model('undermoss_plain', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': plain})
@@ -360,6 +384,47 @@ def undermoss():
                      'elements': elements})
     state('undermoss_strands', {'variants': {'': [{'model': BLOCK + 'undermoss_strands'}, {'model': BLOCK + 'undermoss_strands_mirrored'}]}})
     flat_item('undermoss_strands', BLOCK + 'undermoss_strands')
+
+
+def plumbwood():
+    log = BLOCK + 'plumbwood_log'
+    item('plumbwood_log', log)
+    for suffix in ('', '_2'):
+        textures = {'side': log + suffix, 'end': log + '_top' + suffix}
+        model('plumbwood_log' + suffix, {'parent': 'minecraft:block/cube_column', 'textures': textures})
+        model('plumbwood_log_horizontal' + suffix, {'parent': 'minecraft:block/cube_column_horizontal', 'textures': textures})
+    state('plumbwood_log', {'variants': {
+        'axis=y': [{'model': log + suffix, 'y': y} for y in (0, 90, 180, 270) for suffix in ('', '_2')],
+        'axis=x': [{'model': log + '_horizontal' + suffix, 'x': 90, 'y': 90} for suffix in ('', '_2')],
+        'axis=z': [{'model': log + '_horizontal' + suffix, 'x': 90} for suffix in ('', '_2')]}})
+
+    like_oak('slab')
+    item('plumbwood_planks', BLOCK + 'plumbwood_planks')
+    boards = []
+    slabs = {'type=bottom': [], 'type=top': [], 'type=double': boards}
+    for suffix in ('', '_2', '_3', '_4'):
+        plank = 'plumbwood_planks' + suffix
+        model(plank, {'parent': 'minecraft:block/cube_all', 'textures': {'all': BLOCK + plank}})
+        boards.append({'model': BLOCK + plank})
+        for half, shape in (('bottom', 'slab'), ('top', 'slab_top')):
+            slab = 'plumbwood_' + shape + suffix
+            model(slab, {'parent': 'minecraft:block/' + shape, 'textures': dict.fromkeys(('bottom', 'side', 'top'), BLOCK + plank)})
+            slabs['type=' + half].append({'model': BLOCK + slab})
+    state('plumbwood_slab', {'variants': slabs})
+    state('plumbwood_planks', {'variants': {'': boards}})
+
+    like_oak('fence')
+    post, rail = BLOCK + 'plumbwood_fence', BLOCK + 'plumbwood_rail'
+    for shape, texture in (('fence_post', post), ('fence_side', rail)):
+        model('plumbwood_' + shape, {'parent': 'minecraft:block/' + shape, 'textures': {'texture': texture}})
+    with zipfile.ZipFile(JAR) as jar:
+        inventory = json.loads(jar.read('assets/minecraft/models/block/fence_inventory.json'))
+    inventory['textures'] = {'particle': post, 'post': post, 'rail': rail}
+    for element in inventory['elements']:
+        element.pop('__comment', None)
+        for face in element['faces'].values():
+            face['texture'] = '#post' if element['to'][1] == 16 else '#rail'
+    model('plumbwood_fence_inventory', inventory)
 
 
 def plumbwood_leaves():
@@ -394,11 +459,11 @@ def plumbglobe():
         return {'from': low, 'to': high, **({'shade': False, 'light_emission': 13} if glows else {}), **more,
                 'faces': {side: {'uv': uv, 'texture': texture} for sides, texture, uv in faces for side in sides.split()}}
 
-    def tier(x, z, bottom, top):
-        return part([x, bottom, z], [16 - x, top, 16 - z],
-                    (('north south', '#skin', [x, 16 - top, 16 - x, 16 - bottom]),
-                     ('east west', '#skin', [z, 16 - top, 16 - z, 16 - bottom]),
-                     ('up', '#skin', [x, z, 16 - x, 16 - z]), ('down', '#under', [x, z, 16 - x, 16 - z])))
+    def tier(edge, bottom, top):
+        far = 16 - edge
+        return part([edge, bottom, edge], [far, top, far],
+                    (('north south east west', '#skin', [edge, 16 - top, far, 16 - bottom]),
+                     ('up', '#skin', [edge, edge, far, far]), ('down', '#under', [edge, edge, far, far])))
 
     def leaf(low, high, side, origin, axis, angle):
         return part(low, high, ((side, '#calyx', [0, 0, 10, 6]),), glows=False,
@@ -408,13 +473,11 @@ def plumbglobe():
         'textures': {'skin': BLOCK + 'plumbglobe', 'under': BLOCK + 'plumbglobe_bottom', 'calyx': BLOCK + 'plumbglobe_calyx',
                      'crown': BLOCK + 'plumbglobe_crown', 'stalk': BLOCK + 'plumbvine_plant', 'particle': BLOCK + 'plumbglobe'},
         'elements': [
-            # two boxes crossed, so that the corners of the fruit are cut
-            tier(5.5, 5.5, 10, 12),
-            tier(5, 4, 8, 10), tier(4, 5, 8, 10),
-            tier(4, 3, 6, 8), tier(3, 4, 6, 8),
-            tier(3, 2, 2.5, 6), tier(2, 3, 2.5, 6),
-            tier(4.5, 3, 1, 2.5), tier(3, 4.5, 1, 2.5),
-            tier(5.5, 5.5, 0, 1),
+            tier(5, 10, 12),
+            tier(3, 8, 10),
+            tier(2, 3, 8),
+            tier(3, 1, 3),
+            tier(5, 0, 1),
             leaf([3, 6, 5], [13, 12, 5], 'north south', [8, 12, 5], 'x', 45),
             leaf([3, 6, 11], [13, 12, 11], 'north south', [8, 12, 11], 'x', -45),
             leaf([5, 6, 3], [5, 12, 13], 'east west', [5, 12, 8], 'z', -45),
@@ -474,23 +537,15 @@ def names():
 
 
 def main():
-    for name in ('driftstone', 'driftstone_bricks', 'dark_driftstone_bricks', 'tidestone_bricks', 'hull_casing', 'driftsilver_ore', 'driftsilver_block',
-                 'umbrite_block', 'umbrite_lamp', 'hadalite_block', 'plumbwood_leaves', 'plumbwood_planks', 'pelagite_block',
+    for name in ('hull_casing', 'driftsilver_ore', 'driftsilver_block',
+                 'umbrite_block', 'umbrite_lamp', 'hadalite_block', 'plumbwood_leaves', 'pelagite_block',
                  'littorite_block'):
         cube(name)
     for name, light in (('umbrite_block', 14), ('umbrite_lamp', 15), ('hadalite_block', 14), ('pelagite_block', 14),
                         ('littorite_block', 12)):
         glowing(name, light)
     ore('driftsilver_ore')
-    turned('driftstone', '_mirrored', 'cube_mirrored_all', {'all': BLOCK + 'driftstone'}, '')
-    for name in ('dark_driftstone', 'tidestone', 'plumbwood_log'):
-        pillar(name)
-    # mirrored strands meet in diamonds, so Tidestone has a second drawing instead
-    for name, twin, parent, side in (('dark_driftstone', '_mirrored', 'cube_column_mirrored', 'dark_driftstone'),
-                                     ('tidestone', '_other', 'cube_column', 'tidestone_other')):
-        lying = BLOCK + name + '_horizontal'
-        turned(name, twin, parent, {'end': BLOCK + name + '_top', 'side': BLOCK + side}, 'axis=y',
-               **{'axis=x': {'model': lying, 'x': 90, 'y': 90}, 'axis=z': {'model': lying, 'x': 90}})
+    stones()
     for name in ('umbrite_cluster', 'hadalite_cluster', 'pelagite_cluster', 'littorite_cluster'):
         cluster(name)
     flat_item('littorite_cluster', ID + ':item/littorite_cluster')
@@ -508,8 +563,7 @@ def main():
     potions()
     chests()
     comets()
-    like_oak('slab', '', '_top')
-    like_oak('fence', '_post', '_side', '_inventory')
+    plumbwood()
     merged_tag('minecraft:mineable/pickaxe', [n for n in NAMES if not n.startswith('plumb') and not n.startswith('undermoss')])
     merged_tag('minecraft:mineable/hoe', ['undermoss', 'undermoss_strands', 'plumbwood_leaves'])
     merged_tag('minecraft:mineable/axe', ['plumbwood_log', 'plumbwood_planks', 'plumbwood_slab', 'plumbwood_fence', 'plumbvine', 'plumbglobe'])

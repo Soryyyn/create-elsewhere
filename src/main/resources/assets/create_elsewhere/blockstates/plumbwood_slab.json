@@ -1,13 +1,46 @@
 {
   "variants": {
-    "type=bottom": {
-      "model": "create_elsewhere:block/plumbwood_slab"
-    },
-    "type=double": {
-      "model": "create_elsewhere:block/plumbwood_planks"
-    },
-    "type=top": {
-      "model": "create_elsewhere:block/plumbwood_slab_top"
-    }
+    "type=bottom": [
+      {
+        "model": "create_elsewhere:block/plumbwood_slab"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_2"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_3"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_4"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_top"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_top_2"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_top_3"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_slab_top_4"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "create_elsewhere:block/plumbwood_planks"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_2"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_3"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_4"
+      }
+    ]
   }
 }

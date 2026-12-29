@@ -132,14 +132,14 @@ public final class Held {
         view.discard(key + AMOUNT);
     }
 
-    void write(CompoundTag saved, String key) {
+    public void write(CompoundTag saved, String key) {
         saved.putInt(key + STRENGTH, strength);
         saved.putDouble(key + AMOUNT, amount);
         saved.remove(key);
         saved.remove(key + FROM);
     }
 
-    void read(CompoundTag saved, String key, float capacity) {
+    public void read(CompoundTag saved, String key, float capacity) {
         Optional<Integer> now = saved.getInt(key + STRENGTH);
         if (now.isPresent())
             set(now.get(), saved.getDoubleOr(key + AMOUNT, 0));

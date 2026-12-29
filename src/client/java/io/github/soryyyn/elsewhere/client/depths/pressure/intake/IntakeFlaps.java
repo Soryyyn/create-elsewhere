@@ -6,11 +6,11 @@ import io.github.soryyyn.elsewhere.client.depths.pressure.Gusts;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.Mouth;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -64,45 +64,57 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
     @Override
     public void tickAnimation() {
         Level level = getLevel();
-        // A contraption has a level of its own, where an Intake draws nothing
-        if (!(level instanceof ClientLevel || level instanceof PonderLevel))
-            return;
-        before = angle;
-        since++;
-        float pulls = blockEntity.pulls();
-        if (step > 0 && pulls < 1 - BACK)
-            slam(level);
-        else if (since >= STEPS.length)
-            if (step < Pressure.DEEPEST && pulls >= step + 1)
-                step(level, step + 1);
-            else if (step > 1 && pulls < step - BACK)
-                step(level, step - 1);
-        angle = step > 0 ? Mth.lerp(STEPS[Math.min(since, STEPS.length - 1)], from, ANGLES[step]) : from * SLAMS[Math.min(since, SLAMS.length - 1)];
-        flinched = flinch;
-        flinch = gulps >= 0 && gulps != blockEntity.gulps() ? 1 : flinch * 0.6F;
-        gulps = blockEntity.gulps();
-        if (level instanceof ClientLevel world && blockEntity.leads() == blockEntity)
-            draw(world);
+        // A contraption has a level of its own, and moves its flaps itself
+        if (level instanceof ClientLevel || level instanceof PonderLevel)
+            tick(level, blockEntity);
     }
 
-    private void step(Level level, int to) {
+    /** Moves them a tick on, as that mouth has them. */
+    void tick(Level level, Mouth mouth) {
+        float pulls = mouth.pulls();
+        if (gulps < 0)
+            stand(Mth.floor(pulls));
+        before = angle;
+        since++;
+        if (step > 0 && pulls < 1 - BACK)
+            slam(level, mouth);
+        else if (since >= STEPS.length)
+            if (step < Pressure.DEEPEST && pulls >= step + 1)
+                step(level, mouth, step + 1);
+            else if (step > 1 && pulls < step - BACK)
+                step(level, mouth, step - 1);
+        angle = step > 0 ? Mth.lerp(STEPS[Math.min(since, STEPS.length - 1)], from, ANGLES[step]) : from * SLAMS[Math.min(since, SLAMS.length - 1)];
+        flinched = flinch;
+        flinch = gulps >= 0 && gulps != mouth.gulps() ? 1 : flinch * 0.6F;
+        gulps = mouth.gulps();
+        if (level instanceof ClientLevel world && mouth.isLeader())
+            draw(world, mouth);
+    }
+
+    /** One that was open before it was loaded, or before a contraption took it or put it down, does not open again. */
+    private void stand(int open) {
+        step = open;
+        since = STEPS.length;
+        angle = from = ANGLES[open];
+    }
+
+    private void step(Level level, Mouth mouth, int to) {
         from = ANGLES[step];
         step = to;
         since = 0;
-        play(level, ElsewhereSounds.INTAKE_CLICK, 0.35F, 0.8F + 0.04F * to);
+        play(level, mouth, ElsewhereSounds.INTAKE_CLICK, 0.35F, 0.8F + 0.04F * to);
     }
 
-    private void slam(Level level) {
+    private void slam(Level level, Mouth mouth) {
         float hard = angle / ANGLES[ANGLES.length - 1];
         from = angle;
         step = since = 0;
-        play(level, ElsewhereSounds.INTAKE_SLAM, 0.3F + 0.6F * hard, 1.1F - 0.25F * hard);
+        play(level, mouth, ElsewhereSounds.INTAKE_SLAM, 0.3F + 0.6F * hard, 1.1F - 0.25F * hard);
         RandomSource random = level.getRandom();
-        if (random.nextInt(blockEntity.mouths().size()) >= MOST)
+        if (random.nextInt(mouth.width()) >= MOST)
             return;
-        Direction facing = blockEntity.facing();
-        Vec3 way = Vec3.atLowerCornerOf(facing.getUnitVec3i()), slit = Vec3.atCenterOf(getPos()).add(way.scale(0.5));
-        Vec3 along = Vec3.atLowerCornerOf((facing.getAxis().isVertical() ? Direction.EAST : facing.getClockWise()).getUnitVec3i());
+        Vec3 way = mouth.way(), slit = mouth.centre().add(way.scale(0.5));
+        Vec3 along = Math.abs(way.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(-way.z, 0, way.x).normalize();
         if (hard > 0.6F)
             Gusts.jet(level, slit, way);
         for (int i = 0; i < PUFFS * hard; i++) {
@@ -113,24 +125,25 @@ public class IntakeFlaps extends AnimationBehaviour<IntakeBlockEntity> {
     }
 
     /** One of a mouth is heard for all of it. */
-    private void play(Level level, SoundEvent event, float volume, float pitch) {
-        if (blockEntity.leads() == blockEntity)
-            level.playLocalSound(getPos(), event, SoundSource.BLOCKS, volume, pitch + level.getRandom().nextFloat() * 0.08F, false);
+    private static void play(Level level, Mouth mouth, SoundEvent event, float volume, float pitch) {
+        Vec3 at = mouth.centre();
+        if (mouth.isLeader())
+            level.playLocalSound(at.x, at.y, at.z, event, SoundSource.BLOCKS, volume, pitch + level.getRandom().nextFloat() * 0.08F, false);
     }
 
     /** The dust and the sound of the air it draws. */
-    private void draw(ClientLevel level) {
-        Draught draught = blockEntity.draught();
+    private void draw(ClientLevel level, Mouth mouth) {
+        Draught draught = mouth.draught();
         if (step == 0 || draught == null || draught.isEmpty())
             return;
         if (sound == null || sound.isStopped())
-            Minecraft.getInstance().getSoundManager().play(sound = new DraughtSound(blockEntity, this));
+            Minecraft.getInstance().getSoundManager().play(sound = new DraughtSound(mouth, this));
         RandomSource random = level.getRandom();
-        for (float left = 0.12F * step * Mth.sqrt(Math.min(MOST, blockEntity.mouths().size())); left > 0; left--) {
+        for (float left = 0.12F * step * Mth.sqrt(Math.min(MOST, mouth.width())); left > 0; left--) {
             if (random.nextFloat() >= left)
                 continue;
             BlockPos pos = draught.cells().get(random.nextInt(draught.cells().size())).pos();
-            Minecraft.getInstance().particleEngine.add(new MoteParticle(level, blockEntity, pos.getX() + random.nextDouble(),
+            Minecraft.getInstance().particleEngine.add(new MoteParticle(level, mouth, pos.getX() + random.nextDouble(),
                 pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble()));
         }
     }
