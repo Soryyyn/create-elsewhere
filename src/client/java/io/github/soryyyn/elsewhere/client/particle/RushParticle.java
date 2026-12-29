@@ -15,6 +15,7 @@ import org.joml.Quaternionf;
 /**
  * A speck between a gap of a Voidport's door and a place off it, given as the speed. Inward it races into
  * the gap, faster and faster; outward it shoots off, is held up by the air and shrinks away.
+ * The less opaque its colour is given, the bigger it is, up to six times: around a train they have to be.
  */
 public class RushParticle extends SingleQuadParticle {
     private static final int FADE_TICKS = 3;
@@ -35,7 +36,7 @@ public class RushParticle extends SingleQuadParticle {
         this.inward = inward;
         lifetime = inward ? (int) (4 + 4 * Math.sqrt(xa * xa + ya * ya + za * za)) : 9 + random.nextInt(9);
         float large = random.nextFloat();
-        quadSize = 0.012F + large * large * large * 0.024F;
+        quadSize = (0.012F + large * large * large * 0.024F) * (1 + 5 * (1 - colour.getAlpha()));
         setColor(colour.getRed(), colour.getGreen(), colour.getBlue());
     }
 

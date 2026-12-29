@@ -30,6 +30,7 @@ import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackShape;
 import io.github.soryyyn.elsewhere.client.depths.pressure.station.UnstableStationClient;
 import io.github.soryyyn.elsewhere.depths.pressure.station.Crossing;
+import io.github.soryyyn.elsewhere.depths.pressure.station.Step;
 import io.github.soryyyn.elsewhere.depths.pressure.station.TeleportInstruction;
 import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.station.Wait;
@@ -217,7 +218,7 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
         server.runCommand("setblock %d %d %d minecraft:air".formatted(LEAVES.getX(), LEAVES.getY() + 1, LEAVES.getZ() - 3));
         server.runOnServer(s -> station(s, Level.END, ARRIVES).getStation().assembling = false);
         waits(context, server, Wait.NONE, "it lacks nothing");
-        context.waitTicks(60);
+        context.waitTicks(Step.LEAVES.ticks / 2);
         server.runOnServer(s -> train().runtime.paused = true);
         context.waitTicks(100);
         check(at("Departure") && server.computeOnServer(s -> station(s, Level.OVERWORLD, LEAVES).amount()) == 9, "without its schedule it stays and pays nothing: " + where());

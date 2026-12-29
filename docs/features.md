@@ -498,19 +498,23 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Size 1. Mined, it keeps its vacuum (`stored_vacuum`) and forgets its name. Goggles show its name, its vacuum, its matter, and in gold what stops it. Made of an
     Andesite Tunnel between 2 Airtight Seals under a Vacuum Line, on a Matter Cell between 2 Hadalite Shards. Its texture comes from `tools/voidport.py`, laid out like the other sheets (below). `VoidportRenderer` has the places of the pictures
     on it, so a picture that moves on the sheet moves there too.
-- **Unstable Station** (`UnstableStationBlockEntity`). Create's Train Station, and it does all that one does. It also sends a train to another
-  Unstable Station, in any dimension, so a railway can go to the End and back.
-  - **A schedule sends the train.** "Teleport to Unstable Station" is an entry of its own with the name of the station it goes to
-    (`TeleportInstruction`). The box suggests the names of Unstable Stations, and a * stands for any letters. The train drives to the nearest Unstable Station
-    on its tracks, is sent from there, and goes on with its next entry on the tracks at the other one.
-  - **What it costs.** The one it leaves from pays: 4 of its vacuum of strength 10 and one Stabilized Matter for each wagon. It holds 40, enough for ten wagons,
-    and a longer train takes all of that. The other one needs nothing, so nobody has to be there. Matter goes in by hand, or from a belt, funnel or arm.
-  - **It waits** while vacuum or matter is missing, no Unstable Station has that name, or the track behind the other one has no room for the whole train
-    (`Wait`). Goggles say which. It pays when the train leaves, not before.
-  - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there, and its wagons turn up when someone
-    comes near. Players in a seat ride along, as do animals and cargo. Who only stands on the train stays behind.
-  - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps where they are, saved with the world. A train whose schedule
-    is taken before it leaves stays.
+- **Unstable Station** (`UnstableStationBlockEntity`). It is Create's Train Station and does everything that one does. It also sends a train to another Unstable
+  Station, in any dimension, so a railway can go to the End and back.
+  - **A schedule sends the train.** "Teleport to Unstable Station" is its own schedule entry and holds the name of the station the train goes to
+    (`TeleportInstruction`). The box suggests the names of Unstable Stations, and a * stands for any letters. The train drives to the nearest Unstable Station on its
+    tracks and is sent from there. It then continues with its next entry on the tracks at the other station.
+  - **What it costs.** The station the train leaves from pays 4 of its vacuum of strength 10 and one Stabilized Matter for each wagon. A station holds 40, enough for
+    ten wagons. A longer train takes all 40. The other station needs nothing, so nobody has to be there. Matter goes in by hand, or from a belt, hopper, funnel or
+    arm.
+  - **It waits** while vacuum or matter is missing, no Unstable Station has that name, or the track behind the other one has no room for the whole train (`Wait`).
+    Goggles say which. The station pays when the train leaves, not before.
+  - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
+    comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
+  - **The crossing** (`PassageView`, `WagonBurst`). For a second and a half the train sinks into its springs and shakes harder and harder while specks race into it
+    from all sides. Then each wagon bursts into crumbs, specks and steam and is gone within a tick. At the other station the train bursts out of nothing, shakes for
+    a second and drives on. Riders are shaken with their wagon. The sounds are the Voidport's.
+  - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
+    someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
 - Goggles show the condenser's and the chamber's vacuum, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
   what is missing to start, the strength its crystal needs too. Goggles on the Destabilizer show its vacuum, and in gold what stops it: no Basin, or

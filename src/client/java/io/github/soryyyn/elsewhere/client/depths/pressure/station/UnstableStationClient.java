@@ -29,6 +29,7 @@ public final class UnstableStationClient {
         AllScheduleRenders.ALL.put(TeleportInstruction.ID, new TeleportInstructionRender());
         ClientPlayNetworking.registerGlobalReceiver(UnstableStationsPayload.TYPE, (stations, context) -> places = Set.copyOf(stations.places()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> places = Set.of());
+        PassageView.register();
     }
 
     /** Whether that is an unstable one. A client's station doesn't know its dimension, only its track does. */
