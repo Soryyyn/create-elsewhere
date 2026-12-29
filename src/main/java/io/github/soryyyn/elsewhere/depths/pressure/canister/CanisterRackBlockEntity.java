@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /** One rack, and the canister in it. To lines, pumps and engines it is all the racks that touch it ({@link RackWall}). */
 public class CanisterRackBlockEntity extends SmartBlockEntity implements PressureHolder {
-    private static final String CANISTER = "Canister";
+    static final String CANISTER = "Canister";
     private static final Held NOTHING = new Held();
     final CanisterSeat seat = new Seat();
     private VacuumCanisterItem.@Nullable Carried stands;

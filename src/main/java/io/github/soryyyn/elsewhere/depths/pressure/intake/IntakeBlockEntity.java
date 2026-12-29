@@ -1,9 +1,7 @@
 package io.github.soryyyn.elsewhere.depths.pressure.intake;
 
-import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
-import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase.InterfaceProvider;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
@@ -11,7 +9,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.Brought;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.Transfer;
-import io.github.soryyyn.elsewhere.mixin.ExperienceOrbAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereSounds;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayDeque;
@@ -23,12 +20,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -38,6 +35,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -46,27 +44,29 @@ import org.jspecify.annotations.Nullable;
  * mouth: the first of them holds the vacuum for all and does the work. What any of them swallows goes into whatever stands at the back of
  * one of them.
  */
-public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolder {
+public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolder, Mouth {
     /** A quarter of a Void Lung for each block of a mouth. */
     public static final float SIZE = 0.25F;
     /** What each block of the mouth uses up a tick while something flies: 1 a minute. */
-    private static final float USES = 1F / 1200;
+    static final float USES = 1F / 1200;
     /** What each block of the mouth draws a tick from a holder that touches any of them. */
-    private static final float SIPS = 0.04F;
+    static final float SIPS = 0.04F;
     /** Blocks that work as one mouth: a wall of 9x9. */
-    private static final int WIDEST = 81, FARTHEST = 1024;
+    static final int WIDEST = 81;
+    private static final int FARTHEST = 1024;
     /** Ticks between two times it looks what is in front of it. */
-    private static final int LOOKS = 10;
+    static final int LOOKS = 10;
     /** How far its flaps open and shut a tick. */
-    private static final float OPENS = 0.05F, SHUTS = 0.5F;
+    static final float OPENS = 0.05F, SHUTS = 0.5F;
+    static final String OPEN = "Open";
     /** Ticks after it had no room for something in which it tears nothing loose, and between two tries to pass that on. */
-    private static final int STAYS_FULL = 40, TRIES = 5;
-    private static final int TELLS = 4, POINTS_PER_NUGGET = 3;
+    static final int STAYS_FULL = 40, TRIES = 5;
+    private static final int TELLS = 4;
 
     private final Held held = new Held();
     private final Brought brought = new Brought();
     private final Wind wind = new Wind();
-    private final TornBlocks torn = new TornBlocks();
+    private final TornBlocks torn = new TornBlocks(false);
     private InvManipulationBehaviour behind;
     private List<BlockPos> mouths;
     /** All that touch, however many mouths they are, and those of them with a belt or an inventory at their back. */
@@ -135,20 +135,55 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         return mouths;
     }
 
-    /** The air before it that it draws in, while it does. */
+    @Override
+    public int width() {
+        return mouths.size();
+    }
+
+    @Override
     public @Nullable Draught draught() {
         return leads().draught;
     }
 
-    /** How hard it draws: as its vacuum is strong, as far as it is open. */
+    @Override
     public float pulls() {
         IntakeBlockEntity first = leads();
         return first.strength() * first.open;
     }
 
-    /** How many things this block has swallowed. */
+    @Override
     public int gulps() {
         return gulps;
+    }
+
+    @Override
+    public Vec3 centre() {
+        return Vec3.atCenterOf(worldPosition);
+    }
+
+    @Override
+    public Vec3 middle() {
+        return new AABB(mouths.getFirst()).minmax(new AABB(mouths.getLast())).getCenter();
+    }
+
+    @Override
+    public Vec3 way() {
+        return Vec3.atLowerCornerOf(facing().getUnitVec3i());
+    }
+
+    @Override
+    public boolean isGone() {
+        return isRemoved();
+    }
+
+    /** A contraption may have put it down where there is a signal, or none any more. */
+    @Override
+    public void initialize() {
+        super.initialize();
+        BlockState state = getBlockState();
+        boolean powered = level.hasNeighborSignal(worldPosition);
+        if (!level.isClientSide() && state.getValue(IntakeBlock.POWERED) != powered)
+            level.setBlock(worldPosition, state.setValue(IntakeBlock.POWERED, powered), Block.UPDATE_CLIENTS);
     }
 
     /** Whether what it swallows finds no room behind it. */
@@ -215,7 +250,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
         float pulls = pulls();
         look(pulls);
-        boolean works = draught != null && !draught.isEmpty(), used = works && wind.blow(level, draught, pulls, torn::has, this::swallow);
+        boolean works = draught != null && !draught.isEmpty(), used = works && wind.blow(level, draught, pulls, false, torn::has, this::swallow);
         if (!works)
             wind.stop();
         if (level instanceof ServerLevel server)
@@ -242,7 +277,8 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         }
     }
 
-    private boolean isLeader() {
+    @Override
+    public boolean isLeader() {
         return leads() == this;
     }
 
@@ -256,22 +292,27 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
     /** Finds out which Intakes are one mouth with it, and tells them all. */
     private void regroup() {
         Direction facing = facing();
-        Set<BlockPos> found = new HashSet<>(Set.of(worldPosition));
+        List<BlockPos> all = wall(worldPosition, facing.getAxis(),
+            beside -> level.isLoaded(beside) && level.getBlockEntity(beside) instanceof IntakeBlockEntity intake && intake.facing() == facing);
+        for (int from = 0; from < all.size(); from += WIDEST)
+            join(all.subList(from, Math.min(all.size(), from + WIDEST)), all);
+    }
+
+    /** That Intake and all that touch it side by side, in order. */
+    static List<BlockPos> wall(BlockPos first, Direction.Axis facing, Predicate<BlockPos> joins) {
+        Set<BlockPos> found = new HashSet<>(Set.of(first));
         Deque<BlockPos> open = new ArrayDeque<>(found);
         while (!open.isEmpty() && found.size() < FARTHEST) {
             BlockPos at = open.poll();
             for (Direction side : Direction.values()) {
                 BlockPos beside = at.relative(side);
-                if (side.getAxis() != facing.getAxis() && !found.contains(beside) && level.isLoaded(beside)
-                    && level.getBlockEntity(beside) instanceof IntakeBlockEntity intake && intake.facing() == facing) {
+                if (side.getAxis() != facing && !found.contains(beside) && joins.test(beside)) {
                     found.add(beside);
                     open.add(beside);
                 }
             }
         }
-        List<BlockPos> all = found.stream().sorted().toList();
-        for (int from = 0; from < all.size(); from += WIDEST)
-            join(all.subList(from, Math.min(all.size(), from + WIDEST)), all);
+        return found.stream().sorted().toList();
     }
 
     private void join(List<BlockPos> together, List<BlockPos> wall) {
@@ -344,36 +385,12 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         IntakeBlockEntity mouth = mouthAt(entity.position());
         if (mouth.isFull() && entity.tickCount % TRIES != 0)
             return;
-        switch (entity) {
-            case ItemEntity item -> {
-                ItemStack stack = item.getItem(), rest = mouth.pass(stack);
-                if (rest.isEmpty())
-                    item.discard();
-                else if (rest.getCount() < stack.getCount())
-                    item.setItem(rest);
-            }
-            case PackageEntity parcel -> {
-                if (mouth.pass(parcel.getBox()).isEmpty())
-                    parcel.discard();
-            }
-            case ExperienceOrb orb -> {
-                int points = orb.getValue() * ((ExperienceOrbAccessor) orb).create_elsewhere$getCount();
-                if (mouth.passExperience(points))
-                    orb.discard();
-            }
-            default -> {
-            }
-        }
+        Swallowing.swallow(entity, mouth::pass, mouth::passExperience);
     }
 
     private void swallow(BlockState state, Vec3 at) {
         IntakeBlockEntity mouth = mouthAt(at);
-        List<ItemStack> drops = state.is(BlockTags.LEAVES) ? Block.getDrops(state, (ServerLevel) level, worldPosition, null) : List.of(new ItemStack(state.getBlock()));
-        for (ItemStack drop : drops) {
-            ItemStack rest = mouth.pass(drop);
-            if (!rest.isEmpty())
-                level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, rest));
-        }
+        Swallowing.swallow((ServerLevel) level, state, at, mouth::pass);
         mouth.gulp();
     }
 
@@ -461,18 +478,10 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
 
     /** As Nuggets of Experience. Says whether there was room for any of it; what makes no whole nugget it keeps for the next ones. */
     private boolean passExperience(int points) {
-        int all = experience + points;
-        while (all >= POINTS_PER_NUGGET) {
-            ItemStack nuggets = new ItemStack(AllItems.EXP_NUGGET, Math.min(64, all / POINTS_PER_NUGGET));
-            int rest = pass(nuggets).getCount();
-            all -= (nuggets.getCount() - rest) * POINTS_PER_NUGGET;
-            if (rest > 0) {
-                if (all == experience + points)
-                    return false;
-                break;
-            }
-        }
-        experience = all;
+        int all = experience + points, left = Swallowing.nuggets(all, this::pass);
+        if (left == all && all >= Swallowing.POINTS_PER_NUGGET)
+            return false;
+        experience = left;
         setChanged();
         gulp();
         return true;
@@ -503,6 +512,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         super.write(view, clientPacket);
         held.write(view, "Pressure");
         view.putInt("Experience", experience);
+        view.putFloat(OPEN, open);
         if (!clientPacket)
             return;
         view.putInt("Gulps", gulps);
@@ -514,6 +524,7 @@ public class IntakeBlockEntity extends SmartBlockEntity implements PressureHolde
         super.read(view, clientPacket);
         held.read(view, "Pressure", Held.BOTTOM, WIDEST * SIZE * PER_SIZE);
         experience = view.getIntOr("Experience", 0);
+        open = view.getFloatOr(OPEN, 0);
         if (!clientPacket)
             return;
         gulps = view.getIntOr("Gulps", 0);

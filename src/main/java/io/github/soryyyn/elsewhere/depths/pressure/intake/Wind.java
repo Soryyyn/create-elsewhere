@@ -12,7 +12,9 @@ import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,8 +29,10 @@ final class Wind {
     private static final double LIGHT = 0.95, HEAVY = 0.32;
     /** Below this it stands still, and costs nothing. */
     private static final double STILL = 0.03;
+    /** Blocks farther than the beam is long that things go after a mouth, and how close they have to come. */
+    static final double FOLLOWS = 4, CATCHES = 1;
     /** Ticks something lies at the bars before it is gone: players see it that much later than the server moves it. */
-    private static final int AT_BARS = 3;
+    static final int AT_BARS = 3;
 
     /** How far the wind has got hold of something, from 0 to 1, and for how many ticks it has been at the bars. */
     private static final class Grip {
@@ -42,13 +46,23 @@ final class Wind {
         caught.clear();
     }
 
+    /** Takes in what is at the bars already: it moves as fast as the mouth did, so it would fly on. */
+    void stop(Consumer<Entity> swallow) {
+        caught.forEach((entity, grip) -> {
+            if (grip.atBars > 0 && entity.isAlive())
+                swallow.accept(entity);
+        });
+        stop();
+    }
+
     /**
      * Moves everything that stands in it for a tick, and says whether anything moved.
      *
+     * @param chased  whether what it can swallow goes after the mouth once the beam has moved on
      * @param spared  what it leaves alone
      * @param swallow what to do with items, experience and packages at the bars
      */
-    boolean blow(Level level, Draught draught, float pulls, Predicate<Entity> spared, Consumer<Entity> swallow) {
+    boolean blow(Level level, Draught draught, float pulls, boolean chased, Predicate<Entity> spared, Consumer<Entity> swallow) {
         boolean moved = false;
         Set<Entity> still = new HashSet<>();
         for (Entity entity : level.getEntities((Entity) null, draught.bounds(), spared.negate())) {
@@ -66,13 +80,48 @@ final class Wind {
             still.add(entity);
             Grip grip = caught.computeIfAbsent(entity, any -> new Grip());
             moved |= carry(level, draught, cell, entity, weight, pulls, grip);
-            boolean swallowed = weight == Weight.ITEMS || entity instanceof PackageEntity;
-            grip.atBars = swallowed && draught.arrived(entity.getBoundingBox()) ? grip.atBars + 1 : 0;
+            grip.atBars = isSwallowed(entity) && (draught.arrived(entity.getBoundingBox()) || chased && grip.atBars > 0) ? grip.atBars + 1 : 0;
             if (grip.atBars > AT_BARS && !level.isClientSide())
                 swallow.accept(entity);
         }
+        if (chased && !level.isClientSide())
+            for (Map.Entry<Entity, Grip> gone : caught.entrySet())
+                if (!still.contains(gone.getKey()) && isSwallowed(gone.getKey()) && follow(draught, gone.getKey(), gone.getValue(), pulls, swallow)) {
+                    still.add(gone.getKey());
+                    moved = true;
+                }
         caught.keySet().retainAll(still);
         return moved;
+    }
+
+    /** Gets hold of what a mouth that moves fast went past on its way to where it is now. */
+    void touch(Level level, Draught draught, float pulls, Predicate<Entity> spared) {
+        for (Entity entity : level.getEntities((Entity) null, draught.bounds(), spared.negate()))
+            if (isSwallowed(entity) && Weight.of(entity) instanceof Weight weight && weight.moves(pulls) && draught.carrying(entity.getBoundingBox()) != null)
+                caught.putIfAbsent(entity, new Grip());
+    }
+
+    private static boolean isSwallowed(Entity entity) {
+        return entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof PackageEntity;
+    }
+
+    private static boolean follow(Draught draught, Entity entity, Grip grip, float pulls, Consumer<Entity> swallow) {
+        Vec3 from = entity.getBoundingBox().getCenter();
+        Draught.Opening mouth = draught.nearest(from);
+        double far = mouth.far(from);
+        if (!entity.isAlive() || far > draught.reach() + FOLLOWS)
+            return false;
+        if (far < CATCHES || grip.atBars > 0) {
+            entity.setDeltaMovement(mouth.rides(from).add(0, entity.getGravity(), 0));
+            if (++grip.atBars > AT_BARS)
+                swallow.accept(entity);
+        } else {
+            Vec3 to = mouth.moves().add(mouth.middle().subtract(from).normalize().scale(LIGHT * (0.45 + 0.055 * pulls)));
+            entity.setDeltaMovement(entity.getDeltaMovement().lerp(to, 0.3).add(0, entity.getGravity(), 0));
+        }
+        entity.fallDistance = 0;
+        entity.needsSync = true;
+        return true;
     }
 
     /** Else the server takes a player who is drawn up a shaft for one who cheats, and kicks them. */

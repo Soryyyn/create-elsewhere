@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
 public class VacuumTankBlockEntity extends SmartBlockEntity implements PressureHolder, IMultiBlockEntityContainer {
     public static final int SIZE = 8;
     public static final int MAX_WIDTH = 3;
-    private static final String PRESSURE = "Pressure", SHARE = "Share";
+    static final String SHARE = "Share";
+    private static final String PRESSURE = "Pressure";
     /** The whole tank's on its controller. Any other block holds some only while it leaves a tank or joins one. */
     private final Held held = new Held();
     /** How much it held when it last told the players near it. */

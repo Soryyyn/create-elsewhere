@@ -10,6 +10,8 @@ import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeMovement;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.MovingIntakePayload;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.TornBlocks;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
@@ -72,6 +74,8 @@ public final class PressureMachines {
     public static void register() {
         BlockStressValues.IMPACTS.register(VOID_DOME, () -> 8);
         MovementBehaviour.REGISTRY.register(VOID_DOME, new Domes.Movement());
+        MovementBehaviour.REGISTRY.register(INTAKE, new IntakeMovement());
+        MovingIntakePayload.register();
         TornBlocks.register();
         // worlds from 0.25.0 and before have the Destabilizer under this name
         for (Registry<?> registry : List.of(BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE))

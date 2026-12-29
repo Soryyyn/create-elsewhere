@@ -477,6 +477,11 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     falls, sand and leaves as blocks again.
   - Two flaps click open a step for each strength, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
+  - **On contraptions and trains** (`IntakeMovement`, `MovingIntake`) it draws in what it is moved past, by the same rules, along the axis it looks along most.
+    Items, experience, packages and torn blocks it caught fly after it when the beam has gone on, up to 4 blocks farther than it reaches, so a train at
+    full speed gets them too. Its vacuum comes from what touches its sides there and has its opening on that side: Vacuum Tanks, Void Lungs,
+    Vacuum Canisters and Canister Racks (`Aboard`). What it swallows goes into the contraption's chests, barrels and vaults. When those are full it tears nothing loose, and nothing flies after it.
+    With none aboard, things fall out of its open back. Contraption Controls shut it, redstone does not. Set down again, it is as open as it was.
   - Made of a Chute between 2 Iron Sheets on a Vacuum Line, with a One-Way Valve between 2 more Iron Sheets over it.
 - **Voidport** (`VoidportBlockEntity`). A tunnel over a belt that takes a package apart and builds it again in another
   Voidport, however far away and in any dimension. It stands on a level belt and takes a Vacuum Line on its roof.
