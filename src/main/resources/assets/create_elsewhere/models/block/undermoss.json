@@ -2,9 +2,12 @@
   "parent": "minecraft:block/block",
   "textures": {
     "top": "create_elsewhere:block/driftstone",
-    "side": "create_elsewhere:block/undermoss_side",
     "bottom": "create_elsewhere:block/undermoss",
     "particle": "create_elsewhere:block/undermoss",
+    "north": "create_elsewhere:block/undermoss_side",
+    "south": "create_elsewhere:block/undermoss_side_2",
+    "west": "create_elsewhere:block/undermoss_side_3",
+    "east": "create_elsewhere:block/undermoss_side_4",
     "glow": "create_elsewhere:block/undermoss_glow"
   },
   "elements": [
@@ -39,19 +42,19 @@
       ],
       "faces": {
         "north": {
-          "texture": "#side",
+          "texture": "#north",
           "cullface": "north"
         },
         "south": {
-          "texture": "#side",
+          "texture": "#south",
           "cullface": "south"
         },
         "west": {
-          "texture": "#side",
+          "texture": "#west",
           "cullface": "west"
         },
         "east": {
-          "texture": "#side",
+          "texture": "#east",
           "cullface": "east"
         }
       }

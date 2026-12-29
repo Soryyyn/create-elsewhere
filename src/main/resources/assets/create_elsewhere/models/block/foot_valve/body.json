@@ -562,7 +562,8 @@
             7.5,
             3.5
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "rotation": 180
         }
       }
     },
@@ -594,7 +595,8 @@
             11.5,
             3.5
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "rotation": 180
         }
       }
     },
@@ -626,7 +628,8 @@
             7.5,
             3.5
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "rotation": 180
         }
       }
     },
@@ -658,7 +661,8 @@
             11.5,
             3.5
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "rotation": 180
         }
       }
     },
