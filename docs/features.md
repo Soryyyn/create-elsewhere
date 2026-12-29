@@ -28,7 +28,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items and its two Potions of Void Resistance, in three sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
-  Vacuum (what makes, moves and uses vacuum, and the parts of it), Matter (Unstable Matter, cloning and the Matter Cell) and Below Void (the blocks,
+  Vacuum (what makes, moves and uses vacuum, and the parts of it), Matter (Unstable Matter, cloning, the Voidport, the Unstable Station and the Matter Cell) and Below Void (the blocks,
   crystals and materials under the End, the Driftsilver Sheet, the cables, the Void Dome and Abyssal Glue). The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
@@ -515,10 +515,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     Goggles say which. The station pays when the train leaves, not before.
   - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
     comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
-  - **The crossing** (`PassageView`) takes a little over four seconds to leave. The train rocks slightly back and forth on its rails while specks of Unstable Matter
-    swerve all around it (`WagonSwarm`, `SwarmSpeck`) and slowly sink into it. Then it is gone at once like an enderman, with an enderman's sound, only deeper, and
-    specks hang where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands. Riders see it from their
-    seat. The sounds before it goes are the Voidport's.
+  - **The crossing** (`PassageView`) takes a little over four seconds to leave. Specks of Unstable Matter swerve all around the train (`WagonSwarm`, `SwarmSpeck`)
+    and slowly sink into it. Then it is gone at once like an enderman, with an enderman's sound, only deeper, and specks hang where it stood. At the other station
+    specks close in on the empty track, and the train is there. Riders see it from their seat, and so does anyone who is there already. Whoever gets there later
+    finds the train as it stands or drives on, without specks or sound. The sounds before it goes are the Voidport's.
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.

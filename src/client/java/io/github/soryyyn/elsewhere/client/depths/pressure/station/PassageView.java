@@ -21,15 +21,15 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The trains on their way from one Unstable Station to another, as this client sees them. The train rocks a little on its rails while specks of
- * Unstable Matter gather round it and slowly sink into it. Once all are in, it is gone from one moment to the next like an enderman, and specks stay
- * behind where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands.
+ * The trains on their way from one Unstable Station to another, as this client sees them. Specks of Unstable Matter gather round the train and slowly
+ * sink into it. Once all are in, it is gone from one moment to the next like an enderman, and specks stay behind where it stood. At the other station
+ * specks close in on the empty track, and the train is there. Only those see it come who ride in it or are there already: for anyone who gets there
+ * later it just stands there, or drives on.
  */
 public final class PassageView {
     /** The ticks in which the specks come, and from which on they sink in. */
@@ -40,8 +40,8 @@ public final class PassageView {
     private static final int SWELL = 40;
     /** Ticks from the first sight of the empty track until the train comes. */
     private static final int CLOSES_IN = 24;
-    /** Ticks an arrived train is still looked after: longer than it shakes, for wagons that this client gets late. */
-    private static final int LINGERS = 80;
+    /** Ticks after its arrival began from which on the train is simply there for whoever sees it first then. */
+    private static final int LATE = 20;
     /** By train. Flywheel asks from threads of its own. */
     private static final Map<UUID, Passing> RUNNING = new ConcurrentHashMap<>();
 
@@ -59,26 +59,18 @@ public final class PassageView {
 
     private static void begin(@Nullable ClientLevel level, PassagePayload payload) {
         Passing before = RUNNING.get(payload.train());
-        if (before != null && before.step == Step.LEAVES && payload.step() == Step.BETWEEN && level != null)
-            before.blink(level);
-        else if (before != null)
-            before.stays = before.step == Step.LEAVES;
-        if (payload.step() != Step.OVER)
-            RUNNING.put(payload.train(), new Passing(payload.step(), payload.tick()));
-        else if (before != null && before.step != Step.ARRIVES)
+        if (before != null && level != null)
+            before.end(level, payload.step());
+        if (payload.step() == Step.OVER)
             RUNNING.remove(payload.train());
+        else
+            RUNNING.put(payload.train(), new Passing(payload.step(), payload.tick(), before != null && before.rides));
     }
 
     /** Whether that is a wagon, or someone in one, that is gone already or not there yet. */
     public static boolean hides(Entity entity) {
         Passing passing = of(entity);
         return passing != null && !passing.isThere();
-    }
-
-    /** How far a wagon, or someone in one, is rocked off the place where it stands. */
-    public static Vec3 shift(Entity entity, float partialTick) {
-        Passing passing = of(entity);
-        return passing == null ? Vec3.ZERO : passing.shift(wagon(entity), partialTick);
     }
 
     private static @Nullable Passing of(Entity entity) {
@@ -92,12 +84,6 @@ public final class PassageView {
         return entity.getRootVehicle() instanceof CarriageContraptionEntity wagon ? wagon : null;
     }
 
-    /** From 0 to 1 between those two ticks, slow at both ends. */
-    private static double ease(double tick, double from, double to) {
-        double part = Mth.clamp((tick - from) / (to - from), 0, 1);
-        return part * part * (3 - 2 * part);
-    }
-
     private static final class Passing {
         private static final WagonSwarm.Timing CLOSING_IN = new WagonSwarm.Timing(1, 3, CLOSES_IN - 9, 6);
         private final Step step;
@@ -106,29 +92,33 @@ public final class PassageView {
         private final Map<Integer, CarriageContraptionEntity> seen = new ConcurrentHashMap<>();
         /** The ticks at which a wagon was first seen here, and at which the train went or came: before that, never. */
         private volatile int came = Integer.MAX_VALUE, blinked = Integer.MAX_VALUE;
-        /** It doesn't go after all. */
-        private volatile boolean stays;
+        /** Whether this client's player sits in it, or did as it went. */
+        private boolean rides;
+        /** The specks around it go out: it doesn't go after all, or it is there already. */
+        private volatile boolean over;
 
-        Passing(Step step, int tick) {
+        Passing(Step step, int tick, boolean rides) {
             this.step = step;
             this.tick = tick;
+            this.rides = rides;
         }
 
         boolean tick(ClientLevel level, UUID id) {
-            // someone who rides along sees it only once their screen has the other dimension
-            if (step == Step.ARRIVES && seen.isEmpty() && Minecraft.getInstance().gui.screen() instanceof LevelLoadingScreen)
-                return true;
             tick++;
             Train train = Create.RAILWAYS.trains.get(id);
             if (train == null)
                 return step == Step.BETWEEN && tick < step.ticks;
             if (step == Step.LEAVES)
                 leaves(level, train);
-            else if (step == Step.ARRIVES) {
-                arrives(level, train);
-                return tick < LINGERS;
-            }
-            return true;
+            return step != Step.ARRIVES || arrives(level, train);
+        }
+
+        /** The server is a step further. */
+        void end(ClientLevel level, Step next) {
+            boolean goes = step == Step.LEAVES && next == Step.BETWEEN, comes = step == Step.ARRIVES && came <= tick;
+            over = !goes;
+            if (goes || comes)
+                blink(level);
         }
 
         private void leaves(ClientLevel level, Train train) {
@@ -137,10 +127,12 @@ public final class PassageView {
             if (blinked <= tick)
                 return;
             each(level, train, seen::put);
+            CarriageContraptionEntity seat = wagon(Minecraft.getInstance().player);
+            rides = seat != null && train.id.equals(seat.trainId);
             if (tick <= COME) {
                 int left = GOES - tick;
                 WagonSwarm.Timing timing = new WagonSwarm.Timing(SINK - tick, 16, left - 14, 14);
-                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 1F / COME, 0.4, 2.6, timing, () -> stays));
+                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 1F / COME, 0.4, 2.6, timing, () -> over));
             }
             if (tick == 6)
                 sound(level, ElsewhereSounds.VOIDPORT_STRAIN, 0.3F, 0.7F);
@@ -158,18 +150,23 @@ public final class PassageView {
             sound(level, SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.6F);
         }
 
-        private void arrives(ClientLevel level, Train train) {
+        /** Says whether it is still on its way for this client. */
+        private boolean arrives(ClientLevel level, Train train) {
             each(level, train, seen::put);
-            if (seen.isEmpty())
-                return;
             if (came > tick) {
+                if (!rides && tick >= LATE)
+                    return false;
+                if (seen.isEmpty() || Minecraft.getInstance().gui.screen() instanceof LevelLoadingScreen)
+                    return true;
                 came = tick;
                 sound(level, ElsewhereSounds.VOIDPORT_PULL, 0.4F, 1.5F);
             }
             if (tick < came + 4)
-                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 0.2F, 1.2, 3.2, CLOSING_IN, () -> stays));
-            if (tick == came + CLOSES_IN)
-                blink(level);
+                seen.values().forEach(wagon -> WagonSwarm.gather(level, wagon, 0.2F, 1.2, 3.2, CLOSING_IN, () -> over));
+            if (tick < came + CLOSES_IN)
+                return true;
+            blink(level);
+            return false;
         }
 
         /** Whether the train is seen: until it goes, or from when it came on. */
@@ -196,19 +193,6 @@ public final class PassageView {
             Vec3 ear = Minecraft.getInstance().gameRenderer.mainCamera().position();
             seen.values().stream().map(wagon -> wagon.getBoundingBox().getCenter()).min(Comparator.comparingDouble(ear::distanceToSqr)).ifPresent(at ->
                 level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch, false));
-        }
-
-        Vec3 shift(CarriageContraptionEntity wagon, float partialTick) {
-            double at = tick + partialTick, far;
-            if (step == Step.LEAVES)
-                far = 0.05 * ease(at, 0, 14) * (1 + ease(at, SINK, GOES));
-            else if (step == Step.ARRIVES && isThere()) {
-                at -= blinked;
-                far = 0.1 * Math.exp(-at / 7);
-            } else
-                return Vec3.ZERO;
-            Vec3 along = wagon.getInitialOrientation().getCounterClockWise().getUnitVec3();
-            return wagon.applyRotation(along.scale(far * Math.sin(at * 0.95)), partialTick);
         }
     }
 }

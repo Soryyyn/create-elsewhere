@@ -28,6 +28,7 @@ import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackShape;
+import io.github.soryyyn.elsewhere.client.depths.pressure.station.PassageView;
 import io.github.soryyyn.elsewhere.client.depths.pressure.station.UnstableStationClient;
 import io.github.soryyyn.elsewhere.depths.pressure.station.Crossing;
 import io.github.soryyyn.elsewhere.depths.pressure.station.Step;
@@ -99,6 +100,7 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             crossing(context, server);
             schedule(context, server);
+            onlookers(context, server);
             screens(context, server);
         }
         if (!failures.isEmpty())
@@ -241,6 +243,77 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
         waitFor(context, server, 600, s -> at("Home"));
         waitFor(context, server, 60, s -> aboard(s, Level.OVERWORLD, BACK));
         check(at("Home") && server.computeOnServer(s -> aboard(s, Level.OVERWORLD, BACK)), "and it is home again: " + server.computeOnServer(this::told));
+    }
+
+    /** The train goes without the player, who comes after it, and then waits for it at the other station. */
+    private void onlookers(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        server.runOnServer(s -> {
+            for (UnstableStationBlockEntity station : List.of(station(s, Level.OVERWORLD, BACK), station(s, Level.END, ARRIVES))) {
+                Vacuums.put(station.getLevel(), station.getBlockPos(), 10, 40);
+                station.matter().load(new ItemStack(ElsewhereItems.STABILIZED_MATTER, 2));
+            }
+        });
+        standBy(context, server, Level.OVERWORLD, BACK);
+
+        // Act
+        sendTo(server, "Edge*");
+        waitFor(context, server, 200, s -> at("Edge of the End"));
+        context.waitTicks(30);
+        standBy(context, server, Level.END, ARRIVES);
+        List<Integer> late = watch(context, 60);
+
+        // Assert
+        check(late.getFirst() < 20 && late.get(1) == 0, "who comes after a train finds it there: first seen, ticks hidden, most specks " + late);
+        check(late.getLast() < 60, "and no specks: " + late);
+        context.takeScreenshot(TestScreenshotOptions.of("crossing_followed").withSize(1280, 720).disableCounterPrefix());
+
+        // Arrange
+        standBy(context, server, Level.OVERWORLD, BACK);
+
+        // Act
+        sendTo(server, "Home");
+        waitFor(context, server, 200, s -> at("Home"));
+        List<Integer> waiting = watch(context, 80);
+
+        // Assert
+        check(waiting.get(1) > 15 && waiting.get(1) < 50 && waiting.getLast() > 60, "who waits for a train sees specks close in before it is there: " + waiting);
+        check(server.computeOnServer(s -> at("Home")), "the train is home: " + where());
+    }
+
+    private static void sendTo(TestServerContext server, String name) {
+        server.runOnServer(s -> train().runtime.setSchedule(new Schedule(List.of(teleport(name)), false, 0), false));
+    }
+
+    private static void standBy(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, BlockPos start) {
+        server.runOnServer(s -> {
+            player(s).stopRiding();
+            Vec3 by = Vec3.atBottomCenterOf(start.offset(4, 0, -5));
+            player(s).teleportTo(s.getLevel(dimension), by.x, by.y, by.z, Set.of(), 0, 10, true);
+        });
+        context.waitFor(mc -> mc.level != null && mc.level.dimension() == dimension, 200);
+    }
+
+    /** What the client shows in those ticks: when it first has a wagon, for how many ticks it hides one, and the most particles there are. */
+    private static List<Integer> watch(ClientGameTestContext context, int ticks) {
+        int first = ticks, hidden = 0, most = 0;
+        for (int tick = 0; tick < ticks; tick++) {
+            List<Boolean> wagons = context.computeOnClient(mc -> {
+                List<Boolean> seen = new ArrayList<>();
+                for (Entity entity : mc.level.entitiesForRendering())
+                    if (entity instanceof CarriageContraptionEntity)
+                        seen.add(PassageView.hides(entity));
+                return seen;
+            });
+            if (!wagons.isEmpty())
+                first = Math.min(first, tick);
+            if (wagons.contains(true))
+                hidden++;
+            String[] counted = context.computeOnClient(mc -> mc.particleEngine.countParticles()).trim().split(" ");
+            most = Math.max(most, Integer.parseInt(counted[counted.length - 1]));
+            context.waitTicks(1);
+        }
+        return List.of(first, hidden, most);
     }
 
     private void screens(ClientGameTestContext context, TestServerContext server) {
