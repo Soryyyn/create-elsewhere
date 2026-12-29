@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.depths.pressure.intake;
 
 import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.intake.Mouth;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
@@ -15,10 +15,10 @@ import org.joml.Quaternionf;
 class MoteParticle extends TerrainParticle {
     private static final int LIVES = 70, FADES = 6;
     private static final double SPEED = 0.08, SWAYS = 0.012;
-    private final IntakeBlockEntity intake;
+    private final Mouth intake;
     private float farness = 1;
 
-    MoteParticle(ClientLevel level, IntakeBlockEntity intake, double x, double y, double z) {
+    MoteParticle(ClientLevel level, Mouth intake, double x, double y, double z) {
         super(level, x, y, z, 0, 0, 0, Blocks.CALCITE.defaultBlockState());
         this.intake = intake;
         float shade = 0.62F + random.nextFloat() * 0.3F;

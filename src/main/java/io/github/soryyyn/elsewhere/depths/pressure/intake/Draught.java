@@ -37,7 +37,40 @@ public final class Draught {
         }
     }
 
+    /**
+     * A block of the mouth.
+     *
+     * @param pos    the block of the world its middle is in
+     * @param middle where that is now: on a contraption it is seldom the middle of a block of the world
+     * @param was    where it was a tick ago
+     * @param free   how many blocks before it are free of what it is built onto
+     */
+    record Opening(BlockPos pos, Vec3 middle, Vec3 was, int free) {
+        static Opening at(BlockPos pos) {
+            Vec3 middle = Vec3.atCenterOf(pos);
+            return new Opening(pos, middle, middle, Integer.MAX_VALUE);
+        }
+
+        /** How far it moved this tick. */
+        Vec3 moves() {
+            return middle.subtract(was);
+        }
+
+        /** How something moves that it takes along at its bars. */
+        Vec3 rides(Vec3 from) {
+            return moves().add(middle.subtract(from).scale(0.4));
+        }
+
+        /** How far something is from where it went this tick. */
+        double far(Vec3 from) {
+            Vec3 moves = moves();
+            double part = moves.lengthSqr() == 0 ? 0 : Mth.clamp(from.subtract(was).dot(moves) / moves.lengthSqr(), 0, 1);
+            return was.add(moves.scale(part)).distanceTo(from);
+        }
+    }
+
     private final Level level;
+    private final List<Opening> mouths;
     private final Direction facing;
     private final Vec3 mouth, inwards;
     private final int reach;
@@ -49,16 +82,21 @@ public final class Draught {
     private AABB bounds;
 
     public Draught(Level level, List<BlockPos> mouths, Direction facing, float pulls) {
+        this(mouths.stream().map(Opening::at).toList(), level, facing, pulls);
+    }
+
+    Draught(List<Opening> mouths, Level level, Direction facing, float pulls) {
         this.level = level;
+        this.mouths = mouths;
         this.facing = facing;
-        mouth = Vec3.atCenterOf(mouths.getFirst());
+        mouth = mouths.getFirst().middle;
         inwards = Vec3.atLowerCornerOf(facing.getOpposite().getUnitVec3i());
         reach = Mth.floor(pulls);
-        bounds = new AABB(mouths.getFirst());
-        List<BlockPos> open = new ArrayList<>(mouths);
+        bounds = new AABB(mouths.getFirst().pos);
+        List<Opening> open = new ArrayList<>(mouths);
         for (int way = 0; way < reach; way++)
-            for (BlockPos from : List.copyOf(open))
-                if (!reach(from, way))
+            for (Opening from : List.copyOf(open))
+                if (way >= from.free || !reach(from.pos, way))
                     open.remove(from);
     }
 
@@ -103,6 +141,20 @@ public final class Draught {
 
     public boolean isEmpty() {
         return order.isEmpty();
+    }
+
+    int reach() {
+        return reach;
+    }
+
+    /** How far the mouth moves in a tick. */
+    double speed() {
+        return mouths.getFirst().moves().length();
+    }
+
+    /** The block of the mouth that is closest to where something is. */
+    Opening nearest(Vec3 to) {
+        return mouths.stream().min(Comparator.comparingDouble(mouth -> mouth.middle.distanceToSqr(to))).orElseThrow();
     }
 
     /** All its cells, from the mouth outwards. */
