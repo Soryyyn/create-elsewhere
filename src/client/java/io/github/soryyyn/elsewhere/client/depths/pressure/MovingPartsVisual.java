@@ -93,7 +93,7 @@ final class MovingPartsVisual<T extends BlockEntity> extends AbstractBlockEntity
         if (lightSections == null)
             return;
         part.lit = true;
-        relight(pos.offset(part.x, part.y, part.z), part.instance);
+        relight(MovingParts.lit(level, pos, pos.offset(part.x, part.y, part.z)), part.instance);
     }
 
     private void reach(int x, int y, int z) {
