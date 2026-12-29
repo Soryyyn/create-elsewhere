@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -40,8 +41,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -103,6 +106,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             orphaned(context, server);
             creative(context, server);
             looks(context, server);
+            bars(context, server);
             goggles(context, server);
             server.runOnServer(s -> box(end(s), ACROSS, 2, 2, 32));
             context.waitTicks(5);
@@ -257,6 +261,44 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(new Held.Stored(10, 80).equals(stored(List.of(full))) && full.getMaxStackSize() == 1, "a tank that holds something does not stack: " + full + ", up to " + full.getMaxStackSize());
         check(placed == 80 && empty.getMaxStackSize() == 64 && ItemStack.isSameItemSameComponents(empty, plain),
             "placed, emptied and mined again it stacks with new ones: " + placed + ", " + empty.getComponentsPatch());
+    }
+
+    /** New tanks, some that hold something, and a canister, in the hotbar. */
+    private void bars(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        ItemStack plain = new ItemStack(PressureBlocks.VACUUM_TANK), creative = new ItemStack(PressureBlocks.CREATIVE_VACUUM_TANK);
+        List<ItemStack> filled = Stream.of(1F, 20F, 40F, 80F).map(amount -> {
+            ItemStack tank = plain.copy();
+            tank.set(ElsewhereDataComponents.STORED_VACUUM, new Held.Stored(10, amount));
+            return tank;
+        }).toList();
+        ItemStack canister = new ItemStack(PressureBlocks.VACUUM_CANISTER);
+        canister.set(ElsewhereDataComponents.STORED_VACUUM, new Held.Stored(10, 20));
+
+        // Act
+        List<Integer> widths = filled.stream().map(ItemStack::getBarWidth).toList();
+        server.runOnServer(s -> {
+            List<ItemStack> all = new ArrayList<>(filled);
+            all.addAll(List.of(plain, creative, canister));
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(GameType.CREATIVE);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            for (int slot = 0; slot < all.size(); slot++)
+                player.getInventory().setItem(slot, all.get(slot).copy());
+        });
+        context.waitTicks(5);
+        Hud.shot(context, "vacuum_tank_bars");
+        server.runOnServer(s -> {
+            ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+            player.getInventory().clearContent();
+            player.setGameMode(GameType.SPECTATOR);
+        });
+
+        // Assert
+        check(widths.equals(List.of(1, 3, 7, 13)) && filled.stream().allMatch(ItemStack::isBarVisible), "a bar shows how full a tank is: " + widths);
+        check(!plain.isBarVisible() && !creative.isBarVisible(), "an empty one has none, nor has a creative one");
+        check(canister.isBarVisible() && canister.getBarWidth() == 7, "a canister has the same: " + canister.getBarWidth());
     }
 
     /** A 1x1x3 tank at strength 6, 60% full, loses its middle block. */

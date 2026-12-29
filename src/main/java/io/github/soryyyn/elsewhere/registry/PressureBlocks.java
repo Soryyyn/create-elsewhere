@@ -12,6 +12,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlockEntity
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
+import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
@@ -19,6 +20,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VacuumHolderItem;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
@@ -70,7 +72,7 @@ public final class PressureBlocks {
     public static final FootValveBlock FOOT_VALVE = block("foot_valve", FootValveBlock::new, metal().noOcclusion().lightLevel(state -> 6));
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumTankBlock VACUUM_TANK = block("vacuum_tank", VacuumTankBlock::new,
-        metal().noOcclusion());
+        metal().noOcclusion(), item -> item, (block, item) -> new VacuumHolderItem(block, item, VacuumTankBlockEntity.SIZE * PressureHolder.PER_SIZE));
     public static final CreativeVacuumTankBlock CREATIVE_VACUUM_TANK = block("creative_vacuum_tank", CreativeVacuumTankBlock::new,
         metal().noOcclusion(), item -> item.rarity(Rarity.EPIC));
     /** An empty hand picks it up, so no tool is needed to get it back. */
