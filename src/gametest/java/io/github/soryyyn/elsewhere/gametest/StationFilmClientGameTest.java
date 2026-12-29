@@ -66,7 +66,7 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
             for (String command : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
-                "gamerule random_tick_speed 0", "gamemode spectator @a", "time set 5000"))
+                "gamerule random_tick_speed 0", "gamemode spectator @a", "time set 12600"))
                 server.runCommand(command);
             context.runOnClient(mc -> mc.options.fov().set(45));
             build(context, server);
@@ -75,13 +75,13 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
             schedule(server);
             for (int tick = 0; tick < 600 && !server.computeOnServer(s -> Rails.at() < MEADOW.getX() + 14); tick++)
                 context.waitTick();
-            film(context, "leaves", 120, tick -> {
+            film(context, "leaves", 160, tick -> {
             });
 
             context.waitTicks(150);
             back(context, server);
             look(context, server, Level.END, ISLAND);
-            film(context, "arrives", 110, tick -> {
+            film(context, "arrives", 160, tick -> {
                 if (tick == 5)
                     schedule(server);
             });
@@ -89,13 +89,14 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
             context.waitTicks(100);
             back(context, server);
             server.runCommand("gamemode creative @a");
+            server.runCommand("time set 5000");
             context.runOnClient(mc -> mc.options.fov().set(70));
             server.runOnServer(s -> {
                 player(s).teleportTo(s.overworld(), MEADOW.getX() + 4, MEADOW.getY() + 3, -3, Set.of(), 180, 5, true);
                 ((CarriageContraptionEntity) train().carriages.getFirst().anyAvailableEntity()).addSittingPassenger(player(s), 1);
             });
             context.waitTicks(40);
-            film(context, "rides", 85, tick -> {
+            film(context, "rides", 145, tick -> {
                 if (tick == 5)
                     schedule(server);
             });

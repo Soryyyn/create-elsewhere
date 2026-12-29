@@ -510,9 +510,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
     Goggles say which. The station pays when the train leaves, not before.
   - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
     comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
-  - **The crossing** (`PassageView`, `WagonBurst`). For a second and a half the train sinks into its springs and shakes harder and harder while specks race into it
-    from all sides. Then each wagon bursts into crumbs, specks and steam and is gone within a tick. At the other station the train bursts out of nothing, shakes for
-    a second and drives on. Riders are shaken with their wagon. The sounds are the Voidport's.
+  - **The crossing** (`PassageView`, `WagonBurst`) takes three and a half seconds. Something grabs the train in six thuds that come faster and faster. Each one slams
+    it into its springs, drives a wave of specks into it and lifts chips off the ground (`HungChip`). Then nothing shakes or sounds for half a second, and the train
+    and the chips float up. Within one tick the train is gone. Its outline stays in the air (`OutlineSpeck`) until a blow scatters it. At the other station the
+    outline forms first. With the blow the train is in it and drops onto its springs. Riders see it from their seat. The sounds are the Voidport's.
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.

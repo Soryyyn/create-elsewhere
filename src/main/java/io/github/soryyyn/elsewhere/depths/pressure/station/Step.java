@@ -6,9 +6,9 @@ import net.minecraft.network.codec.StreamCodec;
 
 /** Where a train is on its way from one Unstable Station to another, and how many ticks that takes. */
 public enum Step {
-    LEAVES(32),
+    LEAVES(70),
     /** Gone from here, and there its wagons and those who ride in them still load: this long at most. */
-    BETWEEN(200), ARRIVES(20),
+    BETWEEN(200), ARRIVES(45),
     /** It stands there, or it never left. */
     OVER(0);
 
