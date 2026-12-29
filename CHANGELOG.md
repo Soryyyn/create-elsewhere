@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.28.0 - 2026-12-29
+
+**Trains to the End and back**
+
+- The new **Unstable Station** is a Train Station that sends a whole train to another Unstable Station, in any dimension. So a railway can go to the End and come back.
+  - Give the train a schedule with the new entry "Teleport to Unstable Station" and the name of the other station. The train drives to the nearest Unstable Station on its tracks, which sends it to the other side, where it goes on with its schedule.
+  - Seated players, animals and cargo come along. Anyone who only stands on the train stays behind.
+  - The station the train leaves from pays for it: one Stabilized Matter for each wagon, and vacuum of strength 10. A full station has enough vacuum for ten wagons. The other station pays nothing.
+  - The train waits while vacuum, matter or room on the other side is missing. Goggles on the station show which one is missing.
+  - It loads no chunks. A train without a schedule can't be sent yet.
+  - You craft it from a Train Station, a Vacuum Line, 2 Airtight Seals, 2 Hadalite Shards and a Matter Cell.
+- The **Intake** works on contraptions and trains. It draws in what it is moved past and puts it into the chests, barrels and vaults on board. Its vacuum comes from Vacuum Tanks, Void Lungs, Vacuum Canisters or Canister Racks that touch it. Contraption Controls shut it.
+- Most blocks, items and machines have new textures. The Condenser, the Crystallization Chamber and the Cloning Chamber have new models too. Stones, bricks, Plumbwood and Undermoss come in several drawings, so large walls and floors repeat less.
+- The **Voidport** can only stand on a level belt, like Create's Belt Tunnels, and drops when that belt is broken. One that stands anywhere else in your world drops when the block below it changes.
+- The **Destabilizer** can't stand directly on a Basin any more. It leaves the gap for its hood by itself, above a Basin, a belt or a Depot.
+- Vacuum Tanks in your inventory show how full they are with a bar, like Vacuum Canisters.
+- New advancement: Handle with Care, for the first package that arrives at a Voidport.
+- Fixed: the Destabilizer's hood was black when the machine stood on a block and Flywheel was off.
+- Recipes, amounts of vacuum and the art may still change.
+
 ## 0.27.0 - 2026-12-28
 
 **Vacuum with a strength, and a gauge to read it**
