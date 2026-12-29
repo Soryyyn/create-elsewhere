@@ -100,9 +100,12 @@ def casing(sheet):
     model = sheet.model('block')
     band = trim(16, 2, STEEL)
     model.box((0, 0.02, 0), (16, 2, 16), band, lid(16, panel=0), underside())
-    waist = Pic(14, 4, IRON, 5, round=False, seed=6).ribs(4, start=0)
-    for x in range(14):
-        waist.tone(x, 0, -3)
+    waist = drawn("""
+        aaaaaaaaaaaaaa
+        cighbaaaabighc
+        cighbbbbbbighc
+        ceedcccccceddc
+    """)
     model.square(1, 2, 6, waist, drawn(FLOOR))
     top, under = lid(16, panel=0).paste(drawn(HEAD), 0, 0), lid(16, panel=0)
     shade, far = drawn('cccccccccccccccc bbbbbbbbbbbbbbbb'), drawn('dddddddddd cccccccccc')
@@ -127,9 +130,9 @@ def ring(model, r, wide, high, top, side, inside=None, glows=False):
 
 
 def gyroscope(sheet):
-    ring(sheet.model('outer'), 7.4, 2, 2, drawn('ghgvgf eefqed'), drawn('ggfwgf dddqdc'), drawn('CCCCCB BBBBBA'))
-    ring(sheet.model('inner'), 4.9, 1, 1, drawn('5445'), drawn('EDDC'), glows=True)
-    light = drawn('5554 5664 5654 4543')
+    ring(sheet.model('outer'), 7.4, 2, 2, drawn('GFEDDE DCCBBC'), drawn('FEEDDC BBAAAB'), drawn('DDCCCD BBBABB'))
+    ring(sheet.model('inner'), 4.9, 1, 1, drawn('4554'), drawn('3443'), glows=True)
+    light = drawn('5665 6665 5664 4543')
     lit(sheet.model('star').square(6, 6, 10, light, light, light))
 
 

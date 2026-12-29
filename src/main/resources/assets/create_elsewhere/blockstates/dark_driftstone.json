@@ -2,28 +2,77 @@
   "variants": {
     "axis=y": [
       {
-        "model": "create_elsewhere:block/dark_driftstone"
+        "model": "create_elsewhere:block/dark_driftstone",
+        "y": 0
       },
       {
-        "model": "create_elsewhere:block/dark_driftstone_mirrored"
+        "model": "create_elsewhere:block/dark_driftstone",
+        "y": 90
       },
       {
         "model": "create_elsewhere:block/dark_driftstone",
         "y": 180
       },
       {
+        "model": "create_elsewhere:block/dark_driftstone",
+        "y": 270
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_mirrored",
+        "y": 0
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_mirrored",
+        "y": 90
+      },
+      {
         "model": "create_elsewhere:block/dark_driftstone_mirrored",
         "y": 180
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_mirrored",
+        "y": 270
       }
     ],
-    "axis=x": {
-      "model": "create_elsewhere:block/dark_driftstone_horizontal",
-      "x": 90,
-      "y": 90
-    },
-    "axis=z": {
-      "model": "create_elsewhere:block/dark_driftstone_horizontal",
-      "x": 90
-    }
+    "axis=z": [
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal",
+        "x": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_2",
+        "x": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_3",
+        "x": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_4",
+        "x": 90
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "create_elsewhere:block/dark_driftstone_horizontal_4",
+        "x": 90,
+        "y": 90
+      }
+    ]
   }
 }

@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "create_elsewhere:block/plumbwood_planks"
-    }
+    "": [
+      {
+        "model": "create_elsewhere:block/plumbwood_planks"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_2"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_3"
+      },
+      {
+        "model": "create_elsewhere:block/plumbwood_planks_4"
+      }
+    ]
   }
 }

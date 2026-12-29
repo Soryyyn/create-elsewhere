@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "create_elsewhere:block/plumbwood_log_2",
+    "end": "create_elsewhere:block/plumbwood_log_top_2"
+  }
+}

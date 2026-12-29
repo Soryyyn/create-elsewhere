@@ -36,8 +36,10 @@ STREAK = [0xF773DB, 0x81F7B0, 0x8BDCF7, 0xF3AF7B]
 LEATHER = [0x2A1B22, 0x412A2B, 0x5E3D34, 0x7C5540, 0x9A7150, 0xB48D66]
 LACQUER = [0x35121F, 0x541A29, 0x752530, 0x953439, 0xB34A45, 0xCB6653, 0xDC8568]
 RIME = [0x4F6A96, 0x6F8DB8, 0x8FADD0, 0xAFC8E2, 0xCFE0F0, 0xE8F2FB, 0xFFFFFF]
-FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62)}
+FROST = {1: (0.57, 0.86, 0.54), 2: (0.45, 0.75, 0.58), 3: (0.31, 0.62, 0.62)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
+THIN_FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62)}
+"""The same on a Vacuum Line, whose ribs should stay clear under it."""
 HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
@@ -249,10 +251,10 @@ def matter(w, h, frame=0, frames=8, streaks=2):
     return out
 
 
-def rime(level, *bare):
+def rime(level, *bare, by=FROST):
     """Frost in patches on what stands out and catches the light, with the metal showing through and the gaps left dark;
     the higher the level, the wider and thicker the patches. Always less on the pictures given: the flanges."""
-    shows, on_bare, lies = FROST[level]
+    shows, on_bare, lies = by[level]
 
     def patch(x, y):
         """Noise that changes over three pixels, so frost comes in patches and not in specks."""
@@ -279,9 +281,9 @@ def rime(level, *bare):
     return frosted
 
 
-def frosts(models, *bare):
+def frosts(models, *bare, by=FROST):
     """The twins of a sheet for every level of frost, worn by those models."""
-    return {f'frost_{level}': (rime(level, *bare), 1, models) for level in FROST}
+    return {f'frost_{level}': (rime(level, *bare, by=by), 1, models) for level in by}
 
 
 def drips(w, *each):
@@ -437,7 +439,7 @@ def coil(w, turns):
     out = Pic(w, turns * 3, COPPER)
     for y in range(turns * 3):
         for x in range(w):
-            out.tone(x, y, Pic.bend(x, w) + (3, 0, -4)[y % 3])
+            out.tone(x, y, Pic.bend(x, w) + (4, 0, -5)[y % 3] + (2 <= x <= 4))
     return out
 
 
@@ -454,7 +456,11 @@ def condenser():
     """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut."""
     sheet = Sheet('condenser')
     body = sheet.model('body')
-    body.square(1, 0, 8, Pic(14, 8, IRON, 6).hoop(0).hoop(6), lid(14, bolts=False, panel=0), lid(14))
+    pot = Pic(12, 4, IRON, 4).ribs(7, start=2)
+    plate = lid(14, STEEL, bolts=False, panel=0)
+    body.square(1, 0, 2, trim(14, 2), plate, lid(14))
+    body.square(2, 2, 6, pot)
+    body.square(1, 6, 8, trim(14, 2, STEEL), plate, plate)
     body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
     winding = sheet.model('coil')
     winding.square(2, 8, 14, coil(12, 2), rings(12))
@@ -496,19 +502,24 @@ def chamber():
     shapes = {'single': (True, True), 'bottom': (True, False), 'middle': (False, False), 'top': (False, True)}
     for name, (foot, head) in shapes.items():
         low, high = (3 if foot else 0), (13 if head else 16)
-        pane = glass(14, high - low, edge=False)
-        for x in (0, 4, 9, 13):
-            pane.rect(x, 0, x + 1, high - low, STEEL[5 if x < 13 else 3])
-        for x in range(14):
-            pane.put(x, high - 9, STEEL[6]).put(x, high - 8, STEEL[2])
+        pane = Pic(14, high - low).rect(0, 0, 14, high - low, 0xA9CDD6, 30)
+        for y in range(pane.h):
+            for x, tone in ((0, 6), (1, 2), (12, 5), (13, 1)):
+                pane.put(x, y, STEEL[tone])
+            if 1 <= y <= 4:
+                pane.put(6 - y, y, 0xD1F6FF, 132).put(7 - y, y, 0xD1F6FF, 72)
+        if not head:
+            pane.rect(0, 0, 14, 1, STEEL[6]).rect(0, 1, 14, 2, STEEL[1])
         panes.model(name).planes(1, low, high, pane)
         if foot or head:
             iron = caps.model(name)
             iron.culled = True
             if foot:
-                iron.square(0, 0, 3, trim(16, 3), lid(16), lid(16))
+                iron.square(0, 0, 2, trim(16, 2, STEEL), lid(16), lid(16))
+                iron.square(1, 2, 3, trim(14, 1), lid(14, STEEL, panel=2))
             if head:
-                iron.square(0, 13, 16, trim(16, 3), lid(16), lid(16))
+                iron.square(1, 13, 14, trim(14, 1), None, lid(14))
+                iron.square(0, 14, 16, trim(16, 2, STEEL), lid(16, panel=2), lid(16))
     caps.show('chamber', 'single')
     caps.write()
     panes.write()
@@ -528,21 +539,25 @@ OPENING = ('5677887765 6322222236 720....027 72......28 82......28 82......28 72
 
 def cloning():
     """A full block: an iron plate below and one above with the opening for a pipe, four posts, and glass between them."""
-    frame, panes = Sheet('cloning_chamber', whole=False), Sheet('cloning_chamber_glass', whole=False)
-    top = lid(16, panel=0)
+    frame, panes = Sheet('cloning_chamber'), Sheet('cloning_chamber_glass')
+    top = Pic(10, 10)
     for y, row in enumerate(OPENING.split()):
         for x, key in enumerate(row):
-            top.put(3 + x, 3 + y, 0x3D161E if key == '.' else COPPER[int(key)])
+            top.put(x, y, 0x3D161E if key == '.' else COPPER[int(key)])
     iron = frame.model('frame')
     iron.culled = True
-    iron.square(0, 0, 3, trim(16, 3), lid(16, panel=0), lid(16)).square(0, 13, 16, trim(16, 3), top, lid(16, panel=0))
-    post = Pic(2, 10, IRON, 6, round=False)
+    iron.square(0, 0, 3, Pic(16, 3, IRON, 2).hoop(1, STEEL), lid(16, panel=0), lid(16))
+    iron.square(0, 13, 14, Pic(16, 1, STEEL, 5), lid(16, panel=0), lid(16, panel=0))
+    iron.square(2, 14, 16, trim(12, 2, COPPER), lid(12, COPPER, False, 0).paste(top, 1, 1))
+    post = Pic(2, 10, STEEL, 4, round=False, seed=2)
     for y in range(10):
-        post.tone(0, y, 2).tone(1, y, -2)
+        post.tone(0, y, 2).tone(1, y, -1)
     for x in (0, 14):
         for z in (0, 14):
             iron.box((x, 3, z), (x + 2, 13, z + 2), post)
-    panes.model('panes').planes(1, 3, 13, glass(14, 10))
+    window = glass(14, 10)
+    window.rect(0, 0, 14, 1, COPPER[2]).rect(0, 9, 14, 10, COPPER[6])
+    panes.model('panes').planes(1, 3, 13, window)
     frame.write()
     panes.write()
     names = ('cloning_chamber/frame', 'cloning_chamber_glass/panes')
@@ -581,14 +596,14 @@ def creative(caps):
 def tank():
     """A block on its own has its gauges in its model; those of a bigger tank its block entity renderer draws."""
     sheet = Sheet('vacuum_tank')
-    wall = Pic(16, 16, IRON, 5, round=False, seed=6)
+    wall = Pic(16, 16, IRON, 4, round=False, seed=6)
     for y in range(16):
-        wall.tone(0, y, 1).tone(15, y, -2)
-    wall.ribs(4, start=1)
+        for x in (2, 10):
+            wall.tone(x, y, 5).tone(x + 1, y, 2).tone(x + 2, y, -3).tone(x + 3, y, -1)
     band = trim(16, 2, STEEL)
     states, caps = {}, []
     for shape, sides in SHAPES.items():
-        whole = Pic(48, 48, IRON, round=False, seed=9).edge().inset(3).corners(1)
+        whole = Pic(48, 48, IRON, 4, round=False, seed=9).edge(lit=5).inset(3, -2).corners(1)
         n, e, s, w = (side in sides for side in 'nesw')
 
         def crop(low, high):
@@ -685,7 +700,7 @@ def pump():
     sheet = Sheet('vacuum_pump')
     out = sheet.model('body')
     out.square(5, 0, 16, Pic(6, 16, IRON, 6), mouth(6, 4), mouth(6, 4))
-    barrel = Pic(10, 12, IRON, 6).hoop(0).hoop(10).triangle(8)
+    barrel = Pic(10, 12, IRON, 4).hoop(0, STEEL).hoop(10, STEEL).triangle(3)
     out.square(3, 2, 14, barrel, lid(10, bolts=False, panel=0), lid(10, bolts=False, panel=0))
     cog = wheel(sheet.model('cog'), 6.5, 9.5)
     upright = sheet.model('cog_upright')
@@ -713,7 +728,7 @@ def line():
         for x in range(6):
             hose.tone(x, y, (3, -4)[y % 2] + (Pic.bend(x, 6) if y % 2 == 0 else 0))
     sheet.model('arm').square(5, 8, 16, hose, mouth(6, 4))
-    joint = lid(8, STEEL)
+    joint = lid(8, STEEL).inset(2, -4)
     sheet.model('joint').square(4, 4, 12, joint, joint, joint)
     flange, edge = mouth(8, 4, STEEL), trim(8, 3, STEEL)
     sheet.model('rim').square(4, 13, 16.02, edge, flange, flange)
@@ -723,7 +738,7 @@ def line():
     both.square(4, 13, 16, edge, flange, flange).square(4, 0, 3, edge, flange, flange)
     for label, name in (('hose', 'arm'), ('joint', 'joint'), ('flange', 'rim')):
         sheet.show(label, name)
-    sheet.write(**frosts(['arm', 'joint', 'rim'], edge, flange, mouth(6, 4)))
+    sheet.write(**frosts(['arm', 'joint', 'rim'], edge, flange, mouth(6, 4), by=THIN_FROST))
     folder = os.path.join(ASSETS, 'models/block/vacuum_line')
     for level in (0, *FROST):
         name = f'_frost_{level}' if level else ''
@@ -778,10 +793,10 @@ def cables():
 
 
 MATTER = (
-    '87776665 73332232 7p322123 6pp32222 623p2132 62222332 52123b22 42322211',
-    '87766655 72233222 72322g32 6322gg22 62123222 63222312 52332122 42221321',
-    '77766665 72322332 6221232o 63232oo2 6222o132 62312222 5b233212 42122221',
-    '88887776 83333232 83p32333 7333pp32 73232332 7g333233 73323332 62333332')
+    '88887776 87766665 8766pp54 865pp543 85pp5433 754443b2 64433222 53322211',
+    '88887776 87666655 87665554 8655gg43 855gg433 75444332 64433222 53322211',
+    '88887776 87766665 87665554 8655oo43 855oo433 75444332 64b33222 53322211',
+    '88887776 87666555 86665554 765pp544 75pp5444 75554443 65444433 54443333')
 """The sides and the top of a cube of Stabilized Matter: a shade of violet each, or one of the four streaks of colour."""
 
 
@@ -810,13 +825,12 @@ def foot_valve():
         for z in (0, 14):
             out.box((x, 2, z), (x + 2, 13, z + 2), post)
     bars, grate = Pic(12, 11), Pic(12, 12)
-    for x in (2, 3, 8, 9):
+    for x in (1, 2, 9, 10):
         for y in range(11):
-            bars.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
+            bars.put(x, y, STEEL[3 if x in (1, 9) else 0])
+    for x in (2, 3, 8, 9):
         for y in range(12):
             grate.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4).tone(y, x, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
-    for x in range(12):
-        bars.tone(x, 5, 2, STEEL, 4).tone(x, 6, -1, STEEL, 4)
     cage = Model()
     cage.pictures = out.pictures
     cage.box((2, 2, 1), (14, 13, 1), north=bars, south=bars.mirrored())
@@ -841,9 +855,9 @@ def engine():
     bore = rim.copy().paste(seal, 1, 1)
     for x, y in ((2, 1), (1, 2), (11, 1), (12, 2), (1, 11), (2, 12), (12, 11), (11, 12)):
         bore.put(x, y, rim.rows[0 if y < 7 else 13][x] if y in (1, 12) else rim.rows[y][0 if x < 7 else 13])
-    drum = Pic(10, 9, IRON, 6).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
+    drum = Pic(10, 9, IRON, 3).ribs(6, 2, 7, start=1).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
     cut = Pic(2, 9, IRON, 4, round=False).hoop(0, STEEL, 2).hoop(7, STEEL, 2)
-    for x in (1, 5, 8):
+    for x in (1, 8):
         drum.bolt(x, 0, STEEL)
     out.rounded(1, 2, 2, 11, drum, cut, bore)
 
@@ -851,9 +865,9 @@ def engine():
     crown.inset(2, -4).corners(2)
     skirt, side = Pic(6, 7, STEEL, 5), Pic(2, 7, STEEL, 3, round=False)
     for pic in (skirt, side):
-        for y in (2, 4):
+        for y, tone in enumerate((5, 4, 1, 3), 1):
             for x in range(pic.w):
-                pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, 3)
+                pic.tone(x, y, Pic.bend(x, pic.w), LEATHER, tone)
     sheet.model('head').rounded(3, 2, 8, 15, skirt, side, crown)
     sheet.model('streaks').rounded(0.94, 2, 4, 9, Pic(10, 5), Pic(2, 5))
 
@@ -862,12 +876,12 @@ def engine():
         if (pic.w, pic.h) not in ((10, 5), (2, 5)):
             return pic
         out = Pic(pic.w, pic.h)
-        for i in range(pic.w):
-            start = int(noise(i, 2, 11 + pic.w) * 8)
-            for k, shade in enumerate((6, 5, 4, 2)):
-                y = (start + frame - k) % 8
-                if y < pic.h and noise(i, 1, 5) > 0.2:
-                    out.put(i, y, RIME[shade], 255 - 45 * k)
+        if pic.w == 10:
+            for x, start in ((2, 0), (6, 4)):
+                for k, shade in enumerate((6, 5, 4, 2)):
+                    y = (start + frame - k) % 8
+                    out.put(x, y, RIME[shade], 255 - 45 * k)
+                    out.put(x + 1, y, RIME[shade - 1], 185 - 45 * k)
         return out
     sheet.show('engine', 'body')
     sheet.show('head', 'head')
@@ -888,10 +902,9 @@ def destabilizer():
     body.square(0, 13, 16, trim(16, 3, bolts=8), lid(16), lid(16, panel=0))
     body.square(1, 4, 13, Pic(14, 9, IRON, 6).hoop(0).hoop(7), None, lid(14, bolts=False, panel=0))
     body.square(2, 2, 4, trim(12, 2, STEEL), None, mouth(12, 4, STEEL))
-    pane = Pic(8, 2, VOID, 1, round=False)
-    window = Pic(14, 6, IRON, 6).hoop(4, STEEL).paste(pane, 3, 1)
-    for x in range(3, 11):
-        window.tone(x, 0, -4).tone(x, 3, 3)
+    pane = Pic(10, 3, VOID, 3, round=False)
+    pane.rect(0, 0, 10, 1, VOID[6])
+    window = Pic(14, 6, IRON, 3).hoop(4, STEEL).paste(pane, 2, 1)
     under = lid(14, STEEL, bolts=False, panel=0).rect(1, 1, 13, 13, HOLE)
     hood = sheet.model('hood')
     hood.square(1, -5, 1, window, lid(14, bolts=False, panel=0), under)
@@ -901,7 +914,7 @@ def destabilizer():
     seen = window.copy()
 
     def pulling(pic, frame):
-        return pic.copy().paste(matter(8, 2, frame), 3, 1) if pic.rows == seen.rows else pic
+        return pic.copy().paste(matter(10, 3, frame), 2, 1) if pic.rows == seen.rows else pic
     sheet.write(pulling=(pulling, 8, ['hood']))
     variants('destabilizer', {'': ('body', {})})
     item('destabilizer', 'destabilizer/body', 'destabilizer/hood')
@@ -924,14 +937,16 @@ def rim(w):
 
 def level(full):
     """The front of a canister: its lacquer, and a strip of steel with the level behind it."""
-    out = Pic(10, 9, ORANGE, 4, seed=4)
-    for x in range(10):
-        out.tone(x, 0, 2 + out.bend(x, 10)).tone(x, 8, -2 + out.bend(x, 10))
+    out = Pic(10, 9)
+    for y, shade in enumerate((1, 0, 0, 0, 0, 0, 0, -1, -2)):
+        for x, tone in enumerate((4, 6, 6, 5, 5, 5, 5, 4, 4, 3)):
+            glint = x in (1, 2) and 1 <= y <= 3
+            out.put(x, y, ORANGE[tone + shade + glint])
     if full is None:
         return out
-    out.rect(3, 0, 7, 9, STEEL[3])
+    out.rect(2, 0, 8, 9, IRON[1])
     for y in range(9):
-        out.put(3, y, STEEL[6]).put(6, y, STEEL[1])
+        out.put(3, y, STEEL[6]).put(6, y, STEEL[4])
     for x in range(3, 7):
         out.put(x, 0, STEEL[7]).put(x, 8, STEEL[1])
     for up in range(FULL):
@@ -943,13 +958,14 @@ def level(full):
 def canister():
     """A squat orange block on a steel foot, a steel handle round its valve. The level is on its front only. racked_* is the one in a Canister Rack."""
     sheet = Sheet('vacuum_canister')
-    edge = Pic(10, 9, ORANGE, 3, seed=9)
-    for x in range(10):
-        edge.tone(x, 0, 2 + edge.bend(x, 10)).tone(x, 8, -2 + edge.bend(x, 10))
 
     def whole(middle):
-        out = Pic(14, 12).paste(Pic(14, 1, ORANGE, 5), 0, 0).paste(edge.copy(0, 0, 2, 9), 0, 1).paste(middle, 2, 1)
-        return out.paste(edge.copy(8, 0, 2, 9), 12, 1).paste(rim(14), 0, 10)
+        out = Pic(14, 12, ORANGE, 6)
+        for y in range(1, 10):
+            for x, tone in ((0, 2), (1, 3), (12, 3), (13, 2)):
+                out.put(x, y, ORANGE[tone + (y == 1) - (y == 9)])
+        return out.paste(middle, 2, 1).paste(rim(14), 0, 10)
+
     top = Pic(14, 14, ORANGE, 5, round=False, seed=2).edge(ORANGE, 2, -2).paste(Pic(12, 12, ORANGE, 5, round=False, seed=6).edge(ORANGE, 2, -2), 1, 1)
     side, base = whole(level(None)), lid(14, STEEL, False, 0)
     neck, shoulder, stem, mouthpiece = Pic(6, 2, IRON, 4), lid(6, IRON, False, 0), Pic(4, 2, STEEL, 4), mouth(4, 2, STEEL)
@@ -994,10 +1010,10 @@ def canister_rack():
     post = Pic(2, 13, STEEL, 4, round=False, seed=2)
     for y in range(13):
         post.tone(0, y, 2).tone(1, y, -1)
-    seat = Pic(16, 16, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(3, 3, 13, 13, IRON[2])
+    seat = lid(16, STEEL, False, 0).rect(2, 2, 14, 14, IRON[1]).paste(lid(10, IRON, False, 0), 3, 3)
     under = Pic(16, 16, IRON, 4, round=False, seed=8).edge(IRON, 2, -2).paste(mouth(6, 2, STEEL), 5, 5)
     model.square(0, 0, 2, trim(16, 2, STEEL), seat, lid(16, IRON, True, 0).paste(mouth(8, 4, STEEL), 4, 4))
-    model.square(0, 14.8, 16, trim(16, 2, STEEL), lid(16, IRON, True, 3).paste(mouth(8, 4, STEEL), 4, 4), under)
+    model.square(0, 14.8, 16, trim(16, 2, STEEL), lid(16, STEEL, True, 0).rect(2, 2, 14, 14, IRON[2]).paste(mouth(8, 4, STEEL), 4, 4), under)
     for x in (0, 14):
         for z in (0, 14):
             model.box((x, 2, z), (x + 2, 14.8, z + 2), post)
@@ -1020,20 +1036,19 @@ def canister_pump():
     drops out of. Lines join its back and the top of its head."""
     sheet = Sheet('canister_pump')
     front = Pic(16, 23, IRON, 4, round=False, seed=11)
-    for y in range(23):
-        front.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(2, y, -3).tone(13, y, 2).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
-    for x in (5, 8, 11):
+    front.rect(2, 0, 3, 23, IRON[1]).rect(13, 0, 14, 23, IRON[6])
+    back = Pic(16, 23, IRON, 4, round=False, seed=12).edge(IRON, 2, -2)
+    for x in (5, 10):
         for y in range(1, 22):
-            front.tone(x - 1, y, 2).tone(x, y, -2)
-    back = Pic(16, 23, IRON, 5, round=False, seed=12).edge(IRON, 2, -2).paste(mouth(8, 4, STEEL), 4, 13)
-    for y in range(23):
-        back.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
+            for panel in (front, back):
+                panel.tone(x - 1, y, 5).tone(x, y, 2).tone(x + 1, y, -4)
+    back.paste(mouth(8, 4, STEEL), 4, 13)
+    for panel in (front, back):
+        for y in range(23):
+            panel.tone(0, y, 2, STEEL, 4).tone(1, y, -1, STEEL, 4).tone(14, y, 1, STEEL, 4).tone(15, y, -2, STEEL, 4)
     side = Pic(2, 23, STEEL, 4, round=False, seed=13)
-    wall = Pic(16, 7, IRON, 5, round=False, seed=14)
-    for x in range(16):
-        wall.tone(x, 0, 3, STEEL, 4).tone(x, 1, 0, STEEL, 4).tone(x, 2, -3).tone(x, 5, 1, STEEL, 4).tone(x, 6, -2, STEEL, 4)
-    for x in range(2, 16, 4):
-        wall.put(x, 0, STEEL[7]).put(x, 1, STEEL[1])
+    wall = Pic(16, 7, IRON, 3, round=False, seed=14).ribs(4, 2, 6)
+    wall.hoop(0, STEEL, bolts=6, start=2).rect(0, 6, 16, 7, BLACK)
     foot, floor = trim(16, 3, STEEL), lid(16, IRON, True, 0)
     seat = Pic(12, 12, STEEL, 4, round=False, seed=3).edge(STEEL, 2, -2).rect(2, 2, 10, 10, IRON[1])
     under, dark, end = Pic(16, 2, STEEL, 3, round=False), Pic(16, 7, IRON, 1, round=False), wall.copy(14, 0, 2, 7)
@@ -1058,7 +1073,7 @@ def canister_pump():
 
     ring, lip = Pic(12, 5, STEEL, 4, round=False, seed=15).edge(STEEL, 2, -1), Pic(12, 1, LEATHER, 2, round=False)
     for x in range(12):
-        ring.put(x, 4, LEATHER[3 if x < 11 else 1]).tone(x, 3, -2)
+        ring.put(x, 4, LEATHER[2]).put(x, 3, LEATHER[4 + Pic.bend(x, 12)])
     for x in range(2, 12, 4):
         ring.put(x, 1, STEEL[7]).put(x, 2, STEEL[1])
     shade, crown, within = Pic(12, 5, IRON, 1, round=False), lid(12, STEEL, False, 0), Pic(12, 12).rect(0, 0, 12, 12, BLACK)
@@ -1074,7 +1089,7 @@ def canister_pump():
     folds = Pic(10, 16, LEATHER, 3, round=False, seed=5)
     for y in range(16):
         for x in range(10):
-            folds.tone(x, y, (0 < x < 7) + (x in (2, 3)) - (x == 0) if y % 2 == 0 else -1 if 0 < x < 5 else -2)
+            folds.tone(x, y, (1, 1, -1, -3)[y % 4] + Pic.bend(x, 10))
     lower(sheet.model('lower'))
     upper(sheet.model('upper'), 0)
     hood(sheet.model('hood'), 0)
@@ -1181,7 +1196,7 @@ def regulator():
     item('vacuum_regulator', 'vacuum_regulator/lying', 'vacuum_regulator/wheel', 'vacuum_regulator/rest')
 
 
-FAN = [0xD8CDB0, 0xD8CDB0, 0xD8CDB0, 0xCFC09B, 0xC9A07A, 0xBE6A58, 0xA83A3E]
+FAN = [0xEAD4AD, 0xFFF1CF, 0xFFF1CF, 0xF3DEB9, 0xE9BB8F, 0xE56855, 0xC72D42]
 """The Vacuum Gauge's dial from 0 to 10. No blue, so that it stands out from the ice on a line."""
 PIVOT, RESTS = 5.75, 10
 """Where its needle turns, from the bottom and from the right of the dial, and how it points at 0, as VacuumGaugeParts has it."""
@@ -1339,7 +1354,7 @@ def intake():
         for y, tone in enumerate(tones):
             out.rect(0, y, 16, y + 1, STEEL[tone])
         return out
-    front, behind, lip = band((2, 5, 2, 6, 5, 4, 4, 2, 7, 5, 4, 4, 3, 2, 5, 2)), band((2, 2, 3, 2, 2, 3, 2, 1, 3, 2, 3, 2, 2, 3, 2, 2)), band((7, 6, 4, 3) * 4)
+    front, behind, lip = band((2, 5, 1, 7, 6, 5, 4, 0, 7, 6, 5, 4, 3, 1, 5, 2)), band((2, 2, 3, 2, 2, 3, 2, 1, 3, 2, 3, 2, 2, 3, 2, 2)), band((7, 6, 4, 3) * 4)
     for x in (3, 11):
         for y, light, dark in ((4, 7, 2), (5, 6, 2), (6, 6, 1), (9, 7, 3), (10, 7, 2), (11, 6, 2), (12, 6, 1)):
             front.put(x, y, STEEL[light]).put(x + 1, y, STEEL[dark])

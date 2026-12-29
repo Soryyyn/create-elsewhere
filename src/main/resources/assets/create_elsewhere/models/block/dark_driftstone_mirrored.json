@@ -1,7 +1,12 @@
 {
-  "parent": "minecraft:block/cube_column_mirrored",
+  "parent": "minecraft:block/cube_mirrored",
   "textures": {
-    "end": "create_elsewhere:block/dark_driftstone_top",
-    "side": "create_elsewhere:block/dark_driftstone"
+    "particle": "create_elsewhere:block/dark_driftstone",
+    "up": "create_elsewhere:block/dark_driftstone_top",
+    "down": "create_elsewhere:block/dark_driftstone_top",
+    "north": "create_elsewhere:block/dark_driftstone",
+    "east": "create_elsewhere:block/dark_driftstone_2",
+    "south": "create_elsewhere:block/dark_driftstone_3",
+    "west": "create_elsewhere:block/dark_driftstone_4"
   }
 }
