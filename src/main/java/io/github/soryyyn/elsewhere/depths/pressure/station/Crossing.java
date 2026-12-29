@@ -90,7 +90,8 @@ public final class Crossing {
         }
     }
 
-    public void go(MinecraftServer server) {
+    /** Takes it there, and says which players came along. */
+    public List<ServerPlayer> go(MinecraftServer server) {
         List<Rider> riders = new ArrayList<>();
         for (Carriage carriage : train.carriages)
             carriage.forEachPresentEntity(entity -> {
@@ -123,6 +124,7 @@ public final class Crossing {
         ServerLevel level = server.getLevel(places.getFirst().node1.getLocation().dimension);
         for (Rider rider : riders)
             rider.follow(level);
+        return riders.stream().map(Rider::player).toList();
     }
 
     /** A player in a wagon. Create seats them again by itself once the wagon is there and they are in its dimension. */

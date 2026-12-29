@@ -379,5 +379,17 @@
   "create_elsewhere.gui.vacuum_regulator.vacuum": "Strength",
   "create_elsewhere.goggles.canister_pump.other": "Canister holds another strength",
   "block.create_elsewhere.vacuum_gauge": "Vacuum Gauge",
-  "block.create_elsewhere.vacuum_gauge.tooltip.summary": "Shows how strong a line's _vacuum_ is."
+  "block.create_elsewhere.vacuum_gauge.tooltip.summary": "Shows how strong a line's _vacuum_ is.",
+  "block.create_elsewhere.unstable_station": "Unstable Station",
+  "block.create_elsewhere.unstable_station.tooltip.summary": "Uses _vacuum_ to send _trains_ to another _Unstable Station_.",
+  "create_elsewhere.goggles.unstable_station.matter": "Stabilized Matter: %s",
+  "create_elsewhere.goggles.unstable_station.vacuum": "Needs more vacuum for this train",
+  "create_elsewhere.goggles.unstable_station.no_matter": "Needs %s Stabilized Matter for this train",
+  "create_elsewhere.goggles.unstable_station.name": "No Unstable Station has that name",
+  "create_elsewhere.goggles.unstable_station.room": "No room for this train at the other station",
+  "create_elsewhere.schedule.instruction.teleport": "Teleport to Unstable Station",
+  "create_elsewhere.schedule.instruction.teleport.summary": "Teleport to:",
+  "create_elsewhere.schedule.instruction.teleport.edit_box": "Unstable Station Name",
+  "create_elsewhere.schedule.instruction.teleport.edit_box_1": "It can be in any dimension",
+  "create_elsewhere.schedule.instruction.teleport.edit_box_2": "Train leaves from the nearest Unstable Station"
 }

@@ -1,8 +1,10 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.content.processing.AssemblyOperatorBlockItem;
+import com.zurrtum.create.content.trains.track.TrackTargetingBlockItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.dome.Domes;
 import io.github.soryyyn.elsewhere.depths.dome.VoidDomeBlock;
@@ -18,6 +20,9 @@ import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationArmPoint;
+import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -37,8 +42,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Destabilizer, the Intake
- * and the Voidport, and the one that keeps the void out, the Void Dome.
+ * The machines that make negative pressure and spend it, the Condenser, the Crystallization Chamber, the Destabilizer, the Intake,
+ * the Voidport and the Unstable Station, and the one that keeps the void out, the Void Dome.
  */
 public final class PressureMachines {
     /** In the order of the creative tab. */
@@ -53,6 +58,8 @@ public final class PressureMachines {
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
     public static final VoidportBlock VOIDPORT = block("voidport", VoidportBlock::new, iron().noOcclusion().isViewBlocking((state, level, pos, box) -> false)
         .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false));
+    public static final UnstableStationBlock UNSTABLE_STATION = block("unstable_station", UnstableStationBlock::new, iron().noOcclusion(),
+        TrackTargetingBlockItem::station);
     public static final VoidDomeBlock VOID_DOME = block("void_dome", VoidDomeBlock::new,
         iron().strength(3.5F, 1200).noOcclusion().lightLevel(state -> 9));
 
@@ -64,6 +71,8 @@ public final class PressureMachines {
         entity("destabilizer", DestabilizerBlockEntity::new, DESTABILIZER);
     public static final BlockEntityType<IntakeBlockEntity> INTAKE_ENTITY = entity("intake", IntakeBlockEntity::new, INTAKE);
     public static final BlockEntityType<VoidportBlockEntity> VOIDPORT_ENTITY = entity("voidport", VoidportBlockEntity::new, VOIDPORT);
+    public static final BlockEntityType<UnstableStationBlockEntity> UNSTABLE_STATION_ENTITY =
+        entity("unstable_station", UnstableStationBlockEntity::new, UNSTABLE_STATION);
     public static final BlockEntityType<VoidDomeBlockEntity> VOID_DOME_ENTITY = entity("void_dome", VoidDomeBlockEntity::new, VOID_DOME);
 
     private PressureMachines() {
@@ -73,6 +82,7 @@ public final class PressureMachines {
         BlockStressValues.IMPACTS.register(VOID_DOME, () -> 8);
         MovementBehaviour.REGISTRY.register(VOID_DOME, new Domes.Movement());
         TornBlocks.register();
+        Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("unstable_station"), new UnstableStationArmPoint());
         // worlds from 0.25.0 and before have the Destabilizer under this name
         for (Registry<?> registry : List.of(BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE))
             registry.addAlias(CreateElsewhere.asResource("decompressor"), CreateElsewhere.asResource("destabilizer"));

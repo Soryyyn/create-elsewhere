@@ -10,6 +10,7 @@ import io.github.soryyyn.elsewhere.client.depths.weather.CometRenderer;
 import io.github.soryyyn.elsewhere.client.depths.weather.WeatherView;
 import io.github.soryyyn.elsewhere.client.unstablematter.UnstableMatterRenderTypes;
 import io.github.soryyyn.elsewhere.client.depths.pressure.PressureClient;
+import io.github.soryyyn.elsewhere.client.depths.pressure.station.UnstableStationClient;
 import io.github.soryyyn.elsewhere.client.depths.pressure.voidport.VoidportClient;
 import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeClient;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.MachinesClient;
@@ -79,6 +80,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
         MachinesClient.register();
         IntakeClient.register();
         VoidportClient.register();
+        UnstableStationClient.register();
         VoidMist.init();
         WeatherView.register();
         EntityRenderers.register(ElsewhereEntityTypes.COMET, CometRenderer::new);

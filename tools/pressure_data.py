@@ -1,5 +1,6 @@
 """Writes the names, tooltips, loot tables, recipes and pickaxe tag of the pressure machines. Their looks come from
-pressure_models.py, the Voidport's from voidport.py; the Void Lung's and the Atmospheric Engine's recipes from void_data.py.
+pressure_models.py, the Voidport's from voidport.py, the Unstable
+Station's from unstable_station.py; the Void Lung's and the Atmospheric Engine's recipes from void_data.py.
 Run: python3 -I tools/pressure_data.py"""
 import json
 import os
@@ -11,11 +12,11 @@ NAMES = {
     'vacuum_regulator': 'Vacuum Regulator', 'vacuum_gauge': 'Vacuum Gauge',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
     'crystallization_chamber': 'Crystallization Chamber', 'destabilizer': 'Destabilizer', 'foot_valve': 'Foot Valve',
-    'intake': 'Intake', 'voidport': 'Voidport'}
+    'intake': 'Intake', 'voidport': 'Voidport', 'unstable_station': 'Unstable Station'}
 STORED = [ID + ':stored_vacuum']
 KEEPS = {
     'void_lung': STORED + [ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'destabilizer': STORED, 'voidport': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'destabilizer': STORED, 'voidport': STORED, 'unstable_station': STORED}
 LOWER_HALF_DROPS = ('canister_pump',)
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
@@ -36,6 +37,7 @@ TEXTS = {
     'foot_valve': 'Draws endless _vacuum_ from the void, at the _lower end_ of a Vacuum Line.',
     'intake': 'Uses _vacuum_ to suck in what is loose _in front_ of it.',
     'voidport': 'Uses _vacuum_ to send _packages_ to another _Voidport_.',
+    'unstable_station': 'Uses _vacuum_ to send _trains_ to another _Unstable Station_.',
 }
 LANG = {
     'goggles.vacuum.strength': 'Vacuum: %s',
@@ -71,6 +73,16 @@ LANG = {
     'goggles.voidport.no_belt': 'Needs a level belt below it',
     'goggles.voidport.waits': 'Waits for %s',
     'goggles.voidport.no_matter': 'Needs Stabilized Matter to get packages',
+    'goggles.unstable_station.matter': 'Stabilized Matter: %s',
+    'goggles.unstable_station.vacuum': 'Needs more vacuum for this train',
+    'goggles.unstable_station.no_matter': 'Needs %s Stabilized Matter for this train',
+    'goggles.unstable_station.name': 'No Unstable Station has that name',
+    'goggles.unstable_station.room': 'No room for this train at the other station',
+    'schedule.instruction.teleport': 'Teleport to Unstable Station',
+    'schedule.instruction.teleport.summary': 'Teleport to:',
+    'schedule.instruction.teleport.edit_box': 'Unstable Station Name',
+    'schedule.instruction.teleport.edit_box_1': 'It can be in any dimension',
+    'schedule.instruction.teleport.edit_box_2': 'Train leaves from the nearest Unstable Station',
     'goggles.canister_pump.no_pump': 'Needs a Vacuum Pump on its line',
     'goggles.canister_pump.other': 'Canister holds another strength',
     'goggles.canister_rack.no_canister': 'Needs a Vacuum Canister',
@@ -146,6 +158,8 @@ def recipes():
     shaped('intake', ['SOS', 'SCS', ' V '], {'S': sheet, 'O': valve, 'C': 'create:chute', 'V': line})
     shaped('voidport', [' V ', 'ETE', 'CMC'], {
         'V': line, 'E': seal, 'T': 'create:andesite_tunnel', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
+    shaped('unstable_station', [' V ', 'ETE', 'CMC'], {
+        'V': line, 'E': seal, 'T': 'create:track_station', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
     write(f'data/{ID}/recipe/destabilizing/unstable_matter.json', {
         'type': f'{ID}:destabilizing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
