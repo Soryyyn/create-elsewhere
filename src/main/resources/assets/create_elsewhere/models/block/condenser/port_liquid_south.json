@@ -1,0 +1,117 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/condenser"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        14
+      ],
+      "to": [
+        13,
+        13,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            8.5,
+            10.5
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            12.0,
+            8.0,
+            14.5,
+            10.5
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            3.5,
+            12.0,
+            4.0,
+            14.5
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0.0,
+            11.5,
+            2.5,
+            12.0
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            12.0,
+            6.5,
+            12.5
+          ],
+          "texture": "#all",
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        14
+      ],
+      "to": [
+        11,
+        3,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.25,
+            10.5,
+            8.5,
+            10.75
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            12.5,
+            10.5,
+            14.0,
+            10.75
+          ],
+          "texture": "#all",
+          "rotation": 0
+        },
+        "west": {
+          "uv": [
+            3.5,
+            14.5,
+            3.75,
+            14.75
+          ],
+          "texture": "#all",
+          "rotation": 0
+        }
+      }
+    }
+  ]
+}

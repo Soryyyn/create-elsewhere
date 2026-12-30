@@ -1,16 +1,12 @@
 {
   "multipart": [
     {
-      "when": {
-        "facing": "north"
-      },
       "apply": {
         "model": "create_elsewhere:block/condenser/body"
       }
     },
     {
       "when": {
-        "facing": "north",
         "cooking": "false"
       },
       "apply": {
@@ -19,7 +15,6 @@
     },
     {
       "when": {
-        "facing": "north",
         "cooking": "true",
         "liquid": "water"
       },
@@ -29,7 +24,6 @@
     },
     {
       "when": {
-        "facing": "north",
         "cooking": "true",
         "liquid": "slow_falling"
       },
@@ -39,168 +33,11 @@
     },
     {
       "when": {
-        "facing": "north",
         "cooking": "true",
         "liquid": "wind_charging"
       },
       "apply": {
         "model": "create_elsewhere:block/condenser/coil_wind_charging"
-      }
-    },
-    {
-      "when": {
-        "facing": "east"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/body",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "cooking": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "cooking": "true",
-        "liquid": "water"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_water",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "cooking": "true",
-        "liquid": "slow_falling"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_slow_falling",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "cooking": "true",
-        "liquid": "wind_charging"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_wind_charging",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/body",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "cooking": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "cooking": "true",
-        "liquid": "water"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_water",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "cooking": "true",
-        "liquid": "slow_falling"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_slow_falling",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "cooking": "true",
-        "liquid": "wind_charging"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_wind_charging",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/body",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "cooking": "false"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "cooking": "true",
-        "liquid": "water"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_water",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "cooking": "true",
-        "liquid": "slow_falling"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_slow_falling",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "cooking": "true",
-        "liquid": "wind_charging"
-      },
-      "apply": {
-        "model": "create_elsewhere:block/condenser/coil_wind_charging",
-        "y": 270
       }
     }
   ]

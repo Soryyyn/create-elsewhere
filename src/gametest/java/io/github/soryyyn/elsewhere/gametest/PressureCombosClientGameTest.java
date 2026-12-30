@@ -13,7 +13,6 @@ import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
@@ -55,7 +54,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -162,19 +160,19 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             watched.add(pos);
             supplies.add(l -> bottles += kind.supply(l, pos, strength) ? 1 : 0);
             starts.add(l -> {
-                if (kind == Kind.LUNG || kind == Kind.CONDENSER)
-                    aim(l, pos, kind == Kind.LUNG ? VoidLungBlock.FACING : CondenserBlock.FACING);
+                if (kind == Kind.LUNG)
+                    aim(l, pos);
                 force(l, pos, strength, tenths);
             });
             return this;
         }
 
-        /** Turns the output of a lung or condenser to the line or pump beside it, or else to the engine. */
-        private static void aim(ServerLevel level, BlockPos holder, EnumProperty<Direction> facing) {
+        /** Turns a lung's output to the line or pump beside it, or else to the engine. */
+        private static void aim(ServerLevel level, BlockPos lung) {
             for (List<Block> joined : List.<List<Block>>of(List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP), List.of(PressureBlocks.ATMOSPHERIC_ENGINE)))
                 for (Direction side : Direction.values())
-                    if (joined.contains(level.getBlockState(holder.relative(side)).getBlock())) {
-                        level.setBlockAndUpdate(holder, level.getBlockState(holder).setValue(facing, side));
+                    if (joined.contains(level.getBlockState(lung.relative(side)).getBlock())) {
+                        level.setBlockAndUpdate(lung, level.getBlockState(lung).setValue(VoidLungBlock.FACING, side));
                         return;
                     }
         }
@@ -541,7 +539,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, and a condenser they join only one. */
+    /** Set down by hand on each side of a machine, looking every way. Only on sides that they join: a lung stands with its output up. */
     private void placed(ServerLevel level, ServerPlayer player) {
         // Arrange
         BlockPos at = BASE.offset(20, 40, 20);

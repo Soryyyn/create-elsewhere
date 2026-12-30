@@ -17,6 +17,7 @@ public final class MachinesClient {
 
     public static void register() {
         BlockEntityBehaviour.addClient(PressureMachines.CONDENSER_ENTITY, CondenserGoggles::new);
+        CondenserModel.init();
         BlockEntityBehaviour.addClient(PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY, ChamberGoggles::new);
         BlockEntityRendererRegistry.register(PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY, CrystallizationChamberRenderer::new);
         BlockEntityBehaviour.addClient(PressureMachines.DESTABILIZER_ENTITY, DestabilizerGoggles::new);

@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
-import com.zurrtum.create.AllItems;
+import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
 import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -33,6 +33,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,6 +45,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -181,7 +185,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             ServerLevel level = s.overworld();
             for (BlockPos at : List.of(WATER, WIND, SLOW, PIPED)) {
                 burner(level, at.below(), HeatLevel.SEETHING);
-                level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState().setValue(CondenserBlock.FACING, Direction.EAST));
+                level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState());
             }
             BlockPos tank = PIPED.west(4), pump = PIPED.west(2), cog = pump.north();
             level.setBlockAndUpdate(tank, block("create:fluid_tank").defaultBlockState());
@@ -253,35 +257,30 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             "with next to nothing of it left the potion cooks: " + goggles(context, WATER));
     }
 
-    /** Pipes only join the copper port on its back and lines only the steel one in front, also after a wrench turned it. */
+    /** Pipes and lines join any of the four sides, and only where one does a port shows. */
     private void ports(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        ItemStack wrench = AllItems.WRENCH.getDefaultInstance();
         view(server, PIPED.getX() + 0.2, PIPED.getZ() + 3, 180, 38);
         context.waitTicks(40);
         context.takeScreenshot(TestScreenshotOptions.of("pressure_condenser_ports").withSize(1280, 720).disableCounterPrefix());
-        String before = server.computeOnServer(s -> joins(s, PIPED));
-        server.runOnServer(s -> condenser(s, PIPED).pot().setItem(CondenserBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE)));
+        int bare = context.computeOnClient(client -> parts(client, WIND)), both = context.computeOnClient(client -> parts(client, PIPED));
 
         // Act
         server.runOnServer(s -> {
-            click(s, PIPED, wrench);
-            condenser(s, PIPED).tank().setFluid(FluidStack.EMPTY);
+            s.overworld().removeBlock(PIPED.west(), false);
+            s.overworld().removeBlock(PIPED.east(), false);
+            s.overworld().setBlockAndUpdate(PIPED.south(), PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
+            s.overworld().setBlockAndUpdate(PIPED.north(), PressureBlocks.ATMOSPHERIC_ENGINE.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         });
-        context.waitTicks(40);
-        String turned = server.computeOnServer(s -> joins(s, PIPED));
-        boolean dry = server.computeOnServer(s -> condenser(s, PIPED).tank().isEmpty()), kept = server.computeOnServer(s -> condenser(s, PIPED).amount() > 5);
-        server.runOnServer(s -> {
-            for (int turn = 0; turn < 3; turn++)
-                click(s, PIPED, wrench);
-        });
-        context.waitTicks(40);
+        context.waitTicks(20);
+        context.takeScreenshot(TestScreenshotOptions.of("pressure_condenser_port_engine").withSize(1280, 720).disableCounterPrefix());
 
         // Assert
-        check(before.equals("liquid [west], vacuum [east]"), "facing east it takes liquid at its back and gives vacuum in front: " + before);
-        check(turned.equals("liquid [north], vacuum [south]"), "a wrench turns both ports, with an empty bottle in it too: " + turned);
-        check(dry && kept, "the pipe then brings nothing to its closed side, and it keeps its vacuum: " + dry + ", " + kept);
-        check(server.computeOnServer(s -> joins(s, PIPED).equals(before) && !condenser(s, PIPED).tank().isEmpty()), "turned back, the pipe fills it again");
+        String joins = server.computeOnServer(s -> joins(s, PIPED));
+        int engine = context.computeOnClient(client -> parts(client, PIPED));
+        check(joins.equals("liquid [north, south, west, east], vacuum [north, south, west, east]"), "pipes and lines join all four sides, not the lid or below: " + joins);
+        check(bare == 0 && both == 2, "with nothing beside it no port shows, with a pipe and a line two: " + bare + ", " + both);
+        check(engine == 1, "with both gone, one for the engine that has it at its back, none for the one that looks away: " + engine);
     }
 
     /** At which sides pipes and lines find something to join. */
@@ -291,6 +290,16 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             && FluidStorage.SIDED.find(level, at, side) != null).toList();
         List<Direction> lines = Stream.of(Direction.values()).filter(side -> VacuumLineBlock.canConnectTo(level, at, level.getBlockState(at), side.getOpposite())).toList();
         return "liquid " + pipes + ", vacuum " + lines;
+    }
+
+    /** How many more parts the block there shows in the world than its blockstate alone. */
+    private static int parts(Minecraft client, BlockPos at) {
+        BlockState state = client.level.getBlockState(at);
+        BlockStateModel model = client.getModelManager().getBlockStateModelSet().get(state);
+        List<BlockStateModelPart> alone = new ArrayList<>(), shown = new ArrayList<>();
+        model.collectParts(RandomSource.create(0), alone);
+        WrapperBlockStateModel.addPartsWithInfo(model, client.level, at, state, RandomSource.create(0), shown);
+        return shown.size() - alone.size();
     }
 
     /** As a player in survival uses an item on it; what is in the hand then. */

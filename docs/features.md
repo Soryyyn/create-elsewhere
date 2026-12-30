@@ -426,16 +426,17 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   smouldering burner it does nothing. It works anywhere. The liquid sets the strength (`Liquid`): water 1, Slow Falling (or the long one) 4,
   Wind Charging 6. A bottle takes 60 seconds, 30 seething, and makes as much as a full lung holds, whatever is in it. Its size is 2, so two
   bottles fill it. It stops cooking when full, and cooks on once some is drawn, so a bottle makes as much however slowly it is drawn.
-  - Its tank holds a bucket, which is three bottles, of one liquid. Pipes fill it at the copper port on its back, a bucket or a bottle by
-    hand anywhere. Nothing takes the liquid out again. Another liquid goes in only once the first is used up.
+  - Its tank holds a bucket, which is three bottles, of one liquid. Pipes fill it from any of its four sides, a bucket or a bottle by hand
+    anywhere. Nothing takes the liquid out again. Another liquid goes in only once the first is used up.
   - A hopper or funnel puts bottles in, one at a time. The empty ones (up to 16) come out to an empty hand or to a hopper or funnel.
   - Vacuum of two strengths never mixes, so a new liquid waits until what the last one made is drawn. Less than a 40th of what it holds is
     thrown away then, because an engine does not start on so little.
-  - Vacuum can only be taken out of it, by an engine, a pump or a line at the steel port in front (`FACING`). Set down, that port
-    looks at the player, and a wrench on its top turns it. No other side joins anything. Mined, it keeps its vacuum (`stored_vacuum`), drops its bottles and loses the liquid.
+  - Vacuum can only be taken out of it, by an engine, a pump or a line on any of its four sides. Nothing joins its lid. Mined, it keeps its vacuum (`stored_vacuum`), drops its bottles and loses the liquid.
 
-  An iron pot with a copper coil on it, which goes on over the top to a shut lid, and a port in front and at the back. While it cooks (`COOKING`) the coil and the lid glow, brighter the stronger the vacuum its liquid
-  (`LIQUID`) makes: orange over water, gold over Slow Falling, pale yellow over Wind Charging. A slow swell of heat climbs the coil, and steam
+  An iron pot with a copper coil on it, which goes on over the top to a shut lid. Where something joins a side, a port
+  shows there (`CondenserModel`): copper for a pipe, steel for a line, pump, regulator or engine.
+
+  While it cooks (`COOKING`) the coil and the lid glow, brighter the stronger the vacuum its liquid (`LIQUID`) makes: orange over water, gold over Slow Falling, pale yellow over Wind Charging. A slow swell of heat climbs the coil, and steam
   (`SteamParticle`) leaves the lid in the colour of the liquid: white, peach or light blue. The puffs are all small, more and faster the
   stronger the vacuum. Nothing on it moves but the texture. It has no gauge.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under

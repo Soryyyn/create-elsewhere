@@ -85,9 +85,9 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         return tank;
     }
 
-    /** The tank as a pipe at that side finds it: only at the copper port. No side is a hand, which pours in from anywhere. */
+    /** The tank as a pipe at that side finds it: none on the lid or below. No side is a hand, which pours in from anywhere. */
     public @Nullable Tank tank(@Nullable Direction side) {
-        return side == null || side == getBlockState().getValue(CondenserBlock.FACING).getOpposite() ? tank : null;
+        return side == null || opensAt(side) ? tank : null;
     }
 
     /** What is in it to cook, or null if nothing is. */
@@ -217,7 +217,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
 
     @Override
     public boolean opensAt(Direction side) {
-        return side == getBlockState().getValue(CondenserBlock.FACING);
+        return side.getAxis().isHorizontal();
     }
 
     @Override
