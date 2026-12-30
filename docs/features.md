@@ -11,8 +11,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   each: filling a Void Lung on a rope pulley, storing in a Vacuum Tank (and two joined into one), the engine and its strength, the
   condenser, growing crystals in a Crystallization Chamber (`PressureScenes`), and pulling pearls apart in a Destabilizer
   (`DestabilizerScenes`). The engine's shows on the lung and the tank too. The Void Dome's is a raft on a rope that hangs in the void,
-  its bubble growing, shrinking and going down with it (`DomeScenes`). The Foot Valve's is a line over an island's edge that feeds an
-  engine and gets a cable (`FootValveScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
+  its bubble growing, shrinking and going down with it (`DomeScenes`). The Void Tap's is a line over an island's edge that feeds an
+  engine, until a block under it shuts it (`VoidTapScenes`), the Vacuum Regulator's sits between a tank and an Intake whose flaps follow it
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   The Voidport's sends a package from one plate to another of End stone (`VoidportScenes`). Vacuum Canister, Canister Pump and Canister
   Rack share one: a canister is filled, emptied by hand and in a rack, and an arm brings it back (`CanisterScenes`).
@@ -282,11 +282,14 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   whole line (`VacuumLineBlockEntity`). From the second level icicles
   hang from a line that lies flat, at the third longer ones, and from a pump that lies too. Nothing else in a line frosts over. Goggles show its run's
   vacuum, in the void how far down it goes, which tells where a piece is gone, and at what height one needs a cable.
-- **The rig**: a vacuum line that hangs in the void, with a Foot Valve at its end, so nobody has to carry lungs up and down.
-  - **Foot Valve** (`FootValveBlockEntity`). A holder of size 1 with vacuum of the strength of its depth. What is taken out
-    of it the void makes up for, as fast as it fills a lung there: 20 a minute at the bottom, which is what ten Atmospheric
-    Engines use, and 2 at y -128. It never strains or runs empty, nothing can be pumped into it, and out of the void it
-    holds nothing. Mined or moved to another depth, it starts from nothing.
+- **Void Tap** (`VoidTapBlockEntity`). Vacuum of strength 10 without a trip down: it hangs at the lower end of a vacuum line over the edge of an End
+  island. It draws only in the End with no block under it, all the way down; else it holds nothing, and goggles say which of the two is wrong.
+  How deep it hangs changes nothing. It is a holder of size 1, and what is taken out of it the void makes up for with 20 a minute, which is what
+  ten Atmospheric Engines use. It never strains or runs empty, and nothing can be pumped into it. A line, a pump or an engine joins it only on top.
+  It looks down twice a second.
+  - It is an open steel frame as big as the block. Its floor is a flap that drops open on its hinge while it draws, the further the more it draws, and shuts when it is
+    full or something is under it (`VoidTapParts`). Dark specks, small and big, are drawn up into it out of the void, more of them the more it draws (`DrawnInParticle`).
+- **The rig**: a vacuum line that hangs deep in the void, with a Void Tap at its end. Since the Tap draws the same at every height, nothing needs one any more.
   - **Cables along the line** (`LineCable`). Used on a line, by hand or by a Deployer, a cable is tied to that piece and winds round 16 pieces
     (`ElsewhereConfig.CABLE_SPANS`), along the line and down it, never up. Used on a piece that has one, the next cable is tied where the cables
     end, so a whole string can be wound from its top. A line with cables all along takes no more. Each goes as deep as it lets a Rope Pulley down:
@@ -301,9 +304,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **Reach.** A line carries pressure through 64 pieces. Those with a cable round them don't count, at home too, so a string to the bottom works.
     A line that hangs straight down is in one chunk, and nothing about it loads chunks.
   - **Building it.** On a Rope Pulley's gondola one Deployer lays the line as it goes down, and another one above it uses cables on the line. It only uses one up where the line has none yet. A
-    Foot Valve that rides below the line ends up under its last piece. All of it withstands the void's pressure.
-  - The cable on the hose has the colours of its item and glows. The Foot Valve is a steel cage as big as the block, open all round and below, with a cube of Stabilized Matter in it, which
-    turns while it pulls, faster the more it pulls (`FootValveParts`), and specks, small and big, are drawn into it from all sides, more of them the more it pulls (`DrawnInParticle`).
+    Void Tap that rides below the line ends up under its last piece. The gondola has to hold it from the side, as it draws nothing with a block under it. All of it withstands the void's pressure.
+  - The cable on the hose has the colours of its item and glows.
 - **Vacuum Pump.** Turned like a cogwheel, as Create's pump is, it moves pressure each tick from the holders its
   back reaches to the ones its front reaches, through up to 64 pipes, any number with a cable: 10 a minute at 64 RPM, what a lung holds, in
   proportion to the speed. **It never changes the strength.** Vacuum of each strength goes only to holders that take it (`Transfer`): to what is
@@ -406,20 +408,19 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   End a cable changes nothing. A pulley needs only one, however deep it goes. On a vacuum line each holds 16 pieces (see the rig). 4 shards round a Lead make 4.
 - **Display Links** (`ElsewhereDisplaySources`). On anything with vacuum, a Display Link reads its strength or how much is left
   (`VacuumDisplaySource`): of a line or a Vacuum Gauge what the line joins, of a pump what it pumps from, of a Vacuum Regulator only the strength at its front.
-  On a Vacuum Line it can also read how deep the line goes with the Foot Valves at its end, and on a Rope Pulley where what
+  On a Vacuum Line it can also read how deep the line goes with the Void Taps at its end, and on a Rope Pulley where what
   hangs on it is, both as a y level (`DepthDisplaySource`). Both work on everything Create can write to and take a label.
 - **Hull Casing** is the casing of the pressure machines, as Andesite Casing is Create's. An Iron Sheet used on deepslate (cobbled too),
   End Stone or Driftstone turns the block into one (Create's `item_application`), by hand or by a Deployer over a Depot or a belt. Create
   Fly's Deployers put no casing on a block standing in the world, Create's own neither. It withstands the void's pressure. With deepslate
   a player can make the first vacuum before they have been to the End: the Condenser and all that moves and keeps vacuum take nothing from there.
 - **Recipes.** One Hull Casing each is in the Condenser, Crystallization Chamber (which makes 2), Void Lung, Vacuum Pump,
-  Vacuum Tank, Vacuum Gauge, Canister Pump, Atmospheric Engine, Destabilizer, Foot Valve and Void Dome. All but the Crystallization Chamber also need
+  Vacuum Tank, Vacuum Gauge, Canister Pump, Atmospheric Engine, Destabilizer, Void Tap and Void Dome. All but the Crystallization Chamber also need
   machine parts (below). Void Lung: a Fluid Tank between 2 Littorite Shards, a Leather Pressure Indicator over it, on a Hull Casing. Atmospheric
   Engine: a Littorite Shard over Andesite Alloy between 2 Airtight Seals, on a Hull Casing. Canister Pump: a Leather Pressure Indicator between 2
   Iron Sheets under a Vacuum Line, on a Hull Casing. A One-Way Valve, a Leather Pressure Indicator and 3 Iron Sheets make 2 Vacuum
-  Canisters. 6 Iron Sheets and 2 One-Way Valves make 2 Canister Racks. The Foot Valve is
-  the dearest and needs 21 Mechanical Crafters, 5 by 5 without the corners: a Void Lung in the middle, 6 Stabilized Matter and 4 Matter Cells
-  round it, 8 Driftsilver Sheets, a One-Way Valve and a Hull Casing.
+  Canisters. 6 Iron Sheets and 2 One-Way Valves make 2 Canister Racks. A Void Tap: a Hull Casing
+  between 2 One-Way Valves, a Vacuum Line over it and 3 iron bars under it.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
@@ -539,10 +540,10 @@ them, and each goes into more than one of ours.
 | Part                       | Made by                                                                                                                                     | Goes into                                                                                                                            |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | Airtight Seal              | Sequenced assembly on dried kelp: a Deployer adds dried kelp, a Spout 125 mB of Honey. Makes 2                                              | Vacuum Line, Condenser (2), Atmospheric Engine (2), Destabilizer (2), Voidport (2), Unstable Station (2), and the valve, the indicator and the Matter Cell |
-| One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Foot Valve                                                                  |
+| One-Way Valve              | Sequenced assembly on a Copper Sheet: Deployers add an Airtight Seal and an iron nugget                                                     | Vacuum Pump, Vacuum Canister, Canister Rack (2), Intake, Void Tap (2)                                                              |
 | Leather Pressure Indicator | Sequenced assembly on an Iron Sheet: Deployers add leather, an Airtight Seal and an iron nugget, then a Press                               | Void Lung, Vacuum Tank, Vacuum Regulator, Vacuum Gauge, Vacuum Canister, Canister Pump                                               |
-| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Foot Valve (8), Matter Cell                                                                                           |
-| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Unstable Station, Cloning Chamber (2), Foot Valve (4)                                                                                        |
+| Driftsilver Sheet          | A Press on a Driftsilver Ingot                                                                                                              | Void Dome (4), Matter Cell                                                                                                         |
+| Matter Cell                | Sequenced assembly on a Driftsilver Sheet: Deployers add a glass pane and an Airtight Seal, a Spout 250 mB of Unstable Matter, then a Press | Voidport, Unstable Station, Cloning Chamber (2)                                                                                                      |
 
 - Seals, valves, indicators and Matter Cells are half finished between two machines (Incomplete Airtight Seal, Incomplete One-Way Valve,
   Incomplete Leather Pressure Indicator, Incomplete Matter Cell), with Create's progress bar. Those four don't stack and are not in the creative tab, like Create's own.
@@ -550,7 +551,7 @@ them, and each goes into more than one of ours.
   is the iron nugget, and the Matter Cell's window the glass pane. Any clear pane will do, also Create's framed ones (`c:glass_panes/colorless`).
 - The Driftsilver Sheet is in the common tags `c:plates` and `c:plates/driftsilver`.
 - No part takes a crystal, as it is open whether the crystals stay. So the Crystallization Chamber needs no part yet, and machines that took a shard
-  still do, except the Foot Valve.
+  still do, except the Void Tap, which can be made without anything from the End.
 - The amounts are first guesses. Names, recipes, tags and the placeholder textures come from `tools/machine_parts.py`, the
   machines' own recipes from the tools of the machines. The Cloning Chamber's is only in its JSON file.
 

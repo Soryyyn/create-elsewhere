@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "OHO",
+    "BBB"
+  ],
+  "key": {
+    "V": "create_elsewhere:vacuum_line",
+    "O": "create_elsewhere:one_way_valve",
+    "H": "create_elsewhere:hull_casing",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "create_elsewhere:void_tap",
+    "count": 1
+  }
+}

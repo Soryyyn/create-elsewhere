@@ -9,8 +9,8 @@ import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VoidTapBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.VoidTapBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
@@ -69,7 +69,7 @@ public final class PressureBlocks {
         metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
         metal().strength(1.5F, 6).noOcclusion().forceSolidOn());
-    public static final FootValveBlock FOOT_VALVE = block("foot_valve", FootValveBlock::new, metal().noOcclusion().lightLevel(state -> 6));
+    public static final VoidTapBlock VOID_TAP = block("void_tap", VoidTapBlock::new, metal().noOcclusion());
     public static final VacuumPumpBlock VACUUM_PUMP = block("vacuum_pump", VacuumPumpBlock::new, metal().noOcclusion());
     public static final VacuumTankBlock VACUUM_TANK = block("vacuum_tank", VacuumTankBlock::new,
         metal().noOcclusion(), item -> item, (block, item) -> new VacuumHolderItem(block, item, VacuumTankBlockEntity.SIZE * PressureHolder.PER_SIZE));
@@ -93,8 +93,8 @@ public final class PressureBlocks {
         entity("vacuum_pump", VacuumPumpBlockEntity::new, VACUUM_PUMP);
     public static final BlockEntityType<VacuumLineBlockEntity> VACUUM_LINE_ENTITY =
         entity("vacuum_line", VacuumLineBlockEntity::new, VACUUM_LINE);
-    public static final BlockEntityType<FootValveBlockEntity> FOOT_VALVE_ENTITY =
-        entity("foot_valve", FootValveBlockEntity::new, FOOT_VALVE);
+    public static final BlockEntityType<VoidTapBlockEntity> VOID_TAP_ENTITY =
+        entity("void_tap", VoidTapBlockEntity::new, VOID_TAP);
     public static final BlockEntityType<VacuumTankBlockEntity> VACUUM_TANK_ENTITY =
         entity("vacuum_tank", VacuumTankBlockEntity::new, VACUUM_TANK);
     public static final BlockEntityType<CreativeVacuumTankBlockEntity> CREATIVE_VACUUM_TANK_ENTITY =

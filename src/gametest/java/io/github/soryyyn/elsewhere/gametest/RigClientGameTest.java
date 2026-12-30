@@ -12,15 +12,16 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import io.github.soryyyn.elsewhere.ElsewhereConfig;
+import io.github.soryyyn.elsewhere.client.depths.pressure.VoidTapGoggles;
 import io.github.soryyyn.elsewhere.depths.CableItem;
 import io.github.soryyyn.elsewhere.depths.pressure.AbyssalGlue;
-import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineCable;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.VoidTapBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -59,11 +61,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** A vacuum line that hangs in the void: a Foot Valve at its end, a cable that holds it, and a gondola that builds all of it. */
+/** A vacuum line that hangs in the void: a Void Tap at its end, a cable that holds it, and a gondola that builds all of it. */
 public class RigClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final BlockPos HAND = new BlockPos(500, 60, 0), FAR = new BlockPos(500, 60, 20), VALVE = new BlockPos(506, -500, 0);
-    private static final BlockPos SHALLOW = new BlockPos(510, -100, 0), HOME = new BlockPos(506, 60, 6);
+    private static final BlockPos HAND = new BlockPos(500, 60, 0), FAR = new BlockPos(500, 60, 20), DEEPEST = new BlockPos(506, -500, 0);
+    private static final BlockPos SHALLOW = new BlockPos(510, -100, 0), BESIDE = new BlockPos(506, 40, 6), OVER = new BlockPos(512, 40, 6);
     private static final BlockPos BARE = new BlockPos(500, -40, 6), HELD = new BlockPos(504, -40, 6), SHORT = new BlockPos(508, -40, 6);
     private static final BlockPos PULLEY = new BlockPos(520, 14, 0), COLUMN = PULLEY.east(2);
     private static final BlockPos DEEP = new BlockPos(516, 10, 16);
@@ -83,7 +85,7 @@ public class RigClientGameTest implements FabricClientGameTest {
             look(context, server, new Vec3(512, 20, 16));
             cables(context, server);
             reaches(server);
-            pulls(context, server);
+            draws(context, server);
             cavesIn(context, server);
             builds(context, server);
             bottom(context, server);
@@ -183,35 +185,56 @@ public class RigClientGameTest implements FabricClientGameTest {
             + wound.pipes().size() + " pieces");
     }
 
-    private void pulls(ClientGameTestContext context, TestServerContext server) {
+    private void draws(ClientGameTestContext context, TestServerContext server) {
         // Arrange
+        List<BlockPos> hanging = List.of(BESIDE, SHALLOW, DEEPEST);
+        BlockPos stone = OVER.atY(-400);
         server.runOnServer(s -> {
-            for (BlockPos valve : List.of(VALVE, SHALLOW, HOME))
-                end(s).setBlockAndUpdate(valve, PressureBlocks.FOOT_VALVE.defaultBlockState());
+            for (BlockPos tap : List.of(BESIDE, SHALLOW, DEEPEST, OVER)) {
+                empty(end(s), tap);
+                end(s).setBlockAndUpdate(tap, PressureBlocks.VOID_TAP.defaultBlockState());
+            }
+            end(s).setBlockAndUpdate(stone, Blocks.END_STONE.defaultBlockState());
+            s.overworld().setBlockAndUpdate(OVER, PressureBlocks.VOID_TAP.defaultBlockState());
         });
         context.waitTicks(20);
 
         // Act
-        server.runOnServer(s -> {
-            for (BlockPos valve : List.of(VALVE, SHALLOW))
-                valve(end(s), valve).held().clear();
-        });
+        server.runOnServer(s -> hanging.forEach(tap -> tap(end(s), tap).held().clear()));
         context.waitTicks(120);
-        float deep = server.computeOnServer(s -> valve(end(s), VALVE).amount()), shallow = server.computeOnServer(s -> valve(end(s), SHALLOW).amount());
-        float early = turned(context);
-        context.waitTicks(700);
-        float late = turned(context);
+        List<Float> drawn = server.computeOnServer(s -> hanging.stream().map(tap -> tap(end(s), tap).amount() * 10).toList());
+        List<Integer> strengths = server.computeOnServer(s -> hanging.stream().map(tap -> tap(end(s), tap).strength()).toList());
+        float drawing = open(context, BESIDE), blocked = open(context, OVER);
+        List<String> tells = goggles(context, BESIDE), blockedTells = goggles(context, OVER);
+
+        // Assert
+        check(strengths.equals(List.of(10, 10, 10)), "right beside the islands as at the bottom its vacuum has strength 10: " + strengths);
+        check(drawn.stream().allMatch(minute -> Math.abs(minute - 20) < 1.5F), "it draws 20 a minute, as much as ten engines use, at any height: " + drawn);
+        check(drawing > 0.95F && blocked == 0, "its flap hangs open while it draws, and is shut over a block: " + drawing + ", " + blocked);
+        check(server.computeOnServer(s -> tap(end(s), OVER).amount()) == 0, "with a block under it, 440 below, it holds nothing");
+        check(server.computeOnServer(s -> tap(s.overworld(), OVER).amount()) == 0, "nor outside the End");
+        check(tells.size() == 2 && tells.getFirst().equals("Vacuum: 10") && tells.getLast().matches("(1[6-9]|2[0-2])% left"), "goggles say how strong it is and how much it has: " + tells);
+        check(blockedTells.equals(List.of("Needs nothing but void below it")), "and why it draws nothing: " + blockedTells);
+        check(server.computeOnServer(s -> !tap(end(s), BESIDE).takes()), "nothing can be pumped into it");
+        check(server.computeOnServer(s -> Stream.of(Direction.values()).filter(tap(end(s), BESIDE)::opensAt).toList()).equals(List.of(Direction.UP)),
+            "a line joins it only on top");
+
+        // Act
+        server.runOnServer(s -> {
+            end(s).removeBlock(stone, false);
+            end(s).setBlockAndUpdate(BESIDE.below(60), Blocks.END_STONE.defaultBlockState());
+        });
         context.waitTicks(20);
 
         // Assert
-        float pull = 1 + 9 * 500 / 512F, high = 1 + 9 * 100 / 512F;
-        check(Math.abs(deep * 10 - pull * pull / 5) < 1.5F, "at the bottom it gives about 20 a minute, two lungs: " + deep * 10);
-        check(Math.abs(shallow * 10 - high * high / 5) < 0.4F, "at y -100 only " + high * high / 5 + ": " + shallow * 10);
-        List<Integer> strengths = server.computeOnServer(s -> List.of(valve(end(s), VALVE).strength(), valve(end(s), SHALLOW).strength()));
-        check(strengths.equals(List.of(10, 2)), "its vacuum is as strong as the void there, " + pull + " and " + high + " in whole numbers: " + strengths);
-        check(early > 360 && Math.abs(turned(context) - late) < 0.5F, "the cube in it turns while it pulls, and stands still when it is full: " + early + ", " + late);
-        check(server.computeOnServer(s -> valve(end(s), HOME).amount()) == 0, "above the void it holds nothing");
-        check(server.computeOnServer(s -> !valve(end(s), VALVE).takes()), "nothing can be pumped into it");
+        check(server.computeOnServer(s -> tap(end(s), OVER).amount()) > 0, "once the block is gone it draws");
+        check(server.computeOnServer(s -> tap(end(s), BESIDE).amount()) == 0, "one that gets a block under it loses what it holds");
+
+        // Act
+        context.waitTicks(700);
+
+        // Assert
+        check(server.computeOnServer(s -> tap(end(s), OVER).full()) == 1 && open(context, OVER) < 0.01F, "full, it shuts: " + open(context, OVER));
     }
 
     private void cavesIn(ClientGameTestContext context, TestServerContext server) {
@@ -256,11 +279,14 @@ public class RigClientGameTest implements FabricClientGameTest {
         check(missing(server, BARE, 25).equals(List.of(12)), "what is left of a line stays: " + missing(server, BARE, 25));
     }
 
-    /** A Rope Pulley lets it down: a Deployer lays the line, another one ties cables to it, and the Foot Valve hangs under it. */
+    /** A Rope Pulley lets it down: a Deployer lays the line, another one ties cables to it, and the Void Tap hangs under it. */
     private void builds(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         look(context, server, Vec3.atCenterOf(PULLEY).add(1, -2, 12));
-        server.runOnServer(s -> gondola(end(s), PULLEY));
+        server.runOnServer(s -> {
+            empty(end(s), COLUMN);
+            gondola(end(s), PULLEY);
+        });
         context.waitTicks(20);
 
         // Act
@@ -277,19 +303,19 @@ public class RigClientGameTest implements FabricClientGameTest {
         context.waitTicks(40);
 
         // Assert
-        BlockPos valve = server.computeOnServer(s -> {
+        BlockPos tap = server.computeOnServer(s -> {
             for (int y = PULLEY.getY(); y > -160; y--)
-                if (end(s).getBlockState(COLUMN.atY(y)).is(PressureBlocks.FOOT_VALVE))
+                if (end(s).getBlockState(COLUMN.atY(y)).is(PressureBlocks.VOID_TAP))
                     return COLUMN.atY(y);
             return null;
         });
-        LOGGER.info("RIG down after {} ticks, valve at {}, offset {}", waited, valve, server.computeOnServer(s -> ((PulleyBlockEntity) end(s).getBlockEntity(PULLEY)).offset));
-        check(valve != null && valve.getY() < -120, "the gondola sets the Foot Valve down at the bottom of its rope: " + valve);
-        if (valve == null)
+        LOGGER.info("RIG down after {} ticks, tap at {}, offset {}", waited, tap, server.computeOnServer(s -> ((PulleyBlockEntity) end(s).getBlockEntity(PULLEY)).offset));
+        check(tap != null && tap.getY() < -120, "the gondola sets the Void Tap down at the bottom of its rope: " + tap);
+        if (tap == null)
             return;
         check(swung < 0.01, "it hangs straight all the way: " + swung);
         BlockPos top = COLUMN.above(2);
-        int length = top.getY() - valve.getY();
+        int length = top.getY() - tap.getY();
         check(missing(server, top, length).isEmpty(), "a Deployer on it lays the line on the way, " + length + " pieces, missing: " + missing(server, top, length));
         int held = top.getY() - LineCable.LITTORITE.floor + 1;
         int left = server.computeOnServer(RigClientGameTest::cablesLeft);
@@ -303,17 +329,18 @@ public class RigClientGameTest implements FabricClientGameTest {
         // Assert
         float brought = server.computeOnServer(s -> ((PressureHolder) end(s).getBlockEntity(top.above(2))).amount());
         check(missing(server, top, length).isEmpty(), "it holds: missing " + missing(server, top, length));
-        check(brought > 0.6F, "and a pump at home takes what the valve pulls: " + brought + " in " + (CAVES_IN + 200) + " ticks");
+        check(brought > 0.6F, "and a pump at home takes what the Tap draws: " + brought + " in " + (CAVES_IN + 200) + " ticks");
     }
 
     /** A string from home to the bottom, with Umbrite Cables along it. */
     private void bottom(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        BlockPos valve = DEEP.atY(-510);
-        int length = DEEP.getY() - valve.getY();
+        BlockPos tap = DEEP.atY(-510);
+        int length = DEEP.getY() - tap.getY();
         server.runOnServer(s -> {
             string(end(s), DEEP, length);
-            end(s).setBlockAndUpdate(valve, PressureBlocks.FOOT_VALVE.defaultBlockState());
+            empty(end(s), tap);
+            end(s).setBlockAndUpdate(tap, PressureBlocks.VOID_TAP.defaultBlockState());
         });
 
         int left = server.computeOnServer(s -> {
@@ -332,12 +359,12 @@ public class RigClientGameTest implements FabricClientGameTest {
         LOGGER.info("RIG {} pieces brought {} of strength {}", length, home.amount(), home.strength());
         check(left == 64 - (length + 15) / 16, "all of it can be wound from the top, a cable for every 16 of " + length + " pieces: " + left + " of 64 left");
         check(missing(server, DEEP, length).isEmpty(), "a string to the bottom holds: " + missing(server, DEEP, length));
-        check(home.amount() > 9 && home.strength() == Held.BOTTOM, "and brings what its valve pulls up to a pump at home: " + home.amount() + " of strength " + home.strength() + " in " + (CAVES_IN + 200) + " ticks");
+        check(home.amount() > 9 && home.strength() == Held.BOTTOM, "and brings what its Tap draws up to a pump at home: " + home.amount() + " of strength " + home.strength() + " in " + (CAVES_IN + 200) + " ticks");
     }
 
     private void recipes(TestServerContext server) {
         check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
-            Identifier.parse("create_elsewhere:mechanical_crafting/foot_valve"))).isPresent()), "Mechanical Crafters make a Foot Valve");
+            Identifier.parse("create_elsewhere:void_tap"))).isPresent()), "a Void Tap can be crafted");
     }
 
     /** A pump on that line at 256 RPM, with a tank over it. */
@@ -355,23 +382,22 @@ public class RigClientGameTest implements FabricClientGameTest {
         return (CreativeMotorBlockEntity) end.getBlockEntity(motor);
     }
 
-    /** A Rope Pulley with a motor that stands still, and under it a gondola that builds a rig 2 blocks to the east. */
+    /** A Rope Pulley with a motor that stands still, and under it a gondola that builds a rig 2 blocks to the east. It holds the Tap from the side: a Tap draws nothing with a block under it. */
     static void gondola(ServerLevel end, BlockPos pulley) {
-        BlockPos chest = pulley.below(), foot = pulley.below(5), column = pulley.east(2);
+        BlockPos chest = pulley.below(), arm = pulley.below(4), column = pulley.east(2), tap = column.below(4);
         end.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
         deployer(end, pulley.below(2), DepthsItems.LITTORITE_CABLE);
         deployer(end, pulley.below(3), PressureBlocks.VACUUM_LINE.asItem());
-        for (BlockPos frame : List.of(pulley.below(4), foot, foot.east(), foot.east(2)))
+        for (BlockPos frame : List.of(arm, arm.east()))
             end.setBlockAndUpdate(frame, Blocks.SPRUCE_PLANKS.defaultBlockState());
-        end.setBlockAndUpdate(column.below(4), PressureBlocks.FOOT_VALVE.defaultBlockState());
+        end.setBlockAndUpdate(tap, PressureBlocks.VOID_TAP.defaultBlockState());
         string(end, column.above(2), 6);
         use(player(end.getServer()), column.above(2), new ItemStack(DepthsItems.LITTORITE_CABLE));
         ChestBlockEntity stock = (ChestBlockEntity) end.getBlockEntity(chest);
         for (int slot = 0; slot < 4; slot++)
             stock.setItem(slot, new ItemStack(PressureBlocks.VACUUM_LINE, 64));
         stock.setItem(4, new ItemStack(DepthsItems.LITTORITE_CABLE, 16));
-        for (AABB glue : List.of(new AABB(chest).minmax(new AABB(foot)), new AABB(foot).minmax(new AABB(column.below(4))).setMaxY(foot.getY() + 1),
-            new AABB(column.below(5)).minmax(new AABB(column.below(4))))) {
+        for (AABB glue : List.of(new AABB(chest).minmax(new AABB(arm)), new AABB(arm).minmax(new AABB(tap)))) {
             SuperGlueEntity abyssal = new SuperGlueEntity(end, glue);
             AbyssalGlue.mark(abyssal);
             end.addFreshEntity(abyssal);
@@ -462,13 +488,29 @@ public class RigClientGameTest implements FabricClientGameTest {
         return server.computeOnServer(s -> end(s).getEntitiesOfClass(ItemEntity.class, new AABB(near).inflate(4, 30, 4), lies -> lies.getItem().is(item)).size());
     }
 
-    /** How far the cube in the deep valve has turned, as the client shows it. */
-    private static float turned(ClientGameTestContext context) {
-        return context.<Float, RuntimeException>computeOnClient(mc -> mc.level.getBlockEntity(VALVE) instanceof FootValveBlockEntity valve ? valve.turn(1) : -1F);
+    /** How far a Tap's flap is open, as the client shows it. */
+    private static float open(ClientGameTestContext context, BlockPos at) {
+        return context.<Float, RuntimeException>computeOnClient(mc -> mc.level.getBlockEntity(at) instanceof VoidTapBlockEntity tap ? tap.open(1) : -1F);
     }
 
-    private static FootValveBlockEntity valve(ServerLevel level, BlockPos at) {
-        return (FootValveBlockEntity) level.getBlockEntity(at);
+    /** What goggles show of a Tap, without its name. */
+    private static List<String> goggles(ClientGameTestContext context, BlockPos at) {
+        return context.computeOnClient(mc -> {
+            List<Component> lines = new ArrayList<>();
+            new VoidTapGoggles((VoidTapBlockEntity) mc.level.getBlockEntity(at)).addToGoggleTooltip(lines, false);
+            return lines.stream().skip(1).map(line -> line.getString().strip()).toList();
+        });
+    }
+
+    private static VoidTapBlockEntity tap(ServerLevel level, BlockPos at) {
+        return (VoidTapBlockEntity) level.getBlockEntity(at);
+    }
+
+    /** Takes out what the void has under that block. */
+    static void empty(ServerLevel end, BlockPos under) {
+        for (int y = under.getY() - 1; y >= end.getMinY(); y--)
+            if (!end.getBlockState(under.atY(y)).isAir())
+                end.setBlock(under.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private static Block block(String id) {

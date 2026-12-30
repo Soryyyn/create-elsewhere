@@ -30,7 +30,7 @@ public final class DepthsParticles {
     public static final ParticleType<ColorParticleOption> COMET_DUST = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("comet_dust"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 
-    /** A speck that a Foot Valve draws in from where its speed says, seen from the valve's middle, in its colour. */
+    /** A speck that a Void Tap draws in from where its speed says, seen from the Tap's middle, in its colour. */
     public static final ParticleType<ColorParticleOption> DRAWN_IN = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("drawn_in"), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 

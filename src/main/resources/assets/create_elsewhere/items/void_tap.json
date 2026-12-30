@@ -4,11 +4,11 @@
     "models": [
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/foot_valve/body"
+        "model": "create_elsewhere:block/void_tap/body"
       },
       {
         "type": "minecraft:model",
-        "model": "create_elsewhere:block/foot_valve/core"
+        "model": "create_elsewhere:block/void_tap/flap"
       }
     ]
   }

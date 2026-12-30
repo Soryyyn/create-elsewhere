@@ -9,7 +9,6 @@ import com.zurrtum.create.content.redstone.displayLink.DisplayLinkBlockEntity;
 import com.zurrtum.create.content.redstone.nixieTube.NixieTubeBlockEntity;
 import com.zurrtum.create.content.trains.display.FlapDisplayBlock;
 import com.zurrtum.create.content.trains.display.FlapDisplayBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.FootValveBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
@@ -53,12 +52,12 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Display Links at the top of a rig read how hard its line, pump and tank pull, how deep its Foot Valve hangs, and where the gondola on a
+ * Display Links at the top of a rig read how hard its line, pump and tank pull, how deep its Void Tap hangs, and where the gondola on a
  * Rope Pulley is. They show it on a Display Board, Nixie Tubes, a sign and a Lectern. Screenshots: display_links, display_link_screen.
  */
 public class DisplayLinksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final BlockPos LINE = new BlockPos(497, 40, -2), PUMP = LINE.above(), TANK = PUMP.above(), VALVE = LINE.atY(-41);
+    private static final BlockPos LINE = new BlockPos(497, 40, -2), PUMP = LINE.above(), TANK = PUMP.above(), TAP = LINE.atY(-41);
     private static final BlockPos PULLEY = new BlockPos(503, 43, -2), BOARD = new BlockPos(498, 41, 0);
     private static final BlockPos TUBES = new BlockPos(498, 39, 2), SIGN = new BlockPos(502, 39, 2), LECTERN = new BlockPos(504, 39, 2);
     private static final BlockPos MOUTH = new BlockPos(495, 39, 1);
@@ -97,9 +96,10 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
             for (BlockPos floor : BlockPos.betweenClosed(495, 38, -3, 505, 38, 3))
                 if (!floor.equals(LINE.atY(38)) && !floor.equals(PULLEY.atY(38)))
                     end.setBlockAndUpdate(floor, DepthsBlocks.HULL_CASING.defaultBlockState());
-            for (BlockPos piece : BlockPos.betweenClosed(VALVE.above(), LINE))
+            for (BlockPos piece : BlockPos.betweenClosed(TAP.above(), LINE))
                 end.setBlock(piece, PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(PipeBlock.UP, true).setValue(PipeBlock.DOWN, true), Block.UPDATE_CLIENTS);
-            end.setBlockAndUpdate(VALVE, PressureBlocks.FOOT_VALVE.defaultBlockState());
+            RigClientGameTest.empty(end, TAP);
+            end.setBlockAndUpdate(TAP, PressureBlocks.VOID_TAP.defaultBlockState());
             end.setBlockAndUpdate(PUMP, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.UP));
             end.setBlockAndUpdate(TANK, PressureBlocks.VACUUM_TANK.defaultBlockState());
             end.setBlockAndUpdate(TANK.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
@@ -147,8 +147,6 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ((PressureHolder) end(s).getBlockEntity(TANK)).fill(5, 80, false);
             ((PressureHolder) end(s).getBlockEntity(MOUTH)).vessel().held().add(5, 2.5F);
-            // so high up a valve takes minutes to fill
-            ((FootValveBlockEntity) end(s).getBlockEntity(VALVE)).held().add(1, 1.7F);
         });
 
         // Act
@@ -157,10 +155,10 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
             link(end, TANK.above(), Direction.WEST, ElsewhereDisplaySources.VACUUM, BOARD, 0, "Tank");
             link(end, TANK.above(), Direction.EAST, ElsewhereDisplaySources.VACUUM_LEFT, SIGN, 0, "Left");
             link(end, LINE, Direction.SOUTH, ElsewhereDisplaySources.VACUUM, BOARD, 1, "Line");
-            link(end, LINE, Direction.WEST, ElsewhereDisplaySources.DEPTH, BOARD, 2, "Valve y");
+            link(end, LINE, Direction.WEST, ElsewhereDisplaySources.DEPTH, BOARD, 2, "Tap y");
             link(end, PULLEY, Direction.UP, ElsewhereDisplaySources.DEPTH, BOARD, 3, "Gondola y");
             link(end, PUMP, Direction.WEST, ElsewhereDisplaySources.VACUUM, TUBES, 0, "");
-            link(end, LINE, Direction.EAST, ElsewhereDisplaySources.DEPTH, SIGN, 1, "Valve");
+            link(end, LINE, Direction.EAST, ElsewhereDisplaySources.DEPTH, SIGN, 1, "Tap");
             link(end, PULLEY, Direction.WEST, ElsewhereDisplaySources.DEPTH, LECTERN, 0, "");
             link(end, MOUTH, Direction.SOUTH, ElsewhereDisplaySources.VACUUM, SIGN, 2, "Low");
             link(end, MOUTH.above(), Direction.SOUTH, ElsewhereDisplaySources.VACUUM, SIGN, 3, "High");
@@ -169,13 +167,13 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
 
         // Assert
         List<String> board = board(server);
-        check(board.equals(List.of("Tank 5", "Line 1", "Valve y -41", "Gondola y 42")), "the Display Board shows all four: " + board);
+        check(board.equals(List.of("Tank 5", "Line 10", "Tap y -41", "Gondola y 42")), "the Display Board shows all four: " + board);
         String tubes = server.computeOnServer(s -> ((NixieTubeBlockEntity) end(s).getBlockEntity(TUBES)).getFullText().getString());
-        check(tubes.equals("1"), "Nixie Tubes show what the pump pumps from: " + tubes);
+        check(tubes.equals("10"), "Nixie Tubes show what the pump pumps from: " + tubes);
         List<String> sign = server.computeOnServer(s -> ((SignBlockEntity) end(s).getBlockEntity(SIGN)).getText(SignTextSlot.FRONT).getMessages(false).stream()
             .map(Component::getString).toList());
         check(sign.getFirst().equals("Left 50%"), "and of a tank with 80 of 160 that half is left: " + sign);
-        check(sign.get(1).equals("Valve -41"), "a sign shows how deep the valve hangs: " + sign);
+        check(sign.get(1).equals("Tap -41"), "a sign shows how deep the Tap hangs: " + sign);
         check(sign.get(2).equals("Low 5") && sign.get(3).equals("High 5"), "every block of an Intake's mouth shows what the whole mouth has: " + sign);
         check(lectern(server).equals("42"), "a book on a Lectern where the gondola is: " + lectern(server));
 
@@ -191,7 +189,7 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
         context.waitTicks(READ);
 
         // Assert
-        check(board(server).get(1).equals("Line 1"), "closing the link's screen changes nothing: " + board(server));
+        check(board(server).get(1).equals("Line 10"), "closing the link's screen changes nothing: " + board(server));
     }
 
     private void follows(ClientGameTestContext context, TestServerContext server) {
@@ -221,7 +219,7 @@ public class DisplayLinksClientGameTest implements FabricClientGameTest {
 
         // Assert
         List<String> board = board(server);
-        check(board.get(1).equals("Line 0") && board.get(2).equals("Valve y -9"), "a line that is cut has no vacuum, and ends at the cut: " + board);
+        check(board.get(1).equals("Line 0") && board.get(2).equals("Tap y -9"), "a line that is cut has no vacuum, and ends at the cut: " + board);
         check(board.getFirst().equals("Tank 5"), "the tank stays as it was: " + board);
     }
 

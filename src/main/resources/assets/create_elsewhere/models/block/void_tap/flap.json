@@ -2,72 +2,72 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create:block/industrial_iron_block",
-    "all": "create_elsewhere:block/foot_valve"
+    "all": "create_elsewhere:block/void_tap"
   },
   "elements": [
     {
       "from": [
-        4,
-        3.5,
-        4
+        2,
+        0,
+        2
       ],
       "to": [
-        12,
-        11.5,
-        12
+        14,
+        3,
+        16
       ],
       "faces": {
         "north": {
           "uv": [
-            4.0,
-            8.0,
+            2.0,
             6.0,
-            10.0
+            3.5,
+            6.375
           ],
           "texture": "#all"
         },
         "east": {
           "uv": [
-            8.0,
-            8.0,
-            10.0,
-            10.0
+            4.0,
+            6.0,
+            5.75,
+            6.375
           ],
           "texture": "#all"
         },
         "south": {
           "uv": [
-            12.0,
-            8.0,
-            14.0,
-            10.0
+            2.0,
+            6.0,
+            3.5,
+            6.375
           ],
           "texture": "#all"
         },
         "west": {
           "uv": [
-            0.0,
-            12.0,
-            2.0,
-            14.0
+            4.0,
+            6.0,
+            5.75,
+            6.375
           ],
           "texture": "#all"
         },
         "up": {
           "uv": [
             0.0,
-            8.0,
-            2.0,
-            10.0
+            6.0,
+            1.5,
+            7.75
           ],
           "texture": "#all"
         },
         "down": {
           "uv": [
-            12.0,
-            8.0,
-            14.0,
-            10.0
+            0.0,
+            6.0,
+            1.5,
+            7.75
           ],
           "texture": "#all"
         }

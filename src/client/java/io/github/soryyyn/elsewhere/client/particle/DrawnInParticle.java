@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
-/** A speck that is drawn straight into a Foot Valve, faster and faster, until it is in its cube. */
+/** A speck that is drawn straight into a Void Tap, faster and faster, until it is in its middle. */
 public class DrawnInParticle extends SingleQuadParticle {
     private static final int FADE_TICKS = 5;
     private final double middleX, middleY, middleZ, fromX, fromY, fromZ;

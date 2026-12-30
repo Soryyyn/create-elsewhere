@@ -71,7 +71,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
             new Schematic("destabilizer", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::destabilizer),
             new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
-            new Schematic("foot_valve", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::footValve),
+            new Schematic("void_tap", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::voidTap),
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
             new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake),
             new Schematic("voidport", new Vec3i(9, 4, 8), PonderSchematicsClientGameTest::voidport),
@@ -179,10 +179,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
     }
 
-    /** The same edge with a line hanging over it, a Foot Valve at its end, and a pump that fills a tank with an engine on it. */
-    private static void footValve(ServerLevel level, BlockPos origin) {
+    /** The same edge with a line hanging over it, a Void Tap at its end, and a pump that fills a tank with an engine on it. */
+    private static void voidTap(ServerLevel level, BlockPos origin) {
         islandEdge(level, origin, 5);
-        level.setBlockAndUpdate(origin.offset(3, 8, 1), PressureBlocks.FOOT_VALVE.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(3, 8, 1), PressureBlocks.VOID_TAP.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(3, 15, 4), PressureBlocks.VACUUM_TANK.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(3, 15, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
             .setValue(BlockStateProperties.FACING, Direction.SOUTH));
