@@ -58,7 +58,7 @@ ladder with it.
   Matter, later lets any block go down.
 - **Engines** grow with depth: a lung from under the islands gives 1024 SU, one from the bottom 10240.
 - **A Void Tap** ends the trips with lungs: one over the edge of the End keeps ten engines at full strength. It needs a Hull Casing, a Vacuum Line,
-  2 One-Way Valves and 3 iron bars, so it can be made before the first trip to the End.
+  2 One-Way Valves, 2 leather and 3 iron bars, so it can be made before the first trip to the End.
 
 ## The Destabilizer
 

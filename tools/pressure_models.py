@@ -793,7 +793,8 @@ def cables():
 
 
 def void_tap():
-    """The floor drops about the east-west pin at y 0, z 2. Its free edge doubles as the south rail."""
+    """The floor drops about the east-west pin at y 0, z 2. Its free edge doubles as the south rail. The leather hangs one pixel inside
+    the frame, and the vacuum sucks it in further."""
     sheet = Sheet('void_tap')
     out = sheet.model('body')
     out.culled = True
@@ -816,9 +817,8 @@ def void_tap():
 
     socket = mouth(6, 4, STEEL)
     out.square(5, 14, 16, trim(6, 2, STEEL), socket, socket)
-    for x in (2, 11):
-        tie = trim(3, 2, IRON)
-        out.box((x, 14, 5), (x + 3, 16, 7), None, tie, tie, north=tie, south=tie)
+    roof = Pic(12, 12, STEEL, 3, round=False).edge(lit=1, dark=-1)
+    out.box((2, 14, 2), (14, 15, 14), None, roof, roof)
 
     hinge = Pic(12, 2)
     for x in range(12):
@@ -832,9 +832,19 @@ def void_tap():
     edge = trim(14, 3, STEEL)
     lip = trim(12, 3, STEEL)
     sheet.model('flap').box((2, 0, 2), (14, 3, 16), edge, plate, plate, north=lip, south=lip)
+    skin, lining = Pic(14, 11, LEATHER, 3, round=False), Pic(14, 11, LEATHER, 1, round=False)
+    for y in range(11):
+        for x in range(14):
+            fold = (2, 0, -2)[y % 3]
+            skin.tone(x, y, fold - (x in (0, 13)) + (x in (3, 4)) * (y % 3 == 0))
+            lining.tone(x, y, fold // 2)
+    around = Model()
+    around.pictures = out.pictures
+    around.box((1, 3, 1), (15, 14, 1), north=skin, south=lining)
+    sheet.model('leather').elements += [turned(around.elements[0], quarter) for quarter in range(4)]
     sheet.write()
     variants('void_tap', {'': ('body', {})})
-    item('void_tap', 'void_tap/body', 'void_tap/flap')
+    item('void_tap', 'void_tap/body', 'void_tap/flap', 'void_tap/leather')
 
 
 def engine():

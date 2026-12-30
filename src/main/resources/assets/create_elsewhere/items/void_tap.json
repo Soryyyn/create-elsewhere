@@ -9,6 +9,10 @@
       {
         "type": "minecraft:model",
         "model": "create_elsewhere:block/void_tap/flap"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_tap/leather"
       }
     ]
   }

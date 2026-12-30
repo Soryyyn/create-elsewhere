@@ -287,8 +287,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   How deep it hangs changes nothing. It is a holder of size 1, and what is taken out of it the void makes up for with 20 a minute, which is what
   ten Atmospheric Engines use. It never strains or runs empty, and nothing can be pumped into it. A line, a pump or an engine joins it only on top.
   It looks down twice a second.
-  - It is an open steel frame as big as the block. Its floor is a flap that drops open on its hinge while it draws, the further the more it draws, and shuts when it is
-    full or something is under it (`VoidTapParts`). Dark specks, small and big, are drawn up into it out of the void, more of them the more it draws (`DrawnInParticle`).
+  - It is a steel frame as big as the block, with leather sides one pixel inside it. The more it draws, the further they are sucked in and
+    the further its floor drops open, a flap on a hinge. The flap shuts when the Tap is full or something is under it (`VoidTapParts`). Dark
+    specks, small and big, are drawn up into it out of the void, more of them the more it draws (`DrawnInParticle`).
 - **The rig**: a vacuum line that hangs deep in the void, with a Void Tap at its end. Since the Tap draws the same at every height, nothing needs one any more.
   - **Cables along the line** (`LineCable`). Used on a line, by hand or by a Deployer, a cable is tied to that piece and winds round 16 pieces
     (`ElsewhereConfig.CABLE_SPANS`), along the line and down it, never up. Used on a piece that has one, the next cable is tied where the cables
@@ -420,7 +421,7 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   Engine: a Littorite Shard over Andesite Alloy between 2 Airtight Seals, on a Hull Casing. Canister Pump: a Leather Pressure Indicator between 2
   Iron Sheets under a Vacuum Line, on a Hull Casing. A One-Way Valve, a Leather Pressure Indicator and 3 Iron Sheets make 2 Vacuum
   Canisters. 6 Iron Sheets and 2 One-Way Valves make 2 Canister Racks. A Void Tap: a Hull Casing
-  between 2 One-Way Valves, a Vacuum Line over it and 3 iron bars under it.
+  between 2 One-Way Valves, a Vacuum Line between 2 leather over it and 3 iron bars under it.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
 - **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow

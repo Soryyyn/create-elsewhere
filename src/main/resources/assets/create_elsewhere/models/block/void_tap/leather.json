@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/void_tap"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        3,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            6.0,
+            7.75,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            6.0,
+            9.75,
+            7.375
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        3,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.0,
+            6.0,
+            7.75,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            6.0,
+            9.75,
+            7.375
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        15
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.0,
+            6.0,
+            7.75,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            6.0,
+            9.75,
+            7.375
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        1
+      ],
+      "to": [
+        1,
+        14,
+        15
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            6.0,
+            6.0,
+            7.75,
+            7.375
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            6.0,
+            9.75,
+            7.375
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

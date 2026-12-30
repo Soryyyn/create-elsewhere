@@ -306,7 +306,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             new Machine("void_lung", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of(AllItems.IRON_SHEET)),
             new Machine("atmospheric_engine", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
             new Machine("void_dome", Map.of(MachineParts.DRIFTSILVER_SHEET, 4), List.of(DepthsItems.DRIFTSILVER_INGOT)),
-            new Machine("void_tap", Map.of(MachineParts.ONE_WAY_VALVE, 2),
+            new Machine("void_tap", Map.of(MachineParts.ONE_WAY_VALVE, 2, Items.LEATHER, 2),
                 List.of(MachineParts.DRIFTSILVER_SHEET, MachineParts.MATTER_CELL, ElsewhereItems.STABILIZED_MATTER, PressureBlocks.VOID_LUNG.asItem())),
             new Machine("mechanical_crafting/cloning_chamber", Map.of(MachineParts.MATTER_CELL, 2), List.of(AllItems.PRECISION_MECHANISM)));
 

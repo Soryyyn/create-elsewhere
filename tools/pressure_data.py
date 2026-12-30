@@ -147,7 +147,7 @@ def recipes():
     shaped('condenser', [' P ', 'EBE', ' H '], {'E': seal, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
     shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
     shaped('destabilizer', [' V ', 'ECE', ' H '], {'V': line, 'E': seal, 'C': f'{ID}:hadalite_shard', 'H': casing})
-    shaped('void_tap', [' V ', 'OHO', 'BBB'], {'V': line, 'O': valve, 'H': casing, 'B': 'minecraft:iron_bars'})
+    shaped('void_tap', ['LVL', 'OHO', 'BBB'], {'L': 'minecraft:leather', 'V': line, 'O': valve, 'H': casing, 'B': 'minecraft:iron_bars'})
     shaped('intake', ['SOS', 'SCS', ' V '], {'S': sheet, 'O': valve, 'C': 'create:chute', 'V': line})
     shaped('voidport', [' V ', 'ETE', 'CMC'], {
         'V': line, 'E': seal, 'T': 'create:andesite_tunnel', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
