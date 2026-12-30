@@ -9,6 +9,8 @@
     "ScheduleScreenTeleportMixin",
     "BlazeBurnerMovementRenderBehaviourPassageMixin",
     "LevelExtractorPassageMixin",
+    "HudPassageMixin",
+    "LevelLoadingScreenPassageMixin",
     "OrientedContraptionVisualPassageMixin",
     "CarriageContraptionVisualPassageMixin",
     "ArmRendererCanisterMixin",

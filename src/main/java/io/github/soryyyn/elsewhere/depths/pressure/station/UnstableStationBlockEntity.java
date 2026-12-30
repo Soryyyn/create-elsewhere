@@ -55,6 +55,8 @@ public class UnstableStationBlockEntity extends StationBlockEntity implements Pr
     private Wait wait = Wait.NONE;
     /** How many wagons the train has that waits. */
     private int wagons;
+    /** Its redstone signal, and the one it was told to give next. */
+    private int signal, told;
 
     public UnstableStationBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -131,6 +133,15 @@ public class UnstableStationBlockEntity extends StationBlockEntity implements Pr
         changed = true;
     }
 
+    /** Gives that much redstone signal for as long as it is told so every tick: the strongest, if more than one train has to do with it. */
+    void signals(int strength) {
+        told = Math.max(told, strength);
+    }
+
+    int signal() {
+        return signal;
+    }
+
     private GlobalPos here(ServerLevel level) {
         return GlobalPos.of(level.dimension(), worldPosition);
     }
@@ -150,6 +161,12 @@ public class UnstableStationBlockEntity extends StationBlockEntity implements Pr
         if (!held.accepts(needs()))
             held.clear();
         wrong = brought.wrongFor(needs(), server.getGameTime());
+        if (signal != told) {
+            signal = told;
+            setChanged();
+            server.updateNeighborsAt(worldPosition, getBlockState().getBlock(), null);
+        }
+        told = 0;
         if (wait != Wait.NONE && !trainPresent)
             waits(Wait.NONE, 0);
         int shows = Math.round(amount() * 10) * 100 + wrong;
@@ -201,8 +218,10 @@ public class UnstableStationBlockEntity extends StationBlockEntity implements Pr
         super.write(view, clientPacket);
         held.write(view, PRESSURE);
         view.store("Matter", ItemStack.OPTIONAL_CODEC, matter.getItem(0));
-        if (!clientPacket)
+        if (!clientPacket) {
+            view.putInt("Signal", signal);
             return;
+        }
         view.store("Waits", Wait.CODEC, wait);
         view.putInt("Wagons", wagons);
         view.putInt("Wrong", wrong);
@@ -216,6 +235,7 @@ public class UnstableStationBlockEntity extends StationBlockEntity implements Pr
         wait = view.read("Waits", Wait.CODEC).orElse(Wait.NONE);
         wagons = view.getIntOr("Wagons", 0);
         wrong = view.getIntOr("Wrong", 0);
+        signal = view.getIntOr("Signal", 0);
     }
 
     @Override

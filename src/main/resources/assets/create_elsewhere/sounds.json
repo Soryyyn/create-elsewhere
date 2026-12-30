@@ -600,6 +600,108 @@
       "create_elsewhere:block/voidport/open"
     ]
   },
+  "block.unstable_station.wake": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.wake",
+    "sounds": [
+      {
+        "name": "create_elsewhere:block/voidport/strain",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "block.unstable_station.gather": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.gather",
+    "sounds": [
+      {
+        "name": "create_elsewhere:block/voidport/pull",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "block.unstable_station.patter": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.patter",
+    "sounds": [
+      {
+        "name": "minecraft:step/sand1",
+        "volume": 0.5,
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:step/sand2",
+        "volume": 0.5,
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:step/sand3",
+        "volume": 0.5,
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:step/sand4",
+        "volume": 0.5,
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:step/sand5",
+        "volume": 0.5,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "block.unstable_station.go": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.go",
+    "sounds": [
+      {
+        "name": "minecraft:mob/endermen/portal",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "block.unstable_station.come": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.come",
+    "sounds": [
+      {
+        "name": "minecraft:mob/endermen/portal",
+        "pitch": 0.7,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "block.unstable_station.close": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.close",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/underwater/enter1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/underwater/enter2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:ambient/underwater/enter3",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.unstable_station.open": {
+    "subtitle": "create_elsewhere.subtitles.block.unstable_station.open",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/underwater/exit1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:ambient/underwater/exit2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:ambient/underwater/exit3",
+        "pitch": 0.7
+      }
+    ]
+  },
   "block.vacuum_canister.fill": {
     "subtitle": "create_elsewhere.subtitles.block.vacuum_canister.fill",
     "sounds": [
