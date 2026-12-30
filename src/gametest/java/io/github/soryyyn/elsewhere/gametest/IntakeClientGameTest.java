@@ -52,7 +52,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
     private static final int GROUND = -60;
     /** Every place has a mouth that faces east, with what it swallows into to the west and a tank on top. */
     private static final BlockPos LANES = new BlockPos(0, GROUND, 0), SHAFT = new BlockPos(0, GROUND, -20), FIELD = new BlockPos(0, GROUND, 60),
-        WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), DUNE = new BlockPos(0, GROUND, 140),
+        WIDE = new BlockPos(0, GROUND, 80), FULL = new BlockPos(0, GROUND, 100), TORN = new BlockPos(0, GROUND, 120), HEDGE = new BlockPos(0, GROUND, 140),
         PLAYER = new BlockPos(0, GROUND, 160), LINE = new BlockPos(0, GROUND, 180), USES = new BlockPos(0, GROUND, 200),
         SHARED = new BlockPos(0, GROUND, 220), HUGE = new BlockPos(0, GROUND, 240), WALLED = new BlockPos(0, GROUND, 66), HIGH = new BlockPos(0, GROUND + 1, 72);
     private static final String STAYS = "PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0}]";
@@ -72,10 +72,15 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         new Lane("chicken", STAYS, 4, false),
         new Lane("cow", STAYS, 6, false),
         new Lane("husk", STAYS, 6, false),
-        new Lane("iron_golem", STAYS, 8, false),
-        new Lane("minecart", "", 8, false),
+        new Lane("iron_golem", STAYS, 6, false),
+        new Lane("horse", STAYS, 6, false),
+        new Lane("minecart", "", 11, false),
+        new Lane("oak_boat", "", 11, false),
         new Lane("armor_stand", "", 11, false),
         new Lane("wolf", "Sitting:1b,Owner:[I;1,2,3,4],Silent:1b", 11, false));
+
+    /** Too wide for a passage. */
+    private static final List<String> WIDER = List.of("iron_golem", "horse", "oak_boat");
 
     private final List<String> failures = new ArrayList<>();
 
@@ -96,7 +101,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             huge(context, server);
             full(context, server);
             leaves(context, server);
-            dune(context, server);
+            hedge(context, server);
             player(context, server);
             line(context, server);
             uses(context, server);
@@ -115,7 +120,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             for (int i = 0; i < mouths.size(); i++) {
                 passage(s.overworld(), mouths.get(i), 9, 3);
-                if (WEIGHTS.get(i).entity.equals("iron_golem"))
+                if (WIDER.contains(WEIGHTS.get(i).entity))
                     fill(s.overworld(), mouths.get(i).offset(1, 0, -1), mouths.get(i).offset(8, 2, 1), Blocks.AIR.defaultBlockState());
                 mouth(s.overworld(), mouths.get(i), 0);
             }
@@ -269,7 +274,6 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             for (int i = 0; i < 5; i++)
                 level.setBlockAndUpdate(SHARED.south(i), PressureMachines.INTAKE.defaultBlockState().setValue(IntakeBlock.FACING, Direction.EAST));
             level.setBlockAndUpdate(SHARED.above(), PressureBlocks.VACUUM_TANK.defaultBlockState());
-            level.setBlockAndUpdate(SHARED.offset(4, 0, 2), Blocks.SAND.defaultBlockState());
         });
         context.waitTicks(5);
 
@@ -308,7 +312,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(count(all, Items.APPLE) == 10, "what any of five swallows goes into the one barrel behind them: " + all);
-        check(count(all, AllItems.EXP_NUGGET) == 3 && count(all, Items.SAND) == 1, "experience and sand too: " + all);
+        check(count(all, AllItems.EXP_NUGGET) == 3, "experience too: " + all);
         check(waits == 3 && fellOut == 0, "with that full it waits and does not fall out beside it: " + waits + " wait, " + fellOut + " fell out");
         check(count(next, Items.CARROT) == 3, "and goes into the next barrel with room: " + next);
         check(out.size() == 1 && Math.floor(out.getFirst().z) == SHARED.getZ() + 3, "with both barrels gone and walls behind all but one, it comes out there: " + out);
@@ -391,7 +395,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         check(count(again, Items.EMERALD) == 1, "and without it goes on: " + again);
     }
 
-    /** Leaves that grew, three high, and behind them a placed one and sand, at strength 5. */
+    /** Leaves that grew, three high, and behind them a placed one, at strength 5. */
     private void leaves(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         go(context, server, TORN.offset(5, 5, 9), 25);
@@ -401,7 +405,6 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             passage(level, TORN, 9, 5);
             fill(level, TORN.offset(2, 0, 0), TORN.offset(3, 2, 0), grown);
             fill(level, TORN.offset(4, 0, 0), TORN.offset(4, 0, 0), grown.setValue(LeavesBlock.PERSISTENT, true));
-            fill(level, TORN.offset(5, 0, 0), TORN.offset(5, 0, 0), Blocks.SAND.defaultBlockState());
             mouth(level, TORN, 5);
         });
 
@@ -413,50 +416,53 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         // Assert
         long[] left = server.computeOnServer(s -> new long[] {blocks(s.overworld(), TORN, state -> state == grown || state.is(Blocks.OAK_LEAVES)
             && !state.getValue(LeavesBlock.PERSISTENT)), blocks(s.overworld(), TORN, state -> state.is(Blocks.OAK_LEAVES) && state.getValue(LeavesBlock.PERSISTENT)),
-            blocks(s.overworld(), TORN, state -> state.is(Blocks.SAND)), flying(s.overworld(), TORN)});
-        check(left[0] == 4 && left[3] == 0, "at strength 5 it tears off the leaves before it, and leaves the four above them: " + left[0] + ", " + left[3] + " still fly");
-        check(left[1] == 1 && left[2] == 1, "but no placed ones, and no sand: " + left[1] + ", " + left[2]);
+            flying(s.overworld(), TORN)});
+        check(left[0] == 4 && left[2] == 0, "at strength 5 it tears off the leaves before it, and leaves the four above them: " + left[0] + ", " + left[2] + " still fly");
+        check(left[1] == 1, "but no placed ones: " + left[1]);
     }
 
-    /** Sand at strength 10. It is shut while some of it flies, then goes on. One that was saved in the air comes down. */
-    private void dune(ClientGameTestContext context, TestServerContext server) {
+    /** Leaves with sand and gravel behind them, at strength 10. It is shut while some of the leaves fly, then goes on. One saved in the air comes down. */
+    private void hedge(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        go(context, server, DUNE.offset(5, 6, 9), 25);
+        go(context, server, HEDGE.offset(5, 6, 9), 25);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            passage(level, DUNE, 9, 5);
-            fill(level, DUNE.offset(3, 0, 0), DUNE.offset(7, 2, 0), Blocks.SAND.defaultBlockState());
-            mouth(level, DUNE, 10);
+            passage(level, HEDGE, 9, 5);
+            fill(level, HEDGE.offset(3, 0, 0), HEDGE.offset(6, 0, 0), Blocks.OAK_LEAVES.defaultBlockState());
+            fill(level, HEDGE.offset(7, 0, 0), HEDGE.offset(7, 0, 0), Blocks.SAND.defaultBlockState());
+            fill(level, HEDGE.offset(8, 0, 0), HEDGE.offset(8, 0, 0), Blocks.GRAVEL.defaultBlockState());
+            mouth(level, HEDGE, 10);
         });
 
         // Act
         int flew = 0;
         for (int i = 0; i < 60 && flew < 2; i++) {
-            context.waitTicks(3);
-            flew = server.computeOnServer(s -> flying(s.overworld(), DUNE));
+            context.waitTicks(1);
+            flew = server.computeOnServer(s -> flying(s.overworld(), HEDGE));
         }
-        context.takeScreenshot(TestScreenshotOptions.of("intake_sand").withSize(1280, 720).disableCounterPrefix());
-        server.runOnServer(s -> s.overworld().setBlockAndUpdate(DUNE.south(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(HEDGE.south(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
         context.waitTicks(60);
-        int still = server.computeOnServer(s -> flying(s.overworld(), DUNE)), shut = sand(server);
-        server.runOnServer(s -> s.overworld().setBlockAndUpdate(DUNE.south(), Blocks.TINTED_GLASS.defaultBlockState()));
-        server.runOnServer(s -> pull(s.overworld(), DUNE, 10));
+        int still = server.computeOnServer(s -> flying(s.overworld(), HEDGE)), shut = server.computeOnServer(s -> leaves(s.overworld(), HEDGE));
+        server.runOnServer(s -> s.overworld().setBlockAndUpdate(HEDGE.south(), Blocks.TINTED_GLASS.defaultBlockState()));
+        server.runOnServer(s -> pull(s.overworld(), HEDGE, 10));
         context.waitTicks(400);
-        int in = count(stored(server, DUNE.west()), Items.SAND), all = sand(server);
-        BlockPos saved = DUNE.offset(3, 0, 5);
-        server.runCommand("summon falling_block %d.5 %d %d.5 {BlockState:{id:\"minecraft:gravel\"},Time:1,NoGravity:1b,Tags:[\"create_elsewhere.drawn\"]}"
+        int left = server.computeOnServer(s -> leaves(s.overworld(), HEDGE) + flying(s.overworld(), HEDGE));
+        boolean heavy = server.computeOnServer(s -> s.overworld().getBlockState(HEDGE.east(7)).is(Blocks.SAND) && s.overworld().getBlockState(HEDGE.east(8)).is(Blocks.GRAVEL));
+        BlockPos saved = HEDGE.offset(3, 0, 5);
+        server.runCommand("summon falling_block %d.5 %d %d.5 {BlockState:{id:\"minecraft:oak_leaves\"},Time:1,NoGravity:1b,Tags:[\"create_elsewhere.drawn\"]}"
             .formatted(saved.getX(), saved.getY() + 3, saved.getZ()));
         context.waitTicks(40);
-        boolean landed = server.computeOnServer(s -> s.overworld().getBlockState(saved).is(Blocks.GRAVEL));
+        boolean landed = server.computeOnServer(s -> s.overworld().getBlockState(saved).is(Blocks.OAK_LEAVES));
 
         // Assert
-        check(flew >= 2, "at strength 10 sand flies: " + flew);
-        check(still == 0 && shut == 15, "shut in between, what flew comes down and none is lost: " + still + " fly, " + shut + " of 15");
-        check(in == 15 && all == 15, "in the end all of it is in the barrel: " + in + ", " + all);
+        check(flew >= 2, "at strength 10 leaves fly: " + flew);
+        check(still == 0 && shut == 4, "shut in between, what flew comes down and none is lost: " + still + " fly, " + shut + " of 4");
+        check(left == 0, "in the end it has taken all of them: " + left);
+        check(heavy, "but neither sand nor gravel");
         check(landed, "one that was saved in the air falls when it is loaded");
     }
 
-    /** The player in a passage: at 7, at 10, and crouching at 10. */
+    /** The player in a passage: at 8, at 9, and crouching at 10. */
     private void player(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         server.runOnServer(s -> {
@@ -475,7 +481,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
             if (i == 2)
                 context.getInput().holdKey(options -> options.keyShift);
             context.waitTicks(5);
-            server.runOnServer(s -> pull(s.overworld(), PLAYER, now == 0 ? 7 : 10));
+            server.runOnServer(s -> pull(s.overworld(), PLAYER, 8 + now));
             context.waitTicks(130);
             at[i] = context.computeOnClient(client -> client.player.getX()) - PLAYER.getX();
             if (i == 1)
@@ -486,8 +492,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         server.runCommand("gamemode spectator @a");
 
         // Assert
-        check(Math.abs(at[0] - 6.5) < 0.05, "at strength 7 a player stands: " + at[0]);
-        check(at[1] < 1.6, "at 10 they are drawn up to the bars: " + at[1]);
+        check(Math.abs(at[0] - 6.5) < 0.05, "at strength 8 a player stands: " + at[0]);
+        check(at[1] < 1.6, "at 9 they are drawn up to the bars: " + at[1]);
         check(at[2] > 4, "crouching they hold on: " + at[2]);
         check(Math.abs(behind - at[2]) < 0.5, "and the server knows where they are: " + behind);
     }
@@ -680,10 +686,8 @@ public class IntakeClientGameTest implements FabricClientGameTest {
         return count;
     }
 
-    /** All sand of the dune: as blocks, in the air, lying about and in the barrel. */
-    private static int sand(TestServerContext server) {
-        return server.computeOnServer(s -> blocks(s.overworld(), DUNE, state -> state.is(Blocks.SAND)) + flying(s.overworld(), DUNE))
-            + lying(server, DUNE, Items.SAND) + count(stored(server, DUNE.west()), Items.SAND);
+    private static int leaves(ServerLevel level, BlockPos mouth) {
+        return blocks(level, mouth, state -> state.is(Blocks.OAK_LEAVES));
     }
 
     private static void go(ClientGameTestContext context, TestServerContext server, BlockPos to, float pitch) {

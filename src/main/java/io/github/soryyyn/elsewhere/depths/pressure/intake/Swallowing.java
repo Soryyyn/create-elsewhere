@@ -3,12 +3,10 @@ package io.github.soryyyn.elsewhere.depths.pressure.intake;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import io.github.soryyyn.elsewhere.mixin.ExperienceOrbAccessor;
-import java.util.List;
 import java.util.function.IntPredicate;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -51,8 +49,7 @@ final class Swallowing {
     }
 
     static void swallow(ServerLevel level, BlockState state, Vec3 at, UnaryOperator<ItemStack> pass) {
-        List<ItemStack> drops = state.is(BlockTags.LEAVES) ? Block.getDrops(state, level, BlockPos.containing(at), null) : List.of(new ItemStack(state.getBlock()));
-        for (ItemStack drop : drops) {
+        for (ItemStack drop : Block.getDrops(state, level, BlockPos.containing(at), null)) {
             ItemStack rest = pass.apply(drop);
             if (!rest.isEmpty())
                 level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, rest));

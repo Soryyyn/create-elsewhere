@@ -67,7 +67,7 @@ LANG = {
     'goggles.intake.draws.items': 'Draws in items',
     'goggles.intake.draws.small': 'Draws in leaves and small animals',
     'goggles.intake.draws.big': 'Draws in monsters and big animals',
-    'goggles.intake.draws.heavy': 'Draws in players, sand and gravel',
+    'goggles.intake.draws.player': 'Draws in players',
     'goggles.intake.full': 'No room behind it',
     'goggles.voidport.matter': 'Stabilized Matter: %s',
     'goggles.voidport.no_belt': 'Needs a level belt below it',

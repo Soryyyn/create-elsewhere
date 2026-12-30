@@ -133,7 +133,7 @@ final class IntakeScenes {
         }
         scene.idle(60);
         scene.overlay().showText(80)
-            .text("..._6_ drags monsters off, and _8_ moves players and sand")
+            .text("..._6_ drags monsters off, and _9_ moves players")
             .pointAt(mouth).attachKeyFrame();
         ElementLink<EntityElement> zombie = scene.world().createEntity(level -> {
             LivingEntity mob = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.LOAD);
