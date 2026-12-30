@@ -41,8 +41,8 @@ public class ElsewherePonderPlugin implements PonderPlugin {
             .addStoryBoard("atmospheric_engine", PressureScenes::engine);
         items.forComponents(PressureBlocks.ATMOSPHERIC_ENGINE)
             .addStoryBoard("atmospheric_engine", PressureScenes::engine);
-        items.forComponents(PressureBlocks.FOOT_VALVE)
-            .addStoryBoard("foot_valve", FootValveScenes::drawing);
+        items.forComponents(PressureBlocks.VOID_TAP)
+            .addStoryBoard("void_tap", VoidTapScenes::drawing);
         items.forComponents(PressureBlocks.VACUUM_REGULATOR)
             .addStoryBoard("vacuum_regulator", RegulatorScenes::setting);
         items.forComponents(PressureMachines.INTAKE)

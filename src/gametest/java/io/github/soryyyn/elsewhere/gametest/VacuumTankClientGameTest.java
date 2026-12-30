@@ -16,7 +16,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
@@ -551,7 +551,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             for (BlockPos at : BlockPos.betweenClosed(SEEN.offset(-1, -1, -1), SEEN.offset(10, -1, 4)))
                 end.setBlockAndUpdate(at, Blocks.SMOOTH_STONE.defaultBlockState());
             end.setBlockAndUpdate(SEEN, PressureMachines.CONDENSER.defaultBlockState());
-            Vacuums.put(end, SEEN, CondenserBlockEntity.STRENGTH, 20);
+            Vacuums.put(end, SEEN, Liquid.WATER.strength, 20);
             tank(end, filled, 0);
             tank(end, bottom, 48);
             tank(end, chamber.west(2), 80);

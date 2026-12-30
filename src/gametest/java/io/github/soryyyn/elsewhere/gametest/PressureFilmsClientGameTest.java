@@ -75,7 +75,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
     private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), GAUGES = new BlockPos(860, -59, 0);
-    private static final BlockPos RIG = new BlockPos(520, 14, 0), VALVE = new BlockPos(560, -490, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
+    private static final BlockPos RIG = new BlockPos(520, 14, 0), TAP = new BlockPos(560, 40, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
         VALVES = new BlockPos(820, -59, 0), TRACK = new BlockPos(920, -60, 0);
     private static final int[] STRENGTHS = {1, 4, 7, 10};
@@ -104,7 +104,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("regulator", PressureFilmsClientGameTest::regulator);
         films.put("gauge", PressureFilmsClientGameTest::gauge);
         films.put("rig", PressureFilmsClientGameTest::rig);
-        films.put("valve", PressureFilmsClientGameTest::valve);
+        films.put("tap", PressureFilmsClientGameTest::tap);
         films.put("shakes", PressureFilmsClientGameTest::shakes);
         films.put("matter", PressureFilmsClientGameTest::matter);
         films.put("valves", PressureFilmsClientGameTest::valves);
@@ -285,7 +285,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 HeatLevel.KINDLED));
             ((BlazeBurnerBlockEntity) s.overworld().getBlockEntity(BURNER)).isCreative = true;
             put(s.overworld(), BURNER.above(), PressureMachines.CONDENSER);
-            ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).addPotion(PotionContents.createItemStack(Items.POTION,
+            ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).pour(PotionContents.createItemStack(Items.POTION,
                 Potions.SLOW_FALLING));
         });
         film(context, server, "condenser", 120, (level, tick) -> {
@@ -403,20 +403,21 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** A Foot Valve at the bottom of the void while the pump over it starts, runs and stops. */
-    private static void valve(ClientGameTestContext context, TestServerContext server) {
-        lit(context, server, VALVE, new Vec3(-0.9, 1.5, 3.9), new Vec3(0.5, 0.3, 0.5));
-        BlockPos top = VALVE.above(6);
+    /** A Void Tap over the edge while the pump over it starts, runs and stops. */
+    private static void tap(ClientGameTestContext context, TestServerContext server) {
+        lit(context, server, TAP, new Vec3(-1.4, 0.2, 3.4), new Vec3(0.5, 0.2, 0.5));
+        BlockPos top = TAP.above(6);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
+            RigClientGameTest.empty(end, TAP);
             RigClientGameTest.string(end, top, 6);
-            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), top, new ItemStack(DepthsItems.UMBRITE_CABLE));
-            put(end, VALVE, PressureBlocks.FOOT_VALVE);
-            RigClientGameTest.pump(end, top);
+            put(end, TAP, PressureBlocks.VOID_TAP);
+            RigClientGameTest.pump(end, top).generatedSpeed.setValue(0);
         });
-        film(context, server, "valve", 260, (level, tick) -> {
-            if (tick == 40 || tick == 200)
-                ((CreativeMotorBlockEntity) level.getServer().getLevel(Level.END).getBlockEntity(top.west())).generatedSpeed.setValue(tick == 40 ? 256 : 0);
+        context.waitTicks(700);
+        film(context, server, "tap", 200, (level, tick) -> {
+            if (tick == 30 || tick == 90)
+                ((CreativeMotorBlockEntity) level.getServer().getLevel(Level.END).getBlockEntity(top.west())).generatedSpeed.setValue(tick == 30 ? 256 : 0);
         });
     }
 

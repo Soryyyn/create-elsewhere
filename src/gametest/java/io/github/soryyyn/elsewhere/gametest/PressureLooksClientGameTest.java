@@ -96,7 +96,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             HeatLevel.KINDLED));
         ((BlazeBurnerBlockEntity) level.getBlockEntity(CONDENSER.below())).isCreative = true;
         level.setBlockAndUpdate(CONDENSER, PressureMachines.CONDENSER.defaultBlockState());
-        ((CondenserBlockEntity) level.getBlockEntity(CONDENSER)).addPotion(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
+        ((CondenserBlockEntity) level.getBlockEntity(CONDENSER)).pour(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
 
         float[] amounts = {0, 5, 8, 10};
         for (int i = 0; i < amounts.length; i++) {

@@ -61,8 +61,8 @@ public final class PressureClient {
         BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_PUMP_ENTITY, CanisterPumpHood::new);
         MovingParts.register(PressureBlocks.CANISTER_PUMP_ENTITY, new CanisterPumpParts());
         BlockEntityBehaviour.addClient(PressureBlocks.CANISTER_RACK_ENTITY, CanisterRackGoggles::new);
-        BlockEntityBehaviour.addClient(PressureBlocks.FOOT_VALVE_ENTITY, FootValveGoggles::new);
-        MovingParts.register(PressureBlocks.FOOT_VALVE_ENTITY, new FootValveParts());
+        BlockEntityBehaviour.addClient(PressureBlocks.VOID_TAP_ENTITY, VoidTapGoggles::new);
+        MovingParts.register(PressureBlocks.VOID_TAP_ENTITY, new VoidTapParts());
     }
 
     private static <T extends VacuumTankBlockEntity> void tank(BlockEntityType<T> type) {

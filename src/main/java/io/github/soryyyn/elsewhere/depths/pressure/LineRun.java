@@ -98,9 +98,9 @@ public record LineRun(List<BlockPos> holders, List<BlockPos> pipes, List<BlockPo
         return pipes.stream().mapToInt(BlockPos::getY).min().orElse(0);
     }
 
-    /** How far down it goes with the Foot Valves it ends at. */
+    /** How far down it goes with the Void Taps it ends at. */
     int deepest(Level level) {
-        return holders.stream().filter(pos -> level.getBlockEntity(pos) instanceof FootValveBlockEntity).mapToInt(BlockPos::getY).reduce(lowest(), Math::min);
+        return holders.stream().filter(pos -> level.getBlockEntity(pos) instanceof VoidTapBlockEntity).mapToInt(BlockPos::getY).reduce(lowest(), Math::min);
     }
 
     private static LineRun walk(Level level, BlockPos first, Set<BlockPos> seen) {

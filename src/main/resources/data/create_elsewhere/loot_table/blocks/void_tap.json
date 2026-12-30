@@ -10,10 +10,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create_elsewhere:foot_valve"
+          "name": "create_elsewhere:void_tap"
         }
       ]
     }
   ],
-  "random_sequence": "create_elsewhere:blocks/foot_valve"
+  "random_sequence": "create_elsewhere:blocks/void_tap"
 }

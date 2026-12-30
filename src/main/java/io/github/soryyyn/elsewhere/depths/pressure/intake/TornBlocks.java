@@ -18,7 +18,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The leaves, sand and gravel an Intake tears loose: each shakes where it was, then flies to the mouth as a falling block. */
+/** The leaves an Intake tears loose: each shakes where it was, then flies to the mouth as a falling block. */
 public final class TornBlocks {
     private static final int MOST = 48;
     /** It tears at one of the so many that are closest to the mouth. */
@@ -70,23 +70,16 @@ public final class TornBlocks {
             return;
         double hurry = 1 + HURRIES * draught.speed();
         if (Weight.SMALL.moves(pulls))
-            loosen(level, draught, Weight.SMALL, Math.min(2.4, 0.35 + (pulls - Weight.SMALL.strength) * 0.4) * hurry);
-        if (Weight.HEAVY.moves(pulls))
-            loosen(level, draught, Weight.HEAVY, hurry / 3);
+            for (double left = Math.min(2.4, 0.35 + (pulls - Weight.SMALL.strength) * 0.4) * hurry; left > 0; left--)
+                if (level.getRandom().nextDouble() < left)
+                    loosen(level, draught);
     }
 
-    /** @param rate how many, on average */
-    private void loosen(ServerLevel level, Draught draught, Weight weight, double rate) {
-        for (double left = rate; left > 0; left--)
-            if (level.getRandom().nextDouble() < left)
-                loosen(level, draught, weight);
-    }
-
-    private void loosen(ServerLevel level, Draught draught, Weight weight) {
-        List<BlockPos> loose = draught.loose(weight), near = new ArrayList<>();
+    private void loosen(ServerLevel level, Draught draught) {
+        List<BlockPos> loose = draught.leaves(), near = new ArrayList<>();
         for (Iterator<BlockPos> each = loose.iterator(); each.hasNext() && near.size() < CHOICE;) {
             BlockPos pos = each.next();
-            if (!level.isLoaded(pos) || Weight.of(level.getBlockState(pos)) != weight)
+            if (!level.isLoaded(pos) || !Weight.isLoose(level.getBlockState(pos)))
                 each.remove();
             else
                 near.add(pos);

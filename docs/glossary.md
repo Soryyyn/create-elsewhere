@@ -20,7 +20,6 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | End Stone Dust   | End stone ground by Crushing Wheels. Mixed into Unstable Matter it sets it, like cement, into Stabilized Matter.                                                                       |
 | Unstable Matter            | The mod's dark matter: a near-black violet fluid from the End with streaks of colour. A Destabilizer makes it; the Cloning Chamber grows copies from it.                                   |
 | Unstable copy       | A mob grown by the Cloning Chamber, or one that gave a sample, drawn in Unstable Matter. Half the drops, no breeding or trading, gives no samples.                                               |
-| Foot Valve       | The lower end of a rig: the void gives it vacuum of the strength of its depth, for ever.                                                                                                   |
 | Hadalite         | The crystal of the Event Horizon, mint. It grows on rocks and through the ruins.                                                                                                       |
 | Hull Casing      | The casing of the pressure machines: an Iron Sheet used on deepslate, End Stone or Driftstone. The great chains under the islands are made of it too.                                  |
 | Intake           | A mouth behind two flaps that draws in what is loose straight in front of it, the farther and heavier the harder it pulls, and passes it on to what stands behind it.                  |
@@ -28,8 +27,8 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Littorite        | The crystal of the islands, pale lilac. It hangs in clusters under their edges, pointing down into the void.                                                                           |
 | Lost Rig         | A machine that somebody built round a great chain in the Lightless and left.                                                                                                           |
 | Machine part     | An item that only goes into our machines and other parts: Airtight Seal, One-Way Valve, Leather Pressure Indicator, Driftsilver Sheet, Matter Cell.                                    |
-| Matter Cell      | A small canister of Driftsilver with Unstable Matter shut in it. Part of the Voidport, the Unstable Station, the Cloning Chamber and the Foot Valve.                                                         |
-| One-Way Valve    | A piece of copper pipe with a flap that lets the air out and none back in. Part of the Vacuum Pump, the Vacuum Canister, the Canister Rack, the Intake and the Foot Valve.             |
+| Matter Cell      | A small canister of Driftsilver with Unstable Matter shut in it. Part of the Voidport, the Unstable Station and the Cloning Chamber.                                                         |
+| One-Way Valve    | A piece of copper pipe with a flap that lets the air out and none back in. Part of the Vacuum Pump, the Vacuum Canister, the Canister Rack, the Intake and the Void Tap.             |
 | Pelagite         | The crystal of the Shallows, icy blue. It grows on the Driftstone there, and most comets are made of it.                                                                               |
 | Plumbwood        | A tree that grows down from an island and opens below like a bell. Plumbvines and Plumbglobes hang from it.                                                                            |
 | Pressure Wind    | A weather of the End: gusts that throw who does not crouch.                                                                                                                            |
@@ -47,6 +46,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | Void Lung        | A bellows between two iron plates. The void fills it with vacuum of the strength of its depth. One plate is its output, the other has its gauge.                                    |
 | Void Resistance  | An effect, brewed from Umbrite Dust: the void does no harm, but the deeper one is, the faster it runs out.                                                                            |
 | Unstable Station | A Train Station that sends a train to another Unstable Station by its name, in any dimension, for vacuum of strength 10 and one Stabilized Matter a wagon.                              |
+| Void Tap         | Hangs at the lower end of a Vacuum Line over the edge of the End and draws endless vacuum of strength 10, as long as nothing but void is under it.                                         |
 | Voidport         | A tunnel over a belt that takes a package apart with vacuum of strength 10 and builds it again in the Voidport it is addressed to, for one Stabilized Matter there.                    |
 | cable            | Of Littorite, Pelagite or Umbrite. One in a Rope Pulley lets its rope down to the bottom of the next layer. One on a Vacuum Line winds round 16 pieces and holds them in the void. |
 | crystal          | Each layer has one: Littorite (the islands), Pelagite (the Shallows), Umbrite (the Lightless) and Hadalite (the Event Horizon). Mined, its ore gives only dust.                        |
@@ -54,11 +54,11 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | frost            | A pipe, and the pump's body, frost over by the vacuum in them, in three levels: the stronger, the thicker. An imploding lung freezes water and whoever is close.                                                                                           |
 | hut              | A small house that hangs on chains under an island, where the people of the void lived.                                                                                                |
 | pressure         | What breaks the blocks off a moving contraption in the void, sooner the deeper it is.                                                                                                  |
-| rig              | A Vacuum Line that hangs in the void, with cables along it and a Foot Valve at its end. A gondola can build it. Not a Lost Rig.                                                        |
+| rig              | A Vacuum Line that hangs in the void, with cables along it and a Void Tap at its end. A gondola can build it. Not a Lost Rig.                                                        |
 | ruins            | A tower, a bridge, a gate and a hall in the Event Horizon that broke apart and float beside each other.                                                                                |
 | sample           | One poke of a mob with the Sampling Syringe. Each mob gives one, and turns into an unstable copy.                                                                                          |
 | section          | A group of features around one theme, with its own creative tab banner: Vacuum, Matter and Below Void.                                                                                 |
-| strength         | How hard vacuum pulls, a whole number: 1 from a Condenser or just under the islands, 10 from the bottom of the void. Vacuum of two strengths never mixes. It has no unit.              |
+| strength         | How hard vacuum pulls, a whole number: 1 to 6 from a Condenser, by its liquid, 1 to 10 from the void, by its depth. Vacuum of two strengths never mixes. It has no unit.               |
 | vacuum           | What machines run on, from the void or from a Condenser. A block that holds some has a strength and an amount, like a battery: used up, only the amount goes down.                     |
 | void             | What lies under the islands of the End, down to -512.                                                                                                                                  |
 

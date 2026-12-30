@@ -95,7 +95,7 @@ def pictures():
 
 
 def lump(bright):
-    """The piece of Stabilized Matter in a wall, like the Foot Valve's cube: lit from above, with a streak and a speck of its
+    """The piece of Stabilized Matter in a wall: lit from above, with a streak and a speck of its
     colours. While the tunnel works it glows, in three steps."""
     out = Pic(6, 6)
     for y, row in enumerate(('877766', '73p332', '7pp322', '633232', '523g22', '422211')):
