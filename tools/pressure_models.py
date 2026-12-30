@@ -866,7 +866,8 @@ def void_tap():
     plate.paste(field, 2, 2)
     edge = trim(14, 3, STEEL)
     lip = trim(12, 3, STEEL)
-    sheet.model('flap').box((2, 0, 2), (14, 3, 16), edge, plate, plate, north=lip, south=lip)
+    flap = sheet.model('flap')
+    flap.box((2, 0, 2), (14, 3, 16), edge, plate, plate, north=lip, south=lip)
     skin, lining = Pic(14, 11, LEATHER, 3, round=False), Pic(14, 11, LEATHER, 1, round=False)
     for y in range(11):
         for x in range(14):
@@ -876,7 +877,9 @@ def void_tap():
     around = Model()
     around.pictures = out.pictures
     around.box((1, 3, 1), (15, 14, 1), north=skin, south=lining)
-    sheet.model('leather').elements += [turned(around.elements[0], quarter) for quarter in range(4)]
+    leather = sheet.model('leather')
+    leather.elements += [turned(around.elements[0], quarter) for quarter in range(4)]
+    out.display = flap.display = leather.display = in_slot(0.58, 0.5)
     sheet.write()
     variants('void_tap', {'': ('body', {})})
     item('void_tap', 'void_tap/body', 'void_tap/flap', 'void_tap/leather')
