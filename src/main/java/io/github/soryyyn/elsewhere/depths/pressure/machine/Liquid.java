@@ -17,17 +17,20 @@ import org.jspecify.annotations.Nullable;
 
 /** What a Condenser cooks. The thinner the air a liquid leaves, the stronger the vacuum. */
 public enum Liquid implements StringRepresentable {
-    WATER(1),
-    SLOW_FALLING(4, Potions.SLOW_FALLING, Potions.LONG_SLOW_FALLING),
-    WIND_CHARGING(6, Potions.WIND_CHARGED);
+    WATER(1, 0xE6EBEE),
+    SLOW_FALLING(4, 0xFFC09A, Potions.SLOW_FALLING, Potions.LONG_SLOW_FALLING),
+    WIND_CHARGING(6, 0x9DB4FF, Potions.WIND_CHARGED);
 
     /** Of the vacuum it makes. */
     public final int strength;
+    /** The colour of its steam. */
+    public final int steam;
     private final List<Holder<Potion>> potions;
 
     @SafeVarargs
-    Liquid(int strength, Holder<Potion>... potions) {
+    Liquid(int strength, int steam, Holder<Potion>... potions) {
         this.strength = strength;
+        this.steam = steam;
         this.potions = List.of(potions);
     }
 

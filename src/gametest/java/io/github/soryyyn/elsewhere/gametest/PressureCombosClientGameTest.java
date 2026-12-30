@@ -13,6 +13,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
@@ -25,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -53,6 +55,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -159,19 +162,19 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             watched.add(pos);
             supplies.add(l -> bottles += kind.supply(l, pos, strength) ? 1 : 0);
             starts.add(l -> {
-                if (kind == Kind.LUNG)
-                    aim(l, pos);
+                if (kind == Kind.LUNG || kind == Kind.CONDENSER)
+                    aim(l, pos, kind == Kind.LUNG ? VoidLungBlock.FACING : CondenserBlock.FACING);
                 force(l, pos, strength, tenths);
             });
             return this;
         }
 
-        /** Turns a lung's output to the line or pump beside it, or else to the engine. */
-        private static void aim(ServerLevel level, BlockPos lung) {
+        /** Turns the output of a lung or condenser to the line or pump beside it, or else to the engine. */
+        private static void aim(ServerLevel level, BlockPos holder, EnumProperty<Direction> facing) {
             for (List<Block> joined : List.<List<Block>>of(List.of(PressureBlocks.VACUUM_LINE, PressureBlocks.VACUUM_PUMP), List.of(PressureBlocks.ATMOSPHERIC_ENGINE)))
                 for (Direction side : Direction.values())
-                    if (joined.contains(level.getBlockState(lung.relative(side)).getBlock())) {
-                        level.setBlockAndUpdate(lung, level.getBlockState(lung).setValue(VoidLungBlock.FACING, side));
+                    if (joined.contains(level.getBlockState(holder.relative(side)).getBlock())) {
+                        level.setBlockAndUpdate(holder, level.getBlockState(holder).setValue(facing, side));
                         return;
                     }
         }
@@ -538,7 +541,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, an engine takes only that side. */
+    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, and a condenser they join only one. */
     private void placed(ServerLevel level, ServerPlayer player) {
         // Arrange
         BlockPos at = BASE.offset(20, 40, 20);
@@ -548,7 +551,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             List<String> pumps = new ArrayList<>(), engines = new ArrayList<>();
 
             // Act
-            for (Direction side : Direction.values())
+            for (Direction side : Stream.of(Direction.values()).filter(side -> PressureHolder.at(level, at, side) != null).toList())
                 for (boolean shaft : new boolean[] {false, true}) {
                     BlockPos there = at.relative(side), beside = there.relative(side.getClockWise(side.getAxis() == Direction.Axis.Y ? Direction.Axis.X : Direction.Axis.Y));
                     Direction.Axis along = side.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : side.getClockWise().getAxis();
@@ -564,7 +567,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                             String look = side + (shaft ? " with a shaft" : "") + " " + yaw + "/" + pitch;
                             if (kind == Kind.CONDENSER && pump == side.getOpposite() || kind == Kind.CHAMBER && pump == side)
                                 pumps.add(look);
-                            if (engine != side && (kind != Kind.LUNG || side == Direction.UP))
+                            if (engine != side)
                                 engines.add(look);
                         }
                     level.setBlockAndUpdate(beside, Blocks.AIR.defaultBlockState());

@@ -340,7 +340,7 @@ final class PressureScenes {
         scene.idle(7);
         scene.world().modifyBlockEntity(condenser, CondenserBlockEntity.class, be -> be.pour(potion));
         scene.overlay().showText(80)
-            .text("Pour it in from a *bucket* or a *bottle*, or let *pipes* bring it")
+            .text("Pour it in from a *bucket* or a *bottle*, or let *pipes* bring it to the *copper* port")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(condenser)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(110)
@@ -363,7 +363,7 @@ final class PressureScenes {
         Selection drive = util.select().fromTo(0, 2, 2, 1, 2, 2);
         scene.world().setKineticSpeed(drive, SPEED);
         scene.overlay().showText(100)
-            .text("An *Atmospheric Engine* or a *pump* takes the vacuum out again")
+            .text("An *Atmospheric Engine* or a *pump* takes the vacuum out again, at the *steel* port")
             .colored(PonderPalette.OUTPUT).pointAt(util.vector().topOf(engine)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.world().setKineticSpeed(drive, 0);

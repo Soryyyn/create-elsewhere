@@ -14,6 +14,7 @@ import com.zurrtum.create.infrastructure.fluids.SidedFluidInventory;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
+import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import java.util.List;
@@ -21,7 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -56,7 +57,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     private static final int SIP_HEAT = 2, SIP = BottleFluidInventory.CAPACITY * SIP_HEAT / COOKS;
     private static final double DROPLET_MAKES = (double) BOTTLE_MAKES / BottleFluidInventory.CAPACITY;
     /** Puffs of steam a tick for each step of strength. */
-    private static final float STEAM = 0.1F;
+    private static final float STEAM = 0.25F;
     /** Of the only vacuum it made in worlds that did not save the strength. */
     private static final int BEFORE = 1;
     public static final int POTION = 0, BOTTLES = 1;
@@ -82,6 +83,11 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
 
     public Tank tank() {
         return tank;
+    }
+
+    /** The tank as a pipe at that side finds it: only at the copper port. No side is a hand, which pours in from anywhere. */
+    public @Nullable Tank tank(@Nullable Direction side) {
+        return side == null || side == getBlockState().getValue(CondenserBlock.FACING).getOpposite() ? tank : null;
     }
 
     /** What is in it to cook, or null if nothing is. */
@@ -173,14 +179,16 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         held.add(liquid.strength, Math.min(droplets * DROPLET_MAKES, room));
     }
 
-    /** Steam from under its lid: a wisp over water, thicker and faster the stronger the vacuum. */
+    /** Steam from under its lid in the colour of its liquid: a wisp over water, more and faster the stronger the vacuum. */
     private void steam() {
         BlockState state = getBlockState();
-        int strength = state.getValue(CondenserBlock.LIQUID).strength;
+        if (!state.getValue(CondenserBlock.COOKING))
+            return;
+        Liquid liquid = state.getValue(CondenserBlock.LIQUID);
         RandomSource random = level.getRandom();
-        if (state.getValue(CondenserBlock.COOKING) && random.nextFloat() < strength * STEAM)
-            level.addParticle(ParticleTypes.WHITE_SMOKE, worldPosition.getX() + 0.3 + 0.4 * random.nextFloat(), worldPosition.getY() + 0.95,
-                worldPosition.getZ() + 0.3 + 0.4 * random.nextFloat(), 0, 0.02 + 0.01 * strength, 0);
+        for (float puffs = liquid.strength * STEAM; random.nextFloat() < puffs; puffs--)
+            level.addParticle(ColorParticleOption.create(ElsewhereParticleTypes.STEAM, liquid.steam), worldPosition.getX() + 0.3 + 0.4 * random.nextFloat(),
+                worldPosition.getY() + 0.95, worldPosition.getZ() + 0.3 + 0.4 * random.nextFloat(), 0, 0.02 + 0.01 * liquid.strength, 0);
     }
 
     private void showState(@Nullable Liquid liquid) {
@@ -205,6 +213,11 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     @Override
     public boolean takes() {
         return false;
+    }
+
+    @Override
+    public boolean opensAt(Direction side) {
+        return side == getBlockState().getValue(CondenserBlock.FACING);
     }
 
     @Override
@@ -249,7 +262,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         Held.discard(output, PRESSURE);
     }
 
-    /** One liquid at a time, a bucket of it. It goes in from any side and never comes out. Amounts are in droplets. */
+    /** One liquid at a time, a bucket of it. It never comes out again. Amounts are in droplets. */
     public class Tank extends FluidTank implements SidedFluidInventory {
         private static final int[] SLOTS = {0};
 

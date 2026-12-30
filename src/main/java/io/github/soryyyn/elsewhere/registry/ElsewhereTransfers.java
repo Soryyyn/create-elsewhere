@@ -29,8 +29,8 @@ public final class ElsewhereTransfers {
             ContainerStorage.of(voidport.matter(), side == null ? Direction.UP : side), PressureMachines.VOIDPORT_ENTITY);
         ItemStorage.SIDED.registerForBlockEntity((station, side) ->
             ContainerStorage.of(station.stock(), side == null ? Direction.UP : side), PressureMachines.UNSTABLE_STATION_ENTITY);
-        FluidStorage.SIDED.registerForBlockEntity((condenser, side) -> FluidInventoryStorage.of(condenser.tank(), side),
-            PressureMachines.CONDENSER_ENTITY);
+        FluidStorage.SIDED.registerForBlockEntity((condenser, side) -> condenser.tank(side) == null ? null
+            : FluidInventoryStorage.of(condenser.tank(), side), PressureMachines.CONDENSER_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((chamber, side) -> FluidInventoryStorage.of(chamber.water(), side),
             PressureMachines.CRYSTALLIZATION_CHAMBER_ENTITY);
     }

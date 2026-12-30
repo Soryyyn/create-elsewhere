@@ -7,6 +7,7 @@ import com.zurrtum.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.unstablematter.UnstableMatterTank;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlocks;
@@ -315,7 +316,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         plate(level, origin, 5, null);
         level.setBlockAndUpdate(origin.offset(2, 1, 2), AllBlocks.BLAZE_BURNER.defaultBlockState()
             .setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.SMOULDERING));
-        level.setBlockAndUpdate(origin.offset(2, 2, 2), PressureMachines.CONDENSER.defaultBlockState());
+        level.setBlockAndUpdate(origin.offset(2, 2, 2), PressureMachines.CONDENSER.defaultBlockState().setValue(CondenserBlock.FACING, Direction.WEST));
         level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.INDUSTRIAL_IRON_BLOCK.defaultBlockState());
         engine(level, origin.offset(1, 2, 2), Direction.WEST);
         level.setBlockAndUpdate(origin.offset(0, 2, 2), alongX(AllBlocks.SHAFT));

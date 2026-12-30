@@ -458,17 +458,29 @@ def rings(w):
 
 
 def condenser():
-    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut."""
+    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut. A copper port on its back for
+    the liquid, a steel one in front for the vacuum."""
     sheet = Sheet('condenser')
     body = sheet.model('body')
-    pot = Pic(12, 4, IRON, 4).ribs(7, start=2)
+    pot = Pic(12, 5, IRON, 4).ribs(7, start=2)
     plate = lid(14, STEEL, bolts=False, panel=0)
     body.square(1, 0, 2, trim(14, 2), plate, lid(14))
-    body.square(2, 2, 6, pot)
-    body.square(1, 6, 8, trim(14, 2, STEEL), plate, plate)
+    body.square(2, 2, 7, pot)
+    body.square(1, 7, 9, trim(14, 2, STEEL), plate, plate)
     body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
+
+    intake = mouth(10, 6, COPPER)
+    body.box((3, 3, 14), (13, 13, 16), trim(2, 10, COPPER), trim(10, 2, COPPER),
+             trim(10, 2, COPPER), north=None, south=intake)
+    body.box((5, 2, 14), (11, 3, 15), trim(1, 1, COPPER), north=None, south=trim(6, 1, COPPER))
+
+    outlet = mouth(10, 6, STEEL)
+    outlet.paste(Pic(6, 6, IRON, round=False).edge().rect(1, 1, 5, 5, HOLE), 2, 2)
+    body.box((3, 3, 0), (13, 13, 2), trim(2, 10, STEEL), trim(10, 2, STEEL),
+             trim(10, 2, STEEL), north=outlet, south=None)
+
     winding = sheet.model('coil')
-    winding.square(2, 8, 14, coil(12, 2), rings(12))
+    winding.square(2, 9, 14, coil(12, 2).copy(0, 0, 12, 5), rings(12))
     winding.square(5, 14, 15, trim(6, 1, COPPER), lid(6, COPPER, bolts=False, panel=0))
 
     def glowing(pic, frame, ramp):
@@ -478,8 +490,8 @@ def condenser():
         for y in range(pic.h):
             for x in range(pic.w):
                 ring = min(x, y, pic.w - 1 - x, pic.h - 1 - y)
-                if (pic.w, pic.h) == (12, 6):
-                    far, pipe = 5 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
+                if (pic.w, pic.h) == (12, 5):
+                    far, pipe = 4 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
                 elif (pic.w, pic.h) == (12, 12):
                     far, pipe = 6 + ring, (0.63, 0, -1.7)[ring % 3]
                 elif pic.w == 6 and pic.h in (1, 6):
@@ -497,9 +509,11 @@ def condenser():
     for liquid in HOT:
         hot['textures']['all'] = f'{ID}:block/condenser_{liquid}'
         write(f'models/block/condenser/coil_{liquid}.json', hot)
-    parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
-    parts.append({'when': {'cooking': 'false'}, 'apply': {'model': f'{ID}:block/condenser/coil'}})
-    parts += [{'when': {'cooking': 'true', 'liquid': liquid}, 'apply': {'model': f'{ID}:block/condenser/coil_{liquid}'}} for liquid in HOT]
+    parts = []
+    for i, side in enumerate(SIDES):
+        looks = [({}, 'body'), ({'cooking': 'false'}, 'coil')] + [({'cooking': 'true', 'liquid': liquid}, f'coil_{liquid}') for liquid in HOT]
+        parts += [{'when': {'facing': side, **when}, 'apply': {'model': f'{ID}:block/condenser/{name}', **({'y': 90 * i} if i else {})}}
+                  for when, name in looks]
     write('blockstates/condenser.json', {'multipart': parts})
     item('condenser', 'condenser/body', 'condenser/coil')
 
