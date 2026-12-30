@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
+import io.github.soryyyn.elsewhere.weather.EndWeather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EndFlashState;
 import net.minecraft.world.level.Level;

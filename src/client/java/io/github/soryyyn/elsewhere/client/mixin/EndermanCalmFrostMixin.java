@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
 import net.minecraft.world.entity.monster.Enderman;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

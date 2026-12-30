@@ -3,7 +3,7 @@ package io.github.soryyyn.elsewhere.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.AllHandle;
-import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationBlock;
+import io.github.soryyyn.elsewhere.pressure.station.UnstableStationBlock;
 import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

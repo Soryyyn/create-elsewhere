@@ -3,28 +3,22 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
-import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
-import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Frost;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
+import io.github.soryyyn.elsewhere.pressure.Frost;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumGaugeBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereParticleTypes;
-import io.github.soryyyn.elsewhere.registry.MachineParts;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import io.github.soryyyn.elsewhere.unstablematter.Cloning;
@@ -45,7 +39,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +52,6 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,9 +65,9 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** Far enough apart that no machine is in another one's film. */
     private static final int APART = 14;
     private static final BlockPos ENGINE = station(0), BASIN = station(1), BURNER = station(2), PUMP = station(3), ICING = station(4);
-    private static final BlockPos LUNG = station(5), TANK = station(6), CHAMBER = station(7);
+    private static final BlockPos TANK = station(6);
     private static final BlockPos SNOW = station(8).above(2), CANISTERS = station(10), RACKS = station(12), REGULATOR = station(9), GAUGES = new BlockPos(860, -59, 0);
-    private static final BlockPos RIG = new BlockPos(520, 14, 0), TAP = new BlockPos(560, 40, 0), WEAK = new BlockPos(600, -40, 0), MATTER = new BlockPos(640, 60, 0);
+    private static final BlockPos TAP = new BlockPos(560, 40, 0), MATTER = new BlockPos(640, 60, 0);
     private static final BlockPos INDICATORS = new BlockPos(700, -59, 0), CELLS = new BlockPos(740, -59, 0), DUST = new BlockPos(780, -59, 0),
         VALVES = new BlockPos(820, -59, 0), TRACK = new BlockPos(920, -60, 0);
     private static final int[] STRENGTHS = {1, 4, 7, 10};
@@ -95,17 +87,13 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         films.put("condenser", PressureFilmsClientGameTest::condenser);
         films.put("pump", PressureFilmsClientGameTest::pump);
         films.put("line", PressureFilmsClientGameTest::line);
-        films.put("lung", PressureFilmsClientGameTest::lung);
         films.put("tank", PressureFilmsClientGameTest::tank);
-        films.put("chamber", PressureFilmsClientGameTest::chamber);
         films.put("canisters", PressureFilmsClientGameTest::canisters);
         films.put("racks", PressureFilmsClientGameTest::racks);
         films.put("snow", PressureFilmsClientGameTest::snow);
         films.put("regulator", PressureFilmsClientGameTest::regulator);
         films.put("gauge", PressureFilmsClientGameTest::gauge);
-        films.put("rig", PressureFilmsClientGameTest::rig);
         films.put("tap", PressureFilmsClientGameTest::tap);
-        films.put("shakes", PressureFilmsClientGameTest::shakes);
         films.put("matter", PressureFilmsClientGameTest::matter);
         films.put("valves", PressureFilmsClientGameTest::valves);
         films.put("indicators", PressureFilmsClientGameTest::indicators);
@@ -191,7 +179,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
         film(context, server, "cells", 240, (level, tick) -> {
             if (tick % 60 == 0 && tick < 180)
-                MachinePartsClientGameTest.drop(level, CELLS, new ItemStack(MachineParts.DRIFTSILVER_SHEET));
+                MachinePartsClientGameTest.drop(level, CELLS, new ItemStack(AllItems.STURDY_SHEET));
         });
     }
 
@@ -247,11 +235,11 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "gauge", 160, (level, tick) -> {
             PressureHolder tank = holder(level, GAUGES);
             if (tick == 20)
-                tank.fill(Held.BOTTOM, 80, false);
+                tank.fill(Held.STRONGEST, 80, false);
             if (tick > 20 && tick < 100)
-                tank.drain(Held.BOTTOM, 1, false);
+                tank.drain(Held.STRONGEST, 1, false);
             if (tick == 100)
-                tank.drain(Held.BOTTOM, 80, false);
+                tank.drain(Held.STRONGEST, 80, false);
         });
     }
 
@@ -259,7 +247,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         look(context, server, ENGINE, new Vec3(-0.7, 1.15, 1.75), new Vec3(0.2, 0.4, 0.5));
         server.runOnServer(s -> {
             put(s.overworld(), ENGINE.east(), PressureBlocks.VACUUM_TANK);
-            holder(s.overworld(), ENGINE.east()).fill(Held.BOTTOM, 80, false);
+            holder(s.overworld(), ENGINE.east()).fill(Held.STRONGEST, 80, false);
             put(s.overworld(), ENGINE, PressureBlocks.ATMOSPHERIC_ENGINE, Direction.WEST);
             s.overworld().setBlockAndUpdate(ENGINE.west(), block("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS,
                 Direction.Axis.X));
@@ -275,7 +263,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             ((BasinBlockEntity) s.overworld().getBlockEntity(BASIN)).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
             put(s.overworld(), BASIN.above(2), PressureMachines.DESTABILIZER);
         });
-        film(context, server, "destabilizer", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(Held.BOTTOM, 10, false));
+        film(context, server, "destabilizer", 150, (level, tick) -> holder(level, BASIN.above(2)).fill(Held.STRONGEST, 10, false));
     }
 
     private static void condenser(ClientGameTestContext context, TestServerContext server) {
@@ -324,12 +312,6 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             throw new AssertionError("the stronger the vacuum, the thicker the frost at the end of the film: " + frosts);
     }
 
-    private static void lung(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, LUNG, new Vec3(-1.35, 1.45, 1.75), new Vec3(0.5, 0.45, 0.45));
-        server.runOnServer(s -> put(s.overworld(), LUNG, PressureBlocks.VOID_LUNG, Direction.NORTH));
-        fills(context, server, "lung", LUNG);
-    }
-
     private static void tank(ClientGameTestContext context, TestServerContext server) {
         look(context, server, TANK, new Vec3(0, 1.7, 3.8), new Vec3(1, 0.95, 1));
         server.runOnServer(s -> {
@@ -346,9 +328,9 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         List<BlockPos> wall = List.of(RACKS, RACKS.above());
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            VacuumCanisterClientGameTest.rack(level, RACKS, VacuumCanisterClientGameTest.canister(14, Held.BOTTOM));
-            VacuumCanisterClientGameTest.rack(level, RACKS.above(), VacuumCanisterClientGameTest.canister(40, Held.BOTTOM));
-            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(top, true), false, 0, Held.BOTTOM, 256);
+            VacuumCanisterClientGameTest.rack(level, RACKS, VacuumCanisterClientGameTest.canister(14, Held.STRONGEST));
+            VacuumCanisterClientGameTest.rack(level, RACKS.above(), VacuumCanisterClientGameTest.canister(40, Held.STRONGEST));
+            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(top, true), false, 0, Held.STRONGEST, 256);
             lines(level, top);
             put(level, from, block("create:depot"));
             VacuumCanisterClientGameTest.belt(level, from.west(5), from.west(), 32);
@@ -359,8 +341,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         film(context, server, "racks", 420, (level, tick) -> {
             if (tick == 0 || tick == 100 || tick == 200)
                 BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
-                    .handleInsertion(VacuumCanisterClientGameTest.canister(40, Held.BOTTOM), Direction.UP, false);
-            holder(level, RACKS).drain(Held.BOTTOM, 0.35F, false);
+                    .handleInsertion(VacuumCanisterClientGameTest.canister(40, Held.STRONGEST), Direction.UP, false);
+            holder(level, RACKS).drain(Held.STRONGEST, 0.35F, false);
         });
     }
 
@@ -371,7 +353,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
             VacuumCanisterClientGameTest.place(level, CANISTERS);
-            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(CANISTERS, true), true, 80, Held.BOTTOM, 256);
+            VacuumCanisterClientGameTest.line(s, new VacuumCanisterClientGameTest.Site(CANISTERS, true), true, 80, Held.STRONGEST, 256);
             VacuumCanisterClientGameTest.belt(level, from.west(5), from, 32);
             VacuumCanisterClientGameTest.belt(level, to, to.east(5), 32);
             VacuumCanisterClientGameTest.arm(level, CANISTERS.west(2), from, CANISTERS);
@@ -382,24 +364,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 BlockEntityBehaviour.get(level, from.west(3), DirectBeltInputBehaviour.TYPE)
                     .handleInsertion(new ItemStack(PressureBlocks.VACUUM_CANISTER), Direction.UP, false);
             if (((CanisterPumpBlockEntity) level.getBlockEntity(CANISTERS)).grips())
-                holder(level, CANISTERS).fill(Held.BOTTOM, 0.4F, false);
-        });
-    }
-
-    /** A gondola that builds a rig, from y -38 to -68, with the camera beside it. */
-    private static void rig(ClientGameTestContext context, TestServerContext server) {
-        for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900"))
-            server.runCommand(command);
-        server.runOnServer(s -> beside(s.getLevel(Level.END), RIG.getY() - 2));
-        context.waitTicks(100);
-        server.runOnServer(s -> RigClientGameTest.gondola(s.getLevel(Level.END), RIG));
-        context.waitTicks(20);
-        server.runOnServer(s -> ((CreativeMotorBlockEntity) s.getLevel(Level.END).getBlockEntity(RIG.west())).generatedSpeed.setValue(64));
-        while (server.computeOnServer(s -> hangs(s.getLevel(Level.END))) > -38)
-            context.waitTicks(1);
-        film(context, server, "rig", 240, (level, tick) -> {
-            ServerLevel end = level.getServer().getLevel(Level.END);
-            beside(end, hangs(end) + 1);
+                holder(level, CANISTERS).fill(Held.STRONGEST, 0.4F, false);
         });
     }
 
@@ -409,10 +374,10 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         BlockPos top = TAP.above(6);
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
-            RigClientGameTest.empty(end, TAP);
-            RigClientGameTest.string(end, top, 6);
+            VoidTapClientGameTest.empty(end, TAP);
+            VoidTapClientGameTest.string(end, top, 6);
             put(end, TAP, PressureBlocks.VOID_TAP);
-            RigClientGameTest.pump(end, top).generatedSpeed.setValue(0);
+            VoidTapClientGameTest.pump(end, top).generatedSpeed.setValue(0);
         });
         context.waitTicks(700);
         film(context, server, "tap", 200, (level, tick) -> {
@@ -421,22 +386,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** The last seconds of a line without a cable, and beside it one that has one. */
-    private static void shakes(ClientGameTestContext context, TestServerContext server) {
-        BlockPos middle = WEAK.below(12);
-        lit(context, server, middle, new Vec3(1.1, 0.8, 3), new Vec3(1.3, 0.5, 0.5));
-        server.runOnServer(s -> {
-            ServerLevel end = s.getLevel(Level.END);
-            for (BlockPos top : List.of(WEAK, WEAK.east(2)))
-                RigClientGameTest.string(end, top, 25);
-            RigClientGameTest.use(s.getPlayerList().getPlayers().getFirst(), WEAK.east(2), new ItemStack(DepthsItems.LITTORITE_CABLE));
-        });
-        context.waitTicks(210);
-        film(context, server, "shakes", 180, (level, tick) -> {
-        });
-    }
-
-    /** Looks at a place in the void, with light on it. */
+    /** Looks at a place in the End, with light on it. */
     private static void lit(ClientGameTestContext context, TestServerContext server, BlockPos at, Vec3 eye, Vec3 target) {
         for (String command : List.of("gamerule advance_weather false", "elsewhere weather clear 900", "effect give @a night_vision infinite 0 true"))
             server.runCommand(command);
@@ -446,32 +396,6 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
             for (BlockPos light : List.of(at.offset(-2, 1, 2), at.offset(3, 1, 2), at.offset(0, 3, 2)))
                 put(s.getLevel(Level.END), light, Blocks.LIGHT);
         });
-    }
-
-    private static double hangs(ServerLevel end) {
-        return RIG.getY() - ((PulleyBlockEntity) end.getBlockEntity(RIG)).offset;
-    }
-
-    private static void beside(ServerLevel end, double y) {
-        end.getServer().getPlayerList().getPlayers().getFirst().teleportTo(end, RIG.getX() + 5.5, y, RIG.getZ() + 9.5, Set.of(), 158, 14, true);
-    }
-
-    /** Two high, its crystal growing 20 times as fast as it does. */
-    private static void chamber(ClientGameTestContext context, TestServerContext server) {
-        look(context, server, CHAMBER, new Vec3(-0.4, 1.8, 2.5), new Vec3(0.5, 1, 0.5));
-        server.runOnServer(s -> {
-            for (BlockPos layer : List.of(CHAMBER, CHAMBER.above()))
-                s.overworld().setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
-                    s.overworld(), layer));
-        });
-        context.waitTicks(5);
-        server.runOnServer(s -> {
-            CrystallizationChamberBlockEntity chamber = (CrystallizationChamberBlockEntity) s.overworld().getBlockEntity(CHAMBER);
-            chamber.water().fill(2 * CrystallizationChamberBlockEntity.WATER);
-            chamber.add(new ItemStack(Seed.HADALITE.dust().orElseThrow(), 2));
-            chamber.fill(Held.BOTTOM, holder(s.overworld(), CHAMBER).capacity(), false);
-        });
-        film(context, server, "chamber", 140, (level, tick) -> grow(level, Math.min(120, tick) * (CrystallizationChamberBlockEntity.CYCLE - 1) / 120));
     }
 
     /** Frost as thick as it gets on lines and a pump, and none on the Intake and the regulator between them. */
@@ -501,16 +425,8 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     private static void fills(ClientGameTestContext context, TestServerContext server, String name, BlockPos at) {
         film(context, server, name, FILLS + 40, (level, tick) -> {
             PressureHolder holder = holder(level, at);
-            holder.fill(Held.BOTTOM, holder.capacity() / FILLS, false);
+            holder.fill(Held.STRONGEST, holder.capacity() / FILLS, false);
         });
-    }
-
-    private static void grow(ServerLevel level, int progress) {
-        CompoundTag saved = level.getBlockEntity(CHAMBER).saveWithFullMetadata(level.registryAccess());
-        saved.putInt("Progress", progress);
-        BlockEntity later = BlockEntity.loadStatic(CHAMBER, level.getBlockState(CHAMBER), saved, level.registryAccess());
-        level.setBlockEntity(later);
-        ((SmartBlockEntity) later).sendData();
     }
 
     /** A train with a wall of nine Intakes strips the trees beside its track. */
@@ -540,7 +456,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(40);
         server.runOnServer(s -> {
-            holder(s.overworld(), mouth.offset(-1, 1, 0)).fill(Held.BOTTOM, 1000, false);
+            holder(s.overworld(), mouth.offset(-1, 1, 0)).fill(Held.STRONGEST, 1000, false);
             String trouble = Rails.assemble(s.overworld(), TRACK);
             if (!trouble.isEmpty())
                 throw new IllegalStateException(trouble);
@@ -589,7 +505,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
     /** A pump that draws from a full tank to the west for the holder at {@code to}, turned from a motor out of the picture. */
     private static void pump(ServerLevel level, BlockPos pump, BlockPos to, int rpm) {
         put(level, pump.west(3), PressureBlocks.VACUUM_TANK);
-        holder(level, pump.west(3)).fill(Held.BOTTOM, 80, false);
+        holder(level, pump.west(3)).fill(Held.STRONGEST, 80, false);
         put(level, to, PressureBlocks.VACUUM_TANK);
         lines(level, pump.west(), pump.west(2));
         level.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));

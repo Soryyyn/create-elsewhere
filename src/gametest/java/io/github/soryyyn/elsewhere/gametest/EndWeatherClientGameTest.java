@@ -3,15 +3,19 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.client.depths.weather.IceAround;
-import io.github.soryyyn.elsewhere.client.depths.weather.Meteors;
+import io.github.soryyyn.elsewhere.client.weather.IceAround;
+import io.github.soryyyn.elsewhere.client.weather.Meteors;
 import io.github.soryyyn.elsewhere.client.particle.ChipParticle;
-import io.github.soryyyn.elsewhere.depths.Crystal;
-import io.github.soryyyn.elsewhere.depths.weather.Comet;
-import io.github.soryyyn.elsewhere.depths.weather.EndWeather;
-import io.github.soryyyn.elsewhere.depths.weather.EndWeather.Kind;
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
-import io.github.soryyyn.elsewhere.depths.weather.Weathers;
+import io.github.soryyyn.elsewhere.weather.CometColour;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootTable;
+import io.github.soryyyn.elsewhere.weather.Comet;
+import io.github.soryyyn.elsewhere.weather.EndWeather;
+import io.github.soryyyn.elsewhere.weather.EndWeather.Kind;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.Weathers;
 import io.github.soryyyn.elsewhere.gametest.mixin.ClientLevelAccessor;
 import io.github.soryyyn.elsewhere.gametest.mixin.ParticleEngineAccessor;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
@@ -20,7 +24,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -41,7 +44,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,6 +75,8 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** A floor of its own, high over the void. */
     private static final BlockPos FLOOR = new BlockPos(500, 90, 0);
+
+    private static final ResourceKey<LootTable> LEAVES = ResourceKey.create(Registries.LOOT_TABLE, CreateElsewhere.asResource("gameplay/comet"));
 
     private final List<String> failures = new ArrayList<>();
 
@@ -124,7 +128,7 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
 
     private void ownAir(ClientGameTestContext context) {
         // Arrange
-        Vec3 inTheVoid = Vec3.atCenterOf(FLOOR.below(200));
+        Vec3 inTheVoid = Vec3.atCenterOf(FLOOR.below(60));
         Vector3fc fog = context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(EnvironmentAttributes.FOG_COLOR, inTheVoid));
         Vector3f daylight = new Vector3f(0.75f, 0.85f, 1);
 
@@ -222,7 +226,7 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
 
         // Arrange
         server.runOnServer(s -> {
-            player(s).teleportTo(s.getLevel(Level.END), FLOOR.getX() + 0.5, -200, FLOOR.getZ() + 0.5, Set.of(), 0, 0, true);
+            player(s).teleportTo(s.getLevel(Level.END), FLOOR.getX() + 0.5, FLOOR.getY() - 60, FLOOR.getZ() + 0.5, Set.of(), 0, 0, true);
             player(s).getAbilities().flying = true;
             player(s).onUpdateAbilities();
         });
@@ -232,7 +236,7 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
 
         // Assert
         int chips = context.computeOnClient(mc -> ChipParticle.alive());
-        check(chips > 10, "grit flies past with the wind down in the void: " + chips);
+        check(chips > 10, "grit flies past with the wind under the islands: " + chips);
         stand(context, server);
     }
 
@@ -513,12 +517,12 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         boolean alike = true;
         for (int waited = 0; waited < 1200; waited += 10) {
             context.waitTicks(10);
-            Map<Integer, Crystal> real = server.computeOnServer(s -> crystals(s.getLevel(Level.END).getEntities(ElsewhereEntityTypes.COMET, comet -> true)));
+            Map<Integer, Integer> real = server.computeOnServer(s -> colours(s.getLevel(Level.END).getEntities(ElsewhereEntityTypes.COMET, comet -> true)));
             if (real.size() > 0 && most == 0)
                 picture(context, "weather_comets");
             most = Math.max(most, real.size());
-            Map<Integer, Crystal> shown = context.computeOnClient(mc -> crystals(mc.level.getEntities(ElsewhereEntityTypes.COMET, mc.player.getBoundingBox().inflate(400), comet -> true)));
-            alike &= shown.entrySet().stream().allMatch(comet -> real.getOrDefault(comet.getKey(), comet.getValue()) == comet.getValue());
+            Map<Integer, Integer> shown = context.computeOnClient(mc -> colours(mc.level.getEntities(ElsewhereEntityTypes.COMET, mc.player.getBoundingBox().inflate(400), comet -> true)));
+            alike &= shown.entrySet().stream().allMatch(comet -> real.getOrDefault(comet.getKey(), comet.getValue()).equals(comet.getValue()));
         }
 
         // Assert
@@ -527,8 +531,8 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         int meteors = context.computeOnClient(mc -> Meteors.count());
         check(meteors > 5, "small comets come down all round: " + meteors);
         int motes = context.computeOnClient(mc -> ChipParticle.alive());
-        check(motes > 20, "crystal dust drifts down: " + motes);
-        check(alike, "the client sees of which crystal they are");
+        check(motes > 20, "ice dust drifts down: " + motes);
+        check(alike, "the client sees their colours");
         // One of the shower's own could land beside the player first, and be taken for the one that is measured
         server.runOnServer(s -> {
             ServerLevel end = s.getLevel(Level.END);
@@ -538,12 +542,9 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         float small = shakes(context, server, Comet.SMALLEST), large = shakes(context, server, Comet.LARGEST);
         check(small > 0 && large > small * 2, "a larger one shakes more: " + small + ", " + large);
-        for (Crystal crystal : Crystal.values()) {
-            Map<Item, Integer> left = server.computeOnServer(s -> leaves(s.getLevel(Level.END), player(s), crystal, 2000));
-            LOGGER.info("WEATHER 2000 comets of {} leave {}", crystal, left);
-            Item dust = BuiltInRegistries.ITEM.getValue(CreateElsewhere.asResource(crystal.name().toLowerCase(Locale.ROOT) + "_dust"));
-            check(left.keySet().equals(Set.of(dust)) && left.get(dust) > 50 && left.get(dust) < 160, "a few comets of " + crystal + " leave its dust: " + left);
-        }
+        Map<Item, Integer> left = server.computeOnServer(s -> leaves(s.getLevel(Level.END), player(s), 2000));
+        check(left.keySet().equals(Set.of(Items.PACKED_ICE)) && left.get(Items.PACKED_ICE) > 50 && left.get(Items.PACKED_ICE) < 160,
+            "a few of 2000 comets leave Packed Ice: " + left);
     }
 
     /** How hard one of this size hits next to the player, as the client feels it. */
@@ -556,23 +557,23 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
                 felt.set(hard);
             shows.accept(at, hard);
         };
-        server.runOnServer(s -> Comet.fall(s.getLevel(Level.END), Crystal.UMBRITE, size, beside, 60, null, false));
+        server.runOnServer(s -> Comet.fall(s.getLevel(Level.END), CometColour.BLUE, size, beside, 60, null));
         for (int waited = 0; waited < 200 && felt.get() == 0; waited++)
             context.waitTick();
         Comet.onImpact = shows;
         return felt.get();
     }
 
-    private static Map<Integer, Crystal> crystals(List<? extends Comet> comets) {
-        return comets.stream().collect(Collectors.toMap(Comet::getId, Comet::crystal));
+    private static Map<Integer, Integer> colours(List<? extends Comet> comets) {
+        return comets.stream().collect(Collectors.toMap(Comet::getId, Comet::colour));
     }
 
-    private static Map<Item, Integer> leaves(ServerLevel end, ServerPlayer player, Crystal crystal, int times) {
+    private static Map<Item, Integer> leaves(ServerLevel end, ServerPlayer player, int times) {
         LootParams found = new LootParams.Builder(end).withParameter(LootContextParams.ORIGIN, player.position()).withParameter(LootContextParams.THIS_ENTITY, player)
             .create(LootContextParamSets.GIFT);
         Map<Item, Integer> all = new HashMap<>();
         for (int i = 0; i < times; i++)
-            end.getServer().reloadableRegistries().getLootTable(crystal.leaves).getRandomItems(found, stack -> all.merge(stack.getItem(), stack.getCount(), Integer::sum));
+            end.getServer().reloadableRegistries().getLootTable(LEAVES).getRandomItems(found, stack -> all.merge(stack.getItem(), stack.getCount(), Integer::sum));
         return all;
     }
 

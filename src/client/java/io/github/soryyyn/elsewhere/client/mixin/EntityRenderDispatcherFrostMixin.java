@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.soryyyn.elsewhere.client.depths.weather.IceAround;
+import io.github.soryyyn.elsewhere.client.weather.IceAround;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;

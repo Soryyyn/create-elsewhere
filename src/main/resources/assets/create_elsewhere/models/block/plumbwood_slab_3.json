@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "create_elsewhere:block/plumbwood_planks_3",
-    "side": "create_elsewhere:block/plumbwood_planks_3",
-    "top": "create_elsewhere:block/plumbwood_planks_3"
-  }
-}

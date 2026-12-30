@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CreativeBanner {
     private static final List<Banner> BANNERS = List.of(new Banner("vacuum", 0xFF6C95BE, 0xFFE4F6F8),
-        new Banner("matter", 0xFF000000 | PaletteWords.UNSTABLE_MATTER, 0xFFF773DB), new Banner("below_void", 0xFF2F8D96, 0xFFA8EDD6));
+        new Banner("matter", 0xFF000000 | PaletteWords.UNSTABLE_MATTER, 0xFFF773DB));
     private static final int ROW = 9, VISIBLE_ROWS = 5, WIDTH = 9 * 18, HEIGHT = 18, FRAMES = 16, TICKS_A_FRAME = 4;
     /** The row of each banner. */
     private static final List<Integer> ROWS = new ArrayList<>();

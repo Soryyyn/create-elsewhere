@@ -7,7 +7,7 @@ import com.zurrtum.create.client.content.kinetics.mechanicalArm.ArmRenderer.ArmI
 import com.zurrtum.create.client.content.kinetics.mechanicalArm.ArmRenderer.ArmRenderState;
 import com.zurrtum.create.client.content.kinetics.mechanicalArm.ArmRenderer;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterItem;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.client.renderer.texture.OverlayTexture;

@@ -6,7 +6,7 @@ import com.zurrtum.create.client.compat.jei.renderer.TwoIconRenderer;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.gui.MachinePicture;
 import io.github.soryyyn.elsewhere.client.gui.MachinePicture.Machine;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizingRecipe;
+import io.github.soryyyn.elsewhere.pressure.machine.DestabilizingRecipe;
 import io.github.soryyyn.elsewhere.registry.ElsewhereRecipes;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.List;

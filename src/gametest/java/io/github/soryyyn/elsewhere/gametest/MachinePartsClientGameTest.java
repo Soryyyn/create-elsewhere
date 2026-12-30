@@ -8,7 +8,6 @@ import com.zurrtum.create.content.fluids.spout.SpoutBlockEntity;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
-import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.zurrtum.create.content.kinetics.crusher.CrushingRecipe;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
@@ -19,7 +18,6 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import io.github.soryyyn.elsewhere.registry.MachineParts;
@@ -68,8 +66,7 @@ import org.slf4j.Logger;
 
 /**
  * Create's machines make each machine part: they go along a belt from machine to machine and are half finished in
- * between, except the Driftsilver Sheet, which takes one Press. Every machine that is
- * said to need a part needs it, and what the part took the place of is no longer in its recipe. End stone goes the same
+ * between. Every machine that is said to need a part needs it, and what the part took the place of is no longer in its recipe. End stone goes the same
  * way: Crushing Wheels make it dust, and a Mixer sets Unstable Matter with that into Stabilized Matter.
  */
 public class MachinePartsClientGameTest implements FabricClientGameTest {
@@ -77,7 +74,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
     private static final int RPM = 128, BUCKET = 81000;
     private static final List<Item> PARTS = List.of(MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE, MachineParts.LEATHER_PRESSURE_INDICATOR,
-        MachineParts.DRIFTSILVER_SHEET, MachineParts.MATTER_CELL);
+        MachineParts.MATTER_CELL);
     private static final List<Item> HALF_FINISHED = List.of(MachineParts.INCOMPLETE_AIRTIGHT_SEAL, MachineParts.INCOMPLETE_ONE_WAY_VALVE,
         MachineParts.INCOMPLETE_LEATHER_PRESSURE_INDICATOR, MachineParts.INCOMPLETE_MATTER_CELL);
 
@@ -100,7 +97,6 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             indicator(context, server);
             leatherDeployerStandsStill(context, server);
             matterCell(context, server);
-            sheetByPress(context, server);
             seals(context, server);
             dustSetsMatter(context, server);
             endStoneLine(context, server);
@@ -176,7 +172,7 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         context.waitTicks(20);
 
         // Act
-        server.runOnServer(s -> drop(s.overworld(), belt, new ItemStack(MachineParts.DRIFTSILVER_SHEET)));
+        server.runOnServer(s -> drop(s.overworld(), belt, new ItemStack(AllItems.STURDY_SHEET)));
         Set<ItemStack> seen = watch(context, server, belt, 6, 600);
 
         // Assert
@@ -186,25 +182,6 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
         List<ItemStack> left = hands(server, belt.east(1), belt.east(2));
         check(left.stream().allMatch(ItemStack::isEmpty), "they take a glass pane and an Airtight Seal: left " + left);
         check(poured(server, belt.east(4)) == BUCKET / 4, "it takes 250 mB of Unstable Matter: " + poured(server, belt.east(4)));
-    }
-
-    private void sheetByPress(ClientGameTestContext context, TestServerContext server) {
-        // Arrange
-        BlockPos depot = BASE.south(16);
-        server.runOnServer(s -> {
-            s.overworld().setBlockAndUpdate(depot, AllBlocks.DEPOT.defaultBlockState());
-            press(s.overworld(), depot);
-        });
-        context.waitTicks(20);
-
-        // Act
-        server.runOnServer(s -> ((DepotBlockEntity) s.overworld().getBlockEntity(depot))
-            .setHeldItem(new TransportedItemStack(new ItemStack(DepthsItems.DRIFTSILVER_INGOT))));
-        context.waitTicks(300);
-
-        // Assert
-        ItemStack made = out(server, depot);
-        check(made.is(MachineParts.DRIFTSILVER_SHEET) && made.getCount() == 1, "a Mechanical Press makes a Driftsilver Sheet of a Driftsilver Ingot: " + made);
     }
 
     private void seals(ClientGameTestContext context, TestServerContext server) {
@@ -300,14 +277,14 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             new Machine("vacuum_regulator", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of(Items.COMPASS)),
             new Machine("vacuum_gauge", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of()),
             new Machine("condenser", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
-            new Machine("destabilizer", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
+            new Machine("destabilizer", Map.of(MachineParts.AIRTIGHT_SEAL, 2, AllItems.STURDY_SHEET, 1), List.of(AllItems.IRON_SHEET)),
             new Machine("intake", Map.of(MachineParts.ONE_WAY_VALVE, 1), List.of(Items.IRON_TRAPDOOR)),
-            new Machine("voidport", Map.of(MachineParts.AIRTIGHT_SEAL, 2, MachineParts.MATTER_CELL, 1), List.of(AllItems.IRON_SHEET, ElsewhereItems.STABILIZED_MATTER)),
-            new Machine("void_lung", Map.of(MachineParts.LEATHER_PRESSURE_INDICATOR, 1), List.of(AllItems.IRON_SHEET)),
-            new Machine("atmospheric_engine", Map.of(MachineParts.AIRTIGHT_SEAL, 2), List.of(AllItems.IRON_SHEET)),
-            new Machine("void_dome", Map.of(MachineParts.DRIFTSILVER_SHEET, 4), List.of(DepthsItems.DRIFTSILVER_INGOT)),
+            new Machine("voidport", Map.of(MachineParts.AIRTIGHT_SEAL, 2, MachineParts.MATTER_CELL, 1, Items.ENDER_PEARL, 2),
+                List.of(AllItems.IRON_SHEET, ElsewhereItems.STABILIZED_MATTER)),
+            new Machine("unstable_station", Map.of(MachineParts.AIRTIGHT_SEAL, 2, MachineParts.MATTER_CELL, 1, Items.ENDER_PEARL, 2), List.of()),
+            new Machine("atmospheric_engine", Map.of(MachineParts.AIRTIGHT_SEAL, 2, Items.PISTON, 1), List.of(AllItems.IRON_SHEET)),
             new Machine("void_tap", Map.of(MachineParts.ONE_WAY_VALVE, 2, Items.LEATHER, 2),
-                List.of(MachineParts.DRIFTSILVER_SHEET, MachineParts.MATTER_CELL, ElsewhereItems.STABILIZED_MATTER, PressureBlocks.VOID_LUNG.asItem())),
+                List.of(MachineParts.MATTER_CELL, ElsewhereItems.STABILIZED_MATTER)),
             new Machine("mechanical_crafting/cloning_chamber", Map.of(MachineParts.MATTER_CELL, 2), List.of(AllItems.PRECISION_MECHANISM)));
 
         for (Machine machine : machines) {
@@ -324,18 +301,12 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
     private void tabAndTags(TestServerContext server) {
         // Act
         List<Item> shown = ElsewhereCreativeTab.shown().stream().map(ItemStack::getItem).toList();
-        List<Item> plates = List.of(AllItems.IRON_SHEET, MachineParts.DRIFTSILVER_SHEET);
 
         // Assert
         check(shown.containsAll(PARTS), "the creative tab shows all parts: " + PARTS);
         check(shown.contains(ElsewhereItems.END_STONE_DUST), "and End Stone Dust");
         check(HALF_FINISHED.stream().noneMatch(shown::contains), "and no half-finished ones");
         check(HALF_FINISHED.stream().allMatch(item -> new ItemStack(item).getMaxStackSize() == 1), "which don't stack, like Create's");
-        server.runOnServer(s -> {
-            for (Item plate : plates)
-                check(new ItemStack(plate).is(tag("c:plates")), plate + " is in c:plates");
-            check(new ItemStack(MachineParts.DRIFTSILVER_SHEET).is(tag("c:plates/driftsilver")), "Driftsilver Sheet is in c:plates/driftsilver");
-        });
     }
 
     private void namesAndPictures(ClientGameTestContext context) {
@@ -360,7 +331,6 @@ public class MachinePartsClientGameTest implements FabricClientGameTest {
             check(Language.getInstance().has(item.getDescriptionId()), id + " has a name");
             check(pictures.get(item).equals(id.withPrefix("item/").toString()), id + " has its own picture: " + pictures.get(item));
         }
-        check(Language.getInstance().has("tag.item.c.plates.driftsilver"), "the tag of Driftsilver Sheets has a name");
     }
 
     /**

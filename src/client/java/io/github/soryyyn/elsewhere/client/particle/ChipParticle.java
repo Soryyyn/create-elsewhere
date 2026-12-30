@@ -91,7 +91,7 @@ public class ChipParticle extends SingleQuadParticle {
         }
     }
 
-    /** Motes of crystal, small and a little brighter, as if they still held some of the comets' light. */
+    /** Dust of the comets, small and a little brighter, as if they still held some of the comets' light. */
     public record CometDust(SpriteSet sprites) implements ParticleProvider<ColorParticleOption> {
         @Override
         public Particle createParticle(ColorParticleOption options, ClientLevel level, double x, double y, double z,

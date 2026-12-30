@@ -1,44 +1,40 @@
 package io.github.soryyyn.elsewhere.registry;
 
-import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
 import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.CreativeVacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidTapBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidTapBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.LungMovement;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.Pressure;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumGaugeBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumHolderItem;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumLineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpArmPoint;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpHeadBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackArmPoint;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
+import io.github.soryyyn.elsewhere.pressure.CreativeVacuumTankBlock;
+import io.github.soryyyn.elsewhere.pressure.CreativeVacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VoidTapBlock;
+import io.github.soryyyn.elsewhere.pressure.VoidTapBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumGaugeBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumGaugeBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumHolderItem;
+import io.github.soryyyn.elsewhere.pressure.VacuumLineBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumLineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlock;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpArmPoint;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpHeadBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackArmPoint;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackBlock;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterBlock;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -58,13 +54,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** What gathers the void's negative pressure, moves and stores it, and turns it into rotation. */
+/** What draws vacuum from the void, moves and stores it, and turns it into rotation. */
 public final class PressureBlocks {
     /** In the order of the creative tab. */
     public static final List<ItemLike> ITEMS = new ArrayList<>();
 
-    public static final VoidLungBlock VOID_LUNG = block("void_lung", VoidLungBlock::new,
-        metal().noOcclusion());
+    public static final Block HULL_CASING = block("hull_casing", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+        .sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().strength(5, 1200));
     public static final AtmosphericEngineBlock ATMOSPHERIC_ENGINE = block("atmospheric_engine", AtmosphericEngineBlock::new,
         metal().noOcclusion());
     public static final VacuumLineBlock VACUUM_LINE = block("vacuum_line", VacuumLineBlock::new,
@@ -85,8 +81,6 @@ public final class PressureBlocks {
         metal().noOcclusion());
     public static final VacuumGaugeBlock VACUUM_GAUGE = block("vacuum_gauge", VacuumGaugeBlock::new, metal().noOcclusion());
 
-    public static final BlockEntityType<VoidLungBlockEntity> VOID_LUNG_ENTITY =
-        entity("void_lung", VoidLungBlockEntity::new, VOID_LUNG);
     public static final BlockEntityType<AtmosphericEngineBlockEntity> ATMOSPHERIC_ENGINE_ENTITY =
         entity("atmospheric_engine", AtmosphericEngineBlockEntity::new, ATMOSPHERIC_ENGINE);
     public static final BlockEntityType<VacuumPumpBlockEntity> VACUUM_PUMP_ENTITY =
@@ -116,7 +110,6 @@ public final class PressureBlocks {
     }
 
     public static void register() {
-        MovementBehaviour.REGISTRY.register(VOID_LUNG, new LungMovement());
         BlockMovementChecks.registerAttachedCheck((state, level, pos, side) -> state.getBlock() instanceof VacuumTankBlock
             ? CheckResult.of(ConnectivityHandler.isConnected(level, pos, pos.relative(side))) : CheckResult.PASS);
         // Create checks the neighbours of all but brittle blocks as it puts them down, and a half would see air where the other one goes
@@ -125,7 +118,7 @@ public final class PressureBlocks {
             ? CheckResult.of(CanisterPumpBlock.isAttached(state, side)) : CheckResult.PASS);
         Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("canister_pump"), new CanisterPumpArmPoint.Type());
         Registry.register(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateElsewhere.asResource("canister_rack"), new CanisterRackArmPoint.Type());
-        BlockStressValues.CAPACITIES.register(ATMOSPHERIC_ENGINE, () -> AtmosphericEngineBlockEntity.STRESS * Pressure.DEEPEST);
+        BlockStressValues.CAPACITIES.register(ATMOSPHERIC_ENGINE, () -> AtmosphericEngineBlockEntity.STRESS * Held.STRONGEST);
         BlockStressValues.setGeneratorSpeed(ATMOSPHERIC_ENGINE, AtmosphericEngineBlockEntity.SPEED, true);
         BlockStressValues.IMPACTS.register(VACUUM_PUMP, () -> 4);
     }

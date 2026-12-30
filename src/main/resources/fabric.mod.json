@@ -3,7 +3,7 @@
   "id": "create_elsewhere",
   "version": "${version}",
   "name": "Create: Elsewhere",
-  "description": "Endgame Create machines around Unstable Matter, a dark matter from the void under the End: grow copies of mobs. Some sounds were made with ElevenLabs (elevenlabs.io).",
+  "description": "Create machines that run on vacuum, and Unstable Matter, a dark matter it pulls out of ender pearls: grow copies of mobs, send packages and trains to other dimensions. Some sounds were made with ElevenLabs (elevenlabs.io).",
   "authors": [
     "Soryyyn"
   ],
@@ -28,10 +28,6 @@
     },
     {
       "config": "create_elsewhere.emf.mixins.json",
-      "environment": "client"
-    },
-    {
-      "config": "create_elsewhere.sodium.mixins.json",
       "environment": "client"
     }
   ],

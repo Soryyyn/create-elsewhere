@@ -2,8 +2,8 @@ package io.github.soryyyn.elsewhere.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.soryyyn.elsewhere.depths.weather.FrozenMobs;
-import io.github.soryyyn.elsewhere.depths.weather.Weathers;
+import io.github.soryyyn.elsewhere.weather.FrozenMobs;
+import io.github.soryyyn.elsewhere.weather.Weathers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;

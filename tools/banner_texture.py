@@ -2,7 +2,6 @@
 off, coarsely dithered, and a left side that belongs to the scene but stays calm for the title, which CreativeBanner draws over it.
 - vacuum: a Vacuum Line with a Vacuum Tank, a Vacuum Pump and a Condenser on it, frozen over more and more to the right.
 - matter: a pool of Unstable Matter overhead; a strand leaves it and dives back in, a drop floats up again (palettes/unstable_matter.gpl).
-- below_void: the way down from left to right: End stone, Driftstone with its strands, Umbrite, a ruin and Hadalite (palettes/void.gpl).
 
 Writes textures/gui/creative_banner_<name>.png, FRAMES pictures of 162x18 (the width of the 9 item slots, a row high) one below the
 other, and the .aseprite file to paint it in; tools/export_sheets.py makes the PNG from that again. Round each picture is a pixel wide
@@ -213,101 +212,6 @@ def matter(frame):
     return img
 
 
-END_STONE = [0xF6FABD, 0xEEF6B4, 0xDEE6A4, 0xD5DA94, 0xCDC68B]
-TO_DRIFTSTONE = [0xCDC68B, 0xB0A68D, 0x968AAA, 0x877A9F, 0x746890, 0x5E5279]
-MOSS = [0x206C88, 0x2F8D96, 0x55B8AE]
-SHALLOWS = [0x2F8D96, 0x206C88, 0x1A5279, 0x163C66, 0x12294F, 0x0E1A3D, 0x0B0914]
-HORIZON = [0x07040A, 0x0A2030, 0x073A44, 0x0C5F5B, 0x1C8F70, 0x3CC886]
-UMBRITE = [0xFFF6CF, 0xF9B45A, 0xEE8A3E, 0x9E3526]
-HADALITE = [0xF4FFE4, 0x78EFA4, 0x3CC886, 0x0C5F5B]
-CLIFF = [(58, 17), (64, 14), (69, 10.5), (76, 9), (82, 5), (89, 3.5), (94, 0), (95, -2)]
-STRANDS = [(66, 2, False), (71, 4, False), (77, 6, True), (81, 4, False), (85, 6, False), (90, 5, True)]
-ARCH = 128.5, 10
-
-
-def below_void(frame):
-    turn = 2 * math.pi * frame / FRAMES
-
-    def depth(x, y):
-        if x < 104 or (x < 114 and (114 - x) / 10 > threshold(x, y)):
-            return ramp(SHALLOWS, (x - 62) / 42 + .1 * y / 15, x, y)
-        return ramp(HORIZON, max(0, (y - 1) / 12.5 * min(1, (x - 104) / 14) * (1 - .35 * max(0, (x - 140) / 20)) + .03 * math.sin(turn)), x, y)
-
-    def stone(x, y):
-        fade = (x + y * .7 - 63) / 21
-        if fade > 0:
-            return ramp(TO_DRIFTSTONE, fade, x, y)
-        blot = math.sin(x * .55 + 2.1 * math.sin(y * .5)) + math.sin(y * .9 + 1.7 * math.sin(x * .31 + 1)) + .6 * math.sin(x * .23 - y * .7) - .05 * (y - 8)
-        if -fade / .35 < threshold(x, y):
-            return END_STONE[4]
-        return END_STONE[sum(blot <= step for step in (1.75, .75, -.65, -1.45))]
-
-    img = scene(depth)
-    arch(img)
-    rock = polygon([(93, -1), (117, -1), (115, 2), (111, 3), (108, 5), (103, 5), (99, 3), (95, 2)])
-    paint(img, rock, lambda x, y: ramp([0x4C4072, 0x342B53, 0x231D3D], y / 5 + .1 * math.sin(x), x, y))
-    paint(img, edge(rock, 0, 1), 0x16112A)
-    for x, y, high, wide, lean in ((101, 3, 7, 3, -3), (110, 2, 8, 3, 3), (105, 3, 12, 5, 0)):
-        crystal(img, x, y, high, wide, lean, UMBRITE, 1, .3)
-    paint(img, {(98, 2), (103, 3), (108, 4), (112, 2), (107, 1)}, UMBRITE[3])
-    floor = {(x, y) for x, y in box(108, W) if y >= round(15.4 - 1.6 * max(0, min(1, (x - 136) / 10)) - .4 * math.sin(x * .5))}
-    paint(img, floor, 0x140A15)
-    paint(img, edge(floor, 0, -1), 0x57263A)
-    for x, high, wide, lean in ((149, 8, 4, -5), (157, 10, 4, 3), (153, 15, 5, -1)):
-        crystal(img, x, 15, high, wide, lean, HADALITE, -1, .62)
-    cliff = {(x, y) for x, y in box(0, 95) if x < CLIFF[0][0] or y <= slope(CLIFF, x) + .7 * math.sin(x * 1.1)}
-    paint(img, cliff, stone)
-    for x, y in edge(cliff, 0, 1):
-        if y < H - 1:
-            put(img, x, y, MOSS[2])
-            put(img, x, y - 1, MOSS[x % 3 > 0])
-            if x % 5 == 0:
-                put(img, x, y - 2, MOSS[0])
-    for x, long, globe in STRANDS:
-        top = max((y for a, y in cliff if a == x), default=0)
-        swing = round(.6 * math.sin(turn + x))
-        for i in range(1, long + 1):
-            put(img, x + (swing if i > long * .6 else 0), top + i, MOSS[2 if i < long - 1 else 1])
-        if globe:
-            x, y = x + swing, top + long + 1
-            paint(img, {(x, y - 1), (x - 1, y), (x, y + 1)}, 0xEE62C4)
-            paint(img, {(x - 1, y + 1), (x + 1, y + 1)}, 0xC63AA6)
-            put(img, x, y, 0xFFD9EC)
-            put(img, x + 1, y, 0xFF97D6)
-    for x, start, colour in ((97, 3, 0xA8EDD6), (101, 12, UMBRITE[2]), (113, 6, UMBRITE[2]), (129, 1, HADALITE[1]), (134, 9, 0xBDFDC4)):
-        put(img, x, 15 - (start + frame * 16 / FRAMES) % 16, colour)
-    return img
-
-
-def arch(img):
-    """A round arch of Tidestone, a piece broken out of it."""
-    def stands(x, y):
-        dx, dy = x + .5 - ARCH[0], y + .5 - ARCH[1]
-        if dy > 0:
-            return 7.5 <= abs(dx) < 12.5
-        return math.hypot(dx / 12.5, dy / 10) < 1 <= math.hypot(dx / 7.5, dy / 6.2) and not .3 < math.atan2(-dy, dx) < .86
-
-    def bricks(x, y):
-        dx, dy = x + .5 - ARCH[0], y + .5 - ARCH[1]
-        return 0x381A2B if int(y // 3 if dy > 0 else math.atan2(-dy, dx) / .42) % 2 else 0x221122
-    ruin = {spot for spot in box(112, 146) if stands(*spot)} | {(139, 2), (140, 2), (139, 3), (140, 3), (141, 3), (143, 5), (144, 5), (143, 6), (144, 6)}
-    paint(img, ruin, bricks)
-    lit = edge(ruin, 0, 1) | {spot for spot in edge(ruin, 1, 0) if spot[0] < ARCH[0]} | {spot for spot in edge(ruin, -1, 0) if spot[0] > ARCH[0]}
-    paint(img, {(x, y) for x, y in lit if y < H - 1}, 0x7C3349)
-
-
-def crystal(img, x, y, high, wide, lean, colours, way, neck):
-    """From its foot at x, y down (way 1) or up (-1), its tip that far aside; it narrows from the neck on."""
-    for i in range(high):
-        along = i / (high - 1)
-        middle, half = x + lean * along, wide / 2 * min(1, (1 - along) / (1 - neck))
-        left = round(middle - half)
-        right = max(left + 1, round(middle + half))
-        for a in range(left, right):
-            across = (a - left) / (right - left)
-            put(img, a, y + way * i, colours[0 if a == left and along > .2 else 1 if across < .45 else 2 if across < .8 else 3])
-
-
 def framed(img):
     dark, light, corner = 0x373737, 0xFFFFFF, 0x8B8B8B
     rows = [[dark] * (W + 1) + [corner]] + [[dark] + row + [light] for row in img] + [[corner] + [light] * (W + 1)]
@@ -315,7 +219,7 @@ def framed(img):
 
 
 def main():
-    for name, draw in (('vacuum', vacuum), ('matter', matter), ('below_void', below_void)):
+    for name, draw in (('vacuum', vacuum), ('matter', matter)):
         path = os.path.join(GUI, f'creative_banner_{name}')
         if os.path.exists(path + '.png') and '--force' not in sys.argv:
             print('kept', name)

@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
-/** The cold fire a comet leaves behind: almost white at first, then in the colour of its crystal, then violet, and smaller all the time. */
+/** The cold fire a comet leaves behind: almost white at first, then in its own colour, then violet, and smaller all the time. */
 public class CometTrailParticle extends SingleQuadParticle {
     private static final int COLD = 0x4A3A9C;
     private final SpriteSet sprites;

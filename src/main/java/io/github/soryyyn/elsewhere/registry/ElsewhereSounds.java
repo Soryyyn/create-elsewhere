@@ -1,8 +1,6 @@
 package io.github.soryyyn.elsewhere.registry;
 
 import io.github.soryyyn.elsewhere.CreateElsewhere;
-import io.github.soryyyn.elsewhere.depths.Depth;
-import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -18,13 +16,7 @@ public final class ElsewhereSounds {
     /** Copies bursting out of a Cloning Chamber. Ringing swells first: the hit comes half a second in. */
     public static final SoundEvent CLONING_CHAMBER_BURST = register("block.cloning_chamber.burst");
 
-    /** A contraption under the pressure of the void: it groans as a whole, then one block creaks and breaks off. */
-    public static final SoundEvent CONTRAPTION_GROAN = register("contraption.groan");
-    public static final SoundEvent CONTRAPTION_CREAK = register("contraption.creak");
-    public static final SoundEvent CONTRAPTION_BREAK = register("contraption.break");
-    /** Void Resistance about to run out in the void. */
-    public static final SoundEvent VOID_RESISTANCE_CREAK = register("effect.void_resistance.creak");
-    /** A comet hitting something, and one that bursts far down in the void. */
+    /** A comet hitting something, and one that bursts in the void. */
     public static final SoundEvent COMET_STRIKE = register("entity.comet.strike");
     public static final SoundEvent COMET_BURST = register("entity.comet.burst");
     /** What one hears of a comet that comes closer. */
@@ -41,10 +33,10 @@ public final class ElsewhereSounds {
     public static final SoundEvent WIND_BREATH = register("weather.pressure_wind.breath");
     public static final SoundEvent WIND_GUST = register("weather.pressure_wind.gust");
 
-    /** A Void Lung that is full, one that is about to implode, and one that implodes. */
-    public static final SoundEvent VOID_LUNG_FULL = register("block.void_lung.full");
-    public static final SoundEvent VOID_LUNG_HISS = register("block.void_lung.hiss");
-    public static final SoundEvent VOID_LUNG_IMPLODE = register("block.void_lung.implode");
+    /** Metal under strong vacuum: a machine or a tank that creaks. */
+    public static final SoundEvent VACUUM_CREAK = register("block.vacuum.creak");
+    /** The hiss of a Destabilizer as its hood comes down. */
+    public static final SoundEvent DESTABILIZER_HISS = register("block.destabilizer.hiss");
     /** An Intake: the air it draws, a click for each step its flaps open, as they slam shut, and something going down. */
     public static final SoundEvent INTAKE_DRAW = register("block.intake.draw");
     public static final SoundEvent INTAKE_CLICK = register("block.intake.click");
@@ -66,12 +58,6 @@ public final class ElsewhereSounds {
     public static final SoundEvent CANISTER_PUMP_GRIP = register("block.canister_pump.grip");
     public static final SoundEvent CANISTER_PUMP_STROKE = register("block.canister_pump.stroke");
     public static final SoundEvent CANISTER_PUMP_RELEASE = register("block.canister_pump.release");
-
-    static {
-        for (Depth depth : Depth.values())
-            for (String kind : List.of("loop", "additions"))
-                register("ambient." + depth.biome.identifier().getPath() + "." + kind);
-    }
 
     private ElsewhereSounds() {
     }

@@ -9,7 +9,6 @@ public final class MachineParts {
     public static final Item AIRTIGHT_SEAL = ElsewhereItems.register("airtight_seal", Item::new);
     public static final Item ONE_WAY_VALVE = ElsewhereItems.register("one_way_valve", Item::new);
     public static final Item LEATHER_PRESSURE_INDICATOR = ElsewhereItems.register("leather_pressure_indicator", Item::new);
-    public static final Item DRIFTSILVER_SHEET = ElsewhereItems.register("driftsilver_sheet", Item::new);
     public static final Item MATTER_CELL = ElsewhereItems.register("matter_cell", Item::new);
 
     /** On their way through a sequenced assembly; Create keeps its own out of its creative tab too. */

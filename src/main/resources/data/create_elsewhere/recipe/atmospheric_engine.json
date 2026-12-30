@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " S ",
+    " P ",
     "EAE",
     " H "
   ],
   "key": {
-    "S": "create_elsewhere:littorite_shard",
+    "P": "minecraft:piston",
     "E": "create_elsewhere:airtight_seal",
     "A": "create:andesite_alloy",
     "H": "create_elsewhere:hull_casing"

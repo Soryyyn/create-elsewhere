@@ -7,12 +7,12 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity.Phase;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.CanisterRackBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.canister.CanisterRackBlock;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterBlock;
+import io.github.soryyyn.elsewhere.pressure.canister.VacuumCanisterItem;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -87,7 +87,7 @@ final class CanisterScenes {
         fill(scene, util, pump, line, feeds);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("Once it is _full_, it lets go. A canister carries as much as _4 lungs_")
+            .text("Once it is _full_, it lets go. 2 canisters fill a *Vacuum Tank*")
             .colored(PonderPalette.OUTPUT).pointAt(pumpSide).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showControls(util.vector().blockSurface(pump, Direction.NORTH), Pointing.RIGHT, 30).rightClick();
@@ -189,13 +189,13 @@ final class CanisterScenes {
         scene.world().modifyBlock(rack, state -> state.setValue(CanisterRackBlock.CANISTER, fill >= 0).setValue(CanisterRackBlock.FILL, Math.max(0, fill)), false);
     }
 
-    /** One that holds so much from the bottom of the void. */
+    /** One that holds so much of the strongest vacuum. */
     private static ItemStack canister(int holds) {
         ItemStack canister = new ItemStack(PressureBlocks.VACUUM_CANISTER);
         if (holds == 0)
             return canister;
         Held held = new Held();
-        held.add(Held.BOTTOM, holds);
+        held.add(Held.STRONGEST, holds);
         DataComponentMap.Builder components = DataComponentMap.builder();
         held.write(components);
         canister.applyComponents(components.build());

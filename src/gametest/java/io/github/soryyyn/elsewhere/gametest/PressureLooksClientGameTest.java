@@ -8,13 +8,13 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.DestabilizerBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlock;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.DestabilizerBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -44,14 +44,14 @@ import org.slf4j.Logger;
 
 /**
  * The pressure machines at work in one row, west to east: an engine on a tank, a pump that draws from the tank for a
- * Destabilizer over a Basin, a condenser over a burner and lungs from empty to full. Screenshots (pressure_*) of the
+ * Destabilizer over a Basin, and a condenser over a burner. Screenshots (pressure_*) of the
  * row and of each machine with Flywheel, and one without. {@link PressureFilmsClientGameTest} films them one by one.
  */
 public class PressureLooksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockPos ROW = new BlockPos(0, -59, 0);
     private static final BlockPos ENGINE = ROW.west(2), TANK = ROW.offset(-1, 0, -1), PUMP = ROW.east(2), DESTABILIZER = ROW.offset(5, 2, 0);
-    private static final BlockPos CONDENSER = ROW.offset(7, 1, 0), LUNGS = ROW.offset(9, 0, 0);
+    private static final BlockPos CONDENSER = ROW.offset(7, 1, 0);
     private static final Vec3 FROM = new Vec3(3.4, 3.2, 7.2), TO = new Vec3(3.2, 0.9, 0);
     private final List<String> failures = new ArrayList<>();
 
@@ -63,7 +63,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
             TestServerContext server = singleplayer.getServer();
             server.runOnServer(s -> build(s.overworld(), s.getPlayerList().getPlayers().getFirst()));
             context.waitTicks(20);
-            server.runOnServer(s -> ((VacuumTankBlockEntity) s.overworld().getBlockEntity(TANK)).fill(Held.BOTTOM, 8 * 10 * VacuumTankBlockEntity.SIZE,
+            server.runOnServer(s -> ((VacuumTankBlockEntity) s.overworld().getBlockEntity(TANK)).fill(Held.STRONGEST, 8 * 10 * VacuumTankBlockEntity.SIZE,
                 false));
             context.waitTicks(60);
             atWork(context, server);
@@ -90,7 +90,7 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(DESTABILIZER.below(2), block("create:basin").defaultBlockState());
         ((BasinBlockEntity) level.getBlockEntity(DESTABILIZER.below(2))).itemCapability.setItem(0, new ItemStack(Items.ENDER_PEARL, 9));
         level.setBlockAndUpdate(DESTABILIZER, PressureMachines.DESTABILIZER.defaultBlockState());
-        ((DestabilizerBlockEntity) level.getBlockEntity(DESTABILIZER)).fill(Held.BOTTOM, 10, false);
+        ((DestabilizerBlockEntity) level.getBlockEntity(DESTABILIZER)).fill(Held.STRONGEST, 10, false);
 
         level.setBlockAndUpdate(CONDENSER.below(), block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL,
             HeatLevel.KINDLED));
@@ -98,12 +98,6 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(CONDENSER, PressureMachines.CONDENSER.defaultBlockState());
         ((CondenserBlockEntity) level.getBlockEntity(CONDENSER)).pour(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
 
-        float[] amounts = {0, 5, 8, 10};
-        for (int i = 0; i < amounts.length; i++) {
-            BlockPos lung = LUNGS.offset(i % 2, i / 2, 0);
-            put(level, lung, PressureBlocks.VOID_LUNG, Direction.NORTH);
-            Vacuums.put(level, lung, Held.BOTTOM, amounts[i]);
-        }
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
@@ -138,7 +132,6 @@ public class PressureLooksClientGameTest implements FabricClientGameTest {
         shot(context, server, "pressure_engine", new Vec3(-2.6, 1.9, 2.9), new Vec3(-1.6, 0.6, 0.4));
         shot(context, server, "pressure_pump", new Vec3(2.9, 1.7, 2.6), new Vec3(2.6, 0.5, 0.4));
         shot(context, server, "pressure_condenser", new Vec3(7.2, 2.4, 2.7), new Vec3(7.5, 1.3, 0.5));
-        shot(context, server, "pressure_lungs", new Vec3(10, 1.4, 3.2), new Vec3(10, 1, 0.5));
 
         context.runOnClient(mc -> mc.player.connection.sendCommand("flywheel backend flywheel:off"));
         context.waitTicks(20);

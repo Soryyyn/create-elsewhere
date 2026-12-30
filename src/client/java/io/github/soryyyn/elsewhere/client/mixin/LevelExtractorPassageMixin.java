@@ -1,7 +1,7 @@
 package io.github.soryyyn.elsewhere.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.soryyyn.elsewhere.client.depths.pressure.station.PassageView;
+import io.github.soryyyn.elsewhere.client.pressure.station.PassageView;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

@@ -10,9 +10,9 @@ import com.zurrtum.create.content.kinetics.belt.BeltBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.box.PackageStyles;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.voidport.Act;
-import io.github.soryyyn.elsewhere.depths.pressure.voidport.VoidportBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.voidport.Act;
+import io.github.soryyyn.elsewhere.pressure.voidport.VoidportBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -173,7 +173,7 @@ final class VoidportScenes {
     private static void holds(CreateSceneBuilder scene, BlockPos voidport, int amount) {
         scene.world().modifyBlockEntity(voidport, VoidportBlockEntity.class, be -> {
             be.held().clear();
-            be.held().add(Held.BOTTOM, amount);
+            be.held().add(Held.STRONGEST, amount);
         });
     }
 

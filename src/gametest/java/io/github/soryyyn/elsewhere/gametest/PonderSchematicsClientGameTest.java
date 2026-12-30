@@ -64,13 +64,10 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         List<Schematic> schematics = List.of(
             new Schematic("cloning_chamber_sampling", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::cloningSampling),
             new Schematic("cloning_chamber_growing", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::cloningGrowing),
-            new Schematic("void_lung", new Vec3i(7, 16, 5), PonderSchematicsClientGameTest::voidLung),
             new Schematic("vacuum_tank", new Vec3i(7, 3, 8), PonderSchematicsClientGameTest::vacuumTank),
             new Schematic("atmospheric_engine", new Vec3i(7, 3, 7), PonderSchematicsClientGameTest::atmosphericEngine),
             new Schematic("condenser", new Vec3i(5, 4, 5), PonderSchematicsClientGameTest::condenser),
-            new Schematic("crystallization_chamber", new Vec3i(5, 5, 6), PonderSchematicsClientGameTest::crystallizationChamber),
             new Schematic("destabilizer", new Vec3i(5, 4, 6), PonderSchematicsClientGameTest::destabilizer),
-            new Schematic("void_dome", new Vec3i(5, 13, 6), PonderSchematicsClientGameTest::voidDome),
             new Schematic("void_tap", new Vec3i(7, 16, 6), PonderSchematicsClientGameTest::voidTap),
             new Schematic("vacuum_regulator", new Vec3i(7, 2, 7), PonderSchematicsClientGameTest::vacuumRegulator),
             new Schematic("intake", new Vec3i(9, 3, 10), PonderSchematicsClientGameTest::intake),
@@ -156,16 +153,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 Direction.DOWN, null, level, corner));
     }
 
-    /** The thin north edge of an End island, its top at y 14, a Rope Pulley over it with a Void Lung hanging under it. */
-    private static void voidLung(ServerLevel level, BlockPos origin) {
-        islandEdge(level, origin, 4);
-        level.setBlockAndUpdate(origin.offset(2, 14, 2), alongX(AllBlocks.LARGE_COGWHEEL));
-        level.setBlockAndUpdate(origin.offset(2, 15, 1), alongX(AllBlocks.COGWHEEL));
-        level.setBlockAndUpdate(origin.offset(3, 15, 1), AllBlocks.ROPE_PULLEY.defaultBlockState()
-            .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
-        lung(level, origin.offset(3, 14, 1), Direction.SOUTH);
-    }
-
     private static void islandEdge(ServerLevel level, BlockPos origin, int south) {
         BlockState stone = Blocks.END_STONE.defaultBlockState();
         for (int x = 0; x <= 6; x++)
@@ -179,7 +166,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
             level.setBlock(pos, stone, Block.UPDATE_CLIENTS);
     }
 
-    /** The same edge with a line hanging over it, a Void Tap at its end, and a pump that fills a tank with an engine on it. */
+    /** The thin north edge of an End island with a line hanging over it, a Void Tap at its end, and a pump that fills a tank with an engine on it. */
     private static void voidTap(ServerLevel level, BlockPos origin) {
         islandEdge(level, origin, 5);
         level.setBlockAndUpdate(origin.offset(3, 8, 1), PressureBlocks.VOID_TAP.defaultBlockState());
@@ -285,16 +272,11 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
                 level.setBlock(origin.offset(x, 0, z), ((x + z) % 2 == 0 ? even : odd).defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    private static void lung(ServerLevel level, BlockPos at, Direction output) {
-        level.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
-    }
-
     private static void vacuumTank(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        for (int y = 1; y <= 2; y++) {
-            lung(level, origin.offset(5, y, 2), Direction.SOUTH);
-            lung(level, origin.offset(6, y, 3), Direction.WEST);
-        }
+        level.setBlockAndUpdate(origin.offset(5, 1, 2), AllBlocks.BLAZE_BURNER.defaultBlockState()
+            .setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
+        level.setBlockAndUpdate(origin.offset(5, 2, 2), PressureMachines.CONDENSER.defaultBlockState());
         level.setBlockAndUpdate(origin.offset(2, 1, 3), PressureBlocks.VACUUM_TANK.defaultBlockState());
         engine(level, origin.offset(1, 1, 3), Direction.WEST);
         level.setBlockAndUpdate(origin.offset(0, 1, 3), alongX(AllBlocks.SHAFT));
@@ -304,7 +286,7 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
 
     private static void atmosphericEngine(ServerLevel level, BlockPos origin) {
         plate(level, origin, 7, null);
-        lung(level, origin.offset(3, 1, 3), Direction.EAST);
+        level.setBlockAndUpdate(origin.offset(3, 1, 3), PressureBlocks.VACUUM_TANK.defaultBlockState());
         engine(level, origin.offset(2, 1, 3), Direction.WEST);
         engine(level, origin.offset(4, 1, 3), Direction.EAST);
         for (int x : new int[] {0, 1, 5, 6})
@@ -321,21 +303,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         level.setBlockAndUpdate(origin.offset(0, 2, 2), alongX(AllBlocks.SHAFT));
     }
 
-    private static void crystallizationChamber(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 5, null);
-        for (int y = 1; y <= 3; y++) {
-            BlockPos layer = origin.offset(2, y, 2);
-            level.setBlockAndUpdate(layer, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(),
-                level, layer));
-        }
-        level.setBlockAndUpdate(origin.offset(4, 1, 2), PressureBlocks.VACUUM_TANK.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(3, 1, 2), PressureBlocks.VACUUM_PUMP.defaultBlockState()
-            .setValue(BlockStateProperties.FACING, Direction.WEST));
-        for (BlockPos cog : List.of(origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
-            level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
-        level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
-    }
-
     private static void destabilizer(ServerLevel level, BlockPos origin) {
         plate(level, origin, 5, null);
         level.setBlockAndUpdate(origin.offset(1, 1, 2), AllBlocks.BASIN.defaultBlockState());
@@ -348,23 +315,6 @@ public class PonderSchematicsClientGameTest implements FabricClientGameTest {
         for (BlockPos cog : List.of(origin.offset(3, 3, 3), origin.offset(3, 2, 3), origin.offset(3, 1, 3), origin.offset(3, 1, 4)))
             level.setBlockAndUpdate(cog, alongX(AllBlocks.COGWHEEL));
         level.setBlockAndUpdate(origin.offset(3, 0, 5), alongX(AllBlocks.LARGE_COGWHEEL));
-    }
-
-    /** A raft of planks on a rope, with a Void Dome on it that a cogwheel turns from below. */
-    private static void voidDome(ServerLevel level, BlockPos origin) {
-        plate(level, origin, 5, Blocks.SPRUCE_PLANKS.defaultBlockState());
-        for (int x = 0; x < 5; x++)
-            for (int z = 0; z < 5; z++)
-                if (x % 4 == 0 || z % 4 == 0)
-                    level.setBlock(origin.offset(x, 0, z), AllBlocks.ANDESITE_CASING.defaultBlockState(), Block.UPDATE_CLIENTS);
-        level.setBlock(origin.offset(4, 1, 4), AllBlocks.PULLEY_MAGNET.defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (int y = 2; y <= 12; y++)
-            level.setBlock(origin.offset(4, y, 4), AllBlocks.ROPE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (int z = 2; z <= 4; z++)
-            level.setBlockAndUpdate(origin.offset(2, 1, z), AllBlocks.COGWHEEL.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(3, 1, 5), AllBlocks.LARGE_COGWHEEL.defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(2, 2, 2), PressureMachines.VOID_DOME.defaultBlockState()
-            .setValue(BlockStateProperties.FACING, Direction.UP));
     }
 
     /** A vacuum pump facing west, its cog turned through two cogwheels behind it by a large one sunk in the ground. */

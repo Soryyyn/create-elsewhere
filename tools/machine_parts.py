@@ -1,8 +1,7 @@
-"""The parts that only go into the machines and into each other, made with Create's machines: their names, items, recipes
-and the tags they are in, and placeholder textures with an .aseprite next to each.
+"""The parts that only go into the machines and into each other, Hull Casing and End Stone Dust among them, made with Create's
+machines: their names, items and recipes, and placeholder textures with an .aseprite next to each.
 
-Run: python3 -I tools/machine_parts.py (keeps a texture that is there; --force draws it anew)"""
-import json
+Run: python3 -I tools/machine_parts.py [--force <part>] (keeps a texture that is there, --force draws that part's anew)"""
 import os
 import sys
 
@@ -10,18 +9,13 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aseprite
 from png_write import hexc, png
-from void_data import ID, ROOT, flat_item, write
+from resources import ID, ROOT, add_to_tag, name, write
 
-NAMES = {'airtight_seal': 'Airtight Seal', 'incomplete_airtight_seal': 'Incomplete Airtight Seal', 'one_way_valve': 'One-Way Valve',
+NAMES = {'end_stone_dust': 'End Stone Dust', 'airtight_seal': 'Airtight Seal', 'incomplete_airtight_seal': 'Incomplete Airtight Seal', 'one_way_valve': 'One-Way Valve',
          'incomplete_one_way_valve': 'Incomplete One-Way Valve', 'leather_pressure_indicator': 'Leather Pressure Indicator',
-         'incomplete_leather_pressure_indicator': 'Incomplete Leather Pressure Indicator', 'driftsilver_sheet': 'Driftsilver Sheet', 'matter_cell': 'Matter Cell',
+         'incomplete_leather_pressure_indicator': 'Incomplete Leather Pressure Indicator', 'matter_cell': 'Matter Cell',
          'incomplete_matter_cell': 'Incomplete Matter Cell'}
 QUARTER_BUCKET = 20250
-
-
-def made(kind, name, count=1, **takes):
-    write(f'data/{ID}/recipe/{kind}/{name}.json', {
-        'type': f'create:{kind}', **takes, 'results': [{'id': f'{ID}:{name}', **({'count': count} if count > 1 else {})}]})
 
 
 def assembled(name, start, *steps, count=1):
@@ -48,26 +42,86 @@ def recipes():
     assembled('airtight_seal', kelp, adds(kelp), fills('#c:honey', QUARTER_BUCKET // 2), count=2)
     assembled('one_way_valve', 'create:copper_sheet', adds(seal), adds(nugget))
     assembled('leather_pressure_indicator', 'create:iron_sheet', adds('minecraft:leather'), adds(seal), adds(nugget), PRESSED)
-    made('pressing', 'driftsilver_sheet', ingredient=f'{ID}:driftsilver_ingot')
-    assembled('matter_cell', f'{ID}:driftsilver_sheet', adds('#c:glass_panes/colorless'), adds(seal), fills(f'{ID}:unstable_matter', QUARTER_BUCKET), PRESSED)
+    assembled('matter_cell', 'create:sturdy_sheet', adds('#c:glass_panes/colorless'), adds(seal), fills(f'{ID}:unstable_matter', QUARTER_BUCKET), PRESSED)
+
+
+def materials():
+    """Hull Casing is made like Create's own casings, and End Stone Dust sets Unstable Matter."""
+    dust = {'id': f'{ID}:end_stone_dust'}
+    write(f'data/{ID}/recipe/item_application/hull_casing.json', {
+        'type': 'create:item_application', 'target': ['minecraft:deepslate', 'minecraft:cobbled_deepslate', 'minecraft:end_stone'],
+        'ingredient': 'create:iron_sheet', 'results': [{'id': f'{ID}:hull_casing'}]})
+    write(f'data/{ID}/recipe/crushing/end_stone.json', {
+        'type': 'create:crushing', 'ingredient': 'minecraft:end_stone', 'processing_time': 250, 'results': [dust, {'chance': 0.5, **dust}]})
+    write(f'data/{ID}/recipe/mixing/stabilized_matter.json', {
+        'type': 'create:mixing', 'ingredients': [dust['id']] * 4,
+        'fluid_ingredients': [{'type': 'fluid_stack', 'amount': 8100, 'fluid': f'{ID}:unstable_matter'}],
+        'results': [{'id': f'{ID}:stabilized_matter'}]})
+
+
+def hull_casing():
+    block = f'{ID}:block/hull_casing'
+    write(f'assets/{ID}/models/block/hull_casing.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': block}})
+    write(f'assets/{ID}/blockstates/hull_casing.json', {'variants': {'': {'model': block}}})
+    write(f'assets/{ID}/items/hull_casing.json', {'model': {'type': 'minecraft:model', 'model': block}})
+    write(f'data/{ID}/loot_table/blocks/hull_casing.json', {
+        'type': 'minecraft:block',
+        'pools': [{'rolls': 1, 'entries': [{
+            'type': 'minecraft:item', 'condition': {'type': 'minecraft:survives_explosion'}, 'name': f'{ID}:hull_casing'}]}],
+        'random_sequence': f'{ID}:blocks/hull_casing'})
+    add_to_tag('data/minecraft/tags/block/mineable/pickaxe.json', 'hull_casing')
 
 
 def data():
-    for name in NAMES:
-        flat_item(name, f'{ID}:item/{name}')
+    for part in NAMES:
+        write(f'assets/{ID}/models/item/{part}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{ID}:item/{part}'}})
+        write(f'assets/{ID}/items/{part}.json', {'model': {'type': 'minecraft:model', 'model': f'{ID}:item/{part}'}})
+    hull_casing()
     recipes()
-    write('data/c/tags/item/plates/driftsilver.json', {'values': [f'{ID}:driftsilver_sheet']})
-    write('data/c/tags/item/plates.json', {'values': ['#c:plates/driftsilver']})
-    path = os.path.join(ROOT, f'assets/{ID}/lang/en_us.json')
-    with open(path) as f:
-        words = json.load(f)
-    with open(path, 'w') as f:
-        json.dump({**words, **{f'item.{ID}.{name}': text for name, text in NAMES.items()}, 'tag.item.c.plates.driftsilver': 'Driftsilver Plates'},
-                  f, indent=2, ensure_ascii=False)
-        f.write('\n')
+    materials()
+    name({**{f'item.{ID}.{part}': text for part, text in NAMES.items()},
+          f'item.{ID}.end_stone_dust.tooltip.summary': 'Mixed with _Unstable Matter_, it sets into _Stabilized Matter_.',
+          f'block.{ID}.hull_casing': 'Hull Casing',
+          f'block.{ID}.hull_casing.tooltip.summary': 'The casing of the vacuum machines. Use an _Iron Sheet_ on _Deepslate_ or _End Stone_ to make it.'})
 
 
 PICTURES = {
+    'hull_casing': '''
+a=1C1A22 b=27262C c=34343B d=3F4047 e=4E5058 f=656973 g=858C97 h=C9D5DE
+gggggggggggggggf
+gfffffffffffffec
+gfhgfbbbbbbfhgec
+gfgcbccccccbgcec
+gffbceeeeeeeffec
+gfbceeeeeeeeegec
+gfbceefffeeefgec
+gfbcefffeeeefgec
+gfbceffeeeeffgec
+gfbceeeeeffffgec
+gfbceeeefffefgec
+gffbeeeeeeefgfec
+gfhgbeeeeefghgec
+gfgcfggggggfgcec
+geeeeeeeeeeeeeec
+fccccccccccccccb''',
+    'end_stone_dust': '''
+a=6B5A3C b=9A8D5C c=C2BA83 d=DCE29C e=EEF6B4 f=FBFDDC
+................
+................
+................
+................
+......bbb.......
+.....bffea......
+....bffeedba....
+..bbeeeddccba...
+.befeddededcba..
+.bdddffeedccba..
+bdeeefeddcbddca.
+bdeedddccbddcca.
+.abcccbbccccaa..
+...aaaaaaaaa....
+................
+................''',
     'airtight_seal': '''
 a=0E0B14 b=1C1921 c=302D35 d=46464D e=686E74 f=969EA2
 h=662911 i=9E4415 j=D87215 k=F7A519 l=FFD45A m=FFF2A0
@@ -180,26 +234,8 @@ m=CB9A68 n=E4BE90
 ..jkllllkkjjih..
 ...hhhhhhhhhh...
 ................''',
-    'driftsilver_sheet': '''
-a=1C2450 b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=AFD5E6 g=C6E5EF h=FFFFFF
-................
-................
-................
-..........cc....
-........ccghc...
-......ccghhgfc..
-....ccgghhgdefc.
-..ccggghhgddefcb
-.chggghhgdefgeb.
-.bhhghhgdefgeb..
-..bhhhgdefedb...
-...bhgdefdbb....
-....bfedbb......
-.....bba........
-................
-................''',
     'matter_cell': '''
-a=1C2450 b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=AFD5E6 g=C6E5EF h=FFFFFF
+a=191B24 b=2A2A37 c=434251 d=525161 e=706E82 f=8E8DA1 g=ABAABC h=E4E3EE
 i=0F0C18 j=1B1433 k=2B195B l=3D2482 m=52309E n=6A48C4 o=F773DB p=8BDCF7 q=BBA7FF
 ................
 ......cccc......
@@ -218,7 +254,7 @@ i=0F0C18 j=1B1433 k=2B195B l=3D2482 m=52309E n=6A48C4 o=F773DB p=8BDCF7 q=BBA7FF
 ....bbbaaaaa....
 ................''',
     'incomplete_matter_cell': '''
-a=1C2450 b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=AFD5E6 g=C6E5EF h=FFFFFF
+a=191B24 b=2A2A37 c=434251 d=525161 e=706E82 f=8E8DA1 g=ABAABC h=E4E3EE
 ................
 ......cccc......
 ....ceggffdc....
@@ -238,22 +274,23 @@ a=1C2450 b=2F3F6B c=4A689A d=6C95BE e=90BCD7 f=AFD5E6 g=C6E5EF h=FFFFFF
 """Each picture's colours, a letter each, and its 16 rows of them. A dot is clear."""
 
 
-def drawing(name):
-    lines = PICTURES[name].strip().split('\n')
+def drawing(part):
+    lines = PICTURES[part].strip().split('\n')
     colours = {'.': (0, 0, 0, 0), **{word[0]: hexc(int(word[2:], 16)) for line in lines if '=' in line for word in line.split()}}
     rows = [line for line in lines if '=' not in line]
     if len(rows) != 16 or any(len(row) != 16 for row in rows):
-        raise ValueError(f'{name} is not 16 by 16: {[len(row) for row in rows]}')
+        raise ValueError(f'{part} is not 16 by 16: {[len(row) for row in rows]}')
     return [[colours[letter] for letter in row] for row in rows]
 
 
 def textures():
-    for name in NAMES:
-        path = os.path.join(ROOT, f'assets/{ID}/textures/item/{name}')
-        if os.path.exists(path + '.png') and '--force' not in sys.argv:
-            print('kept', name)
+    """Draws the ones that are missing; --force <part> draws that one anew."""
+    for part in PICTURES:
+        path = os.path.join(ROOT, f'assets/{ID}/textures/{"block" if part == "hull_casing" else "item"}/{part}')
+        if os.path.exists(path + '.png') and part not in sys.argv:
+            print('kept', part)
             continue
-        png(path + '.png', drawing(name))
+        png(path + '.png', drawing(part))
         aseprite.write(path)
 
 

@@ -1,28 +1,26 @@
 """Writes the names, tooltips, loot tables, recipes and pickaxe tag of the pressure machines. Their looks come from
-pressure_models.py, the Voidport's from voidport.py, the Unstable
-Station's from unstable_station.py; the Void Lung's and the Atmospheric Engine's recipes from void_data.py.
-Run: python3 -I tools/pressure_data.py"""
-import json
+pressure_models.py, the Voidport's from voidport.py and the Unstable Station's from unstable_station.py.
+Run: python3 -B -I tools/pressure_data.py"""
 import os
+import sys
 
-ID = 'create_elsewhere'
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'main', 'resources')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from resources import ID, add_to_tag, name as named, write  # noqa: E402
+
 NAMES = {
-    'void_lung': 'Void Lung', 'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
+    'atmospheric_engine': 'Atmospheric Engine', 'vacuum_line': 'Vacuum Line',
     'vacuum_regulator': 'Vacuum Regulator', 'vacuum_gauge': 'Vacuum Gauge',
     'vacuum_pump': 'Vacuum Pump', 'vacuum_tank': 'Vacuum Tank', 'vacuum_canister': 'Vacuum Canister', 'canister_pump': 'Canister Pump', 'canister_rack': 'Canister Rack', 'creative_vacuum_tank': 'Creative Vacuum Tank', 'condenser': 'Condenser',
-    'crystallization_chamber': 'Crystallization Chamber', 'destabilizer': 'Destabilizer', 'void_tap': 'Void Tap',
+    'destabilizer': 'Destabilizer', 'void_tap': 'Void Tap',
     'intake': 'Intake', 'voidport': 'Voidport', 'unstable_station': 'Unstable Station'}
 STORED = [ID + ':stored_vacuum']
 KEEPS = {
-    'void_lung': STORED + [ID + ':lung_strain', ID + ':lung_from_bottom'],
-    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'crystallization_chamber': STORED, 'destabilizer': STORED, 'voidport': STORED, 'unstable_station': STORED}
+    'vacuum_tank': STORED + ['minecraft:max_stack_size'], 'vacuum_canister': STORED + ['minecraft:max_stack_size'], 'condenser': STORED, 'destabilizer': STORED, 'voidport': STORED, 'unstable_station': STORED}
 LOWER_HALF_DROPS = ('canister_pump',)
 """What the item of a mined machine keeps of its block entity."""
 TEXTS = {
-    'void_lung': 'Collects _vacuum_ in the void, stronger the _deeper_ it hangs.',
     'atmospheric_engine': 'Turns _vacuum_ into _rotation_.',
-    'vacuum_line': 'Carries _vacuum_ between machines. Long ones need _cables_.',
+    'vacuum_line': 'Carries _vacuum_ between machines.',
     'vacuum_regulator': 'Makes strong vacuum _weaker_ for your machines.',
     'vacuum_gauge': 'Shows how strong a line\'s _vacuum_ is.',
     'vacuum_pump': 'Uses _rotation_ to pump _vacuum_ from its _back_ to its _front_.',
@@ -32,7 +30,6 @@ TEXTS = {
     'canister_rack': 'Empties _Vacuum Canisters_ into your machines.',
     'creative_vacuum_tank': 'An endless supply of the _strongest vacuum_.',
     'condenser': 'Cooks _water_ and some _potions_ into _vacuum_.',
-    'crystallization_chamber': 'Uses _vacuum_ to grow _crystal dust_ into _shards_.',
     'destabilizer': 'Uses _vacuum_ to destabilize materials in a _Basin_.',
     'void_tap': 'Draws endless _vacuum_ in the End, with nothing but _void_ under it.',
     'intake': 'Uses _vacuum_ to suck in what is loose _in front_ of it.',
@@ -48,10 +45,6 @@ LANG = {
     'goggles.vacuum.strong': 'Vacuum too strong',
     'display_source.vacuum': 'Vacuum strength',
     'display_source.vacuum_left': 'Vacuum left',
-    'display_source.depth': 'Depth (y level)',
-    'goggles.void_lung.strain': 'Strained: %s%%',
-    'goggles.vacuum_line.depth': 'Down to y %s',
-    'goggles.vacuum_line.weak': 'Needs a cable at y %s',
     'goggles.vacuum_tank.size': 'Tank: %sx%sx%s',
     'goggles.vacuum_regulator.weak': 'Only %s comes in',
     'gui.vacuum_regulator.set': 'Lets through',
@@ -61,10 +54,6 @@ LANG = {
     'goggles.condenser.waits': 'Makes vacuum %s once it is empty',
     'goggles.condenser.no_heat': 'Needs heat below it',
     'goggles.condenser.bottles': 'Full of empty bottles',
-    'goggles.crystallization_chamber.water': 'Water: %s of %s mB',
-    'goggles.crystallization_chamber.growing': 'Growing %s: %s%%',
-    'goggles.crystallization_chamber.no_water': 'Needs water',
-    'goggles.crystallization_chamber.no_dust': 'Needs %s of one crystal dust',
     'goggles.destabilizer.no_basin': 'Needs a Basin two blocks below it',
     'goggles.intake.draws.items': 'Draws in items',
     'goggles.intake.draws.small': 'Draws in leaves and small animals',
@@ -92,9 +81,8 @@ LANG = {
     'goggles.canister_rack.no_canister': 'Needs a Vacuum Canister',
     'goggles.canister_rack.left': 'Canisters left: %s of %s',
     'recipe.destabilizing': 'Destabilizing',
-    'subtitles.block.void_lung.full': 'Void Lung fills up',
-    'subtitles.block.void_lung.hiss': 'Void Lung hisses',
-    'subtitles.block.void_lung.implode': 'Void Lung implodes',
+    'subtitles.block.vacuum.creak': 'Block creaks',
+    'subtitles.block.destabilizer.hiss': 'Destabilizer hisses',
     'subtitles.block.intake.draw': 'Air rushes in',
     'subtitles.block.intake.click': 'Intake opens',
     'subtitles.block.intake.slam': 'Intake slams shut',
@@ -111,19 +99,6 @@ LANG = {
     'subtitles.block.voidport.thump': 'Voidport thumps',
     'subtitles.block.voidport.open': 'Voidport opens',
 }
-
-
-def write(path, data):
-    path = os.path.join(ROOT, path)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write('\n')
-
-
-def read(path):
-    with open(os.path.join(ROOT, path)) as f:
-        return json.load(f)
 
 
 def shaped(name, pattern, key, count=1):
@@ -147,14 +122,14 @@ def recipes():
     shaped('vacuum_regulator', [' W ', 'SVS', ' I '], {'W': 'create:hand_crank', 'S': sheet, 'V': line, 'I': indicator})
     shaped('vacuum_gauge', ['I', 'H'], {'I': indicator, 'H': casing})
     shaped('condenser', [' P ', 'EBE', ' H '], {'E': seal, 'P': 'create:fluid_pipe', 'B': 'create:basin', 'H': casing})
-    shaped('crystallization_chamber', ['SGS', 'GTG', 'SHS'], {'S': sheet, 'G': 'minecraft:glass', 'T': tank, 'H': casing}, 2)
-    shaped('destabilizer', [' V ', 'ECE', ' H '], {'V': line, 'E': seal, 'C': f'{ID}:hadalite_shard', 'H': casing})
+    shaped('destabilizer', [' V ', 'ECE', ' H '], {'V': line, 'E': seal, 'C': 'create:sturdy_sheet', 'H': casing})
+    shaped('atmospheric_engine', [' P ', 'EAE', ' H '], {'P': 'minecraft:piston', 'E': seal, 'A': 'create:andesite_alloy', 'H': casing})
     shaped('void_tap', ['LVL', 'OHO', 'BBB'], {'L': 'minecraft:leather', 'V': line, 'O': valve, 'H': casing, 'B': 'minecraft:iron_bars'})
     shaped('intake', ['SOS', 'SCS', ' V '], {'S': sheet, 'O': valve, 'C': 'create:chute', 'V': line})
-    shaped('voidport', [' V ', 'ETE', 'CMC'], {
-        'V': line, 'E': seal, 'T': 'create:andesite_tunnel', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
-    shaped('unstable_station', [' V ', 'ETE', 'CMC'], {
-        'V': line, 'E': seal, 'T': 'create:track_station', 'C': f'{ID}:hadalite_shard', 'M': f'{ID}:matter_cell'})
+    shaped('voidport', [' V ', 'ETE', 'PMP'], {
+        'V': line, 'E': seal, 'T': 'create:andesite_tunnel', 'P': 'minecraft:ender_pearl', 'M': f'{ID}:matter_cell'})
+    shaped('unstable_station', [' V ', 'ETE', 'PMP'], {
+        'V': line, 'E': seal, 'T': 'create:track_station', 'P': 'minecraft:ender_pearl', 'M': f'{ID}:matter_cell'})
     write(f'data/{ID}/recipe/destabilizing/unstable_matter.json', {
         'type': f'{ID}:destabilizing', 'ingredients': ['minecraft:ender_pearl'],
         'fluid_results': [{'id': f'{ID}:unstable_matter', 'amount': 8100}], 'processing_time': 100})
@@ -177,21 +152,17 @@ def loot(name):
         'random_sequence': f'{ID}:blocks/{name}'})
 
 
-def lang():
-    path = f'assets/{ID}/lang/en_us.json'
-    words = read(path)
-    for name, text in NAMES.items():
-        words[f'block.{ID}.{name}'] = text
-        words[f'block.{ID}.{name}.tooltip.summary'] = TEXTS[name]
-    words.update({f'{ID}.{key}': text for key, text in LANG.items()})
-    write(path, words)
+def names():
+    words = {f'{ID}.{key}': text for key, text in LANG.items()}
+    for machine, text in NAMES.items():
+        words[f'block.{ID}.{machine}'] = text
+        words[f'block.{ID}.{machine}.tooltip.summary'] = TEXTS[machine]
+    named(words)
 
 
 if __name__ == '__main__':
     for machine in NAMES:
         loot(machine)
     recipes()
-    lang()
-    pickaxe = 'data/minecraft/tags/block/mineable/pickaxe.json'
-    mined = read(pickaxe)['values']
-    write(pickaxe, {'values': mined + [f'{ID}:{name}' for name in NAMES if f'{ID}:{name}' not in mined]})
+    names()
+    add_to_tag('data/minecraft/tags/block/mineable/pickaxe.json', *NAMES)

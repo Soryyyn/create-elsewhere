@@ -1,23 +1,19 @@
 {
   "criteria": {
     "root": {
-      "trigger": "minecraft:location",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:location": {
-              "dimension": "minecraft:the_end"
-            }
+        "items": [
+          {
+            "items": "create_elsewhere:hull_casing"
           }
-        }
+        ]
       }
     }
   },
   "display": {
     "icon": {
-      "id": "create_elsewhere:littorite_cluster"
+      "id": "create_elsewhere:hull_casing"
     },
     "title": {
       "translate": "advancements.create_elsewhere.root.title"
@@ -25,7 +21,7 @@
     "description": {
       "translate": "advancements.create_elsewhere.root.description"
     },
-    "background": "create_elsewhere:block/dark_driftstone",
+    "background": "create_elsewhere:block/hull_casing",
     "show_toast": false,
     "announce_to_chat": false
   },

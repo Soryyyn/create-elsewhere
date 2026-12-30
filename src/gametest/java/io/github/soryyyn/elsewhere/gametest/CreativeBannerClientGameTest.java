@@ -6,7 +6,6 @@ import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyItem;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.mixin.AbstractContainerScreenAccessor;
 import io.github.soryyyn.elsewhere.client.mixin.CreativeModeInventoryScreenAccessor;
-import io.github.soryyyn.elsewhere.depths.VoidResistance;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,14 +23,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
@@ -72,9 +69,6 @@ public class CreativeBannerClientGameTest implements FabricClientGameTest {
             check(failures, shown.stream().allMatch(one -> shown.stream()
                 .filter(stack -> ItemStack.isSameItemSameComponents(one, stack)).count() == 1), "no item is there twice: " + shown);
             check(failures, missing.isEmpty(), "no item of the mod is missing but the half-finished ones: " + missing);
-            check(failures, Stream.of(VoidResistance.POTION, VoidResistance.LONG_POTION).allMatch(potion -> shown.stream()
-                .anyMatch(stack -> stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(potion))),
-                "both Potions of Void Resistance are there");
             List<String> cut = cutOff(context);
             check(failures, cut.isEmpty(), "every item of the mod fits its slot: " + cut);
             context.takeScreenshot("creative_banner");

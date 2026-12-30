@@ -1,24 +1,23 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
 import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.zurrtum.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.TankGoggles;
-import io.github.soryyyn.elsewhere.depths.pressure.AtmosphericEngineBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumTankBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.client.pressure.TankGoggles;
+import io.github.soryyyn.elsewhere.pressure.AtmosphericEngineBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.LineRun;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumTankBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -59,15 +58,14 @@ import org.slf4j.Logger;
  * blocks, a full and an empty one become one that is half full, those with vacuum of different strength stay apart, a mined block takes its
  * share and stacks only once it is empty, a tank that splits is as full as before in each part, and the tank is still there after the world
  * is saved and opened again. A line or pump that reaches a tank twice counts it once, a rope pulley takes a whole tank, a tank a
- * contraption turned on its side keeps its vacuum in every block, what lines change in a tank or lung is saved, and a tank that lost its
+ * contraption turned on its side keeps its vacuum in every block, what lines change in a tank or canister is saved, and a tank that lost its
  * lowest block without notice comes together again. A creative one never runs empty and joins only its own kind. Takes a screenshot of a
  * 2x2x3 tank, a lone tank with two creative ones on it and a 3x3x3 tank (vacuum_tanks), and of what goggles show of a tank that a
- * condenser filled (goggles_condenser), one from the bottom of the void (goggles_bottom) and a chamber that gets too strong vacuum
- * (goggles_too_strong).
+ * condenser filled (goggles_condenser), one at strength 10 (goggles_strongest) and a Destabilizer that gets too weak vacuum
+ * (goggles_too_weak).
  */
 public class VacuumTankClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
-    /** Above the void, where nothing fills by itself. */
     private static final BlockPos TANK = new BlockPos(3400, 10, 0), JOIN = TANK.south(6), MINED = TANK.south(10), SPLIT = JOIN.east(6),
         SHOT = TANK.east(20);
     private static final BlockPos TWICE = JOIN.east(10), LOOP = MINED.east(10), ORPHAN = MINED.east(6), PULLEY = new BlockPos(3416, 18, 6),
@@ -425,10 +423,10 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(held.equals(List.of("60% of strength 6")), "and every block of it is as full and as strong as before: " + held);
     }
 
-    /** A tank and a lung whose chunk was just saved. */
+    /** A tank and a canister whose chunk was just saved. */
     private void saves(TestServerContext server) {
         // Arrange
-        server.runOnServer(s -> end(s).setBlockAndUpdate(TURNED.west(3), PressureBlocks.VOID_LUNG.defaultBlockState()));
+        server.runOnServer(s -> end(s).setBlockAndUpdate(TURNED.west(3), PressureBlocks.VACUUM_CANISTER.defaultBlockState()));
 
         // Act & Assert
         for (BlockPos at : List.of(TANK, TURNED.west(3))) {
@@ -436,7 +434,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
                 PressureHolder holder = PressureHolder.at(end(s), at);
                 LevelChunk chunk = end(s).getChunkAt(at);
                 chunk.tryMarkSaved();
-                holder.fill(Held.BOTTOM, 1, false);
+                holder.fill(Held.STRONGEST, 1, false);
                 boolean filled = chunk.isUnsaved();
                 chunk.tryMarkSaved();
                 holder.drain(1);
@@ -461,7 +459,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
 
         // Assert
         float size = server.computeOnServer(s -> tank(s, ORPHAN.above()).size());
-        float taken = server.computeOnServer(s -> tank(s, ORPHAN.above()).fill(Held.BOTTOM, 1, false));
+        float taken = server.computeOnServer(s -> tank(s, ORPHAN.above()).fill(Held.STRONGEST, 1, false));
         check(size == 8 && taken == 1, "a block whose tank lost its lowest block without notice is a tank of its own again: size " + size + ", takes " + taken);
         BlockState alone = server.computeOnServer(s -> end(s).getBlockState(ORPHAN.above()));
         check(alone.getValue(VacuumTankBlock.SHAPE) == VacuumTankBlock.Shape.SINGLE && alone.getValue(VacuumTankBlock.BOTTOM), "and looks like one: " + alone);
@@ -545,7 +543,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
 
     private void goggles(ClientGameTestContext context, TestServerContext server) {
         // Arrange
-        BlockPos filled = SEEN.east(2), bottom = SEEN.east(5), chamber = SEEN.east(9);
+        BlockPos filled = SEEN.east(2), strongest = SEEN.east(5), destabilizer = SEEN.east(9);
         server.runOnServer(s -> {
             ServerLevel end = end(s);
             for (BlockPos at : BlockPos.betweenClosed(SEEN.offset(-1, -1, -1), SEEN.offset(10, -1, 4)))
@@ -553,13 +551,12 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
             end.setBlockAndUpdate(SEEN, PressureMachines.CONDENSER.defaultBlockState());
             Vacuums.put(end, SEEN, Liquid.WATER.strength, 20);
             tank(end, filled, 0);
-            tank(end, bottom, 48);
-            tank(end, chamber.west(2), 80);
-            end.setBlockAndUpdate(chamber, PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState());
-            CrystallizationChamberBlockEntity grows = (CrystallizationChamberBlockEntity) end.getBlockEntity(chamber);
-            grows.water().fill(CrystallizationChamberBlockEntity.WATER);
-            grows.add(new ItemStack(DepthsItems.UMBRITE_DUST));
-            for (BlockPos pump : List.of(SEEN.east(), chamber.west())) {
+            tank(end, strongest, 48);
+            tank(end, destabilizer.west(2), 0);
+            Vacuums.put(end, destabilizer.west(2), 3, 80);
+            end.setBlockAndUpdate(destabilizer.below(2), AllBlocks.BASIN.defaultBlockState());
+            end.setBlockAndUpdate(destabilizer, PressureMachines.DESTABILIZER.defaultBlockState());
+            for (BlockPos pump : List.of(SEEN.east(), destabilizer.west())) {
                 end.setBlockAndUpdate(pump, PressureBlocks.VACUUM_PUMP.defaultBlockState().setValue(VacuumPumpBlock.FACING, Direction.EAST));
                 turn(end, pump, 256);
             }
@@ -570,15 +567,15 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         // Act
         context.waitTicks(640);
         shot(context, server, filled, "goggles_condenser");
-        shot(context, server, bottom, "goggles_bottom");
-        shot(context, server, chamber, "goggles_too_strong");
+        shot(context, server, strongest, "goggles_strongest");
+        shot(context, server, destabilizer, "goggles_too_weak");
         server.runCommand("gamemode spectator @a");
 
         // Assert
         String condensed = server.computeOnServer(s -> says(tank(s, filled)));
         check(condensed.equals("25% of strength 1"), "a full condenser fills a quarter of a tank, with strength 1: " + condensed);
-        float refused = server.computeOnServer(s -> tank(s, chamber.west(2)).amount());
-        check(refused == 80, "a chamber with Umbrite Dust takes nothing of strength 10: " + refused);
+        float refused = server.computeOnServer(s -> tank(s, destabilizer.west(2)).amount());
+        check(refused == 80, "a Destabilizer takes nothing of strength 3: " + refused);
     }
 
     /** What the player sees who stands before it with goggles on. */
@@ -606,9 +603,9 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
         check(across.equals(List.of("40% of strength 10 in 64.0")), "and so does every block of a tank across two chunks, still as full: " + across);
     }
 
-    /** A tank so wide and so high, from its north-west corner up, each brought with so much vacuum from the bottom of the void. */
+    /** A tank so wide and so high, from its north-west corner up, each brought with so much vacuum of strength 10. */
     private static void box(ServerLevel end, BlockPos corner, int width, int height, float amount) {
-        box(end, corner, width, height, Held.BOTTOM, amount);
+        box(end, corner, width, height, Held.STRONGEST, amount);
     }
 
     private static void box(ServerLevel end, BlockPos corner, int width, int height, int strength, float amount) {
@@ -648,7 +645,7 @@ public class VacuumTankClientGameTest implements FabricClientGameTest {
     }
 
     private static void tank(ServerLevel end, BlockPos at, float amount) {
-        tank(end, at, Held.BOTTOM, amount);
+        tank(end, at, Held.STRONGEST, amount);
     }
 
     private static void tank(ServerLevel end, BlockPos at, int strength, float amount) {

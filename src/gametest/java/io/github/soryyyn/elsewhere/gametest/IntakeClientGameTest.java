@@ -3,14 +3,14 @@ package io.github.soryyyn.elsewhere.gametest;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.animation.AnimationBehaviour;
 import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import io.github.soryyyn.elsewhere.client.depths.pressure.intake.IntakeFlaps;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumRegulatorBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.Draught;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.intake.IntakeBlockEntity;
+import io.github.soryyyn.elsewhere.client.pressure.intake.IntakeFlaps;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlock;
+import io.github.soryyyn.elsewhere.pressure.VacuumRegulatorBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.intake.Draught;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlock;
+import io.github.soryyyn.elsewhere.pressure.intake.IntakeBlockEntity;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -518,7 +518,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
                 .setValue(BlockStateProperties.FACING, Direction.SOUTH));
             ((CreativeMotorBlockEntity) level.getBlockEntity(LINE.offset(1, 0, -5))).generatedSpeed.setValue(256);
             level.setBlockAndUpdate(LINE.north(5), PressureBlocks.VACUUM_TANK.defaultBlockState());
-            PressureHolder.at(level, LINE.north(5)).fill(Held.BOTTOM, 80, false);
+            PressureHolder.at(level, LINE.north(5)).fill(Held.STRONGEST, 80, false);
         });
         server.runCommand("summon husk %d.5 %d %d.5 {%s}".formatted(LINE.getX() + 6, LINE.getY(), LINE.getZ(), STAYS));
 
@@ -575,7 +575,7 @@ public class IntakeClientGameTest implements FabricClientGameTest {
 
         // Assert
         check(idle == 0, "with nothing to move it uses up nothing: " + idle);
-        check(Math.abs(used - ticks / 1200D) < 0.02, "with something it uses up a tenth of a lung a minute: " + used + " in " + ticks + " ticks");
+        check(Math.abs(used - ticks / 1200D) < 0.02, "with something it uses up 1 a minute: " + used + " in " + ticks + " ticks");
         check(drops.size() == 1 && drops.getFirst().is(PressureMachines.INTAKE.asItem()), "a mined one drops itself: " + drops);
     }
 

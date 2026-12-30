@@ -1,6 +1,6 @@
 {
   "type": "create:sequenced_assembly",
-  "ingredient": "create_elsewhere:driftsilver_sheet",
+  "ingredient": "create:sturdy_sheet",
   "transitional_item": {
     "id": "create_elsewhere:incomplete_matter_cell"
   },

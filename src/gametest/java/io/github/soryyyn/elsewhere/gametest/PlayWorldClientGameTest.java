@@ -5,15 +5,10 @@ import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
-import io.github.soryyyn.elsewhere.depths.CableItem;
-import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
-import io.github.soryyyn.elsewhere.depths.pressure.Held;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
-import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.pressure.VacuumPumpBlock;
+import io.github.soryyyn.elsewhere.pressure.Held;
+import io.github.soryyyn.elsewhere.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.ElsewhereCreativeTab;
-import io.github.soryyyn.elsewhere.registry.ElsewhereDataComponents;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -33,7 +28,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -47,14 +41,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.slf4j.Logger;
 
 /**
- * Not a test: makes a creative world to play-test negative pressure in, at the edge of the End's main island, the dragon
+ * Not a test: makes a creative world to play-test vacuum in, at the edge of the End's main island, the dragon
  * dead. Runs only with {@code -PplayWorld=<name>}; the world is saved under that name with the other test worlds.
  * <p>
- * On a platform out over the void: lungs from empty to full and one strained, tanks from empty to full, a pump
- * filling a lung from a tank, an engine on a full tank and one on a lung with vacuum of strength 3 (weaker,
- * and at a standstill after a minute and a half), condensers on a kindled and a seething burner, a Crystallization Chamber
- * pillar growing Umbrite, three Rope Pulleys with a Littorite, a Pelagite and an Umbrite Cable and a lung on each (their
- * motors at 0 RPM), and chests with everything the mod has and Create's tools.
+ * On a platform out over the void: canisters and tanks from empty to full, a pump filling a tank from another, an
+ * engine on a full tank and one on a canister with vacuum of strength 3 (weaker, and at a standstill after a minute and
+ * a half), condensers on a kindled and a seething burner, a Void Tap hanging from a line over the edge with a pump and a
+ * tank, and chests with everything the mod has and Create's tools.
  */
 public class PlayWorldClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -95,9 +88,9 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
     private static void tour(ClientGameTestContext context, TestServerContext server, BlockPos o) {
         record View(String name, double x, double y, double z, float yaw, float pitch) {
         }
-        for (View view : List.of(new View("overview", 2.5, 6, 0.5, -90, 30), new View("lungs", 9, 2.6, -5, 180, 15),
+        for (View view : List.of(new View("overview", 2.5, 6, 0.5, -90, 30), new View("canisters", 9, 2.6, -5, 180, 15),
             new View("lines", 7, 2.6, 6.5, 180, 15), new View("machines", 5.5, 2.6, 3, 0, 15), new View("engines", 9.5, 2.8, -1.5, 0, 25),
-            new View("pulleys", 18, 3, 0.5, -90, 10))) {
+            new View("tap", 18, 3, 0.5, -90, 10))) {
             server.runOnServer(s -> player(s.getPlayerList().getPlayers()).teleportTo(s.getLevel(Level.END), o.getX() + view.x(),
                 o.getY() + view.y(), o.getZ() + view.z(), Set.of(), view.yaw(), view.pitch(), true));
             context.waitTicks(30);
@@ -130,14 +123,13 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
                     end.setBlock(o.offset(x, 6, z), Blocks.LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         BlockPos top = o.above();
-        lungs(end, top);
+        canisters(end, top);
         tanks(end, top);
-        pumpedLung(end, top.offset(4, 0, -3));
+        pumped(end, top.offset(4, 0, -3));
         engine(end, top.offset(4, 0, 2));
         weakEngine(end, top.offset(10, 0, 2));
         condensers(end, top);
-        chambers(end, top);
-        pulleys(end, top.offset(PLATFORM + 2, 2, 0));
+        tap(end, top.offset(PLATFORM + 1, 0, 0));
         chests(end, top.offset(1, 0, -6));
         player.teleportTo(end, top.getX() + 2.5, top.getY(), top.getZ() + 0.5, Set.of(), -90, 10, true);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("create:goggles"))));
@@ -145,11 +137,9 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         player.onUpdateAbilities();
     }
 
-    /** Lungs from empty to full, and a strained one. */
-    private static void lungs(ServerLevel end, BlockPos top) {
+    private static void canisters(ServerLevel end, BlockPos top) {
         for (int i = 0; i <= 4; i++)
-            lung(end, top.offset(4 + i * 2, 0, -12), Direction.NORTH, i * 2.5F, 0);
-        lung(end, top.offset(14, 0, -12), Direction.NORTH, 10, 0.85F);
+            canister(end, top.offset(4 + i * 2, 0, -12), Held.STRONGEST, i * 10);
     }
 
     private static void tanks(ServerLevel end, BlockPos top) {
@@ -157,13 +147,13 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
             tank(end, top.offset(4 + i * 2, 0, -8), i * 20);
     }
 
-    /** A pump filling a lung from a tank. */
-    private static void pumpedLung(ServerLevel end, BlockPos at) {
+    /** A pump filling a tank from another. */
+    private static void pumped(ServerLevel end, BlockPos at) {
         tank(end, at, 48);
         pipes(end, at.east(), at.east(2));
         pump(end, at.east(3), -64);
         pipes(end, at.east(4), at.east(5));
-        lung(end, at.east(6), Direction.WEST, 0, 0);
+        tank(end, at.east(6), 0);
     }
 
     /** An engine on a full tank, turning a shaft and a cog. */
@@ -172,10 +162,9 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         drive(end, at.east());
     }
 
-    /** An engine on a lung with a little vacuum of strength 3. */
+    /** An engine on a canister with a little vacuum of strength 3. */
     private static void weakEngine(ServerLevel end, BlockPos at) {
-        lung(end, at, Direction.EAST, 0, 0);
-        Vacuums.put(end, at, 3, 3);
+        canister(end, at, 3, 3);
         drive(end, at.east());
     }
 
@@ -195,25 +184,11 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         end.setBlockAndUpdate(top.offset(4, 2, 7), Blocks.HOPPER.defaultBlockState());
     }
 
-    /** A Crystallization Chamber pillar of three and a single one; stock() fills them. */
-    private static void chambers(ServerLevel end, BlockPos top) {
-        for (int y = 0; y < 3; y++)
-            chamber(end, top.offset(4, y, 11));
-        chamber(end, top.offset(7, 0, 11));
-    }
-
-    /** A Rope Pulley over the void for each cable, a lung hanging from each, its motor standing still. */
-    private static void pulleys(ServerLevel end, BlockPos first) {
-        int i = 0;
-        for (Item cable : DepthsItems.CABLES) {
-            BlockPos pulley = first.offset(0, 0, -6 + 6 * i++);
-            end.setBlockAndUpdate(pulley, block("create:rope_pulley").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z));
-            end.setBlockAndUpdate(pulley.north(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
-            ((CreativeMotorBlockEntity) end.getBlockEntity(pulley.north())).generatedSpeed.setValue(0);
-            lung(end, pulley.below(), Direction.EAST, 0, 0);
-            if (end.getBlockEntity(pulley) instanceof CableItem.Holder holder)
-                holder.create_elsewhere$cable(new ItemStack(cable));
-        }
+    /** Hangs 20 blocks down; a pump draws from it into a tank. */
+    private static void tap(ServerLevel end, BlockPos line) {
+        VoidTapClientGameTest.string(end, line, 20);
+        end.setBlockAndUpdate(line.below(20), PressureBlocks.VOID_TAP.defaultBlockState());
+        VoidTapClientGameTest.pump(end, line).generatedSpeed.setValue(64);
     }
 
     /** Everything the mod has, then Create's tools and what the machines need. */
@@ -221,7 +196,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         List<ItemStack> all = new ArrayList<>();
         ElsewhereCreativeTab.shown().forEach(stack -> all.add(stack.copyWithCount(stack.getMaxStackSize())));
         for (String id : List.of("create:goggles", "create:wrench", "create:creative_motor", "create:shaft", "create:cogwheel",
-            "create:large_cogwheel", "create:rope_pulley", "create:blaze_burner", "create:super_glue", "create:hand_crank",
+            "create:large_cogwheel", "create:blaze_burner", "create:super_glue", "create:hand_crank",
             "create:mechanical_pump", "create:fluid_pipe", "create:fluid_tank"))
             all.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), 16));
         all.add(potions(16));
@@ -242,14 +217,6 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         BlockPos top = o.above();
         ((Container) end.getBlockEntity(top.offset(4, 2, 7))).setItem(0, potions(8));
         ((CondenserBlockEntity) end.getBlockEntity(top.offset(7, 1, 7))).pour(potions(1));
-        CrystallizationChamberBlockEntity pillar = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(4, 0, 11));
-        pillar.water().fill(3 * CrystallizationChamberBlockEntity.WATER);
-        pillar.add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
-        pillar.fill(Seed.UMBRITE.strength, 20, false);
-        CrystallizationChamberBlockEntity single = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(7, 0, 11));
-        single.water().fill(CrystallizationChamberBlockEntity.WATER);
-        single.add(new ItemStack(DepthsItems.LITTORITE_DUST));
-        single.fill(Seed.LITTORITE.strength, 2, false);
     }
 
     private static ItemStack potions(int count) {
@@ -258,16 +225,14 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
         return potion;
     }
 
-    private static void lung(ServerLevel end, BlockPos at, Direction output, float amount, float strain) {
-        end.setBlockAndUpdate(at, PressureBlocks.VOID_LUNG.defaultBlockState().setValue(BlockStateProperties.FACING, output));
-        ItemStack carried = Vacuums.item(PressureBlocks.VOID_LUNG, Held.BOTTOM, amount);
-        carried.set(ElsewhereDataComponents.LUNG_STRAIN, strain);
-        end.getBlockEntity(at).applyComponentsFromItemStack(carried);
+    private static void canister(ServerLevel end, BlockPos at, int strength, float amount) {
+        end.setBlockAndUpdate(at, PressureBlocks.VACUUM_CANISTER.defaultBlockState());
+        Vacuums.put(end, at, strength, amount);
     }
 
     private static void tank(ServerLevel end, BlockPos at, float amount) {
         end.setBlockAndUpdate(at, PressureBlocks.VACUUM_TANK.defaultBlockState());
-        Vacuums.put(end, at, Held.BOTTOM, amount);
+        Vacuums.put(end, at, Held.STRONGEST, amount);
     }
 
     private static void pipes(ServerLevel end, BlockPos... at) {
@@ -287,10 +252,6 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
     private static void burner(ServerLevel end, BlockPos at, HeatLevel heat) {
         end.setBlockAndUpdate(at, block("create:blaze_burner").defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, heat));
         ((BlazeBurnerBlockEntity) end.getBlockEntity(at)).isCreative = true;
-    }
-
-    private static void chamber(ServerLevel end, BlockPos at) {
-        end.setBlockAndUpdate(at, Block.updateFromNeighbourShapes(PressureMachines.CRYSTALLIZATION_CHAMBER.defaultBlockState(), end, at));
     }
 
     private static Block block(String id) {
