@@ -290,7 +290,7 @@ public class LoadClientGameTest implements FabricClientGameTest {
             level.setBlockAndUpdate(at, AllBlocks.BLAZE_BURNER.defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));
             ((BlazeBurnerBlockEntity) level.getBlockEntity(at)).isCreative = true;
             put(level, at.above(), PressureMachines.CONDENSER);
-            ((CondenserBlockEntity) level.getBlockEntity(at.above())).addPotion(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
+            ((CondenserBlockEntity) level.getBlockEntity(at.above())).pour(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
         }));
         all.put("create burners", new Scene(64, 8, 4, 4, (level, at) -> {
             level.setBlockAndUpdate(at, AllBlocks.BLAZE_BURNER.defaultBlockState().setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.KINDLED));

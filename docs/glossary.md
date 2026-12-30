@@ -58,7 +58,7 @@ Words used in this project. Names are temporary: a rename updates this list too.
 | ruins            | A tower, a bridge, a gate and a hall in the Event Horizon that broke apart and float beside each other.                                                                                |
 | sample           | One poke of a mob with the Sampling Syringe. Each mob gives one, and turns into an unstable copy.                                                                                          |
 | section          | A group of features around one theme, with its own creative tab banner: Vacuum, Matter and Below Void.                                                                                 |
-| strength         | How hard vacuum pulls, a whole number: 1 from a Condenser or just under the islands, 10 from the bottom of the void. Vacuum of two strengths never mixes. It has no unit.              |
+| strength         | How hard vacuum pulls, a whole number: 1 to 6 from a Condenser, by its liquid, 1 to 10 from the void, by its depth. Vacuum of two strengths never mixes. It has no unit.               |
 | vacuum           | What machines run on, from the void or from a Condenser. A block that holds some has a strength and an amount, like a battery: used up, only the amount goes down.                     |
 | void             | What lies under the islands of the End, down to -512.                                                                                                                                  |
 

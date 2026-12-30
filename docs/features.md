@@ -424,15 +424,23 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   between 2 One-Way Valves, a Vacuum Line between 2 leather over it and 3 iron bars under it.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
-- **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
-  Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
-  anywhere. Its vacuum always has strength 1, as strong as it gets outside the void. Its size is 2 and two potions fill it, so a potion
-  makes as much as a full lung holds. It stops cooking when full, and cooks on once some is drawn, so a potion makes as much however slowly it is drawn. The potion goes in by hand or from a hopper
-  or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its vacuum (`stored_vacuum`) and drops what is in the pot. An iron pot with a copper coil on it,
-  which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
-  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture. It has no gauge; goggles show
-  its vacuum.
+- **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a liquid into vacuum; with no heat or a
+  smouldering burner it does nothing. It works anywhere. The liquid sets the strength (`Liquid`): water 1, Slow Falling (or the long one) 4,
+  Wind Charging 6. A bottle takes 60 seconds, 30 seething, and makes as much as a full lung holds, whatever is in it. Its size is 2, so two
+  bottles fill it. It stops cooking when full, and cooks on once some is drawn, so a bottle makes as much however slowly it is drawn.
+  - Its tank holds a bucket, which is three bottles, of one liquid. Pipes fill it from any of its four sides, a bucket or a bottle by hand
+    anywhere. Nothing takes the liquid out again. Another liquid goes in only once the first is used up.
+  - A hopper or funnel puts bottles in, one at a time. The empty ones (up to 16) come out to an empty hand or to a hopper or funnel.
+  - Vacuum of two strengths never mixes, so a new liquid waits until what the last one made is drawn. Less than a 40th of what it holds is
+    thrown away then, because an engine does not start on so little.
+  - Vacuum can only be taken out of it, by an engine, a pump or a line on any of its four sides. Nothing joins its lid. Mined, it keeps its vacuum (`stored_vacuum`), drops its bottles and loses the liquid.
+
+  An iron pot with a copper coil on it, which goes on over the top to a shut lid. Where something joins a side, a port
+  shows there (`CondenserModel`): copper for a pipe, steel for a line, pump, regulator or engine.
+
+  While it cooks (`COOKING`) the coil and the lid glow, brighter the stronger the vacuum its liquid (`LIQUID`) makes: orange over water, gold over Slow Falling, pale yellow over Wind Charging. A slow swell of heat climbs the coil, and steam
+  (`SteamParticle`) leaves the lid in the colour of the liquid: white, peach or light blue. The puffs are all small, more and faster the
+  stronger the vacuum. Nothing on it moves but the texture. It has no gauge.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
@@ -461,11 +469,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
   an inventory, or the air when nothing is there. It runs on vacuum alone, of any strength, from a line or a tank at its sides, and works anywhere.
   - **The strength of its vacuum decides what moves** (`Weight`): from 1 items and experience (which comes out as Nuggets of Experience, 3 points
-    each), from 4 leaves that grew, packages and small animals, from 6 monsters and big animals, from 8 players, golems, minecarts, boats,
-    sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest
-    within a second. An Intake that only gets another strength drops the little it still holds. Placed leaves, armor
-    stands, bosses, sitting pets,
-    and what is on a lead or on a contraption stay.
+    each), from 4 leaves that grew, packages and small animals, from 6 monsters and all other animals, golems
+    too, from 9 players. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest
+    within a second. An Intake that only gets another strength drops the little it still holds. Minecarts, boats, sand,
+    placed leaves, armor stands, bosses, sitting pets, and what is on a lead or on a contraption stay.
   - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
   - **It pulls only what is straight in front of it** (`Draught`): a beam as wide as the mouth and one block long for each step of strength, so 10 blocks
     at most, up to the first wall. What stands beside, above or below it stays. A creature is in it if any part of its height is. Crushing
@@ -475,8 +482,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **One output is enough for all that touch**, even for a wall of more than 81. What any of them swallows goes to the nearest belt or inventory
     with room behind one of them. When all are full it waits in front. Only a wall without any output lets things fall out of its open backs.
   - Size 0.25 a block. While something moves, each block uses up 1 a minute, at every strength; with nothing to draw, nothing.
-  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
-    falls, sand and leaves as blocks again.
+  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves are torn loose. Redstone shuts it. What flies then
+    falls, leaves as blocks again.
   - Two flaps click open a step for each strength, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
   - **On contraptions and trains** (`IntakeMovement`, `MovingIntake`) it draws in what it is moved past, by the same rules, along the axis it looks along most.
@@ -524,7 +531,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
-- Goggles show the condenser's and the chamber's vacuum, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
+- Goggles show the condenser's and the chamber's vacuum, the condenser's liquid, how much of it is left and the strength it makes, and in gold what
+  stops it: no heat, no room for empty bottles, or vacuum of another strength still in it. They show the chamber's water, what grows, and
   what is missing to start, the strength its crystal needs too. Goggles on the Destabilizer show its vacuum, and in gold what stops it: no Basin, or
   no vacuum of strength 10.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.

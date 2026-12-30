@@ -285,7 +285,7 @@ public class PressureFilmsClientGameTest implements FabricClientGameTest {
                 HeatLevel.KINDLED));
             ((BlazeBurnerBlockEntity) s.overworld().getBlockEntity(BURNER)).isCreative = true;
             put(s.overworld(), BURNER.above(), PressureMachines.CONDENSER);
-            ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).addPotion(PotionContents.createItemStack(Items.POTION,
+            ((CondenserBlockEntity) s.overworld().getBlockEntity(BURNER.above())).pour(PotionContents.createItemStack(Items.POTION,
                 Potions.SLOW_FALLING));
         });
         film(context, server, "condenser", 120, (level, tick) -> {
