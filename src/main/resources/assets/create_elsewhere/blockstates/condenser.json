@@ -15,10 +15,29 @@
     },
     {
       "when": {
-        "cooking": "true"
+        "cooking": "true",
+        "liquid": "water"
       },
       "apply": {
-        "model": "create_elsewhere:block/condenser/coil_cooking"
+        "model": "create_elsewhere:block/condenser/coil_water"
+      }
+    },
+    {
+      "when": {
+        "cooking": "true",
+        "liquid": "slow_falling"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/condenser/coil_slow_falling"
+      }
+    },
+    {
+      "when": {
+        "cooking": "true",
+        "liquid": "wind_charging"
+      },
+      "apply": {
+        "model": "create_elsewhere:block/condenser/coil_wind_charging"
       }
     }
   ]

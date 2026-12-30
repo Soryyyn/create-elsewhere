@@ -40,7 +40,12 @@ FROST = {1: (0.57, 0.86, 0.54), 2: (0.45, 0.75, 0.58), 3: (0.31, 0.62, 0.62)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
 THIN_FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62)}
 """The same on a Vacuum Line, whose ribs should stay clear under it."""
-HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
+HOT = {
+    'water': [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A],
+    'slow_falling': [0x94341B, 0xC54F18, 0xEC7C1D, 0xF9A52F, 0xFDCF6D, 0xFFEFB2],
+    'wind_charging': [0xA94D20, 0xDA7822, 0xEFA73E, 0xF9C66D, 0xFDDEA0, 0xFFF3CC],
+}
+"""A Condenser's coil over each liquid: the stronger the vacuum, the brighter."""
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
 SIDES = ('north', 'east', 'south', 'west')
@@ -466,7 +471,7 @@ def condenser():
     winding.square(2, 8, 14, coil(12, 2), rings(12))
     winding.square(5, 14, 15, trim(6, 1, COPPER), lid(6, COPPER, bolts=False, panel=0))
 
-    def glowing(pic, frame):
+    def glowing(pic, frame, ramp):
         """Red-hot, the hottest at the pot. A slow swell climbs the sides and goes on over the top to the lid."""
         def swell(late):
             return math.sin(2 * math.pi * (frame / 16 - late))
@@ -478,21 +483,23 @@ def condenser():
                 elif (pic.w, pic.h) == (12, 12):
                     far, pipe = 6 + ring, (0.63, 0, -1.7)[ring % 3]
                 elif pic.w == 6 and pic.h in (1, 6):
-                    pic.put(x, y, blend(HOT, 1.1 + 0.35 * swell(0.5) + (0.5 if x == 0 or y == 0 else 0)))
+                    pic.put(x, y, blend(ramp, 2 + 0.45 * swell(0.5) + (0.8 if x == 0 or y == 0 else 0)))
                     continue
                 else:
                     return pic
-                pic.put(x, y, blend(HOT, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
+                pic.put(x, y, blend(ramp, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
         return pic
     sheet.show('condenser', 'body', 'coil', on=('body', 'coil'))
-    sheet.write(cooking=(glowing, 16, ['coil'], 6))
+    sheet.write(**{liquid: (lambda pic, frame, ramp=ramp: glowing(pic, frame, ramp), 16, ['coil'], 6) for liquid, ramp in HOT.items()})
     hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
-    hot['textures']['all'] = f'{ID}:block/condenser_cooking'
     for element in hot['elements']:
         element['light_emission'] = 13
-    write('models/block/condenser/coil_cooking.json', hot)
+    for liquid in HOT:
+        hot['textures']['all'] = f'{ID}:block/condenser_{liquid}'
+        write(f'models/block/condenser/coil_{liquid}.json', hot)
     parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
-    parts += [{'when': {'cooking': state}, 'apply': {'model': f'{ID}:block/condenser/{name}'}} for state, name in (('false', 'coil'), ('true', 'coil_cooking'))]
+    parts.append({'when': {'cooking': 'false'}, 'apply': {'model': f'{ID}:block/condenser/coil'}})
+    parts += [{'when': {'cooking': 'true', 'liquid': liquid}, 'apply': {'model': f'{ID}:block/condenser/coil_{liquid}'}} for liquid in HOT]
     write('blockstates/condenser.json', {'multipart': parts})
     item('condenser', 'condenser/body', 'condenser/coil')
 

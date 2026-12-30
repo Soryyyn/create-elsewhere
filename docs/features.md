@@ -434,8 +434,9 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - Vacuum can only be taken out of it, by an engine or a pump. Mined, it keeps its vacuum (`stored_vacuum`), drops its bottles and loses the liquid.
 
   An iron pot with a copper coil on it,
-  which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
-  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture. It has no gauge.
+  which goes on over the top to a shut lid. While it cooks (`COOKING`) the coil and the lid glow, brighter the stronger the vacuum its liquid
+  (`LIQUID`) makes: orange over water, gold over Slow Falling, pale yellow over Wind Charging. A slow swell of heat climbs the coil, and steam
+  leaves the lid, a thin wisp over water, thicker and faster over the others. Nothing on it moves but the texture. It has no gauge.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by

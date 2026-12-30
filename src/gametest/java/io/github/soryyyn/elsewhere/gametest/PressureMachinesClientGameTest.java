@@ -11,12 +11,14 @@ import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.ChamberGoggles;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
+import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +70,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
     private static final BlockPos KINDLED = BASE.above(), SEETHING = BASE.offset(2, 1, 0), COLD = BASE.offset(4, 1, 0);
     private static final BlockPos PILLAR = BASE.offset(7, 0, 0), BARE = BASE.offset(9, 0, 0), SIX = BASE.offset(11, 0, 0),
         GROWS = BASE.offset(14, 0, 0);
-    private static final BlockPos WATER = BASE.offset(0, 1, 12), WIND = BASE.offset(2, 1, 12), PIPED = BASE.offset(9, 1, 12);
+    private static final BlockPos WATER = BASE.offset(0, 1, 12), WIND = BASE.offset(2, 1, 12), SLOW = BASE.offset(4, 1, 12), PIPED = BASE.offset(9, 1, 12);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -162,13 +164,17 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         check(seething > 0.4F && cooks.contains("Potion of Slow Falling: ") && cooks.contains("Vacuum: 4"), "once they are taken out it cooks on: " + seething + " " + cooks);
     }
 
+    private static void view(TestServerContext server, double x, double z, float yaw, float pitch) {
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), x, BASE.getY() + 2.5, z, Set.of(), yaw, pitch, true));
+    }
+
     /** Each by hand, water through a pipe too; another one waits until the first is used up, and its vacuum too. */
     private void liquids(ClientGameTestContext context, TestServerContext server) {
         // Arrange
         ItemStack wind = PotionContents.createItemStack(Items.POTION, Potions.WIND_CHARGED);
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            for (BlockPos at : List.of(WATER, WIND, PIPED)) {
+            for (BlockPos at : List.of(WATER, WIND, SLOW, PIPED)) {
                 burner(level, at.below(), HeatLevel.SEETHING);
                 level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState());
             }
@@ -181,11 +187,13 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             level.setBlockAndUpdate(cog, block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
             level.setBlockAndUpdate(cog.west(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
             ((CreativeMotorBlockEntity) level.getBlockEntity(cog.west())).generatedSpeed.setValue(-128);
+            level.setBlockAndUpdate(PIPED.east(), PressureBlocks.VACUUM_LINE.defaultBlockState().setValue(BlockStateProperties.EAST, true)
+                .setValue(BlockStateProperties.WEST, true));
         });
 
         // Act
         List<ItemStack> hands = server.computeOnServer(s -> List.of(click(s, WATER, new ItemStack(Items.WATER_BUCKET)), click(s, WATER, thinAir()),
-            click(s, WATER, new ItemStack(Items.LAVA_BUCKET)), click(s, WIND, wind.copy())));
+            click(s, WATER, new ItemStack(Items.LAVA_BUCKET)), click(s, WIND, wind.copy()), click(s, SLOW, thinAir())));
         FluidStack poured = server.computeOnServer(s -> condenser(s, WATER).tank().getFluid().copy());
         FluidStack loaded = server.computeOnServer(s -> {
             CondenserBlockEntity condenser = condenser(s, WATER);
@@ -193,7 +201,12 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
             return ((CondenserBlockEntity) BlockEntity.loadStatic(WATER, condenser.getBlockState(), saved, s.registryAccess())).tank().getFluid();
         });
         boolean hopper = server.computeOnServer(s -> condenser(s, WATER).pot().canPlaceItem(CondenserBlockEntity.POTION, wind));
-        context.waitTicks(620);
+        view(server, BASE.getX() + 5, BASE.getZ() + 19, 180, 22);
+        context.waitTicks(60);
+        context.takeScreenshot(TestScreenshotOptions.of("pressure_condenser_liquids").withSize(1280, 720).disableCounterPrefix());
+        view(server, BASE.getX() + 6.5, BASE.getZ() - 5.5, 0, 15);
+        List<Liquid> glow = server.computeOnServer(s -> Stream.of(WATER, SLOW, WIND).map(at -> s.overworld().getBlockState(at).getValue(CondenserBlock.LIQUID)).toList());
+        context.waitTicks(560);
 
         // Assert
         check(hands.get(0).is(Items.BUCKET) && poured.getFluid().isSame(Fluids.WATER) && poured.getAmount() == BucketFluidInventory.CAPACITY,
@@ -201,6 +214,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         check(hands.get(1).is(Items.POTION) && hands.get(2).is(Items.LAVA_BUCKET) && !hopper, "with water in it a potion or lava stays in the hand, and a hopper keeps a potion: "
             + hands.get(1) + ", " + hands.get(2) + ", " + hopper);
         check(hands.get(3).is(Items.GLASS_BOTTLE), "a bottle comes back empty: " + hands.get(3));
+        check(glow.equals(List.of(Liquid.WATER, Liquid.SLOW_FALLING, Liquid.WIND_CHARGING)), "each coil glows for its own liquid: " + glow);
         check(FluidStack.areFluidsAndComponentsEqual(poured, loaded) && poured.getAmount() == loaded.getAmount(), "saved and loaded, the water is still there: " + loaded);
         server.runOnServer(s -> {
             CondenserBlockEntity water = condenser(s, WATER), air = condenser(s, WIND), piped = condenser(s, PIPED);

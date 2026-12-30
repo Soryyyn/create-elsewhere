@@ -4,8 +4,10 @@ import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.content.fluids.potion.PotionFluidHandler;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 /** What a Condenser cooks. The thinner the air a liquid leaves, the stronger the vacuum. */
-public enum Liquid {
+public enum Liquid implements StringRepresentable {
     WATER(1),
     SLOW_FALLING(4, Potions.SLOW_FALLING, Potions.LONG_SLOW_FALLING),
     WIND_CHARGING(6, Potions.WIND_CHARGED);
@@ -27,6 +29,11 @@ public enum Liquid {
     Liquid(int strength, Holder<Potion>... potions) {
         this.strength = strength;
         this.potions = List.of(potions);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
     }
 
     public static @Nullable Liquid of(FluidStack fluid) {

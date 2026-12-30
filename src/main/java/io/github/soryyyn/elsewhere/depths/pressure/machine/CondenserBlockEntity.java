@@ -21,10 +21,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -53,6 +55,8 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
     /** Kindled heat needs two ticks for a sip, seething one: half a tick's worth is no whole number of droplets. */
     private static final int SIP_HEAT = 2, SIP = BottleFluidInventory.CAPACITY * SIP_HEAT / COOKS;
     private static final double DROPLET_MAKES = (double) BOTTLE_MAKES / BottleFluidInventory.CAPACITY;
+    /** Puffs of steam a tick for each step of strength. */
+    private static final float STEAM = 0.1F;
     /** Of the only vacuum it made in worlds that did not save the strength. */
     private static final int BEFORE = 1;
     public static final int POTION = 0, BOTTLES = 1;
@@ -115,8 +119,10 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         super.tick();
         if (level == null)
             return;
-        if (level.isClientSide())
+        if (level.isClientSide()) {
+            steam();
             return;
+        }
         emptyBottle();
         int heat = heat();
         Liquid liquid = liquid();
@@ -138,7 +144,7 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
             cooking = cooks;
             sendData();
         }
-        showState();
+        showState(liquid);
         setChanged();
         if (level.getGameTime() % 10 == 0)
             sendData();
@@ -167,9 +173,21 @@ public class CondenserBlockEntity extends SmartBlockEntity implements PressureHo
         held.add(liquid.strength, Math.min(droplets * DROPLET_MAKES, room));
     }
 
-    private void showState() {
+    /** Steam from under its lid: a wisp over water, thicker and faster the stronger the vacuum. */
+    private void steam() {
+        BlockState state = getBlockState();
+        int strength = state.getValue(CondenserBlock.LIQUID).strength;
+        RandomSource random = level.getRandom();
+        if (state.getValue(CondenserBlock.COOKING) && random.nextFloat() < strength * STEAM)
+            level.addParticle(ParticleTypes.WHITE_SMOKE, worldPosition.getX() + 0.3 + 0.4 * random.nextFloat(), worldPosition.getY() + 0.95,
+                worldPosition.getZ() + 0.3 + 0.4 * random.nextFloat(), 0, 0.02 + 0.01 * strength, 0);
+    }
+
+    private void showState(@Nullable Liquid liquid) {
         BlockState state = getBlockState();
         BlockState shows = state.setValue(CondenserBlock.COOKING, cooking);
+        if (cooking)
+            shows = shows.setValue(CondenserBlock.LIQUID, liquid);
         if (state != shows)
             level.setBlockAndUpdate(worldPosition, shows);
     }
