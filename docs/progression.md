@@ -14,7 +14,7 @@ has strength 10, and only strength 10 turns ender pearls into Unstable Matter, w
 
 ```
  home     0 Start           Hull Casing from deepslate, Condenser
-                            -> strength 1, Vacuum Pump, Vacuum Tank, Intake
+                            -> strength 1 to 6, Vacuum Pump, Vacuum Tank, Intake
  y > 0    1 Edge            Littorite, first shards
                             -> Void Lung, Atmospheric Engine, Littorite Cable
  0..-64   2 Under           Driftsilver, Plumbglobes, Pelagite
@@ -31,7 +31,7 @@ has strength 10, and only strength 10 turns ender pearls into Unstable Matter, w
 
 | Stage            | Where                     | How the player gets there                                       | Found there                                         | Made there                                                         | Opens                                                                  |
 |------------------|---------------------------|-----------------------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------|
-| 0 Start          | the Overworld, and the Nether for the potion | already there                                | deepslate, dried kelp, honey                        | Hull Casing (an Iron Sheet on deepslate), Condenser (strength 1 from Potions of Slow Falling), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches one block, and the vacuum for the first shards |
+| 0 Start          | the Overworld, and the Nether for the potions | already there                                | deepslate, dried kelp, honey                        | Hull Casing (an Iron Sheet on deepslate), Condenser (strength 1 from water, 4 from Potions of Slow Falling, 6 from Potions of Wind Charging), Vacuum Pump, Vacuum Tank, Vacuum Canisters | an Intake that reaches up to 6 blocks, and the vacuum for the first shards |
 | 1 Edge           | island edges, above y 0   | walking, leaning out over the drop                              | Littorite clusters (dust)                           | Crystallization Chamber, Littorite shards | Void Lung, Atmospheric Engine (1024 SU at strength 1), Littorite Cable      |
 | 2 Under          | y 0 to -64, no dome needed | a Rope Pulley gondola to y 0, then a Littorite Cable              | Driftstone, Driftsilver, Plumbglobes, Pelagite, huts | Void Dome; lungs at -128 bring strength 3: Pelagite shards | going below -64, Pelagite Cable                                         |
 | 3 Lightless      | -128 to -320              | a dome on the gondola, built of void blocks (they withstand the pressure) | Umbrite, diggings, Lost Rigs                        | lungs at -320 bring strength 6: Umbrite shards                         | Umbrite Cable                                                           |
@@ -75,7 +75,7 @@ vacuum of strength 10, starts once it has enough for a stroke and pulls until it
 3. **The Abyssal Pulley goes.** Done.
 4. **The Crystallization Chamber no longer needs Stabilized Matter.** Otherwise the first shard needs it, and it comes
    only from the ruins or from Unstable Matter. Done.
-5. **Nothing makes vacuum stronger than its source.** Condensers make strength 1, and only the bottom of the void
+5. **Nothing makes vacuum stronger than its source.** Condensers make strength 1 to 6, and only the bottom of the void
    gives 10, so a Destabilizer needs somebody or something down there again and again. Many lungs from
    one depth still fill a big Vacuum Tank. Done.
 6. **The lost machines go**, all but the Void Dome: the pressure machines took their place. The branch `archive/creatures` still

@@ -1,16 +1,21 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
+import com.zurrtum.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.ChamberGoggles;
 import io.github.soryyyn.elsewhere.client.depths.pressure.machine.CondenserGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.Seed;
-import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
 import java.util.ArrayList;
@@ -23,30 +28,37 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * A Condenser turns Slow Falling into vacuum of strength 1 over heat, twice as fast seething and not at all cold; a
+ * A Condenser turns water and potions into vacuum over heat, each of its own strength, twice as fast seething and not at all cold; a
  * Crystallization Chamber pillar grows a shard a layer from dust, water and vacuum, but only of its dust's own strength; a sixth
  * chamber starts a pillar of its own. Mined, both keep their vacuum, and explosions can destroy our blocks.
  */
@@ -56,6 +68,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
     private static final BlockPos KINDLED = BASE.above(), SEETHING = BASE.offset(2, 1, 0), COLD = BASE.offset(4, 1, 0);
     private static final BlockPos PILLAR = BASE.offset(7, 0, 0), BARE = BASE.offset(9, 0, 0), SIX = BASE.offset(11, 0, 0),
         GROWS = BASE.offset(14, 0, 0);
+    private static final BlockPos WATER = BASE.offset(0, 1, 12), WIND = BASE.offset(2, 1, 12), PIPED = BASE.offset(9, 1, 12);
 
     private final List<String> failures = new ArrayList<>();
 
@@ -72,6 +85,7 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
                 BASE.getZ() - 5.5, Set.of(), 0, 15, true));
             context.waitTicks(60);
             condenser(context, server);
+            liquids(context, server);
             chamber(context, server);
             otherStrength(context, server);
             sixth(context, server);
@@ -94,8 +108,8 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
                 level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState());
             level.setBlockAndUpdate(KINDLED.above(), Blocks.HOPPER.defaultBlockState());
             ((HopperBlockEntity) level.getBlockEntity(KINDLED.above())).setItem(0, thinAir());
-            condenser(s, SEETHING).addPotion(thinAir());
-            condenser(s, COLD).addPotion(thinAir());
+            condenser(s, SEETHING).pour(thinAir());
+            condenser(s, COLD).pour(thinAir());
         });
 
         // Act
@@ -115,28 +129,28 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         // Assert
         seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
         check(Math.abs(seething - 10) < 0.1F, "seething, a potion is cooked in 30 seconds and makes 10, half of what the pot holds: " + seething);
-        check(server.computeOnServer(s -> condenser(s, SEETHING).pot().getItem(CondenserBlockEntity.BOTTLES).is(Items.GLASS_BOTTLE)),
-            "and its bottle comes back");
-        check(server.computeOnServer(s -> !condenser(s, SEETHING).hasPotion()), "and the potion is used up");
+        check(server.computeOnServer(s -> condenser(s, SEETHING).tank().isEmpty()), "and the potion is used up");
+        check(server.computeOnServer(s -> condenser(s, KINDLED).pot().getItem(CondenserBlockEntity.BOTTLES).is(Items.GLASS_BOTTLE)),
+            "the bottle from the hopper waits empty in the pot");
         kindled = server.computeOnServer(s -> condenser(s, KINDLED).amount());
         check(kindled > 4.9F && kindled < 5.4F, "kindled, it is half done after 30 seconds: " + kindled);
         float filled = server.computeOnServer(s -> condenser(s, SEETHING).fill(1, 1, false));
-        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(1, 50, false));
+        float drained = server.computeOnServer(s -> condenser(s, SEETHING).drain(Liquid.SLOW_FALLING.strength, 50, false));
         check(filled == 0, "vacuum cannot be put into a condenser: " + filled);
-        check(Math.abs(drained - 10) < 0.1F, "and what it holds can be taken out, at strength 1: " + drained);
+        check(Math.abs(drained - 10) < 0.1F, "and what it holds can be taken out, at strength 4: " + drained);
 
         // Act
         server.runOnServer(s -> {
             condenser(s, SEETHING).pot().setItem(CondenserBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 64));
-            condenser(s, SEETHING).addPotion(thinAir());
+            condenser(s, SEETHING).pot().setItem(CondenserBlockEntity.POTION, thinAir());
         });
         context.waitTicks(40);
 
         // Assert
         String blocked = goggles(context, SEETHING);
         seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
-        check(seething == 0 && blocked.contains("Full of empty bottles") && !blocked.contains("Cooking"),
-            "with no room for its bottle it waits, and goggles say so: " + seething + " " + blocked);
+        check(seething == 0 && blocked.contains("Full of empty bottles") && !blocked.contains("mB"),
+            "with no room for its empty bottle a potion waits, and goggles say so: " + seething + " " + blocked);
 
         // Act
         server.runOnServer(s -> condenser(s, SEETHING).takeBottles());
@@ -145,7 +159,92 @@ public class PressureMachinesClientGameTest implements FabricClientGameTest {
         // Assert
         String cooks = goggles(context, SEETHING);
         seething = server.computeOnServer(s -> condenser(s, SEETHING).amount());
-        check(seething > 0.4F && cooks.contains("Cooking"), "once they are taken out it cooks on: " + seething + " " + cooks);
+        check(seething > 0.4F && cooks.contains("Potion of Slow Falling: ") && cooks.contains("Vacuum: 4"), "once they are taken out it cooks on: " + seething + " " + cooks);
+    }
+
+    /** Each by hand, water through a pipe too; another one waits until the first is used up, and its vacuum too. */
+    private void liquids(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        ItemStack wind = PotionContents.createItemStack(Items.POTION, Potions.WIND_CHARGED);
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (BlockPos at : List.of(WATER, WIND, PIPED)) {
+                burner(level, at.below(), HeatLevel.SEETHING);
+                level.setBlockAndUpdate(at, PressureMachines.CONDENSER.defaultBlockState());
+            }
+            BlockPos tank = PIPED.west(4), pump = PIPED.west(2), cog = pump.north();
+            level.setBlockAndUpdate(tank, block("create:fluid_tank").defaultBlockState());
+            ((FluidTankBlockEntity) level.getBlockEntity(tank)).getTankInventory().insert(new FluidStack(Fluids.WATER, 4 * BucketFluidInventory.CAPACITY));
+            level.setBlockAndUpdate(pump, block("create:mechanical_pump").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+            for (BlockPos pipe : List.of(pump.west(), pump.east()))
+                level.setBlockAndUpdate(pipe, Block.updateFromNeighbourShapes(block("create:fluid_pipe").defaultBlockState(), level, pipe));
+            level.setBlockAndUpdate(cog, block("create:cogwheel").defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            level.setBlockAndUpdate(cog.west(), block("create:creative_motor").defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+            ((CreativeMotorBlockEntity) level.getBlockEntity(cog.west())).generatedSpeed.setValue(-128);
+        });
+
+        // Act
+        List<ItemStack> hands = server.computeOnServer(s -> List.of(click(s, WATER, new ItemStack(Items.WATER_BUCKET)), click(s, WATER, thinAir()),
+            click(s, WATER, new ItemStack(Items.LAVA_BUCKET)), click(s, WIND, wind.copy())));
+        FluidStack poured = server.computeOnServer(s -> condenser(s, WATER).tank().getFluid().copy());
+        FluidStack loaded = server.computeOnServer(s -> {
+            CondenserBlockEntity condenser = condenser(s, WATER);
+            CompoundTag saved = condenser.saveWithFullMetadata(s.registryAccess());
+            return ((CondenserBlockEntity) BlockEntity.loadStatic(WATER, condenser.getBlockState(), saved, s.registryAccess())).tank().getFluid();
+        });
+        boolean hopper = server.computeOnServer(s -> condenser(s, WATER).pot().canPlaceItem(CondenserBlockEntity.POTION, wind));
+        context.waitTicks(620);
+
+        // Assert
+        check(hands.get(0).is(Items.BUCKET) && poured.getFluid().isSame(Fluids.WATER) && poured.getAmount() == BucketFluidInventory.CAPACITY,
+            "a bucket of water goes in and comes back empty: " + hands.get(0) + ", " + poured);
+        check(hands.get(1).is(Items.POTION) && hands.get(2).is(Items.LAVA_BUCKET) && !hopper, "with water in it a potion or lava stays in the hand, and a hopper keeps a potion: "
+            + hands.get(1) + ", " + hands.get(2) + ", " + hopper);
+        check(hands.get(3).is(Items.GLASS_BOTTLE), "a bottle comes back empty: " + hands.get(3));
+        check(FluidStack.areFluidsAndComponentsEqual(poured, loaded) && poured.getAmount() == loaded.getAmount(), "saved and loaded, the water is still there: " + loaded);
+        server.runOnServer(s -> {
+            CondenserBlockEntity water = condenser(s, WATER), air = condenser(s, WIND), piped = condenser(s, PIPED);
+            check(water.strength() == 1 && water.amount() > 9.9F && water.amount() < 10.7F, "in 30 seconds, seething, water makes 10 of strength 1: "
+                + water.amount() + " of " + water.strength());
+            check(air.strength() == 6 && Math.abs(air.amount() - 10) < 0.1F && air.tank().isEmpty(), "and a Potion of Wind Charging 10 of strength 6: "
+                + air.amount() + " of " + air.strength());
+            check(piped.strength() == 1 && piped.amount() > 5 && !piped.tank().isEmpty(), "a pipe keeps one in water: " + piped.amount() + ", " + piped.tank().getFluid());
+        });
+
+        // Act
+        server.runOnServer(s -> {
+            condenser(s, WATER).tank().setFluid(FluidStack.EMPTY);
+            click(s, WATER, thinAir());
+        });
+        float before = server.computeOnServer(s -> condenser(s, WATER).amount());
+        context.waitTicks(40);
+
+        // Assert
+        String waits = goggles(context, WATER);
+        float after = server.computeOnServer(s -> condenser(s, WATER).amount());
+        check(after == before && waits.contains("Vacuum: 1") && waits.contains("Potion of Slow Falling: 333 mB") && waits.contains("Makes vacuum 4 once it is empty"),
+            "another liquid waits until the vacuum is used up, and goggles say so: " + before + ", " + after + " " + waits);
+
+        // Act
+        server.runOnServer(s -> condenser(s, WATER).drain(1, before - 0.2F, false));
+        context.waitTicks(40);
+
+        // Assert
+        check(server.computeOnServer(s -> condenser(s, WATER).strength() == 4 && condenser(s, WATER).amount() > 0.4F),
+            "with next to nothing of it left the potion cooks: " + goggles(context, WATER));
+    }
+
+    /** As a player in survival uses an item on it; what is in the hand then. */
+    private static ItemStack click(MinecraftServer server, BlockPos at, ItemStack with) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, with);
+        player.gameMode.useItemOn(player, server.overworld(), with, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false));
+        ItemStack left = player.getMainHandItem().copy();
+        player.getInventory().clearContent();
+        player.setGameMode(GameType.SPECTATOR);
+        return left;
     }
 
     private static String goggles(ClientGameTestContext context, BlockPos at) {

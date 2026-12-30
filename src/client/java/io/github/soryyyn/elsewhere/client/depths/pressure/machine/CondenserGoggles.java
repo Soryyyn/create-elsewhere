@@ -6,11 +6,12 @@ import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.Toolti
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.client.depths.pressure.VacuumGoggles;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** Goggles on a Condenser: the vacuum in it, how far the potion in it is cooked while it cooks, and what stops it, if anything but being full. */
+/** Goggles on a Condenser: the vacuum in it, the liquid in it and how strong a vacuum that makes, and what stops it, if anything but being full. */
 public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> implements IHaveGoggleInformation {
     public CondenserGoggles(CondenserBlockEntity condenser) {
         super(condenser);
@@ -24,14 +25,18 @@ public class CondenserGoggles extends TooltipBehaviour<CondenserBlockEntity> imp
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         lang().add(blockEntity.getBlockState().getBlock().getName()).text(":").forGoggles(tooltip);
         VacuumGoggles.stored(tooltip, blockEntity);
-        if (!blockEntity.hasPotion())
-            return true;
-        if (blockEntity.heat() == 0)
-            lang().translate("goggles.condenser.no_heat").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        else if (blockEntity.bottlesFull())
+        Liquid liquid = blockEntity.liquid();
+        if (liquid != null) {
+            lang().translate("goggles.condenser.liquid", blockEntity.tank().getFluid().getName(), blockEntity.tank().millibuckets()).forGoggles(tooltip, 1);
+            if (blockEntity.held().isEmpty())
+                lang().translate("goggles.condenser.makes", liquid.strength).forGoggles(tooltip, 1);
+            else if (!blockEntity.held().accepts(liquid.strength))
+                lang().translate("goggles.condenser.waits", liquid.strength).style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+            if (blockEntity.heat() == 0)
+                lang().translate("goggles.condenser.no_heat").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+        }
+        if (blockEntity.bottlesFull())
             lang().translate("goggles.condenser.bottles").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
-        else if (blockEntity.cooking())
-            lang().translate("goggles.condenser.cooking", Math.round(blockEntity.progress() * 100)).forGoggles(tooltip, 1);
         return true;
     }
 }

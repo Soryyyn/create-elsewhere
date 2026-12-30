@@ -1,6 +1,10 @@
 package io.github.soryyyn.elsewhere.depths.pressure.machine;
 
+import com.zurrtum.create.content.fluids.transfer.GenericItemEmptying;
 import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.fluid.FluidHelper;
+import com.zurrtum.create.infrastructure.fluids.FluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.zurrtum.create.infrastructure.items.ItemInventoryProvider;
 import io.github.soryyyn.elsewhere.depths.pressure.canister.VacuumCanisterItem;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -16,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,8 +35,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** A heavy pot that cooks a Potion of Slow Falling into negative pressure over Create's heat. */
-public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, ItemInventoryProvider<CondenserBlockEntity> {
+/** A heavy pot that cooks water and some potions into vacuum over Create's heat. */
+public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, ItemInventoryProvider<CondenserBlockEntity>,
+    FluidInventoryProvider<CondenserBlockEntity> {
     /** Whether it cooks: its coil glows and steam leaves its lid. */
     public static final BooleanProperty COOKING = BooleanProperty.create("cooking");
     private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 8, 15), box(2, 8, 2, 14, 14, 14),
@@ -63,14 +69,15 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
         BlockHitResult hit) {
-        if (!CondenserBlockEntity.isThinAir(stack) || !(level.getBlockEntity(pos) instanceof CondenserBlockEntity condenser))
-            return stack.getItem() instanceof VacuumCanisterItem ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (level.isClientSide())
-            return InteractionResult.SUCCESS;
-        if (!condenser.addPotion(stack))
+        if (stack.getItem() instanceof VacuumCanisterItem)
+            return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof CondenserBlockEntity condenser) || !GenericItemEmptying.canItemBeEmptied(level, stack))
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        boolean bottle = stack.getItem() instanceof PotionItem;
+        if (!FluidHelper.tryEmptyItemIntoBE(level, player, hand, stack, condenser))
             return InteractionResult.CONSUME;
-        stack.consume(1, player);
-        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1, 0.8F);
+        if (!level.isClientSide())
+            level.playSound(null, pos, bottle ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 0.8F);
         return InteractionResult.SUCCESS;
     }
 
@@ -87,6 +94,12 @@ public class CondenserBlock extends Block implements IBE<CondenserBlockEntity>, 
     public @Nullable Container getInventory(LevelAccessor level, BlockPos pos, BlockState state, CondenserBlockEntity condenser,
         @Nullable Direction side) {
         return condenser.pot();
+    }
+
+    @Override
+    public @Nullable FluidInventory getFluidInventory(LevelAccessor level, BlockPos pos, BlockState state, CondenserBlockEntity condenser,
+        @Nullable Direction side) {
+        return condenser.tank();
     }
 
     @Override

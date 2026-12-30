@@ -88,7 +88,8 @@ The user asked for all of the above at once. Decided for it, to tune by playing:
 - **Pressure** is counted in lungs: 1 is what a full Void Lung holds. Every block that holds some is a `PressureHolder`.
 - **The way down**, one layer a trip:
   1. Overworld: a **Condenser** on a heat source (Create's heat: kindled, twice as fast seething) turns a Potion of
-     Slow Falling (thin air) into 1 lung of pressure in 60 seconds, and gives the bottle back. It holds 2.
+     Slow Falling (thin air) into 1 lung of pressure in 60 seconds, and gives the bottle back. It holds 2. (Changed since: it takes
+     water and other potions too, and each makes vacuum of its own strength.)
   2. **Littorite** clusters hang under the edges of the islands, pointing down. Every crystal ore (Littorite on the
      islands, Pelagite in the Shallows, Umbrite in the Lightless, Hadalite in the Event Horizon) gives only its dust,
      even with Silk Touch. So do the comets' crystal blocks.
@@ -128,7 +129,7 @@ it was), so deeper was only faster, never worth more. Decided:
   1 and stops when the gauge falls to 0. It lets in a tenth of what a lung holds in
   30 seconds at any strength, so the bigger the holder, the longer it lasts.
 - Suggested and taken: pumps squeeze many weak lungs into one strong holder, up to 10 (since changed: never harder than what the pressure came from); the condenser makes at most 1, as
-  hard as it gets at home. Strain is 25 minutes divided by the pull.
+  hard as it gets at home (since changed: up to 6, by its liquid). Strain is 25 minutes divided by the pull.
 - **The look:** one clean gauge, the lung a round iron vessel with a lifting lug like a bathysphere, the tank a
   tank between two flanges. The pump stayed Create's, slimmed to the thinner pipe, with no arrow.
 - **Ponder scenes** for every pressure block, once it is reworked.
