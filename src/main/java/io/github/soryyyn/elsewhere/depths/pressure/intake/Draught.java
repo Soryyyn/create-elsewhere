@@ -78,7 +78,7 @@ public final class Draught {
     /** The mouth's own blocks, with the cell before each. */
     private final Long2ObjectOpenHashMap<Cell> inside = new Long2ObjectOpenHashMap<>();
     private final List<Cell> order = new ArrayList<>();
-    private final List<BlockPos> leaves = new ArrayList<>(), sand = new ArrayList<>();
+    private final List<BlockPos> leaves = new ArrayList<>();
     private AABB bounds;
 
     public Draught(Level level, List<BlockPos> mouths, Direction facing, float pulls) {
@@ -106,20 +106,17 @@ public final class Draught {
         if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos))
             return false;
         BlockState state = level.getBlockState(pos);
-        Weight loose = Weight.of(state);
-        boolean open = isOpen(state, pos);
-        // What it tears loose flies off from where it was, so that is part of the beam even if nothing gets past it
-        if (!open && loose == null)
+        if (!isOpen(state, pos))
             return false;
-        if (loose != null)
-            loose(loose).add(pos);
+        if (Weight.isLoose(state))
+            leaves.add(pos);
         Cell cell = new Cell(pos, way);
         cells.put(pos.asLong(), cell);
         order.add(cell);
         if (way == 0)
             inside.put(from.asLong(), cell);
         bounds = bounds.minmax(new AABB(from)).minmax(new AABB(pos));
-        return open;
+        return true;
     }
 
     private boolean isOpen(BlockState state, BlockPos pos) {
@@ -167,9 +164,9 @@ public final class Draught {
         return bounds;
     }
 
-    /** What it can tear loose of that weight, from the mouth outwards. */
-    List<BlockPos> loose(Weight weight) {
-        return weight == Weight.SMALL ? leaves : sand;
+    /** The leaves it can tear loose, from the mouth outwards. */
+    List<BlockPos> leaves() {
+        return leaves;
     }
 
     public @Nullable Cell at(BlockPos pos) {

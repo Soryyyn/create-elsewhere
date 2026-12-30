@@ -459,11 +459,10 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
 - **Intake** (`IntakeBlockEntity`). A mouth that draws in what is loose in front of it and passes it on to what stands at its back: a belt,
   an inventory, or the air when nothing is there. It runs on vacuum alone, of any strength, from a line or a tank at its sides, and works anywhere.
   - **The strength of its vacuum decides what moves** (`Weight`): from 1 items and experience (which comes out as Nuggets of Experience, 3 points
-    each), from 4 leaves that grew, packages and small animals, from 6 monsters and big animals, from 8 players, golems, minecarts, boats,
-    sand and gravel. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest
-    within a second. An Intake that only gets another strength drops the little it still holds. Placed leaves, armor
-    stands, bosses, sitting pets,
-    and what is on a lead or on a contraption stay.
+    each), from 4 leaves that grew, packages and small animals, from 6 monsters and all other animals, golems
+    too, from 9 players. So a Vacuum Regulator in its line picks what it takes, and turned down it lets go of the rest
+    within a second. An Intake that only gets another strength drops the little it still holds. Minecarts, boats, sand,
+    placed leaves, armor stands, bosses, sitting pets, and what is on a lead or on a contraption stay.
   - **Creatures are held at its bars**, never swallowed. A player who crouches holds on.
   - **It pulls only what is straight in front of it** (`Draught`): a beam as wide as the mouth and one block long for each step of strength, so 10 blocks
     at most, up to the first wall. What stands beside, above or below it stays. A creature is in it if any part of its height is. Crushing
@@ -473,8 +472,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - **One output is enough for all that touch**, even for a wall of more than 81. What any of them swallows goes to the nearest belt or inventory
     with room behind one of them. When all are full it waits in front. Only a wall without any output lets things fall out of its open backs.
   - Size 0.25 a block. While something moves, each block uses up 1 a minute, at every strength; with nothing to draw, nothing.
-  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves or sand are torn loose. Redstone shuts it. What flies then
-    falls, sand and leaves as blocks again.
+  - What finds no room waits at the bars and shows in gold on goggles, and no more leaves are torn loose. Redstone shuts it. What flies then
+    falls, leaves as blocks again.
   - Two flaps click open a step for each strength, tremble, flinch at each thing that goes in, and slam shut with a puff and a gust of steam. No
     gauge: the flaps show it, goggles give the strength and the heaviest it draws in. Specks of dust fly down the beam, and the wind in it is louder and higher the stronger the vacuum is (`IntakeFlaps`).
   - **On contraptions and trains** (`IntakeMovement`, `MovingIntake`) it draws in what it is moved past, by the same rules, along the axis it looks along most.

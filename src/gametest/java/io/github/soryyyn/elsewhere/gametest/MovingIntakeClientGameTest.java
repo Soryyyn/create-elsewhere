@@ -125,7 +125,7 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
         check(set == 3, "set down it is still open: " + set);
     }
 
-    /** Along a gantry shaft, past things and sand that lie to its side. */
+    /** Along a gantry shaft, past things and leaves that lie to its side, with sand behind the leaves. */
     private void gantry(ClientGameTestContext context, TestServerContext server, BlockPos at, int speed) {
         // Arrange
         go(context, server, at.offset(8, 5, 12), 180, 30);
@@ -136,8 +136,10 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
             glue(s.overworld(), at.offset(2, 0, -1), at.offset(2, 2, 0));
             for (int i = 0; i < 5; i++)
                 drop(s.overworld(), new Vec3(at.getX() + 4.5 + 2 * i, at.getY() + 1, at.getZ() + 2.5 + i % 3), new ItemStack(Items.DIAMOND));
-            for (int i = 0; i < 4; i++)
-                s.overworld().setBlockAndUpdate(at.offset(5 + 2 * i, 1, 3), Blocks.SAND.defaultBlockState());
+            for (int i = 0; i < 4; i++) {
+                s.overworld().setBlockAndUpdate(at.offset(5 + 2 * i, 1, 3), Blocks.OAK_LEAVES.defaultBlockState());
+                s.overworld().setBlockAndUpdate(at.offset(5 + 2 * i, 1, 4), Blocks.SAND.defaultBlockState());
+            }
         });
         context.waitTicks(40);
 
@@ -150,17 +152,17 @@ public class MovingIntakeClientGameTest implements FabricClientGameTest {
         // Assert
         AABB place = new AABB(at).inflate(20, 8, 12);
         List<ItemStack> carried = server.computeOnServer(s -> carried(s.overworld(), place));
-        int sand = count(carried, Items.SAND), left = server.computeOnServer(s -> {
-            int blocks = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(at.offset(0, 0, 1), at.offset(18, 3, 8)))
-                blocks += s.overworld().getBlockState(pos).is(Blocks.SAND) ? 1 : 0;
-            return blocks;
-        });
+        long leaves = standing(server, at, Blocks.OAK_LEAVES), sand = standing(server, at, Blocks.SAND);
         int stands = server.computeOnServer(s -> BlockPos.betweenClosedStream(at.offset(0, 1, 0), at.offset(20, 1, 0))
             .filter(pos -> s.overworld().getBlockState(pos).is(PressureMachines.INTAKE)).mapToInt(pos -> pos.getX() - at.getX()).findFirst().orElse(-1));
         check(stands == 15, "at %d RPM it was set down at the end of the shaft: %d".formatted(speed, stands));
         check(count(carried, Items.DIAMOND) == 5, "at %d RPM it took all it went past: %d of 5".formatted(speed, count(carried, Items.DIAMOND)));
-        check(sand > 1 && sand + left + lying(server, place, Items.SAND) == 4, "at %d RPM it tears sand loose, and none is lost: %d in, %d left".formatted(speed, sand, left));
+        check(leaves < 3 && sand == 4, "at %d RPM it tears leaves loose, but no sand: %d of 4 and %d of 4 left".formatted(speed, leaves, sand));
+    }
+
+    /** How many of a block there are along the gantry shaft. */
+    private static long standing(TestServerContext server, BlockPos at, Block block) {
+        return server.computeOnServer(s -> BlockPos.betweenClosedStream(at.offset(0, 0, 1), at.offset(18, 3, 8)).filter(pos -> s.overworld().getBlockState(pos).is(block)).count());
     }
 
     /** With nothing to put things in, they come out at its back. */
