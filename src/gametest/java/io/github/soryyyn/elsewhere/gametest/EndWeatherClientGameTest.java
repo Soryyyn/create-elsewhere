@@ -226,17 +226,18 @@ public class EndWeatherClientGameTest implements FabricClientGameTest {
 
         // Arrange
         server.runOnServer(s -> {
-            player(s).teleportTo(s.getLevel(Level.END), FLOOR.getX() + 0.5, FLOOR.getY() - 60, FLOOR.getZ() + 0.5, Set.of(), 0, 0, true);
+            player(s).teleportTo(s.getLevel(Level.END), FLOOR.getX() + 60.5, FLOOR.getY() - 60, FLOOR.getZ() + 0.5, Set.of(), 0, 0, true);
             player(s).getAbilities().flying = true;
             player(s).onUpdateAbilities();
         });
 
         // Act
-        context.waitTicks(40);
+        // longer than any chip lives, so those from before the jump are gone
+        context.waitTicks(60);
 
         // Assert
         int chips = context.computeOnClient(mc -> ChipParticle.alive());
-        check(chips > 10, "grit flies past with the wind under the islands: " + chips);
+        check(chips > 10, "chips fly past with the wind out over the void: " + chips);
         stand(context, server);
     }
 
