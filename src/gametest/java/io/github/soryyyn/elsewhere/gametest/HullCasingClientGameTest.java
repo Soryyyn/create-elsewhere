@@ -53,9 +53,9 @@ public class HullCasingClientGameTest implements FabricClientGameTest {
     private static final BlockPos BASE = new BlockPos(40, 160, 40);
     private static final List<Block> STONES = List.of(Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.END_STONE, DepthsBlocks.DRIFTSTONE);
     private static final List<String> MADE_OF_IT = List.of("condenser", "crystallization_chamber", "void_lung", "vacuum_pump", "vacuum_tank",
-        "atmospheric_engine", "destabilizer", "mechanical_crafting/foot_valve", "void_dome");
+        "atmospheric_engine", "destabilizer", "void_tap", "void_dome");
     private static final List<String> BEFORE_THE_END = List.of("condenser", "vacuum_line", "vacuum_pump", "vacuum_tank", "vacuum_regulator", "vacuum_gauge",
-        "vacuum_canister", "canister_pump", "canister_rack", "intake");
+        "vacuum_canister", "canister_pump", "canister_rack", "intake", "void_tap");
     private static final Set<Item> MADE_AT_HOME = Set.of(DepthsBlocks.HULL_CASING.asItem(), PressureBlocks.VACUUM_LINE.asItem(),
         MachineParts.AIRTIGHT_SEAL, MachineParts.ONE_WAY_VALVE, MachineParts.LEATHER_PRESSURE_INDICATOR);
 

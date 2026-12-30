@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_tap/body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_tap/flap"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "create_elsewhere:block/void_tap/leather"
+      }
+    ]
+  }
+}

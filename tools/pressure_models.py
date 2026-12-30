@@ -827,55 +827,62 @@ def cables():
             write(path, drawn)
 
 
-MATTER = (
-    '88887776 87766665 8766pp54 865pp543 85pp5433 754443b2 64433222 53322211',
-    '88887776 87666655 87665554 8655gg43 855gg433 75444332 64433222 53322211',
-    '88887776 87766665 87665554 8655oo43 855oo433 75444332 64b33222 53322211',
-    '88887776 87666555 86665554 765pp544 75pp5444 75554443 65444433 54443333')
-"""The sides and the top of a cube of Stabilized Matter: a shade of violet each, or one of the four streaks of colour."""
-
-
-def drawn(rows):
-    out = Pic(8, 8)
-    for y, row in enumerate(rows.split()):
-        for x, key in enumerate(row):
-            out.put(x, y, STREAK['pgbo'.index(key)] if key in 'pgbo' else VOID[int(key)])
-    return out
-
-
-def foot_valve():
-    """A cube of Stabilized Matter in a steel cage as big as the block, open all round and below, under the plate that the
-    line ends in."""
-    sheet = Sheet('foot_valve')
+def void_tap():
+    """The floor drops about the east-west pin at y 0, z 2. Its free edge doubles as the south rail. The leather hangs one pixel inside
+    the frame, and the vacuum sucks it in further."""
+    sheet = Sheet('void_tap')
     out = sheet.model('body')
     out.culled = True
-    head = lid(16, STEEL, panel=0).paste(mouth(10, 4, STEEL), 3, 3)
-    out.square(0, 13, 16, trim(16, 3, STEEL, bolts=5), head, lid(16, STEEL, panel=2))
-    post, rail = Pic(2, 11, STEEL, 4, round=False), trim(16, 2, STEEL)
-    for y in range(11):
-        post.tone(0, y, 2).tone(1, y, -1)
+    rail = trim(16, 2, STEEL)
+    cap = rail.copy(0, 0, 2, 2)
+    cross = trim(12, 2, IRON)
+    post = Pic(2, 12, STEEL, 3, round=False)
+    for y in range(12):
+        post.tone(0, y, 1).tone(1, y, -2)
+    pin = Pic(4, 4, IRON, round=False).edge().rect(1, 1, 3, 3, STEEL[2]).rect(1, 1, 3, 2, STEEL[7])
+    lug = trim(2, 4, STEEL)
+    sill = trim(12, 2, STEEL)
     for x in (0, 14):
-        out.box((x, 0, 0), (x + 2, 2, 16), rail, rail.turned(), rail.turned(), north=rail.copy(0, 0, 2, 2), south=rail.copy(0, 0, 2, 2))
-        out.box((2, 0, x), (14, 2, x + 2), None, rail.copy(2, 0, 12, 2), rail.copy(2, 0, 12, 2), north=rail.copy(2, 0, 12, 2), south=rail.copy(2, 0, 12, 2))
+        out.box((x, 14, 0), (x + 2, 16, 16), rail, rail.turned(), rail.turned(), north=cap, south=cap)
+        out.box((2, 14, x), (14, 16, x + 2), None, cross, cross, north=cross, south=cross)
         for z in (0, 14):
-            out.box((x, 2, z), (x + 2, 13, z + 2), post)
-    bars, grate = Pic(12, 11), Pic(12, 12)
-    for x in (1, 2, 9, 10):
-        for y in range(11):
-            bars.put(x, y, STEEL[3 if x in (1, 9) else 0])
-    for x in (2, 3, 8, 9):
-        for y in range(12):
-            grate.tone(x, y, (2, -1)[x % 2 == (x > 5)], STEEL, 4).tone(y, x, (2, -1)[x % 2 == (x > 5)], STEEL, 4)
-    cage = Model()
-    cage.pictures = out.pictures
-    cage.box((2, 2, 1), (14, 13, 1), north=bars, south=bars.mirrored())
-    out.elements += [turned(cage.elements[0], quarter) for quarter in range(4)]
-    out.box((2, 1, 2), (14, 1, 14), None, grate, grate)
-    one, two, three, top = (drawn(rows) for rows in MATTER)
-    sheet.model('core').box((4, 3.5, 4), (12, 11.5, 12), north=one, east=two, south=three, west=two.mirrored(), top=top, bottom=three)
+            out.box((x, 2, z), (x + 2, 14, z + 2), post)
+        out.box((x, 0, 4), (x + 2, 2, 16), sill, sill.turned(), sill.turned(), north=None, south=cap)
+        out.box((x, -2, 0), (x + 2, 2, 4), lug, lug, lug, east=pin, west=pin)
+
+    socket = mouth(6, 4, STEEL)
+    out.square(5, 14, 16, trim(6, 2, STEEL), socket, socket)
+    roof = Pic(12, 12, STEEL, 3, round=False).edge(lit=1, dark=-1)
+    out.box((2, 14, 2), (14, 15, 14), None, roof, roof)
+
+    hinge = Pic(12, 2)
+    for x in range(12):
+        hinge.put(x, 0, STEEL[(4, 6, 5, 1)[x % 4]]).put(x, 1, STEEL[(2, 3, 2, 0)[x % 4]])
+    out.box((2, 0, 0), (14, 2, 2), None, hinge, hinge, north=hinge, south=cross)
+
+    plate = Pic(12, 14, STEEL, 4, round=False).edge()
+    plate.paste(Pic(10, 12, IRON, 3, round=False), 1, 1)
+    field = Pic(8, 10, STEEL, 2, round=False).edge(lit=1, dark=-1)
+    plate.paste(field, 2, 2)
+    edge = trim(14, 3, STEEL)
+    lip = trim(12, 3, STEEL)
+    flap = sheet.model('flap')
+    flap.box((2, 0, 2), (14, 3, 16), edge, plate, plate, north=lip, south=lip)
+    skin, lining = Pic(14, 11, LEATHER, 3, round=False), Pic(14, 11, LEATHER, 1, round=False)
+    for y in range(11):
+        for x in range(14):
+            fold = (2, 0, -2)[y % 3]
+            skin.tone(x, y, fold - (x in (0, 13)) + (x in (3, 4)) * (y % 3 == 0))
+            lining.tone(x, y, fold // 2)
+    around = Model()
+    around.pictures = out.pictures
+    around.box((1, 3, 1), (15, 14, 1), north=skin, south=lining)
+    leather = sheet.model('leather')
+    leather.elements += [turned(around.elements[0], quarter) for quarter in range(4)]
+    out.display = flap.display = leather.display = in_slot(0.58, 0.5)
     sheet.write()
-    variants('foot_valve', {'': ('body', {})})
-    item('foot_valve', 'foot_valve/body', 'foot_valve/core')
+    variants('void_tap', {'': ('body', {})})
+    item('void_tap', 'void_tap/body', 'void_tap/flap', 'void_tap/leather')
 
 
 def engine():
@@ -1457,5 +1464,5 @@ def intake():
 
 
 if __name__ == '__main__':
-    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, foot_valve, engine, destabilizer, canister, canister_pump, canister_rack, regulator, vacuum_gauge, intake):
+    for make in (gauges, lung, condenser, chamber, cloning, tank, icicles, pump, line, cables, void_tap, engine, destabilizer, canister, canister_pump, canister_rack, regulator, vacuum_gauge, intake):
         make()
