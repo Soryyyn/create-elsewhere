@@ -7,6 +7,7 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.zurrtum.create.infrastructure.fluids.BottleFluidInventory;
 import io.github.soryyyn.elsewhere.depths.pressure.Held;
 import io.github.soryyyn.elsewhere.depths.pressure.LineRun;
 import io.github.soryyyn.elsewhere.depths.pressure.PressureHolder;
@@ -14,6 +15,7 @@ import io.github.soryyyn.elsewhere.depths.pressure.VacuumPumpBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.VoidLungBlock;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CondenserBlockEntity;
 import io.github.soryyyn.elsewhere.depths.pressure.machine.CrystallizationChamberBlockEntity;
+import io.github.soryyyn.elsewhere.depths.pressure.machine.Liquid;
 import io.github.soryyyn.elsewhere.registry.DepthsItems;
 import io.github.soryyyn.elsewhere.registry.PressureBlocks;
 import io.github.soryyyn.elsewhere.registry.PressureMachines;
@@ -23,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -93,14 +96,13 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
 
         /** Of what it gives when it stands at the start of a line. */
         int strength() {
-            return this == CONDENSER ? CondenserBlockEntity.STRENGTH : Held.BOTTOM;
+            return this == CONDENSER ? Liquid.WATER.strength : Held.BOTTOM;
         }
 
-        /** Keeps it in potions, water, dust that grows at that strength and pearls, and takes out what it made. Says whether a potion went in. */
+        /** Keeps it in water, dust that grows at that strength and pearls, and takes out what it made. Says whether a bottle went into a condenser. */
         boolean supply(ServerLevel level, BlockPos at, int strength) {
             if (this == CONDENSER && level.getBlockEntity(at) instanceof CondenserBlockEntity condenser) {
-                condenser.takeBottles();
-                return condenser.addPotion(PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING));
+                return condenser.pour(PotionContents.createItemStack(Items.POTION, Potions.WATER));
             }
             if (this == CHAMBER && level.getBlockEntity(at) instanceof CrystallizationChamberBlockEntity chamber) {
                 chamber.water().fill(1000);
@@ -138,8 +140,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         final StringBuilder notes = new StringBuilder();
         /** Of the vacuum in all of it. */
         final int strength;
-        int potions;
-        float cooked;
+        int bottles;
+        float left;
 
         Rig(String name, BlockPos at) {
             this(name, at, Held.BOTTOM);
@@ -156,7 +158,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             kind.place(level, pos);
             holders.put(label, pos);
             watched.add(pos);
-            supplies.add(l -> potions += kind.supply(l, pos, strength) ? 1 : 0);
+            supplies.add(l -> bottles += kind.supply(l, pos, strength) ? 1 : 0);
             starts.add(l -> {
                 if (kind == Kind.LUNG)
                     aim(l, pos);
@@ -319,8 +321,8 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 else if (part == 1)
                     rig.early.put(label, rig.holds(level, label));
             if (part == 0) {
-                rig.potions = 0;
-                rig.cooked = cooked(level, rig);
+                rig.bottles = 0;
+                rig.left = left(level, rig);
             }
             rig.notes.append(" | ").append(rig.amounts(level)).append(part == 0 ? "" : rig.changes.toString());
             rig.changes.forEach((what, times) -> {
@@ -382,7 +384,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 check(from == Kind.CHAMBER ? to5 == 0 : from5 == rig.began.get("from"), rig.name + ", nothing moves: " + from5 + " to " + to5);
             if (from == Kind.CONDENSER && moves) {
                 int strength = PressureHolder.at(level, rig.holders.get("to")).strength();
-                check(strength == CondenserBlockEntity.STRENGTH, rig.name + ", what a condenser made stays at strength 1: " + strength);
+                check(strength == Liquid.WATER.strength, rig.name + ", what a condenser made stays at strength 1: " + strength);
             }
             if (still && to.ordinal() <= Kind.TALL_TANK.ordinal())
                 check(Math.abs(rig.sum(level) - rig.began.get("from")) < 0.01F, rig.name + ", nothing is lost: " + rig.sum(level));
@@ -401,16 +403,18 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                             rig.engine(level, rig.at.east(5), Direction.EAST);
                         else if (from == Kind.CONDENSER && to.ordinal() <= Kind.TALL_TANK.ordinal())
                             rig.checks.add(l -> {
-                                float made = rig.sum(l) - rig.began.get("from") - rig.began.get("to"), cooked = CondenserBlockEntity.POTION_MAKES * (rig.potions + cooked(l, rig) - rig.cooked);
-                                check(Math.abs(made - cooked) < 0.1F, rig.name + ", a potion makes as much however slowly it is drawn: "
+                                float made = rig.sum(l) - rig.began.get("from") - rig.began.get("to"), cooked = CondenserBlockEntity.BOTTLE_MAKES * (rig.left + rig.bottles - left(l, rig));
+                                check(Math.abs(made - cooked) < 0.1F, rig.name + ", a bottle makes as much however slowly it is drawn: "
                                     + cooked + " cooked, " + made + " made");
                             });
                     }
     }
 
-    private static float cooked(ServerLevel level, Rig rig) {
+    /** Bottles of water in the condenser at its start. */
+    private static float left(ServerLevel level, Rig rig) {
         BlockPos from = rig.holders.get("from");
-        return from != null && level.getBlockEntity(from) instanceof CondenserBlockEntity condenser ? condenser.progress() : 0;
+        return from != null && level.getBlockEntity(from) instanceof CondenserBlockEntity condenser
+            ? condenser.tank().getFluid().getAmount() / (float) BottleFluidInventory.CAPACITY : 0;
     }
 
     private void engines(ServerLevel level) {
@@ -481,7 +485,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
      */
     private void meshed(ServerLevel level) {
         for (int rpm : new int[] {128, -128}) {
-            Rig rig = rig("four condensers with meshed pumps at " + rpm, CondenserBlockEntity.STRENGTH);
+            Rig rig = rig("four condensers with meshed pumps at " + rpm, Liquid.WATER.strength);
             List<String> condensers = new ArrayList<>();
             for (int x = 0; x < 4; x++) {
                 condensers.add("condenser " + (x + 1));
@@ -535,7 +539,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Set down by hand on each side of a machine, looking every way. Of a lung, which stands with its output up, an engine takes only that side. */
+    /** Set down by hand on each side of a machine, looking every way. Only on sides that they join: a lung stands with its output up. */
     private void placed(ServerLevel level, ServerPlayer player) {
         // Arrange
         BlockPos at = BASE.offset(20, 40, 20);
@@ -545,7 +549,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
             List<String> pumps = new ArrayList<>(), engines = new ArrayList<>();
 
             // Act
-            for (Direction side : Direction.values())
+            for (Direction side : Stream.of(Direction.values()).filter(side -> PressureHolder.at(level, at, side) != null).toList())
                 for (boolean shaft : new boolean[] {false, true}) {
                     BlockPos there = at.relative(side), beside = there.relative(side.getClockWise(side.getAxis() == Direction.Axis.Y ? Direction.Axis.X : Direction.Axis.Y));
                     Direction.Axis along = side.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : side.getClockWise().getAxis();
@@ -561,7 +565,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                             String look = side + (shaft ? " with a shaft" : "") + " " + yaw + "/" + pitch;
                             if (kind == Kind.CONDENSER && pump == side.getOpposite() || kind == Kind.CHAMBER && pump == side)
                                 pumps.add(look);
-                            if (engine != side && (kind != Kind.LUNG || side == Direction.UP))
+                            if (engine != side)
                                 engines.add(look);
                         }
                     level.setBlockAndUpdate(beside, Blocks.AIR.defaultBlockState());
@@ -628,7 +632,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
 
     /** A tank with vacuum from a condenser and one from the bottom of the void on one line, through one pump and through two in a row. */
     private void mixed(ServerLevel level) {
-        List<Held.Stored> starts = List.of(new Held.Stored(Held.BOTTOM, 0), new Held.Stored(Held.BOTTOM, 5), new Held.Stored(CondenserBlockEntity.STRENGTH, 5));
+        List<Held.Stored> starts = List.of(new Held.Stored(Held.BOTTOM, 0), new Held.Stored(Held.BOTTOM, 5), new Held.Stored(Liquid.WATER.strength, 5));
         for (boolean two : new boolean[] {false, true})
             for (int i = 0; i < starts.size(); i++) {
                 // Arrange
@@ -643,7 +647,7 @@ public class PressureCombosClientGameTest implements FabricClientGameTest {
                 run(level, 5);
                 rig.starts.forEach(begin -> begin.accept(level));
                 PressureHolder weak = PressureHolder.at(level, at), strong = PressureHolder.at(level, at.south(2)), to = PressureHolder.at(level, rig.holders.get("to"));
-                weak.fill(CondenserBlockEntity.STRENGTH, 8, false);
+                weak.fill(Liquid.WATER.strength, 8, false);
                 strong.fill(Held.BOTTOM, 32, false);
                 to.fill(start.strength(), (float) start.amount(), false);
 

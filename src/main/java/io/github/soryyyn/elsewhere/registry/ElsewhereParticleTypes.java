@@ -3,6 +3,8 @@ package io.github.soryyyn.elsewhere.registry;
 import io.github.soryyyn.elsewhere.CreateElsewhere;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -19,6 +21,10 @@ public final class ElsewhereParticleTypes {
     /** A strand of Unstable Matter from one spot of a pool to another, through the air below. */
     public static final SimpleParticleType UNSTABLE_MATTER_ARC = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
         CreateElsewhere.asResource("unstable_matter_arc"), FabricParticleTypes.simple(false));
+
+    /** A puff of steam off a Condenser, in the colour of its liquid. */
+    public static final ParticleType<ColorParticleOption> STEAM = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+        CreateElsewhere.asResource("steam"), FabricParticleTypes.complex(false, ColorParticleOption::codec, ColorParticleOption::streamCodec));
 
     private ElsewhereParticleTypes() {
     }

@@ -323,7 +323,7 @@ final class PressureScenes {
         scene.world().showSection(util.select().position(condenser), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(90)
-            .text("A *Condenser* makes vacuum _without diving_, from *Potions of Slow Falling*")
+            .text("A *Condenser* makes vacuum _at home_, from *water* and some *potions*")
             .pointAt(front).placeNearTarget().attachKeyFrame();
         scene.idle(100);
 
@@ -338,20 +338,15 @@ final class PressureScenes {
 
         scene.overlay().showControls(util.vector().topOf(condenser), Pointing.DOWN, 40).rightClick().withItem(potion);
         scene.idle(7);
-        scene.world().modifyBlockEntity(condenser, CondenserBlockEntity.class, be -> be.addPotion(potion.copy()));
-        scene.world().modifyBlockEntityNBT(util.select().position(condenser), CondenserBlockEntity.class,
-            nbt -> nbt.putBoolean("Cooking", true));
+        scene.world().modifyBlockEntity(condenser, CondenserBlockEntity.class, be -> be.pour(potion));
         scene.overlay().showText(80)
-            .text("Right-click it with the potion, or let a *hopper* or *funnel* put it in")
+            .text("Pour it in from a *bucket* or a *bottle*, or let *pipes* bring it")
             .colored(PonderPalette.INPUT).pointAt(util.vector().topOf(condenser)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(110)
-            .text("A potion cooks in _60 seconds_. Two _fill it_, always with vacuum of strength _1_")
+            .text("The liquid sets the strength: *water* _1_, *Slow Falling* _4_, *Wind Charging* _6_")
             .pointAt(front).placeNearTarget().attachKeyFrame();
-        scene.idle(110);
-        scene.world().modifyBlockEntityNBT(util.select().position(condenser), CondenserBlockEntity.class,
-            nbt -> nbt.putBoolean("Cooking", false));
-        scene.idle(10);
+        scene.idle(120);
 
         scene.overlay().showControls(util.vector().topOf(condenser), Pointing.DOWN, 40).rightClick();
         scene.idle(7);
@@ -359,7 +354,7 @@ final class PressureScenes {
         scene.world().createItemEntity(util.vector().topOf(condenser).add(0, 0.2, 0), new Vec3(0, 0.25, -0.08),
             new ItemStack(Items.GLASS_BOTTLE, 2));
         scene.overlay().showText(80)
-            .text("Take the empty bottles out with an _empty hand_, a *hopper* or a *funnel*")
+            .text("*Hoppers* and *funnels* can put bottles in. An _empty hand_ takes the empty ones out")
             .colored(PonderPalette.OUTPUT).pointAt(util.vector().topOf(condenser)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 

@@ -40,7 +40,12 @@ FROST = {1: (0.57, 0.86, 0.54), 2: (0.45, 0.75, 0.58), 3: (0.31, 0.62, 0.62)}
 """For each level of frost: how far it must have grown to show, the same on a flange, and how thick it lies."""
 THIN_FROST = {1: (0.62, 0.92, 0.4), 2: (0.46, 0.78, 0.5), 3: (0.31, 0.62, 0.62)}
 """The same on a Vacuum Line, whose ribs should stay clear under it."""
-HOT = [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A]
+HOT = {
+    'water': [0x7A2A1E, 0xA83A20, 0xD6561F, 0xF07F2A, 0xFBB04A, 0xFFE08A],
+    'slow_falling': [0x94341B, 0xC54F18, 0xEC7C1D, 0xF9A52F, 0xFDCF6D, 0xFFEFB2],
+    'wind_charging': [0xA94D20, 0xDA7822, 0xEFA73E, 0xF9C66D, 0xFDDEA0, 0xFFF3CC],
+}
+"""A Condenser's coil over each liquid: the stronger the vacuum, the brighter."""
 MIDDLE[id(VOID)], MIDDLE[id(LEATHER)], MIDDLE[id(LACQUER)] = 2, 3, 3
 UPRIGHT = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
 SIDES = ('north', 'east', 'south', 'west')
@@ -453,46 +458,70 @@ def rings(w):
 
 
 def condenser():
-    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut."""
+    """An iron pot, and on it a copper coil that goes on over the top, with a lid on it that stays shut. The ports are parts of their own, for
+    the sides where something joins it: copper for a pipe, steel for a line."""
     sheet = Sheet('condenser')
     body = sheet.model('body')
-    pot = Pic(12, 4, IRON, 4).ribs(7, start=2)
+    pot = Pic(12, 5, IRON, 4).ribs(7, start=2)
     plate = lid(14, STEEL, bolts=False, panel=0)
     body.square(1, 0, 2, trim(14, 2), plate, lid(14))
-    body.square(2, 2, 6, pot)
-    body.square(1, 6, 8, trim(14, 2, STEEL), plate, plate)
+    body.square(2, 2, 7, pot)
+    body.square(1, 7, 9, trim(14, 2, STEEL), plate, plate)
     body.square(7, 15, 16, Pic(2, 1, STEEL, 4), Pic(2, 2, STEEL, 6, round=False))
+
+    intake = mouth(10, 6, COPPER)
+    liquid = sheet.model('port_liquid')
+    liquid.box((3, 3, 14), (13, 13, 16), trim(2, 10, COPPER), trim(10, 2, COPPER),
+             trim(10, 2, COPPER), north=None, south=intake)
+    liquid.box((5, 2, 14), (11, 3, 15), trim(1, 1, COPPER), north=None, south=trim(6, 1, COPPER))
+
+    outlet = mouth(10, 6, STEEL)
+    outlet.paste(Pic(6, 6, IRON, round=False).edge().rect(1, 1, 5, 5, HOLE), 2, 2)
+    vacuum = sheet.model('port_vacuum')
+    vacuum.box((3, 3, 0), (13, 13, 2), trim(2, 10, STEEL), trim(10, 2, STEEL),
+             trim(10, 2, STEEL), north=outlet, south=None)
+
     winding = sheet.model('coil')
-    winding.square(2, 8, 14, coil(12, 2), rings(12))
+    winding.square(2, 9, 14, coil(12, 2).copy(0, 0, 12, 5), rings(12))
     winding.square(5, 14, 15, trim(6, 1, COPPER), lid(6, COPPER, bolts=False, panel=0))
 
-    def glowing(pic, frame):
+    def glowing(pic, frame, ramp):
         """Red-hot, the hottest at the pot. A slow swell climbs the sides and goes on over the top to the lid."""
         def swell(late):
             return math.sin(2 * math.pi * (frame / 16 - late))
         for y in range(pic.h):
             for x in range(pic.w):
                 ring = min(x, y, pic.w - 1 - x, pic.h - 1 - y)
-                if (pic.w, pic.h) == (12, 6):
-                    far, pipe = 5 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
+                if (pic.w, pic.h) == (12, 5):
+                    far, pipe = 4 - y, (0.7, 0, -1.9)[y % 3] + Pic.bend(x, 12) * 0.35
                 elif (pic.w, pic.h) == (12, 12):
                     far, pipe = 6 + ring, (0.63, 0, -1.7)[ring % 3]
                 elif pic.w == 6 and pic.h in (1, 6):
-                    pic.put(x, y, blend(HOT, 1.1 + 0.35 * swell(0.5) + (0.5 if x == 0 or y == 0 else 0)))
+                    pic.put(x, y, blend(ramp, 2 + 0.45 * swell(0.5) + (0.8 if x == 0 or y == 0 else 0)))
                     continue
                 else:
                     return pic
-                pic.put(x, y, blend(HOT, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
+                pic.put(x, y, blend(ramp, 3.5 - far * 0.2 + pipe + 0.45 * swell(far / 22)))
         return pic
     sheet.show('condenser', 'body', 'coil', on=('body', 'coil'))
-    sheet.write(cooking=(glowing, 16, ['coil'], 6))
+    sheet.show('ports', 'port_liquid', 'port_vacuum')
+    sheet.write(**{liquid: (lambda pic, frame, ramp=ramp: glowing(pic, frame, ramp), 16, ['coil'], 6) for liquid, ramp in HOT.items()})
     hot = json.load(open(os.path.join(ASSETS, 'models/block/condenser/coil.json')))
-    hot['textures']['all'] = f'{ID}:block/condenser_cooking'
     for element in hot['elements']:
         element['light_emission'] = 13
-    write('models/block/condenser/coil_cooking.json', hot)
+    for liquid in HOT:
+        hot['textures']['all'] = f'{ID}:block/condenser_{liquid}'
+        write(f'models/block/condenser/coil_{liquid}.json', hot)
+    for name, drawn in (('port_liquid', 'south'), ('port_vacuum', 'north')):
+        path = os.path.join(ASSETS, f'models/block/condenser/{name}.json')
+        port = json.load(open(path))
+        for side in SIDES:
+            quarter = (SIDES.index(side) - SIDES.index(drawn)) % 4
+            write(f'models/block/condenser/{name}_{side}.json', {**port, 'elements': [about(element, quarter) for element in port['elements']]})
+        os.remove(path)
     parts = [{'apply': {'model': f'{ID}:block/condenser/body'}}]
-    parts += [{'when': {'cooking': state}, 'apply': {'model': f'{ID}:block/condenser/{name}'}} for state, name in (('false', 'coil'), ('true', 'coil_cooking'))]
+    parts.append({'when': {'cooking': 'false'}, 'apply': {'model': f'{ID}:block/condenser/coil'}})
+    parts += [{'when': {'cooking': 'true', 'liquid': liquid}, 'apply': {'model': f'{ID}:block/condenser/coil_{liquid}'}} for liquid in HOT]
     write('blockstates/condenser.json', {'multipart': parts})
     item('condenser', 'condenser/body', 'condenser/coil')
 
@@ -677,10 +706,18 @@ def along_z(element):
     return out
 
 
+def spun(faces, by):
+    return {name: {**face, 'rotation': (face.get('rotation', 0) + by.get(name, 0)) % 360} for name, face in faces.items()}
+
+
+def about(element, quarter):
+    """turned(), the pictures above and below too."""
+    out = turned(element, quarter)
+    return {**out, 'faces': spun(out['faces'], {'up': 90 * quarter, 'down': 360 - 90 * quarter})}
+
+
 def facing(element, side):
     """An upright element as UPRIGHT turns it, for a part that is no blockstate's: its top to that side."""
-    def spun(faces, by):
-        return {name: {**face, 'rotation': (face.get('rotation', 0) + by.get(name, 0)) % 360} for name, face in faces.items()}
     if side == 'up':
         return element
     if side == 'down':
@@ -690,9 +727,7 @@ def facing(element, side):
         to = {'up': 'down', 'down': 'up', 'north': 'south', 'south': 'north', 'east': 'east', 'west': 'west'}
         return {'from': [min(p) for p in zip(a, b)], 'to': [max(p) for p in zip(a, b)],
                 'faces': spun({to[name]: face for name, face in element['faces'].items()}, dict.fromkeys(SIDES, 180))}
-    quarter = SIDES.index(side)
-    out = turned(along_z(element), quarter)
-    return {**out, 'faces': spun(out['faces'], {'up': 90 * quarter, 'down': 360 - 90 * quarter})}
+    return about(along_z(element), SIDES.index(side))
 
 
 def pump():

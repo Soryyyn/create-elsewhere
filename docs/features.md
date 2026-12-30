@@ -422,15 +422,23 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   round it, 8 Driftsilver Sheets, a One-Way Valve and a Hull Casing.
 - **Sounds** of the lung, the canister and the Canister Pump are vanilla's for now (`block.void_lung.*`, `block.vacuum_canister.*` and
   `block.canister_pump.*` in `sounds.json`).
-- **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a Potion of Slow
-  Falling (or the long one) in 60 seconds, 30 seething; with no heat or a smouldering burner it does nothing. It works
-  anywhere. Its vacuum always has strength 1, as strong as it gets outside the void. Its size is 2 and two potions fill it, so a potion
-  makes as much as a full lung holds. It stops cooking when full, and cooks on once some is drawn, so a potion makes as much however slowly it is drawn. The potion goes in by hand or from a hopper
-  or funnel, the empty bottles (up to 16) come out to an empty hand or to a hopper or funnel. Pressure can only be
-  taken out of it, by an engine or a pump. Mined, it keeps its vacuum (`stored_vacuum`) and drops what is in the pot. An iron pot with a copper coil on it,
-  which goes on over the top to a shut lid. While it cooks (`COOKING`) all of the coil glows, a slow swell of heat climbs it,
-  and a thin wisp of steam leaves the lid. Nothing on it moves but the texture. It has no gauge; goggles show
-  its vacuum.
+- **Condenser** (`CondenserBlockEntity`). On Create's heat, as a Basin reads it, it cooks a liquid into vacuum; with no heat or a
+  smouldering burner it does nothing. It works anywhere. The liquid sets the strength (`Liquid`): water 1, Slow Falling (or the long one) 4,
+  Wind Charging 6. A bottle takes 60 seconds, 30 seething, and makes as much as a full lung holds, whatever is in it. Its size is 2, so two
+  bottles fill it. It stops cooking when full, and cooks on once some is drawn, so a bottle makes as much however slowly it is drawn.
+  - Its tank holds a bucket, which is three bottles, of one liquid. Pipes fill it from any of its four sides, a bucket or a bottle by hand
+    anywhere. Nothing takes the liquid out again. Another liquid goes in only once the first is used up.
+  - A hopper or funnel puts bottles in, one at a time. The empty ones (up to 16) come out to an empty hand or to a hopper or funnel.
+  - Vacuum of two strengths never mixes, so a new liquid waits until what the last one made is drawn. Less than a 40th of what it holds is
+    thrown away then, because an engine does not start on so little.
+  - Vacuum can only be taken out of it, by an engine, a pump or a line on any of its four sides. Nothing joins its lid. Mined, it keeps its vacuum (`stored_vacuum`), drops its bottles and loses the liquid.
+
+  An iron pot with a copper coil on it, which goes on over the top to a shut lid. Where something joins a side, a port
+  shows there (`CondenserModel`): copper for a pipe, steel for a line, pump, regulator or engine.
+
+  While it cooks (`COOKING`) the coil and the lid glow, brighter the stronger the vacuum its liquid (`LIQUID`) makes: orange over water, gold over Slow Falling, pale yellow over Wind Charging. A slow swell of heat climbs the coil, and steam
+  (`SteamParticle`) leaves the lid in the colour of the liquid: white, peach or light blue. The puffs are all small, more and faster the
+  stronger the vacuum. Nothing on it moves but the texture. It has no gauge.
 - **Crystallization Chamber** (`CrystallizationChamberBlockEntity`). Stacks into a pillar of up to 5 (`STOREY` counts the layers under
   one, so a sixth starts a new pillar and breaking one in the middle splits it; a crystal growing then grows on in the layers left, and the others' dust drops). The bottom layer holds everything; the
   others hand hoppers, funnels, pipes, pumps and clicks down to it. A cycle needs the water full (1000 mB a layer, by
@@ -521,7 +529,8 @@ A first try, with placeholder art (`docs/negative-pressure.md` has the whole pla
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
-- Goggles show the condenser's and the chamber's vacuum, the condenser's progress while it cooks, or that no more empty bottles fit, and the chamber's water, what grows, and
+- Goggles show the condenser's and the chamber's vacuum, the condenser's liquid, how much of it is left and the strength it makes, and in gold what
+  stops it: no heat, no room for empty bottles, or vacuum of another strength still in it. They show the chamber's water, what grows, and
   what is missing to start, the strength its crystal needs too. Goggles on the Destabilizer show its vacuum, and in gold what stops it: no Basin, or
   no vacuum of strength 10.
 - The looks of all ten come from `tools/pressure_models.py`, their names, recipes and loot from `tools/pressure_data.py`.

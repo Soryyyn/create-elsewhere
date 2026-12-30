@@ -225,6 +225,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
             "create:mechanical_pump", "create:fluid_pipe", "create:fluid_tank"))
             all.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), 16));
         all.add(potions(16));
+        all.add(PotionContents.createItemStack(Items.POTION, Potions.WIND_CHARGED).copyWithCount(16));
         all.add(new ItemStack(Items.WATER_BUCKET));
         all.add(new ItemStack(Items.HOPPER, 16));
         for (int c = 0; c * 27 < all.size(); c++) {
@@ -240,7 +241,7 @@ public class PlayWorldClientGameTest implements FabricClientGameTest {
     private static void stock(ServerLevel end, BlockPos o) {
         BlockPos top = o.above();
         ((Container) end.getBlockEntity(top.offset(4, 2, 7))).setItem(0, potions(8));
-        ((CondenserBlockEntity) end.getBlockEntity(top.offset(7, 1, 7))).addPotion(potions(1));
+        ((CondenserBlockEntity) end.getBlockEntity(top.offset(7, 1, 7))).pour(potions(1));
         CrystallizationChamberBlockEntity pillar = (CrystallizationChamberBlockEntity) end.getBlockEntity(top.offset(4, 0, 11));
         pillar.water().fill(3 * CrystallizationChamberBlockEntity.WATER);
         pillar.add(new ItemStack(DepthsItems.UMBRITE_DUST, 3));
