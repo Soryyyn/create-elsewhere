@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +34,7 @@ public class UnstableStationRenderer extends StationRenderer {
         if (!(state instanceof Windows windows) || !(be instanceof UnstableStationBlockEntity station) || be.getLevel() == null)
             return;
         windows.empty = station.matter().pieces() == 0;
-        windows.glow = StationGlow.of(GlobalPos.of(be.getLevel().dimension(), be.getBlockPos()), partial);
+        windows.glow = StationGlow.of(station, partial);
     }
 
     @Override

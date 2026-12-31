@@ -4,6 +4,7 @@ import io.github.soryyyn.elsewhere.CreateElsewhere;
 import io.github.soryyyn.elsewhere.pressure.station.WagonPlace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -36,10 +37,16 @@ final class Swarm {
     volatile @Nullable Skin skin;
     /** Whether they fly to the wagon that just came, whether the train went or is there, and whether nothing comes of it. */
     volatile boolean pulls, over, comes, off;
+    private final Air air;
     private int made;
 
     Swarm(WagonPlace place) {
+        this(place, Air.WORLD);
+    }
+
+    Swarm(WagonPlace place, Air air) {
         this.place = place;
+        this.air = air;
     }
 
     /** Some more around a wagon that is about to go, until it has that part of all. Each lands on it somewhere between those two ticks from now. */
@@ -65,15 +72,15 @@ final class Swarm {
 
     private void add(ClientLevel level, Vec3 start, double off, int lands) {
         Look look = Look.any(level.getRandom());
-        Minecraft.getInstance().particleEngine.add(new SwarmSpeck(level, this, start, off, lands, look.size, look.sprite));
+        air.add(new SwarmSpeck(level, this, start, off, lands, look.size, look.sprite));
     }
 
     /** Some come off the window in a station's lid, about so many each tick. */
-    static void lift(ClientLevel level, BlockPos station, double each) {
+    static void lift(ClientLevel level, Air air, BlockPos station, double each) {
         RandomSource random = level.getRandom();
-        for (double more = each * share(Vec3.atCenterOf(station)); more > random.nextDouble(); more--) {
+        for (double more = each * air.share(Vec3.atCenterOf(station)); more > random.nextDouble(); more--) {
             Look look = Look.any(random);
-            Minecraft.getInstance().particleEngine.add(new RisingSpeck(level, Vec3.atLowerCornerOf(station).add(0.35 + random.nextDouble() * 0.3, LID, 0.35 + random.nextDouble() * 0.3),
+            air.add(new RisingSpeck(level, Vec3.atLowerCornerOf(station).add(0.35 + random.nextDouble() * 0.3, LID, 0.35 + random.nextDouble() * 0.3),
                 0.35 + random.nextDouble() * 0.5, 18 + random.nextInt(14), look.size, look.sprite));
         }
     }
@@ -82,7 +89,7 @@ final class Swarm {
     private double all(int wagons) {
         AABB box = place.box();
         double outside = 2 * box.getYsize() * (box.getXsize() + box.getZsize()) + box.getXsize() * box.getZsize();
-        return share(place.middle()) * Math.min(DENSE * outside, MOST / wagons);
+        return air.share(place.middle()) * Math.min(DENSE * outside, MOST / wagons);
     }
 
     /** A place that far off a wagon's box, on any side but below. */
@@ -108,6 +115,25 @@ final class Swarm {
             case DECREASED -> 0.5F;
             case MINIMAL -> 0;
         };
+    }
+
+    /** Where specks fly, and what part of them does in a place: around the player, or in a Ponder scene. */
+    interface Air {
+        Air WORLD = new Air() {
+            @Override
+            public void add(Particle speck) {
+                Minecraft.getInstance().particleEngine.add(speck);
+            }
+
+            @Override
+            public float share(Vec3 at) {
+                return Swarm.share(at);
+            }
+        };
+
+        void add(Particle speck);
+
+        float share(Vec3 at);
     }
 
     static TextureAtlasSprite sprite(boolean spot, RandomSource random) {
