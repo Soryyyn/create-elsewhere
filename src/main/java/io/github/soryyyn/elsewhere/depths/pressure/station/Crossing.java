@@ -90,6 +90,23 @@ public final class Crossing {
         }
     }
 
+    /** Where each wagon that is loaded here will stand there. */
+    public List<WagonPlace> stands() {
+        List<WagonPlace> stands = new ArrayList<>();
+        Iterator<TravellingPoint> next = places.iterator();
+        for (Carriage carriage : train.carriages) {
+            Vec3 first = next.next().getPosition(graph), second = next.next().getPosition(graph), anchor = first.lerp(second, 0.5);
+            if (carriage.isOnTwoBogeys()) {
+                first = anchor;
+                second = next.next().getPosition(graph).lerp(next.next().getPosition(graph), 0.5);
+            }
+            CarriageContraptionEntity wagon = carriage.anyAvailableEntity();
+            if (wagon != null)
+                stands.add(WagonPlace.standing(wagon, anchor, first, second));
+        }
+        return stands;
+    }
+
     /** Takes it there, and says which players came along. */
     public List<ServerPlayer> go(MinecraftServer server) {
         List<Rider> riders = new ArrayList<>();

@@ -25,9 +25,14 @@ import io.github.soryyyn.elsewhere.depths.pressure.station.UnstableStationBlockE
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.function.IntConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -54,14 +59,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-/** Not a test: films a train at an Unstable Station, two pictures a tick: film_station_leaves_000 and so on. Runs only with {@code -Pfilms=station}. */
+/**
+ * Not a test: films a train at an Unstable Station: film_station_leaves_000 and so on. {@code -Pfilms=station} films all scenes with two pictures a tick,
+ * {@code -Pfilms=station:leaves+rides} only those, and {@code station:quick} with one picture a tick.
+ */
 public class StationFilmClientGameTest implements FabricClientGameTest {
     private static final BlockPos YARD = new BlockPos(0, -60, 0), MEADOW = YARD.west(45), ISLAND = new BlockPos(1200, 90, 1200), AWAY = ISLAND.west(70);
     private static final int WAGONS = 2;
+    private static final String WANTED = System.getProperty("create_elsewhere.films", "");
+    private static final int A_TICK = WANTED.contains("quick") ? 1 : 2;
+    private final ExecutorService writers = Executors.newFixedThreadPool(4);
+    /** Pictures that wait to be written, at most: each takes 4 MB. */
+    private final Semaphore room = new Semaphore(24);
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!System.getProperty("create_elsewhere.films", "").contains("station"))
+        if (!WANTED.contains("station"))
             return;
         try (TestSingleplayerContext singleplayer = context.worldBuilder().setUseConsistentSettings(true).create()) {
             TestServerContext server = singleplayer.getServer();
@@ -71,73 +84,133 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.options.fov().set(45));
             build(context, server);
 
-            look(context, server, Level.OVERWORLD, MEADOW);
-            schedule(server);
-            for (int tick = 0; tick < 600 && !server.computeOnServer(s -> Rails.at() < MEADOW.getX() + 14); tick++)
-                context.waitTick();
-            film(context, "leaves", 185, tick -> {
-            });
-
-            context.waitTicks(150);
-            back(context, server);
-            look(context, server, Level.END, ISLAND);
-            film(context, "arrives", 175, tick -> {
-                if (tick == 5)
-                    schedule(server);
-            });
-
-            context.waitTicks(100);
-            back(context, server);
-            server.runCommand("gamemode creative @a");
-            server.runCommand("time set 5000");
-            context.runOnClient(mc -> mc.options.fov().set(70));
-            server.runOnServer(s -> {
-                player(s).teleportTo(s.overworld(), MEADOW.getX() + 4, MEADOW.getY() + 3, -3, Set.of(), 180, 5, true);
-                ((CarriageContraptionEntity) train().carriages.getFirst().anyAvailableEntity()).addSittingPassenger(player(s), 1);
-            });
-            context.waitTicks(40);
-            film(context, "rides", 185, tick -> {
-                if (tick == 5)
-                    schedule(server);
-            });
+            if (wants("leaves")) {
+                look(context, server, Level.OVERWORLD, MEADOW);
+                schedule(server);
+                for (int tick = 0; tick < 600 && !server.computeOnServer(s -> Rails.at() < MEADOW.getX() + 8); tick++)
+                    context.waitTick();
+                film(context, "leaves", 185, tick -> {
+                });
+                context.waitTicks(150);
+            }
+            if (wants("lamps")) {
+                back(context, server);
+                server.runCommand("time set 14500");
+                server.runCommand("fill %d -60 -5 %d -60 -5 minecraft:redstone_lamp".formatted(MEADOW.getX(), MEADOW.getX() + 14));
+                server.runCommand("fill %d -59 -5 %d -59 -5 minecraft:redstone_wire".formatted(MEADOW.getX(), MEADOW.getX() + 14));
+                look(context, server, Level.OVERWORLD, MEADOW);
+                film(context, "lamps", 170, tick -> {
+                    if (tick == 5)
+                        schedule(server);
+                });
+                server.runCommand("fill %d -59 -5 %d -59 -5 minecraft:air".formatted(MEADOW.getX(), MEADOW.getX() + 14));
+                server.runCommand("time set 12600");
+                context.waitTicks(100);
+            }
+            if (wants("arrives")) {
+                back(context, server);
+                look(context, server, Level.END, ISLAND);
+                film(context, "arrives", 215, tick -> {
+                    if (tick == 5)
+                        schedule(server);
+                });
+                context.waitTicks(100);
+            }
+            if (wants("late")) {
+                back(context, server);
+                look(context, server, Level.OVERWORLD, MEADOW);
+                schedule(server);
+                for (int tick = 0; tick < 600 && !server.computeOnServer(s -> Rails.at() > ISLAND.getX() - 20); tick++)
+                    context.waitTick();
+                context.waitTicks(30);
+                film(context, "late", 60, tick -> {
+                    if (tick == 5)
+                        server.runOnServer(s -> stand(s, Level.END, ISLAND));
+                });
+                context.waitTicks(100);
+            }
+            for (String ride : List.of("rides", "slow"))
+                if (wants(ride)) {
+                    SlowLoad.on = ride.equals("slow");
+                    ride(context, server, ride);
+                }
+        } finally {
+            SlowLoad.on = false;
+            writers.close();
         }
     }
 
-    /** Two pictures a tick, and only one tick for them: Fabric's own screenshots take one or two each. */
-    private static void film(ClientGameTestContext context, String name, int ticks, IntConsumer each) {
+    private void ride(ClientGameTestContext context, TestServerContext server, String name) {
+        back(context, server);
+        server.runCommand("gamemode creative @a");
+        server.runCommand("time set 5000");
+        context.runOnClient(mc -> mc.options.fov().set(70));
+        server.runOnServer(s -> {
+            player(s).teleportTo(s.overworld(), MEADOW.getX() + 4, MEADOW.getY() + 3, -3, Set.of(), 180, 5, true);
+            ((CarriageContraptionEntity) train().carriages.getFirst().anyAvailableEntity()).addSittingPassenger(player(s), 1);
+        });
+        context.waitTicks(40);
+        film(context, name, 215, tick -> {
+            if (tick == 5)
+                schedule(server);
+        });
+        context.waitTicks(100);
+    }
+
+    private static boolean wants(String scene) {
+        return !WANTED.contains(":") || WANTED.endsWith(":quick") || WANTED.contains(scene);
+    }
+
+    /** Only one tick for a tick's pictures: Fabric's own screenshots take one or two each. Which sounds played when goes to a text file next to them. */
+    private void film(ClientGameTestContext context, String name, int ticks, IntConsumer each) {
         Path folder = FabricLoader.getInstance().getGameDir().resolve("screenshots");
         int[] before = context.computeOnClient(mc -> new int[] {mc.getWindow().getWidth(), mc.getWindow().getHeight()});
         context.runOnClient(mc -> size(mc, 1200, 900));
+        List<String> sounds = new ArrayList<>();
         for (int i = 0; i < ticks; i++) {
             int tick = i;
             each.accept(tick);
+            HeardSounds.CLIENT.clear();
             context.waitTick();
             context.runOnClient(mc -> {
-                for (int half = 0; half < 2; half++) {
-                    Path file = folder.resolve("film_station_%s_%03d.png".formatted(name, tick * 2 + half));
-                    DeltaTracker at = new Fixed(half == 0 ? 0.5F : 1);
+                Vec3 ear = mc.gameRenderer.mainCamera().position();
+                HeardSounds.CLIENT.forEach(sound -> sounds.add("%d %s %.3f %.3f %.1f".formatted(tick, sound.sound(), sound.volume(), sound.pitch(), sound.at().distanceTo(ear))));
+                for (int part = 0; part < A_TICK; part++) {
+                    Path file = folder.resolve("film_station_%s_%03d.png".formatted(name, tick * A_TICK + part));
+                    DeltaTracker at = new Fixed((part + 1F) / A_TICK);
                     mc.gameRenderer.update(at);
                     mc.gameRenderer.extract(at, true);
                     mc.gameRenderer.render();
                     RenderSystem.getDevice().createCommandEncoder().submit();
                     Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), picture -> {
-                        try (picture) {
-                            picture.writeToFile(file);
-                        } catch (IOException e) {
-                            throw new UncheckedIOException(e);
-                        }
+                        room.acquireUninterruptibly();
+                        writers.execute(() -> {
+                            try (picture) {
+                                picture.writeToFile(file);
+                            } catch (IOException e) {
+                                throw new UncheckedIOException(e);
+                            } finally {
+                                room.release();
+                            }
+                        });
                     });
                 }
             });
         }
         context.waitTicks(5);
         context.runOnClient(mc -> size(mc, before[0], before[1]));
+        try {
+            Files.write(folder.resolve("film_station_" + name + ".sounds"), sounds);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static void size(Minecraft mc, int width, int height) {
         mc.getWindow().setWidth(width);
         mc.getWindow().setHeight(height);
         mc.gameRenderer.resize(width, height);
+        mc.resizeGui();
     }
 
     /** That far into a tick. */
@@ -264,10 +337,14 @@ public class StationFilmClientGameTest implements FabricClientGameTest {
 
     /** From the platform's side, a little above. */
     private static void look(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, BlockPos start) {
+        server.runOnServer(s -> stand(s, dimension, start));
+        context.waitTicks(60);
+    }
+
+    private static void stand(MinecraftServer server, ResourceKey<Level> dimension, BlockPos start) {
         Vec3 eye = Vec3.atLowerCornerOf(start).add(-3.2, 5.2, -15.5), to = Vec3.atLowerCornerOf(start).add(6.2, 2.5, 0.5).subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
-        server.runOnServer(s -> player(s).teleportTo(s.getLevel(dimension), eye.x, eye.y - 1.62, eye.z, Set.of(), yaw, pitch, true));
-        context.waitTicks(60);
+        player(server).teleportTo(server.getLevel(dimension), eye.x, eye.y - 1.62, eye.z, Set.of(), yaw, pitch, true);
     }
 
     /** Fills the station in the meadow and sends the train there, to the island and away from it. */

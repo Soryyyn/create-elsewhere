@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "create_elsewhere:block/unstable_station/block"
+    "model": "create_elsewhere:block/unstable_station/item"
   }
 }

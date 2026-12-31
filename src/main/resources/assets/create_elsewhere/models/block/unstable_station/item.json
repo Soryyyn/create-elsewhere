@@ -1,0 +1,248 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "all": "create_elsewhere:block/unstable_station",
+    "pole": "create:block/station",
+    "flag": "create:block/indicator/6"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            14.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            14.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            14.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            14.0,
+            16.0,
+            15.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.0,
+            8.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            15.0,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            15.0,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            15.0,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            15.0,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            15.0,
+            7.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "pole",
+      "from": [
+        15,
+        8.5,
+        13
+      ],
+      "to": [
+        16,
+        22.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            7.5,
+            1
+          ],
+          "rotation": 270,
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            7.5,
+            1.5
+          ],
+          "rotation": 270,
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            7.5,
+            1
+          ],
+          "rotation": 270,
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            7.5,
+            1.5
+          ],
+          "rotation": 90,
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            0.5,
+            7,
+            1.5
+          ],
+          "rotation": 180,
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            1,
+            0.5,
+            0.5,
+            1.5
+          ],
+          "rotation": 0,
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "name": "flag",
+      "from": [
+        15.5,
+        18.5,
+        7.5
+      ],
+      "to": [
+        15.5,
+        22.5,
+        13.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ],
+          "rotation": 270,
+          "texture": "#flag"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ],
+          "rotation": 90,
+          "texture": "#flag"
+        }
+      }
+    }
+  ]
+}

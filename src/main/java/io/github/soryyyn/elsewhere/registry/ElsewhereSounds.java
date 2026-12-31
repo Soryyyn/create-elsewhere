@@ -60,6 +60,17 @@ public final class ElsewhereSounds {
     public static final SoundEvent VOIDPORT_BUILD = register("block.voidport.build");
     public static final SoundEvent VOIDPORT_THUMP = register("block.voidport.thump");
     public static final SoundEvent VOIDPORT_OPEN = register("block.voidport.open");
+    /**
+     * An Unstable Station: as it wakes, the matter on its way to the train, single specks landing on it, and the train as it goes and as it comes.
+     * Who rides in it hears the matter close over them, and open again.
+     */
+    public static final SoundEvent UNSTABLE_STATION_WAKE = register("block.unstable_station.wake");
+    public static final SoundEvent UNSTABLE_STATION_GATHER = register("block.unstable_station.gather");
+    public static final SoundEvent UNSTABLE_STATION_PATTER = register("block.unstable_station.patter");
+    public static final SoundEvent UNSTABLE_STATION_GO = register("block.unstable_station.go");
+    public static final SoundEvent UNSTABLE_STATION_COME = register("block.unstable_station.come");
+    public static final SoundEvent UNSTABLE_STATION_CLOSE = register("block.unstable_station.close");
+    public static final SoundEvent UNSTABLE_STATION_OPEN = register("block.unstable_station.open");
     /** A Vacuum Canister filled and emptied by hand, or run empty in a Canister Rack, and a Canister Pump that grips one, its strokes, and as it lets go. */
     public static final SoundEvent VACUUM_CANISTER_FILL = register("block.vacuum_canister.fill");
     public static final SoundEvent VACUUM_CANISTER_EMPTY = register("block.vacuum_canister.empty");

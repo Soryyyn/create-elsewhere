@@ -1,5 +1,6 @@
 """Paints the Unstable Station: Create's Train Station in the Voidport's dark iron under a steel lid, with a window onto its Stabilized
-Matter in each side and a small one in the lid. It keeps the plain shape of Create's, so the flag and a schedule lying on top fit.
+Matter in each side and a small one in the lid. It keeps the plain shape of Create's, so the flag and a schedule lying on top fit. The item
+has Create's raised flag on it: in the world Create draws that one.
 Run: python3 -B -I tools/unstable_station.py [--force]
 
 All pictures are on one sheet (unstable_station.png). A sheet that is there is kept (it may have been repainted) unless --force."""
@@ -77,6 +78,17 @@ def box(low, high, around, **ends):
     return {'from': low, 'to': high, 'faces': {**{side: face(around) for side in pm.SIDES}, **{end: face(name) for end, name in ends.items()}}}
 
 
+def flag(name, low, high, **faces):
+    return {'name': name, 'from': low, 'to': high,
+            'faces': {side: {'uv': uv, 'rotation': turn, 'texture': texture} for side, (uv, turn, texture) in faces.items()}}
+
+
+FLAG = [flag('pole', [15, 8.5, 13], [16, 22.5, 15], north=([0.5, 0.5, 7.5, 1], 270, '#pole'), east=([0.5, 0.5, 7.5, 1.5], 270, '#pole'),
+             south=([0.5, 0.5, 7.5, 1], 270, '#pole'), west=([0.5, 0.5, 7.5, 1.5], 90, '#pole'),
+             up=([7.5, 0.5, 7, 1.5], 180, '#pole'), down=([1, 0.5, 0.5, 1.5], 0, '#pole')),
+        flag('flag', [15.5, 18.5, 7.5], [15.5, 22.5, 13.5], east=([0, 0, 4, 6], 270, '#flag'), west=([0, 0, 4, 6], 90, '#flag'))]
+"""As it is in Create's block/track_station/item.json."""
+
 if __name__ == '__main__':
     sheet = [[(0, 0, 0, 0)] * SIZE for _ in range(SIZE)]
     for x, y, rows in PICTURES.values():
@@ -84,8 +96,11 @@ if __name__ == '__main__':
             sheet[y + down][x:x + len(row)] = [hexc(INKS[ink]) for ink in row]
     pm.save(NAME, sheet)
     pm.source(NAME, [(name, x, y, len(rows[0]), len(rows)) for name, (x, y, rows) in PICTURES.items()])
-    pm.write(f'models/block/{NAME}/block.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/{NAME}'},
-        'elements': [box([0, 0, 0], [16, 2, 16], 'edge', up='floor', down='under'), box([1, 2, 1], [15, 13, 15], 'side', up='lid')]})
+    textures = {'particle': pm.PARTICLE, 'all': f'{pm.ID}:block/{NAME}'}
+    body = [box([0, 0, 0], [16, 2, 16], 'edge', up='floor', down='under'), box([1, 2, 1], [15, 13, 15], 'side', up='lid')]
+    pm.write(f'models/block/{NAME}/block.json', {'parent': 'minecraft:block/block', 'textures': textures, 'elements': body})
+    pm.write(f'models/block/{NAME}/item.json', {
+        'parent': 'minecraft:block/block', 'textures': {**textures, 'pole': 'create:block/station', 'flag': 'create:block/indicator/6'},
+        'elements': body + FLAG})
     pm.write(f'blockstates/{NAME}.json', {'variants': {'': {'model': f'{pm.ID}:block/{NAME}/block'}}})
-    pm.item(NAME, f'{NAME}/block')
+    pm.item(NAME, f'{NAME}/item')

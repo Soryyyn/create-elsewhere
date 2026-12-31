@@ -24,7 +24,7 @@ public final class UnstableStationClient {
 
     public static void register() {
         BlockEntityBehaviour.addClient(PressureMachines.UNSTABLE_STATION_ENTITY, UnstableStationGoggles::new);
-        BlockEntityRendererProvider<StationBlockEntity, StationRenderer.StationRenderState> renderer = StationRenderer::new;
+        BlockEntityRendererProvider<StationBlockEntity, StationRenderer.StationRenderState> renderer = UnstableStationRenderer::new;
         BlockEntityRendererRegistry.register(PressureMachines.UNSTABLE_STATION_ENTITY, renderer);
         AllScheduleRenders.ALL.put(TeleportInstruction.ID, new TeleportInstructionRender());
         ClientPlayNetworking.registerGlobalReceiver(UnstableStationsPayload.TYPE, (stations, context) -> places = Set.copyOf(stations.places()));
