@@ -14,8 +14,8 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`RegulatorScenes`), and the Intake's sends items on a belt, tears a gap into a bush and holds a zombie at its mouth (`IntakeScenes`).
   The Voidport's sends a package from one plate to another of End stone (`VoidportScenes`). Vacuum Canister, Canister Pump and Canister
   Rack share one: a canister is filled, emptied by hand and in a rack, and an arm brings it back (`CanisterScenes`).
-  The Unstable Station's sends a train to a plate of End stone with the real specks and windows (`StationScenes`, `PonderPassage`), then a second one with
-  lamps that show the redstone signal.
+  In the Unstable Station's (`StationScenes`) one train only stops, the next is sent to a plate of End stone with the real specks and windows
+  (`PonderPassage`), and the last is sent while lamps show the redstone signal.
   Vacuum Line and Vacuum Pump have none.
   The engine is in Create's Kinetic Sources tag, the Voidport in High Logistics, the Unstable Station in Railway Equipment, the Cloning Chamber, the
   tank, the Destabilizer and the three of the canister in Fluids. The Canister Pump and the rack are also among the arm's targets.
