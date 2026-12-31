@@ -391,6 +391,8 @@ Where it comes from and what it opens is in `docs/progression.md`. The art is pl
     after they got off, and after fifteen seconds in any case.
   - **It gives a redstone signal** that rises from 1 to 15 until the train goes, or comes. A line of lamps along the platform lights up one after the other.
     Create's own comparator signal, a train that waits, stays as it is.
+  - **On a map.** Use a filled map on it, and the map shows the station with its name, as with Create's. Use the map on it again to
+    remove the mark.
   - Its sounds (`block.unstable_station.*`) are the Voidport's and vanilla's until it gets its own. Its waking, the matter that gathers, and the train that goes or comes are heard from 48 blocks away.
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.

@@ -26,6 +26,7 @@
     "EntityStepFrostMixin",
     "ScheduleRuntimeTeleportMixin",
     "ServerGamePacketListenerImplAccessor",
+    "StationMarkerUnstableStationMixin",
     "TransportedItemStackCanisterMixin"
   ],
   "injectors": {
