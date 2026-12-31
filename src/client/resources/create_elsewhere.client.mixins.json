@@ -15,6 +15,7 @@
     "ArmRendererCanisterMixin",
     "ItemFrameRendererCanisterMixin",
     "GoggleOverlayPaletteWordsMixin",
+    "ParticleEngineAccessor",
     "PonderLevelAccessor",
     "PonderTextPaletteWordsMixin",
     "LivingEntityRendererUnstableMatterMixin",

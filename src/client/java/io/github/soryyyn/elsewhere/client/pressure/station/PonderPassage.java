@@ -1,6 +1,5 @@
 package io.github.soryyyn.elsewhere.client.pressure.station;
 
-import com.zurrtum.create.client.catnip.levelWrappers.WrappedClientLevel;
 import com.zurrtum.create.client.ponder.api.element.ElementLink;
 import com.zurrtum.create.client.ponder.api.element.ParrotElement;
 import com.zurrtum.create.client.ponder.api.element.WorldSectionElement;
@@ -8,6 +7,7 @@ import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import com.zurrtum.create.client.ponder.foundation.PonderScene;
 import com.zurrtum.create.client.ponder.foundation.instruction.TickingInstruction;
+import io.github.soryyyn.elsewhere.client.mixin.ParticleEngineAccessor;
 import io.github.soryyyn.elsewhere.client.mixin.PonderLevelAccessor;
 import io.github.soryyyn.elsewhere.pressure.station.Step;
 import io.github.soryyyn.elsewhere.pressure.station.UnstableStationBlockEntity;
@@ -49,8 +49,9 @@ public final class PonderPassage extends TickingInstruction {
     @Override
     protected void firstTick(PonderScene scene) {
         PonderLevel stage = scene.getLevel();
-        level = WrappedClientLevel.of(stage);
-        air = new Stage(((PonderLevelAccessor) stage).createElsewhere$particleEngine());
+        ParticleEngine particles = ((PonderLevelAccessor) stage).createElsewhere$particleEngine();
+        level = ((ParticleEngineAccessor) particles).createElsewhere$level();
+        air = new Stage(particles);
         List<BlockPos> blocks = new ArrayList<>();
         wagon.forEach(pos -> {
             if (!stage.getBlockState(pos).isAir())
