@@ -1,6 +1,7 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllSchedules;
 import com.zurrtum.create.Create;
@@ -28,13 +29,20 @@ import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackShape;
+import io.github.soryyyn.elsewhere.client.pressure.station.PassageView;
+import io.github.soryyyn.elsewhere.client.pressure.station.RiderView;
 import io.github.soryyyn.elsewhere.client.pressure.station.UnstableStationClient;
 import io.github.soryyyn.elsewhere.pressure.station.Crossing;
 import io.github.soryyyn.elsewhere.pressure.station.Step;
 import io.github.soryyyn.elsewhere.pressure.station.TeleportInstruction;
 import io.github.soryyyn.elsewhere.pressure.station.UnstableStationBlockEntity;
+import io.github.soryyyn.elsewhere.pressure.station.WagonPlace;
 import io.github.soryyyn.elsewhere.pressure.station.Wait;
 import io.github.soryyyn.elsewhere.registry.ElsewhereItems;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -86,6 +94,7 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
     private static final BlockPos LEAVES = FAR.west(25), ARRIVES = END.east(20), RETURNS = END.west(25), BACK = HOME.east(20);
     private static final int LENGTH = 40;
 
+    private static List<WagonPlace> foretold = List.of();
     private final List<String> failures = new ArrayList<>();
 
     @Override
@@ -99,6 +108,8 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
                 server.runCommand(command);
             crossing(context, server);
             schedule(context, server);
+            onlookers(context, server);
+            interrupted(context, server);
             screens(context, server);
         }
         if (!failures.isEmpty())
@@ -147,6 +158,8 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
         check(!server.computeOnServer(s -> s.getLevel(Level.END).isLoaded(END.east(4))), "sending it there loads no chunk by itself");
         context.waitTicks(200);
         check(server.computeOnServer(s -> aboard(s, Level.END, END)), "player, pig and diamonds are in the End: " + server.computeOnServer(this::told));
+        double off = server.computeOnServer(s -> offForetold());
+        check(off < 0.05, "its wagons stand where the other station was told they would, the furthest off by " + off);
         context.takeScreenshot(TestScreenshotOptions.of("crossing_end").withSize(1280, 720).disableCounterPrefix());
         double before = server.computeOnServer(s -> Rails.at());
         for (int tick = 0; tick < 40; tick++) {
@@ -241,6 +254,189 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
         waitFor(context, server, 600, s -> at("Home"));
         waitFor(context, server, 60, s -> aboard(s, Level.OVERWORLD, BACK));
         check(at("Home") && server.computeOnServer(s -> aboard(s, Level.OVERWORLD, BACK)), "and it is home again: " + server.computeOnServer(this::told));
+    }
+
+    /** The train goes without the player, who comes after it, and then waits for it at the other station. */
+    private void onlookers(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        stock(server);
+        standBy(context, server, Level.OVERWORLD, BACK);
+
+        // Act
+        sendTo(server, "Edge*");
+        waitFor(context, server, 200, s -> at("Edge of the End"));
+        context.waitTicks(30);
+        standBy(context, server, Level.END, ARRIVES);
+        List<Integer> late = watch(context, 60);
+
+        // Assert
+        check(late.getFirst() < 20 && late.get(1) == 0, "who comes after a train finds it there: first seen, ticks hidden, most specks " + late);
+        check(late.getLast() < 60, "and no specks: " + late);
+        context.takeScreenshot(TestScreenshotOptions.of("crossing_followed").withSize(1280, 720).disableCounterPrefix());
+
+        // Arrange
+        standBy(context, server, Level.OVERWORLD, BACK);
+
+        // Act
+        sendTo(server, "Home");
+        List<Integer> signals = new ArrayList<>();
+        waitFor(context, server, 200, s -> {
+            signals.add(signal(s));
+            return at("Home");
+        });
+        List<Integer> waiting = watch(context, 80);
+
+        // Assert
+        check(waiting.get(1) > 15 && waiting.get(1) < 50 && waiting.getLast() > 60, "who waits for a train sees specks close in before it is there: " + waiting);
+        check(server.computeOnServer(s -> at("Home")), "the train is home: " + where());
+        check(signals.getFirst() <= 1 && signals.getLast() >= 14 && signals.equals(signals.stream().sorted().toList()), "the signal of the station it comes to only rises: " + signals);
+        check(server.computeOnServer(UnstableStationClientGameTest::signal) == 0, "and ends once it is there");
+    }
+
+    /** The train is taken apart on its way, the player gets off in the dark, and nobody is left at the station it leaves. */
+    private void interrupted(ClientGameTestContext context, TestServerContext server) {
+        // Arrange
+        stock(server);
+        standBy(context, server, Level.OVERWORLD, BACK);
+        context.waitTicks(40);
+        seat(context, server);
+        double before = brightness(context, "crossing_seated");
+
+        // Act
+        sendTo(server, "Edge*");
+        waitFor(context, server, 60, s -> signal(s) >= 12);
+        double dark = brightness(context, "crossing_dark");
+        Train gone = context.computeOnClient(mc -> com.zurrtum.create.client.Create.RAILWAYS.trains.remove(train().id));
+        context.waitTicks(2);
+        server.runOnServer(s -> train().runtime.paused = true);
+        context.waitTicks(30);
+        double after = brightness(context, "crossing_called_off");
+        context.runOnClient(mc -> com.zurrtum.create.client.Create.RAILWAYS.trains.put(gone.id, gone));
+
+        // Assert
+        check(dark < before * 0.8, "it is darker in a train that leaves: %.1f, then %.1f".formatted(before, dark));
+        check(after > before * 0.9, "and bright again once the train is taken apart: %.1f".formatted(after));
+        check(at("Home"), "the train stayed: " + where());
+
+        // Arrange
+        // a client that has no train any more throws its wagons away
+        standBy(context, server, Level.END, ARRIVES);
+        standBy(context, server, Level.OVERWORLD, BACK);
+        context.waitTicks(40);
+        seat(context, server);
+
+        // Act
+        server.runOnServer(s -> train().runtime.paused = false);
+        context.waitFor(mc -> RiderView.holdsAll(), 200);
+        server.runOnServer(s -> player(s).stopRiding());
+        waitFor(context, server, 200, s -> at("Edge of the End"));
+        server.runOnServer(s -> player(s).stopRiding());
+        int held = 0;
+        while (held < 200 && context.computeOnClient(mc -> RiderView.holdsAll())) {
+            context.waitTicks(1);
+            held++;
+        }
+
+        // Assert
+        check(held < 80, "who gets off in the dark sees again after ticks: " + held);
+
+        // Arrange
+        stock(server);
+        standBy(context, server, Level.END, ARRIVES);
+        context.waitTicks(40);
+        BlockPos lamp = ARRIVES.north(3).above();
+        server.runOnServer(s -> s.getLevel(Level.END).setBlockAndUpdate(lamp, Blocks.REDSTONE_LAMP.defaultBlockState()));
+        seat(context, server);
+        server.runCommand("execute in minecraft:the_end run forceload remove all");
+
+        // Act
+        sendTo(server, "Home");
+        waitFor(context, server, 100, s -> isLit(s, lamp));
+        boolean lit = server.computeOnServer(s -> isLit(s, lamp));
+        waitFor(context, server, 200, s -> at("Home"));
+        context.waitTicks(150);
+        boolean loaded = server.computeOnServer(s -> s.getLevel(Level.END).isLoaded(lamp));
+        server.runCommand("execute in minecraft:the_end run forceload add %d %d %d %d".formatted(END.getX() - 32, END.getZ() - 8, END.getX() + LENGTH + 8, END.getZ() + 8));
+        context.waitTicks(60);
+
+        // Assert
+        check(lit && !loaded, "a lamp on the station lights up as the train leaves, then nobody is there any more: " + lit + ", " + loaded);
+        check(!server.computeOnServer(s -> isLit(s, lamp)), "and it is dark when someone comes back");
+        check(at("Home"), "the train is home: " + where());
+        server.runOnServer(s -> s.getLevel(Level.END).removeBlock(lamp, false));
+    }
+
+    private static boolean isLit(MinecraftServer server, BlockPos lamp) {
+        BlockState state = server.getLevel(Level.END).getBlockState(lamp);
+        return state.is(Blocks.REDSTONE_LAMP) && state.getValue(BlockStateProperties.LIT);
+    }
+
+    /** How bright the middle of the screen is, from 0 to 255. */
+    private static double brightness(ClientGameTestContext context, String name) {
+        try (InputStream file = Files.newInputStream(context.takeScreenshot(name)); NativeImage picture = NativeImage.read(file)) {
+            long sum = 0;
+            int count = 0;
+            for (int x = picture.getWidth() / 4; x < picture.getWidth() * 3 / 4; x += 4)
+                for (int y = picture.getHeight() / 4; y < picture.getHeight() * 3 / 4; y += 4) {
+                    int color = picture.getPixel(x, y);
+                    sum += (color >> 16 & 255) + (color >> 8 & 255) + (color & 255);
+                    count += 3;
+                }
+            return (double) sum / count;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Vacuum and matter for one more trip from the stations at home and in the End. */
+    private static void stock(TestServerContext server) {
+        server.runOnServer(s -> {
+            for (UnstableStationBlockEntity station : List.of(station(s, Level.OVERWORLD, BACK), station(s, Level.END, ARRIVES))) {
+                Vacuums.put(station.getLevel(), station.getBlockPos(), 10, 40);
+                station.matter().load(new ItemStack(ElsewhereItems.STABILIZED_MATTER, 2));
+            }
+        });
+    }
+
+    /** What redstone on top of the station at home gets. */
+    private static int signal(MinecraftServer server) {
+        BlockPos at = station(server, Level.OVERWORLD, BACK).getBlockPos();
+        return server.overworld().getSignal(at, Direction.UP);
+    }
+
+    private static void sendTo(TestServerContext server, String name) {
+        server.runOnServer(s -> train().runtime.setSchedule(new Schedule(List.of(teleport(name)), false, 0), false));
+    }
+
+    private static void standBy(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, BlockPos start) {
+        server.runOnServer(s -> {
+            player(s).stopRiding();
+            Vec3 by = Vec3.atBottomCenterOf(start.offset(4, 0, -5));
+            player(s).teleportTo(s.getLevel(dimension), by.x, by.y, by.z, Set.of(), 0, 10, true);
+        });
+        context.waitFor(mc -> mc.level != null && mc.level.dimension() == dimension, 200);
+    }
+
+    /** What the client shows in those ticks: when it first has a wagon, for how many ticks it hides one, and the most particles there are. */
+    private static List<Integer> watch(ClientGameTestContext context, int ticks) {
+        int first = ticks, hidden = 0, most = 0;
+        for (int tick = 0; tick < ticks; tick++) {
+            List<Boolean> wagons = context.computeOnClient(mc -> {
+                List<Boolean> seen = new ArrayList<>();
+                for (Entity entity : mc.level.entitiesForRendering())
+                    if (entity instanceof CarriageContraptionEntity)
+                        seen.add(PassageView.hides(entity));
+                return seen;
+            });
+            if (!wagons.isEmpty())
+                first = Math.min(first, tick);
+            if (wagons.contains(true))
+                hidden++;
+            String[] counted = context.computeOnClient(mc -> mc.particleEngine.countParticles()).trim().split(" ");
+            most = Math.max(most, Integer.parseInt(counted[counted.length - 1]));
+            context.waitTicks(1);
+        }
+        return List.of(first, hidden, most);
     }
 
     private void screens(ClientGameTestContext context, TestServerContext server) {
@@ -449,11 +645,25 @@ public class UnstableStationClientGameTest implements FabricClientGameTest {
             for (GlobalStation station : graph.getPoints(EdgePointType.STATION))
                 if (station.getBlockEntityDimension() == dimension && start.north(3).equals(station.getBlockEntityPos())) {
                     Crossing way = Crossing.to(server, train(), graph, station);
-                    if (way != null)
+                    if (way != null) {
+                        foretold = way.stands();
                         way.go(server);
+                    }
                     return way != null;
                 }
         throw new AssertionError("no station at " + start);
+    }
+
+    /** How far the furthest corner of a wagon is from where it was said to be before the train went. */
+    private static double offForetold() {
+        double most = foretold.size() == train().carriages.size() ? 0 : Double.MAX_VALUE;
+        for (int i = 0; i < foretold.size(); i++) {
+            WagonPlace real = WagonPlace.of(train().carriages.get(i).anyAvailableEntity(), 1), said = foretold.get(i);
+            AABB box = real.box();
+            most = Math.max(most, real.place(box.minX, box.minY, box.minZ).distanceTo(said.place(box.minX, box.minY, box.minZ)));
+            most = Math.max(most, real.place(box.maxX, box.maxY, box.maxZ).distanceTo(said.place(box.maxX, box.maxY, box.maxZ)));
+        }
+        return most;
     }
 
     /** Whether the wagon stands there with everything that was put in it. */

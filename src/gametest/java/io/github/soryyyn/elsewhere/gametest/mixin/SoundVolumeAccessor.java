@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface SoundVolumeAccessor {
     @Accessor("volume")
     float elsewhere$volume();
+
+    @Accessor("pitch")
+    float elsewhere$pitch();
 }

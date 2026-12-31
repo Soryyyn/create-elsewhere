@@ -16,9 +16,11 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.redstone.Redstone;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +30,9 @@ import org.jspecify.annotations.Nullable;
 public final class Passages {
     /** Ticks between two looks at whether a waiting train may go. */
     private static final int LOOKS = 10;
+    /** The ticks after which the train is seen at the other station: its redstone signal ends then. */
+    private static final int COMES = 24;
+    private static final int STRONGEST = Redstone.SIGNAL_MAX;
     private static final Map<UUID, Passage> RUNNING = new HashMap<>();
 
     /** What a schedule does with the entry it is at. */
@@ -72,7 +77,7 @@ public final class Passages {
         station.waits(way.lacks, train.carriages.size());
         if (way.crossing == null)
             return;
-        Passage passage = new Passage(train, to, here, way.there, server.getTickCount());
+        Passage passage = new Passage(train, to, here, way, server.getTickCount());
         RUNNING.put(train.id, passage);
         passage.tell(server.getPlayerList().getPlayers());
     }
@@ -82,6 +87,10 @@ public final class Passages {
         ServerLevel level = server.getLevel(station.getBlockEntityDimension());
         BlockPos pos = station.getBlockEntityPos();
         return level != null && pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof UnstableStationBlockEntity unstable ? unstable : null;
+    }
+
+    private static GlobalPos place(GlobalStation station) {
+        return GlobalPos.of(station.getBlockEntityDimension(), station.getBlockEntityPos());
     }
 
     private static Way way(MinecraftServer server, Train train, TeleportInstruction to, GlobalStation here, UnstableStationBlockEntity station) {
@@ -114,17 +123,23 @@ public final class Passages {
         private final TeleportInstruction to;
         private final GlobalStation here;
         private GlobalStation there;
+        private PassagePayload.Ends ends;
         private Step step = Step.LEAVES;
         private int tick;
         private int asked;
         private List<ServerPlayer> riders = List.of();
 
-        Passage(Train train, TeleportInstruction to, GlobalStation here, GlobalStation there, int now) {
+        Passage(Train train, TeleportInstruction to, GlobalStation here, Way way, int now) {
             this.train = train;
             this.to = to;
             this.here = here;
-            this.there = there;
             asked = now;
+            goes(way);
+        }
+
+        private void goes(Way way) {
+            there = way.there;
+            ends = new PassagePayload.Ends(place(here), place(there), way.crossing.stands());
         }
 
         void tick(MinecraftServer server) {
@@ -137,6 +152,23 @@ public final class Passages {
                 begin(server, Step.ARRIVES);
             else if (step == Step.ARRIVES && tick >= step.ticks)
                 begin(server, Step.OVER);
+            signal(server);
+        }
+
+        private void signal(MinecraftServer server) {
+            int strength = switch (step) {
+                case LEAVES -> 1 + (STRONGEST - 1) * tick / step.ticks;
+                case BETWEEN -> STRONGEST - 1;
+                case ARRIVES -> tick < COMES ? STRONGEST : 0;
+                case OVER -> 0;
+            };
+            if (strength == 0)
+                return;
+            for (GlobalStation end : step == Step.LEAVES ? List.of(here, there) : List.of(there)) {
+                UnstableStationBlockEntity station = at(server, end);
+                if (station != null)
+                    station.signals(strength);
+            }
         }
 
         private void begin(MinecraftServer server, Step next) {
@@ -155,17 +187,17 @@ public final class Passages {
             station.waits(way.lacks, train.carriages.size());
             if (way.crossing == null)
                 return false;
-            there = way.there;
+            goes(way);
             station.pay(train.carriages.size());
-            riders = way.crossing.go(server);
+            riders = new ArrayList<>(way.crossing.go(server));
             return true;
         }
 
-        /** Whether every wagon that can be seen there has loaded, and everyone who came along sits in it again. */
+        /** Whether every wagon that can be seen there has loaded, and everyone who came along sat in it again, if only for a moment. */
         private boolean isThere(MinecraftServer server) {
-            for (ServerPlayer rider : riders)
-                if (!rider.hasDisconnected() && !(rider.getVehicle() instanceof CarriageContraptionEntity))
-                    return false;
+            riders.removeIf(rider -> rider.hasDisconnected() || !rider.isAlive() || rider.getVehicle() instanceof CarriageContraptionEntity);
+            if (!riders.isEmpty())
+                return false;
             ServerLevel level = server.getLevel(there.edgeLocation.getFirst().dimension);
             for (Carriage carriage : train.carriages) {
                 Carriage.DimensionalCarriageEntity wagon = carriage.getDimensional(level);
@@ -176,7 +208,7 @@ public final class Passages {
         }
 
         void tell(List<ServerPlayer> players) {
-            PassagePayload payload = new PassagePayload(train.id, step, tick);
+            PassagePayload payload = new PassagePayload(train.id, step, tick, ends);
             for (ServerPlayer player : players)
                 if (ServerPlayNetworking.canSend(player, PassagePayload.TYPE))
                     ServerPlayNetworking.send(player, payload);

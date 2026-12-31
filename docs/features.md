@@ -26,7 +26,7 @@ All Rights Reserved. The models and textures in here are placeholders.
   (`MachinePictureRenderer`). The JEI test runs only with JEI:
   `bash gradlew runClientGameTest -PhiddenTests -Pwith_jei -PonlyTest=Jei`.
 - **Creative tab.** Only the mod's own items, in two sections (`ElsewhereCreativeTab`), each on rows of its own under its own banner:
-  Vacuum (what makes, moves and uses vacuum, and the parts of it) and Matter (Unstable Matter, cloning and the Matter Cell).
+  Vacuum (what makes, moves and uses vacuum, and the parts of it) and Matter (Unstable Matter, cloning, the Voidport, the Unstable Station and the Matter Cell).
   The tab's icon is the Bucket of Unstable Matter.
 
 ## Cloning
@@ -379,10 +379,17 @@ Where it comes from and what it opens is in `docs/progression.md`. The art is pl
     Goggles say which. The station pays when the train leaves, not before.
   - **It loads no chunk** (`Crossing`). Create keeps the tracks of the whole world, so the train is put on the other track there. Its wagons appear when someone
     comes near. Players in a seat ride along, and so do animals and cargo. Anyone who is only standing on the train stays behind.
-  - **The crossing** (`PassageView`) takes a little over four seconds to leave. The train rocks slightly back and forth on its rails while specks of Unstable Matter
-    swerve all around it (`WagonSwarm`, `SwarmSpeck`) and slowly sink into it. Then it is gone at once like an enderman, with an enderman's sound, only deeper, and
-    specks hang where it stood. At the other station specks close in on the empty track, and the train is there and rocks until it stands. Riders see it from their
-    seat. The sounds before it goes are the Voidport's.
+  - **The crossing** (`PassageView`) takes a little over four seconds to leave. The windows of both stations light up (`StationGlow`), they are dark when a
+    station has no matter. Specks of Unstable Matter gather close around each wagon, fly to its blocks and wheels one by one and stick there (`Swarm`, `SwarmSpeck`,
+    `Skin`). Once it is full of them it is gone at once, like an enderman, and the specks hang where it stood for a moment. At the other station specks rise off
+    the track where the train will stand (`WagonPlace`), rush into its shape, and the train is there. A few drift off it. Whoever gets there later finds the train
+    as it stands or drives on, without specks or sound.
+  - **From a seat** (`RiderView`) matter creeps up the outside of the wagon until the windows are full of it, and then it is dark, with specks drifting past. That also
+    covers the loading screen. It opens again once the player's seat and the world around it are there, a second
+    after they got off, and after fifteen seconds in any case.
+  - **It gives a redstone signal** that rises from 1 to 15 until the train goes, or comes. A line of lamps along the platform lights up one after the other.
+    Create's own comparator signal, a train that waits, stays as it is.
+  - Its sounds (`block.unstable_station.*`) are the Voidport's and vanilla's until it gets its own. Its waking, the matter that gathers, and the train that goes or comes are heard from 48 blocks away.
   - `Passages` runs the steps of a train on its way (`Step`) and tells the clients. `UnstableStations` keeps the station positions and saves them with the world. If
     someone takes a train's schedule before it leaves, the train stays.
   - Size 4. Mined, it keeps its vacuum. Made like a Voidport, with a Train Station in place of the tunnel. `tools/unstable_station.py` draws it.
