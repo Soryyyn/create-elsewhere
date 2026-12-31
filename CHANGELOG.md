@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.29.0 - 2026-12-31
+
+**The void below the End is gone, the Void Tap, and a new crossing for trains**
+
+- **Make a backup of your world before you update.** Everything below the End is gone, and the End is 256 blocks high again, as in vanilla. A world from an older version loses everything below y 0, and all removed blocks and items anywhere else. That includes every Foot Valve.
+  - Removed: the layers of the void with their stones, plants, ores, crystals and ruins, Driftsilver, the Void Dome, the Void Lung, the Crystallization Chamber, the cables, Abyssal Glue and the Potion of Void Resistance.
+  - The weather in the End stays. Comets are made of Packed Ice now, and one in 20 leaves some of it.
+- What was made with crystals or Driftsilver has a new recipe:
+  - **Atmospheric Engine**: a Piston in place of the Littorite Shard.
+  - **Destabilizer** and **Matter Cell**: a Sturdy Sheet.
+  - **Voidport** and **Unstable Station**: 2 ender pearls in place of the Hadalite Shards.
+- The new **Void Tap** makes vacuum of strength 10 and never runs empty. Hang it at the lower end of a Vacuum Line over the edge of an End island, with nothing but void below it. How deep it hangs doesn't matter. One runs ten Atmospheric Engines. You craft it from a Hull Casing, a Vacuum Line, 2 One-Way Valves, 2 leather and 3 iron bars.
+- The **Condenser** cooks more liquids, and each makes vacuum of its own strength: water 1, a Potion of Slow Falling 4, a Potion of Wind Charging 6.
+  - Pipes can fill it, and so can buckets and bottles. It holds one bucket, which is three bottles.
+  - Pipes, Vacuum Lines, pumps and engines join any of its four sides.
+  - The coil glows brighter and more steam comes out when the vacuum is stronger.
+- A train that leaves an **Unstable Station** is covered in specks of Unstable Matter until it is gone, and appears out of them at the other station. The windows of both stations light up, and the crossing has sounds.
+  - From a seat you see the matter creep over the windows. That view also covers the loading screen.
+  - The station gives a redstone signal that rises from 1 to 15 until the train goes or comes. A line of lamps along the platform lights up one after the other.
+  - A filled map marks the station, like Create's Train Station.
+  - It has a Ponder scene.
+  - Fixed: a train stayed hidden for a few seconds for a player who came to the station after it.
+- The **Intake** moves players from strength 9 and golems from strength 6. Both were 8. It no longer moves minecarts, boats, lit TNT, sand and gravel.
+- Recipes and amounts of vacuum may still change, and most of the art is still placeholder.
+
 ## 0.28.0 - 2026-12-29
 
 **Trains to the End and back**
